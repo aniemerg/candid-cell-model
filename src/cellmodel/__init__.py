@@ -136,6 +136,7 @@ from cellmodel.components import (
     WiringError,
 )
 from cellmodel.structure import Connections
+from cellmodel.intervals import IntervalTotal, TransferRecord
 from cellmodel.units import (
     Quantity,
     T,
@@ -215,6 +216,7 @@ __all__ = [
     "independently",
     "Interpretation",
     "Interrupt",
+    "IntervalTotal",
     "Known",
     "Law",
     "law",
@@ -274,6 +276,7 @@ __all__ = [
     "T",
     "Tally",
     "time_unit",
+    "TransferRecord",
     "U",
     "uniform",
     "Unit",

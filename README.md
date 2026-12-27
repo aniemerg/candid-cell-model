@@ -68,6 +68,7 @@ Every question returns one of these. The engine never returns a number it had to
 | `Approximate(value, method)` | Integrated numerically, located by a search, or computed from something that was. `method` names every approximation the run made. A time, a flag or a rate can be approximate, as well as an amount. |
 | `Alternatives(outcomes, because)` | Several histories remain and they disagree here. Each outcome is labelled with the choice that leads to it. |
 | `Unknown(reason, needs)` | A decision or an input is missing, and this value depends on it. |
+| `LostResolution(kept, needs)` | A recorded total covers the question, but its timing is too coarse to answer it. |
 | `Inapplicable(reason)` | The question does not apply, for example a time outside the run. |
 
 Chapter 17's marker needs the filament to reach its threshold while the end is still free. With a threshold of 6 U the marker and the cap come due at the same instant, and no author said which goes first. The engine keeps both histories and reports the open question with the time and the values the edition's own failure block could not give.
@@ -181,6 +182,39 @@ assert resumed.occurrences(cells.skeleton.cap) == Known((2 * T,))
 assert resumed.value(cells.actin_in_F) == Known(6 * U)
 ```
 
+## Read a completed transfer
+
+Two records agree that 4 U moved from A to B over 2 T. Only the first tells us how much moved in the second half.
+
+```python
+from cellmodel import IntervalTotal, Known, LostResolution, T, TransferRecord, U, Unknown
+
+split = TransferRecord("A", "B", (
+    IntervalTotal("first", 4 * U, since=0 * T, until=1 * T),
+    IntervalTotal("second", 0 * U, since=1 * T, until=2 * T),
+))
+whole = TransferRecord("A", "B", (
+    IntervalTotal("combined", 4 * U, since=0 * T, until=2 * T),
+))
+assert split.total() == whole.total() == Known(4 * U)
+assert whole.mean_rate() == Known(2 * U / T)
+assert split.total(since=1 * T) == Known(0 * U)
+assert isinstance(whole.total(since=1 * T), LostResolution)
+
+receipt = TransferRecord("A", "B", (IntervalTotal("return", -1 * U),))
+assert receipt.change("A") == Known(1 * U)
+assert receipt.change("B") == Known(-1 * U)
+assert isinstance(receipt.mean_rate(), Unknown)
+```
+
+Use [`TransferRecord`](src/cellmodel/intervals.py) for a single route. Positive amounts move from the first endpoint to the second. A negative amount reverses the sign of both changes. A net zero leaves gross traffic unknown. Each occurrence name must be unique within its record. Give the intervals in any order, keeping overlapping descriptions in separate records.
+
+`total`, `change` and `mean_rate` accept `since` and `until`. Omitted ends default to the record's boundaries. Use positive durations, one time unit and one amount unit per record. `change` accepts an endpoint name or a stock with that name and checks the stock's unit when the amount is known.
+
+A window that cuts through a recorded total gives `LostResolution`. Use `unknown(reason)` for a missing amount. A missing amount or gap in the requested window gives `Unknown` even when a finer record would also be needed. A single occurrence without times still gives a whole total and endpoint changes.
+
+Reading a record leaves the stocks untouched. A mean rate describes the whole window. To replay events inside it, supply a separate model for how the transfer proceeds over time.
+
 ## Write a small model
 
 A component is a typed class. It names what it reads, what it publishes and what governs each change. The run supplies the start. Nothing in the component says when to look: the engine finds the instant the level reaches 3 U, and the wait that follows.
@@ -247,7 +281,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in nine groups.
+The tests are in ten groups.
 
 | File | What it checks |
 | --- | --- |
@@ -257,6 +291,7 @@ The tests are in nine groups.
 | [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
 | [`test_whole_allocations.py`](tests/test_whole_allocations.py) and [`test_whole_kits.py`](tests/test_whole_kits.py) | Exact sets of counts, all allocations that produce each count, and the limits of a finite search. |
+| [`test_intervals.py`](tests/test_intervals.py) | Signed transfers, endpoint changes, mean rates, missing windows and queries finer than the retained record. |
 | [`test_review.py`](tests/test_review.py) | Every defect that the first independent review found, as the model that showed it. |
 | [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
 | [`test_review_three.py`](tests/test_review_three.py) | The same for the third review, which tried the places where the engine's parts meet: a threshold crossed slowly, one that pushes back, a run stopped just after an event. |
@@ -329,7 +364,7 @@ Each of these is open in the third edition as well. None is hidden behind a defa
 - **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine.
 - **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage.
 - **General nonlinear solving.** `Run.solve` leaves nonlinear relations unresolved. [Finite whole counts](#which-whole-counts-are-possible) can be checked by evaluating each candidate directly.
-- **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied.
+- **Replaying a supplied interval total.** A [completed transfer](#read-a-completed-transfer) can answer questions about whole intervals. The engine cannot infer a finer profile from a total.
 - **Grants of whole items, reservations and remainders during a run**, and a holder that two components may claim. A static allocation lists possibilities without granting anything.
 - **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
 - **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
