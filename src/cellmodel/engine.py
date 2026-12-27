@@ -1835,11 +1835,11 @@ class Engine:
     def _distinct(
         self, origin: Branch, settled: list[tuple[Branch, Entered | None]]
     ) -> list[tuple[Branch, Entered | None]]:
-        """Keep one of each outcome. Orders that end in the same state are one history.
+        """Where every order ends in the same state, keep one history and withdraw the question.
 
-        An order is in question only if it changes something. Where every
-        order leaves the same state, nothing was undecided, and the question
-        that was raised is withdrawn.
+        An order is in question only if it changes something. If the orders
+        lead to more than one state, every admissible order is kept, also
+        those that agree with another, so that each can be named.
         """
         now = self.quantity(origin.time)
 
@@ -1875,10 +1875,11 @@ class Engine:
             if found not in seen:
                 seen.append(found)
                 kept.append((branch, entered))
-        if len(kept) == 1 and len(settled) > 1:
-            only = kept[0][0]
-            only.choices = origin.choices
-            only.findings = [f for f in only.findings if not asked_here(f)]
+        if len(kept) != 1 or len(settled) == 1:
+            return settled
+        only = kept[0][0]
+        only.choices = origin.choices
+        only.findings = [f for f in only.findings if not asked_here(f)]
         return kept
 
     def _agree(self, settled: list[tuple[Branch, Entered | None]]) -> None:
@@ -2870,7 +2871,15 @@ class Engine:
         mode = entered.mode if entered is not None else self._mode(branch, branch.values)
         rates = entered.rates if entered is not None else {}
         branch.segments.append(
-            Segment(branch.time, branch.time, dict(branch.values), {}, mode, rates)
+            Segment(
+                branch.time,
+                branch.time,
+                dict(branch.values),
+                {},
+                mode,
+                rates,
+                exact_start=branch.now_exact,  # a history can end at a time that was located
+            )
         )
 
 

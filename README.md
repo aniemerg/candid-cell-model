@@ -7,6 +7,8 @@ The third edition proposes an interface for writing a cell model and puts every 
 
 The edition's own example files run here unchanged. The engine reproduces every table over time in the edition: **139 values, all in agreement** with the paper values. Where the edition says an answer is open, the engine stops at the same place and says what is missing.
 
+The engine has one author. Three independent reviewers were each asked to break it with models of their own. They reported 24, 16 and 14 defects. Every one was confirmed and fixed, and each is kept as a test. The fixes made after the third review have not been reviewed in their turn. [What the reviews changed](CALLS.md#what-independent-review-changed), and [what is still open](CALLS.md#what-these-calls-leave-open).
+
 ## Run a model
 
 A run is written as the third edition writes it. `execute()` returns a result that can be asked about any time in the run.
@@ -113,7 +115,7 @@ assert both.value(N) == Known(13 * amol)
 
 ## Stop, save and resume
 
-A result can be saved at its end and continued later. Work completed before the checkpoint is not replayed, and a wait in progress keeps the time it has earned.
+A result can be saved at its end and continued later. Work completed before the checkpoint is not replayed, and a wait in progress keeps the time it has earned. A result that keeps several histories saves all of them, and `saved(history=1)` saves one alone.
 
 ```python
 from cellmodel import Saved
@@ -192,7 +194,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in seven groups.
+The tests are in eight groups.
 
 | File | What it checks |
 | --- | --- |
@@ -203,6 +205,7 @@ The tests are in seven groups.
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
 | [`test_review.py`](tests/test_review.py) | Every defect that the first independent review found, as the model that showed it. |
 | [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
+| [`test_review_three.py`](tests/test_review_three.py) | The same for the third review, which tried the places where the engine's parts meet: a threshold crossed slowly, one that pushes back, a run stopped just after an event. |
 
 [`test_results_document.py`](tests/test_results_document.py) keeps RESULTS.md current, checks each paper value against the page it is cited from, and runs the command line. [`test_readme.py`](tests/test_readme.py) runs the Python on this page.
 
@@ -252,7 +255,8 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 | `negative-capacity` | The capacity a policy states has gone below zero. |
 | `unsettled-control` | Two controls replace the same rate. |
 | `overdrawn-stock` | An amount is empty, a rate still takes from it, and no rate states a rule for an empty source. |
-| `no-continuation` | At a boundary every choice of rates contradicts the direction it produces. |
+| `no-continuation` | At a boundary every choice of rates contradicts the direction it produces, or leaves the amounts resting on a boundary where the other choice applies. A feed against a faster drain that switches on at a threshold ends this way. So does a drain written to run while `level >= mark`, at the mark. Written `level > mark` it stops there. |
+| `circular-priority` | Every event due at an instant is to wait for another, as with `a` before `b`, `b` before `c` and `c` before `a`. None acts. |
 | `accumulating-changes` | Forty changes in a row have each come sooner than those before, and the latest gap is a billionth of the time they took together. |
 | `no-stable-state` | The immediate actions at one instant bring the same state back. |
 | `missing-history` | A wait is already counting at the start and its age was not supplied. |
@@ -262,7 +266,7 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 | `integration-stopped` | A rate could not be evaluated part way through a numerical stretch. |
 | `effort-limit` | A limit on work was reached. The finding says that the limit alone proves nothing. A smooth law followed for some 600,000 of its own time constants ends this way. |
 
-A description that cannot be run at all is refused before time starts: a Stage 2 error, a rate or a wait in another time unit, a wait of less than no time, a supplied change dated before the start, or two laws for the rate of change of one quantity.
+A description that cannot be run at all is refused before time starts: a Stage 2 error, a rate or a wait in another time unit, a wait of less than no time, a supplied change dated before the start, two laws for the rate of change of one quantity, or two rules for one pair of events that contradict each other.
 
 ## What is not implemented
 
@@ -275,9 +279,10 @@ Each of these is an open item in the edition's own [list of gaps](../python-fram
 - **Grants of whole items, reservations and remainders**, and a holder that two components may claim. (G18, G25)
 - **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
 - **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
-- **A tolerance on times, or on a whole run.** The tolerance is on amounts and on each numerical step, measured against the largest size each amount has had. Where an amount is nearly level as it crosses a threshold, the time of the crossing is less accurate than the tolerance. Over a long run the errors of the steps add up. [C46, C25](CALLS.md#numbers)
+- **A tolerance on times, or on a whole run.** The tolerance is on amounts and on each numerical step. Where an amount is nearly level as it crosses a threshold, the time of the crossing is less accurate than the tolerance. Over a long run the errors of the steps add up. An amount that starts from nothing at a located time is known no better than that time. [C46, C25](CALLS.md#numbers)
 - **A method for stiff systems and very long runs.** The integrator is explicit. A fast stage that empties a stock is handled, because an amount too small to tell from nothing is recorded as nothing. A smooth law followed for more than some 600,000 of its own time constants is not, and ends in an `effort-limit` finding after about twenty seconds. [C30, C47](CALLS.md#numbers)
-- **An amount that recovers from almost nothing.** Below a thousandth of the tolerance times its largest size an amount is recorded as zero, and a model in which it would grow back from there is not followed correctly. [C47](CALLS.md#numbers)
+- **An amount that recovers from almost nothing.** Below a thousandth of the tolerance times its largest size an amount is recorded as zero. A model in which it would grow back from there is not followed correctly, and a threshold set below that size acts when the amount reaches that size. [C47](CALLS.md#numbers)
+- **A rate that holds amounts on a threshold.** Where the far side of a threshold pushes the amounts back, the engine reports `no-continuation` at the first arrival. It does not work out the rate at which they would be held there. [C19](CALLS.md#what-nobody-decided)
 - **A threshold that is only touched.** An integrated amount that reaches a threshold without passing it may not trigger the event, and the answer is then an approximate "never". [C25](CALLS.md#numbers)
 - **An order for two changes closer together than crossings are located.** They are settled at one instant, and if they conflict the result is an open question. [C42](CALLS.md#numbers)
 - **A joint settlement of two sharing policies.** One claimant cut by two policies at once is reported and left open. (G18) [C41](CALLS.md#what-nobody-decided)
@@ -285,7 +290,7 @@ Each of these is an open item in the edition's own [list of gaps](../python-fram
 - **The record chapters.** Chapters 2 to 6, 8, 11, 12, 15 and 16 describe records and questions about them. They pass their Stage 2 tests here and have no engine behind them. (G12 to G20, G22)
 - **Space, frames and division** beyond what the edition's examples use. (G14, G20, G27)
 
-The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about fifteen seconds.
+The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about twenty seconds.
 
 ## What changed from the Stage 2 package
 
@@ -309,8 +314,8 @@ On 27 December 2026, in this folder, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 32 source files |
-| `uv run pytest` | 483 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 33 source files |
+| `uv run pytest` | 559 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
