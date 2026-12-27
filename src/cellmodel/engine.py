@@ -783,6 +783,10 @@ class Engine:
             for attempt in range(12):
                 probe = _shifted(branch.values, heading, eps) if attempt else branch.values
                 mode = self._mode(branch, probe)
+                if not attempt:
+                    # A law whose stopping condition holds at this instant has ended for good,
+                    # even if what it compared with moves on.
+                    branch.retired |= mode.retired
                 trouble: list[Inconsistent | Unresolved] = []
                 snapshot = self.snapshot(probe, mode, trouble)
                 for found in trouble:

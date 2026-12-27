@@ -659,6 +659,12 @@ class Result:
                 out.append(Reported(what, observation.at, observation.side, answer))
         return tuple(out)
 
+    def final(self) -> tuple[Reported, ...]:
+        """Every declared fact, derived value and record at the end of the run."""
+        engine = self.engine
+        keys = [*sorted(engine.facts), *sorted(engine.derives), *sorted(engine.record_units)]
+        return tuple(Reported(key, self.until, "settled", self.value(key)) for key in dict.fromkeys(keys))
+
     def compare(self) -> tuple[Compared, ...]:
         """Each paper answer the run carries, beside what was computed."""
         out: list[Compared] = []
@@ -692,6 +698,9 @@ class Result:
             for r in reported:
                 when = "whole run" if r.at is None else f"{'before ' if r.side == 'before' else 'at '}{r.at}"
                 lines.append(f"  {when:<10} {r.what} = {shown(r.answer)}")
+        lines += ["", f"at the end, {self.until}"]
+        for r in self.final():
+            lines.append(f"  {r.what} = {_brief(r.answer)}")
         compared = self.compare()
         if compared:
             lines += ["", "paper answers"]
@@ -705,6 +714,14 @@ class Result:
         for finding in self.findings:
             lines += ["", finding.render()]
         return "\n".join(lines)
+
+
+def _brief(answer: Answer[Reading]) -> str:
+    """An answer on one line. An unknown gives its question. The finding below gives the rest."""
+    if isinstance(answer, Unknown):
+        first = answer.reason.split("? ")[0]
+        return f"unknown. {first}{'?' if first != answer.reason else ''}"
+    return shown(answer)
 
 
 def shown(value: object, places: int = 6, *, exact: bool = True) -> str:

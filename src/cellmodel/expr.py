@@ -1,6 +1,6 @@
 """Symbolic conditions, amounts and facts.
 
-The two symbolic shapes build these objects while a contribution is written.
+A component builds these objects while it is written.
 Building one never evaluates it. The framework can then see which facts a
 condition reads, which value it requires of each and which threshold it waits
 for.

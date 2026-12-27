@@ -1,12 +1,11 @@
 """What evaluating a contribution creates.
 
-Every Python shape in :mod:`cellmodel.shapes` lowers to the plain records in this
-module. They say what a contribution refers to, what it can change, what governs
-the change and what it promises to others. They hold no behavior. The engine
-in :mod:`cellmodel.engine` reads these records and nothing else.
-
-A reader can compare two shapes by comparing these records. The checks in
-:mod:`cellmodel.model` read nothing else.
+A component written in :mod:`cellmodel.components` lowers to the plain records
+in this module. They say what a contribution refers to, what it can change, what
+governs the change and what it promises to others. They hold no state. The
+checks in :mod:`cellmodel.model` and the engine in :mod:`cellmodel.engine` read
+these records and nothing else, so another way of writing a contribution needs
+only to produce them.
 """
 
 from __future__ import annotations
