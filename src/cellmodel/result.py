@@ -786,6 +786,16 @@ def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None)
         if saved.time.unit != engine.time:
             raise ValueError(f"The saved state is timed in {saved.time.unit}. The run uses {engine.time}.")
         opening = saved.branch()
+        declared = {*engine.facts, *engine.record_units}
+        carried = {*opening.values, *opening.lost}
+        foreign = sorted(carried - declared - set(engine.signals))
+        absent = sorted(declared - carried - set(engine.recovered))
+        if foreign or absent:
+            raise ValueError(
+                "The saved state was written for another description. "
+                + (f"It carries {', '.join(foreign)}, which this run does not declare. " if foreign else "")
+                + (f"It lacks {', '.join(absent)}." if absent else "")
+            )
     start = opening.time
     if horizon < start:
         raise ValueError(f"The horizon {engine.quantity(horizon)} is before {engine.quantity(start)}.")

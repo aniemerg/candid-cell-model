@@ -447,10 +447,10 @@ class Engine:
         reading = self.run.interpretation
         if self.numerical_grid:
             return f"every rate held over numerical steps of {reading.step}"
-        how = f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
-        if self.rounded:
-            how += ", and rounding of held rates whose exact fractions grew too long"
-        return how
+        if self.grid is not None:
+            # Rates are held between sensing instants, so nothing is integrated numerically.
+            return "held rates rounded to sixteen digits once their exact fractions grew too long"
+        return f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
 
     def reading_text(self) -> str:
         """How this run reads time, in one line."""
@@ -653,11 +653,37 @@ class Engine:
                 shared = {c: r * factor for c, r in asked.items()}
             else:
                 left = capacity
-                for c in [*share.order, *sorted(set(asked) - set(share.order))]:
-                    if c not in asked:
-                        continue
-                    shared[c] = min(asked[c], left)
-                    left = left - shared[c]
+                for c in share.order:
+                    if c in asked:
+                        shared[c] = min(asked[c], left)
+                        left = left - shared[c]
+                # Claimants the policy does not rank come after those it does. Among
+                # themselves they have no order, so a shortfall between them is not decided.
+                unranked = sorted(set(asked) - set(share.order))
+                wanting = [c for c in unranked if asked[c].value != 0]
+                wanted = sum((asked[c].value for c in unranked), Fraction(0))
+                if wanted <= left.value:
+                    shared.update({c: asked[c] for c in unranked})
+                elif len(wanting) == 1:
+                    shared.update({c: min(asked[c], left) for c in unranked})
+                else:
+                    for c in wanting:
+                        granted[c] = None
+                    shared.update({c: asked[c] for c in unranked if c not in wanting})
+                    if branch is not None:
+                        branch.report(
+                            Diagnostic(
+                                "unranked-claimants",
+                                Severity.OPEN,
+                                (stock, policies[0], *wanting),
+                                f"How is what remains of {stock} divided between "
+                                f"{' and '.join(wanting)}?",
+                                f"{policies[0]} ranks {', '.join(share.order) or 'nobody'} first and "
+                                "says nothing about the others. Together they request more than remains.",
+                                "A place in the order for each, or a rule for those the order leaves out.",
+                                at=self.quantity(branch.time),
+                            )
+                        )
             for c, rate in shared.items():
                 previous = granted[c]
                 granted[c] = (
@@ -1017,6 +1043,8 @@ class Engine:
             return settled
         self.sense(branch)
         entered = self.enter(branch, until)
+        while self._undecidable(branch, entered):
+            entered = self.enter(branch, until)
         late = self._late(branch, entered)
         if late:
             return self._settle(branch, until, late, passes)
@@ -1222,6 +1250,23 @@ class Engine:
                     if branch.inexact_since is None:
                         branch.inexact_since = branch.time
         branch.held = sensed
+
+    def _undecidable(self, branch: Branch, entered: Entered) -> bool:
+        """Mark every event whose condition reads a value lost at this instant.
+
+        Finding the rates in force can show that a value is not determined.
+        An event that reads it is undecided from this same instant, and what
+        the event sets is unknown from now on.
+        """
+        instant = self.snapshot(branch.values, entered.mode)
+        found = False
+        for event in self.events:
+            if event.key in branch.spent or event.condition.holds is None:
+                continue
+            if event.condition.holds(instant) is None:
+                self._undecided(branch, event)
+                found = True
+        return found
 
     def _late(self, branch: Branch, entered: Entered) -> frozenset[str]:
         """Events whose condition is false at this instant and true just after it.
