@@ -1,10 +1,10 @@
 # Did the cargo move, or did the landmark move?
 
-*Third edition. [Second edition of this page](../second-edition/14-motion.md). The Python comes from [`examples/ch14_motion`](../../python-framework/examples/ch14_motion/).*
+*Third edition. The Python comes from [`examples/ch14_motion`](../../python-framework/examples/ch14_motion/).*
 
 Two authors report one vesicle near a membrane landmark at the beginning and one at the end. Can the motor author claim a delivery?
 
-The [MYO1A example](../parallel/rounds/R03/R03-B-103-Q9UBC5/draft-01.md) separates motion of the cargo from motion of the measuring region. Its [other reading](../parallel/rounds/R03/R03-D-103-Q9UBC5/draft-01.md) also distinguishes the product form supported at a location from the form, if any, supported for activity there. The association with a localization process alone supplies no trajectory.
+The MYO1A example separates motion of the cargo from motion of the measuring region. Its other reading also distinguishes the product form supported at a location from the form, if any, supported for activity there. The association with a localization process alone supplies no trajectory.
 
 ## Publish the frame of a measurement
 
@@ -84,17 +84,17 @@ If the receiver also moves, define contact by the separation of two positions in
 
 A mechanics contributor may provide a force, a prescribed position or a connection that constrains relative motion. A second author supplying a force on the same body contributes to its balance. One prescribing the same position must agree with the existing constraint. Specify what absorbs the reaction force for an externally driven boundary.
 
-The [spindle bridge record](../behavior/stage-b/cards/07.md) illustrates what is left out by a single coordinate. A crosslink concerns a pair of adjacent structures. Its consequences can depend on which pair, how long they were connected and what happens when one is lost. A bridge count alone cannot identify which filament is protected. This is an open design requirement. The record supplies no numerical force law and the controlled comparison remains unreleased.
+The spindle bridge record illustrates what is left out by a single coordinate. A crosslink concerns a pair of adjacent structures. Its consequences can depend on which pair, how long they were connected and what happens when one is lost. A bridge count alone cannot identify which filament is protected. This is an open design requirement. The record supplies no numerical force law and the controlled comparison remains unreleased.
 
 ## What Python forced here
 
-- **An equation is `balance(left, right)`.** Python's `==` has to return a truth value, or dictionaries and tests stop working. It cannot also build an equation. [D22](../../python-framework/DECISIONS.md#decisions)
-- **Velocity is a variable.** No line says when to compute it. The balance determines it while `moving` holds. [D28](../../python-framework/DECISIONS.md#decisions)
+- **An equation is `balance(left, right)`.** Python's `==` has to return a truth value, or dictionaries and tests stop working. It cannot also build an equation.
+- **Velocity is a variable.** No line says when to compute it. The balance determines it while `moving` holds.
 - **The units had to be declared.** `unit("L")` and `unit("force")`. That drive minus load minus drag times velocity is a force is checked on import.
 - **The input became a parameter.** The run overrides `load`. An input supplied over time would be a signal.
 - **Motion is a law with a stopping condition.** `law(of=position, rate=velocity, until=...)`. The arrival event names the same threshold.
-- **Not computed.** Arrival at 2 T and 4 T, and what a process at 3 T can do. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** The frame of a measurement, contact with a moving receiver, reaction forces, work as force times distance, and a crosslink between a named pair. [G27](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** Arrival at 2 T and 4 T, and what a process at 3 T can do.
+- **Not translated.** The frame of a measurement, contact with a moving receiver, reaction forces, work as force times distance, and a crosslink between a named pair.
 
 <!-- guide navigation -->
 

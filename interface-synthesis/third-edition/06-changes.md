@@ -1,10 +1,10 @@
 # Which changes are actually allowed?
 
-*Third edition. [Second edition of this page](../second-edition/06-changes.md). The Python comes from [`examples/ch06_changes`](../../python-framework/examples/ch06_changes/).*
+*Third edition. The Python comes from [`examples/ch06_changes`](../../python-framework/examples/ch06_changes/).*
 
 A glycogen chain attached to glycogenin contains twelve residues. Can a contributor infer that glycogen synthase has already extended it?
 
-[The GYG1–GYS1 example](../parallel/rounds/R03/R03-C-188-CPX-26491/draft-02.md) supplies two histories. One starts from an eleven-residue primer and stipulates one extension. The other starts from a twelve-residue primer and stipulates none. Both chains now contain twelve. Only one history owes the extension donor a debit.
+The GYG1–GYS1 example supplies two histories. One starts from an eleven-residue primer and stipulates one extension. The other starts from a twelve-residue primer and stipulates none. Both chains now contain twelve. Only one history owes the extension donor a debit.
 
 ## Write the accounting, permission and behavior separately
 
@@ -90,13 +90,13 @@ twelve_then_none = primer(12)  # a twelve-residue primer and none
 
 ## An endpoint difference can describe an unsupported route
 
-In a [KMT2A reading](../parallel/rounds/R03/R03-D-048-Q03164/draft-01.md), two descriptions lead from an unmarked site to a site with one or three marks. The difference is two. Starting a new model at one mark does not license the transformation from one to three by subtraction. Keep the permitted starting forms on each change. Introduce an additional transition only with separate grounds.
+In a KMT2A reading, two descriptions lead from an unmarked site to a site with one or three marks. The difference is two. Starting a new model at one mark does not license the transformation from one to three by subtraction. Keep the permitted starting forms on each change. Introduce an additional transition only with separate grounds.
 
-Similarly, two descriptions of a single [DTD1 removal](../parallel/rounds/R03/synthesis-070/pairs.md#block-040) can agree about release of a carrier while leaving proton accounting unresolved. Give the carrier reader its supported answer. If a second component computes acidity from the missing balance, show where that calculation stops. An omitted species may be outside the scope of one report and decisive to another.
+Similarly, two descriptions of a single DTD1 removal can agree about release of a carrier while leaving proton accounting unresolved. Give the carrier reader its supported answer. If a second component computes acidity from the missing balance, show where that calculation stops. An omitted species may be outside the scope of one report and decisive to another.
 
 ## Decide what constitutes one change
 
-A broad description, a substrate-specific description and a measurement can refer to the same occurrence. Map the references before summing. In the [IMPA1 reading](../parallel/rounds/R03/R03-C-184-P29218/draft-01.md), several possible inputs give the same products. Counting the products can be easier than assigning the debit. Let the input identity remain an alternative constrained by the starting stock. Debiting every compatible substrate would invent extra occurrences.
+A broad description, a substrate-specific description and a measurement can refer to the same occurrence. Map the references before summing. In the IMPA1 reading, several possible inputs give the same products. Counting the products can be easier than assigning the debit. Let the input identity remain an alternative constrained by the starting stock. Debiting every compatible substrate would invent extra occurrences.
 
 A reversible exchange raises a different problem. Suppose one account reports five forward transfers and three reverse transfers, and another reports two forward transfers and no reverse transfers. Each has net movement two. Each could follow the same net balance. A reader counting use of the reverse route can distinguish them. Publish both nonnegative amounts when that question is part of the model.
 
@@ -108,11 +108,11 @@ Changing a donor count is a run edit. Changing the delay is a parameter edit. Ad
 
 ## What Python forced here
 
-- **A permitted change with no rate is a function.** `extend` takes an account and returns the next one. It says what follows if the change happens. Nothing calls it until an author stipulates the change or a law is added. [D21](../../python-framework/DECISIONS.md#decisions)
+- **A permitted change with no rate is a function.** `extend` takes an account and returns the next one. It says what follows if the change happens. Nothing calls it until an author stipulates the change or a law is added.
 - **The needs are supplied facts.** `competent_assembly` is a field the caller fills in. No line computes it from the donor pool.
 - **The linked effects are one expression.** `replace` builds the next account in one step. The length, the two pools and the count cannot be half applied.
 - **The observe lines are functions.** Cumulative donor use is read from the chain's own history, so the two twelve-residue chains give different answers.
-- **Not translated.** Permitted starting forms kept on each change, mapping several descriptions of one occurrence before summing, both directions of a reversible exchange, and the token exercise with its timing rule. None has a notation block. [G22](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** Permitted starting forms kept on each change, mapping several descriptions of one occurrence before summing, both directions of a reversible exchange, and the token exercise with its timing rule. None has a notation block.
 
 <!-- guide navigation -->
 

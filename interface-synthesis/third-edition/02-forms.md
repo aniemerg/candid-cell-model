@@ -1,10 +1,10 @@
 # Which protein did the author mean?
 
-*Third edition. [Second edition of this page](../second-edition/02-forms.md). The Python comes from [`examples/ch02_forms`](../../python-framework/examples/ch02_forms/).*
+*Third edition. The Python comes from [`examples/ch02_forms`](../../python-framework/examples/ch02_forms/).*
 
 You are adding a partner for a protein that binds tubulin. Searching the protein entry turns up both an affirmative and a negative annotation. Should the interaction be allowed in this cell?
 
-Start with the [CDK5R1 reading](../parallel/rounds/R03/R03-C-196-Q15078/draft-02.md). Call the explicit form Q15078 **Q**, and Q15078-PRO_0000004795 **F**. The source uses both identifiers. An unqualified row would be a third kind of statement, with the form left unspecified.
+Start with the CDK5R1 reading. Call the explicit form Q15078 **Q**, and Q15078-PRO_0000004795 **F**. The source uses both identifiers. An unqualified row would be a third kind of statement, with the form left unspecified.
 
 | Assertion in this record | Q | F |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Start with the [CDK5R1 reading](../parallel/rounds/R03/R03-C-196-Q15078/draft-02
 | Beta-tubulin binding | Affirmative, with the same qualification | Explicit negative |
 | Part of the protein kinase 5 complex | Affirmative | Affirmative |
 
-The first two rows use ISS evidence. The membership row uses IPI. The positive binding records carry `occurs_in(UBERON:0000955)`. The negative records do not carry that extension. The [independent recheck](../parallel/rounds/R03/R03-C-196-Q15078/review-02.md) also preserves an unresolved question about polymerization. If the simulator merged Q and F at the start, it could either invent a conflict about one form or allow the wrong form to bind.
+The first two rows use ISS evidence. The membership row uses IPI. The positive binding records carry `occurs_in(UBERON:0000955)`. The negative records do not carry that extension. The independent recheck also preserves an unresolved question about polymerization. If the simulator merged Q and F at the start, it could either invent a conflict about one form or allow the wrong form to bind.
 
 ## Write a claim before you write a rule
 
@@ -72,17 +72,17 @@ opening = run(
 
 A family description can supply the same holding states, count units and contact representation for both forms. Let each row name its own supported capacities, exclusions and unresolved choices. A run binds actual copies to rows. A copy that changes form keeps its history when the model declares continuity. A replacement molecule at the same address receives a new identity.
 
-Consider a different [record with 23 matches in a broad binding search and one under an exact designation](../parallel/rounds/R03/R03-A-113-Q6DN90/draft-02.md). A stricter query changes the evidence returned. It cannot consume 22 partners or establish the absence of an activity in the cell. Keep the search result in the evidence record. Change a biological state only through an explicit initialization or modeled occurrence.
+Consider a different record with 23 matches in a broad binding search and one under an exact designation. A stricter query changes the evidence returned. It cannot consume 22 partners or establish the absence of an activity in the cell. Keep the search result in the evidence record. Change a biological state only through an explicit initialization or modeled occurrence.
 
 ### Five questions worth asking at import
 
 1. **Which identifier is attached to this particular assertion?** Keep a blank form, a base accession explicitly used as a form and a processed product distinguishable.
 2. **What relation is asserted?** Presence, membership, activity, binding capacity and regulation permit different uses. A negative effect on a process differs from an assertion that a function is absent.
-3. **Which qualifications belong together?** In [OS9](../parallel/rounds/R03/R03-D-078-Q13438/draft-02.md) a partner and process restriction qualify one claim together. Moving one restriction to a neighboring claim changes its meaning.
+3. **Which qualifications belong together?** In OS9 a partner and process restriction qualify one claim together. Moving one restriction to a neighboring claim changes its meaning.
 4. **Why is the assertion supported?** Preserve the evidence code, reference, supporting identifier and extension as separate fields. A supporting identifier can point to an inference source. It need not be the interacting partner.
 5. **Which choice made this runnable?** Link each assumption to the law it enables. Let the author choose to withhold a disputed rule and name the outputs that depend on it.
 
-When positive and negative evidence genuinely apply to the same subject and context, keep both. The [DPEP3 comparison](../parallel/rounds/R03/synthesis-070/pairs.md#block-067) illustrates why. One run can withhold the disputed activity. Two other runs can explore the consequences of accepting different accounts. The evidence ledger stays the same in all three.
+When positive and negative evidence genuinely apply to the same subject and context, keep both. The DPEP3 comparison illustrates why. One run can withhold the disputed activity. Two other runs can explore the consequences of accepting different accounts. The evidence ledger stays the same in all three.
 
 ## What Python forced here
 
@@ -90,7 +90,7 @@ When positive and negative evidence genuinely apply to the same subject and cont
 - **Three ways to name a form.** `product("Q15078")` leaves the form blank. `product("Q15078", exact="Q15078")` uses the base accession as the form. A processed product carries its own identifier. The three are different values, so import question 1 cannot be skipped by accident.
 - **`~` is the recorded NOT.** `~alpha_tubulin_binding` is an explicit negative. Having no claim is a different statement.
 - **Merging forms invents a dispute.** `cdk5r1.disputes()` is empty. `cdk5r1.merging_forms().disputes()` holds one conflict that no source asserted.
-- **Not translated.** The link from a claim to the law it grounds, and the family description with one row for each form. No block on this page declares a rule. [G12](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** The link from a claim to the law it grounds, and the family description with one row for each form. No block on this page declares a rule.
 
 <!-- guide navigation -->
 

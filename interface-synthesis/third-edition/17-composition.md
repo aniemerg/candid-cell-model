@@ -1,6 +1,6 @@
 # Three contributors, one changing filament
 
-*Third edition. [Second edition of this page](../second-edition/17-composition.md). The Python comes from [`examples/ch17_marker`](../../python-framework/examples/ch17_marker/).*
+*Third edition. The Python comes from [`examples/ch17_marker`](../../python-framework/examples/ch17_marker/).*
 
 The [opening example](01-filament.md) gives the skeleton and exchange authors enough information to work together. Now invite someone who has read only their public declarations. They want a marker to attach when an uncapped filament first becomes large enough. Can they write their contribution without editing either existing component?
 
@@ -157,11 +157,11 @@ This short paragraph exposes the only additional agreements the marker needs in 
 
 ## What Python forced here
 
-- **Threshold.** The edition writes it as an `input` in the component and as a `parameter` in the run. Here it is a parameter with a declared value that the run may override. [I3](../../python-framework/DECISIONS.md#inconsistencies-found-in-the-second-edition)
-- **“Initially free”.** The marker's starting value moved to the run, with every other starting fact. [I4](../../python-framework/DECISIONS.md#inconsistencies-found-in-the-second-edition)
-- **Only a preventing write needs a joint rule.** Association enables binding at the same instant and needs none. The cap prevents attachment, so the order matters. [D12](../../python-framework/DECISIONS.md#decisions)
-- **A promise needs a port.** To promise no effect on the local pool, the marker declares a `supply` port it never reads. [G10](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **A reader cannot yet state the order question itself.** It appears only after a writer is composed. [P1](../../python-framework/DECISIONS.md#proposals)
+- **Threshold.** The edition writes it as an `input` in the component and as a `parameter` in the run. Here it is a parameter with a declared value that the run may override.
+- **“Initially free”.** The marker's starting value moved to the run, with every other starting fact.
+- **Only a preventing write needs a joint rule.** Association enables binding at the same instant and needs none. The cap prevents attachment, so the order matters.
+- **A promise needs a port.** To promise no effect on the local pool, the marker declares a `supply` port it never reads.
+- **A reader cannot yet state the order question itself.** It appears only after a writer is composed.
 
 <!-- guide navigation -->
 

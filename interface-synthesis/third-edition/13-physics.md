@@ -1,10 +1,10 @@
 # One pump, two ions and an electrical reader
 
-*Third edition. [Second edition of this page](../second-edition/13-physics.md). The Python comes from [`examples/ch13_physics`](../../python-framework/examples/ch13_physics/).*
+*Third edition. The Python comes from [`examples/ch13_physics`](../../python-framework/examples/ch13_physics/).*
 
 A transport author publishes sodium export. A chemistry author publishes ATP consumption. An electrical author supplies an outward current. What stops the simulator from counting three independent jobs?
 
-Give them one common extent of work. The [original pump exercise](../first-edition/01-pump.md) supplies the following cycle and a separate sodium return. The rates, stocks, membrane properties and clock are illustrative. This example tracks the named species and charge crossings only.
+Give them one common extent of work. The original pump exercise supplies the following cycle and a separate sodium return. The rates, stocks, membrane properties and clock are illustrative. This example tracks the named species and charge crossings only.
 
 ## Write the cycle once
 
@@ -125,7 +125,7 @@ An author can instead impose −50 mV throughout. The electrical account then ow
 
 ## A total can hide a transient
 
-The [KCND3 pair](../parallel/rounds/R03/R03-B-090-Q9UK17/draft-01.md) and [independent reading](../parallel/rounds/R03/R03-C-090-Q9UK17/draft-01.md) suggest a smaller question. Suppose 0.020 amol of potassium moves outward over two milliseconds. The charge is 1.9297 fC. What current will the next process see?
+The KCND3 pair and independent reading suggest a smaller question. Suppose 0.020 amol of potassium moves outward over two milliseconds. The charge is 1.9297 fC. What current will the next process see?
 
 | History | First millisecond, mean pA | Second millisecond, mean pA |
 | --- | ---: | ---: |
@@ -140,12 +140,12 @@ A current density requires area before it becomes current. A concentration rate 
 
 ## What Python forced here
 
-- **Charge belongs to the species.** `cell.stock(inside, "Na", amol, charge=+1)`. The notation's `derive` line is not written by anyone. It follows from the moves. [D27](../../python-framework/DECISIONS.md#decisions)
+- **Charge belongs to the species.** `cell.stock(inside, "Na", amol, charge=+1)`. The notation's `derive` line is not written by anyone. It follows from the moves.
 - **A move has two ends. `spend` and `form` have one.** The proton has a charge and no move, so it adds nothing to the crossing.
 - **The rate is arithmetic on amounts.** `capacity * atp / (half + atp)` is checked on import to be in amol/s. Adding `half` in another unit is an error.
 - **An extent is applied once.** `model.effects(pump.pump, 4 * amol)` lists every linked change of four accepted cycles. Transport, chemistry and charge read the same extent.
-- **Not computed.** The interval table, the capacity-zero comparison at 1 s and everything under voltage. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** Who owns voltage, capacitance, a current's time basis, an interval total against a finer profile, and connections that need area or volume. None has a notation block. [G26](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** The interval table, the capacity-zero comparison at 1 s and everything under voltage.
+- **Not translated.** Who owns voltage, capacitance, a current's time basis, an interval total against a finer profile, and connections that need area or volume. None has a notation block.
 
 <!-- guide navigation -->
 

@@ -1,12 +1,12 @@
 # Writing the same behavior two ways
 
-*Third edition. [Second edition of this page](../second-edition/time.md). The Python comes from [`examples/ch18_time`](../../python-framework/examples/ch18_time/).*
+*Third edition. The Python comes from [`examples/ch18_time`](../../python-framework/examples/ch18_time/).*
 
-[Filament example](01-filament.md) · [Authoring reference](authoring.md) · [Evidence](../second-edition/evidence.md)
+[Filament example](01-filament.md) · [Authoring reference](authoring.md)
 
 The author of a calcium pump wants to say how quickly it moves calcium. The author of a return path wants to supply an equation. Can they describe one patch of membrane without agreeing on which function runs first?
 
-[The supplied record](../behavior/stage-b/cards/04.md) describes inhibition of SERCA by unphosphorylated phospholamban in the membrane of the cardiac sarcoplasmic reticulum. It gives no rate for either form and leaves the effect of phosphorylation unresolved. Everything quantitative below is a teaching choice, as is the return path.
+The supplied record describes inhibition of SERCA by unphosphorylated phospholamban in the membrane of the cardiac sarcoplasmic reticulum. It gives no rate for either form and leaves the effect of phosphorylation unresolved. Everything quantitative below is a teaching choice, as is the return path.
 
 ## Start with two transfers
 
@@ -171,7 +171,7 @@ Subtract the return rate from the pump rate. The receiving amount obeys dS/dt = 
 
 ### A wrong answer that conserves calcium
 
-One [submitted table](../behavior/stage-b/work/B/open/04/draft-01.md) ended the last row with 5.554 and 4.446. The two numbers sum to 10. The [reviewer](../behavior/stage-b/work/B/open/04/review-01.md) caught the problem by checking the path totals. The pump moved 6 units and 4.446 returned. The receiving side gained 1.554, so its two initial units must have become **3.554**.
+One submitted table ended the last row with 5.554 and 4.446. The two numbers sum to 10. The reviewer caught the problem by checking the path totals. The pump moved 6 units and 4.446 returned. The receiving side gained 1.554, so its two initial units must have become **3.554**.
 
 The package makes that check. Supply the reported transfers P and R, and it recovers each holding from its balance. A reported holding that differs is caught, even when the two holdings still sum to ten.
 
@@ -188,7 +188,7 @@ A framework should let a reader ask *which transfers account for this change?* C
 
 ### When are the two descriptions interchangeable?
 
-The two independent authors chose matching laws over the range reached here. Their empty-source rules differ. [A](../behavior/stage-b/work/A/open/04/draft-01.md) allows simultaneous return to fund some pumping at C = 0. [B](../behavior/stage-b/work/B/open/04/draft-01.md) sets the pump rate to zero there. With ten units initially on the receiving side, a return rate of five and a pump request of two, the opening rates would differ. That check concerns the instant of contact. It gives no guarantee of a unique continuation at a discontinuity.
+The two independent authors chose matching laws over the range reached here. Their empty-source rules differ. One allows simultaneous return to fund some pumping at C = 0. The other sets the pump rate to zero there. With ten units initially on the receiving side, a return rate of five and a pump request of two, the opening rates would differ. That check concerns the instant of contact. It gives no guarantee of a unique continuation at a discontinuity.
 
 Before replacing one contribution with the other, say whether that boundary can occur, which rule applies there and what an observing process can see. This example supports equivalence for the two histories in the table. It leaves the wider replacement question open.
 
@@ -209,12 +209,12 @@ This is one proposed interpretation. The joint equations, histories of individua
 
 ## What Python forced here
 
-- **“1 U/T or 2 U/T by form” is a function.** `pump_request` takes the amount, the form and the two rates. It is called on real values in a test and applied to declared facts in the flow. [D24](../../python-framework/DECISIONS.md#decisions)
+- **“1 U/T or 2 U/T by form” is a function.** `pump_request` takes the amount, the form and the two rates. It is called on real values in a test and applied to declared facts in the flow.
 - **Shared unknowns belong to the problem.** `problem.variable("P", U, start=0)` declares each once. Three components receive them through ports. No component owns C or S.
-- **State and recovered values are told apart by what is declared.** P and R have a law and a start. C and S have neither, so the balances determine them. [D28](../../python-framework/DECISIONS.md#decisions)
+- **State and recovered values are told apart by what is declared.** P and R have a law and a start. C and S have neither, so the balances determine them.
 - **The holdings have one definition.** In the relations form C and S exist only through their balances. An independently editable copy cannot drift, because there is no copy.
-- **Not computed.** The table of P, R, C and S over time. The package checks its rows against the balances. It does not produce them. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** “While both sides remain positive”, the differing empty-source rules, and the four-step interpretation of immediate response. [G28](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** The table of P, R, C and S over time. The package checks its rows against the balances. It does not produce them.
+- **Not translated.** “While both sides remain positive”, the differing empty-source rules, and the four-step interpretation of immediate response.
 
 <!-- guide navigation -->
 

@@ -1,10 +1,10 @@
 # A job outlives its cell
 
-*Third edition. [Second edition of this page](../second-edition/16-inheritance.md). The Python comes from [`examples/ch16_inheritance`](../../python-framework/examples/ch16_inheritance/).*
+*Third edition. The Python comes from [`examples/ch16_inheritance`](../../python-framework/examples/ch16_inheritance/).*
 
 A carrier starts a job at 1 s. Its parent cell divides at 2 s. The job is due at 5 s. What should another author write to make it finish in the daughter that inherited the carrier?
 
-This is a wholly fictional software exercise adapted from the [first edition](../first-edition/16-division.md). The times, material, volume split and inheritance rules illustrate the interface. The molecular survey does not establish them as a model of human cell division.
+This is a wholly fictional software exercise adapted from the first edition. The times, material, volume split and inheritance rules illustrate the interface. The molecular survey does not establish them as a model of human cell division.
 
 ## Start with a claim on one whole piece
 
@@ -123,8 +123,8 @@ An alternative foundation keeps ownership as intervals. P owns k7 before 2 and L
 
 - **The job belongs to the world, not to a cell.** A division cannot copy it, and a restart finds it once.
 - **One delivery contract.** Only “to the current owner of the subject” is written. The chapter's other contracts are not.
-- **A stipulated event is a function the author applies.** `start_job`, `divide` and `complete` say what follows if each happens. Nothing schedules them. [D21](../../python-framework/DECISIONS.md#decisions)
-- **Not translated.** A stochastic split, ownership kept as intervals, and a restart between division and completion. [G20](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **A stipulated event is a function the author applies.** `start_job`, `divide` and `complete` say what follows if each happens. Nothing schedules them.
+- **Not translated.** A stochastic split, ownership kept as intervals, and a restart between division and completion.
 
 <!-- guide navigation -->
 

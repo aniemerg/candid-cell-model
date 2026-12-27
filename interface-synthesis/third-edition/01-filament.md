@@ -1,8 +1,8 @@
 # Can this filament still grow?
 
-*Third edition. [Second edition of this page](../second-edition/01-filament.md). The Python comes from [`examples/ch01_filament`](../../python-framework/examples/ch01_filament/).*
+*Third edition. The Python comes from [`examples/ch01_filament`](../../python-framework/examples/ch01_filament/).*
 
-[Contents](README.md) · [Authoring reference](authoring.md) · [Writing the same behavior two ways](time.md) · [Evidence and decisions](../second-edition/evidence.md) · [First edition](../first-edition/README.md)
+[Contents](README.md) · [Authoring reference](authoring.md) · [Writing the same behavior two ways](time.md)
 
 You are adding actin exchange to a model of the membrane skeleton. A colleague has already described how spectrin and adducin associate with a filament. You ask for the state of two cells after one unit of time.
 
@@ -16,7 +16,7 @@ You are adding actin exchange to a model of the membrane skeleton. A colleague h
 
 What did your colleague leave out?
 
-The [record for alpha–beta adducin](../behavior/stage-b/cards/01.md) describes binding to the spectrin–actin assembly. It also describes capping the fast-growing end of the filament, preventing both addition and loss. It leaves the time between binding and capping open. Our example uses the stated plasma membrane and tissue context. The record is an inferred reconstruction. **The timing, amounts and rates below are invented for teaching.**
+The record for alpha–beta adducin describes binding to the spectrin–actin assembly. It also describes capping the fast-growing end of the filament, preventing both addition and loss. It leaves the time between binding and capping open. Our example uses the stated plasma membrane and tissue context. The record is an inferred reconstruction. **The timing, amounts and rates below are invented for teaching.**
 
 Suppose it takes one unit of uninterrupted binding to cap the end. In cell 1 adducin has just bound. In cell 2 it bound at the start. You need to know whether the end is capped. Your colleague needs to remember when the binding began.
 
@@ -175,11 +175,11 @@ The central design question for this edition is **what must my contribution make
 
 ## What Python forced here
 
-- **Who owns an amount.** The edition gives two readings. Here the patch declares each amount as a shared balance and exchange contributes transfers to it. [D1](../../python-framework/DECISIONS.md#decisions)
-- **Asking which alternative holds.** `partner.is_(filament)` builds a condition. `==` is left to compare declarations. [D3](../../python-framework/DECISIONS.md#decisions)
-- **No Python `if` on the cell.** `if capped:` would be decided while the file is imported, before any cell exists. The type checker reports it. Conditions combine with `&`, `|` and `~`, and `when(condition, rate)` switches a rate. [D4](../../python-framework/DECISIONS.md#decisions)
-- **The run owns the start.** A wait that is already counting at the start needs its age, or the run's statement that waits start at zero. [D10](../../python-framework/DECISIONS.md#decisions)
-- **`observe` moved to the run.** The component publishes the records `add.total` and `remove.total`. The run asks for them. [I6](../../python-framework/DECISIONS.md#inconsistencies-found-in-the-second-edition)
+- **Who owns an amount.** The edition gives two readings. Here the patch declares each amount as a shared balance and exchange contributes transfers to it.
+- **Asking which alternative holds.** `partner.is_(filament)` builds a condition. `==` is left to compare declarations.
+- **No Python `if` on the cell.** `if capped:` would be decided while the file is imported, before any cell exists. The type checker reports it. Conditions combine with `&`, `|` and `~`, and `when(condition, rate)` switches a rate.
+- **The run owns the start.** A wait that is already counting at the start needs its age, or the run's statement that waits start at zero.
+- **`observe` moved to the run.** The component publishes the records `add.total` and `remove.total`. The run asks for them.
 
 <!-- guide navigation -->
 

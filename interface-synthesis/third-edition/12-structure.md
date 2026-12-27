@@ -1,12 +1,12 @@
 # A membrane can change without a count changing
 
-*Third edition. [Second edition of this page](../second-edition/12-structure.md). The Python comes from [`examples/ch12_structure`](../../python-framework/examples/ch12_structure/).*
+*Third edition. The Python comes from [`examples/ch12_structure`](../../python-framework/examples/ch12_structure/).*
 
 An author adds a local membrane connection. A reader counting separate regions reports no change. Did the author’s rule fail?
 
 ## Track a local connection and its consequences
 
-Two [independent](../parallel/rounds/R03/R03-B-099-Q8WXF7/draft-01.md) [ATL1 readings](../parallel/rounds/R03/R03-D-099-Q8WXF7/draft-01.md) distinguish fusion activity, ER organization and the actual occurrence being described. The following graph is a teaching representation. The same local event joins p and q in each start. Initially p connects to a and q connects to b.
+Two independent ATL1 readings distinguish fusion activity, ER organization and the actual occurrence being described. The following graph is a teaching representation. The same local event joins p and q in each start. Initially p connects to a and q connects to b.
 
 ```python
 history_I = Connections.of(("a", "p"), ("q", "b"))
@@ -28,7 +28,7 @@ A cargo rule that can only cross from p directly to q acquires a new option in b
 
 ## An opening can end before a compartment does
 
-In the [vesicle exercise](../first-edition/11-structure.md), v17 starts with ten cargo molecules and two membrane markers. The target surface has five markers. An inspection names v17 at 3 s. Compare two possible changes before that time.
+In the vesicle exercise, v17 starts with ten cargo molecules and two membrane markers. The target surface has five markers. An inspection names v17 at 3 s. Compare two possible changes before that time.
 
 | Question | Full merger with complete release | Opening that passes four and closes |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ For a sustained opening keep a connection with a lifetime. A transfer can debit 
 
 ## A perfect transfer curve can still be insufficient
 
-In [the granule example](../behavior/stage-a/work/D/05/draft-01.md), four units cross at two units per T from ½ to 2½. A recipient takes one unit the first time a unit has crossed in each opening. It has room for two.
+In the granule example, four units cross at two units per T from ½ to 2½. A recipient takes one unit the first time a unit has crossed in each opening. It has room for two.
 
 - One uninterrupted opening gives uptake at 1 only.
 - Close and reopen at 1½ with no change in transfer rate. The recipient acts at 1 and again at 2.
@@ -52,7 +52,7 @@ Every observation of cumulative crossing agrees. To express the recipient, publi
 
 ## What exactly detached?
 
-In the [COPI example](../parallel/rounds/R03/R03-C-194-CPX-7970/draft-01.md), the loss of a particular coat’s association with a vesicle says which link ended. It leaves the integrity of the coat itself, other coats and the fate of the cargo to separate rules. In the [COPII pair](../parallel/rounds/R03/R03-A-146-CPX-2360/draft-01.md), the inner cargo attachment at I can persist while the outer position facing I changes. The [second author](../parallel/rounds/R03/R03-D-146-CPX-2360/draft-01.md) represents this by relative positions. A single flag called “coated” cannot answer both questions.
+In the COPI example, the loss of a particular coat’s association with a vesicle says which link ended. It leaves the integrity of the coat itself, other coats and the fate of the cargo to separate rules. In the COPII pair, the inner cargo attachment at I can persist while the outer position facing I changes. A second account represents this by relative positions. A single flag called “coated” cannot answer both questions.
 
 When a structure changes, publish what persisted, what moved, what ended and which old addresses have new counterparts. Require every live reference to have a fate. Preserve past observations under their original identities.
 
@@ -60,7 +60,7 @@ When a structure changes, publish what persisted, what moved, what ended and whi
 
 - **The author writes the local connection.** Separate parts and independent loops are computed from the whole structure.
 - **Joining returns a new structure.** The structure before the event is still there for a reader who asks about the past.
-- **Not translated.** What a connection admits, how long it lasts, an opening with its own identity, and the fate of each thing that detaches. [G19](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** What a connection admits, how long it lasts, an opening with its own identity, and the fate of each thing that detaches.
 
 <!-- guide navigation -->
 

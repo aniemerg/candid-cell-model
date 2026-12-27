@@ -1,6 +1,6 @@
 # What happens when two processes spend the same material?
 
-*Third edition. [Second edition of this page](../second-edition/10-sharing.md). The Python comes from [`examples/ch10_sharing`](../../python-framework/examples/ch10_sharing/).*
+*Third edition. The Python comes from [`examples/ch10_sharing`](../../python-framework/examples/ch10_sharing/).*
 
 Write two perfectly reasonable rules. The first requests two units of a divisible resource per unit of time. The second requests one. There are four units in stock, no replenishment and a delivery ceiling of two per unit of time.
 
@@ -35,7 +35,7 @@ class Pool(Component):
     )
 ```
 
-These laws come from the fictional [A](../behavior/stage-a/work/A/06/draft-01.md) and [C](../behavior/stage-a/work/C/06/draft-01.md) teaching accounts. The molecular excerpt motivates a cost. It supplies no conversion into U or allocation policy.
+These laws come from two fictional teaching accounts written earlier. The molecular excerpt motivates a cost. It supplies no conversion into U or allocation policy.
 
 The two claimants are two instances of one class. Composed without the pool, the check asks the question this chapter opened with.
 
@@ -115,7 +115,7 @@ Changing only the starting stock leaves earned work identical at 1. Only the lar
 
 ## Let a local limit change someone else’s rate
 
-In [D’s example](../behavior/stage-a/work/D/06/draft-02.md) each user asks for two. The first finishes after earning 1½. Combined delivery is two while the pool exceeds two, one while positive at or below two, and zero when empty. Active users share equally.
+In another earlier example each user asks for two. The first finishes after earning 1½. Combined delivery is two while the pool exceeds two, one while positive at or below two, and zero when empty. Active users share equally.
 
 - From 0 to 1 each earns one out of the original four. Two remain.
 - From 1 to 2 each earns another half. One unit remains. The first claimant has finished.
@@ -131,11 +131,11 @@ If a solution must respect a ceiling and maximize some objective, publish the ob
 
 ## What Python forced here
 
-- **Every rate is a request.** A flow out of a stock states demand. `share`, published by the stock's owner, turns requests into grants. Neither claimant changes when the policy changes. [D26](../../python-framework/DECISIONS.md#decisions)
+- **Every rate is a request.** A flow out of a stock states demand. `share`, published by the stock's owner, turns requests into grants. Neither claimant changes when the policy changes.
 - **The credit is the flow's target.** Each granted unit leaves the supply and enters the claimant's work in one transfer. The notation's `commit` line needs no counterpart, because a flow debits and credits together.
 - **A stock with two claimants and no policy is an open finding.** The check reports it from the declarations. Nothing is divided by default.
-- **Not computed.** Work and stock at times 1 and 3, and when the pool first empties. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** A contributor's private stopping point that changes another's rate, grants of whole items, and an objective with its feasible set and tie policy. None has a notation block. [G25](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** Work and stock at times 1 and 3, and when the pool first empties.
+- **Not translated.** A contributor's private stopping point that changes another's rate, grants of whole items, and an objective with its feasible set and tie policy. None has a notation block.
 
 <!-- guide navigation -->
 

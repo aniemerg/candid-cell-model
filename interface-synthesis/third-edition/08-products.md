@@ -1,17 +1,17 @@
 # Which message belongs to this polymerase?
 
-*Third edition. [Second edition of this page](../second-edition/08-products.md). The Python comes from [`examples/ch08_products`](../../python-framework/examples/ch08_products/).*
+*Third edition. The Python comes from [`examples/ch08_products`](../../python-framework/examples/ch08_products/).*
 
 Two polymerases are occupied. Two RNA molecules are bound. Two copies of a factor each make one contact of each kind. How many polymerases have a factor bound to **their own** product?
 
-The [SCAF8 comparison](../parallel/rounds/R03/R03-B-104-Q9UPN6/draft-01.md) makes the bookkeeping visible. Separate records support RNA binding and binding to a feature of a polymerase. Whether the same copy does both on the same occasion is open. For a teaching test, supply complete contact lists and the following fictional pairings.
+The SCAF8 comparison makes the bookkeeping visible. Separate records support RNA binding and binding to a feature of a polymerase. Whether the same copy does both on the same occasion is open. For a teaching test, supply complete contact lists and the following fictional pairings.
 
 | Factor | Polymerase contacted | Its current product | RNA contacted in I | RNA contacted in II |
 | --- | --- | --- | --- | --- |
 | s1 | p1 | r1 | r1 | r2 |
 | s2 | p2 | r2 | r2 | r1 |
 
-In I both polymerases qualify. In II neither does. The number of factors with two contacts is two in both. The [independent survey reading](../parallel/rounds/R03/R03-C-104-Q9UPN6/draft-01.md) retains the uncertainty in the evidence about simultaneous binding. It would be a mistake to initialize the cell from the table without marking its assumptions.
+In I both polymerases qualify. In II neither does. The number of factors with two contacts is two in both. The independent survey reading retains the uncertainty in the evidence about simultaneous binding. It would be a mistake to initialize the cell from the table without marking its assumptions.
 
 ## Describe the product while it is being made
 
@@ -111,7 +111,7 @@ A run that represents only final transcript counts can answer a total product qu
 
 ## Where does a regulatory effect land?
 
-The [CIRBP pair](../parallel/rounds/R03/R03-B-114-Q14011/draft-01.md) and [its independent counterpart](../parallel/rounds/R03/R03-C-114-Q14011/draft-01.md) distinguish stabilization, translation-related effects, and the target sets to which those effects might apply. A shared publication cannot join those effects into a single causal history.
+The CIRBP pair and its independent counterpart distinguish stabilization, translation-related effects, and the target sets to which those effects might apply. A shared publication cannot join those effects into a single causal history.
 
 Try an editorial comparison. Two messages each produce one unit of an abstract output per time while present. Both would last one unit of time. A stabilizing influence grants r1 a second interval. A second influence completely suppresses production by one message throughout its lifetime.
 
@@ -122,15 +122,15 @@ Both starts have two messages, one stabilized and one suppressed. The overlap of
 
 ## A supply for new work can be distinct from existing stock
 
-The [RARS2 example](../parallel/rounds/R03/R03-D-106-Q5T160/draft-01.md) follows one carrier through a stipulated change of state. Without ATP a new charging completion fails its material requirement. An already charged carrier can still be present. A reader looking for eligible inventory asks about its current state. A process making another one must check its current inputs. Rechecking the production requirements every time someone reads the product could erase existing inventory.
+The RARS2 example follows one carrier through a stipulated change of state. Without ATP a new charging completion fails its material requirement. An already charged carrier can still be present. A reader looking for eligible inventory asks about its current state. A process making another one must check its current inputs. Rechecking the production requirements every time someone reads the product could erase existing inventory.
 
-The same distinction applies upstream. A [promoter coactivation example](../parallel/rounds/R03/R03-D-122-CPX-6802/draft-01.md) treats presence of a factor as a proposed requirement. Passing the check does not establish activation. A missing presence report leaves the check open. Give a subsequent writer the supported conditional result and the missing input, without assigning a default transcription rate.
+The same distinction applies upstream. A promoter coactivation example treats presence of a factor as a proposed requirement. Passing the check does not establish activation. A missing presence report leaves the check open. Give a subsequent writer the supported conditional result and the missing input, without assigning a default transcription rate.
 
 ## What Python forced here
 
 - **Two relations, two places.** `origin` is a field of the RNA, because it persists. `current_product` is asked of a snapshot, because it holds only while the job runs.
 - **No product is `nothing`.** A polymerase without a running job has a known absence, which the reader must handle before using the product.
-- **Not translated.** Where a regulatory effect lands, and a supply for new work kept apart from existing stock. Neither has a notation block. [G15](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** Where a regulatory effect lands, and a supply for new work kept apart from existing stock. Neither has a notation block.
 
 <!-- guide navigation -->
 

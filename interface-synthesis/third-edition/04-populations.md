@@ -1,12 +1,12 @@
 # Can I replace the molecules with counts?
 
-*Third edition. [Second edition of this page](../second-edition/04-populations.md). The Python comes from [`examples/ch04_populations`](../../python-framework/examples/ch04_populations/).*
+*Third edition. The Python comes from [`examples/ch04_populations`](../../python-framework/examples/ch04_populations/).*
 
 A junction model needs to know how many periplakin copies meet three conditions at once. You already keep the total for each condition. You even keep every pairwise overlap. Can you throw away the individual copy records?
 
 ## The four-copy test
 
-The [periplakin author](../parallel/rounds/R03/R03-B-046-O60437/draft-03.md) offers two invented snapshots. Four copies are named a through d. D means present at a particular desmosome, F means meeting a chosen intermediate-filament colocalization criterion, and C means bound to a cadherin. Treat the conditions as independently reported observations on the same copies.
+An earlier periplakin example offers two invented snapshots. Four copies are named a through d. D means present at a particular desmosome, F means meeting a chosen intermediate-filament colocalization criterion, and C means bound to a cadherin. Treat the conditions as independently reported observations on the same copies.
 
 | Selection | Snapshot I | Snapshot II | Counts I and II |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Suppose the summary retains four marks across two sites. In one cell the sites h
 | Doubly marked sites at the end | 1 | 1 |
 | Change in doubly marked site count | +1 | −1 |
 
-The [KDM4F reading](../parallel/rounds/R03/R03-B-041-A0A1W2PPD8/draft-01.md) supports the conditional distinction. It supplies no waiting law. If the next contributor only needs the number of marks removed, the smaller account works for these histories. For an author asking whether the intermediate population grew, retain the initial distribution or accumulate the signed changes by class.
+The KDM4F reading supports the conditional distinction. It supplies no waiting law. If the next contributor only needs the number of marks removed, the smaller account works for these histories. For an author asking whether the intermediate population grew, retain the initial distribution or accumulate the signed changes by class.
 
 ## What if we never knew the overlap?
 
@@ -77,14 +77,14 @@ def enough(candidates: Bounded[int], needed: int) -> Answer[bool]:
     return unknown("It depends on the overlap, which was never recorded.", needs="The joint count.")
 ```
 
-Keep the restriction on the shared population. Two readers cannot each pick a different overlap and call the results one cell. Even pairwise feasibility can fail to establish a joint arrangement, as the [three requests in IL12RB2](../parallel/rounds/R03/R03-B-026-Q99665/draft-01.md) demonstrate. A framework may store assignments, counts, or equations over counts. The test is whether one arrangement satisfies all the claims made together.
+Keep the restriction on the shared population. Two readers cannot each pick a different overlap and call the results one cell. Even pairwise feasibility can fail to establish a joint arrangement, as the three requests in IL12RB2 demonstrate. A framework may store assignments, counts, or equations over counts. The test is whether one arrangement satisfies all the claims made together.
 
 ## What Python forced here
 
 - **A class is the set of conditions a copy meets.** An empty class is simply absent from the counts.
-- **Named copies are a subset.** The edition allows disjoint counts or a marked subset. Python needed one. [D20](../../python-framework/DECISIONS.md#decisions)
+- **Named copies are a subset.** The edition allows disjoint counts or a marked subset. Python needed one.
 - **A change is a function from one population to the next.** It says what follows if the change happens. It has no law and no clock.
-- **Not translated.** The marks spread across two sites, and whether three requests can be met by one arrangement. [G16](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** The marks spread across two sites, and whether three requests can be met by one arrangement.
 
 <!-- guide navigation -->
 

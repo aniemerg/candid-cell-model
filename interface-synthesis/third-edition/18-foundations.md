@@ -1,6 +1,6 @@
 # Does the simulator need a step?
 
-*Third edition. [Second edition of this page](../second-edition/18-foundations.md). The Python comes from [`examples/ch19_foundations`](../../python-framework/examples/ch19_foundations/).*
+*Third edition. The Python comes from [`examples/ch19_foundations`](../../python-framework/examples/ch19_foundations/).*
 
 The first edition’s pump reads its fuel once a second. Sodium inside falls from 30 to 13 amol in two seconds. Now let the pump respond continuously. Nothing changes about what moves in a cycle. At two seconds the cell still has approximately 15.557 amol of sodium inside.
 
@@ -63,7 +63,7 @@ the start: 0 and 0      8 amol        30 amol        60 amol        70 amol     
 
 ## Change the numerical step alone
 
-The [earlier paper comparison](../first-edition/13-time.md) uses a left-edge constant-rate approximation. In the middle column a numerical boundary also refreshes the rate. In the last column a physical controller refreshes only on whole seconds, so intermediate numerical steps retain the previous value.
+The earlier paper comparison uses a left-edge constant-rate approximation. In the middle column a numerical boundary also refreshes the rate. In the last column a physical controller refreshes only on whole seconds, so intermediate numerical steps retain the previous value.
 
 | Step in s | Fresh every step, Na inside at 2 | Sensed once per second |
 | --- | ---: | ---: |
@@ -171,13 +171,13 @@ An author proposing a different foundation can replace the vocabulary throughout
 
 ## What Python forced here
 
-- **A start on a value the balances determine is a claim.** A, N and K each have a start and a balance. The check compares them. Supplying N = 31 is reported as an inconsistent start. [D28](../../python-framework/DECISIONS.md#decisions)
+- **A start on a value the balances determine is a claim.** A, N and K each have a start and a balance. The check compares them. Supplying N = 31 is reported as an inconsistent start.
 - **The `read` lines are `derive`.** Reading outside sodium changes nothing and cannot be assigned.
 - **The second block stays as mathematics.** It is derived from the model by substitution and integration. It is not a declaration, so it has no Python.
-- **Three outcomes are three types.** `Known` or `Bounded`, `Inconsistent`, and `Unresolved`. Linear balances are decided exactly with fractions. Anything else is unresolved. [D29](../../python-framework/DECISIONS.md#decisions)
+- **Three outcomes are three types.** `Known` or `Bounded`, `Inconsistent`, and `Unresolved`. Linear balances are decided exactly with fractions. Anything else is unresolved.
 - **A question about relations alone has no clock.** `run(model, label=...)` with no `until`.
-- **Not computed.** Sodium at two seconds, and the whole table of numerical steps. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** Nonlinear relations, the range of an answer when several unknowns stay free, and the three other foundations in the last table. [G29](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** Sodium at two seconds, and the whole table of numerical steps.
+- **Not translated.** Nonlinear relations, the range of an answer when several unknowns stay free, and the three other foundations in the last table.
 
 <!-- guide navigation -->
 

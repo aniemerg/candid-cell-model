@@ -1,12 +1,12 @@
 # Whose chance is it?
 
-*Third edition. [Second edition of this page](../second-edition/09-histories.md). The Python comes from [`examples/ch09_histories`](../../python-framework/examples/ch09_histories/).*
+*Third edition. The Python comes from [`examples/ch09_histories`](../../python-framework/examples/ch09_histories/).*
 
 One vesicle brings two receptors to a patch with one vacant place. Does a second receptor double the chance of capture? The answer depends on what the two copies experience together.
 
 ## An author who starts from individual events
 
-Use the [individual-occurrence manual](../behavior/stage-a/work/C/manual/draft-01.md). The supplied definitions distinguish delivery from trapping. The following connection and probabilities are invented.
+Take an earlier worked example that follows individual occurrences. The supplied definitions distinguish delivery from trapping. The following connection and probabilities are invented.
 
 ```python
 HALF = Fraction(1, 2)
@@ -70,7 +70,7 @@ In Python the scope of a draw is the place where it is made. `delivery_time` is 
 
 An equations author can describe probability over mutually exclusive configurations. For the **same** one-shot assumptions, move half the weight to “delivered” at ½, then at 1 split that weight between a filled and an empty patch. At 2 deliver the remaining half and at 2½ split it by the same conditional rule. Retire failed attempts. For two receptors the final weight on an occupied place is ¾. To ask which receptor won, split that occupied state by identity. Symmetry gives ⅜ to each winner.
 
-That is an editorial translation. In [the submitted equation example](../behavior/stage-a/work/B/01/draft-01.md), the author chose continuous rates instead. In numerical teaching time x, y and z denote the probabilities of undelivered, delivered with a free place, and captured. For a load of n,
+That is an editorial translation. In the submitted equation example, the author chose continuous rates instead. In numerical teaching time x, y and z denote the probabilities of undelivered, delivered with a free place, and captured. For a load of n,
 
 ```python
 class Capture(Component):
@@ -113,7 +113,7 @@ For one receptor the captured probability is 1 − (1 + t) exp(−t). For two it
 
 ## Select the participant before choosing its outcome
 
-The [NUDT3 comparison](../parallel/rounds/R04/R04-B-556/review-01.md) exposes a subtle error. One candidate has two possible outcomes and a second has one. In a teaching law that selects one of the two candidates uniformly and then chooses between the first candidate’s outcomes uniformly, the three outcomes have weights ¼, ¼ and ½. Sampling the three descriptions uniformly would make the first candidate win two thirds of the time. The rule must identify both the object of selection and the occasion.
+The NUDT3 comparison exposes a subtle error. One candidate has two possible outcomes and a second has one. In a teaching law that selects one of the two candidates uniformly and then chooses between the first candidate’s outcomes uniformly, the three outcomes have weights ¼, ¼ and ½. Sampling the three descriptions uniformly would make the first candidate win two thirds of the time. The rule must identify both the object of selection and the occasion.
 
 ```python
 OUTCOMES = {"first": ("first, outcome a", "first, outcome b"), "second": ("second, only outcome",)}
@@ -130,19 +130,19 @@ The first has weights ¼, ¼ and ½. In the second the first candidate wins with
 
 A decision already made must remain the same for everyone who depends on it. A pending wait needs its start or equivalent progress, its subject, eligibility and what interruption does. A random wait also needs its conditional law. For a wait known to finish at either 1 or 3, reaching 2 without finishing rules out the first possibility. Drawing again from the original pair could schedule an event in the past.
 
-For continuously changing risk, let an author supply a conditional rate λ in inverse time and let the state determine the exposure along the journey. In a model with a single such risk the probability of surviving an interval is exp(−∫λ dt) along the given path. A restart must condition on the actual elapsed history. If another event changes the path, the future rate may change too. A finite list of branch weights does not specify that general rule. This is a proposed mathematical option, beyond what the short [A manual](../behavior/stage-a/work/A/manual/draft-01.md) claims to cover.
+For continuously changing risk, let an author supply a conditional rate λ in inverse time and let the state determine the exposure along the journey. In a model with a single such risk the probability of surviving an interval is exp(−∫λ dt) along the given path. A restart must condition on the actual elapsed history. If another event changes the path, the future rate may change too. A finite list of branch weights does not specify that general rule. This is a proposed mathematical option, beyond what that earlier example claims to cover.
 
 Choose explicitly between continuing with the correct conditional distribution and reproducing an already selected trajectory exactly. The second can require saved random choices or equivalent reproducible state that the first does not need.
 
 ## What Python forced here
 
-- **A chance is a finite list of outcomes with exact weights.** `then` draws one choice and passes its outcome to the next. The structure of the code is the scope of each draw. [D30](../../python-framework/DECISIONS.md#decisions)
+- **A chance is a finite list of outcomes with exact weights.** `then` draws one choice and passes its outcome to the next. The structure of the code is the scope of each draw.
 - **“Once for vesicle V” is a position in the code.** The notation said it in words. Here a second delivery draw would need a second call, which a reader can see.
 - **A history is a record.** `History` holds when the load was delivered, when the attempt ended and who holds the place. Each question is a condition on that record.
 - **The equations hid a unit rate.** x′ = −x cannot be checked for units. The translation adds `rate = parameter(1 / T)`.
 - **The two descriptions stay two models.** Nothing in the package claims they agree. The chapter's point is that they do not.
-- **Not computed.** The captured probabilities at time 1 from the rate equations. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** What survives a pause, the conditional law of a wait on restart, a continuously changing risk and saved random choices. None has a notation block. [G24](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** The captured probabilities at time 1 from the rate equations.
+- **Not translated.** What survives a pause, the conditional law of a wait on restart, a continuously changing risk and saved random choices. None has a notation block.
 
 <!-- guide navigation -->
 

@@ -1,14 +1,14 @@
 # What can I contribute?
 
-*Third edition. [Second edition of this page](../second-edition/authoring.md). The Python comes from [`examples/ch20_authoring`](../../python-framework/examples/ch20_authoring/).*
+*Third edition. The Python comes from [`examples/ch20_authoring`](../../python-framework/examples/ch20_authoring/).*
 
-[Start with the filament](01-filament.md) · [Behavior and time](time.md) · [Decision record](../second-edition/evidence.md)
+[Start with the filament](01-filament.md) · [Behavior and time](time.md)
 
 Suppose another author wants your calcium channel. They might need to know that a particular protein form has a recorded activity, that an assembled channel is present in this membrane, that its pore is open, or that an ion has crossed it. Those questions call for four different contributions. Declaring the first should never cause the simulator to invent the fourth.
 
 ## Give the reader a name they can use
 
-Start with the [first edition’s declarations](../first-edition/17-reference.md). Add the following information wherever another contribution depends on it. A library can supply common declarations once for an entire family.
+Start with the declarations an earlier edition proposed. Add the following information wherever another contribution depends on it. A library can supply common declarations once for an entire family.
 
 | Write | What you mean | What the framework checks |
 | --- | --- | --- |
@@ -73,11 +73,11 @@ def outward_charge(passage: Passage) -> int:
 J = Passage("J")
 ```
 
-Adding the last reader reverses a sign convention and leaves both inventories untouched. A current would require a time basis. A law for future passages would require more again. The [channel example](../parallel/rounds/R03/R03-C-166-Q13936/draft-01.md) stipulates a crossing. The [separate pore example](../parallel/rounds/R03/R03-C-173-CPX-8864/draft-01.md) keeps a pore open and sets the driving force to zero. Its passive law gives zero net transport. That result alone cannot tell a reader whether the pore was closed.
+Adding the last reader reverses a sign convention and leaves both inventories untouched. A current would require a time basis. A law for future passages would require more again. The channel example stipulates a crossing. The separate pore example keeps a pore open and sets the driving force to zero. Its passive law gives zero net transport. That result alone cannot tell a reader whether the pore was closed.
 
 ## Tell the simulator when a condition matters
 
-In the [LIN7A scaffold example](../parallel/rounds/R03/R03-D-120-CPX-7744/draft-01.md), a particular interaction between CASK and LIN7A is required for formation. Suppose it is absent at a later observation. Should the simulator dismantle the scaffold?
+In the LIN7A scaffold example, a particular interaction between CASK and LIN7A is required for formation. Suppose it is absent at a later observation. Should the simulator dismantle the scaffold?
 
 | If the author means… | The simulator needs to… |
 | --- | --- |
@@ -89,7 +89,7 @@ Only the first reading is supported by that example. The other two are options a
 
 ## Specify what is shared
 
-An occurrence has participants and an occasion. A second account of the same attempt is another description. A second molecule may get an attempt of its own. In the [receptor example](../behavior/stage-a/work/C/01/draft-01.md), adding a report leaves the chance of capture by 1 at ¼. Adding a receptor changes it to ⅜. The two receptors share one delivery time.
+An occurrence has participants and an occasion. A second account of the same attempt is another description. A second molecule may get an attempt of its own. In the receptor example, adding a report leaves the chance of capture by 1 at ¼. Adding a receptor changes it to ⅜. The two receptors share one delivery time.
 
 Apply the same principle to unknowns. If a starting amount is an unknown x and one confirmed transfer adds one unit, publish the later amount as x + 1. The increment is exactly one. Drawing fresh starting amounts for the two observations destroys that conclusion. A common unknown can have no assigned probabilities at all.
 
@@ -99,9 +99,9 @@ A claim on material also needs a time. If an intact part is reserved at 1½ and 
 
 Try two detailed histories your proposed summary would merge. Can every allowed reader obtain the same answer now, after the same next change, and about the past it was promised? One disagreement is enough to narrow the summary’s scope.
 
-- Four known pairs include three documented members of larger complexes. Under complete coverage exactly one is outside. Under partial coverage zero or one is outside. Neither answer establishes use by a channel. [Follow the inventory](../parallel/rounds/R03/R03-A-073-P59768/draft-01.md).
-- Two adjacent releases can have exactly the same transfer curve as one long release. A recipient acting once per opening takes two units in the first history and one in the second. Publish the opening identity if it changes eligibility. [Follow the recipient](../behavior/stage-a/work/D/05/draft-01.md).
-- With two sites, starting mark counts of (1, 3) and (2, 2) can both end at (1, 2) after one removal. The number of doubly marked sites increased by one in the first history and decreased by one in the second. [Follow the population](../parallel/rounds/R03/R03-B-041-A0A1W2PPD8/draft-01.md).
+- Four known pairs include three documented members of larger complexes. Under complete coverage exactly one is outside. Under partial coverage zero or one is outside. Neither answer establishes use by a channel.
+- Two adjacent releases can have exactly the same transfer curve as one long release. A recipient acting once per opening takes two units in the first history and one in the second. Publish the opening identity if it changes eligibility.
+- With two sites, starting mark counts of (1, 3) and (2, 2) can both end at (1, 2) after one removal. The number of doubly marked sites increased by one in the first history and decreased by one in the second.
 
 When a requested answer is unavailable, tell the next author why. A missing baseline needs a value. An undefined property needs an applicable subject. A lost episode needs a richer record. Conflicting constraints may admit no state at all. Preserve the answers that still follow, and carry the uncertainty into any dependent rule.
 
@@ -227,11 +227,11 @@ Give the family’s subject and scope, shared law, required bindings, parameter 
 ## What Python forced here
 
 - **A passage is a record with an identity.** Both readers take the same `Passage`. The second reader is a function of the first, so the sign convention is reversed in one place and no inventory is touched.
-- **The template's `share` line has no counterpart.** “Stop at the first empty amount” is carried by `permitted`, which requires both amounts to be positive. [G5](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **The template's `share` line has no counterpart.** “Stop at the first empty amount” is carried by `permitted`, which requires both amounts to be positive.
 - **`needs policy` is `open_question`.** `model.open_questions()` lists it with its owner and the facts it concerns. It is text. No declaration closes it.
 - **The run's `choose` line is the default interpretation.** Continuous response and immediate settlement are recorded on the run. They do nothing until an engine reads them.
 - **`instantiate skeleton(F, E, S, A)` is a constructor call.** The run author sees every subject. Other components see only what the skeleton publishes.
-- **Not translated.** Three readings of when a condition matters, a reservation with a time, the kinds of value in the table of time bases, and what belongs in a library entry. [G30](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** Three readings of when a condition matters, a reservation with a time, the kinds of value in the table of time bases, and what belongs in a library entry.
 
 <!-- guide navigation -->
 

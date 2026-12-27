@@ -1,12 +1,12 @@
 # Where did the material go?
 
-*Third edition. [Second edition of this page](../second-edition/11-space.md). The Python comes from [`examples/ch11_space`](../../python-framework/examples/ch11_space/).*
+*Third edition. The Python comes from [`examples/ch11_space`](../../python-framework/examples/ch11_space/).*
 
 A glutamate reader wants to count reuptake events with a particular origin and destination. You know that five imports happened. Three started in the qualifying region and four ended in the qualifying compartment. How many took the whole route?
 
 ## A crossing has two ends
 
-The [SLC1A2 reading](../parallel/rounds/R03/R03-B-102-P43004/draft-01.md) distinguishes extrasynaptic origin and presynaptic cytosolic destination. Use the same five fictional transfers to answer every inventory and route query.
+The SLC1A2 reading distinguishes extrasynaptic origin and presynaptic cytosolic destination. Use the same five fictional transfers to answer every inventory and route query.
 
 | Crossing | Qualifying start | Qualifying end in history I | Qualifying end in history II |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ def whole_routes_from_totals(imports: int, qualifying_starts: int, qualifying_en
     return overlap(imports, qualifying_starts, qualifying_ends)
 ```
 
-The [independent reading](../parallel/rounds/R03/R03-C-102-P43004/draft-01.md) asks about coupled sodium movement. A specified coupling can supply a sodium debit and credit on that same occurrence. If the contribution covers glutamate only, sodium movement is unresolved. Assigning it zero would make a stronger claim.
+The independent reading asks about coupled sodium movement. A specified coupling can supply a sodium debit and credit on that same occurrence. If the contribution covers glutamate only, sodium movement is unresolved. Assigning it zero would make a stronger claim.
 
 ```python
 def moved(crossings: Iterable[Crossing], substance: str, *, covered: Iterable[str]) -> Answer[Quantity]:
@@ -91,7 +91,7 @@ def moved(crossings: Iterable[Crossing], substance: str, *, covered: Iterable[st
 
 For an inventory by organelle, named compartments may suffice. For contacts, supply adjacency. For location relative to a moving surface, supply a coordinate frame and a correspondence over time. For a concentration field, supply an amount distribution, geometry, boundary conditions and how each sensor samples it.
 
-Consider the [three-region example](../first-edition/08-space.md). A pocket initially contains 16 amol. The neighboring region has volume 2 fL and the deeper region has volume 8 fL. Both initially contain none. In the first second four amol enter the near region. In the second, one enters it and one travels onward. These transfers are supplied for this check.
+Consider the three-region example. A pocket initially contains 16 amol. The neighboring region has volume 2 fL and the deeper region has volume 8 fL. Both initially contain none. In the first second four amol enter the near region. In the second, one enters it and one travels onward. These transfers are supplied for this check.
 
 | Time | Pocket | Near | Deep | Near concentration | Deep concentration |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -103,9 +103,9 @@ At 2 s a merged cytosolic region has 5 amol in 10 fL, or 0.5 mM. A hypothetical 
 
 ## Exchange across one boundary
 
-In [one mitochondrial example](../parallel/rounds/R03/R03-A-140-P05141/draft-01.md), map the relative sides to intermembrane space and matrix. The model supplies this mapping, a single mitochondrion and a completed exchange. ATP counts on the two sides change from (3, 2) to (2, 3). ADP counts change from (1, 4) to (2, 3). Matrix ATP rises by one even though the matrix nucleotide total stays six. Make the two legs a single accepted change if the model requires them together.
+In one mitochondrial example, map the relative sides to intermembrane space and matrix. The model supplies this mapping, a single mitochondrion and a completed exchange. ATP counts on the two sides change from (3, 2) to (2, 3). ADP counts change from (1, 4) to (2, 3). Matrix ATP rises by one even though the matrix nucleotide total stays six. Make the two legs a single accepted change if the model requires them together.
 
-A second [transporter reading](../parallel/rounds/R03/R03-D-125-CPX-8186/draft-01.md) has an inward-facing state that remains occluded. Keep orientation, accessibility, occupancy and completed transfer distinct. A cargo can face its destination while a downstream reader there still cannot use it.
+A second transporter reading has an inward-facing state that remains occluded. Keep orientation, accessibility, occupancy and completed transfer distinct. A cargo can face its destination while a downstream reader there still cannot use it.
 
 ## What Python forced here
 
@@ -113,7 +113,7 @@ A second [transporter reading](../parallel/rounds/R03/R03-D-125-CPX-8186/draft-0
 - **“On the same occurrence” is one argument.** Both tests are applied to one crossing. A reader given two separate totals has no crossing to test, and gets a range.
 - **Coverage is stated.** `moved` is told which substances the contribution covers. An uncovered substance is unknown. It is never zero.
 - **Two place names were invented.** The edition's table says only whether an end qualifies. The examples call the others “other outside” and “other cell”.
-- **Not translated.** Adjacency, coordinate frames, concentration fields and the two legs of an exchange as one accepted change. [G14](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** Adjacency, coordinate frames, concentration fields and the two legs of an exchange as one accepted change.
 
 <!-- guide navigation -->
 

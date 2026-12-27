@@ -1,7 +1,6 @@
 # Writing a cell model
 
-**Third edition · The second edition's notation in Python · 26 December 2026**  
-[Second edition](../second-edition/README.md) · [The Python package](../../python-framework/README.md) · [Search the molecular survey](../second-edition/explore.html) · [First edition](../first-edition/README.md)
+**Third edition · The second edition's notation in Python · 26 December 2026**
 
 Two cells contain the same amount of actin. The same proteins are bound to both filaments. One filament can still grow. What must the author of the membrane skeleton tell the author of actin exchange?
 
@@ -15,9 +14,9 @@ This edition keeps the second edition's chapters, biology and numbers. Every blo
 
 ## How this edition is made
 
-`build.py` writes each page from three things: the second edition's prose, a list of changes for that chapter under [`changes/`](changes/), and code copied from [`python-framework/examples`](../../python-framework/examples/). Tests fail when a page is out of date, when a Python block does not come from a checked file, or when a printed result differs from what the package prints now. To audit a translation, read its change list.
+Each page is built from three things: the second edition's prose, a list of changes for that chapter, and code copied from [`python-framework/examples`](../../python-framework/examples/). Where the edition is built, tests fail when a page is out of date, when a Python block does not come from a checked file, or when a printed result differs from what the package prints. The second edition, the change lists and the build script are not part of this repository.
 
-Each chapter ends with **What Python forced here**: what the translation had to decide, what the package does not compute and what did not translate. The [decision record](../../python-framework/DECISIONS.md) collects them.
+Each chapter ends with **What Python forced here**: what the translation had to decide, what the package does not compute and what did not translate.
 
 ## Three ways to read
 
@@ -91,16 +90,8 @@ Each chapter ends with **What Python forced here**: what the translation had to 
 
 ## Evidence and limits
 
-These three chapters have no notation, so they were not copied. The links go to the second edition.
-
-22 · [Breadth of the model](../second-edition/21-coverage.md) — Revisit all 49 biological subjects and see what remains unsupported.
-
-23 · [What the corrections taught us](../second-edition/22-revisions.md) — Trace all 18 original returns through their independent rechecks.
-
-24 · [Evidence and limits](../second-edition/evidence.md) — See what was reviewed, what changed and which decisions remain open.
+The second edition closes with three chapters that have no notation, so they were not copied. They revisit all 49 biological subjects to see what remains unsupported, trace the original returns through their independent rechecks, and say what was reviewed, what changed and which decisions remain open.
 
 ## Where the examples come from
 
-For a closer look, browse [123 design questions](../second-edition/explore.html?status=question) drawn from every completed pair of readings after block 70. The reader also groups them by chapter. Each question is the second edition's suggestion for applying the chapter to the two readings. The [earlier 140 pairs](../parallel/rounds/R03/synthesis-070/pairs.md) retain their original comparisons.
-
-The [evidence index](../second-edition/explore.html) puts the reviewed molecular readings together by subject, with a separate entry for every assigned perspective that has a judgment. The [decision record](../second-edition/evidence.md) explains how earlier surveys, timing comparisons, first-draft corrections and unfinished work shaped the second edition. Interface proposals are open to replacement.
+The molecular examples in these chapters come from earlier work: a survey in which independent readings of molecular records were compared in pairs and reviewed. Earlier surveys, timing comparisons, first-draft corrections and unfinished work shaped the second edition. That material is not part of this repository. Interface proposals are open to replacement.

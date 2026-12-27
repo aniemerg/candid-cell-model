@@ -1,10 +1,10 @@
 # Where does a new function belong?
 
-*Third edition. [Second edition of this page](../second-edition/07-functions.md). The Python comes from [`examples/ch07_functions`](../../python-framework/examples/ch07_functions/).*
+*Third edition. The Python comes from [`examples/ch07_functions`](../../python-framework/examples/ch07_functions/).*
 
 A colleague has already supplied a flow for making RNA and another for removing it. You want to add repression. Can you change a parameter, or do you need a new process?
 
-The first question is *which result does the regulator change?* An [overnight expression record](../first-edition/07-regulation.md) connects GLI3R with repression of GLI1 expression under a stated signaling condition. It motivates a regulatory relationship. It leaves the affected product, subcellular route and numerical response to the model author.
+The first question is *which result does the regulator change?* An overnight expression record connects GLI3R with repression of GLI1 expression under a stated signaling condition. It motivates a regulatory relationship. It leaves the affected product, subcellular route and numerical response to the model author.
 
 ## Define what the caller will receive
 
@@ -94,7 +94,7 @@ scale production, switch on, R = 5 amol  0.5 amol/s  1.25 amol/s
 scale removal, switch on, R = 5 amol     2 amol/s    0.3125 amol/s
 ```
 
-A reviewer seeing only “reduces activity by 75%” cannot even determine which way R will go relative to the uncontrolled result. [The OS9 correction](../parallel/rounds/R03/R03-D-078-Q13438/review-02.md) adds a second warning. A process could occur less often with unchanged extent per occurrence. Name whether the target is a frequency, speed, probability, duration, capacity or final amount.
+A reviewer seeing only “reduces activity by 75%” cannot even determine which way R will go relative to the uncontrolled result. The OS9 correction adds a second warning. A process could occur less often with unchanged extent per occurrence. Name whether the target is a frequency, speed, probability, duration, capacity or final amount.
 
 ## Reuse, replace or add state
 
@@ -150,12 +150,12 @@ Keep calibrated parameters together. If a source gives admissible pairs (capacit
 
 ## What Python forced here
 
-- **A function is called on real values.** `adjust(2 amol/s, True, 0.25)` runs in a test and returns 0.5 amol/s. Inside a rate, `adjust.of(...)` applies the same function to declared facts, and the framework records what it reads. [D24](../../python-framework/DECISIONS.md#decisions)
-- **The control is a component and its target is a port.** The notation wrote `target make.rate` inside the control. In Python the run wires the target, so changing only the target is changing one argument. [D25](../../python-framework/DECISIONS.md#decisions)
+- **A function is called on real values.** `adjust(2 amol/s, True, 0.25)` runs in a test and returns 0.5 amol/s. Inside a rate, `adjust.of(...)` applies the same function to declared facts, and the framework records what it reads.
+- **The control is a component and its target is a port.** The notation wrote `target make.rate` inside the control. In Python the run wires the target, so changing only the target is changing one argument.
 - **The valid range is checked twice.** `parameter(0.25, within=(0, 1))` is checked where it is declared, and again when a run overrides the value.
 - **Precursors and products are named as external.** A flow needs two ends. `external("precursors")` says that material crosses the modeled boundary and that no stock of it is kept.
-- **Not computed.** The final amounts in the table need time to advance. [G21](../../python-framework/DECISIONS.md#what-did-not-translate)
-- **Not translated.** A table of rates keyed by exact form, a fitted curve with its extrapolation policy, a remembered signal and calibrated parameters kept together. None has a notation block. [G23](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not computed.** The final amounts in the table need time to advance.
+- **Not translated.** A table of rates keyed by exact form, a fitted curve with its extrapolation policy, a remembered signal and calibrated parameters kept together. None has a notation block.
 
 <!-- guide navigation -->
 

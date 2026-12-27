@@ -1,6 +1,6 @@
 # How to interpret a contribution
 
-*Third edition. [Second edition of this page](../second-edition/20-runtime.md). The Python comes from [`examples/ch17_marker`](../../python-framework/examples/ch17_marker/).*
+*Third edition. The Python comes from [`examples/ch17_marker`](../../python-framework/examples/ch17_marker/).*
 
 An author writes a wait of two seconds. A colleague writes a continuous supply. At exactly two seconds a third contribution withdraws something the waiting job needs. Is there a result? This page specifies the proposed default for a run that combines continuous change and discrete occurrences. Other mathematical accounts must say which of these promises they make.
 
@@ -70,10 +70,10 @@ The last line is justified because the example explicitly rules out feedback fro
 - **This page specifies an engine.** None exists. `Run.execute()` raises `ExecutionUnavailable` and names what an engine would need.
 - **Part of “Before time starts” is checked now.** Names bind to declared subjects and facts. Units agree at every connection. Every fact has a starting value or a stated reason it is unknown. Linear relations are tested together. An event whose condition another author's event can defeat at the same instant is reported.
 - **A failure is a record.** `Diagnostic` has a code, a severity, a question, a reason and what is needed. The text block is its `render()`.
-- **Not translated.** Everything between two observations and at the boundary, and the table of repeatable checks of a saved state. [G31](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **Not translated.** Everything between two observations and at the boundary, and the table of repeatable checks of a saved state.
 
 <!-- guide navigation -->
 
 ---
 
-[← Authoring reference](authoring.md) · [Contents](README.md) · [Breadth of the model →](../second-edition/21-coverage.md)
+[← Authoring reference](authoring.md) · [Contents](README.md)

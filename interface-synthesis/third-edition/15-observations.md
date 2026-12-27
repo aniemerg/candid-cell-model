@@ -1,12 +1,12 @@
 # What did the observer actually see?
 
-*Third edition. [Second edition of this page](../second-edition/15-observations.md). The Python comes from [`examples/ch15_observations`](../../python-framework/examples/ch15_observations/).*
+*Third edition. The Python comes from [`examples/ch15_observations`](../../python-framework/examples/ch15_observations/).*
 
 The same experimenter writes down “three arrivals” twice. In one record the three arrivals belong to two visitors. In another, three different visitors arrived and one left. Does either statement tell you how many molecules are present now?
 
 ## Define the observation before the storage
 
-The [GNL3L correction](../parallel/rounds/R03/R03-B-085-Q9NVN8/draft-02.md) separates a regulator from a hypothetical visitor P named through a process input. A reporter refers to the union of the modeled telomeric regions. Specify that crossing between two members of this union without leaving it is internal.
+The GNL3L correction separates a regulator from a hypothetical visitor P named through a process input. A reporter refers to the union of the modeled telomeric regions. Specify that crossing between two members of this union without leaving it is internal.
 
 ```python
 @dataclass(frozen=True)
@@ -63,19 +63,19 @@ Start empty. Read + as entry and − as departure. The histories are teaching ex
 | +a +b +c −c | 3 | 3 | 2 |
 | +a −a +a +b | 3 | 2 | 2 |
 
-The three functions return the numbers in this table for the three histories. When only the entry records from the first two histories survive, the final count cannot be reconstructed. `final_occupants` then returns an unknown value that names what is missing. The type checker makes the author face that case: `len(record.departures)` is an error until the missing record has been ruled out. The [first judgment](../parallel/rounds/R03/R03-B-085-Q9NVN8/review-01.md) caught exactly this missing input. A later reader could request the endpoint inventory directly. Full history is one solution among several.
+The three functions return the numbers in this table for the three histories. When only the entry records from the first two histories survive, the final count cannot be reconstructed. `final_occupants` then returns an unknown value that names what is missing. The type checker makes the author face that case: `len(record.departures)` is an error until the missing record has been ruled out. An earlier review caught exactly this missing input. A later reader could request the endpoint inventory directly. Full history is one solution among several.
 
 ## Initial state is a separate contribution
 
 A model specifies what can exist. A run selects a cell and supplies its initial state. Observations constrain that choice through a relationship between the simulated quantity and the recorded signal.
 
-Suppose each of five visitors present is independently detected with probability 0.4. No false positives occur. The expected signal is two visitors. The probability of recording zero is 0.6⁵, about 7.8%. If the detector covers none of the relevant region, zero is uninformative under this model. If every copy is observed perfectly across the entire region, zero excludes all five. The [initialization exercise](../first-edition/15-observation.md) shows why an observation needs an explicit coverage claim.
+Suppose each of five visitors present is independently detected with probability 0.4. No false positives occur. The expected signal is two visitors. The probability of recording zero is 0.6⁵, about 7.8%. If the detector covers none of the relevant region, zero is uninformative under this model. If every copy is observed perfectly across the entire region, zero excludes all five. The initialization exercise shows why an observation needs an explicit coverage claim.
 
 When two fits remain possible, retain both starts with their common restrictions, choose a documented teaching start, or provide weights with grounds. The measurement alone does not authorize drawing a different starting population for each reader.
 
 ## Give comparisons a denominator
 
-In [CPX-26720](../parallel/rounds/R03/R03-D-118-CPX-26720/draft-01.md), the reported reduction in association leaves a denominator open. Suppose a reference has ten eligible intermediates, six occupied. A comparison has five, three occupied. Total association halved. The occupied fraction stayed at 60%. An alternative with ten intermediates and three occupied has the same final total and a different occupancy fraction. If no intermediates exist, an occupancy fraction is undefined. State whether a comparison uses the same cohort across time or selects a fresh denominator in each cell.
+In CPX-26720, the reported reduction in association leaves a denominator open. Suppose a reference has ten eligible intermediates, six occupied. A comparison has five, three occupied. Total association halved. The occupied fraction stayed at 60%. An alternative with ten intermediates and three occupied has the same final total and a different occupancy fraction. If no intermediates exist, an occupancy fraction is undefined. State whether a comparison uses the same cohort across time or selects a fresh denominator in each cell.
 
 ## Return the most informative answer available
 
@@ -114,14 +114,14 @@ def what_the_author_can_do(answer: Answer[int]) -> str:
             assert_never(answer)
 ```
 
-The [closed-pair comparison](../parallel/rounds/R03/synthesis-070/examples.md) shows that even an exact change can coexist with an unknown absolute value. Store that relation. Reports are passive by default. If observing displaces a client, consumes a molecule or alters eligibility, write a separate intervention with its own timing and effects.
+The closed-pair comparison shows that even an exact change can coexist with an unknown absolute value. Store that relation. Reports are passive by default. If observing displaces a client, consumes a molecule or alters eligibility, write a separate intervention with its own timing and effects.
 
 ## What Python forced here
 
-- **A question about a supplied record is a typed function.** It reads a record class whose fields are what was kept. The type checker confirms it uses only those fields. [D19](../../python-framework/DECISIONS.md#decisions)
+- **A question about a supplied record is a typed function.** It reads a record class whose fields are what was kept. The type checker confirms it uses only those fields.
 - **A missing record has a type.** `departures` is a tuple of crossings or `Unknown`. Python's `None`, `0` and an exception would each merge two rows of the answer table.
-- **One `Unknown`.** A starting value that was not supplied and an answer that cannot be reconstructed are the same type, with a reason and what would supply it. [D2](../../python-framework/DECISIONS.md#decisions)
-- **Not translated.** The detection model, the denominators of a comparison, and an observation that disturbs what it reads. [G13](../../python-framework/DECISIONS.md#what-did-not-translate)
+- **One `Unknown`.** A starting value that was not supplied and an answer that cannot be reconstructed are the same type, with a reason and what would supply it.
+- **Not translated.** The detection model, the denominators of a comparison, and an observation that disturbs what it reads.
 
 <!-- guide navigation -->
 
