@@ -863,7 +863,10 @@ class Method:
 
 def accurate(tolerance: Number = Fraction(1, 10**9)) -> Method:
     """Follow each continuous law to a relative tolerance. The engine chooses its own steps."""
-    return Method("accurate", None, exact(tolerance))
+    asked = exact(tolerance)
+    if not 0 < asked < 1:
+        raise ValueError(f"A relative tolerance lies between zero and one. {tolerance} does not.")
+    return Method("accurate", None, asked)
 
 
 def left_edge(step: Quantity) -> Method:

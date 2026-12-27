@@ -154,8 +154,11 @@ def test_a_threshold_is_located_inside_numerical_integration() -> None:
     assert isinstance(rang, Approximate), "S = 4 − 2 exp(−t/2) reaches 3 at t = 2 ln 2"
     assert isinstance(rang.value, tuple) and len(rang.value) == 1
     assert abs(float(rang.value[0].value) - 2 * log(2)) < 1e-7
-    assert result.value(alarm.raised, 1.3 * T) == Known(False)
-    assert result.value(alarm.raised, 1.5 * T) == Known(True)
+    # The alarm's condition was followed numerically, so its flag is approximate too.
+    before_it, after_it = result.value(alarm.raised, 1.3 * T), result.value(alarm.raised, 1.5 * T)
+    assert isinstance(before_it, Approximate) and before_it.value is False
+    assert isinstance(after_it, Approximate) and after_it.value is True
+    assert result.value(alarm.raised, 0 * T) == Known(False), "the supplied start is exact"
     # Locating the alarm leaves the calcium history unchanged.
     assert about(result.value(calcium.S), 6) == about(calcium.edited.execute().value(calcium.S), 6)
 

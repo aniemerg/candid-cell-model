@@ -434,6 +434,10 @@ class Amount:
         """Comparisons this amount depends on, through a condition passed to a function."""
         return iter(())
 
+    def _affine(self, resolve: Resolver) -> bool:
+        """Whether this amount is a straight line in the facts it reads."""
+        return True
+
 
 Operand = Amount | Quantity | int | float | Fraction
 
@@ -491,6 +495,15 @@ class Arithmetic(Amount):
     def _margins(self, resolve: Resolver) -> Iterator[Margin]:
         yield from self.left._margins(resolve)
         yield from self.right._margins(resolve)
+
+    def _affine(self, resolve: Resolver) -> bool:
+        if not (self.left._affine(resolve) and self.right._affine(resolve)):
+            return False
+        if self.op in "+-":
+            return True
+        fixed_left = not any(self.left._reads(resolve))
+        fixed_right = not any(self.right._reads(resolve))
+        return fixed_right if self.op == "/" else (fixed_left or fixed_right)
 
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         left, right = self.left._value(snapshot, resolve), self.right._value(snapshot, resolve)
@@ -623,6 +636,7 @@ class Compare(Condition):
             comparison=self.comparison,
             reads=tuple(sorted(set(self._reads(resolve)))),
             value=value,
+            affine=difference._affine(resolve),
         )
 
     def _holds(self, snapshot: Snapshot, resolve: Resolver) -> bool | None:
@@ -664,6 +678,13 @@ class Rate:
         margins = list(self.value._margins(resolve))
         if condition is not None:
             margins += condition.margins
+        value_reads = tuple(sorted(set(self.value._reads(resolve))))
+
+        def active(snapshot: Snapshot) -> tuple[str, ...]:
+            if self.condition is not None and self.condition._holds(snapshot, resolve) is False:
+                return ()
+            return value_reads
+
         return RateInfo(
             text=text,
             reads=tuple(sorted(reads)),
@@ -672,8 +693,9 @@ class Rate:
             condition=condition,
             parameters=tuple(sorted(parameters)),
             value=value,
-            value_reads=tuple(sorted(set(self.value._reads(resolve)))),
+            value_reads=value_reads,
             margins=tuple(margins),
+            active=active,
         )
 
 
@@ -798,6 +820,9 @@ class Applied(Amount):
         for a in self.arguments:
             yield from a._margins(resolve)
 
+    def _affine(self, resolve: Resolver) -> bool:
+        return not any(self._reads(resolve))  # what a Python function does is not visible
+
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         values: list[Quantity | bool] = []
         for a in self.arguments:
@@ -829,6 +854,9 @@ class Baseline(Amount):
 
     def _reads(self, resolve: Resolver) -> Iterator[str]:
         return iter(())
+
+    def _affine(self, resolve: Resolver) -> bool:
+        return False  # the baseline is another author's rate, of any form
 
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(f"{resolve.name(self.flow)}.baseline")

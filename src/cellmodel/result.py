@@ -12,6 +12,7 @@ histories, and a question they answer differently gets ``Alternatives``.
 from __future__ import annotations
 
 import json
+from typing import Any
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
@@ -73,12 +74,30 @@ class Saved:
     blocked: Mapping[str, Lost]
     choices: tuple[str, ...]
     inexact_since: Fraction | None
+    findings: tuple[Diagnostic, ...] = ()
+    stopped: bool = False
+    tainted: frozenset[str] = frozenset()
+    late: frozenset[str] = frozenset()
+    time_exact: bool = True
+    coarse: bool = False
+    inexact_waits: frozenset[str] = frozenset()
 
     def branch(self) -> Branch:
         return Branch(
             time=self.time.value,
             values=dict(self.values),
-            waits={k: Wait(q.value, counting) for k, (q, counting) in self.waits.items()},
+            waits={
+                k: Wait(q.value, counting, k not in self.inexact_waits)
+                for k, (q, counting) in self.waits.items()
+            },
+            findings=list(self.findings),
+            stopped=self.stopped,
+            tainted=set(self.tainted),
+            late=set(self.late),
+            late_at=self.time.value,
+            now_exact=self.time_exact,
+            coarse=self.coarse,
+            resumed=True,
             lost=dict(self.lost),
             gaps={k: list(v) for k, v in self.gaps.items()},
             approx=dict(self.approx),
@@ -122,6 +141,13 @@ class Saved:
                 "blocked": {k: _lost_out(v) for k, v in self.blocked.items()},
                 "choices": list(self.choices),
                 "inexact_since": None if self.inexact_since is None else str(self.inexact_since),
+                "findings": [_finding_out(f) for f in self.findings],
+                "stopped": self.stopped,
+                "tainted": sorted(self.tainted),
+                "late": sorted(self.late),
+                "time_exact": self.time_exact,
+                "coarse": self.coarse,
+                "inexact_waits": sorted(self.inexact_waits),
             },
             indent=2,
             sort_keys=True,
@@ -159,6 +185,13 @@ class Saved:
             blocked={k: _lost_in(v) for k, v in raw["blocked"].items()},
             choices=tuple(raw["choices"]),
             inexact_since=None if raw["inexact_since"] is None else Fraction(raw["inexact_since"]),
+            findings=tuple(_finding_in(f) for f in raw["findings"]),
+            stopped=bool(raw["stopped"]),
+            tainted=frozenset(raw["tainted"]),
+            late=frozenset(raw["late"]),
+            time_exact=bool(raw["time_exact"]),
+            coarse=bool(raw["coarse"]),
+            inexact_waits=frozenset(raw["inexact_waits"]),
         )
 
 
@@ -192,6 +225,32 @@ def _discrete(raw: object) -> bool | str | Nothing:
     found = _in(raw)
     assert not isinstance(found, (Quantity, Unknown))
     return found
+
+
+def _finding_out(finding: Diagnostic) -> dict[str, object]:
+    return {
+        "code": finding.code,
+        "severity": finding.severity.value,
+        "where": list(finding.where),
+        "question": finding.question,
+        "because": finding.because,
+        "needed": finding.needed,
+        "still_known": list(finding.still_known),
+        "at": None if finding.at is None else _out(finding.at),
+    }
+
+
+def _finding_in(raw: dict[str, Any]) -> Diagnostic:
+    return Diagnostic(
+        raw["code"],
+        Severity(raw["severity"]),
+        tuple(raw["where"]),
+        raw["question"],
+        raw["because"],
+        raw["needed"],
+        tuple(raw["still_known"]),
+        None if raw["at"] is None else _quantity(raw["at"]),
+    )
 
 
 def _lost_out(lost: Lost) -> list[str]:
@@ -245,7 +304,9 @@ class History:
         at, known = next(step for step in reversed(segment.steps) if step[0] <= time)
         numbers = [float(known[k]) for k in keys]
         if at != time:
-            slope, _ = self.engine.slope_function(segment.start, segment.slope, segment.mode, keys)
+            slope, _ = self.engine.slope_function(
+                segment.start, segment.slope, segment.mode, keys, segment.rates
+            )
             numbers, _ = numeric.step(slope, float(at - segment.t0), numbers, float(time - at))
         for key, number in zip(keys, numbers):
             old = segment.start[key]
@@ -257,7 +318,9 @@ class History:
         """Every carried value at one time, and the stretch it lies in."""
         if before and time == self.start:
             first = self.branch.segments[0] if self.branch.segments else None
-            return None if first is None else (dict(self.branch.opening), first)
+            if first is None or self.branch.resumed:
+                return None  # a resumed result begins with the checkpoint already settled
+            return dict(self.branch.opening), first
         segment = self._segment(time, before)
         return None if segment is None else (self._values(segment, time), segment)
 
@@ -313,7 +376,8 @@ class History:
                 if o.event == event and not o.cancelled and (o.time < time or (o.time == time and not before))
             ]
             times = tuple(engine.quantity(o.time) for o in when)
-            return Known(times) if all(o.exact for o in when) else Approximate(times, how)
+            searched = self._approximate({key}, time)
+            return Approximate(times, how) if searched or not all(o.exact for o in when) else Known(times)
         if key in engine.derives:
             derive = engine.derives[key]
             assert derive.value is not None
@@ -341,7 +405,7 @@ class History:
             return self._why_lost(key, time)
         carried = values[key]
         assert not isinstance(carried, Unknown)
-        if isinstance(carried, Quantity) and self._approximate({key}, time):
+        if self._approximate({key}, time):
             return Approximate(carried, how)
         return Known(carried)
 
@@ -383,13 +447,14 @@ class History:
         if found is None:
             return Inapplicable(f"{engine.quantity(time)} is outside the run.")
         values, segment = found
-        if segment.numeric and time != segment.t0:
-            rates = engine.rates(engine.snapshot(values, segment.mode), segment.mode)
-        else:
+        opening = not segment.numeric or time == segment.t0
+        if opening:
             rates = segment.rates
+        else:
+            rates = engine.rates(engine.snapshot(values, segment.mode), segment.mode)
         if key in segment.mode.retired:
             return Inapplicable(f"{key} has ended. Its stopping condition was met.")
-        rate = rates.get(key)
+        rate = None if key in segment.blocked else rates.get(key)
         if rate is None:
             blocked = self.branch.blocked.get(key)
             if blocked is not None:
@@ -398,22 +463,38 @@ class History:
             if asked:
                 return Unknown(f"{asked[0].question} {asked[0].because}", asked[0].needed)
             return Unknown(f"The rate of {key} reads a value that is not known.")
-        if segment.numeric and self._approximate(self._through_balances(set(engine.depends[key]), segment), time):
-            return Approximate(rate, engine.method_text())
-        return Known(rate)
+        inputs = self._through_balances(set(engine.depends[key]), segment)
+        approximate = (
+            engine.numerical_grid  # a rate held over a numerical step stands in for a moving one
+            or (segment.mode.held is not None and self.branch.coarse)
+            or (not opening and bool(inputs & set(segment.numeric)))
+            or (opening and key in segment.curved)
+            or self._approximate(inputs, time)
+        )
+        return Approximate(rate, engine.method_text()) if approximate else Known(rate)
 
     def first_time(self, condition: ConditionInfo) -> Answer[Quantity | Nothing]:
-        """The first instant in the run at which a condition holds."""
+        """The first instant in the run at which a condition holds.
+
+        A strict comparison has no first instant. The answer is then the
+        instant from which it holds. On a stretch of constant rates a condition
+        made of straight-line comparisons is decided exactly. Any other is
+        searched, and the answer is approximate.
+        """
         engine = self.engine
         holds = condition.holds
         assert holds is not None
-
-        def timed(time: Fraction) -> Answer[Quantity | Nothing]:
-            at = engine.quantity(time)
-            return Known(at) if self._exact_time(time) else Approximate(at, engine.method_text())
+        how = engine.method_text()
+        searched = False
 
         def judged(segment: Segment, time: Fraction) -> bool | None:
             return holds(engine.snapshot(self._values(segment, time), segment.mode))
+
+        def timed(time: Fraction, segment: Segment, exact: bool) -> Answer[Quantity | Nothing]:
+            at = engine.quantity(time)
+            reads = self._through_balances(set(condition.reads), segment)
+            sure = exact and not searched and self._exact_time(time) and not self._approximate(reads, time)
+            return Known(at) if sure else Approximate(at, how)
 
         for segment in self.branch.segments:
             now = judged(segment, segment.t0)
@@ -422,43 +503,87 @@ class History:
                     f"The condition reads a value that is not known from {engine.quantity(segment.t0)}."
                 )
             if now:
-                return timed(segment.t0)
-            if segment.t1 == segment.t0:
+                return timed(segment.t0, segment, True)
+            span = segment.t1 - segment.t0
+            if span == 0:
                 continue
-            if not segment.numeric:
+            straight = not segment.numeric and all(m.affine for m in condition.margins)
+            if straight:
+                # Each comparison is a straight line here, so the truth of the condition can
+                # change only where one of them crosses zero. Judge every piece between.
                 eps = engine.epsilon(self.until)
-                points = [
-                    engine.snapshot(_shifted(segment.start, segment.slope, k * eps), segment.mode)
-                    for k in range(2)
-                ]
-                offsets: set[Fraction] = set()
+                base = engine.snapshot(segment.start, segment.mode)
+                near = engine.snapshot(_shifted(segment.start, segment.slope, eps), segment.mode)
+                cuts: set[Fraction] = set()
                 for margin in condition.margins:
                     assert margin.value is not None
-                    g0, g1 = margin.value(points[0]), margin.value(points[1])
+                    g0, g1 = margin.value(base), margin.value(near)
                     if g0 is None or g1 is None or g1.value == g0.value:
                         continue
                     offset = -g0.value * eps / (g1.value - g0.value)
-                    if 0 < offset <= segment.t1 - segment.t0:
-                        offsets.add(offset)
-                for offset in sorted(offsets):
-                    if judged(segment, segment.t0 + offset):
-                        return timed(segment.t0 + offset)
+                    if 0 < offset < span:
+                        cuts.add(offset)
+                edges = [Fraction(0), *sorted(cuts), span]
+                for low, high in zip(edges, edges[1:]):
+                    if low and judged(segment, segment.t0 + low):
+                        return timed(segment.t0 + low, segment, True)
+                    if judged(segment, segment.t0 + (low + high) / 2):
+                        return timed(segment.t0 + low, segment, True)
                 continue
+            # Integrated amounts, or a comparison that is not a straight line: search.
+            searched = True
+            if segment.numeric:
+                times = [at for at, _ in segment.steps]
+            else:
+                times = [segment.t0 + span * i / 256 for i in range(257)]
             earlier = segment.t0
-            for later, _ in segment.steps[1:]:
+            for later in times[1:]:
                 if judged(segment, later):
                     low, high = earlier, later
                     for _ in range(50):
-                        middle = (low + high) / 2
+                        middle = Fraction((float(low) + float(high)) / 2)
                         if judged(segment, middle):
                             high = middle
                         else:
                             low = middle
-                    return Approximate(
-                        engine.quantity(Fraction(float(high))), engine.method_text()
-                    )
+                    return Approximate(engine.quantity(Fraction(float(high))), how)
                 earlier = later
+        if searched or self._approximate(set(condition.reads), self.until):
+            return Approximate(nothing, how)
         return Known(nothing)
+
+    # ----- differences over an interval ---------------------------------------------
+
+    def change(self, key: str, since: Fraction, until: Fraction) -> Answer[Reading]:
+        """How much an amount or a record changed over an interval, in this history."""
+        return _difference(
+            self.answer(key, until), self.answer(key, since), self.engine.method_text()
+        )
+
+    def transfers(self, key: str, since: Fraction, until: Fraction) -> dict[str, Answer[Reading]]:
+        found: dict[str, Answer[Reading]] = {}
+        for source, changes in self.engine.effects.items():
+            per = sum((p for target, p in changes if target == key), Fraction(0))
+            if per == 0:
+                continue
+            moved = self.change(changes[-1][0], since, until)
+            found[source] = _scaled(moved, per, self.engine.facts[key].unit)
+        return found
+
+    def unaccounted(self, key: str, since: Fraction, until: Fraction) -> Answer[Reading]:
+        left = self.change(key, since, until)
+        for moved in self.transfers(key, since, until).values():
+            left = _difference(left, moved, self.engine.method_text())
+        return left
+
+    def charge_crossed(self, boundary: str, since: Fraction, until: Fraction) -> Answer[Reading]:
+        how = self.engine.method_text()
+        total: Answer[Reading] | None = None
+        for source, per in sorted(self.engine.model.crossing_charge(boundary).items()):
+            record = self.engine.effects[source][-1][0]
+            part = _scaled(self.change(record, since, until), per, None)
+            total = part if total is None else _difference(total, _scaled(part, Fraction(-1), None), how)
+        return total if total is not None else Inapplicable(f"Nothing crosses {boundary}.")
 
     def saved(self, run: Run) -> Saved:
         branch, engine = self.branch, self.engine
@@ -481,6 +606,13 @@ class History:
             blocked=dict(branch.blocked),
             choices=branch.choices,
             inexact_since=branch.inexact_since,
+            findings=tuple(branch.findings),
+            stopped=branch.stopped,
+            tainted=frozenset(branch.tainted),
+            late=frozenset(branch.late) if branch.late_at == branch.time else frozenset(),
+            time_exact=branch.now_exact,
+            coarse=branch.coarse,
+            inexact_waits=frozenset(k for k, w in branch.waits.items() if not w.exact),
         )
 
 
@@ -595,13 +727,15 @@ class Result:
         info = condition.lower(Direct())
         return self._merged([(h.label, h.first_time(info)) for h in self.histories])
 
+    def _span(self, since: Quantity | None, until: Quantity | None) -> tuple[Fraction, Fraction]:
+        return (self.start.value if since is None else self._time(since)), self._time(until)
+
     def change(
         self, what: KeyLike, *, since: Quantity | None = None, until: Quantity | None = None
     ) -> Answer[Reading]:
         """How much an amount or a record changed over an interval."""
-        later = self.value(what, until)
-        earlier = self.value(what, since if since is not None else self.start)
-        return _difference(later, earlier, self.engine.method_text())
+        key, (a, b) = key_of(what), self._span(since, until)
+        return self._merged([(h.label, h.change(key, a, b)) for h in self.histories])
 
     def transfers(
         self, fact: KeyLike, *, since: Quantity | None = None, until: Quantity | None = None
@@ -612,26 +746,19 @@ class Result:
         signed contribution. The amounts come from the same accepted work
         that changed the stock, so a report cannot drift from the balance.
         """
-        key = key_of(fact)
-        found: dict[str, Answer[Reading]] = {}
-        for source, changes in self.engine.effects.items():
-            per = sum((p for target, p in changes if target == key), Fraction(0))
-            if per == 0:
-                continue
-            record = changes[-1][0]
-            moved = self.change(record, since=since, until=until)
-            found[source] = _scaled(moved, per, self.engine.facts[key].unit)
-        return found
+        key, (a, b) = key_of(fact), self._span(since, until)
+        each = [(h.label, h.transfers(key, a, b)) for h in self.histories]
+        return {
+            source: self._merged([(label, found[source]) for label, found in each])
+            for source in each[0][1]
+        }
 
     def unaccounted(
         self, fact: KeyLike, *, since: Quantity | None = None, until: Quantity | None = None
     ) -> Answer[Reading]:
         """The change in an amount that no transfer accounts for. It should be zero."""
-        left = self.change(fact, since=since, until=until)
-        how = self.engine.method_text()
-        for moved in self.transfers(fact, since=since, until=until).values():
-            left = _difference(left, moved, how)
-        return left
+        key, (a, b) = key_of(fact), self._span(since, until)
+        return self._merged([(h.label, h.unaccounted(key, a, b)) for h in self.histories])
 
     def charge_crossed(
         self, boundary: str, *, since: Quantity | None = None, until: Quantity | None = None
@@ -642,13 +769,8 @@ class Result:
         accepted. The unit is the unit of the amounts that crossed, counted
         in elementary charges.
         """
-        how = self.engine.method_text()
-        total: Answer[Reading] | None = None
-        for source, per in sorted(self.engine.model.crossing_charge(boundary).items()):
-            record = self.engine.effects[source][-1][0]
-            part = _scaled(self.change(record, since=since, until=until), per, None)
-            total = part if total is None else _difference(total, _scaled(part, Fraction(-1), None), how)
-        return total if total is not None else Inapplicable(f"Nothing crosses {boundary}.")
+        a, b = self._span(since, until)
+        return self._merged([(h.label, h.charge_crossed(boundary, a, b)) for h in self.histories])
 
     def observations(self) -> tuple[Reported, ...]:
         """Every observation the run asked for, answered."""
@@ -788,13 +910,28 @@ def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None)
         opening = saved.branch()
         declared = {*engine.facts, *engine.record_units}
         carried = {*opening.values, *opening.lost}
-        foreign = sorted(carried - declared - set(engine.signals))
+        histories = {f"{event.key}.history" for event in engine.events}
+        foreign = sorted(carried - declared - set(engine.signals) - histories)
         absent = sorted(declared - carried - set(engine.recovered))
         if foreign or absent:
             raise ValueError(
                 "The saved state was written for another description. "
                 + (f"It carries {', '.join(foreign)}, which this run does not declare. " if foreign else "")
                 + (f"It lacks {', '.join(absent)}." if absent else "")
+            )
+        differing = sorted(
+            key
+            for key in {*saved.parameters, *engine.parameters}
+            if saved.parameters.get(key) != engine.parameters.get(key)
+        )
+        if differing:
+            raise ValueError(
+                "The saved state was written under other parameters: "
+                + ", ".join(
+                    f"{key} was {saved.parameters.get(key)} and is now {engine.parameters.get(key)}"
+                    for key in differing
+                )
+                + ". Resume with the run that saved it."
             )
     start = opening.time
     if horizon < start:

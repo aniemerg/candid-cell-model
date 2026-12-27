@@ -45,11 +45,22 @@ def step(slope: Slope, t: float, y: Sequence[float], h: float) -> tuple[Vector, 
     return fifth, [a - b for a, b in zip(fifth, fourth)]
 
 
-def error(old: Sequence[float], new: Sequence[float], estimate: Sequence[float], relative: float, absolute: float) -> float:
-    """The largest estimated error of a step, as a multiple of what the tolerance allows."""
+def error(
+    old: Sequence[float],
+    new: Sequence[float],
+    estimate: Sequence[float],
+    relative: float,
+    absolute: Sequence[float],
+) -> float:
+    """The largest estimated error of a step, as a multiple of what the tolerance allows.
+
+    ``absolute`` is, for each amount, the error that counts as nothing. It is
+    set from the size of that amount, so that the tolerance means the same
+    whether an amount is written in moles or in attomoles.
+    """
     worst = 0.0
-    for a, b, e in zip(old, new, estimate):
-        allowed = absolute + relative * max(abs(a), abs(b))
+    for a, b, e, floor in zip(old, new, estimate, absolute):
+        allowed = floor + relative * max(abs(a), abs(b))
         worst = max(worst, abs(e) / allowed)
     return worst
 

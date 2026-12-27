@@ -267,7 +267,9 @@ def test_a_first_time_inside_numerical_integration_is_approximate() -> None:
     from math import log
 
     assert abs(float(found.value.value) - 2 * log(2)) < 1e-6  # type: ignore[union-attr]
-    assert result.first_time(calcium.S >= 5 * U) == Known(__import__("cellmodel").nothing)
+    never = result.first_time(calcium.S >= 5 * U)
+    assert isinstance(never, Approximate) and never.value == __import__("cellmodel").nothing
+    assert "numerical integration" in never.method, "a search that finds nothing proves nothing"
 
 
 def test_a_result_with_alternatives_answers_what_they_share() -> None:

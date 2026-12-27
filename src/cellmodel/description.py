@@ -14,7 +14,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from fractions import Fraction
-from typing import TYPE_CHECKING, Final, final
+from typing import TYPE_CHECKING, Any, Final, final
 
 from cellmodel.units import Quantity, Unit
 
@@ -180,6 +180,13 @@ class Margin:
     comparison: str
     reads: tuple[str, ...]
     value: Value | None = field(default=None, compare=False, repr=False)
+    affine: bool = field(default=True, compare=False, repr=False)
+    """Whether the margin is a straight line in the amounts it reads.
+
+    A straight line crosses zero at most once on a stretch of constant rates,
+    and the crossing can be solved for exactly. A product of two amounts, or
+    anything passed through a Python function, has to be searched.
+    """
 
 
 @dataclass(frozen=True)
@@ -254,6 +261,10 @@ class RateInfo:
     """Facts whose amount enters the rate itself, apart from the condition that switches it."""
     margins: tuple[Margin, ...] = field(default=(), compare=False, repr=False)
     """Every comparison the rate depends on, in its condition or passed to a function."""
+    active: Callable[[Mapping[str, Any]], tuple[str, ...]] | None = field(
+        default=None, compare=False, repr=False
+    )
+    """The facts whose amount enters the rate in one state. A rate that is switched off reads none."""
 
 
 EXTERNAL = "external:"
