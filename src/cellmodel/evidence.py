@@ -17,6 +17,9 @@ from cellmodel.description import Contribution
 __all__ = [
     "Claim",
     "Evidence",
+    "EvidenceMatch",
+    "EvidenceRow",
+    "EvidenceStatus",
     "Product",
     "Qualification",
     "Relation",
@@ -25,6 +28,7 @@ __all__ = [
     "claim",
     "enables",
     "occurs_in",
+    "on_copy",
     "part_of",
     "product",
     "support",
@@ -101,6 +105,20 @@ def occurs_in(where: str) -> Qualification:
     return Qualification("occurs_in", where)
 
 
+def on_copy(key: str) -> Qualification:
+    """Name one individual in a claim without changing the product form."""
+    if not isinstance(key, str) or not key.strip():
+        raise ValueError("Supply a copy name.")
+    return Qualification("molecule", key)
+
+
+def _individual(context: Iterable[Qualification]) -> str | None:
+    keys = {q.value for q in context if q.kind == "molecule"}
+    if len(keys) > 1:
+        raise ValueError("A lookup can refer to only one individual.")
+    return next(iter(keys), None)
+
+
 @dataclass(frozen=True)
 class Support:
     """Why the assertion is supported. Each field is kept separately."""
@@ -149,6 +167,74 @@ def claim(
     return Claim(subject, relation, support, scope)
 
 
+class EvidenceStatus(Enum):
+    """Which signs occur among the matching rows. Neither sign settles an event."""
+
+    AFFIRMED = "affirmed"
+    DENIED = "denied"
+    BOTH = "both"
+    NEITHER = "neither"
+
+
+@dataclass(frozen=True)
+class EvidenceRow:
+    """An original assertion and the contribution it came from."""
+
+    ledger: str
+    source: str
+    claim: Claim
+
+
+@dataclass(frozen=True)
+class EvidenceMatch:
+    """Both signs for one exact form and relation, with every matching source."""
+
+    form: Product
+    copy: str | None
+    """The individual resolved through a model binding, if one was used."""
+    relation: Relation
+    context: frozenset[Qualification]
+    recorded: frozenset[Qualification]
+    affirmed: tuple[EvidenceRow, ...]
+    denied: tuple[EvidenceRow, ...]
+
+    @property
+    def status(self) -> EvidenceStatus:
+        if self.affirmed:
+            return EvidenceStatus.BOTH if self.denied else EvidenceStatus.AFFIRMED
+        return EvidenceStatus.DENIED if self.denied else EvidenceStatus.NEITHER
+
+
+def _lookup(
+    contributions: Iterable[Contribution],
+    form: Product,
+    relation: Relation,
+    context: Iterable[Qualification],
+    recorded: Iterable[Qualification],
+    *,
+    copy: str | None = None,
+) -> EvidenceMatch:
+    required = frozenset(recorded)
+    supplied = frozenset(context)
+    if copy is not None:
+        supplied = supplied | {on_copy(copy)}
+    _individual(supplied)
+    positive = replace(relation, negated=False)
+    negative = ~positive
+    yes: list[EvidenceRow] = []
+    no: list[EvidenceRow] = []
+    for ledger in contributions:
+        for row in ledger.claims:
+            if row.subject != form or row.relation not in (positive, negative):
+                continue
+            # The required qualifications must occur together on this row.
+            # Every restriction on the row must be met by the supplied context.
+            if required <= frozenset(row.applies) <= supplied:
+                matches = no if row.relation.negated else yes
+                matches.append(EvidenceRow(ledger.name, ledger.source, row))
+    return EvidenceMatch(form, copy, positive, supplied, required, tuple(yes), tuple(no))
+
+
 @dataclass(frozen=True)
 class Evidence:
     """A ledger of claims. It can join a model as a contribution without a law."""
@@ -161,6 +247,23 @@ class Evidence:
     def about(self, subject: Product) -> tuple[Claim, ...]:
         """Claims attached to exactly this form."""
         return tuple(c for c in self.claims if c.subject == subject)
+
+    def lookup(
+        self,
+        form: Product,
+        relation: Relation,
+        *,
+        context: Iterable[Qualification] = (),
+        recorded: Iterable[Qualification] = (),
+    ) -> EvidenceMatch:
+        """Return both signs for this form, applying the same restrictions to each.
+
+        Context supplies facts that may satisfy a claim's restrictions.
+        The qualifications in recorded must appear together on a claim.
+        Requiring one never adds it to the supplied context. The signs refer
+        to the positive form of relation.
+        """
+        return _lookup((self.describe(),), form, relation, context, recorded)
 
     def affirmed(
         self,
