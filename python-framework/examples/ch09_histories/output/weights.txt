@@ -1,0 +1,5 @@
+supplied weights    load  x′       y′       z′      sum
+the start: 1, 0, 0  1     -1 /T    1 /T     0 /T    0 /T
+the start: 1, 0, 0  2     -1 /T    1 /T     0 /T    0 /T
+½, ½, 0             1     -0.5 /T  0 /T     0.5 /T  0 /T
+½, ½, 0             2     -0.5 /T  -0.5 /T  1 /T    0 /T

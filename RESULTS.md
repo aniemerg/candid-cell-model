@@ -2,7 +2,7 @@
 
 Written by `uv run python -m runs.tables`. A test fails when this page is out of date.
 
-The third edition worked every table with a time column on paper. Its package checks a description and does not advance time. This page executes the edition's own example files on the engine in this folder and puts each computed value beside the paper value. **139 of 139 values agree.**
+The third edition worked every table with a time column on paper. Its package checks a description and does not advance time. This page executes the edition's own example files on the engine in this repository and puts each computed value beside the paper value. **139 of 139 values agree.**
 
 A value marked *about* was integrated numerically or located by a numerical search. Every other computed value is an exact fraction. A paper value is written as the edition prints it.
 
@@ -10,7 +10,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### Two cells with the same inventory at time 1
 
-[The chapter](../interface-synthesis/third-edition/01-filament.md). `cells.cell_1` and `cells.cell_2`, continuous response, from 0 to 3 T.
+[The chapter](interface-synthesis/third-edition/01-filament.md). `cells.cell_1` and `cells.cell_2`, continuous response, from 0 to 3 T.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -37,7 +37,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### A report at 1½
 
-[The chapter](../interface-synthesis/third-edition/01-filament.md). The same two runs, asked at a time neither author scheduled. No rate was refreshed by asking.
+[The chapter](interface-synthesis/third-edition/01-filament.md). The same two runs, asked at a time neither author scheduled. No rate was refreshed by asking.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -48,7 +48,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### One control, two possible targets
 
-[The chapter](../interface-synthesis/third-edition/07-functions.md). `rna.no_control`, `scale_production` and `scale_removal`, with every rate sensed once per second and held.
+[The chapter](interface-synthesis/third-edition/07-functions.md). `rna.no_control`, `scale_production` and `scale_removal`, with every rate sensed once per second and held.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -66,7 +66,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### Captured probability at time 1
 
-[The chapter](../interface-synthesis/third-edition/09-histories.md). `rates.one_receptor` and `rates.two_receptors`. The laws read amounts that move, so they are integrated numerically.
+[The chapter](interface-synthesis/third-edition/09-histories.md). `rates.one_receptor` and `rates.two_receptors`. The laws read amounts that move, so they are integrated numerically.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -77,7 +77,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### Two claimants on one stock
 
-[The chapter](../interface-synthesis/third-edition/10-sharing.md). `run.four_proportional`, `two_proportional` and `four_priority`, continuous response, from 0 to 3 T.
+[The chapter](interface-synthesis/third-edition/10-sharing.md). `run.four_proportional`, `two_proportional` and `four_priority`, continuous response, from 0 to 3 T.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -104,7 +104,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### One cycle, three readers
 
-[The chapter](../interface-synthesis/third-edition/13-physics.md). `run.two_seconds`, with every rate sensed once per second and held.
+[The chapter](interface-synthesis/third-edition/13-physics.md). `run.two_seconds`, with every rate sensed once per second and held.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -123,7 +123,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### The same chapter in prose
 
-[The chapter](../interface-synthesis/third-edition/13-physics.md). The same run, and `run.no_capacity` for the last two rows.
+[The chapter](interface-synthesis/third-edition/13-physics.md). The same run, and `run.no_capacity` for the last two rows.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -138,7 +138,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### Change only the load
 
-[The chapter](../interface-synthesis/third-edition/14-motion.md). `run.light_load` and `run.heavy_load`. The speed is recovered from the force balance, and the arrival is located on the law.
+[The chapter](interface-synthesis/third-edition/14-motion.md). `run.light_load` and `run.heavy_load`. The speed is recovered from the force balance, and the arrival is located on the law.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -151,7 +151,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### If the receiver also moves
 
-[The chapter](../interface-synthesis/third-edition/14-motion.md). The edition gives this variation in prose only. `runs/moving_receiver.py` writes it as a component: the receiver starts at 4 L and moves away at 1 L/T.
+[The chapter](interface-synthesis/third-edition/14-motion.md). The edition gives this variation in prose only. `runs/moving_receiver.py` writes it as a component: the receiver starts at 4 L and moves away at 1 L/T.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -163,7 +163,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### A third contributor joins
 
-[The chapter](../interface-synthesis/third-edition/17-composition.md). `run.first_start` and `run.edited_start`, continuous response, from 0 to 3 T.
+[The chapter](interface-synthesis/third-edition/17-composition.md). `run.first_start` and `run.edited_start`, continuous response, from 0 to 3 T.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -188,7 +188,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### One calcium balance, written as two transfers
 
-[The chapter](../interface-synthesis/third-edition/time.md). `run.unphosphorylated` and `run.edited`.
+[The chapter](interface-synthesis/third-edition/time.md). `run.unphosphorylated` and `run.edited`.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -211,7 +211,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### The same balance, written as relations
 
-[The chapter](../interface-synthesis/third-edition/time.md). `run.rate_one` and `run.rate_two`.
+[The chapter](interface-synthesis/third-edition/time.md). `run.rate_one` and `run.rate_two`.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -236,7 +236,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### The pump responding continuously
 
-[The chapter](../interface-synthesis/third-edition/18-foundations.md). `pump.two_seconds`, five laws over one interval, integrated numerically to a relative tolerance of 1e-9.
+[The chapter](interface-synthesis/third-edition/18-foundations.md). `pump.two_seconds`, five laws over one interval, integrated numerically to a relative tolerance of 1e-9.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |
@@ -246,7 +246,7 @@ A value marked *about* was integrated numerically or located by a numerical sear
 
 ### A step is a method. A sensing interval is biology.
 
-[The chapter](../interface-synthesis/third-edition/18-foundations.md). `pump.two_seconds` with `solved_by(left_edge(step))`, and again with `sensed(every=1 * s)` as well.
+[The chapter](interface-synthesis/third-edition/18-foundations.md). `pump.two_seconds` with `solved_by(left_edge(step))`, and again with `sensed(every=1 * s)` as well.
 
 | Value | Paper | Computed | |
 | --- | ---: | ---: | --- |

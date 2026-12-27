@@ -1,0 +1,5 @@
+open          unsettled-order
+question      Does marker.attach act if skeleton.cap comes due at the same instant?
+because       marker.attach needs E.capped to be false. skeleton.cap sets it to true.
+needed        A priority between the two events, or a statement that both outcomes are kept.
+still known   A.bound, E.capped, F.actin, L.actin, S.partner

@@ -1,0 +1,4 @@
+supplied state             pump      return
+ATP 8 amol                 4 amol/s  2 amol/s
+ATP 4 amol                 3 amol/s  2 amol/s
+ATP 8 amol, capacity zero  0 amol/s  2 amol/s

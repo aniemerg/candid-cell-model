@@ -17,8 +17,8 @@ build-backend = "hatchling.build"
 packages = ["src/cellmodel"]
 
 [tool.pytest.ini_options]
-# The third edition's own example files are imported from where the edition is built.
-pythonpath = [".", "../python-framework"]
+# The third edition's own example files are kept, unchanged, in python-framework/examples.
+pythonpath = [".", "python-framework"]
 testpaths = ["tests"]
 addopts = "-ra"
 
@@ -26,6 +26,6 @@ addopts = "-ra"
 strict = true
 python_version = "3.12"
 files = ["src", "runs", "tests"]
-mypy_path = "src:.:../python-framework"
+mypy_path = "src:.:python-framework"
 explicit_package_bases = true
 enable_error_code = ["truthy-bool"]

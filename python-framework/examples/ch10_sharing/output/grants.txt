@@ -1,0 +1,5 @@
+start and policy                   synthesis  other
+four, proportional                 4/3 U/T    2/3 U/T
+two, proportional                  4/3 U/T    2/3 U/T
+four, first claimant has priority  2 U/T      0 U/T
+empty, proportional                0 U/T      0 U/T

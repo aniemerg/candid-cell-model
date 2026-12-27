@@ -1,0 +1,5 @@
+question             one receptor  two receptors
+place filled by 1 T  1/4           3/8
+place filled by 3 T  1/2           3/4
+r1 holds the place   1/2           3/8
+r2 holds the place                 3/8

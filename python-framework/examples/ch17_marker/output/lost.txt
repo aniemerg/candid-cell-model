@@ -1,0 +1,21 @@
+error         unbound-name
+question      What does the observation exchange.add.total refer to?
+because       No contribution declares it.
+needed        A declared name.
+
+error         unbound-name
+question      What does the observation exchange.remove.total refer to?
+because       No contribution declares it.
+needed        A declared name.
+
+unsupported   lost-answer
+question      What is F.actin at 1 T?
+because       It is supplied only at 3 T.
+needed        A trajectory for F.actin, or a value at 1 T.
+still known   F.actin at 3 T
+
+unsupported   lost-answer
+question      When does marker.attach act?
+because       marker.attach reads F.actin at every instant. final_amount supplies it only at 3 T.
+needed        A trajectory for F.actin, or a rule sufficient to locate the change.
+still known   F.actin at 3 T

@@ -1,0 +1,4 @@
+supplied X and Y        A             N              K              outside Na     dX/dt
+the start: 0 and 0      8 amol        30 amol        60 amol        70 amol        4 amol/s
+4 and 2 amol            4 amol        20 amol        68 amol        80 amol        3 amol/s
+8 − 1.85222 and 4 amol  1.85222 amol  15.55666 amol  72.29556 amol  84.44334 amol  1.89899 amol/s

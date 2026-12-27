@@ -1,0 +1,6 @@
+reported row                 C from its balance  S from its balance  reported C  reported S  agrees
+v = 1, time 1                8 U                 2 U                 8 U         2 U         yes
+v = 1, time 3                8 U                 2 U                 8 U         2 U         yes
+v = 2, time 1                7.213 U             2.787 U             7.213 U     2.787 U     yes
+v = 2, time 3                6.446 U             3.554 U             6.446 U     3.554 U     yes
+v = 2, time 3, as submitted  6.446 U             3.554 U             5.554 U     4.446 U     no

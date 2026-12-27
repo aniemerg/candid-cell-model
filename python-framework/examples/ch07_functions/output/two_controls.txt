@@ -1,0 +1,4 @@
+open          unsettled-control
+question      Which replacement of the rate of turnover.make applies?
+because       repression.repression and second_repression.repression each replace its effective rate.
+needed        An order in which they apply, or one common function.

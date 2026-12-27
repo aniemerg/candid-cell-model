@@ -494,7 +494,7 @@ def render() -> str:
         "",
         "The third edition worked every table with a time column on paper. Its package checks a "
         "description and does not advance time. This page executes the edition's own example files on "
-        "the engine in this folder and puts each computed value beside the paper value. "
+        "the engine in this repository and puts each computed value beside the paper value. "
         f"**{agreeing} of {total} values agree.**",
         "",
         "A value marked *about* was integrated numerically or located by a numerical search. Every other "
@@ -509,7 +509,7 @@ def render() -> str:
         lines += [
             f"### {table.title}",
             "",
-            f"[The chapter](../interface-synthesis/third-edition/{table.page}). {table.how}",
+            f"[The chapter](interface-synthesis/third-edition/{table.page}). {table.how}",
             "",
             "| Value | Paper | Computed | |",
             "| --- | ---: | ---: | --- |",

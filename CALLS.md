@@ -1,6 +1,6 @@
 # Calls made while building the first implementation
 
-[The implementation](README.md) · [What it computes](RESULTS.md) · [The specification](../interface-synthesis/third-edition/20-runtime.md) · [Stage 2's decisions and gaps](../python-framework/DECISIONS.md)
+[The implementation](README.md) · [What it computes](RESULTS.md) · [The specification](interface-synthesis/third-edition/20-runtime.md)
 
 The request was to build a first implementation of the framework from the third edition, to make any needed calls and to record them. This page is the record. A call is a choice the edition did not make for me. Each entry says what was chosen, why, and which test holds it in place.
 
@@ -14,13 +14,15 @@ Three calls deserve a second opinion before anything is built on them: [C12 and 
 
 **C2 · A new folder holding a copy that is extended.** `first-implementation/` starts from a copy of `python-framework/src/cellmodel` and keeps the package name `cellmodel`, at version 0.2.0. The edition's example files import `cellmodel`, so they run on the new package without an edit. `python-framework/` is not changed. It remains the record of Stage 2, and its statement that nothing advances time is still true of it.
 
-**C3 · The examples are read where they are.** `runs/` and the tests import `python-framework/examples`. Nothing is copied. The files that build the edition's pages are the files the engine executes, so the two cannot drift apart. The cost is that this folder does not stand alone.
+**C3 · The examples are read where they are.** `runs/` and the tests import `python-framework/examples`. Nothing is copied. The files that build the edition's pages are the files the engine executes, so the two cannot drift apart. The cost is that this folder does not stand alone. [C54](#scope-and-layout) replaces this call.
 
 **C4 · Only the chosen shape is kept.** Stage 1 compared three ways to write a component and the user chose typed classes. `shapes/classes.py` became `components.py`. The other two shapes are not carried over. Three Stage 2 test files compare the shapes and so cannot run here. The four that test the core and the chapters do run, unchanged.
 
-**C5 · A branch, and no push.** The work is committed on a new branch, `first-implementation`. The Stage 1 and Stage 2 work was uncommitted when this began, so it was committed first as a baseline. Nothing has been pushed and no pull request was opened.
+**C5 · A branch, and no push.** The work is committed on a new branch, `first-implementation`. The Stage 1 and Stage 2 work was uncommitted when this began, so it was committed first as a baseline. Nothing has been pushed and no pull request was opened. [C54](#scope-and-layout) replaces this call.
 
 **C6 · The edition's pages are not edited.** Several pages say a table is a hand calculation or that no engine exists. Those sentences are true of the package the edition describes. The computed values are in [RESULTS.md](RESULTS.md). Whether the edition should now say more is a decision about the edition.
+
+**C54 · Its own repository, with the edition's files copied in.** On 27 December 2026 the user asked for this folder to become a repository of its own and to be published. C3 and C5 describe how the engine was built and no longer hold. The repository holds copies of what the engine needs from the workspace it was built in: the edition's 22 pages, 82 example files and the four Stage 2 test files that run here. They are unchanged, except that one sentence referring to the private workspace is removed from the edition's README. The copies can now drift from their originals, which C3 avoided. Not copied: the Stage 2 package and its record of decisions, the earlier editions, the review rounds, and the 27 example files that compare the three shapes of Stage 1. Links from the edition's pages to those lead nowhere here. The history is the workspace's, rewritten once for publication: the author's address is a GitHub no-reply address, and a sentence that referred to the private workspace is gone from this folder's README. Commit hashes therefore differ from the workspace's.
 
 ## Time
 

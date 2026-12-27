@@ -1,0 +1,5 @@
+supplied state                           make        remove
+no control, R = 4 amol                   2 amol/s    1 amol/s
+no control, R = 5 amol                   2 amol/s    1.25 amol/s
+scale production, switch on, R = 5 amol  0.5 amol/s  1.25 amol/s
+scale removal, switch on, R = 5 amol     2 amol/s    0.3125 amol/s

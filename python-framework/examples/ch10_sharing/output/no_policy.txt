@@ -1,0 +1,4 @@
+open          unshared-stock
+question      How is pool.material divided when other.use and synthesis.use draw on it together?
+because       Each requests material from it, and no owner publishes a policy. That the stock cannot go negative leaves the split open.
+needed        A sharing policy published for the stock.

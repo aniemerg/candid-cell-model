@@ -1,0 +1,10 @@
+4 amol of accepted pump cycles  changes
+inside.Na                       -12 amol
+outside.Na                      +12 amol
+outside.K                       -8 amol
+inside.K                        +8 amol
+inside.ATP                      -4 amol
+inside.water                    -4 amol
+inside.ADP                      +4 amol
+inside.phosphate                +4 amol
+inside.proton                   +4 amol

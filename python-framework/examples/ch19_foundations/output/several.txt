@@ -1,0 +1,12 @@
+a = 1 − b and b = 1 − a
+  a + b  1
+  a      at least 0 and at most 1
+add a = b
+  a + b  1
+  a      1/2
+impose a = b = 1
+  a + b  inconsistent: a_is_one.relation against b_is_one.relation against second.relation
+  a      inconsistent: a_is_one.relation against b_is_one.relation against second.relation
+add a × b = ¼
+  a + b  unresolved: product.relation is not linear in the unknowns. It needs a solver.
+  a      unresolved: product.relation is not linear in the unknowns. It needs a solver.

@@ -1,13 +1,24 @@
 # cellmodel · a first implementation
 
 **A first implementation of the framework in *Writing a Cell Model*, third edition · 27 December 2026**
-[The third edition](../interface-synthesis/third-edition/README.md) · [What the engine computes](RESULTS.md) · [Calls made while building it](CALLS.md) · [The package it grew from](../python-framework/README.md)
+[The third edition](interface-synthesis/third-edition/README.md) · [What the engine computes](RESULTS.md) · [Calls made while building it](CALLS.md)
 
-The third edition proposes an interface for writing a cell model and puts every block of its notation in Python. Its package checks a description and never advances time, so every table with a time column in the edition is a hand calculation. This folder adds the missing part: an engine that runs a description through time. It follows [chapter 21](../interface-synthesis/third-edition/20-runtime.md), which the edition wrote as a specification for an engine that did not exist.
+The third edition proposes an interface for writing a cell model and puts every block of its notation in Python. Its package checks a description and never advances time, so every table with a time column in the edition is a hand calculation. This folder adds the missing part: an engine that runs a description through time. It follows [chapter 21](interface-synthesis/third-edition/20-runtime.md), which the edition wrote as a specification for an engine that did not exist.
 
 The edition's own example files run here unchanged. The engine reproduces every table over time in the edition: **139 values, all in agreement** with the paper values. Where the edition says an answer is open, the engine stops at the same place and says what is missing.
 
 The engine has one author. Three independent reviewers were each asked to break it with models of their own. They reported 24, 16 and 14 defects. Every one was confirmed and fixed, and each is kept as a test. The fixes made after the third review have not been reviewed in their turn. [What the reviews changed](CALLS.md#what-independent-review-changed), and [what is still open](CALLS.md#what-these-calls-leave-open).
+
+## What is in this repository
+
+| Folder | What it holds |
+| --- | --- |
+| [`src/cellmodel`](src/cellmodel) | The package: the notation, its checks, the engine and the results. |
+| [`runs`](runs/__init__.py), [`tests`](tests) | The edition's tables computed on the engine, and the tests. |
+| [`interface-synthesis/third-edition`](interface-synthesis/third-edition/README.md) | The third edition's 22 pages. One sentence about the private workspace is removed from its README. Nothing else is changed. |
+| [`python-framework`](python-framework/examples) | The edition's example files and four of its Stage 2 test files, unchanged. |
+
+The edition and its examples were written in a larger private workspace and are copied here. The edition's pages link to earlier editions, to review rounds and to the Stage 2 package's record of decisions. Those are not published, so those links lead nowhere in this repository.
 
 ## Run a model
 
@@ -174,7 +185,7 @@ Leave out a starting value and the run is refused with the question it needs ans
 
 ## Check it yourself
 
-You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. Run these in `first-implementation/`. The folder `../python-framework` must be present, because the examples are read from there.
+You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. Run these in the repository's root.
 
 ```bash
 uv sync
@@ -213,15 +224,15 @@ The tests are in eight groups.
 
 | Chapter | Table | How the engine gets it |
 | --- | --- | --- |
-| [1](../interface-synthesis/third-edition/01-filament.md) | Two cells read at 1 and 3 | Exact. Rates are constant between events, so every amount and time is a fraction. |
-| [7](../interface-synthesis/third-edition/07-functions.md) | One control on production or on removal | Exact, with rates sensed once per second and held. |
-| [9](../interface-synthesis/third-edition/09-histories.md) | Captured probability, one and two receptors | Numerical integration of three laws. |
-| [10](../interface-synthesis/third-edition/10-sharing.md) | Two claimants under two policies | Exact. The stock's emptying is located as a threshold. |
-| [13](../interface-synthesis/third-edition/13-physics.md) | Pump intervals, ions and charge crossed | Exact, with rates sensed once per second and held. |
-| [14](../interface-synthesis/third-edition/14-motion.md) | Arrival under two loads, and a receiver that moves | Exact. The speed is recovered from the force balance at each instant. |
-| [17](../interface-synthesis/third-edition/17-composition.md) | The marker joins, and the tie at 6 U | Exact, with alternatives kept at the tie. |
-| [18](../interface-synthesis/third-edition/time.md) | One calcium balance written two ways | Exact for the slow pump. Numerical for the fast one. Both descriptions give the same table. |
-| [19](../interface-synthesis/third-edition/18-foundations.md) | Continuous response, and the table of steps | Numerical integration. The left-edge method at five step sizes. Sensed runs stay exact. |
+| [1](interface-synthesis/third-edition/01-filament.md) | Two cells read at 1 and 3 | Exact. Rates are constant between events, so every amount and time is a fraction. |
+| [7](interface-synthesis/third-edition/07-functions.md) | One control on production or on removal | Exact, with rates sensed once per second and held. |
+| [9](interface-synthesis/third-edition/09-histories.md) | Captured probability, one and two receptors | Numerical integration of three laws. |
+| [10](interface-synthesis/third-edition/10-sharing.md) | Two claimants under two policies | Exact. The stock's emptying is located as a threshold. |
+| [13](interface-synthesis/third-edition/13-physics.md) | Pump intervals, ions and charge crossed | Exact, with rates sensed once per second and held. |
+| [14](interface-synthesis/third-edition/14-motion.md) | Arrival under two loads, and a receiver that moves | Exact. The speed is recovered from the force balance at each instant. |
+| [17](interface-synthesis/third-edition/17-composition.md) | The marker joins, and the tie at 6 U | Exact, with alternatives kept at the tie. |
+| [18](interface-synthesis/third-edition/time.md) | One calcium balance written two ways | Exact for the slow pump. Numerical for the fast one. Both descriptions give the same table. |
+| [19](interface-synthesis/third-edition/18-foundations.md) | Continuous response, and the table of steps | Numerical integration. The left-edge method at five step sizes. Sensed runs stay exact. |
 
 [RESULTS.md](RESULTS.md) lists every value beside the paper value. It also lists seven runs that the edition leaves open, with the finding and the time the engine reports for each.
 
@@ -270,7 +281,7 @@ A description that cannot be run at all is refused before time starts: a Stage 2
 
 ## What is not implemented
 
-Each of these is an open item in the edition's own [list of gaps](../python-framework/DECISIONS.md#what-did-not-translate). None is hidden behind a default.
+Each of these is an open item in the edition's own list of gaps, which is kept with the Stage 2 package and is not part of this repository. The G numbers below are entries in that list. None is hidden behind a default.
 
 - **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine. (G24)
 - **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage. (G26)
@@ -294,7 +305,7 @@ The engine is written for clarity and for exact answers. It is pure Python with 
 
 ## What changed from the Stage 2 package
 
-The package was copied from [`python-framework/src/cellmodel`](../python-framework/src/cellmodel) and extended. That folder is unchanged and remains the record of Stage 2.
+The package was copied from the Stage 2 package and extended. The Stage 2 package remains the record of Stage 2 and is not part of this repository.
 
 | File | Change |
 | --- | --- |
@@ -306,11 +317,11 @@ The package was copied from [`python-framework/src/cellmodel`](../python-framewo
 | [`linear.py`](src/cellmodel/linear.py), [`units.py`](src/cellmodel/units.py) | Solve for all unknowns at once. Register a time unit. |
 | [`__main__.py`](src/cellmodel/__main__.py) | Executes a run. `--describe` gives the Stage 2 behaviour. |
 
-The examples are not copied. [`runs/`](runs/__init__.py) reads them from `python-framework/examples`, so the files that build the edition's pages are the files executed here.
+The examples are the edition's own files, kept unchanged in [`python-framework/examples`](python-framework/examples). [`runs/`](runs/__init__.py) reads them from there, so the files that build the edition's pages are the files executed here. The 27 example files that compare the three shapes of Stage 1 need the Stage 2 package and are left out.
 
 ## What was verified
 
-On 27 December 2026, in this folder, with Python 3.13.
+On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
@@ -320,4 +331,4 @@ On 27 December 2026, in this folder, with Python 3.13.
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
 
-The third edition's pages are not changed by this folder. Where a page says that a table is a hand calculation or that no engine exists, that statement describes the Stage 2 package. [RESULTS.md](RESULTS.md) is where the computed values are.
+The third edition's pages are kept here as they were written. Where a page says that a table is a hand calculation or that no engine exists, that statement describes the Stage 2 package. [RESULTS.md](RESULTS.md) is where the computed values are.

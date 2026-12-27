@@ -1,7 +1,7 @@
 """The third edition's own files run unchanged on this package.
 
 The examples are imported from ``python-framework/examples``, the files the
-edition's pages are built from. Nothing is copied. Every block of text the
+edition's pages are built from, kept here unchanged. Every block of text the
 edition prints must come out of this package the same, character for
 character. The Stage 2 tests of each chapter are loaded from where they are
 and run here too.

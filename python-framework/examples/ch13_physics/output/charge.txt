@@ -1,0 +1,3 @@
+net positive charge outward  for each unit of
++1                           pump.pump
+-1                           return.back
