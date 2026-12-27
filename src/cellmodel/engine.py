@@ -2268,6 +2268,13 @@ class Engine:
         """
         while True:
             marked = len(branch.approx)
+            unsure = set(branch.approx)
+            for event in self.events:
+                # An event that waits on an approximate fact is approximate from the start of
+                # this stretch, and not only from the next instant the run happens to have.
+                if event.key not in branch.spent and unsure:
+                    if self._hangs_on(event.condition, entered.snapshot, unsure, entered.mode):
+                        self._uncertain(branch, event.key)
             tainted = self._tainted(branch, entered)
             roots = self._roots(branch, entered, start, slope, span, until, tainted, integrated)
             if len(branch.approx) == marked:

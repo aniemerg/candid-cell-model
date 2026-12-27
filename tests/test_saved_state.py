@@ -17,7 +17,9 @@ from cellmodel import (
     Component,
     Inapplicable,
     Known,
+    Quantity,
     Result,
+    Run,
     Saved,
     Stock,
     Subject,
@@ -245,6 +247,31 @@ def test_a_restart_keeps_a_choice_already_made() -> None:
     assert saved.choices == ("marker.attach acts before skeleton.cap",)
     resumed = marker.tie.resume(saved)
     assert resumed.unique and resumed.value(marker.marker.holder) == Known("E")
+
+
+@pytest.mark.parametrize("which", ["tie", "both_kept"])
+@pytest.mark.parametrize("stop", [2 * T, 2.5 * T, 3 * T])
+def test_a_restart_keeps_every_history_that_remained(which: str, stop: Quantity) -> None:
+    """A result that keeps two histories saved only the first, unless one was named.
+
+    The resumed run then had one history and called the question settled.
+    A saved state holds every history, also when it is written out as text.
+    """
+    kept: Run = getattr(marker, which)
+    whole = kept.execute()
+    part = kept.execute(until=stop)
+    assert len(part.histories) == 2
+    saved = Saved.from_json(part.saved().to_json())
+    assert len(saved.each()) == 2
+    resumed = kept.resume(saved)
+    assert len(resumed.histories) == 2
+    assert resumed.status == whole.status
+    assert resumed.value(marker.marker.holder) == whole.value(marker.marker.holder)
+    assert [f.code for f in resumed.findings] == [f.code for f in whole.findings]
+    one, other = (kept.resume(part.saved(history=index)) for index in (0, 1))
+    assert one.unique and other.unique
+    assert one.value(marker.marker.holder) == Known("E")
+    assert other.value(marker.marker.holder) != one.value(marker.marker.holder)
 
 
 # ----- 6 · Refine the numerical step of a held controller -------------------------------------------
