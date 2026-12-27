@@ -70,6 +70,7 @@ from cellmodel.expr import (
     as_rate,
     function,
     held,
+    total,
     when,
 )
 from cellmodel.units import Number, Quantity, Unit, UnitError, each, exact, per_time
@@ -130,6 +131,7 @@ __all__ = [
     "Tally",
     "Variable",
     "variable",
+    "total",
     "when",
     "WiringError",
 ]

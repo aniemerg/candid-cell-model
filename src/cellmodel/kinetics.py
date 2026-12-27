@@ -465,8 +465,10 @@ class Kinetics:
 
         coefficients, constants = self._system(y)
         count = len(self.unknowns)
+        # The largest right-hand side says how big the rates are. Where every one is zero, the
+        # smallest bound does: the largest is often a stand-in for no bound at all.
         ends = [abs(end) for pair in self.bounds for end in pair if end]
-        size = max((abs(c) for c in constants), default=0.0) or max(ends, default=0.0) or 1.0
+        size = max((abs(c) for c in constants), default=0.0) or min(ends, default=0.0) or 1.0
         given: dict[str, Any] = {
             "bounds": [
                 (None if low is None else low / size, None if high is None else high / size)

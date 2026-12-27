@@ -400,7 +400,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in eleven groups.
+The tests are in twelve groups.
 
 | File | What it checks |
 | --- | --- |
@@ -547,6 +547,36 @@ The 2,436 rates and 7 chosen unknowns were composed, checked and compiled in 1.2
 
 The independent solution took 103 s at rest and 332 s stimulated. Where the signalling moves fast, a choice held for 30 s is half a percent out.
 
+**Published networks.** As further probes, outside this repository, two published metabolic networks were read as data and written in the notation: a variable for each reaction, a balance for each metabolite, and the file's own objective. Nothing in either file was executed. One metabolite can take part in thousands of reactions, and [`total`](src/cellmodel/expr.py) writes a sum that long.
+
+*The E. coli core network*, of 95 reactions and 72 metabolites. Its best growth is exactly 686440/785471 per hour, found in 1.5 s. HiGHS on the matrix gives the same number to 16 digits. With growth at its best, the exchange of glucose, oxygen and carbon dioxide each have one value. Two reactions that form a loop are left as ranges, and they are the ranges HiGHS finds. Then a batch culture was run on the floating-point core, with glucose uptake following the glucose left, limited air, and the least acetate as the tie policy. After four hours it was compared with an independent solution.
+
+| Window | Choices | Time | Largest relative difference |
+| --- | --- | --- | --- |
+| 1/10 h | 40 | 0.6 s | 1 part in 10³ |
+| 1/100 h | 400 | 6.1 s | 1 part in 10⁴ |
+| 1/1000 h | 4,000 | 59 s | 9 parts in 10⁶ |
+
+*Human-GEM*, of 12,677 reactions and 8,349 metabolites. It was read in 0.3 s, declared, composed and checked in 0.7 s, and compiled in 0.6 s. The best value of its objective took 1.2 s and equals the answer of HiGHS on the matrix to every digit printed. The file leaves every exchange open, so that value says nothing about a cell.
+
+**Human-GEM with the signalling model.** Human-GEM then took the place of the small invented metabolism in the run above. These changes were made to it, all invented for the probe and none a claim about biology:
+
+- Nothing is taken up from outside but water, phosphate, protons, a limited supply of oxygen and of each amino acid, and glucose.
+- A reaction turns the twenty amino acids, in equal parts and at a cost in ATP, into the pool that translation spends. Another spends ATP on upkeep.
+- The glucose it may take up rises with active AKT, and it makes less as the pool fills.
+
+The run has 775 changing amounts and 12,681 chosen unknowns. It was declared, composed, checked and compiled in 3.2 s, and one choice takes about a second. At rest the network takes all the glucose it is allowed and makes 0.68 of what translation asks for. With growth factor and insulin added it makes twice as much within five minutes, and takes less glucose than it is allowed.
+
+An independent solution reads the network with its own parser, has HiGHS choose at every evaluation, and integrates with SciPy. It took about six minutes for each case. The comparison is after two simulated minutes, over the amounts larger than one molecule: 248 at rest and 328 stimulated. The core reports smaller ones as none.
+
+| Window | Resting: time, largest relative difference | Stimulated: time, largest relative difference |
+| --- | --- | --- |
+| 30 s | 4 s, 2 parts in 10⁶ | 5 s, 2 parts in 10² |
+| 3 s | 33 s, 1 part in 10⁷ | 29 s, 2 parts in 10³ |
+| 0.3 s | not run | 278 s, 2 parts in 10⁴ |
+
+In the two minutes after the growth factor arrives the choice changes fast, and one held for 30 s is 2% out. None of this uses a published medium or published rates of exchange, and no result was compared with a measurement.
+
 What the prototype does not do:
 
 - A choice is several separate calls to HiGHS, each from a cold start. A real network will need a solver that is kept warm between windows.
@@ -605,8 +635,8 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 39 source files |
-| `uv run pytest` | 604 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 42 source files |
+| `uv run pytest` | 624 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |

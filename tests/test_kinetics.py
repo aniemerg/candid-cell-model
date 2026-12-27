@@ -302,6 +302,51 @@ def test_the_float_core_also_keeps_a_range_and_chooses_nothing() -> None:
     assert float(answer.high.value) == pytest.approx(8, rel=1e-6)
 
 
+def test_a_sum_of_thousands_of_terms_can_be_written() -> None:
+    """One metabolite of a published network can take part in thousands of reactions."""
+    from cellmodel import balance, most, objective, total, unit, variable
+    from cellmodel.units import time_unit
+
+    rate = unit("mmol") / time_unit("h")
+    attributes: dict[str, object] = {"source": "Invented.", "__annotations__": {}}
+    routes = [variable(rate, low=0, high=3) for _ in range(5000)]
+    for number, route in enumerate(routes):
+        attributes[f"route_{number}"] = route
+    taken = attributes["taken"] = variable(rate, low=0, high=7)
+    attributes["shared"] = balance(total(*routes), taken)
+    attributes["aim"] = objective(most(taken))
+    wide = type("Wide", (Component,), attributes)()
+    one = run(compose(wide), label="wide", until=1 * time_unit("h"))
+    assert "route_4999" in one.model.describe()
+    compiled = Kinetics(one)
+    assert compiled.range_of("wide.taken", []) == pytest.approx((7, 7), rel=1e-7)
+    assert compiled.range_of("wide.route_0", []) == pytest.approx((0, 3), rel=1e-7)
+
+
+def test_a_choice_is_measured_by_its_smallest_limit_when_nothing_else_sets_a_size() -> None:
+    """Published networks write "no limit" as a large number, and every right-hand side is zero."""
+    from cellmodel import balance, most, objective, unit, variable
+    from cellmodel.units import time_unit
+
+    rate = unit("mmol") / time_unit("h")
+
+    class Network(Component):
+        source = "Invented."
+        taken = variable(rate, low=0, high=Fraction(1, 1000))
+        wasted = variable(rate, low=0, high=1000000)
+        grown = variable(rate, low=0, high=1000000)
+        carbon = balance(taken, wasted + 2 * grown)
+        aim = objective(most(grown))
+
+    one = run(compose(Network()), label="network", until=1 * time_unit("h"))
+    ends = Kinetics(one).range_of("network.grown", [])
+    assert not isinstance(ends, str)
+    least, most_ = ends
+    # Measured by the largest limit, the billionth a later question may give up was a millionth here.
+    assert most_ == pytest.approx(1 / 2000, rel=1e-9)
+    assert least == pytest.approx(1 / 2000, rel=1e-6)
+
+
 def test_a_culture_that_cannot_meet_its_upkeep_stops_the_float_core_too() -> None:
     from tests.test_objectives import culture, h
 

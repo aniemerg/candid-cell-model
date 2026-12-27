@@ -819,6 +819,20 @@ class Rate:
         )
 
 
+def total(first: Amount, *more: Amount) -> Amount:
+    """The sum of many terms, written as a balanced tree.
+
+    A sum built one term at a time is a chain as deep as it is long, and Python will not follow a
+    chain of several thousand. One metabolite of a published network can take part in that many reactions.
+    """
+    parts: tuple[Amount, ...] = (first, *more)
+    while len(parts) > 1:
+        parts = tuple(
+            parts[i] + parts[i + 1] if i + 1 < len(parts) else parts[i] for i in range(0, len(parts), 2)
+        )
+    return parts[0]
+
+
 def when(condition: Condition, rate: Amount | Quantity) -> Rate:
     """Request ``rate`` while ``condition`` holds, and zero otherwise."""
     return Rate(_rate_value(rate), condition)
