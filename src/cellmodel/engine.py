@@ -175,6 +175,8 @@ class Branch:
     """Whose comparison changed at the last located boundary."""
     held_back: bool = False
     """Whether the last stretch ended pressed against a comparison it could not pass."""
+    located: Located | None = None
+    """What the last stretch located numerically, until the next instant has been entered."""
     stirred: bool = False
     """Whether something changed at the current instant: an input, an event, or a comparison."""
     scale: dict[str, float] = field(default_factory=dict)
@@ -236,6 +238,23 @@ class Entered:
     """The carried values the snapshot was worked out from."""
     ahead: Rates = field(default_factory=dict)
     """The rates a very short way past the instant. A rate that starts from zero shows here."""
+
+
+@dataclass(frozen=True)
+class Located:
+    """Comparisons whose change was located numerically, and the state just before it.
+
+    The located state lies a hair past the threshold. What the description
+    says happens there is judged as it would be on the threshold itself.
+    """
+
+    items: tuple[tuple[int, int], ...]
+    """Each comparison, by its place among those the engine follows, and the side it was on."""
+    values: Values
+    mode: Mode
+    rates: Rates
+    reach: Fraction
+    """The time between that state and the located one."""
 
 
 @dataclass(frozen=True)
@@ -680,13 +699,34 @@ class Engine:
 
     def _mode(self, branch: Branch, values: Mapping[str, StartValue]) -> Mode:
         """Which balances apply and which laws have ended, judged on one state."""
-        base = {**self.constants, **self.parameters, **values}
-        active: list[str] = []
+        base: Values = {**self.constants, **self.parameters, **values}
+        chosen: set[str] = set()
+        waiting: list[str] = []
         for key, relation in self.balances.items():
             if relation.during is None or relation.during.holds is None:
-                active.append(key)
-            elif relation.during.holds(base) is True:
-                active.append(key)
+                chosen.add(key)
+                continue
+            holds = relation.during.holds(base)
+            if holds is True:
+                chosen.add(key)
+            elif holds is None:
+                waiting.append(key)
+        # A condition may read an unknown that the balances already in force recover.
+        # Each balance it brings into force can settle the condition of another.
+        while waiting and self.free:
+            found = self._recover(base, chosen)
+            state = {**base, **found} if isinstance(found, dict) else base
+            newly = []
+            for key in waiting:
+                during = self.balances[key].during
+                assert during is not None and during.holds is not None
+                if during.holds(state) is True:
+                    newly.append(key)
+            if not newly:
+                break
+            chosen.update(newly)
+            waiting = [key for key in waiting if key not in chosen]
+        active = [key for key in self.balances if key in chosen]
         mode = Mode(tuple(active), frozenset(branch.retired), branch.held)
         ended = set(branch.retired)
         if any(law.until is not None for law in self.laws.values()):
@@ -712,19 +752,28 @@ class Engine:
         snapshot: Values = {**self.constants, **self.parameters, **values}
         if not self.free:
             return snapshot
-
-        def probing(relation: RelationDecl) -> linear.Probe:
-            assert relation.value is not None
-            evaluate = relation.value
-            return lambda unknowns: evaluate({**snapshot, **unknowns})
-
-        balances = {k: probing(self.balances[k]) for k in mode.balances}
-        found = linear.determined(balances, self.free)
+        found = self._recover(snapshot, mode.balances)
         if isinstance(found, dict):
             snapshot.update(found)
         elif trouble is not None:
             trouble.append(found)
         return snapshot
+
+    def _recover(
+        self, state: Values, balances: Iterable[str]
+    ) -> dict[str, Quantity] | Inconsistent | Unresolved:
+        """What these balances give for the unknowns in one state."""
+
+        def probing(relation: RelationDecl) -> linear.Probe:
+            assert relation.value is not None
+            evaluate = relation.value
+            return lambda unknowns: evaluate({**state, **unknowns})
+
+        wanted = set(balances)
+        return linear.determined(
+            {key: probing(self.balances[key]) for key in self.balances if key in wanted},
+            self.free,
+        )
 
     def _request(self, key: str, snapshot: Values, branch: Branch | None) -> Quantity | None:
         declared = self.governed[key]
@@ -770,7 +819,9 @@ class Engine:
             policies = self.shares.get(stock, [])
             requests = {c: requested[c] for c in claimants}
             if not policies:
-                asking = [c for c, r in requests.items() if r is None or r.value != 0]
+                asking = [
+                    c for c, r in requests.items() if r is None or r.value * self.draw[stock][c] > 0
+                ]
                 if len({c.rsplit(".", 1)[0] for c in asking}) > 1:
                     undecided.update(asking)
                     if branch is not None:
@@ -811,15 +862,19 @@ class Engine:
             # A policy shares what is drawn from its stock. A cycle that spends three units
             # of the stock for each unit of its extent draws at three times its rate.
             per = {c: self.draw[stock][c] for c in claimants}
-            asked = {c: r.value * per[c] for c, r in requests.items() if r is not None}
+            every = {c: r.value * per[c] for c, r in requests.items() if r is not None}
+            # A policy limits what is drawn. A claimant whose rate runs the other way puts
+            # material back: it draws nothing, takes no part in the sharing, and what it
+            # returns does not raise the capacity the owner published.
+            asked = {c: draw for c, draw in every.items() if draw > 0}
+            shared: dict[str, Fraction] = {c: draw for c, draw in every.items() if draw <= 0}
             total = sum(asked.values(), Fraction(0))
             room = capacity.value
-            shared: dict[str, Fraction] = {}
             if total > room:
                 short.add(stock)
             if share.policy == "proportional":
                 factor = min(Fraction(1), room / total) if total else Fraction(0)
-                shared = {c: draw * factor for c, draw in asked.items()}
+                shared.update({c: draw * factor for c, draw in asked.items()})
             else:
                 left = room
                 for c in share.order:
@@ -829,7 +884,7 @@ class Engine:
                 # Claimants the policy does not rank come after those it does. Among
                 # themselves they have no order, so a shortfall between them is not decided.
                 unranked = sorted(set(asked) - set(share.order))
-                wanting = [c for c in unranked if asked[c] != 0]
+                wanting = list(unranked)
                 wanted = sum((asked[c] for c in unranked), Fraction(0))
                 if wanted <= left:
                     shared.update({c: asked[c] for c in unranked})
@@ -838,7 +893,6 @@ class Engine:
                     shared.update({c: min(asked[c], left) for c in unranked})
                 else:
                     undecided.update(wanting)
-                    shared.update({c: asked[c] for c in unranked if c not in wanting})
                     if branch is not None:
                         branch.report(
                             Diagnostic(
@@ -925,7 +979,15 @@ class Engine:
         return True
 
     def _lose_event(
-        self, branch: Branch, event: EventDecl, code: str, question: str, because: str, needed: str
+        self,
+        branch: Branch,
+        event: EventDecl,
+        code: str,
+        question: str,
+        because: str,
+        needed: str,
+        *,
+        report: bool = True,
     ) -> None:
         changed = False
         for assignment in event.sets:
@@ -942,7 +1004,7 @@ class Engine:
         # The event may still act at a time nobody can give. What it sets stays unknown
         # even if another event writes the same fact in the meantime.
         branch.tainted.update(assignment.fact for assignment in event.sets)
-        if changed or code == "missing-history":
+        if report and (changed or code == "missing-history"):
             branch.report(
                 Diagnostic(
                     code,
@@ -1001,7 +1063,9 @@ class Engine:
             heading: dict[str, Fraction] = {}
             signatures: list[tuple[object, ...]] = []
             previous_slope: dict[str, Fraction] | None = None
+            previous_rates: Rates = {}
             disagreeing: tuple[Mapping[str, Fraction], Mapping[str, Fraction]] = ({}, {})
+            switching: tuple[Rates, Rates] = ({}, {})
             lost_something = False
             entered: Entered | None = None
             ended_now = False
@@ -1040,14 +1104,16 @@ class Engine:
                     break
                 if signature in signatures[:-1] or (agrees and attempt > 8):
                     disagreeing = (previous_slope or {}, slope)
+                    switching = (previous_rates, rates)
                     break
                 signatures.append(signature)
                 previous_slope = slope
+                previous_rates = rates
                 heading = slope
             if lost_something or ended_now:
                 continue
             if entered is None:
-                self._no_continuation(branch, *disagreeing)
+                self._no_continuation(branch, *disagreeing, rates=switching)
                 continue
             if entered.numeric:
                 # Where amounts are integrated, look just past the instant with one very
@@ -1061,6 +1127,8 @@ class Engine:
                         snapshot=after,
                         ahead=self.rates(after, entered.mode, branch),
                     )
+            if branch.located is not None and self._held_at_threshold(branch, entered, eps):
+                continue
             for stock in self.floored:
                 value = branch.values.get(stock)
                 if not isinstance(value, Quantity) or value.value > 0:
@@ -1224,22 +1292,114 @@ class Engine:
                 )
             )
 
+    def _held_at_threshold(self, branch: Branch, entered: Entered, eps: Fraction) -> bool:
+        """Whether a threshold just located numerically leaves no way on. Reports it if so.
+
+        A located state lies a hair past its threshold, so the laws read there
+        are those of the far side. Exact arithmetic would stand on the threshold
+        itself and ask where the amounts head. This asks the same. If the laws
+        of the far side send the amounts back, both sides push toward the
+        threshold. If they leave the amounts at rest, the amounts rest on the
+        threshold, and that is consistent only if the comparison reads there as
+        it does past it.
+        """
+        located, branch.located = branch.located, None
+        assert located is not None
+
+        def side(value: Fraction) -> int:
+            return (value > 0) - (value < 0)
+
+        here = self.snapshot(branch.values, entered.mode)
+        onward = self.snapshot(_shifted(branch.values, entered.slope, eps), entered.mode)
+        near = self.snapshot(located.values, located.mode)
+        near_slope, _ = self.slopes(located.rates)
+        near_slope = {k: v for k, v in near_slope.items() if k in located.values}
+        approach = self.snapshot(_shifted(located.values, near_slope, eps), located.mode)
+        stuck: list[str] = []
+        for index, was in located.items:
+            item = self.tracked[index]
+            if not item.of_rate or item.floor or item.owner in branch.lost:
+                continue
+            value = item.margin.value
+            assert value is not None
+            far, far_next, before, before_next = value(here), value(onward), value(near), value(approach)
+            if far is None or far_next is None or before is None or before_next is None:
+                continue
+            now = side(far.value)
+            if now == 0 or now == was or side(before.value) != was:
+                continue  # on the threshold itself, which is judged exactly, or not past it
+            speed = (before_next.value - before.value) / eps
+            if side(speed) != -was or abs(before.value) > 4 * abs(speed) * located.reach:
+                continue  # the amounts were not carried across: rounding touched the threshold
+            heading = side(far_next.value - far.value)
+            if heading == 0 and entered.numeric:
+                later = value(entered.snapshot)
+                if later is not None:
+                    heading = side(later.value - far.value)
+            if heading == now:
+                continue  # the far side carries the amounts on
+            op = item.margin.comparison
+            on_it = op in (">=", "<=", "==")
+            past_it = {">": now > 0, ">=": now > 0, "<": now < 0, "<=": now < 0}.get(op, op == "!=")
+            if heading == 0 and on_it == past_it:
+                continue  # the amounts rest on the threshold, and the comparison agrees
+            stuck.append(item.owner)
+        if not stuck:
+            return False
+        self._no_continuation(branch, {}, {}, owners=tuple(sorted(set(stuck))))
+        return True
+
+    def _sources(self, owners: Iterable[str]) -> set[str]:
+        """The flows and cycles whose rate a comparison of each owner decides."""
+        sources: set[str] = set()
+        for owner in owners:
+            if owner in self.effects:
+                sources.add(owner)
+            elif owner in self.claimants:
+                sources.update(self.claimants[owner])
+            elif owner in self.model.controls():
+                sources.add(self.model.controls()[owner].target)
+            elif owner in self.model.shares():
+                sources.update(self.claimants.get(self.model.shares()[owner].stock, []))
+        return sources
+
     def _no_continuation(
-        self, branch: Branch, one: Mapping[str, Fraction], other: Mapping[str, Fraction]
+        self,
+        branch: Branch,
+        one: Mapping[str, Fraction],
+        other: Mapping[str, Fraction],
+        rates: tuple[Rates, Rates] = ({}, {}),
+        owners: tuple[str, ...] = (),
     ) -> None:
+        """Report a boundary at which no choice of rates agrees with where it leads.
+
+        The rates named are those that switch there. A rate that is the same
+        whichever way the others fall is not in question, and stays known.
+        """
         differing = sorted(
             k for k in {*one, *other} if one.get(k, 0) != other.get(k, 0) and k in branch.values
         )
-        sources = sorted(
+        first, second = rates
+        sources = sorted(self._sources(owners)) or sorted(
             key
             for key, changes in self.effects.items()
             if any(target in differing for target, _ in changes)
+            and not (key in first and key in second and first[key] == second[key])
         )
+        if owners:
+            differing = sorted(
+                {target for key in sources for target, _ in self.effects[key] if target in branch.values}
+            )
         because = (
             f"At this instant the rates of {', '.join(sources) or 'the laws'} switch each time the "
-            "amounts start to move. Each choice of rates contradicts the direction it produces."
+            "amounts start to move. Each choice of rates contradicts the direction it produces, "
+            "or leaves the amounts on the boundary, where the other choice applies."
         )
-        needed = "A rule for the boundary itself, such as a rate that balances there."
+        needed = (
+            "A rule for the boundary itself, such as a rate that balances there. Where the "
+            "amounts are meant to stop on the boundary, a comparison that excludes it, such "
+            "as > in place of >=."
+        )
         branch.report(
             Diagnostic(
                 "no-continuation",
@@ -1352,8 +1512,10 @@ class Engine:
             if len(alternatives) == 1:
                 label, acting, findings = alternatives[0]
                 if not acting:
-                    self._unsettled(branch, repeated=False)
-                    return [(branch, None)]
+                    # Every event that is due waits for another. None of them acts, and
+                    # the rest of this instant settles without them.
+                    self._nobody_first(branch, due)
+                    continue
                 self._apply(branch, acting)
                 continue
             forks = [branch.copy() for _ in alternatives]
@@ -1364,6 +1526,7 @@ class Engine:
                     fork.report(finding)
                 self._apply(fork, acting)
                 settled += self._settle(fork, until, frozenset(), passes, None)
+            settled = self._distinct(branch, settled)
             self._agree(settled)
             return settled
         self.sense(branch)
@@ -1529,6 +1692,40 @@ class Engine:
             alternatives.append(("; ".join(labels), together, findings))
         return alternatives or [("", [], ())]
 
+    def _nobody_first(self, branch: Branch, due: list[EventDecl]) -> None:
+        """The priorities between the events due now leave none of them to act first."""
+        keys = sorted(event.key for event in due)
+        rules = sorted(
+            str(rule)
+            for rule in self.model.rules
+            if isinstance(rule, Priority) and rule.first in keys and rule.then in keys
+        )
+        because = (
+            f"Each of them waits for another: {'; '.join(rules)}. "
+            "No event is left to act first, so none acts."
+        )
+        needed = "Priorities that leave one of these events first."
+        branch.report(
+            Diagnostic(
+                "circular-priority",
+                Severity.OPEN,
+                tuple(keys),
+                f"Which of {', '.join(keys)} acts first at this instant?",
+                because,
+                needed,
+                tuple(
+                    key
+                    for key in self.model.unaffected_by(a.fact for event in due for a in event.sets)
+                    if key not in branch.lost
+                ),
+                at=self.quantity(branch.time),
+            )
+        )
+        for event in due:
+            self._lose_event(
+                branch, event, "circular-priority", "", because, needed, report=False
+            )
+
     def _conflict(
         self, branch: Branch, a: EventDecl, b: EventDecl, snapshot: Values, raw: Values
     ) -> tuple[str, str, str, tuple[str, ...]] | None:
@@ -1602,6 +1799,55 @@ class Engine:
                 branch.armed[event.key] = False
             if event.wait is not None:
                 branch.waits[event.key] = Wait()
+
+    def _distinct(
+        self, origin: Branch, settled: list[tuple[Branch, Entered | None]]
+    ) -> list[tuple[Branch, Entered | None]]:
+        """Keep one of each outcome. Orders that end in the same state are one history.
+
+        An order is in question only if it changes something. Where every
+        order leaves the same state, nothing was undecided, and the question
+        that was raised is withdrawn.
+        """
+        now = self.quantity(origin.time)
+
+        def asked_here(finding: Diagnostic) -> bool:
+            return finding.code == "unsettled-order" and finding.at == now and finding not in origin.findings
+
+        def state(branch: Branch, entered: Entered | None) -> tuple[object, ...]:
+            acted = sorted(
+                (o.event, repr(o.sets), o.exact, o.cancelled) for o in branch.log if o.time == branch.time
+            )
+            return (
+                branch.values,
+                branch.lost,
+                branch.approx,
+                branch.spent,
+                branch.armed,
+                branch.retired,
+                branch.blocked,
+                branch.tainted,
+                branch.waits,
+                branch.held,
+                branch.late,
+                branch.stopped,
+                entered is None,
+                acted,
+                [f for f in branch.findings if not asked_here(f)],
+            )
+
+        kept: list[tuple[Branch, Entered | None]] = []
+        seen: list[tuple[object, ...]] = []
+        for branch, entered in settled:
+            found = state(branch, entered)
+            if found not in seen:
+                seen.append(found)
+                kept.append((branch, entered))
+        if len(kept) == 1 and len(settled) > 1:
+            only = kept[0][0]
+            only.choices = origin.choices
+            only.findings = [f for f in only.findings if not asked_here(f)]
+        return kept
 
     def _agree(self, settled: list[tuple[Branch, Entered | None]]) -> None:
         """Say what every alternative at this instant still agrees on."""
@@ -1812,7 +2058,7 @@ class Engine:
             return
         scheduled, exact = self._scheduled(branch, until)
         earlier = branch.time
-        branch.crossed, branch.held_back = (), False
+        branch.crossed, branch.held_back, branch.located = (), False, None
         if entered.numeric:
             self._integrate(branch, entered, scheduled, exact, until)
         else:
@@ -1839,16 +2085,7 @@ class Engine:
     def _accumulating(self, branch: Branch) -> None:
         """Changes keep arriving closer together than the run resolves. Say so and stop that part."""
         owners = branch.crossed
-        sources: set[str] = set()
-        for owner in owners:
-            if owner in self.effects:
-                sources.add(owner)
-            elif owner in self.claimants:
-                sources.update(self.claimants[owner])
-            elif owner in self.model.controls():
-                sources.add(self.model.controls()[owner].target)
-            elif owner in self.model.shares():
-                sources.update(self.claimants.get(self.model.shares()[owner].stock, []))
+        sources = self._sources(owners)
         because = (
             f"The comparisons of {', '.join(owners)} changed {branch.stalls} times in a row, each "
             "sooner than those just before it, and the latest within a billionth of the time "
@@ -1906,7 +2143,9 @@ class Engine:
             rate = entered.rates.get(key)
             if rate is None:
                 continue
-            if branch.coarse and held and rate.value != 0:
+            if branch.coarse and held:
+                # A rate held over a numerical step is the method's, not the description's,
+                # even when it is held at zero: the amount it would have moved is wrong too.
                 tainted.update(target for target, _ in changes)
             elif self._through(self._decides(key, entered.snapshot), entered.mode) & unsure:
                 # This holds for a rate of zero as well: a switch that reads an
@@ -1979,6 +2218,29 @@ class Engine:
                 roots.append((found, tracked.owner, False))
         return roots
 
+    def _roots_and_taint(
+        self,
+        branch: Branch,
+        entered: Entered,
+        start: Values,
+        slope: Mapping[str, Fraction],
+        span: Fraction,
+        until: Fraction,
+        integrated: frozenset[str],
+    ) -> tuple[list[tuple[Fraction, str, bool]], frozenset[str]]:
+        """Where the comparisons change on this stretch, and which amounts it moves approximately.
+
+        Finding where a comparison changes can show that an event is judged on
+        approximate values. What that event sets then switches rates on this
+        same stretch, so the two are worked out together until neither changes.
+        """
+        while True:
+            marked = len(branch.approx)
+            tainted = self._tainted(branch, entered)
+            roots = self._roots(branch, entered, start, slope, span, until, tainted, integrated)
+            if len(branch.approx) == marked:
+                return roots, tainted
+
     def _glide(
         self,
         branch: Branch,
@@ -1990,8 +2252,9 @@ class Engine:
         """Every rate in force is constant. Move exactly to the next change."""
         start = dict(branch.values)
         span = scheduled - branch.time
-        tainted = self._tainted(branch, entered)
-        roots = self._roots(branch, entered, start, entered.slope, span, until, tainted, frozenset())
+        roots, tainted = self._roots_and_taint(
+            branch, entered, start, entered.slope, span, until, frozenset()
+        )
         end_exact = scheduled_exact
         first = min((offset for offset, _, _ in roots), default=None)
         if first is not None and first <= span:
@@ -2072,10 +2335,12 @@ class Engine:
 
         def state(offset: float, y: list[float]) -> Values:
             values = _shifted(start, linear_slope, Fraction(offset))
-            for key, number in zip(keys, y):
+            for key, number, opened in zip(keys, y, opening):
                 if number != number or number in (float("inf"), float("-inf")):
                     raise _Trouble(f"{key} is no longer finite.")
-                values[key] = Quantity(Fraction(number), units[key])
+                # An amount that has not yet moved is read as it was carried, exactly. Its
+                # nearest float may lie on the other side of a threshold it sits on.
+                values[key] = start[key] if number == opened else Quantity(Fraction(number), units[key])
             return values
 
         def slope(offset: float, y: list[float]) -> list[float]:
@@ -2104,27 +2369,28 @@ class Engine:
         self.used.add("integration")
         start = dict(branch.values)
         linear_slope = {k: v for k, v in entered.slope.items() if k not in keys}
-        tainted = self._tainted(branch, entered)
         slope, state = self.slope_function(start, linear_slope, mode, keys, entered.rates)
         integrated = frozenset(keys)
+        tracked = [
+            t for t in self._margins(branch, mode) if self._through(t.margin.reads, mode) & integrated
+        ]
+        for item in tracked:
+            self._uncertain(branch, item.owner)
 
         # A comparison that reads nothing being integrated changes at a time that can be
         # solved for. It ends the stretch exactly, whatever else is being integrated.
         whole = scheduled - branch.time
         end_exact = scheduled_exact
         exact_owners: set[str] = set()
-        roots = self._roots(branch, entered, start, linear_slope, whole, until, tainted, integrated)
+        roots, tainted = self._roots_and_taint(
+            branch, entered, start, linear_slope, whole, until, integrated
+        )
         first = min((offset for offset, _, _ in roots), default=None)
         if first is not None and first <= whole:
             if first < whole:
                 end_exact = all(exact for offset, _, exact in roots if offset == first)
             whole = first
             exact_owners = {owner for offset, owner, _ in roots if offset == first}
-        tracked = [
-            t for t in self._margins(branch, mode) if self._through(t.margin.reads, mode) & integrated
-        ]
-        for item in tracked:
-            self._uncertain(branch, item.owner)
 
         place = {key: i for i, key in enumerate(keys)}
 
@@ -2163,38 +2429,68 @@ class Engine:
         crossed: set[str] = set()
         strayed: set[str] = set()
         pressing: set[str] = set()
+        at_issue: set[int] = set()
         seen: list[list[float]] = []
         before: list[int | None] = []
+        spot: tuple[float, list[float], float, list[int]] | None = None
 
-        def moved(item: _Tracked, was: int | None, now: int | None) -> bool:
+        leaving: set[int] = set()
+        grace = 0.0
+
+        def moved(index: int, was: int | None, now: int | None, at: float) -> bool:
             """Whether a comparison has changed. An amount leaving its floor upward has not."""
             if was == now:
                 return False
-            return not (item.floor and now == 1)
+            if index in leaving and (now == 0 or at <= grace):
+                # The stretch opened on this comparison's edge, heading for one side. Until
+                # the amounts have moved off the edge a float cannot show which side it is.
+                return False
+            return not (tracked[index].floor and now == 1)
+
+        def changes(at: float, values: list[float]) -> list[int]:
+            found = signs(margins(at, values))
+            return [i for i, (was, now) in enumerate(zip(before, found)) if moved(i, was, now, at)]
 
         def watched(at: float, values: list[float]) -> list[float]:
             """The slope, noting any comparison that differs at a point the method tries."""
-            for item, was, now in zip(tracked, before, signs(margins(at, values))):
-                if moved(item, was, now):
-                    strayed.add(item.owner)
+            for index in changes(at, values):
+                strayed.add(tracked[index].owner)
+                at_issue.add(index)
             found = slope(at, values)
             seen.append(found)
             return found
 
+        def frozen(reach: float) -> bool:
+            """Whether a move this short shifts nothing a float can show in the comparisons at issue.
+
+            A shorter step would then leave them where they are, and the amounts
+            they read would stop moving while time went on. The step in hand is
+            already as close as floats can come.
+            """
+            here = margins(offset, y)
+            there = margins(offset + reach, [v + reach * d for v, d in zip(y, seen[0])])
+            return all(here[i] == there[i] for i in at_issue)
+
         def differing(at: float, values: list[float]) -> set[str]:
-            return {
-                item.owner
+            return {tracked[index].owner for index in changes(at, values)}
+
+        def same_side(at: float, values: list[float]) -> bool:
+            """Whether every comparison reads here as it did when the stretch opened."""
+            return all(
+                was == now or (item.floor and now == 1)
                 for item, was, now in zip(tracked, before, signs(margins(at, values)))
-                if moved(item, was, now)
-            }
+            )
 
         def risen(at: float, values: list[float]) -> None:
             """Note each amount that has left its floor, so that its return is seen."""
-            for i, (item, now) in enumerate(zip(tracked, signs(margins(at, values)))):
+            found = signs(margins(at, values))
+            for i, (item, now) in enumerate(zip(tracked, found)):
                 if item.floor and before[i] == 0 and now == 1:
                     before[i] = 1
+            leaving.difference_update({i for i in leaving if found[i] == before[i]})
 
         def floors(values: list[float]) -> list[float]:
+            """The size below which each amount counts as nothing: a part in 10¹² of its largest."""
             return [1e-3 * self.relative * max(m, abs(v)) for m, v in zip(scales, values)]
 
         jitter = [0.0] * len(keys)
@@ -2213,6 +2509,10 @@ class Engine:
                     for i, v in enumerate(values)
                 ]
                 try:
+                    if not same_side(at, nudged):
+                        # A comparison that changes is no rounding error. Counting the jump
+                        # in its rate as one would switch the error control off.
+                        continue
                     moved_to = slope(at, nudged)
                 except (_Trouble, OverflowError, ZeroDivisionError):
                     continue
@@ -2225,10 +2525,24 @@ class Engine:
             # the opening instant.
             opening_rates = slope(0.0, y)
             base = pace = min(span, _timescale(scales, opening_rates))
-            jitter = shaken(0.0, y, opening_rates)
+            grace = self.relative * base
             accepted = 0
             just_after, _ = numeric.step(slope, 0.0, y, 1e-13 * base)
             before = signs(margins(1e-13 * base, just_after))
+            # Which side of a comparison the amounts head for is known exactly from the laws
+            # in force. A float step this short may not move an amount at all.
+            ahead = self.snapshot(_shifted(start, entered.slope, self.epsilon(until)), mode)
+            opened = signs(margins(0.0, y))
+            for i, item in enumerate(tracked):
+                if item.floor:
+                    continue
+                assert item.margin.value is not None
+                value = item.margin.value(ahead)
+                if value is not None and value.value != 0:
+                    before[i] = (value.value > 0) - (value.value < 0)
+                if before[i] and opened[i] != before[i]:
+                    leaving.add(i)
+            jitter = shaken(0.0, y, opening_rates)
             h = min(span / 16, base / 4)
             for _ in range(STEP_LIMIT):
                 if offset >= span:
@@ -2241,10 +2555,12 @@ class Engine:
                 last = offset + h >= span
                 reached = span if last else offset + h
                 strayed.clear()
+                at_issue.clear()
                 seen.clear()
                 try:
                     new, estimate = numeric.step(watched, offset, y, h)
-                    changed = differing(reached, new)
+                    at_issue.update(changes(reached, new))
+                    changed = {tracked[index].owner for index in changes(reached, new)}
                 except (_Trouble, OverflowError, ZeroDivisionError) as trouble:
                     # A point the method tried lies where a rate cannot be evaluated, or
                     # has run away. A shorter step may stay clear of it.
@@ -2254,30 +2570,46 @@ class Engine:
                         ) from None
                     h = h / 4
                     continue
-                if (changed or strayed) and h > crossing:
+                if (changed or strayed) and h > crossing and not frozen(h / 2):
                     # A comparison differs at the end of this step, or at a point the method
                     # tried on the way. A rate may jump there, so the step is not trusted.
                     # Approach with shorter steps, each wholly on this side.
                     h = h / 2
                     continue
+                if changed or strayed:
+                    # The step is now so short that the amounts move in a straight line across
+                    # it. Follow the laws of this side alone, which a step that straddles the
+                    # comparison does not, and find the shortest move at whose end the
+                    # comparison differs. Stop there, a hair past it. A step that straddles
+                    # it can be pulled back by the rates of the far side, and never arrive.
+                    lead = seen[0]
+
+                    def along(reach: float, lead: list[float] = lead, y: list[float] = y) -> list[float]:
+                        return [v + reach * d for v, d in zip(y, lead)]
+
+                    changed = differing(reached, along(h))
+                    if not changed:
+                        # The laws of this side do not reach the comparison within the step.
+                        new, estimate = along(h), [0.0] * len(y)
                 if changed:
-                    # The step is now too short for a jump to matter. Find the shortest step
-                    # at whose end the comparison differs, and stop there, on the far side.
-                    low, high, far = 0.0, h, new
+                    low, high, far, near = 0.0, h, along(h), list(y)
                     while high - low > shortest:
                         middle = (low + high) / 2
-                        trial, _ = numeric.step(slope, offset, y, middle)
+                        trial = along(middle)
                         differs = differing(offset + middle, trial)
                         if differs:
                             high, far, changed = middle, trial, differs
                         else:
-                            low = middle
+                            low, near = middle, trial
+                    spot = (offset + low, near, high - low, changes(offset + high, far))
                     offset, y = (span if last and high == h else offset + high), far
                     crossed = changed
                     ended = branch.time + Fraction(offset)
                     break
                 pressing |= strayed
-                allowed = [f + 4 * h * z for f, z in zip(floors(new), jitter)]
+                # An amount that is not nothing is followed to the tolerance, however far it
+                # has fallen from its largest size.
+                allowed = [self.relative * f + 4 * h * z for f, z in zip(floors(new), jitter)]
                 err = numeric.error(y, new, estimate, self.relative, allowed)
                 if err > 1.0 and h > shortest:
                     h = max(shortest, numeric.next_step(h, err))
@@ -2289,7 +2621,7 @@ class Engine:
                     continue
                 offset, y = reached, new
                 scales = [max(m, abs(v)) for m, v in zip(scales, y)]
-                if 0 in before:
+                if 0 in before or leaving:
                     risen(offset, y)
                 if len(seen) >= 7:
                     pace = _timescale(scales, seen[6])
@@ -2398,6 +2730,23 @@ class Engine:
                 steps.append(final)
         branch.held_back = pressed
         branch.crossed = tuple(sorted(crossed | exact_owners))
+        if spot is not None and not stopped and not pressed:
+            near_offset, near, reach, indices = spot
+            try:
+                before_it = state(near_offset, near)
+                branch.located = Located(
+                    tuple(
+                        (self.tracked.index(tracked[i]), sign)
+                        for i in indices
+                        if (sign := before[i])
+                    ),
+                    before_it,
+                    mode,
+                    self.rates(self.snapshot(before_it, mode), mode),
+                    Fraction(reach),
+                )
+            except (_Trouble, OverflowError, ZeroDivisionError):
+                branch.located = None
         for key, size in zip(keys, scales):
             branch.scale[key] = size
         for key, number in zip(keys, y):

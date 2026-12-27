@@ -677,6 +677,30 @@ class Model:
                             "The key of a declared event.",
                         )
                     )
+        # Two rules for one pair of events contradict each other unless they say the same.
+        said: dict[frozenset[str], dict[object, JointRule]] = {}
+        for rule in self.rules:
+            meaning: object
+            if isinstance(rule, Priority):
+                pair, meaning = frozenset((rule.first, rule.then)), (rule.first, rule.then)
+            else:
+                pair = meaning = frozenset((rule.a, rule.b))
+            said.setdefault(pair, {})[meaning] = rule
+        for pair, rules in said.items():
+            if len(rules) > 1:
+                names = sorted(pair)
+                found.append(
+                    Diagnostic(
+                        "two-orders",
+                        Severity.ERROR,
+                        tuple(names),
+                        f"In which order do {' and '.join(names)} act when both come due at one instant?",
+                        "The joint rules contradict each other: "
+                        + "; ".join(sorted(str(rule) for rule in rules.values()))
+                        + ".",
+                        "One rule for the pair.",
+                    )
+                )
         return found
 
     def _check_same_instant(self) -> list[Diagnostic]:
