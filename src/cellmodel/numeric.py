@@ -61,6 +61,10 @@ def error(
     worst = 0.0
     for a, b, e, floor in zip(old, new, estimate, absolute):
         allowed = floor + relative * max(abs(a), abs(b))
+        if e == 0:
+            continue
+        if allowed == 0:
+            return float("inf")  # an amount that has been nothing so far allows no error
         worst = max(worst, abs(e) / allowed)
     return worst
 

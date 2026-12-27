@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 from cellmodel import linear, numeric
@@ -26,7 +26,7 @@ from cellmodel.answers import (
     Known,
     Unknown,
 )
-from cellmodel.description import ConditionInfo, Nothing, StartValue, nothing
+from cellmodel.description import ConditionInfo, Nothing, StartValue, Value, nothing
 from cellmodel.engine import (
     SEARCH_POINTS,
     SEARCH_TEXT,
@@ -92,6 +92,10 @@ class Saved:
     time_exact: bool = True
     coarse: bool = False
     inexact_waits: frozenset[str] = frozenset()
+    scale: Mapping[str, float] = field(default_factory=dict)
+    stalls: int = 0
+    recent: tuple[Fraction, ...] = ()
+    streak: Fraction = Fraction(0)
 
     def branch(self) -> Branch:
         return Branch(
@@ -108,6 +112,10 @@ class Saved:
             late_at=self.time.value,
             now_exact=self.time_exact,
             coarse=self.coarse,
+            scale=dict(self.scale),
+            stalls=self.stalls,
+            recent=self.recent,
+            streak=self.streak,
             resumed=True,
             lost=dict(self.lost),
             gaps={k: list(v) for k, v in self.gaps.items()},
@@ -158,6 +166,10 @@ class Saved:
                 "time_exact": self.time_exact,
                 "coarse": self.coarse,
                 "inexact_waits": sorted(self.inexact_waits),
+                "scale": {k: v.hex() for k, v in sorted(self.scale.items())},
+                "stalls": self.stalls,
+                "recent": [str(gap) for gap in self.recent],
+                "streak": str(self.streak),
             },
             indent=2,
             sort_keys=True,
@@ -202,6 +214,10 @@ class Saved:
             time_exact=bool(raw["time_exact"]),
             coarse=bool(raw["coarse"]),
             inexact_waits=frozenset(raw["inexact_waits"]),
+            scale={k: float.fromhex(v) for k, v in raw["scale"].items()},
+            stalls=int(raw["stalls"]),
+            recent=tuple(Fraction(gap) for gap in raw["recent"]),
+            streak=Fraction(raw["streak"]),
         )
 
 
@@ -479,8 +495,9 @@ class History:
             if asked:
                 return Unknown(f"{asked[0].question} {asked[0].because}", asked[0].needed)
             return Unknown(f"The rate of {key} reads a value that is not known.")
-        # A rate that is switched off in this state reads nothing, and is exactly zero.
-        inputs = self._through_balances(set(engine._depends(key, snapshot)), segment)
+        # A rate that is switched off reads no amount, and is exactly zero if what switched
+        # it off is exact.
+        inputs = self._through_balances(set(engine._decides(key, snapshot)), segment)
         approximate = (
             engine.numerical_grid  # a rate held over a numerical step stands in for a moving one
             or (segment.mode.held is not None and self.branch.coarse)
@@ -532,7 +549,11 @@ class History:
             span = segment.t1 - segment.t0
             if span == 0:
                 continue
-            straight = not segment.numeric and all(m.affine for m in condition.margins)
+            straight = (
+                not segment.numeric
+                and all(m.affine for m in condition.margins)
+                and engine._straight(condition.reads, segment.mode)
+            )
             if straight:
                 # Each comparison is a straight line here, so the truth of the condition can
                 # change only where one of them crosses zero. Judge every piece between.
@@ -558,10 +579,15 @@ class History:
             # Integrated amounts, or a comparison that is not a straight line: search.
             searched = True
             if segment.numeric:
-                times = [at for at, _ in segment.steps]
+                # Eight points inside each step the integrator took, so that a condition
+                # nothing was watching is looked at as closely as one that was.
+                times = [segment.t0]
+                for (a, _), (b, _) in zip(segment.steps, segment.steps[1:]):
+                    times += [a + (b - a) * i / 8 for i in range(1, 9)]
             else:
                 sampled = True
                 times = [segment.t0 + span * i / SEARCH_POINTS for i in range(SEARCH_POINTS + 1)]
+            times = self._with_turns(segment, sorted(set(times)), condition)
             earlier = segment.t0
             for later in times[1:]:
                 if judged(segment, later):
@@ -577,6 +603,47 @@ class History:
         if searched or self._approximate(set(condition.reads), self.until):
             return Approximate(nothing, how())
         return Known(nothing)
+
+    def _with_turns(
+        self, segment: Segment, times: list[Fraction], condition: ConditionInfo
+    ) -> list[Fraction]:
+        """The same points, and the point at which each comparison turns back between them.
+
+        A comparison that passes its threshold and returns between two points
+        is caught at its turning point.
+        """
+        engine = self.engine
+        extra: list[Fraction] = []
+        for margin in condition.margins:
+            value = margin.value
+            assert value is not None
+
+            def at(time: Fraction, value: Value = value) -> float | None:
+                found = value(engine.snapshot(self._values(segment, time), segment.mode))
+                return None if found is None else float(found.value)
+
+            seen = [at(time) for time in times]
+            for i in range(1, len(times) - 1):
+                a, b, c = seen[i - 1], seen[i], seen[i + 1]
+                if a is None or b is None or c is None or b == 0:
+                    continue
+                side = 1 if b > 0 else -1
+                if not (side * b <= side * a and side * b <= side * c):
+                    continue
+                low, high = float(times[i - 1]), float(times[i + 1])
+                for _ in range(40):
+                    one, two = low + (high - low) / 3, high - (high - low) / 3
+                    p, q = at(Fraction(one)), at(Fraction(two))
+                    if p is None or q is None:
+                        break
+                    if side * p <= side * q:
+                        high = two
+                    else:
+                        low = one
+                turn = Fraction((low + high) / 2)
+                if times[i - 1] < turn < times[i + 1]:
+                    extra.append(turn)
+        return sorted({*times, *extra})
 
     # ----- differences over an interval ---------------------------------------------
 
@@ -639,6 +706,10 @@ class History:
             time_exact=branch.now_exact,
             coarse=branch.coarse,
             inexact_waits=frozenset(k for k, w in branch.waits.items() if not w.exact),
+            scale=dict(branch.scale),
+            stalls=branch.stalls,
+            recent=branch.recent,
+            streak=branch.streak,
         )
 
 
@@ -672,10 +743,11 @@ class Result:
         self.histories = tuple(histories)
         self.start = engine.quantity(start)
         self.until = engine.quantity(until)
-        found: dict[tuple[str, tuple[str, ...]], Diagnostic] = {}
+        found: dict[tuple[str, tuple[str, ...], Quantity | None], Diagnostic] = {}
         for history in histories:
             for finding in history.branch.findings:
-                found.setdefault((finding.code, finding.where), finding)
+                # Two histories can meet the same question at different times.
+                found.setdefault((finding.code, finding.where, finding.at), finding)
         self.findings: tuple[Diagnostic, ...] = tuple(
             sorted(found.values(), key=lambda d: (d.at.value if d.at else Fraction(0), d.code, d.where))
         )
@@ -716,10 +788,20 @@ class Result:
             raise ValueError(f"The run is timed in {self.until.unit}. {at} is not.")
         return at.value
 
-    def _merged[V](self, answers: list[tuple[str, V]]) -> V | Alternatives[Reading]:
+    def _merged[V](self, answers: list[tuple[str, V]], floor: float = 0.0) -> V | Alternatives[Reading]:
+        """One answer if every history gives it, and the alternatives otherwise.
+
+        Two histories split their numerical steps differently, so an amount
+        neither of them touched differently can still differ in its last
+        digits. Approximate answers within the run's tolerance of each other
+        are one answer.
+        """
         first = answers[0][1]
         if all(answer == first for _, answer in answers):
             return first
+        tolerance = 10 * self.engine.relative
+        if all(_agree(answer, first, tolerance, floor) for _, answer in answers):
+            return next((a for _, a in answers if isinstance(a, Approximate)), first)
         open_orders = [f for f in self.findings if f.code == "unsettled-order"]
         because = (
             " ".join(f"{f.question} {f.because}" for f in open_orders)
@@ -733,7 +815,16 @@ class Result:
     ) -> Answer[Reading]:
         """A fact, a record or a derived value at one time. With no time, at the end of the run."""
         key, time = key_of(what), self._time(at)
-        return self._merged([(h.label, h.answer(key, time, before)) for h in self.histories])
+        return self._merged(
+            [(h.label, h.answer(key, time, before)) for h in self.histories], self._floor(key)
+        )
+
+    def _floor(self, key: str | None) -> float:
+        """How far apart two approximate answers about one thing may be and still be one answer."""
+        tolerance = 10 * self.engine.relative
+        if key is None or key.endswith(".history"):
+            return tolerance * float(self.until.value - self.start.value)  # a time
+        return tolerance * max((h.branch.scale.get(key, 0.0) for h in self.histories), default=0.0)
 
     def occurrences(self, event: KeyLike) -> Answer[Reading]:
         """Every time an event acted."""
@@ -751,7 +842,7 @@ class Result:
         in the cell a new opportunity to act.
         """
         info = condition.lower(Direct())
-        return self._merged([(h.label, h.first_time(info)) for h in self.histories])
+        return self._merged([(h.label, h.first_time(info)) for h in self.histories], self._floor(None))
 
     def _span(self, since: Quantity | None, until: Quantity | None) -> tuple[Fraction, Fraction]:
         return (self.start.value if since is None else self._time(since)), self._time(until)
@@ -761,7 +852,7 @@ class Result:
     ) -> Answer[Reading]:
         """How much an amount or a record changed over an interval."""
         key, (a, b) = key_of(what), self._span(since, until)
-        return self._merged([(h.label, h.change(key, a, b)) for h in self.histories])
+        return self._merged([(h.label, h.change(key, a, b)) for h in self.histories], self._floor(key))
 
     def transfers(
         self, fact: KeyLike, *, since: Quantity | None = None, until: Quantity | None = None
@@ -775,7 +866,7 @@ class Result:
         key, (a, b) = key_of(fact), self._span(since, until)
         each = [(h.label, h.transfers(key, a, b)) for h in self.histories]
         return {
-            source: self._merged([(label, found[source]) for label, found in each])
+            source: self._merged([(label, found[source]) for label, found in each], self._floor(key))
             for source in each[0][1]
         }
 
@@ -784,7 +875,9 @@ class Result:
     ) -> Answer[Reading]:
         """The change in an amount that no transfer accounts for. It should be zero."""
         key, (a, b) = key_of(fact), self._span(since, until)
-        return self._merged([(h.label, h.unaccounted(key, a, b)) for h in self.histories])
+        return self._merged(
+            [(h.label, h.unaccounted(key, a, b)) for h in self.histories], self._floor(key)
+        )
 
     def charge_crossed(
         self, boundary: str, *, since: Quantity | None = None, until: Quantity | None = None
@@ -918,6 +1011,28 @@ def _agrees(answer: Answer[Reading], expected: object) -> bool:
         if isinstance(found, tuple) and isinstance(expected, tuple) and len(found) == len(expected):
             return all(_agrees(Approximate(f, answer.method), e) for f, e in zip(found, expected))
     return False
+
+
+def _agree(a: object, b: object, tolerance: float, floor: float) -> bool:
+    """Whether two answers are the same within the run's tolerance."""
+    if a == b:
+        return True
+    if not isinstance(a, (Known, Approximate)) or not isinstance(b, (Known, Approximate)):
+        return False
+    if not isinstance(a, Approximate) and not isinstance(b, Approximate):
+        return False  # two exact answers that differ, differ
+
+    def close(one: object, two: object) -> bool:
+        if isinstance(one, Quantity) and isinstance(two, Quantity):
+            if one.unit != two.unit:
+                return False
+            x, y = float(one.value), float(two.value)
+            return abs(x - y) <= tolerance * max(abs(x), abs(y)) + floor
+        if isinstance(one, tuple) and isinstance(two, tuple):
+            return len(one) == len(two) and all(close(p, q) for p, q in zip(one, two))
+        return bool(one == two)  # a flag or a choice, exact in one history and approximate in another
+
+    return close(a.value, b.value)
 
 
 def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None) -> Result:

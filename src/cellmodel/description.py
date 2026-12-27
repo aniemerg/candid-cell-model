@@ -383,6 +383,8 @@ class RelationDecl:
     until: ConditionInfo | None = None
     value: Value | None = field(default=None, compare=False, repr=False)
     margins: tuple[Margin, ...] = field(default=(), compare=False, repr=False)
+    affine: bool = field(default=True, compare=False, repr=False)
+    """Whether a balance is a straight line in the amounts and unknowns it reads."""
 
     @property
     def key(self) -> str:

@@ -901,6 +901,7 @@ class Component:
                         parameters=tuple(sorted(set(residual._parameters(resolve)))),
                         during=value.during.lower(resolve) if value.during is not None else None,
                         value=evaluate(residual),
+                        affine=residual._affine(resolve),
                     )
                 )
             elif isinstance(value, Derived):
