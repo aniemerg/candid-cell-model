@@ -72,6 +72,9 @@ BOUNDARY_LIMIT = 100_000
 STEP_LIMIT = 200_000
 """Numerical steps in one stretch before the engine stops and says so."""
 
+STALL_LIMIT = 40
+"""Changes in a row, each closer than the run resolves, before the engine says they accumulate."""
+
 FRACTION_LIMIT = 512
 """Bits in the denominator of a held rate before it is rounded to machine precision."""
 
@@ -149,6 +152,9 @@ class Branch:
     inexact_since: Fraction | None = None
     """The first instant that was located numerically. Every later time is approximate."""
     boundaries: int = 0
+    stalls: int = 0
+    crossed: tuple[str, ...] = ()
+    """Whose comparison changed at the last located boundary."""
     stopped: bool = False
     opening: Values = field(default_factory=dict)
 
@@ -789,7 +795,7 @@ class Engine:
                     break
                 slope = {k: v for k, v in slope.items() if k in branch.values}
                 signature = self._signature(snapshot, mode)
-                numeric_keys = self._varying(slope, mode)
+                numeric_keys = tuple(k for k in self._varying(slope, mode) if k in branch.values)
                 agrees = attempt > 0 and signature == signatures[-1]
                 if agrees and (numeric_keys or slope == previous_slope):
                     entered = Entered(mode, snapshot, rates, slope, numeric_keys)
@@ -809,7 +815,7 @@ class Engine:
                 value = branch.values.get(stock)
                 if not isinstance(value, Quantity) or entered.slope.get(stock, 0) >= 0:
                     continue
-                if value.value <= 0 or (stock in branch.approx and value.value <= self.absolute):
+                if value.value <= 0:
                     if self._overdrawn(branch, stock):
                         lost_something = True
             if lost_something:
@@ -1310,10 +1316,54 @@ class Engine:
             self._stop(branch, because, "A longer limit.")
             return
         scheduled = self._scheduled(branch, until)
+        earlier = branch.time
+        branch.crossed = ()
         if entered.numeric:
             self._integrate(branch, entered, scheduled, until)
         else:
             self._glide(branch, entered, scheduled, until)
+        if branch.time - earlier < until / 10**9 and branch.time < until and branch.crossed:
+            branch.stalls += 1
+            if branch.stalls >= STALL_LIMIT:
+                self._accumulating(branch)
+        else:
+            branch.stalls = 0
+
+    def _accumulating(self, branch: Branch) -> None:
+        """Changes keep arriving closer together than the run resolves. Say so and stop that part."""
+        owners = branch.crossed
+        sources: set[str] = set()
+        for owner in owners:
+            if owner in self.effects:
+                sources.add(owner)
+            elif owner in self.claimants:
+                sources.update(self.claimants[owner])
+            elif owner in self.model.controls():
+                sources.add(self.model.controls()[owner].target)
+            elif owner in self.model.shares():
+                sources.update(self.claimants.get(self.model.shares()[owner].stock, []))
+        because = (
+            f"The comparisons of {', '.join(owners)} changed {STALL_LIMIT} times in a row, each "
+            "sooner than the run resolves. Changes that accumulate at one instant have no settled "
+            "continuation."
+        )
+        needed = "A rule for this boundary, such as a rate that balances there."
+        branch.report(
+            Diagnostic(
+                "accumulating-changes",
+                Severity.OPEN,
+                tuple(sorted({*owners, *sources})),
+                "How does the run continue past this instant?",
+                because,
+                needed,
+                at=self.quantity(branch.time),
+            )
+        )
+        branch.stalls = 0
+        if not sources:
+            self._stop(branch, because, needed)
+        for source in sources:
+            branch.blocked[source] = Lost(branch.time, because, needed)
 
     def _glide(self, branch: Branch, entered: Entered, scheduled: Fraction, until: Fraction) -> None:
         """Every rate in force is constant. Move exactly to the next change."""
@@ -1327,6 +1377,7 @@ class Engine:
         def state(offset: Fraction) -> Values:
             return self.snapshot(_shifted(start, slope, offset), mode)
 
+        roots: list[tuple[Fraction, str]] = []
         if slope:
             base = state(Fraction(0))
             one, two = state(eps), state(2 * eps)
@@ -1339,11 +1390,14 @@ class Engine:
                 if g2.value - g1.value == g1.value - g0.value:
                     rise = (g1.value - g0.value) / eps
                     if rise != 0 and g0.value != 0 and -g0.value / rise > 0:
+                        roots.append((-g0.value / rise, tracked.owner))
                         span = min(span, -g0.value / rise)
                     continue
                 found = _first_crossing(lambda offset: value(state(offset)), span)
                 if found is not None and found < span:
+                    roots.append((found, tracked.owner))
                     span, exact = found, False
+        branch.crossed = tuple(sorted({owner for root, owner in roots if root == span}))
         self._move(branch, entered, start, span, (), inexact_end=not exact)
 
     def _move(
@@ -1441,37 +1495,53 @@ class Engine:
         offset = 0.0
         h = span / 16
         ended: Fraction | None = None
+        strayed: set[str] = set()
+
+        def watched(at: float, values: list[float]) -> list[float]:
+            """The slope, noting any comparison that differs at a point the method tries."""
+            for item, was, now in zip(tracked, before, signs(at, values)):
+                if was != now:
+                    strayed.add(item.owner)
+            return slope(at, values)
+
         try:
             before = signs(offset, y)
+            finest = 1e-13 * max(1.0, span)
             for _ in range(STEP_LIMIT):
                 if offset >= span:
                     break
                 h = min(h, span - offset)
-                new, estimate = numeric.step(slope, offset, y, h)
+                last = offset + h >= span
+                reached = span if last else offset + h
+                strayed.clear()
+                new, estimate = numeric.step(watched, offset, y, h)
+                for item, was, now in zip(tracked, before, signs(reached, new)):
+                    if was != now:
+                        strayed.add(item.owner)
+                if strayed and not (last and h <= finest):
+                    # A comparison changes inside this step. A rate may jump there, so the
+                    # step is not trusted. Approach with shorter steps, and cross only with
+                    # one as short as the run resolves.
+                    if h > finest:
+                        h = h / 2
+                        continue
+                    offset, y = reached, new
+                    # A stock whose own floor was reached is empty. The located value is
+                    # within the run's resolution of zero, and is recorded as zero.
+                    y = [
+                        0.0 if k in strayed and k in self.drawn and abs(v) <= self.absolute else v
+                        for k, v in zip(keys, y)
+                    ]
+                    ended = branch.time + Fraction(offset)
+                    branch.crossed = tuple(sorted(strayed))
+                    break
                 err = numeric.error(y, new, estimate, self.relative, self.absolute)
                 if err > 1.0:
                     h = numeric.next_step(h, err)
                     continue
-                last = offset + h >= span
-                if signs(span if last else offset + h, new) != before:
-                    low, high = 0.0, h
-                    crossed = new
-                    for _ in range(60):
-                        middle = (low + high) / 2
-                        trial, _ = numeric.step(slope, offset, y, middle)
-                        if signs(offset + middle, trial) != before:
-                            high, crossed = middle, trial
-                        else:
-                            low = middle
-                        if high - low <= 1e-13 * max(1.0, span):
-                            break
-                    offset, y = offset + high, crossed
-                    ended = branch.time + Fraction(offset)
-                    break
-                offset, y = (span if last else offset + h), new
-                steps.append(
-                    (branch.time + (scheduled - branch.time if last else Fraction(offset)), dict(zip(keys, map(Fraction, y))))
-                )
+                offset, y = reached, new
+                at = scheduled if last else branch.time + Fraction(offset)
+                steps.append((at, dict(zip(keys, map(Fraction, y)))))
                 h = numeric.next_step(h, err)
             else:
                 raise _Trouble(f"{STEP_LIMIT} numerical steps did not reach the next change.")

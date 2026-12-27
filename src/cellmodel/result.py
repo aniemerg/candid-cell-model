@@ -383,7 +383,7 @@ class History:
         if found is None:
             return Inapplicable(f"{engine.quantity(time)} is outside the run.")
         values, segment = found
-        if segment.numeric:
+        if segment.numeric and time != segment.t0:
             rates = engine.rates(engine.snapshot(values, segment.mode), segment.mode)
         else:
             rates = segment.rates
@@ -398,7 +398,7 @@ class History:
             if asked:
                 return Unknown(f"{asked[0].question} {asked[0].because}", asked[0].needed)
             return Unknown(f"The rate of {key} reads a value that is not known.")
-        if segment.numeric and self._approximate(set(engine.depends[key]), time):
+        if segment.numeric and self._approximate(self._through_balances(set(engine.depends[key]), segment), time):
             return Approximate(rate, engine.method_text())
         return Known(rate)
 

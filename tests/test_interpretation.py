@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 from fractions import Fraction
-from math import log
+from math import exp, log
 
 import pytest
 
@@ -451,3 +451,108 @@ def test_nothing_is_reported_outside_the_run() -> None:
     assert isinstance(result.value("F.colour"), Inapplicable)
     assert result.first_time(cells.actin_in_F >= 7 * U) == Known(nothing)
     assert result.first_time(cells.actin_in_F >= 5.5 * U) == Known(1.5 * T)
+
+
+# ----- the boundary chapter 18 leaves open ------------------------------------------------------------
+
+
+def test_chapter_18_an_emptying_cytoplasm_has_no_consistent_continuation() -> None:
+    """Chapter 18: a check at the instant of contact does not guarantee a unique continuation.
+
+    With one unit in the cytoplasm the faster pump empties it at t = 2 ln 2.
+    Empty, the pump requests nothing and the return path refills the
+    cytoplasm. Refilled, the pump runs and empties it. The engine reports the
+    instant and the rules involved, and draws nothing below zero.
+    """
+    emptying = calcium.edited.changing({calcium.C: 1 * U}, label="cytoplasm starts at 1 U")
+    result = emptying.execute()
+    (finding,) = result.findings
+    assert finding.code == "no-continuation"
+    assert finding.where == ("pump.pump", "return.back"), "the two rules that meet at the boundary"
+    assert "C.calcium" in finding.question
+    assert finding.at is not None, "C = 2 exp(−t/2) − 1 reaches zero at t = 2 ln 2"
+    assert abs(float(finding.at.value) - 2 * log(2)) < 1e-6
+    assert about(result.value(calcium.C, 0.5 * T), 4) == round(2 * exp(-0.25) - 1, 4)
+    assert isinstance(result.value(calcium.C), Unknown)
+    assert isinstance(result.value(calcium.pump.pump.total), Unknown)
+    # The slower pump never empties the cytoplasm, so the same start has one history.
+    assert calcium.unphosphorylated.changing({calcium.C: 1 * U}, label="slow").execute().status == "settled"
+
+
+class PublishedPump(Component):
+    source = "The same pump with its rule for an empty source published as a condition. Invented."
+
+    cytoplasm: Stock = reads_amount(U)
+    reticulum: Stock = reads_amount(U)
+
+    pump = flow(source=cytoplasm, target=reticulum, rate=when(cytoplasm > 0 * U, 2 * U / T))
+
+
+class Leak(Component):
+    source = "A drain whose rate follows another amount and has no rule for empty. Invented."
+
+    level: Stock = reads_amount(U)
+    driver: Stock = reads_amount(U)
+
+    grow = flow(source=external("feed"), target=driver, rate=1 * U / T)
+    out = flow(source=level, target=external("sink"), rate=(1 / T) * driver)
+
+
+def _calcium(pump_type: type[Component]) -> tuple[Run, Stock]:
+    from examples.ch18_time.transfers import ReturnPath
+
+    cell = Cell("cell")
+    C = cell.stock(cell.subject("C", "cytoplasm"), "calcium", U)
+    S = cell.stock(cell.subject("S", "reticulum"), "calcium", U)
+    pump = pump_type(cytoplasm=C, reticulum=S).named("pump")
+    back = ReturnPath(cytoplasm=C, reticulum=S).named("return")
+    return run(compose(cell, pump, back), label="published", until=3 * T, start={C: 1 * U, S: 2 * U}), C
+
+
+def test_publishing_the_rule_as_a_condition_gives_the_same_finding() -> None:
+    published, C = _calcium(PublishedPump)
+    result = published.execute()
+    (finding,) = result.findings
+    assert finding.code == "no-continuation" and finding.where == ("pump.pump", "return.back")
+    assert finding.at is not None and abs(float(finding.at.value) - 2 * log(2)) < 1e-6
+    assert about(result.value(C, 1 * T), 4) == round(2 * exp(-0.5) - 1, 4)
+    assert isinstance(result.value(C), Unknown)
+
+
+def test_an_empty_source_is_found_inside_numerical_integration() -> None:
+    """level = 1 − t − t²/2 reaches zero at t = √3 − 1. No rate has a rule for it."""
+    cell = Cell("cell")
+    tank = cell.subject("tank", "tank")
+    level, driver = cell.stock(tank, "water", U), cell.stock(tank, "driver", U)
+    leak = Leak(level=level, driver=driver)
+    result = run(compose(cell, leak), label="leak", until=2 * T, start={level: 1 * U, driver: 1 * U}).execute()
+    (finding,) = result.findings
+    assert finding.code == "overdrawn-stock" and finding.where == ("tank.water", "leak.out")
+    assert finding.at is not None and abs(float(finding.at.value) - (3**0.5 - 1)) < 1e-6
+    assert about(result.value(level, 0.5 * T), 6) == 0.375
+    assert isinstance(result.value(level), Unknown)
+    # After a boundary located numerically, every later value is labelled approximate.
+    assert about(result.value(driver), 9) == 3, "the driver does not depend on the leak"
+
+
+def test_the_opening_rate_at_an_empty_source_follows_the_authors_own_rule() -> None:
+    """Ten units on the receiving side and none in the cytoplasm. The pump requests nothing at contact."""
+    contact = calcium.edited.changing({calcium.C: 0 * U, calcium.S: 10 * U}, label="contact")
+    assert contact.rate(calcium.pump.pump) == Known(0 * U / T), "at the instant itself"
+    result = contact.execute()
+    assert result.status == "settled"
+    assert result.rate(calcium.pump.pump, 0 * T) == Known(2 * U / T), "from that instant on"
+    assert about(result.value(calcium.C, 1 * T), 3) > 0
+
+
+def test_a_held_rate_has_no_rule_for_an_empty_source() -> None:
+    """Held for a third second, the pump chapter's rate would take ATP below zero."""
+    from cellmodel import amol
+    from examples.ch13_physics import run as physics
+
+    three = dataclasses.replace(physics.two_seconds, until=3 * s).sensed(every=1 * s).execute()
+    (finding,) = three.findings
+    assert finding.code == "overdrawn-stock" and finding.at == (2 + Fraction(5, 6)) * s
+    assert three.value(physics.atp, 2 * s) == Known(1 * amol)
+    assert isinstance(three.value(physics.atp), Unknown)
+    assert three.value(physics.na_out, 2 * s) == Known((70 + 21 - 4) * amol)
