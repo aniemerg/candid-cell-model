@@ -6,6 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
+[project.optional-dependencies]
+bigraph = ["process-bigraph>=1.14,<1.15", "bigraph-schema>=1.14,<1.15"]
+
 [dependency-groups]
 dev = ["mypy>=1.13", "pytest>=8"]
 # The floating-point core for plain kinetics (cellmodel.kinetics) uses SciPy's stiff solvers.

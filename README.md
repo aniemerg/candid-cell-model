@@ -378,6 +378,44 @@ assert filled.value(water) == Known(8 * U)
 
 Leave out a starting value and the run is refused with the question it needs answered. Leave out a decision that only matters later, and the run proceeds until it matters.
 
+## Run independent experiments with Process Bigraph
+
+Use the optional `bigraph` extra to connect complete Candid runs to a [Process Bigraph](https://pypi.org/project/process-bigraph/) workflow. Each Step calls `Run.execute()` once and asks the supplied observer for named answers. Candid owns physical time, including when to sample, how to settle simultaneous events and which histories to keep. A downstream Step can read the report without advancing the cell again.
+
+Try two versions of the marker experiment from the repository root.
+
+```bash
+uv run --extra bigraph python - <<'PY'
+import runs  # make the edition's examples available
+from cellmodel import Alternatives, Known, U
+from cellmodel.bigraph import Experiment, run_experiments
+from examples.ch01_filament import cells
+from examples.ch17_marker import run as marker
+
+def observe(result):
+    return {
+        "amount": result.value(cells.actin_in_F),
+        "holder": result.value(marker.marker.holder),
+    }
+
+reports = run_experiments({
+    "tie": Experiment(marker.tie, observe),
+    "cap first": Experiment(marker.cap_first, observe),
+})
+tie = reports["tie"]
+assert tie.status == "open"
+assert tie.answers["amount"] == Known(6 * U)
+assert isinstance(tie.answers["holder"], Alternatives)
+assert reports["cap first"].status == "settled"
+PY
+```
+
+A `Report` carries the experiment name, status, physical start and end times, history labels, findings and the selected answers. A refused run has findings and no observations. Other jobs can finish. Observer and transport errors propagate. Use `workers=2` with `run_experiments` to opt into threads when all the runs and observers are independent and thread-safe.
+
+For an existing workflow, call `register_experiments(core, experiments)` from [`cellmodel.bigraph`](src/cellmodel/bigraph.py). Wire the `experiment` input of `local:CandidExperiment` to a string naming a registered experiment and the `report` output to an `overwrite[string]` store. A [downstream Step](tests/test_bigraph.py) can read `Report.from_json(payload, expected="tie")`. A different name raises an error.
+
+Reports use a versioned JSON format. The [codec](src/cellmodel/_bigraph_codec.py) preserves the nine answer kinds, units, exact fractions, diagnostic records, completed transfers, tuples and string-keyed mappings. It rejects unsupported objects, including bare floats. Choose a question on the result instead of returning the entire result. Runs and observation functions stay in the trusted local Python process. The graph alone cannot recreate them on another worker. This adapter supports complete runs with inputs known in advance. It does not exchange feedback during integration.
+
 ## Check it yourself
 
 You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. Run these in the repository's root.
@@ -400,12 +438,13 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in twelve groups.
+Add the optional workflow tests with `uv run --extra bigraph pytest`. The core remains usable without the extra.
 
 | File | What it checks |
 | --- | --- |
 | [`test_edition_surface.py`](tests/test_edition_surface.py) | Every block of text the edition prints comes out of this package unchanged. Four Stage 2 test files run here unchanged, except the one test that asserted no engine exists. Stage 2's other tests compare the three shapes of Stage 1, and this package keeps only the chosen one. |
 | [`test_tables.py`](tests/test_tables.py) | Every table over time in chapters 1, 7, 9, 10, 13, 14, 17, 18 and 19. |
+| [`test_bigraph.py`](tests/test_bigraph.py), [`test_bigraph_codec.py`](tests/test_bigraph_codec.py) and [`test_bigraph_tables.py`](tests/test_bigraph_tables.py) | Local workflows, typed observations and all 139 worked values rebuilt from reports. |
 | [`test_interpretation.py`](tests/test_interpretation.py) | Chapter 21's rules, on small invented models: thresholds, waits and interruptions, same-instant conflicts, empty sources, boundaries with no continuation, unknown inputs, refusals. |
 | [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
@@ -583,7 +622,7 @@ What the prototype does not do:
 - A balance that applies only under a condition is refused here.
 - A supplied starting value for a chosen unknown is not checked against the balances.
 - It returns a small `Trajectory`, with the value of an amount and the rate of a flow at a time. It records no transfers, saves no state and keeps no alternatives.
-- It needs SciPy, in the `stiff` dependency group. The rest of the package has no dependencies.
+- It needs SciPy, in the `stiff` dependency group. The reference engine has no dependencies.
 - Where a rate takes a stock below zero it stops and says so. Deciding what happens at an empty stock is the engine's work.
 - An author's Python function is called through quantities, as declared, and its slope is measured by a small difference.
 - Its rule for the error allowed near nothing is simpler than the engine's ([C56](CALLS.md#numbers)).
@@ -635,8 +674,9 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 45 source files |
-| `uv run pytest` | 654 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 50 source files |
+| `uv run pytest` | 657 passed, two workflow test modules skipped |
+| `uv run --extra bigraph pytest` | 663 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
