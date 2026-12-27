@@ -1,1 +1,259 @@
-# A first implementation
+# cellmodel · a first implementation
+
+**A first implementation of the framework in *Writing a Cell Model*, third edition · 27 December 2026**
+[The third edition](../interface-synthesis/third-edition/README.md) · [What the engine computes](RESULTS.md) · [Calls made while building it](CALLS.md) · [The package it grew from](../python-framework/README.md)
+
+The third edition proposes an interface for writing a cell model and puts every block of its notation in Python. Its package checks a description and never advances time, so every table with a time column in the edition is a hand calculation. This folder adds the missing part: an engine that runs a description through time. It follows [chapter 21](../interface-synthesis/third-edition/20-runtime.md), which the edition wrote as a specification for an engine that did not exist.
+
+The edition's own example files run here unchanged. The engine reproduces every table over time in the edition: **139 values, all in agreement** with the paper values. Where the edition says an answer is open, the engine stops at the same place and says what is missing.
+
+## Run a model
+
+A run is written as the third edition writes it. `execute()` returns a result that can be asked about any time in the run.
+
+```python
+from cellmodel import Known, T, U
+from examples.ch01_filament import cells
+
+result = cells.cell_1.execute()
+
+assert result.status == "settled"
+assert result.occurrences(cells.skeleton.cap) == Known((2 * T,))
+assert result.value(cells.actin_in_F, at=1 * T) == Known(5 * U)
+assert result.value(cells.actin_in_F, at=1.5 * T) == Known(5.5 * U)  # a time nobody scheduled
+assert result.rate(cells.exchange.add, at=2 * T) == Known(0 * U / T)  # the cap closed at 2 T
+```
+
+The two cells of chapter 1 hold the same inventory at time 1. Only one filament can still grow, and the engine finds that from the two authors' declarations.
+
+```python
+other = cells.cell_2.execute()
+
+assert other.value(cells.actin_in_F, at=1 * T) == result.value(cells.actin_in_F, at=1 * T)
+assert result.rate(cells.exchange.add, at=1 * T) == Known(2 * U / T)
+assert other.rate(cells.exchange.add, at=1 * T) == Known(0 * U / T)
+```
+
+From a shell, name a module and a run. `python -m runs` is `python -m cellmodel` with the edition's examples on the path.
+
+```bash
+uv run python -m runs examples.ch17_marker.run first_start
+```
+
+## An answer says how far it can be trusted
+
+Every question returns one of these. The engine never returns a number it had to guess.
+
+| Answer | Meaning |
+| --- | --- |
+| `Known(value)` | Exact. Amounts and times are fractions, computed without rounding. |
+| `Approximate(value, method)` | Integrated numerically or located by a numerical search. `method` says how. |
+| `Alternatives(outcomes, because)` | Several histories remain and they disagree here. Each outcome is labelled with the choice that leads to it. |
+| `Unknown(reason, needs)` | A decision or an input is missing, and this value depends on it. |
+| `Inapplicable(reason)` | The question does not apply, for example a time outside the run. |
+
+Chapter 17's marker needs the filament to reach its threshold while the end is still free. With a threshold of 6 U the marker and the cap come due at the same instant, and no author said which goes first. The engine keeps both histories and reports the open question with the time and the values the edition's own failure block could not give.
+
+```python
+from cellmodel import Alternatives
+from examples.ch17_marker import run as marker
+
+tie = marker.tie.execute()
+
+assert tie.status == "open"
+holder = tie.value(marker.marker.holder)
+assert isinstance(holder, Alternatives)
+assert tie.value(cells.actin_in_F) == Known(6 * U)  # both histories agree on this
+
+print(tie.findings[0].render())
+```
+
+```text
+open          unsettled-order
+at            2 T
+question      Does marker.attach act when skeleton.cap comes due at the same instant?
+because       marker.attach needs E.capped to be false. skeleton.cap sets it to true.
+needed        A priority between the two events, or a statement that both outcomes are kept.
+still known   A.bound = true, E.capped = true, F.actin = 6 U, L.actin = 2 U, S.partner = F
+```
+
+A joint rule settles it. So does a statement that both outcomes are wanted.
+
+```python
+assert marker.marker_first.execute().value(marker.marker.holder) == Known("E")
+assert marker.both_kept.execute().status == "alternatives kept"
+```
+
+## Sampled response and numerical steps are different things
+
+A run can sense its rates on a schedule and hold them between. That is a statement about the biology. A numerical step is a method, and the result labels it as an approximation. Chapter 19 makes the distinction with a table, and the engine reproduces it.
+
+```python
+from fractions import Fraction
+
+from cellmodel import Approximate, amol, left_edge, s
+from examples.ch19_foundations import pump as relations
+
+N = relations.pump.N  # sodium inside
+
+sensed = relations.two_seconds.sensed(every=1 * s).execute()
+assert sensed.value(N) == Known(13 * amol)
+
+continuous = relations.two_seconds.execute().value(N)
+assert isinstance(continuous, Approximate)
+assert round(float(continuous.value.value), 5) == 15.55667
+
+quarter = relations.two_seconds.solved_by(left_edge(Fraction(1, 4) * s)).execute().value(N)
+assert isinstance(quarter, Approximate) and round(float(quarter.value.value), 3) == 15.002
+
+# A finer numerical step does not move the instants at which the pump senses.
+both = relations.two_seconds.sensed(every=1 * s).solved_by(left_edge(Fraction(1, 4) * s)).execute()
+assert both.value(N) == Known(13 * amol)
+```
+
+## Stop, save and resume
+
+A result can be saved at its end and continued later. Work completed before the checkpoint is not replayed, and a wait in progress keeps the time it has earned.
+
+```python
+from cellmodel import Saved
+
+half = cells.cell_1.execute(until=1.5 * T)  # adducin bound at 1 T, so the cap is half earned
+text = half.saved().to_json()
+
+resumed = cells.cell_1.resume(Saved.from_json(text))
+assert resumed.occurrences(cells.skeleton.cap) == Known((2 * T,))
+assert resumed.value(cells.actin_in_F) == Known(6 * U)
+```
+
+## Check it yourself
+
+You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. Run these in `first-implementation/`. The folder `../python-framework` must be present, because the examples are read from there.
+
+```bash
+uv sync
+```
+
+```bash
+uv run mypy
+```
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run python -m runs.tables --check
+```
+
+The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
+
+The tests are in five groups.
+
+| File | What it checks |
+| --- | --- |
+| [`test_edition_surface.py`](tests/test_edition_surface.py) | Every block of text the edition prints comes out of this package unchanged. Four Stage 2 test files run here unchanged, except the one test that asserted no engine exists. Stage 2's other tests compare the three shapes of Stage 1, and this package keeps only the chosen one. |
+| [`test_tables.py`](tests/test_tables.py) | Every table over time in chapters 1, 7, 9, 10, 13, 14, 17, 18 and 19. |
+| [`test_interpretation.py`](tests/test_interpretation.py) | Chapter 21's rules, on small invented models: thresholds, waits and interruptions, same-instant conflicts, empty sources, boundaries with no continuation, unknown inputs, refusals. |
+| [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
+| [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
+
+[`test_results_document.py`](tests/test_results_document.py) keeps RESULTS.md current, checks each paper value against the page it is cited from, and runs the command line. [`test_readme.py`](tests/test_readme.py) runs the Python on this page.
+
+## What is computed
+
+| Chapter | Table | How the engine gets it |
+| --- | --- | --- |
+| [1](../interface-synthesis/third-edition/01-filament.md) | Two cells read at 1 and 3 | Exact. Rates are constant between events, so every amount and time is a fraction. |
+| [7](../interface-synthesis/third-edition/07-functions.md) | One control on production or on removal | Exact, with rates sensed once per second and held. |
+| [9](../interface-synthesis/third-edition/09-histories.md) | Captured probability, one and two receptors | Numerical integration of three laws. |
+| [10](../interface-synthesis/third-edition/10-sharing.md) | Two claimants under two policies | Exact. The stock's emptying is located as a threshold. |
+| [13](../interface-synthesis/third-edition/13-physics.md) | Pump intervals, ions and charge crossed | Exact, with rates sensed once per second and held. |
+| [14](../interface-synthesis/third-edition/14-motion.md) | Arrival under two loads, and a receiver that moves | Exact. The speed is recovered from the force balance at each instant. |
+| [17](../interface-synthesis/third-edition/17-composition.md) | The marker joins, and the tie at 6 U | Exact, with alternatives kept at the tie. |
+| [18](../interface-synthesis/third-edition/time.md) | One calcium balance written two ways | Exact for the slow pump. Numerical for the fast one. Both descriptions give the same table. |
+| [19](../interface-synthesis/third-edition/18-foundations.md) | Continuous response, and the table of steps | Numerical integration. The left-edge method at five step sizes. Sensed runs stay exact. |
+
+[RESULTS.md](RESULTS.md) lists every value beside the paper value. It also lists seven runs that the edition leaves open, with the finding and the time the engine reports for each.
+
+## How a run is read
+
+The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/engine.py) is one class, and its methods carry these names.
+
+**Before time starts.** The Stage 2 checks run first. A description with an error is refused, and the refusal lists what the checks found. The supplied state is the state just before opening. Actions already due act at the origin, so the first settled report can differ from the supplied state. A fact with no starting value is unknown, and so is whatever reads it.
+
+**Between two changes.** The engine finds the next of these: a supplied change, a sensing instant, a completed wait, a threshold in any condition a rate or an event reads, a stock reaching empty, a law reaching its stopping condition, or the horizon. If no rate in force reads an amount that is moving, the stretch is advanced exactly and thresholds are solved for exactly. Otherwise the moving amounts are integrated with an adaptive Dormand–Prince method, every comparison is watched at every point the method tries, and a change is approached with shorter steps so that a rate that jumps is never integrated across. Work earned on the stretch is credited once. A report inside the stretch evaluates the solution there and gives no opportunity to act.
+
+**At an instant.** The six responsibilities of chapter 21's table, in order.
+
+| Order | Chapter 21 | Here |
+| --- | --- | --- |
+| 1 | Finish the preceding work and install due external inputs | `install`. A supplied change applies from its stated time. |
+| 2 | Collect due claims on the same state | `_due`. Every due event is judged on one common state. Equality qualifies for `>=`. A strict `>` acts at the boundary instant. |
+| 3 | Resolve incompatible use and changed eligibility together | `_arrange`. A priority rule defers the later event. With `either_order`, or with no rule, each admissible order becomes its own history. With no rule the result is also marked open. |
+| 4 | Apply accepted effects together once | `_apply`. Facts nobody set are untouched. |
+| 5 | Reconsider newly enabled actions at this time | The loop in `_settle`. A state that comes back is reported as having no stable state. |
+| 6 | Publish the settled state and active laws, then report | `enter` finds the laws in force just after the instant. Either side of an instant can be asked for. |
+
+**What the engine will not decide.** It makes no choice an author left open. Each of these produces a finding with the time, the rules involved and what is needed, and the values that depend on it become unknown from that time on. Everything else is still answered.
+
+| Finding | When |
+| --- | --- |
+| `unsettled-order` | Two events come due together, one defeats the other, and no rule orders them. Both histories are kept. |
+| `unshared-stock` | Two contributors draw on one stock and no owner publishes a policy. |
+| `unranked-claimants` | A priority policy leaves out two claimants who together want more than remains. |
+| `unsettled-control` | Two controls replace the same rate. |
+| `overdrawn-stock` | A stock is empty, a rate still draws on it, and no rate states a rule for an empty source. |
+| `no-continuation` | At a boundary every choice of rates contradicts the direction it produces. |
+| `accumulating-changes` | Changes keep arriving closer together than the run resolves. |
+| `no-stable-state` | The immediate actions at one instant bring the same state back. |
+| `missing-history` | A wait is already counting at the start and its age was not supplied. |
+| `depends-on-unknown` | A starting value is unknown or supplied only at a later time, and something reads it. |
+| `conflicting-balances`, `unresolved-balances` | The relations in force cannot all hold, or are not linear in the unknowns. |
+| `effort-limit` | A limit on work was reached. The finding says that the limit alone proves nothing. |
+
+## What is not implemented
+
+Each of these is an open item in the edition's own [list of gaps](../python-framework/DECISIONS.md#what-did-not-translate). None is hidden behind a default.
+
+- **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine. (G24)
+- **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage. (G26)
+- **Relations that are not linear** in their unknowns stay unresolved. (G29)
+- **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied. (G26)
+- **Grants of whole items, reservations and remainders**, and a holder that two components may claim. (G18, G25)
+- **A threshold inside a Python function.** The engine locates thresholds in published conditions. A test inside `@function` code is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
+- **Enumerating the possible ages of a wait** whose history is missing. Its event is reported as undecided.
+- **The record chapters.** Chapters 2 to 6, 8, 11, 12, 15 and 16 describe records and questions about them. They pass their Stage 2 tests here and have no engine behind them. (G12 to G20, G22)
+- **Space, frames and division** beyond what the edition's examples use. (G14, G20, G27)
+
+The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about four seconds.
+
+## What changed from the Stage 2 package
+
+The package was copied from [`python-framework/src/cellmodel`](../python-framework/src/cellmodel) and extended. That folder is unchanged and remains the record of Stage 2.
+
+| File | Change |
+| --- | --- |
+| [`engine.py`](src/cellmodel/engine.py), [`result.py`](src/cellmodel/result.py), [`numeric.py`](src/cellmodel/numeric.py) | New. The engine, the result and its questions, and one integration step. |
+| [`components.py`](src/cellmodel/components.py) | Was `shapes/classes.py`. The two shapes Stage 1 did not choose are dropped. |
+| [`model.py`](src/cellmodel/model.py) | `Run.execute`, `Run.resume`, `Run.sensed`, `Run.solved_by`. A finding can carry a time. `ExecutionRefused`. |
+| [`description.py`](src/cellmodel/description.py), [`expr.py`](src/cellmodel/expr.py) | A condition publishes each comparison as a margin whose zero the engine can locate. |
+| [`answers.py`](src/cellmodel/answers.py) | `Approximate` and `Alternatives`. |
+| [`linear.py`](src/cellmodel/linear.py), [`units.py`](src/cellmodel/units.py) | Solve for all unknowns at once. Register a time unit. |
+| [`__main__.py`](src/cellmodel/__main__.py) | Executes a run. `--describe` gives the Stage 2 behaviour. |
+
+The examples are not copied. [`runs/`](runs/__init__.py) reads them from `python-framework/examples`, so the files that build the edition's pages are the files executed here.
+
+## What was verified
+
+On 27 December 2026, in this folder, with Python 3.13.
+
+| Check | Result |
+| --- | --- |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 30 source files |
+| `uv run pytest` | 338 passed |
+| `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
+| The 16 blocks of text the edition prints | Reproduced unchanged |
+| The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
+
+The third edition's pages are not changed by this folder. Where a page says that a table is a hand calculation or that no engine exists, that statement describes the Stage 2 package. [RESULTS.md](RESULTS.md) is where the computed values are.
