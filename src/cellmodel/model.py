@@ -1331,13 +1331,18 @@ class Run:
         self, of: KeyLike, given: Supplied | None = None
     ) -> Answer[Quantity]:
         """The rate a flow or cycle requests in the supplied state, after any control."""
-        return self._requested(key_of(of), self._resolved(given))
+        snapshot = self._resolved(given)
+        if isinstance(snapshot, Inconsistent):
+            return snapshot
+        return self._requested(key_of(of), snapshot)
 
     def grants(
         self, stock: KeyLike, given: Supplied | None = None
     ) -> Answer[dict[str, Quantity]]:
         """What each claimant on a stock is granted in the supplied state, under its policy."""
-        key, snapshot = key_of(stock), self.state(given)
+        key, snapshot = key_of(stock), self._resolved(given)
+        if isinstance(snapshot, Inconsistent):
+            return snapshot
         requests: dict[str, Quantity] = {}
         for claimant in self.model.claimants(key):
             asked = self._requested(claimant, snapshot)
@@ -1378,7 +1383,10 @@ class Run:
         declared = self.model.derives().get(key)
         if declared is None or declared.value is None:
             return Inapplicable(f"No contribution derives {key}.")
-        found = declared.value(self._resolved(given))
+        snapshot = self._resolved(given)
+        if isinstance(snapshot, Inconsistent):
+            return snapshot
+        found = declared.value(snapshot)
         if found is None:
             return Unknown(
                 f"{key} depends on a value that was not supplied.", ", ".join(declared.reads)
@@ -1420,7 +1428,7 @@ class Run:
 
     def _problem(
         self, given: Supplied | None
-    ) -> tuple[dict[str, StartValue], list[linear.Free], dict[str, linear.Probe]] | Unresolved:
+    ) -> tuple[dict[str, StartValue], list[linear.Free], dict[str, linear.Probe]] | Unresolved | Inconsistent:
         """The supplied state, the unknowns left for the balances, and the balances in force.
 
         An unknown with a law is state. Its value is supplied, at the start or
@@ -1430,16 +1438,18 @@ class Run:
         snapshot = self.state(given)
         supplied = set(_start(given or {}))
         with_law = {r.of for r in self.model.relations().values() if r.kind == "law"}
-        free = [
-            linear.Free(key, fact.unit, fact.low, fact.high)
-            for key, fact in sorted(self.model.facts().items())
-            if fact.kind is FactKind.UNKNOWN
-            and fact.unit is not None
-            and key not in supplied
-            and (key not in with_law or key not in snapshot)
-        ]
-        for unknown in free:
-            snapshot.pop(unknown.key, None)
+        free: list[linear.Free] = []
+        for key, fact in sorted(self.model.facts().items()):
+            if fact.kind is not FactKind.UNKNOWN or fact.unit is None:
+                continue
+            unknown = linear.Free(key, fact.unit, fact.low, fact.high)
+            if key in supplied or (key in with_law and key in snapshot):
+                fixed = snapshot[key]
+                if isinstance(fixed, Quantity) and not unknown.allows(fixed.value):
+                    return Inconsistent((key,))
+            else:
+                free.append(unknown)
+                snapshot.pop(key, None)
         try:
             active = self._balances(snapshot)
         except BalanceUnavailable as error:
@@ -1483,33 +1493,38 @@ class Run:
                 ) -> Quantity | None:
                     return evaluate({**snapshot, **values})
 
-                aims.append(linear.Aim(aim.text, probe, aim.most))
+                aims.append(linear.Aim(aim, probe))
         return aims
 
-    def _resolved(self, given: Supplied | None) -> dict[str, StartValue]:
+    def _resolved(self, given: Supplied | None) -> dict[str, StartValue] | Inconsistent:
         """The supplied state, with every unknown the balances and the objective determine filled in."""
         problem = self._problem(given)
+        if isinstance(problem, Inconsistent):
+            return problem
         if isinstance(problem, Unresolved):
             return self.state(given)
         snapshot, free, balances = problem
         opening = self.state(given)
         ordered = self._aims(snapshot)
         aims = ordered if isinstance(ordered, list) else []
+        mentioned = {
+            read for r in self.model.relations().values() if r.kind == "balance" for read in r.reads
+        }
+        mentioned.update(read for aim in aims for read in aim.declaration.reads)
         for unknown in free:
+            if unknown.key not in mentioned:
+                if unknown.key in opening:
+                    snapshot[unknown.key] = opening[unknown.key]
+                continue
 
             def asked(values: Mapping[str, Quantity], key: str = unknown.key) -> Quantity | None:
                 return values.get(key)
 
-            mentioned = any(
-                unknown.key in r.reads
-                for r in self.model.relations().values()
-                if r.kind == "balance"
-            )
-            found = linear.solve(asked, unknown.unit, balances, free, aims) if mentioned else None
+            found = linear.solve(asked, unknown.unit, balances, free, aims)
+            if isinstance(found, Inconsistent):
+                return found
             if isinstance(found, Known):
                 snapshot[unknown.key] = found.value
-            elif not mentioned and unknown.key in opening:
-                snapshot[unknown.key] = opening[unknown.key]
         return snapshot
 
     def solve(
@@ -1522,7 +1537,7 @@ class Run:
         is published, the answer is taken over the states that do best by it.
         """
         problem = self._problem(given)
-        if isinstance(problem, Unresolved):
+        if isinstance(problem, (Inconsistent, Unresolved)):
             return problem
         snapshot, free, balances = problem
         aims = self._aims(snapshot)
@@ -1557,6 +1572,8 @@ class Run:
         if not laws:
             return Inapplicable(f"No law gives a rate of change for {key}.")
         snapshot = self._resolved(given)
+        if isinstance(snapshot, Inconsistent):
+            return snapshot
         total: Quantity | None = None
         for relation in laws:
             found = relation.value(snapshot) if relation.value is not None else None
@@ -1572,6 +1589,15 @@ class Run:
     def _check_relations(self) -> list[Diagnostic]:
         """Do the supplied starting values satisfy the balances?"""
         problem = self._problem(None)
+        if isinstance(problem, Inconsistent):
+            return [
+                Diagnostic(
+                    "inconsistent-start", Severity.ERROR, problem.declarations,
+                    "Does the starting value respect its declared bounds?",
+                    "A fixed value lies outside the allowed range.",
+                    "A starting value within the bounds.",
+                )
+            ]
         if isinstance(problem, Unresolved):
             return []
         _, free, balances = problem

@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from cellmodel.answers import Answer, Bounded, Inconsistent, Known, Unresolved
-from cellmodel.description import Unknown
+from cellmodel.description import AimDecl, Unknown
+from cellmodel.expr import is_affine_in
 from cellmodel.units import Quantity, Unit
 
 Probe = Callable[[Mapping[str, Quantity]], Quantity | None]
@@ -33,14 +34,18 @@ class Free:
     low: Quantity | None = None
     high: Quantity | None = None
 
+    def allows(self, value: Fraction) -> bool:
+        return (self.low is None or self.low.value <= value) and (
+            self.high is None or value <= self.high.value
+        )
+
 
 @dataclass(frozen=True)
 class Aim:
     """One published aim: make ``probe`` as large, or as small, as the balances and bounds allow."""
 
-    name: str
+    declaration: AimDecl
     probe: Probe
-    most: bool
 
 
 Row = tuple[list[Fraction], Fraction]
@@ -226,18 +231,20 @@ def _best(
 ) -> _Region | Inconsistent | Unresolved | Unknown:
     """The states that satisfy the balances and bounds and do best by each aim in turn."""
     lines: list[list[Fraction]] = []
+    keys = {unknown.key for unknown in free}
     for aim in aims:
-        found = _affine(aim.probe, free)
+        # Sampling recovers exact coefficients only after the symbolic form is known to be affine.
+        found = _affine(aim.probe, free) if is_affine_in(aim.declaration, keys) else None
         if found is None:
-            return Unresolved(f"{aim.name} is not linear in the unknowns. It needs a solver.")
+            return Unresolved(f"{aim.declaration.text} is not linear in the unknowns. It needs a solver.")
         lines.append(found[1])
     region = _Region(rows, free)
     if not region.feasible:
         return Inconsistent(names)
     for aim, weights in zip(aims, lines):
-        if region.extreme(weights, aim.most) is None:
+        if region.extreme(weights, aim.declaration.most) is None:
             return Unknown(
-                f"Nothing limits how {'large' if aim.most else 'small'} {aim.name} can be.",
+                f"Nothing limits how {'large' if aim.declaration.most else 'small'} {aim.declaration.text} can be.",
                 "A bound on an unknown it reads, or one more balance.",
             )
         region.keep_best()
@@ -360,35 +367,30 @@ def solve(
         pivots.append(column)
     if any(right != 0 for _, right in rows):
         return Inconsistent(_core(balances, free))
-    if aims:
+    loose = [c for c in range(n) if c not in pivots]
+    if aims or len(loose) > 1:
         return _between(question, unit, stated, free, aims, tuple(balances))
 
-    # Express every unknown through the unknowns no balance pins down.
-    loose = [c for c in range(n) if c not in pivots]
+    # At most one free direction. Even a constant answer requires a feasible state.
     offset = [Fraction(0)] * n
-    slope = [[Fraction(0)] * len(loose) for _ in range(n)]
-    for k, column in enumerate(loose):
-        slope[column][k] = Fraction(1)
+    slope = [Fraction(0)] * n
+    if loose:
+        slope[loose[0]] = Fraction(1)
     for (coefficients, right), column in zip(reduced, pivots):
         offset[column] = right
-        for k, other in enumerate(loose):
-            slope[column][k] = -coefficients[other]
+        if loose:
+            slope[column] = -coefficients[loose[0]]
     base, weights = question
     value = base + sum((w * c for w, c in zip(weights, offset)), Fraction(0))
-    along = [
-        sum((w * slope[i][k] for i, w in enumerate(weights)), Fraction(0)) for k in range(len(loose))
-    ]
-    if all(a == 0 for a in along):
-        return Known(Quantity(value, unit))
-    if len(loose) > 1:
-        return _between(question, unit, stated, free, (), tuple(balances))
+    along = sum((w * c for w, c in zip(weights, slope)), Fraction(0))
 
-    # One free direction. The stated bounds of every unknown limit how far it can go.
     low: Fraction | None = None
     high: Fraction | None = None
     for i, unknown in enumerate(free):
-        step = slope[i][0]
+        step = slope[i]
         if step == 0:
+            if not unknown.allows(offset[i]):
+                return Inconsistent(tuple(balances))
             continue
         for bound, is_low in ((unknown.low, True), (unknown.high, False)):
             if bound is None:
@@ -398,14 +400,16 @@ def solve(
                 low = t if low is None else max(low, t)
             else:
                 high = t if high is None else min(high, t)
+    if low is not None and high is not None and low > high:
+        return Inconsistent(tuple(balances))
+    if along == 0:
+        return Known(Quantity(value, unit))
     if low is None or high is None:
         return Unknown(
             "The balances leave it free and no bounds limit it.",
             "One more relation, or bounds on the unknowns.",
         )
-    if low > high:
-        return Inconsistent(tuple(balances))
-    ends = sorted((value + along[0] * low, value + along[0] * high))
+    ends = sorted((value + along * low, value + along * high))
     return Bounded(Quantity(ends[0], unit), Quantity(ends[1], unit))
 
 
@@ -453,7 +457,15 @@ def determined(
     for (coefficients, right), column in zip(reduced, pivots):
         if all(coefficients[other] == 0 for other in loose):
             out[free[column].key] = Quantity(right, free[column].unit)
-    if not aims or len(out) == n:
+    if not aims:
+        # The bounds can conflict even if none of the remaining coordinates
+        # is individually pinned. Preserve the fast path for a unique state.
+        if len(out) == n:
+            if any(not f.allows(out[f.key].value) for f in free):
+                return Inconsistent(tuple(balances))
+        elif any(f.low is not None or f.high is not None for f in free):
+            if not _Region(stated, free).feasible:
+                return Inconsistent(tuple(balances))
         return out
 
     # What the balances leave free may still have one value in every best state.

@@ -182,7 +182,7 @@ Use `context` for what the reader supplies. Every restriction on a claim must ho
 The existing `Evidence.denied` lists forms with negatives in any scope. Use [`lookup`](src/cellmodel/evidence.py) to check both signs in a given context. [Examples and tests](tests/test_evidence_lookup.py) cover duplicate source rows, changing the supplied context and copies sharing a form.
 ## Rates chosen by an objective
 
-This is a prototype on the branch `float-core`. It has not been reviewed.
+This prototype checks each aim against the variables left free in the current query. A supplied value can turn a product into a linear expression. An aim that cannot be verified as linear in the remaining variables gives `Unresolved`. [Regression tests](tests/test_affine_objectives.py) cover both cases.
 
 Some models do not give a formula for every rate. They give balances and limits, and say that the cell does as well as it can by some measure. Chapter 10 asks that such an objective be published with its feasible set and its tie policy, and that whatever it does not settle stays a range. `objective` is that declaration. The balances and the bounds of the variables are the feasible set.
 
@@ -482,7 +482,7 @@ A description that cannot be run at all is refused before time starts: a Stage 2
 
 ## A floating-point core for plain kinetics
 
-This is a prototype on the branch `float-core`. It has not been reviewed.
+This prototype checks the units of user functions during evaluation and slope estimation. If no rate can be chosen, the opening amounts and any known bounds remain available. The rate query returns `Unknown`. The solver also [checks inside each integration step](tests/test_depletion.py) for a stock that went below the rounding floor and recovered before the next sample.
 
 The engine works out every rate as an exact fraction. That reproduces the edition's tables, and it does not scale. A published signalling model of 914 amounts and 2,434 reactions, translated mechanically into this notation, passed every check and then did not get through its opening instant in fifteen minutes. [`kinetics.py`](src/cellmodel/kinetics.py) compiles the same description to floating-point source, writes out how every rate responds to every amount, and hands both to a stiff solver.
 
@@ -500,7 +500,7 @@ assert "stiff numerical integration (Radau) in floating point" in found.value(in
 
 It runs only what needs no decision at an instant: stocks, flows and cycles whose rates are formulas with no condition. A description with an event, a wait, a control, a sharing policy, a law or a sensing schedule is refused with its reasons, and still runs on the engine. Five of the edition's 32 runs are plain kinetics.
 
-On the large model, with a tolerance of 1e-9:
+The following measurements on the large model used a tolerance of 1e-9 and predate the checks for depletion inside each step.
 
 | Run | Radau, the default | BDF |
 | --- | --- | --- |
@@ -635,8 +635,8 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 42 source files |
-| `uv run pytest` | 624 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 45 source files |
+| `uv run pytest` | 654 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |

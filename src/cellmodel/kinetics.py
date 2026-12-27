@@ -102,17 +102,21 @@ class _Source:
     def number(self, value: Fraction) -> str:
         return repr(float(value))
 
-    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str:
-        """An author's function is called on quantities, as it was declared, and read back as a float."""
-        name = f"_call{len(self.helpers)}"
+    @staticmethod
+    def _evaluate(function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> Callable[..., float]:
+        """Validate the declared unit at every evaluation, including slope probes."""
         units = [unit for _, unit in arguments]
-        body = function.body
+        expected = units[function.arguments.index(function.units_of)]
 
-        def helper(*values: float) -> float:
-            result = body(*(Quantity(Fraction(v), u) for v, u in zip(values, units)))
-            return float(result.value)
+        def at(*values: float) -> float:
+            result = function.body(*(Quantity(Fraction(v), u) for v, u in zip(values, units)))
+            return float(function._checked(result, expected).value)
 
-        self.helpers[name] = helper
+        return at
+
+    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str:
+        name = f"_call{len(self.helpers)}"
+        self.helpers[name] = self._evaluate(function, arguments)
         return f"{name}({', '.join(code for code, _ in arguments)})"
 
     def varies(self, key: str) -> bool:
@@ -131,18 +135,14 @@ class _Source:
         costs it work and does not change the answer it accepts.
         """
         name = f"_slope{len(self.helpers)}"
-        units = [unit for _, unit in arguments]
-        body = function.body
-
-        def at(values: tuple[float, ...]) -> float:
-            return float(body(*(Quantity(Fraction(v), u) for v, u in zip(values, units))).value)
+        at = self._evaluate(function, arguments)
 
         def helper(*values: float) -> float:
             here = values[which]
             step = 1e-6 * abs(here) if here != 0 else 1e-9
             up = (*values[:which], here + step, *values[which + 1 :])
             down = (*values[:which], here - step, *values[which + 1 :]) if here != 0 else values
-            return (at(up) - at(down)) / (up[which] - down[which])
+            return (at(*up) - at(*down)) / (up[which] - down[which])
 
         self.helpers[name] = helper
         return f"{name}({', '.join(code for code, _ in arguments)})"
@@ -169,7 +169,7 @@ class Trajectory:
     evaluations: int = 0
     choices: int = 0
     """How many times the chosen rates were chosen."""
-    _pieces: list[tuple[float, float, Callable[[float], Any], list[float]]] = field(default_factory=list)
+    _pieces: list[tuple[float, float, Callable[[float], Any], list[float] | None]] = field(default_factory=list)
     """Each window: where it starts and ends, the solver's interpolant, and the rates held through it."""
     _rates: Callable[[list[float], list[float]], list[float]] | None = None
     _range: Callable[[str, list[float]], tuple[float, float] | str] | None = None
@@ -180,11 +180,15 @@ class Trajectory:
     def status(self) -> str:
         return "open" if self.findings else "settled"
 
-    def _state(self, at: Quantity | None) -> tuple[list[float], list[float]] | None:
+    def _state(self, at: Quantity | None) -> tuple[list[float], list[float] | None] | None:
         """The amounts at one time, and the chosen rates held then."""
         when = float(self.until if at is None else self._time(at))
         if not self._pieces or when > self._reached or when < float(self.start):
             return None
+        # A failed choice at a boundary supersedes the previous window's held rates.
+        last_start, _, last_dense, last_held = self._pieces[-1]
+        if last_held is None and when == last_start:
+            return list(last_dense(when)), None
         for _, end, dense, held in self._pieces:
             if when <= end:
                 return [float(v) for v in dense(when)], held
@@ -233,7 +237,10 @@ class Trajectory:
             return Unknown(
                 f"The integration stopped at {self._reached} {self.time}.", "A run that reaches that time."
             )
-        value = self._rates(*found)[self.rate_index[key]]
+        amounts, held = found
+        if held is None:
+            return Unknown("No rates were chosen at this instant.", "A feasible, determined choice.")
+        value = self._rates(amounts, held)[self.rate_index[key]]
         return Approximate(Quantity(Fraction(value), self.rate_units[key]), self.method)
 
 
@@ -612,11 +619,6 @@ class Kinetics:
             _range=self.range_of,
             _held={unknown.key: unknown.unit for unknown in self.unknowns},
         )
-        if not self.start or horizon == 0:
-            start = list(self.start)
-            found._pieces = [(0.0, float(horizon), lambda _when: start, [0.0] * len(self.unknowns))]
-            found._reached = float(horizon)
-            return found
         jacobian: Callable[..., Any] = self.jacobian
         if method == "LSODA":  # it takes a full matrix
             jacobian = lambda t, y, u=(): self.jacobian(t, y, u).toarray()  # noqa: E731
@@ -626,7 +628,8 @@ class Kinetics:
         now, state = 0.0, list(self.start)
         reached, finished, message = 0.0, True, ""
         last = float(horizon)
-        while now < last:
+        # Even a zero-duration query must make its opening choice before reporting a rate.
+        while not found._pieces or now < last:
             held, trouble = self.choose(state)
             found.choices += 1
             if trouble is not None:
@@ -646,8 +649,12 @@ class Kinetics:
                 def resting(_when: float, state: list[float] = state) -> list[float]:
                     return state
 
-                found._pieces.append((now, now, resting, held))
+                found._pieces.append((now, now, resting, None))
                 reached = now
+                break
+            if not self.start or last == 0:
+                found._pieces.append((now, last, lambda _when: state, held))
+                reached = last
                 break
             stop = min(now + window, last)
             if last - stop < 1e-9 * window:
@@ -678,49 +685,19 @@ class Kinetics:
                 break
             now, state = stop, [float(v) for v in solved.y[:, -1]]
         found._reached = reached
-        along = numpy.concatenate(times) if times else numpy.array([0.0])
-        table = numpy.hstack(values) if values else numpy.array([[v] for v in self.start])
-
-        def dense(when: float) -> Any:
-            for _, end, piece, _ in found._pieces:
-                if when <= end:
-                    return piece(when)
-            return found._pieces[-1][2](when)
-
         if times:
-            # What cannot be told from none is judged against the largest each amount has been,
-            # and is never finer than the error the solver was allowed near nothing.
-            found.nothing = [
-                max(floor, relative * NOTHING * max(abs(first), float(abs(row).max())))
-                for floor, first, row in zip(allowed, self.start, table)
-            ]
-        solved_any = bool(times)
-        if solved_any and finished:
-            # A rate that does not slow as its source empties takes the amount below zero.
-            # What happens at an empty stock is decided at that instant, which is the engine's work.
-            below = [
-                (int((row < -floor).argmax()), key)
-                for key, floor, row in zip(self.index, found.nothing, table)
-                if bool((row < -floor).any())
-            ]
-            if below:
-                step = min(below)[0]
-                emptied: list[tuple[float, str]] = []
-                for found_at, key in below:
-                    if found_at != step:
-                        continue
-                    row, floor = self.index[key], found.nothing[self.index[key]]
-                    low, high = float(along[max(step - 1, 0)]), float(along[step])
-                    for _ in range(60):  # the solver's own interpolant says where in the step it emptied
-                        middle = (low + high) / 2
-                        if float(dense(middle)[row]) < -floor:
-                            high = middle
-                        else:
-                            low = middle
-                    emptied.append((low, key))
-                when, key = min(emptied)
+            # Never report a precision finer than the solver was allowed near zero.
+            peaks = numpy.abs(self.start)
+            for table in values:
+                peaks = numpy.maximum(peaks, numpy.max(numpy.abs(table), axis=1))
+            found.nothing = numpy.maximum(allowed, relative * NOTHING * peaks).tolist()
+            emptied = _first_overdraw(method, times, found._pieces, found.nothing)
+            if emptied is not None:
+                when, row = emptied
+                key = list(self.index)[row]
                 found._reached = when
-                found.findings.append(
+                # A later failure (for instance, at the next choice) is beyond this run.
+                found.findings = [
                     Diagnostic(
                         "overdrawn-stock",
                         Severity.OPEN,
@@ -731,7 +708,8 @@ class Kinetics:
                         "The engine, run.execute(), which stops at the instant the stock empties.",
                         at=engine.quantity(Fraction(when)),
                     )
-                )
+                ]
+                return found
         if not finished:
             found.findings.append(
                 Diagnostic(
@@ -745,6 +723,66 @@ class Kinetics:
                 )
             )
         return found
+
+
+def _first_overdraw(
+    method: str, times: Sequence[Any], pieces: Sequence[tuple[float, float, Any, Any]], floors: list[float]
+) -> tuple[float, int] | None:
+    """First passage below the rounding floor, including dips between solver nodes.
+
+    The dense interpolants are polynomials of bounded degree on each accepted
+    step. In the Bernstein basis their values lie between the smallest and
+    largest coefficients. This usually rules out every stock in one array
+    operation. Only possible crossings need a search through stationary points.
+    """
+    import numpy as np
+
+    # Radau's cubic, BDF through order five, LSODA's Adams/BDF through order twelve.
+    degree = {"Radau": 3, "BDF": 5, "LSODA": 12}[method]
+    nodes = (1 - np.cos(np.linspace(0, np.pi, degree + 1))) / 2
+    basis = np.array([
+        math.comb(degree, k) * nodes**k * (1 - nodes)**(degree - k)
+        for k in range(degree + 1)
+    ])
+    to_bernstein = np.linalg.inv(basis)
+    # Bound temporary arrays independently of the number of integration steps.
+    batch = max(1, 131072 // (len(floors) * (degree + 1)))
+    lower = -np.asarray(floors)[:, None, None]
+    for grid, (_, _, dense, _) in zip(times, pieces):
+        for start in range(0, len(grid) - 1, batch):
+            ends = grid[start : start + batch + 1]
+            points = ends[:-1, None] + np.diff(ends)[:, None] * nodes
+            points[:, -1] = ends[1:]
+            samples = dense(points.ravel()).reshape(len(floors), -1, degree + 1)
+            possible = np.any(samples @ to_bernstein < lower, axis=2)
+            for step in np.flatnonzero(possible.any(axis=0)):
+                left, right = float(ends[step]), float(ends[step + 1])
+                crossings: list[tuple[float, int]] = []
+                for row in np.flatnonzero(possible[:, step]):
+                    # Between successive extrema the interpolant is monotone.
+                    curve = np.polynomial.Chebyshev.fit(nodes, samples[row, step], degree, domain=[0, 1])
+                    roots: list[complex] = curve.deriv().roots().tolist()
+                    turns = sorted(float(x.real) for x in roots if x.imag == 0 and 0 < x.real < 1)
+                    low = left
+                    for x in [*turns, 1.0]:
+                        high = right if x == 1.0 else left + (right - left) * x
+                        if dense(high)[row] >= -floors[row]:
+                            low = high
+                            continue
+                        # Confirm and locate the first crossing on the solver's own curve.
+                        for _ in range(60):
+                            mid = low + (high - low) / 2
+                            if mid == low or mid == high:
+                                break
+                            if dense(mid)[row] < -floors[row]:
+                                high = mid
+                            else:
+                                low = mid
+                        crossings.append((low, int(row)))
+                        break
+                if crossings:
+                    return min(crossings)
+    return None
 
 
 def integrate(

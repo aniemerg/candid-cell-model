@@ -511,7 +511,7 @@ class History:
             return lambda unknowns: evaluate({**base, **unknowns})
 
         aims = [
-            linear.Aim(aim.text, aiming(aim.value), aim.most)
+            linear.Aim(aim, aiming(aim.value))
             for aim in engine.aims
             if aim.value is not None
         ]

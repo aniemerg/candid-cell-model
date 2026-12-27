@@ -820,7 +820,7 @@ class Engine:
             {key: probing(self.balances[key]) for key in self.balances if key in wanted},
             self.free,
             [
-                linear.Aim(aim.text, aiming(aim.value), aim.most)
+                linear.Aim(aim, aiming(aim.value))
                 for aim in self.aims
                 if aim.value is not None
             ],

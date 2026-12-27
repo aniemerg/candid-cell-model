@@ -253,8 +253,8 @@ The third review's fixes have had no independent review of their own. They are h
 ## What these calls leave open
 
 - The fixes made after the third review have not themselves been reviewed.
-- The floating-point core ([C56](#numbers)) is a prototype and has not been reviewed. It answers two questions about a run and none of the others a result can answer.
-- Objectives ([C57, C58](#numbers)) are a prototype and have not been reviewed. The exact simplex was compared with HiGHS on random problems of up to seven unknowns, and on one published network of 95 reactions. Human-GEM was run with an invented medium and an invented coupling, and nothing was compared with a measurement.
+- The floating-point core ([C56](#numbers)) is a prototype. It answers two questions about a run and none of the others a result can answer.
+- Objectives ([C57, C58](#numbers)) are a prototype. The exact simplex was compared with HiGHS on random problems of up to seven unknowns, and on one published network of 95 reactions. Human-GEM was run with an invented medium and an invented coupling, and nothing was compared with a measurement.
 - The calls on this page, as decisions, have had no reader but their author. The reviews tested what the engine does, against chapter 21 and against closed forms. They did not rule on whether each call is the right reading of the edition.
 - A condition that is not a straight line is searched at 256 points a stretch. A narrower excursion that shows no turn at those points is missed, and nothing reports that it was.
 - A threshold that an integrated amount only touches, without passing, may or may not be seen. A sine that peaks at exactly 1 U does not trigger `x >= 1 U`, and the answer is an approximate "never".

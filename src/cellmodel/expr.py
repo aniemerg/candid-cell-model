@@ -18,11 +18,12 @@ key. Use :meth:`ChoiceFact.is_` to ask which alternative holds.
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Set
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any, NoReturn, Protocol
 
 from cellmodel.description import (
+    AimDecl,
     Assignment,
     ConditionInfo,
     Discrete,
@@ -72,6 +73,50 @@ class Emitter(Protocol):
 
 Straight = tuple[str, dict[str, str]]
 """A formula as a constant plus a coefficient for each chosen unknown, all as floating-point source."""
+
+
+class _AffineInputs:
+    """Check the same expression tree as the float core, without evaluating its coefficients.
+
+    Only the keys of the coefficient map matter. The names below stand for
+    values fixed during one solve, even if they change as the run advances.
+    """
+
+    def __init__(self, free: Set[str]) -> None:
+        self.free = free
+
+    def chosen(self, key: str) -> bool:
+        return key in self.free
+
+    def fact(self, key: str) -> str:
+        return "state"
+
+    def parameter(self, key: str, declared: Quantity) -> str:
+        return "parameter"
+
+    def number(self, value: Fraction) -> str:
+        return "constant"
+
+    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str:
+        return "fixed_call"
+
+
+def is_affine_in(aim: AimDecl, free: Set[str]) -> bool:
+    """Can the aim be written as a constant plus a linear combination of the free keys?
+
+    Agreement at a finite set of sample points cannot prove this. Lowering
+    rejects products of varying terms, varying denominators and opaque calls
+    on chosen unknowns, after each port has resolved to its actual key.
+    """
+    if free.isdisjoint(aim.reads):
+        return True
+    if aim.linear is None:
+        return False
+    try:
+        aim.linear(_AffineInputs(free))
+    except NotCompiled:
+        return False
+    return True
 
 
 Partials = dict[str, str]
@@ -905,6 +950,14 @@ class Function[**P, R]:
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:
         return self.body(*args, **kwargs)
 
+    def _checked(self, result: object, unit: Unit) -> Quantity:
+        """Check a declared call before either evaluator consumes its numerical value."""
+        if not isinstance(result, Quantity) or result.unit != unit:
+            raise UnitError(
+                f"{self.name} must return an amount in {unit}, the unit of {self.units_of}."
+            )
+        return result
+
     def of(self, *arguments: Amount | Condition | Quantity) -> Amount:
         """Apply the function to declared inputs. The result is an amount a law can use."""
         if len(arguments) != len(self.arguments):
@@ -968,13 +1021,7 @@ class Applied(Amount):
             if found is None:
                 return None
             values.append(found)
-        result = self.function.body(*values)
-        if not isinstance(result, Quantity) or result.unit != self.unit:
-            raise UnitError(
-                f"{self.function.name} must return an amount in {self.unit}, "
-                f"the unit of {self.function.units_of}."
-            )
-        return result
+        return self.function._checked(self.function.body(*values), self.unit)
 
     def _code(self, resolve: Resolver, emit: Emitter) -> str:
         arguments: list[tuple[str, Unit]] = []

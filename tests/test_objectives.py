@@ -29,9 +29,11 @@ from cellmodel import (
     Variable,
     balance,
     compose,
+    derive,
     each,
     external,
     flow,
+    law,
     least,
     most,
     objective,
@@ -42,7 +44,7 @@ from cellmodel import (
     unit,
     variable,
 )
-from cellmodel.linear import Free, _Region
+from cellmodel.linear import Free, _Region, determined
 from cellmodel.model import Run
 from cellmodel.units import time_unit
 
@@ -198,7 +200,86 @@ def test_bounds_that_cannot_hold_with_the_balances_are_inconsistent() -> None:
     made = Cramped()
     plan = run(compose(made), label="cramped")
     assert plan.solve(made.x) == Inconsistent(("cramped.all_of_it",))
+    assert plan.solve(made.x + made.y + made.z) == Inconsistent(("cramped.all_of_it",))
     assert [d.code for d in plan.check()] == ["conflicting-balances"]
+
+
+def test_pinned_value_outside_bounds_is_refused_at_start() -> None:
+    class Fixed(Component):
+        x = variable(low=0, high=1)
+        fixed = balance(x, 2)
+        aim = objective(most(x))
+
+    made = Fixed()
+    plan = run(compose(made), label="outside", until=1 * h)
+    assert isinstance(plan.solve(made.x), Inconsistent)
+    assert [d.code for d in plan.check()] == ["conflicting-balances"]
+    with pytest.raises(ExecutionRefused, match="conflicting-balances"):
+        plan.execute()
+
+
+def test_every_evaluation_checks_the_bounds_of_pinned_values() -> None:
+    free = [Free("x", each, 0 * each, 1 * each)]
+    assert determined({"fix": lambda v: v["x"] - 2 * each}, free) == Inconsistent(("fix",))
+    assert determined({"fix": lambda v: v["x"] - 1 * each}, free) == {"x": 1 * each}
+
+    class Moving(Component):
+        counter = variable(start=0)
+        tick = law(of=counter, rate=1 * each / h)
+        x = variable(low=0, high=1)
+        fix = balance(x, counter)
+        aim = objective(most(x))
+
+    made = Moving()
+    plan = run(compose(made), label="moving", until=2 * h)
+    assert plan.check() == ()
+    result = plan.execute()
+    assert "conflicting-balances" in [d.code for d in result.findings]
+    assert isinstance(result.value(made.x), Inconsistent)
+
+
+def test_pinned_value_constrains_even_an_independent_question() -> None:
+    class Fixed(Component):
+        x = variable(low=1)
+        y = variable(low=0, high=1)
+        fixed = balance(x, 0)
+
+    made = Fixed()
+    plan = run(compose(made), label="outside")
+    assert isinstance(plan.solve(made.y), Inconsistent)
+    assert isinstance(plan.solve(made.x), Inconsistent)
+
+
+@pytest.mark.parametrize("opening", [None, 1])
+def test_objective_alone_determines_derived_value(opening: int | None) -> None:
+    class Choice(Component):
+        x = variable(low=0, high=3, start=opening)
+        aim = objective(most(x))
+        double = derive(2 * x)
+
+    made = Choice()
+    plan = run(compose(made), label="choice", until=1 * h)
+    assert plan.solve(2 * made.x) == Known(6 * each)
+    assert plan.value(made.double) == Known(6 * each)
+    assert plan.execute().value(made.double) == Known(6 * each)
+    assert plan.value(made.double, given={made.x: 2 * each}) == Known(4 * each)
+    assert isinstance(plan.solve(made.x, given={made.x: 4 * each}), Inconsistent)
+    assert isinstance(plan.value(made.double, given={made.x: 4 * each}), Inconsistent)
+
+
+def test_grants_use_the_same_objective_as_the_requested_rate() -> None:
+    class Transfer(Component):
+        pool: Stock = reads_amount(each)
+        x = variable(each / h, low=0, high=3, start=1)
+        aim = objective(most(x))
+        send = flow(source=pool, target=external("out"), rate=x)
+
+    box = Cell("box")
+    pool = box.stock(box.subject("p", "object"), "amount", each)
+    made = Transfer(pool=pool)
+    plan = run(compose(box, made), label="transfer", start={pool: 12 * each})
+    assert plan.rate(made.send) == Known(3 * each / h)
+    assert plan.grants(pool) == Known({made.send.key: 3 * each / h})
 
 
 class Bent(Component):
