@@ -239,3 +239,78 @@ def test_the_written_out_jacobian_is_the_slope_of_the_rates() -> None:
         measured = (numpy.array(compiled.slope(0.0, up)) - numpy.array(compiled.slope(0.0, down))) / (2 * step)
         assert written[:, column] == pytest.approx(measured, rel=1e-6, abs=1e-9)
     assert numpy.count_nonzero(written) == 9, "every amount responds to every amount here"
+
+
+# ----- rates that an objective chooses, found on a window and held ---------------------------------
+
+
+def test_rates_chosen_on_a_window_approach_the_engine() -> None:
+    """The engine chooses at every evaluation. Holding a choice for a window is a method, and its error
+
+    falls in step with the window.
+    """
+    from tests.test_objectives import culture, h
+
+    one, m, sugar, acid, mass = culture(20, Fraction(1, 2))
+    exact = one.execute()
+    compiled = Kinetics(one)
+    assert compiled.read == ["metabolism.ferment", "metabolism.growth", "metabolism.split"]
+    errors = []
+    for per_hour in (10, 100):
+        found = compiled.integrate(choose_every=Fraction(1, per_hour) * h)
+        assert found.status == "settled"
+        assert found.choices == per_hour // 2
+        errors.append(
+            max(
+                abs(number(found.value(what)) - number(exact.value(what))) / number(exact.value(what))
+                for what in (sugar, mass, acid)
+            )
+        )
+    assert errors[0] < 1e-4 and errors[1] < 1e-5
+    assert 5 < errors[0] / errors[1] < 20, "a tenth of the window, about a tenth of the error"
+    answer = found.value(mass)
+    assert isinstance(answer, Approximate)
+    assert answer.method.endswith("with the chosen rates found by HiGHS every 1/100 h and held between")
+    assert number(found.value(m.growth)) == pytest.approx(number(exact.value(m.growth)), rel=1e-5)
+
+
+def test_how_often_rates_are_chosen_has_to_be_stated() -> None:
+    from tests.test_objectives import culture
+
+    one, _, _, _, _ = culture(20, Fraction(1, 2))
+    with pytest.raises(ValueError, match="Say how often it is chosen: choose_every="):
+        integrate(one)
+
+
+def test_the_float_core_also_keeps_a_range_and_chooses_nothing() -> None:
+    """A flow reads a carrier's rate, and the objective leaves that rate between two values."""
+    from cellmodel import Bounded
+    from tests.test_objectives import Fastest, h, worn_culture
+
+    one, m, _, _ = worn_culture(Fastest)
+    found = integrate(one, choose_every=Fraction(1, 100) * h)
+    assert found.status == "open"
+    (finding,) = found.findings
+    assert finding.code == "undecided-rate"
+    assert finding.where == ("metabolism.carrier_a",)
+    assert "leave it between 2.47619 and 8" in finding.because
+    answer = found.value(m.carrier_a, at=0 * h)
+    assert isinstance(answer, Bounded)
+    # The exact ends are 52/21 and 8. A later question may give up a billionth of the best growth,
+    # which a float cannot hold exactly, and that widens the range by a few parts in a hundred million.
+    assert float(answer.low.value) == pytest.approx(52 / 21, rel=1e-6)
+    assert float(answer.high.value) == pytest.approx(8, rel=1e-6)
+
+
+def test_a_culture_that_cannot_meet_its_upkeep_stops_the_float_core_too() -> None:
+    from tests.test_objectives import culture, h
+
+    one, _, _, _, mass = culture(Fraction(1, 40), Fraction(1), grams=Fraction(1))
+    found = integrate(one, choose_every=Fraction(1, 1000) * h)
+    assert found.status == "open"
+    (finding,) = found.findings
+    assert finding.code == "conflicting-balances"
+    assert finding.because == "No rates satisfy the balances and the bounds together."
+    assert finding.at is not None and 0 < finding.at.value < Fraction(1, 10)
+    assert isinstance(found.value(mass), Unknown)
+    assert number(found.value(mass, at=Fraction(1, 100) * h)) > 1.0

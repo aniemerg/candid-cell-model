@@ -1115,15 +1115,21 @@ class Run:
                 changed[k] = (self.parameter(k), other.parameter(k))
         return changed
 
-    def check(self) -> tuple[Diagnostic, ...]:
-        """Everything the model check finds, plus what this start and these questions add."""
+    def check(self, relations: bool = True) -> tuple[Diagnostic, ...]:
+        """Everything the model check finds, plus what this start and these questions add.
+
+        ``relations=False`` leaves out the check that the starting values satisfy the
+        balances. That check solves for each unknown in exact fractions, which a
+        network of hundreds of unknowns cannot afford. A caller that leaves it out
+        has to find a conflict some other way.
+        """
         found = [
             *self.model.check(),
             *self._check_start(),
             *self._check_parameters(),
             *self._check_history(),
             *self._check_observations(),
-            *self._check_relations(),
+            *(self._check_relations() if relations else ()),
         ]
         return _sorted(found)
 

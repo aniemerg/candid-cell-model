@@ -389,6 +389,8 @@ class RelationDecl:
     margins: tuple[Margin, ...] = field(default=(), compare=False, repr=False)
     affine: bool = field(default=True, compare=False, repr=False)
     """Whether a balance is a straight line in the amounts and unknowns it reads."""
+    linear: Callable[[Any], tuple[str, dict[str, str]]] | None = field(default=None, compare=False, repr=False)
+    """Writes a balance as floating-point source: a constant, and a coefficient for each chosen unknown."""
 
     @property
     def key(self) -> str:
@@ -405,6 +407,7 @@ class AimDecl:
     unit: Unit
     parameters: tuple[str, ...] = ()
     value: Value | None = field(default=None, compare=False, repr=False)
+    linear: Callable[[Any], tuple[str, dict[str, str]]] | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)

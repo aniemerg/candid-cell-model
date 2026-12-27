@@ -940,6 +940,7 @@ class Component:
                         during=value.during.lower(resolve) if value.during is not None else None,
                         value=evaluate(residual),
                         affine=residual._affine(resolve),
+                        linear=lambda emit, residual=residual: residual._linear(resolve, emit),  # type: ignore[misc]
                     )
                 )
             elif isinstance(value, Objective):
@@ -955,6 +956,7 @@ class Component:
                                 aim.what.unit,
                                 tuple(sorted(set(aim.what._parameters(resolve)))),
                                 evaluate(aim.what),
+                                lambda emit, what=aim.what: what._linear(resolve, emit),  # type: ignore[misc]
                             )
                             for aim in value.aims
                         ),

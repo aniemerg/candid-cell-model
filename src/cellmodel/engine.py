@@ -280,8 +280,10 @@ class _Trouble(Exception):
 class Engine:
     """Everything about one run that does not change as time advances."""
 
-    def __init__(self, run: Run) -> None:
+    def __init__(self, run: Run, *, check_relations: bool = True) -> None:
         self.run = run
+        self.relations_checked = check_relations
+        """Whether the run's check solves the starting balances exactly. The float core does not."""
         self.model = model = run.model
         if run.until is None:
             raise ExecutionUnavailable(
@@ -539,7 +541,7 @@ class Engine:
         """Findings that make the description itself unusable. A question that fails is not one."""
         found = [
             d
-            for d in self.run.check()
+            for d in self.run.check(self.relations_checked)
             if d.severity is Severity.ERROR
             and not (d.code == "unbound-name" and d.question.startswith("What does the observation"))
         ]
@@ -698,7 +700,7 @@ class Engine:
         for record, unit in self.record_units.items():
             values[record] = Quantity(zero, unit)
         branch = Branch(zero, values, {e.key: Wait() for e in self.events if e.wait}, lost=lost)
-        for finding in run.check():
+        for finding in run.check(self.relations_checked):
             if finding.code == "depends-on-unknown":
                 branch.report(replace(finding, at=self.quantity(zero)))
         snapshot = self.snapshot(values, self._mode(branch, values))

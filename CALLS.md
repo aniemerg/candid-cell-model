@@ -133,7 +133,17 @@ On the large model a simulated day takes 3 s and three days 3.4 s. With growth f
 - *Several free unknowns no longer end in `Unresolved`.* With or without an objective, the range of a question over linear balances and bounds is found exactly. Before, more than one free direction was reported as needing an optimization.
 - *A relation that reads a missing value is reported as that.* It was reported as not linear in the unknowns, which was wrong. When numerical integration stops because the balances cannot all hold, the finding now says so and names them.
 
-It is exact and dense, which suits tens of unknowns. On an invented network of nine rates and five balances, a culture followed for 3.75 hours took 5 s and agreed with a solution by HiGHS and SciPy to 1 part in 10⁸. A network of thousands of reactions needs floating point, and the per-evaluation choice here would need to become a choice held over a window. Neither is written. A range is not carried through time: a stock fed by an undecided rate is `Unknown`. *Tests: exact values and ranges on the network, a tie policy, two objectives, an unlimited aim, bounds in conflict, a nonlinear aim, HiGHS on the same network and on 160 random problems, a culture against an independent solution, starvation, and an undecided rate.*
+It is exact and dense, which suits tens of unknowns. On an invented network of nine rates and five balances, a culture followed for 3.75 hours took 5 s and agreed with a solution by HiGHS and SciPy to 1 part in 10⁸. A network of thousands of reactions needs floating point and a choice held over a window, which is [C58](#numbers). A range is not carried through time: a stock fed by an undecided rate is `Unknown`. *Tests: exact values and ranges on the network, a tie policy, two objectives, an unlimited aim, bounds in conflict, a nonlinear aim, HiGHS on the same network and on 160 random problems, a culture against an independent solution, starvation, and an undecided rate.*
+
+**C58 · On the floating-point core, a choice is held for a window.** The engine chooses the rates at every evaluation ([C57](#numbers)). In exact fractions one question took 0.04 s with 41 unknowns and 2.5 s with 164. The check of a starting state asks one for each unknown, and at 164 it did not finish in a minute. Models of metabolism have thousands. So `kinetics.py` compiles each balance and aim to floating-point coefficients, asks HiGHS at the start of each window, and holds the answer to its end.
+
+- *The window is a method, and not part of the description.* The description says the rates do best at every instant. Holding a choice is an approximation of that, with an error that falls in step with the window: 4 parts in 10⁵ at a tenth of an hour on the test culture, and 4 parts in 10⁶ at a hundredth. So the caller states the window, and every answer names it. A model whose own definition updates on a schedule is a different thing, and still cannot be written.
+- *Only what a rate reads is chosen.* For each such unknown HiGHS finds the least and the most over the best states. Closer than a millionth of their size, they are one value. Otherwise the run stops with `undecided-rate` and both ends. Any other unknown is worked out when it is asked for.
+- *A later aim may give up a billionth of an earlier one.* A float cannot hold the best value exactly. This widens a reported range by a few parts in a hundred million.
+- *Nothing on this path is solved in exact fractions.* The run's check leaves out the test of the starting balances, and the first choice finds a conflict instead. A supplied start for a chosen unknown goes unchecked.
+- *A balance under a condition is refused.* Deciding when it applies is the engine's work.
+
+A synthetic network of 14,196 unknowns and 8,401 balances was declared, checked and compiled in under a second, and one choice took about 2 s. *Tests: the culture at two windows against the engine, a window that was not stated, an undecided rate, and starvation.*
 
 ## Results
 
@@ -239,7 +249,7 @@ The third review's fixes have had no independent review of their own. They are h
 
 - The fixes made after the third review have not themselves been reviewed.
 - The floating-point core ([C56](#numbers)) is a prototype and has not been reviewed. It answers two questions about a run and none of the others a result can answer.
-- Objectives ([C57](#numbers)) are a prototype and have not been reviewed. The exact simplex was compared with HiGHS on random problems of up to seven unknowns, and on nothing larger.
+- Objectives ([C57, C58](#numbers)) are a prototype and have not been reviewed. The exact simplex was compared with HiGHS on random problems of up to seven unknowns, and on nothing larger.
 - The calls on this page, as decisions, have had no reader but their author. The reviews tested what the engine does, against chapter 21 and against closed forms. They did not rule on whether each call is the right reading of the edition.
 - A condition that is not a straight line is searched at 256 points a stretch. A narrower excursion that shows no turn at those points is missed, and nothing reports that it was.
 - A threshold that an integrated amount only touches, without passing, may or may not be seen. A sine that peaks at exactly 1 U does not trigger `x >= 1 U`, and the answer is an approximate "never".

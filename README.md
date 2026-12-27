@@ -253,7 +253,7 @@ A flow that reads a rate the objective leaves a range for is an open question, `
 
 What the prototype does not do:
 
-- It works in exact fractions with a dense simplex. That suits tens of unknowns. A network of thousands of reactions needs a floating-point solver, and that path is not written.
+- The engine works in exact fractions with a dense simplex. That suits tens of unknowns. For more, the [floating-point core](#a-floating-point-core-for-plain-kinetics) chooses with HiGHS on a window.
 - An aim must be a straight line in the unknowns.
 - A range is not carried through time. A stock fed by an undecided rate is `Unknown`, where chapter 10 asks for its range.
 - An objective applies throughout. It cannot yet be limited to a condition, as a balance can with `during`.
@@ -498,7 +498,7 @@ assert abs(float(found.value(inside).value.value) - float(exact.value(inside).va
 assert "stiff numerical integration (Radau) in floating point" in found.value(inside).method
 ```
 
-It runs only what needs no decision at an instant: stocks, flows and cycles whose rates are formulas with no condition. A description with an event, a wait, a control, a sharing policy, a balance, a law or a sensing schedule is refused with its reasons, and still runs on the engine. Five of the edition's 32 runs are plain kinetics.
+It runs only what needs no decision at an instant: stocks, flows and cycles whose rates are formulas with no condition. A description with an event, a wait, a control, a sharing policy, a law or a sensing schedule is refused with its reasons, and still runs on the engine. Five of the edition's 32 runs are plain kinetics.
 
 On the large model, with a tolerance of 1e-9:
 
@@ -513,8 +513,33 @@ On the large model, with a tolerance of 1e-9:
 
 The independent solution parses the model's equations by itself and integrates them with another method. It was compared at one hour and at one day for the resting cell, and at one hour for the stimulated one. Restarting BDF every 30 s costs it accuracy: after a day it is about 5 parts in 10⁶ from the uninterrupted run. Radau takes one step at a time and loses nothing.
 
+**Rates an objective chooses.** A rate may read an unknown that the balances and an [objective](#rates-chosen-by-an-objective) choose. The engine chooses afresh at every evaluation, in exact fractions. This core has HiGHS choose at the start of each window and holds the choice to the window's end. That is a numerical method. Every answer names it, and its error falls in step with the window.
+
+```python
+from fractions import Fraction
+from tests.test_objectives import culture, h
+
+batch, metabolism, sugar, acid, mass = culture(20, Fraction(1, 2))
+held = integrate(batch, choose_every=Fraction(1, 100) * h)
+by_engine = batch.execute()
+assert abs(float(held.value(mass).value.value) / float(by_engine.value(mass).value.value) - 1) < 1e-5
+assert held.value(mass).method.endswith("with the chosen rates found by HiGHS every 1/100 h and held between")
+```
+
+| Window, for half an hour of the culture | Choices | Time | Largest difference from the engine, relative |
+| --- | --- | --- | --- |
+| 1/10 h | 5 | 0.3 s | 4 parts in 10⁵ |
+| 1/100 h | 50 | 0.5 s | 4 parts in 10⁶ |
+| 1/1000 h | 500 | 4.8 s | 4 parts in 10⁷ |
+| 1/10000 h | 5,000 | 48 s | 3 parts in 10⁸ |
+
+It keeps the engine's candour. A rate that the objective leaves a range for stops the run with `undecided-rate` and the two ends. Balances that no rates can satisfy stop it with `conflicting-balances`. Nothing is solved in exact fractions on this path, so its size is not limited by them. A synthetic network of 14,196 unknowns and 8,401 balances, written in the notation, was declared, checked and compiled in under a second. One choice of its rates took about 2 s. That network is random one-to-one conversions along a backbone. It shows that the pipeline carries the size, and says nothing about a real network.
+
 What the prototype does not do:
 
+- A choice is several separate calls to HiGHS, each from a cold start. A real network will need a solver that is kept warm between windows.
+- A balance that applies only under a condition is refused here.
+- A supplied starting value for a chosen unknown is not checked against the balances.
 - It returns a small `Trajectory`, with the value of an amount and the rate of a flow at a time. It records no transfers, saves no state and keeps no alternatives.
 - It needs SciPy, in the `stiff` dependency group. The rest of the package has no dependencies.
 - Where a rate takes a stock below zero it stops and says so. Deciding what happens at an empty stock is the engine's work.
@@ -569,7 +594,7 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 | Check | Result |
 | --- | --- |
 | `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 39 source files |
-| `uv run pytest` | 600 passed |
+| `uv run pytest` | 604 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
