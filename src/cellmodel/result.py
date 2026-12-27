@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from cellmodel import linear, numeric
@@ -60,13 +60,16 @@ Reading = bool | str | Nothing | Quantity | tuple[Quantity, ...]
 
 @dataclass(frozen=True)
 class Saved:
-    """One history at one instant, with everything needed to continue it.
+    """A result at one instant, with everything needed to continue it.
 
     It holds the persistent values, the carried parameters, each pending wait
     and its progress, which opportunities are spent, any rates being held and
     so the phase of sensing, what was lost and why, the choices already made
     and the occurrences so far. It is taken after everything due at its
     instant has settled, so resuming replays none of it.
+
+    A result that keeps several histories is saved with all of them. The
+    fields describe the first, and ``others`` holds the rest.
     """
 
     label: str
@@ -96,6 +99,12 @@ class Saved:
     stalls: int = 0
     recent: tuple[Fraction, ...] = ()
     streak: Fraction = Fraction(0)
+    cleared: Mapping[str, tuple[tuple[Fraction, Fraction], ...]] = field(default_factory=dict)
+    others: tuple[Saved, ...] = ()
+
+    def each(self) -> tuple[Saved, ...]:
+        """Every history saved here, one at a time."""
+        return (replace(self, others=()), *self.others)
 
     def branch(self) -> Branch:
         return Branch(
@@ -120,6 +129,7 @@ class Saved:
             lost=dict(self.lost),
             gaps={k: list(v) for k, v in self.gaps.items()},
             approx=dict(self.approx),
+            cleared={k: list(v) for k, v in self.cleared.items()},
             spent=set(self.spent),
             armed=dict(self.armed),
             retired=set(self.retired),
@@ -132,8 +142,11 @@ class Saved:
 
     def to_json(self) -> str:
         """The saved state as text. :meth:`from_json` reads it back exactly."""
+        return json.dumps(self._plain(), indent=2, sort_keys=True)
+
+    def _plain(self) -> dict[str, object]:
         plain_lost = {k: _lost_out(v) for k, v in self.lost.items()}
-        return json.dumps(
+        return dict(
             {
                 "label": self.label,
                 "time": _out(self.time),
@@ -156,6 +169,7 @@ class Saved:
                     for k, v in self.gaps.items()
                 },
                 "approx": {k: str(v) for k, v in self.approx.items()},
+                "cleared": {k: [[str(a), str(b)] for a, b in v] for k, v in self.cleared.items()},
                 "blocked": {k: _lost_out(v) for k, v in self.blocked.items()},
                 "choices": list(self.choices),
                 "methods": sorted(self.methods),
@@ -170,14 +184,16 @@ class Saved:
                 "stalls": self.stalls,
                 "recent": [str(gap) for gap in self.recent],
                 "streak": str(self.streak),
-            },
-            indent=2,
-            sort_keys=True,
+                "others": [other._plain() for other in self.others],
+            }
         )
 
     @staticmethod
     def from_json(text: str) -> Saved:
-        raw = json.loads(text)
+        return Saved._read(json.loads(text))
+
+    @staticmethod
+    def _read(raw: Any) -> Saved:
         time = _in(raw["time"])
         assert isinstance(time, Quantity)
         return Saved(
@@ -204,6 +220,9 @@ class Saved:
                 for k, v in raw["gaps"].items()
             },
             approx={k: Fraction(v) for k, v in raw["approx"].items()},
+            cleared={
+                k: tuple((Fraction(a), Fraction(b)) for a, b in v) for k, v in raw["cleared"].items()
+            },
             blocked={k: _lost_in(v) for k, v in raw["blocked"].items()},
             choices=tuple(raw["choices"]),
             methods=frozenset(raw["methods"]),
@@ -218,6 +237,7 @@ class Saved:
             stalls=int(raw["stalls"]),
             recent=tuple(Fraction(gap) for gap in raw["recent"]),
             streak=Fraction(raw["streak"]),
+            others=tuple(Saved._read(other) for other in raw["others"]),
         )
 
 
@@ -350,9 +370,19 @@ class History:
         segment = self._segment(time, before)
         return None if segment is None else (self._values(segment, time), segment)
 
-    def _approximate(self, keys: set[str] | frozenset[str], time: Fraction) -> bool:
-        approx = self.branch.approx
-        return any(key in approx and approx[key] < time for key in keys)
+    def _approximate(
+        self, keys: set[str] | frozenset[str], time: Fraction, before: bool = False
+    ) -> bool:
+        """Whether any of these values is approximate at a time, or just before it."""
+        approx, cleared = self.branch.approx, self.branch.cleared
+        for key in keys:
+            if key in approx and approx[key] < time:
+                return True
+            for since, until in cleared.get(key, ()):
+                # An exact write at ``until`` made the fact exact from that instant on.
+                if since < time and (time < until or (before and time == until)):
+                    return True
+        return False
 
     def _exact_time(self, time: Fraction) -> bool:
         """Whether a time counted from the opening of its stretch is exact."""
@@ -425,13 +455,13 @@ class History:
                     self._why_lost(missing[0], time).reason if missing else "",
                 )
             reads = self._through_balances(set(derive.reads), segment)
-            return Approximate(value, how) if self._approximate(reads, time) else Known(value)
+            return Approximate(value, how) if self._approximate(reads, time, before) else Known(value)
         if key in engine.recovered:
             snapshot = engine.snapshot(values, segment.mode)
             recovered = snapshot.get(key)
             if isinstance(recovered, Quantity):
                 reads = self._through_balances({key}, segment)
-                if self._approximate(reads, time):
+                if self._approximate(reads, time, before):
                     return Approximate(recovered, how)
                 return Known(recovered)
             return self._unrecovered(key, values, segment)
@@ -439,7 +469,7 @@ class History:
             return self._why_lost(key, time)
         carried = values[key]
         assert not isinstance(carried, Unknown)
-        if self._approximate({key}, time):
+        if self._approximate({key}, time, before):
             return Approximate(carried, how)
         return Known(carried)
 
@@ -653,8 +683,15 @@ class History:
             self.answer(key, until), self.answer(key, since), self.engine.method_text()
         )
 
+    def _moved_by_transfers(self, key: str) -> bool:
+        """Whether this is an amount that flows, cycles and laws move."""
+        declared = self.engine.facts.get(key)
+        return declared is not None and declared.unit is not None
+
     def transfers(self, key: str, since: Fraction, until: Fraction) -> dict[str, Answer[Reading]]:
         found: dict[str, Answer[Reading]] = {}
+        if not self._moved_by_transfers(key):
+            return found
         for source, changes in self.engine.effects.items():
             per = sum((p for target, p in changes if target == key), Fraction(0))
             if per == 0:
@@ -664,6 +701,10 @@ class History:
         return found
 
     def unaccounted(self, key: str, since: Fraction, until: Fraction) -> Answer[Reading]:
+        if not self._moved_by_transfers(key):
+            return Inapplicable(
+                f"{key} is not an amount that transfers move, so no transfer accounts for it."
+            )
         left = self.change(key, since, until)
         for moved in self.transfers(key, since, until).values():
             left = _difference(left, moved, self.engine.method_text())
@@ -672,6 +713,8 @@ class History:
     def charge_crossed(self, boundary: str, since: Fraction, until: Fraction) -> Answer[Reading]:
         how = self.engine.method_text()
         total: Answer[Reading] | None = None
+        if boundary not in self.engine.model.boundaries():
+            return Inapplicable(f"No contribution declares a boundary named {boundary}.")
         for source, per in sorted(self.engine.model.crossing_charge(boundary).items()):
             record = self.engine.effects[source][-1][0]
             part = _scaled(self.change(record, since, until), per, None)
@@ -696,6 +739,7 @@ class History:
             lost=dict(branch.lost),
             gaps={k: tuple(v) for k, v in branch.gaps.items()},
             approx=dict(branch.approx),
+            cleared={k: tuple(v) for k, v in branch.cleared.items()},
             blocked=dict(branch.blocked),
             choices=branch.choices,
             methods=frozenset(self.engine.used),
@@ -914,9 +958,22 @@ class Result:
             out.append(Compared(expected, answer, _agrees(answer, expected.value)))
         return tuple(out)
 
-    def saved(self, history: int = 0) -> Saved:
-        """The state at the end of this run, ready for :meth:`Run.resume`."""
-        return self.histories[history].saved(self.run)
+    def saved(self, history: int | None = None) -> Saved:
+        """The state at the end of this run, ready for :meth:`Run.resume`.
+
+        Every history that remains is saved, so a resumed run keeps them all.
+        Name one to continue it alone.
+        """
+        if history is not None:
+            if not 0 <= history < len(self.histories):
+                raise ValueError(
+                    f"This result keeps {len(self.histories)} "
+                    f"{'history' if len(self.histories) == 1 else 'histories'}, numbered from 0. "
+                    f"There is no history {history}."
+                )
+            return self.histories[history].saved(self.run)
+        first, *rest = (kept.saved(self.run) for kept in self.histories)
+        return replace(first, others=tuple(rest))
 
     # ----- a report a person can read ------------------------------------------------
 
@@ -1035,6 +1092,37 @@ def _agree(a: object, b: object, tolerance: float, floor: float) -> bool:
     return close(a.value, b.value)
 
 
+def _reopened(engine: Engine, saved: Saved) -> Branch:
+    """One saved history as the opening of a run, refused if it belongs to another description."""
+    opening = saved.branch()
+    declared = {*engine.facts, *engine.record_units}
+    carried = {*opening.values, *opening.lost}
+    histories = {f"{event.key}.history" for event in engine.events}
+    foreign = sorted(carried - declared - set(engine.signals) - histories)
+    absent = sorted(declared - carried - set(engine.recovered))
+    if foreign or absent:
+        raise ValueError(
+            "The saved state was written for another description. "
+            + (f"It carries {', '.join(foreign)}, which this run does not declare. " if foreign else "")
+            + (f"It lacks {', '.join(absent)}." if absent else "")
+        )
+    differing = sorted(
+        key
+        for key in {*saved.parameters, *engine.parameters}
+        if saved.parameters.get(key) != engine.parameters.get(key)
+    )
+    if differing:
+        raise ValueError(
+            "The saved state was written under other parameters: "
+            + ", ".join(
+                f"{key} was {saved.parameters.get(key)} and is now {engine.parameters.get(key)}"
+                for key in differing
+            )
+            + ". Resume with the run that saved it."
+        )
+    return opening
+
+
 def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None) -> Result:
     """Advance a run, from its start or from a saved state, and return what happened."""
     engine = Engine(run)
@@ -1044,41 +1132,25 @@ def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None)
     assert run.until is not None
     horizon = engine._duration(until if until is not None else run.until, "the horizon")
     if saved is None:
-        opening = engine.open()
+        openings = [engine.open()]
     else:
         if saved.time.unit != engine.time:
             raise ValueError(f"The saved state is timed in {saved.time.unit}. The run uses {engine.time}.")
-        opening = saved.branch()
         engine.used |= saved.methods
-        declared = {*engine.facts, *engine.record_units}
-        carried = {*opening.values, *opening.lost}
-        histories = {f"{event.key}.history" for event in engine.events}
-        foreign = sorted(carried - declared - set(engine.signals) - histories)
-        absent = sorted(declared - carried - set(engine.recovered))
-        if foreign or absent:
-            raise ValueError(
-                "The saved state was written for another description. "
-                + (f"It carries {', '.join(foreign)}, which this run does not declare. " if foreign else "")
-                + (f"It lacks {', '.join(absent)}." if absent else "")
-            )
-        differing = sorted(
-            key
-            for key in {*saved.parameters, *engine.parameters}
-            if saved.parameters.get(key) != engine.parameters.get(key)
-        )
-        if differing:
-            raise ValueError(
-                "The saved state was written under other parameters: "
-                + ", ".join(
-                    f"{key} was {saved.parameters.get(key)} and is now {engine.parameters.get(key)}"
-                    for key in differing
-                )
-                + ". Resume with the run that saved it."
-            )
+        openings = []
+        for one in saved.each():
+            engine.used |= one.methods
+            if one.time != saved.time:
+                raise ValueError("The histories in the saved state were saved at different times.")
+            openings.append(_reopened(engine, one))
+    opening = openings[0]
     start = opening.time
     if horizon < start:
         raise ValueError(f"The horizon {engine.quantity(horizon)} is before {engine.quantity(start)}.")
-    branches = engine.execute(opening, horizon)
+    branches = sorted(
+        (branch for one in openings for branch in engine.execute(one, horizon)),
+        key=lambda branch: branch.choices,
+    )
     return Result(run, engine, [History(engine, b, start, horizon) for b in branches], start, horizon)
 
 

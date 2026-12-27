@@ -159,6 +159,9 @@ class Branch:
     lost: dict[str, Lost] = field(default_factory=dict)
     gaps: dict[str, list[tuple[Fraction, Fraction, Lost]]] = field(default_factory=dict)
     approx: dict[str, Fraction] = field(default_factory=dict)
+    """Since when each value has been approximate."""
+    cleared: dict[str, list[tuple[Fraction, Fraction]]] = field(default_factory=dict)
+    """Past spells in which a fact was approximate, each ended by an exact write."""
     spent: set[str] = field(default_factory=set)
     armed: dict[str, bool] = field(default_factory=dict)
     retired: set[str] = field(default_factory=set)
@@ -209,6 +212,7 @@ class Branch:
             lost=dict(self.lost),
             gaps={k: list(v) for k, v in self.gaps.items()},
             approx=dict(self.approx),
+            cleared={k: list(v) for k, v in self.cleared.items()},
             spent=set(self.spent),
             armed=dict(self.armed),
             retired=set(self.retired),
@@ -438,9 +442,16 @@ class Engine:
         found: set[str] = set()
         members, policies = self.pooled[key]
         for member in members:
-            found.update(reads(self.governed[member].rate))
-            for control in self.controls.get(member, []):
+            controls = self.controls.get(member, [])
+            for control in controls:
                 found.update(reads(self.model.controls()[control].rate))
+            if snapshot is not None and len(controls) == 1:
+                # A replacement that has a value without the flow's own rate does not read
+                # it in this state, and the flow's formula then reads nothing either.
+                replacement = self.model.controls()[controls[0]].rate.value
+                if replacement is not None and replacement(snapshot) is not None:
+                    continue
+            found.update(reads(self.governed[member].rate))
         for policy in policies:
             found.update(reads(self.model.shares()[policy].capacity))
         return frozenset(found)
@@ -472,6 +483,22 @@ class Engine:
         for policy in policies:
             found.update(switches(self.model.shares()[policy].capacity))
         return frozenset(found)
+
+    def _hangs_on(
+        self, condition: ConditionInfo, snapshot: Values, unsure: set[str], mode: Mode
+    ) -> bool:
+        """Whether a condition is decided by values that are only approximately known.
+
+        ``off & ~f`` is false whatever ``f`` is while ``off`` is false. A
+        condition that is decided without the approximate values is exact.
+        """
+        reads = self._through(condition.reads, mode)
+        if not reads & unsure:
+            return False
+        if condition.holds is None or set(condition.reads).intersection(self.recovered):
+            return True
+        blind = {k: v for k, v in snapshot.items() if k not in unsure}
+        return condition.holds(blind) is None
 
     def _tracked(self) -> list[_Tracked]:
         found: list[_Tracked] = []
@@ -1763,19 +1790,24 @@ class Engine:
         branch.stirred = branch.stirred or bool(acting)
         mode = self._mode(branch, branch.values)
         unsure = set(branch.approx)
+        judged = self.snapshot(branch.values, mode)
         # What is approximate here was already approximate as this instant was approached.
         since = branch.segments[-1].t0 if branch.segments else branch.time
         for event in acting:
             # An event that acts at an approximate time, or whose condition was judged on
             # approximate values, is approximate, and so is what it sets.
-            reads = self._through(event.condition.reads, mode)
-            sure = branch.now_exact and not reads & unsure
+            sure = branch.now_exact and not self._hangs_on(event.condition, judged, unsure, mode)
             if not sure:
                 branch.approx.setdefault(f"{event.key}.history", since)
             for assignment in event.sets:
                 if assignment.fact in branch.tainted:
                     continue
                 branch.values[assignment.fact] = assignment.value
+                if sure and assignment.fact in branch.approx:
+                    # An exact write ends the spell in which the fact was approximate.
+                    branch.cleared.setdefault(assignment.fact, []).append(
+                        (branch.approx.pop(assignment.fact), branch.time)
+                    )
                 was = branch.lost.pop(assignment.fact, None)
                 if was is not None:
                     branch.gaps.setdefault(assignment.fact, []).append(
@@ -1969,7 +2001,7 @@ class Engine:
             # An event judged on an approximate value is approximate whether or not it
             # acts: that it has not acted is known no better than what it reads.
             if event.key not in branch.spent and unsure:
-                if self._through(event.condition.reads, entered.mode) & unsure:
+                if self._hangs_on(event.condition, entered.snapshot, unsure, entered.mode):
                     self._uncertain(branch, event.key)
         for event in self.events:
             if event.wait is None or event.key in branch.spent:
