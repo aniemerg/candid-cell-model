@@ -42,4 +42,19 @@ def test_every_link_on_the_pages_of_this_folder_resolves() -> None:
         for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text):
             if target.startswith("http"):
                 continue
+            into_the_edition = (here / target).resolve().is_relative_to(runs.EDITION)
+            if into_the_edition and not runs.edition_is_here():
+                continue  # the edition's pages are optional here
             assert (here / target).exists(), f"{page} links to {target}, which does not exist"
+
+
+def test_only_one_python_file_names_where_the_edition_is() -> None:
+    """The edition may move to a repository of its own. One line here would then change."""
+    here = runs.HERE.parent
+    naming = [
+        str(path.relative_to(here))
+        for folder in ("src", "runs", "tests")
+        for path in sorted((here / folder).rglob("*.py"))
+        if "interface-" + "synthesis" in path.read_text()
+    ]
+    assert naming == ["runs/__init__.py"]

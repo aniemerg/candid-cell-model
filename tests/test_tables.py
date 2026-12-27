@@ -1,7 +1,7 @@
 """Every table with a time column in the third edition, computed.
 
-The edition marks each of these tables as worked on paper, and records them
-as gap G21. Each test here runs the edition's own run and compares what the
+The edition marks each of these tables as worked on paper. Each test here
+runs the edition's own run and compares what the
 engine computes with the numbers printed in the chapter.
 """
 

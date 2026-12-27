@@ -509,7 +509,7 @@ def render() -> str:
         lines += [
             f"### {table.title}",
             "",
-            f"[The chapter](interface-synthesis/third-edition/{table.page}). {table.how}",
+            f"[The chapter]({runs.EDITION.relative_to(runs.ROOT).as_posix()}/{table.page}). {table.how}",
             "",
             "| Value | Paper | Computed | |",
             "| --- | ---: | ---: | --- |",

@@ -16,7 +16,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 EDITION = ROOT / "interface-synthesis" / "third-edition"
+"""The third edition's pages, if this checkout has them. Nothing here needs them.
+
+The engine, the runs and the results page stand on the example files and on
+the paper values written in :mod:`runs.tables`. With the pages present, the
+tests also confirm that each paper value is printed on the page it is cited
+from, and that links into the edition resolve. This is the only Python file
+that names where the edition is.
+"""
 EXAMPLES = ROOT / "python-framework"
+
+
+def edition_is_here() -> bool:
+    """Whether the edition's pages are in this checkout."""
+    return (EDITION / "README.md").is_file()
+
 
 if str(EXAMPLES) not in sys.path:
     sys.path.insert(0, str(EXAMPLES))

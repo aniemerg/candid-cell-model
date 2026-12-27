@@ -15,10 +15,12 @@ The engine has one author. Three independent reviewers were each asked to break 
 | --- | --- |
 | [`src/cellmodel`](src/cellmodel) | The package: the notation, its checks, the engine and the results. |
 | [`runs`](runs/__init__.py), [`tests`](tests) | The edition's tables computed on the engine, and the tests. |
-| [`interface-synthesis/third-edition`](interface-synthesis/third-edition/README.md) | The third edition's 22 pages. One sentence about the private workspace is removed from its README. Nothing else is changed. |
+| [`interface-synthesis/third-edition`](interface-synthesis/third-edition/README.md) | The third edition's 22 pages, with its references to unpublished material removed. Optional: nothing here needs them to run. |
 | [`python-framework`](python-framework/examples) | The edition's example files and four of its Stage 2 test files, unchanged. |
 
-The edition and its examples were written in a larger private workspace and are copied here. The edition's pages link to earlier editions, to review rounds and to the Stage 2 package's record of decisions. Those are not published, so those links lead nowhere in this repository.
+The edition and its examples were written in a larger private workspace and are copied here. The edition's pages referred to earlier editions, to review rounds and to the Stage 2 package's record of decisions. Those are not published, so the references are removed from this copy.
+
+The engine does not depend on the edition's pages. Delete that folder and everything still runs: the tests that compare a paper value with its page are skipped, and say so. The example files are different. They are the models the engine is tested on, and they stay with it.
 
 ## Run a model
 
@@ -281,13 +283,13 @@ A description that cannot be run at all is refused before time starts: a Stage 2
 
 ## What is not implemented
 
-Each of these is an open item in the edition's own list of gaps, which is kept with the Stage 2 package and is not part of this repository. The G numbers below are entries in that list. None is hidden behind a default.
+Each of these is open in the third edition as well. None is hidden behind a default.
 
-- **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine. (G24)
-- **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage. (G26)
-- **Relations that are not linear** in their unknowns stay unresolved. (G29)
-- **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied. (G26)
-- **Grants of whole items, reservations and remainders**, and a holder that two components may claim. (G18, G25)
+- **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine.
+- **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage.
+- **Relations that are not linear** in their unknowns stay unresolved.
+- **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied.
+- **Grants of whole items, reservations and remainders**, and a holder that two components may claim.
 - **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
 - **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
 - **A tolerance on times, or on a whole run.** The tolerance is on amounts and on each numerical step. Where an amount is nearly level as it crosses a threshold, the time of the crossing is less accurate than the tolerance. Over a long run the errors of the steps add up. An amount that starts from nothing at a located time is known no better than that time. [C46, C25](CALLS.md#numbers)
@@ -296,10 +298,10 @@ Each of these is an open item in the edition's own list of gaps, which is kept w
 - **A rate that holds amounts on a threshold.** Where the far side of a threshold pushes the amounts back, the engine reports `no-continuation` at the first arrival. It does not work out the rate at which they would be held there. [C19](CALLS.md#what-nobody-decided)
 - **A threshold that is only touched.** An integrated amount that reaches a threshold without passing it may not trigger the event, and the answer is then an approximate "never". [C25](CALLS.md#numbers)
 - **An order for two changes closer together than crossings are located.** They are settled at one instant, and if they conflict the result is an open question. [C42](CALLS.md#numbers)
-- **A joint settlement of two sharing policies.** One claimant cut by two policies at once is reported and left open. (G18) [C41](CALLS.md#what-nobody-decided)
+- **A joint settlement of two sharing policies.** One claimant cut by two policies at once is reported and left open. [C41](CALLS.md#what-nobody-decided)
 - **Enumerating the possible ages of a wait** whose history is missing. Its event is reported as undecided.
-- **The record chapters.** Chapters 2 to 6, 8, 11, 12, 15 and 16 describe records and questions about them. They pass their Stage 2 tests here and have no engine behind them. (G12 to G20, G22)
-- **Space, frames and division** beyond what the edition's examples use. (G14, G20, G27)
+- **The record chapters.** Chapters 2 to 6, 8, 11, 12, 15 and 16 describe records and questions about them. They pass their Stage 2 tests here and have no engine behind them.
+- **Space, frames and division** beyond what the edition's examples use.
 
 The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about twenty seconds.
 
@@ -326,9 +328,9 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 | Check | Result |
 | --- | --- |
 | `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 33 source files |
-| `uv run pytest` | 559 passed |
+| `uv run pytest` | 560 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
 
-The third edition's pages are kept here as they were written. Where a page says that a table is a hand calculation or that no engine exists, that statement describes the Stage 2 package. [RESULTS.md](RESULTS.md) is where the computed values are.
+The third edition's pages say what they said when they were written. Where a page says that a table is a hand calculation or that no engine exists, that statement describes the Stage 2 package. [RESULTS.md](RESULTS.md) is where the computed values are.

@@ -30,6 +30,8 @@ def test_every_chapter_with_a_table_over_time_is_covered() -> None:
 
 @pytest.mark.parametrize("table", [t for t in FOUND if t.printed], ids=lambda t: t.title)
 def test_each_paper_value_is_printed_on_the_page_it_is_cited_from(table: tables.Table) -> None:
+    if not runs.edition_is_here():
+        pytest.skip("The third edition's pages are not in this checkout, so this paper value is not compared with its page.")
     page = (runs.EDITION / table.page).read_text()
     for row in table.rows:
         assert row.paper in page, f"{row.paper!r} is not on {table.page}"
