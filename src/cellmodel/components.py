@@ -31,12 +31,14 @@ from cellmodel.description import (
     ControlDecl,
     DeriveDecl,
     EventDecl,
+    AimDecl,
     ExtentDecl,
     FactDecl,
     FactKind,
     FlowDecl,
     Follows,
     Move,
+    ObjectiveDecl,
     OpenDecl,
     ParameterDecl,
     PromiseDecl,
@@ -68,6 +70,7 @@ from cellmodel.expr import (
     as_rate,
     function,
     held,
+    total,
     when,
 )
 from cellmodel.units import Number, Quantity, Unit, UnitError, each, exact, per_time
@@ -128,6 +131,7 @@ __all__ = [
     "Tally",
     "Variable",
     "variable",
+    "total",
     "when",
     "WiringError",
 ]
@@ -607,6 +611,41 @@ def balance(
     return Balance(left, other, during)
 
 
+class Extreme:
+    """One aim: as much, or as little, of ``what`` as the feasible set allows."""
+
+    def __init__(self, what: Amount, most: bool) -> None:
+        self.what, self.most = what, most
+
+
+def most(what: Amount) -> Extreme:
+    """As much of ``what`` as the balances and bounds allow."""
+    return Extreme(what, True)
+
+
+def least(what: Amount) -> Extreme:
+    """As little of ``what`` as the balances and bounds allow."""
+    return Extreme(what, False)
+
+
+class Objective(_Keyed):
+    def __init__(self, aims: tuple[Extreme, ...]) -> None:
+        self.aims = aims
+
+
+def objective(first: Extreme, *then: Extreme) -> Objective:
+    """What the solution does best by, among the states its balances and bounds allow.
+
+    The balances and the bounds of the variables are the feasible set. Each
+    later aim is the tie policy for the ones before it: it chooses among the
+    states that already do best. What no aim settles is reported as a range.
+    """
+    for aim in (first, *then):
+        if not isinstance(aim, Extreme):
+            raise TypeError("An objective takes most(...) or least(...) of an amount.")
+    return Objective((first, *then))
+
+
 class Derived(_Keyed):
     def __init__(self, expression: Amount) -> None:
         self.expression = expression
@@ -799,6 +838,7 @@ class Component:
         shares: list[ShareDecl] = []
         extents: list[ExtentDecl] = []
         relations: list[RelationDecl] = []
+        objectives: list[ObjectiveDecl] = []
         derives: list[DeriveDecl] = []
 
         def end(point: Stock | External) -> str:
@@ -902,6 +942,26 @@ class Component:
                         during=value.during.lower(resolve) if value.during is not None else None,
                         value=evaluate(residual),
                         affine=residual._affine(resolve),
+                        linear=lambda emit, residual=residual: residual._linear(resolve, emit),  # type: ignore[misc]
+                    )
+                )
+            elif isinstance(value, Objective):
+                objectives.append(
+                    ObjectiveDecl(
+                        me,
+                        name,
+                        tuple(
+                            AimDecl(
+                                aim.most,
+                                aim.what._text(resolve),
+                                tuple(sorted(set(aim.what._reads(resolve)))),
+                                aim.what.unit,
+                                tuple(sorted(set(aim.what._parameters(resolve)))),
+                                evaluate(aim.what),
+                                lambda emit, what=aim.what: what._linear(resolve, emit),  # type: ignore[misc]
+                            )
+                            for aim in value.aims
+                        ),
                     )
                 )
             elif isinstance(value, Derived):
@@ -986,6 +1046,7 @@ class Component:
             shares=tuple(shares),
             extents=tuple(extents),
             relations=tuple(relations),
+            objectives=tuple(objectives),
             derives=tuple(derives),
         )
 

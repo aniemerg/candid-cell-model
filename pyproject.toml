@@ -8,6 +8,11 @@ dependencies = []
 
 [dependency-groups]
 dev = ["mypy>=1.13", "pytest>=8"]
+# The floating-point core for plain kinetics (cellmodel.kinetics) uses SciPy's stiff solvers.
+stiff = ["numpy>=1.26", "scipy>=1.13"]
+
+[tool.uv]
+default-groups = ["dev", "stiff"]
 
 [build-system]
 requires = ["hatchling"]

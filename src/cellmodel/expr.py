@@ -18,11 +18,12 @@ key. Use :meth:`ChoiceFact.is_` to ask which alternative holds.
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Set
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any, NoReturn, Protocol
 
 from cellmodel.description import (
+    AimDecl,
     Assignment,
     ConditionInfo,
     Discrete,
@@ -51,6 +52,79 @@ def _refuse_truth(what: str) -> NoReturn:
         "exists. Combine conditions with &, | and ~, and use when(condition, rate) for a "
         "rate that depends on one."
     )
+
+
+class NotCompiled(TypeError):
+    """This formula has no floating-point form yet. The exact engine can still evaluate it."""
+
+
+class Emitter(Protocol):
+    """Writes one formula as floating-point source. :mod:`cellmodel.kinetics` supplies it."""
+
+    def fact(self, key: str) -> str: ...
+    def parameter(self, key: str, declared: Quantity) -> str: ...
+    def number(self, value: Fraction) -> str: ...
+    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str: ...
+    def varies(self, key: str) -> bool: ...
+    def let(self, code: str) -> str: ...
+    def slope_of(self, function: Function[..., Any], arguments: list[tuple[str, Unit]], which: int) -> str: ...
+    def chosen(self, key: str) -> bool: ...
+
+
+Straight = tuple[str, dict[str, str]]
+"""A formula as a constant plus a coefficient for each chosen unknown, all as floating-point source."""
+
+
+class _AffineInputs:
+    """Check the same expression tree as the float core, without evaluating its coefficients.
+
+    Only the keys of the coefficient map matter. The names below stand for
+    values fixed during one solve, even if they change as the run advances.
+    """
+
+    def __init__(self, free: Set[str]) -> None:
+        self.free = free
+
+    def chosen(self, key: str) -> bool:
+        return key in self.free
+
+    def fact(self, key: str) -> str:
+        return "state"
+
+    def parameter(self, key: str, declared: Quantity) -> str:
+        return "parameter"
+
+    def number(self, value: Fraction) -> str:
+        return "constant"
+
+    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str:
+        return "fixed_call"
+
+
+def is_affine_in(aim: AimDecl, free: Set[str]) -> bool:
+    """Can the aim be written as a constant plus a linear combination of the free keys?
+
+    Agreement at a finite set of sample points cannot prove this. Lowering
+    rejects products of varying terms, varying denominators and opaque calls
+    on chosen unknowns, after each port has resolved to its actual key.
+    """
+    if free.isdisjoint(aim.reads):
+        return True
+    if aim.linear is None:
+        return False
+    try:
+        aim.linear(_AffineInputs(free))
+    except NotCompiled:
+        return False
+    return True
+
+
+Partials = dict[str, str]
+"""For each amount a formula reads, the name of its rate of change with that amount."""
+
+
+def _summed(emit: Emitter, terms: list[str]) -> str:
+    return emit.let(" + ".join(terms)) if len(terms) > 1 else terms[0]
 
 
 class Resolver(Protocol):
@@ -438,6 +512,18 @@ class Amount:
         """Whether this amount is a straight line in the facts it reads."""
         return True
 
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        """This amount as floating-point source, in the unit it was declared in."""
+        raise NotCompiled(f"{type(self).__name__} has no floating-point form.")
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        """This amount and how it changes with each amount it reads, as named floating-point values."""
+        raise NotCompiled(f"{type(self).__name__} has no floating-point form.")
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        """This amount as a straight line in the unknowns an objective or the balances choose."""
+        raise NotCompiled(f"{type(self).__name__} has no floating-point form.")
+
 
 Operand = Amount | Quantity | int | float | Fraction
 
@@ -517,6 +603,54 @@ class Arithmetic(Amount):
             return left * right
         return None if right.value == 0 else left / right
 
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return f"({self.left._code(resolve, emit)} {self.op} {self.right._code(resolve, emit)})"
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        left, in_left = self.left._linear(resolve, emit)
+        right, in_right = self.right._linear(resolve, emit)
+        constant = f"({left} {self.op} {right})"
+        if self.op in "+-":
+            terms = dict(in_left)
+            for key, c in in_right.items():
+                terms[key] = f"({terms[key]} {self.op} {c})" if key in terms else (c if self.op == "+" else f"(-{c})")
+            return constant, terms
+        if self.op == "*":
+            if in_left and in_right:
+                raise NotCompiled("A product of two chosen unknowns is not a straight line in them.")
+            if in_left:
+                return constant, {key: f"({c} * {right})" for key, c in in_left.items()}
+            return constant, {key: f"({left} * {c})" for key, c in in_right.items()}
+        if in_right:
+            raise NotCompiled("A division by a chosen unknown is not a straight line in it.")
+        return constant, {key: f"({c} / {right})" for key, c in in_left.items()}
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        left, d_left = self.left._diff(resolve, emit)
+        right, d_right = self.right._diff(resolve, emit)
+        value = emit.let(f"{left} {self.op} {right}")
+        partials: Partials = {}
+        for read in sorted(set(d_left) | set(d_right)):
+            a, b = d_left.get(read), d_right.get(read)
+            terms: list[str] = []
+            if self.op in "+-":
+                if a is not None:
+                    terms.append(a)
+                if b is not None:
+                    terms.append(b if self.op == "+" else emit.let(f"-{b}"))
+            elif self.op == "*":
+                if a is not None:
+                    terms.append(emit.let(f"{a} * {right}"))
+                if b is not None:
+                    terms.append(emit.let(f"{left} * {b}"))
+            else:  # d(l / r) = dl / r - (l / r) dr / r
+                if a is not None:
+                    terms.append(emit.let(f"{a} / {right}"))
+                if b is not None:
+                    terms.append(emit.let(f"-{value} * {b} / {right}"))
+            partials[read] = _summed(emit, terms)
+        return value, partials
+
 
 class Constant(Amount):
     def __init__(self, quantity: Quantity) -> None:
@@ -528,6 +662,15 @@ class Constant(Amount):
 
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         return self.quantity
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.number(self.quantity.value)
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        return emit.number(self.quantity.value), {}
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        return emit.number(self.quantity.value), {}
 
 
 class AmountFact(FactRef, Amount):
@@ -546,6 +689,17 @@ class AmountFact(FactRef, Amount):
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.fact(self))
         return value if isinstance(value, Quantity) else None
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.fact(resolve.fact(self))
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        key = resolve.fact(self)
+        name = emit.fact(key)
+        return name, ({name: "1.0"} if emit.varies(key) else {})
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        return emit.fact(resolve.fact(self)), {}
 
 
 class Parameter(Amount):
@@ -575,6 +729,15 @@ class Parameter(Amount):
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.parameter(self))
         return value if isinstance(value, Quantity) else self.value
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.parameter(resolve.parameter(self), self.value)
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        return emit.parameter(resolve.parameter(self), self.value), {}
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        return emit.parameter(resolve.parameter(self), self.value), {}
 
 
 def _amount(value: Amount | Quantity | int, unit: Unit) -> Amount:
@@ -696,7 +859,23 @@ class Rate:
             value_reads=value_reads,
             margins=tuple(margins),
             active=active,
+            code=None if self.condition is not None else (lambda emit: self.value._code(resolve, emit)),
+            diff=None if self.condition is not None else (lambda emit: self.value._diff(resolve, emit)),
         )
+
+
+def total(first: Amount, *more: Amount) -> Amount:
+    """The sum of many terms, written as a balanced tree.
+
+    A sum built one term at a time is a chain as deep as it is long, and Python will not follow a
+    chain of several thousand. One metabolite of a published network can take part in that many reactions.
+    """
+    parts: tuple[Amount, ...] = (first, *more)
+    while len(parts) > 1:
+        parts = tuple(
+            parts[i] + parts[i + 1] if i + 1 < len(parts) else parts[i] for i in range(0, len(parts), 2)
+        )
+    return parts[0]
 
 
 def when(condition: Condition, rate: Amount | Quantity) -> Rate:
@@ -771,6 +950,14 @@ class Function[**P, R]:
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:
         return self.body(*args, **kwargs)
 
+    def _checked(self, result: object, unit: Unit) -> Quantity:
+        """Check a declared call before either evaluator consumes its numerical value."""
+        if not isinstance(result, Quantity) or result.unit != unit:
+            raise UnitError(
+                f"{self.name} must return an amount in {unit}, the unit of {self.units_of}."
+            )
+        return result
+
     def of(self, *arguments: Amount | Condition | Quantity) -> Amount:
         """Apply the function to declared inputs. The result is an amount a law can use."""
         if len(arguments) != len(self.arguments):
@@ -834,13 +1021,46 @@ class Applied(Amount):
             if found is None:
                 return None
             values.append(found)
-        result = self.function.body(*values)
-        if not isinstance(result, Quantity) or result.unit != self.unit:
-            raise UnitError(
-                f"{self.function.name} must return an amount in {self.unit}, "
-                f"the unit of {self.function.units_of}."
-            )
-        return result
+        return self.function._checked(self.function.body(*values), self.unit)
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        arguments: list[tuple[str, Unit]] = []
+        for a in self.arguments:
+            if not isinstance(a, Amount):
+                raise NotCompiled(f"{self.function.name} is given a condition.")
+            arguments.append((a._code(resolve, emit), a.unit))
+        return emit.call(self.function, arguments)
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        arguments: list[tuple[str, Unit]] = []
+        for a in self.arguments:
+            if not isinstance(a, Amount):
+                raise NotCompiled(f"{self.function.name} is given a condition.")
+            code, terms = a._linear(resolve, emit)
+            if terms:
+                raise NotCompiled(f"{self.function.name} reads a chosen unknown. What it does with it is not visible.")
+            arguments.append((code, a.unit))
+        return emit.call(self.function, arguments), {}
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        """What a Python function does is not visible, so its slope in each argument is measured."""
+        arguments: list[tuple[str, Unit]] = []
+        inner: list[Partials] = []
+        for a in self.arguments:
+            if not isinstance(a, Amount):
+                raise NotCompiled(f"{self.function.name} is given a condition.")
+            name, partials = a._diff(resolve, emit)
+            arguments.append((name, a.unit))
+            inner.append(partials)
+        value = emit.let(emit.call(self.function, arguments))
+        terms: dict[str, list[str]] = {}
+        for which, partials in enumerate(inner):
+            if not partials:
+                continue
+            slope = emit.let(emit.slope_of(self.function, arguments, which))
+            for read, through in partials.items():
+                terms.setdefault(read, []).append(emit.let(f"{slope} * {through}"))
+        return value, {read: _summed(emit, found) for read, found in sorted(terms.items())}
 
 
 class Baseline(Amount):
@@ -889,3 +1109,14 @@ class UnknownAmount(FactRef, Amount):
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.fact(self))
         return value if isinstance(value, Quantity) else None
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.fact(resolve.fact(self))
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        """A chosen unknown is held between choices, so within one it does not move with any amount."""
+        return emit.fact(resolve.fact(self)), {}
+
+    def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
+        key = resolve.fact(self)
+        return ("0.0", {key: "1.0"}) if emit.chosen(key) else (emit.fact(key), {})
