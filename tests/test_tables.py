@@ -31,6 +31,7 @@ from examples.ch09_histories import rates as capture
 from examples.ch10_sharing import run as sharing
 from examples.ch13_physics import run as physics
 from examples.ch14_motion import run as motion
+from examples.ch14_motion.transport import L
 from examples.ch17_marker import run as marker
 from examples.ch18_time import run as calcium
 from examples.ch19_foundations import pump as relations
@@ -96,7 +97,7 @@ def test_chapter_1_the_events_happen_when_the_chapter_says() -> None:
 def test_chapter_17_join_table() -> None:
     # | Time | First start | Edited start |
     first, edited = marker.first_start.execute(), marker.edited_start.execute()
-    F, holder = marker.actin_in_F, marker.marker.holder
+    F, holder = cells.actin_in_F, marker.marker.holder
     assert [number(first.value(F, t * T)) for t in (0, 1, 1.5, 2, 3)] == [4, 5, 5.5, 6, 6]
     assert [number(edited.value(F, t * T)) for t in (0, 1, 1.5, 2, 3)] == [4, 5, 5, 5, 5]
     assert first.occurrences(marker.marker.attach) == Known((1.5 * T,))
@@ -117,8 +118,8 @@ def test_chapter_17_the_tie_at_threshold_six() -> None:
     assert isinstance(holder, Alternatives) and not holder.kept_on_purpose
     assert {answer for _, answer in holder.outcomes} == {Known(nothing), Known("E")}
     # Both histories finish with the same amount and the same cap.
-    assert tie.value(marker.actin_in_F) == Known(6 * U)
-    assert tie.value(marker.skeleton.capped) == Known(True)
+    assert tie.value(cells.actin_in_F) == Known(6 * U)
+    assert tie.value(cells.skeleton.capped) == Known(True)
 
     cap_first = marker.cap_first.execute()
     assert cap_first.status == "settled"
@@ -126,7 +127,7 @@ def test_chapter_17_the_tie_at_threshold_six() -> None:
     marker_first = marker.marker_first.execute()
     assert marker_first.status == "settled"
     assert marker_first.occurrences(marker.marker.attach) == Known((2 * T,))
-    assert marker_first.value(marker.skeleton.capped) == Known(True)
+    assert marker_first.value(cells.skeleton.capped) == Known(True)
 
     both = marker.both_kept.execute()
     assert both.status == "alternatives kept" and both.findings == ()
@@ -136,16 +137,16 @@ def test_chapter_17_the_tie_at_threshold_six() -> None:
 
 def test_chapter_17_replacing_the_law_or_the_trajectory() -> None:
     equal = marker.equal_rates.execute()
-    assert equal.value(marker.actin_in_F) == Known(4 * U)
+    assert equal.value(cells.actin_in_F) == Known(4 * U)
     assert equal.occurrences(marker.marker.attach) == Known(())
-    assert equal.value(marker.exchange.add.total) == Known(2 * U), "two T of turnover"
+    assert equal.value(cells.exchange.add.total) == Known(2 * U), "two T of turnover"
 
     final_only = marker.final_amount_only.execute()
     assert final_only.status == "open"
-    assert final_only.value(marker.actin_in_F, 3 * T) == Known(6 * U), "the supplied endpoint"
-    assert isinstance(final_only.value(marker.actin_in_F, 1 * T), Unknown)
+    assert final_only.value(cells.actin_in_F, 3 * T) == Known(6 * U), "the supplied endpoint"
+    assert isinstance(final_only.value(cells.actin_in_F, 1 * T), Unknown)
     assert isinstance(final_only.value(marker.marker.holder), Unknown)
-    assert final_only.value(marker.skeleton.capped) == Known(True), "the skeleton is unaffected"
+    assert final_only.value(cells.skeleton.capped) == Known(True), "the skeleton is unaffected"
 
 
 # ----- chapter 7: one control, two targets --------------------------------------------
@@ -270,10 +271,10 @@ def test_chapter_14_arrival_times() -> None:
     # A process asking to use that object at 3 can act only in the first history.
     assert light.value(transport.holder, 3 * T) == Known("receiver")
     assert heavy.value(transport.holder, 3 * T) == Known(nothing)
-    assert light.value(transport.velocity, 1 * T) == Known(2 * motion.L / T)
-    assert heavy.value(transport.velocity, 1 * T) == Known(1 * motion.L / T)
+    assert light.value(transport.velocity, 1 * T) == Known(2 * L / T)
+    assert heavy.value(transport.velocity, 1 * T) == Known(1 * L / T)
     for result in (light, heavy):
-        assert result.value(transport.position) == Known(4 * motion.L), "the law ended on arrival"
+        assert result.value(transport.position) == Known(4 * L), "the law ended on arrival"
         assert result.value(transport.moving) == Known(False)
         assert isinstance(result.value(transport.velocity), Unknown), "no balance holds once motion ends"
 
@@ -322,10 +323,10 @@ def test_chapter_18_the_two_descriptions_agree_over_the_whole_table() -> None:
     for time in (0.5, 1, 1.7, 2, 3):
         at = time * T
         pairs = [
-            (calcium.pump.pump.total, calcium.P),
-            (calcium.back.back.total, calcium.R),
-            (calcium.C, calcium.C_),
-            (calcium.S, calcium.S_),
+            ("pump.pump.total", "P"),
+            ("return.back.total", "R"),
+            ("C.calcium", "C"),
+            ("S.calcium", "S"),
         ]
         for as_transfer, as_relation in pairs:
             assert close(transfers.value(as_transfer, at), 6) == close(laws.value(as_relation, at), 6)
@@ -359,7 +360,13 @@ def test_chapter_19_continuous_response() -> None:
 
 def test_chapter_19_step_table() -> None:
     # | Step in s | Fresh every step, Na inside at 2 | Sensed once per second |
-    table = [(1, 13.000), (HALF, 14.393), (HALF / 2, 15.002), (HALF / 4, 15.286), (Fraction(1, 256), 15.548)]
+    table: list[tuple[Fraction, float]] = [
+        (Fraction(1), 13.000),
+        (HALF, 14.393),
+        (HALF / 2, 15.002),
+        (HALF / 4, 15.286),
+        (Fraction(1, 256), 15.548),
+    ]
     N = relations.pump.N
     for step, fresh in table:
         method = left_edge(step * s)
@@ -372,7 +379,7 @@ def test_chapter_19_step_table() -> None:
 
 
 def test_chapter_19_the_same_table_from_the_pump_chapters_own_components() -> None:
-    for step, fresh in [(1, 13.000), (HALF, 14.393), (HALF / 2, 15.002)]:
+    for step, fresh in [(Fraction(1), 13.000), (HALF, 14.393), (HALF / 2, 15.002)]:
         result = physics.two_seconds.solved_by(left_edge(step * s)).execute()
         assert about(result.value(physics.na_in)) == fresh
     assert about(physics.two_seconds.execute().value(physics.na_in), 4) == 15.5567

@@ -493,6 +493,9 @@ class Engine:
         for record, unit in self.record_units.items():
             values[record] = Quantity(zero, unit)
         branch = Branch(zero, values, {e.key: Wait() for e in self.events if e.wait}, lost=lost)
+        for finding in run.check():
+            if finding.code == "depends-on-unknown":
+                branch.report(replace(finding, at=self.quantity(zero)))
         snapshot = self.snapshot(values, self._mode(branch, values))
         for event in self.events:
             if event.wait is None:
