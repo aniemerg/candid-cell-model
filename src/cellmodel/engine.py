@@ -72,6 +72,9 @@ BOUNDARY_LIMIT = 100_000
 STEP_LIMIT = 200_000
 """Numerical steps in one stretch before the engine stops and says so."""
 
+FRACTION_LIMIT = 512
+"""Bits in the denominator of a held rate before it is rounded to machine precision."""
+
 
 @dataclass(frozen=True)
 class Lost:
@@ -302,6 +305,7 @@ class Engine:
             raise ValueError("A sensing interval or a numerical step must be longer than zero.")
         self.relative = float(reading.tolerance)
         self.absolute = self.relative * 1e-3
+        self.rounded = False
 
     # ----- preparation -----------------------------------------------------
 
@@ -437,7 +441,10 @@ class Engine:
         reading = self.run.interpretation
         if self.numerical_grid:
             return f"every rate held over numerical steps of {reading.step}"
-        return f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
+        how = f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
+        if self.rounded:
+            how += ", and rounding of held rates whose exact fractions grew too long"
+        return how
 
     def reading_text(self) -> str:
         """How this run reads time, in one line."""
@@ -848,11 +855,11 @@ class Engine:
         reads = declared.rate.reads if declared is not None else self.laws[source].reads
         missing = sorted(r for r in reads if r in branch.lost)
         asked = [f for f in branch.findings if source in f.where]
-        if missing:
+        if asked:
+            why, needs = f"{asked[0].question} {asked[0].because}", asked[0].needed
+        elif missing:
             why = f"The rate of {source} reads {', '.join(missing)}. {branch.lost[missing[0]].reason}"
             needs = branch.lost[missing[0]].needs
-        elif asked:
-            why, needs = f"{asked[0].question} {asked[0].because}", asked[0].needed
         else:
             why = f"The rate of {source} cannot be evaluated in this state."
             needs = "A rate defined in this state."
@@ -1188,7 +1195,20 @@ class Engine:
             return
         branch.held = None
         mode = self._mode(branch, branch.values)
-        branch.held = self.rates(self.snapshot(branch.values, mode), mode, branch)
+        sensed = self.rates(self.snapshot(branch.values, mode), mode, branch)
+        for key, rate in sensed.items():
+            if rate is None:
+                continue
+            too_long = rate.value.denominator.bit_length() > FRACTION_LIMIT
+            if self.numerical_grid or too_long:
+                # A fixed numerical step is an approximation already. Elsewhere a fraction
+                # that has grown past any use is rounded, and the result says so.
+                sensed[key] = Quantity(Fraction(float(rate.value)), rate.unit)
+                if too_long and not self.numerical_grid:
+                    self.rounded = True
+                    if branch.inexact_since is None:
+                        branch.inexact_since = branch.time
+        branch.held = sensed
 
     def _late(self, branch: Branch, entered: Entered) -> frozenset[str]:
         """Events whose condition is false at this instant and true just after it.
