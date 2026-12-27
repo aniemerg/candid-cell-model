@@ -62,6 +62,9 @@ Every question returns one of these. The engine never returns a number it had to
 | Answer | Meaning |
 | --- | --- |
 | `Known(value)` | Exact. Amounts and times are fractions, computed without rounding. |
+| `Bounded(low, high)` | Every admissible value lies between the bounds. |
+| `Inconsistent(declarations)` | No state satisfies the listed constraints together. |
+| `Unresolved(tried)` | The calculation could neither give an answer nor rule one out. |
 | `Approximate(value, method)` | Integrated numerically, located by a search, or computed from something that was. `method` names every approximation the run made. A time, a flag or a rate can be approximate, as well as an amount. |
 | `Alternatives(outcomes, because)` | Several histories remain and they disagree here. Each outcome is labelled with the choice that leads to it. |
 | `Unknown(reason, needs)` | A decision or an input is missing, and this value depends on it. |
@@ -98,6 +101,43 @@ A joint rule settles it. So does a statement that both outcomes are wanted.
 assert marker.marker_first.execute().value(marker.marker.holder) == Known("E")
 assert marker.both_kept.execute().status == "alternatives kept"
 ```
+
+## Which whole counts are possible?
+
+Four copies are available. Two groups must each take at least one copy and both groups must take the same number. How many can be left free?
+
+```python
+from cellmodel import Bounded, Component, Known, balance, compose, each, run
+from cellmodel import variable, whole_allocations
+
+class Groups(Component):
+    free = variable(low=0)
+    left = variable(low=1)
+    right = variable(low=1)
+    total = balance(free + left + right, 4)
+    equal = balance(left, right)
+
+groups = Groups()
+plan = run(compose(groups), label="four copies")
+assert plan.solve(groups.free) == Bounded(0 * each, 2 * each)
+
+domains = {groups.free: range(5), groups.left: range(1, 5), groups.right: range(1, 5)}
+answer = whole_allocations(plan, domains)
+assert isinstance(answer, Known)
+assert len(answer.value.rows) == 2
+assert answer.value.counts(groups.free) == (0, 2)
+assert answer.value.for_count(groups.free, 1) == ()
+
+(row,) = answer.value.for_count(groups.free, 2)
+assert row[groups.left.key] == row[groups.right.key] == 1 * each
+assert all(error.value == 0 for error in plan.residuals(row).values())
+```
+
+One free copy would leave 1½ per group. `solve` allows fractions in `each`. Use [`whole_allocations`](src/cellmodel/allocations.py) for a finite question about whole copies. The answer keeps every labelled allocation, so you can see which values occur together. `Known` here means the set is complete within the supplied ranges. It says nothing about which allocation actually occurred.
+
+Supply a Python `range` of nonnegative counts for each `variable()` to search. You can fix a count with `given={groups.free: 1 * each}` if you omit it from the ranges. Both inputs override opening values. Each entry of `answer.value.rows` is a read-only mapping from variable names to quantities, including the fixed counts. Other variables retain their supplied values and units. The helper checks declared bounds and evaluates active balances at each candidate without advancing time.
+
+An omitted input needed by a balance or its condition gives `Unknown`. If no allocation fits the stated domains, the answer is `Inconsistent`. An undefined calculation or a search above `max_candidates` gives `Unresolved`, with no partial list. The default limit is 100,000 combinations before filtering. Use this for small inventories where you can justify the ranges.
 
 ## Sampled response and numerical steps are different things
 
@@ -207,7 +247,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in eight groups.
+The tests are in nine groups.
 
 | File | What it checks |
 | --- | --- |
@@ -216,6 +256,7 @@ The tests are in eight groups.
 | [`test_interpretation.py`](tests/test_interpretation.py) | Chapter 21's rules, on small invented models: thresholds, waits and interruptions, same-instant conflicts, empty sources, boundaries with no continuation, unknown inputs, refusals. |
 | [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
+| [`test_whole_allocations.py`](tests/test_whole_allocations.py) and [`test_whole_kits.py`](tests/test_whole_kits.py) | Exact sets of counts, all allocations that produce each count, and the limits of a finite search. |
 | [`test_review.py`](tests/test_review.py) | Every defect that the first independent review found, as the model that showed it. |
 | [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
 | [`test_review_three.py`](tests/test_review_three.py) | The same for the third review, which tried the places where the engine's parts meet: a threshold crossed slowly, one that pushes back, a run stopped just after an event. |
@@ -287,9 +328,9 @@ Each of these is open in the third edition as well. None is hidden behind a defa
 
 - **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine.
 - **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage.
-- **Relations that are not linear** in their unknowns stay unresolved.
+- **General nonlinear solving.** `Run.solve` leaves nonlinear relations unresolved. [Finite whole counts](#which-whole-counts-are-possible) can be checked by evaluating each candidate directly.
 - **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied.
-- **Grants of whole items, reservations and remainders**, and a holder that two components may claim.
+- **Grants of whole items, reservations and remainders during a run**, and a holder that two components may claim. A static allocation lists possibilities without granting anything.
 - **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
 - **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
 - **A tolerance on times, or on a whole run.** The tolerance is on amounts and on each numerical step. Where an amount is nearly level as it crosses a threshold, the time of the crossing is less accurate than the tolerance. Over a long run the errors of the steps add up. An amount that starts from nothing at a located time is known no better than that time. [C46, C25](CALLS.md#numbers)

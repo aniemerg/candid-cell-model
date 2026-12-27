@@ -47,6 +47,7 @@ from cellmodel.evidence import (
     support,
 )
 from cellmodel.model import (
+    BalanceUnavailable,
     CompositionError,
     Diagnostic,
     ExecutionRefused,
@@ -71,6 +72,7 @@ from cellmodel.model import (
     lost_answers,
     run,
 )
+from cellmodel.allocations import Allocations, whole_allocations
 from cellmodel.populations import Population
 from cellmodel.records import count, distinct, overlap
 from cellmodel.result import Compared, History, Reported, Result, Saved, shown
@@ -150,6 +152,7 @@ from cellmodel.units import (
 
 __all__ = [
     "accurate",
+    "Allocations",
     "Alternatives",
     "amol",
     "Answer",
@@ -157,6 +160,7 @@ __all__ = [
     "at",
     "Balance",
     "balance",
+    "BalanceUnavailable",
     "before",
     "Bounded",
     "Cell",
@@ -282,5 +286,6 @@ __all__ = [
     "variable",
     "weighted",
     "when",
+    "whole_allocations",
     "WiringError",
 ]

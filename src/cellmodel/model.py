@@ -66,6 +66,16 @@ class CompositionError(ValueError):
     """The contributions cannot be put side by side at all."""
 
 
+class BalanceUnavailable(ValueError):
+    """A balance or its condition could not be evaluated in this state."""
+
+    def __init__(
+        self, message: str, reads: tuple[str, ...], snapshot: Mapping[str, StartValue]
+    ) -> None:
+        super().__init__(message)
+        self.missing = tuple(k for k in reads if k not in snapshot or isinstance(snapshot[k], Unknown))
+
+
 class ExecutionUnavailable(NotImplementedError):
     """A run was asked to execute in a way the engine does not implement, such as with no clock."""
 
@@ -1285,7 +1295,7 @@ class Run:
             )
         return Known(found)
 
-    def _balances(self, snapshot: dict[str, StartValue]) -> dict[str, RelationDecl] | Unresolved:
+    def _balances(self, snapshot: dict[str, StartValue]) -> dict[str, RelationDecl]:
         active: dict[str, RelationDecl] = {}
         for key, relation in self.model.relations().items():
             if relation.kind != "balance":
@@ -1293,7 +1303,9 @@ class Run:
             if relation.during is not None and relation.during.holds is not None:
                 holds = relation.during.holds(snapshot)
                 if holds is None:
-                    return Unresolved(f"Whether {key} applies depends on a value not supplied.")
+                    raise BalanceUnavailable(
+                        f"Could not decide whether {key} applies.", relation.during.reads, snapshot
+                    )
                 if not holds:
                     continue
             active[key] = relation
@@ -1303,17 +1315,16 @@ class Run:
         """How far each balance is from holding in the supplied state. Zero means it holds.
 
         Use it to check a reported state against the declared balances.
+        An unevaluable condition or balance raises BalanceUnavailable, a
+        subclass of ValueError. Its missing field names any absent inputs.
         """
         snapshot = self.state(given)
-        active = self._balances(snapshot)
-        if isinstance(active, Unresolved):
-            raise ValueError(active.tried)
         out: dict[str, Quantity] = {}
-        for key, relation in active.items():
+        for key, relation in self._balances(snapshot).items():
             assert relation.value is not None
             found = relation.value(snapshot)
             if found is None:
-                raise ValueError(f"{key} reads a value that was not supplied.")
+                raise BalanceUnavailable(f"Could not evaluate {key}.", relation.reads, snapshot)
             out[key] = found
         return out
 
@@ -1339,9 +1350,10 @@ class Run:
         ]
         for unknown in free:
             snapshot.pop(unknown.key, None)
-        active = self._balances(snapshot)
-        if isinstance(active, Unresolved):
-            return active
+        try:
+            active = self._balances(snapshot)
+        except BalanceUnavailable as error:
+            return Unresolved(str(error))
 
         def probing(
             evaluate: Callable[[Mapping[str, StartValue]], Quantity | None],
