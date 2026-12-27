@@ -78,7 +78,7 @@ def times(answer: Answer[Any]) -> list[float]:
     return [float(q.value) for q in answer.value]
 
 
-def near(answer: Answer[Any]) -> float:
+def near(answer: object) -> float:
     """The number in an exact or an approximate answer."""
     assert isinstance(answer, (Known, Approximate)), answer
     assert isinstance(answer.value, Quantity)
