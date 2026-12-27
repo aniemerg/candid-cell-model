@@ -265,6 +265,10 @@ class RateInfo:
         default=None, compare=False, repr=False
     )
     """The facts whose amount enters the rate in one state. A rate that is switched off reads none."""
+    code: Callable[[Any], str] | None = field(default=None, compare=False, repr=False)
+    """Writes the rate as floating-point source, given an emitter. ``None`` if it is switched by a condition."""
+    diff: Callable[[Any], tuple[str, dict[str, str]]] | None = field(default=None, compare=False, repr=False)
+    """The same, with how the rate changes with each amount it reads."""
 
 
 EXTERNAL = "external:"

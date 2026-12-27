@@ -336,6 +336,7 @@ The tests are in ten groups.
 | [`test_review.py`](tests/test_review.py) | Every defect that the first independent review found, as the model that showed it. |
 | [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
 | [`test_review_three.py`](tests/test_review_three.py) | The same for the third review, which tried the places where the engine's parts meet: a threshold crossed slowly, one that pushes back, a run stopped just after an event. |
+| [`test_kinetics.py`](tests/test_kinetics.py) | The floating-point core against closed forms, against the engine on a run of the edition, and its written-out Jacobian against differences. |
 
 [`test_results_document.py`](tests/test_results_document.py) keeps RESULTS.md current, checks each paper value against the page it is cited from, and runs the command line. [`test_readme.py`](tests/test_readme.py) runs the Python on this page.
 
@@ -398,6 +399,48 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 
 A description that cannot be run at all is refused before time starts: a Stage 2 error, a rate or a wait in another time unit, a wait of less than no time, a supplied change dated before the start, two laws for the rate of change of one quantity, or two rules for one pair of events that contradict each other.
 
+## A floating-point core for plain kinetics
+
+This is a prototype on the branch `float-core`. It has not been reviewed.
+
+The engine works out every rate as an exact fraction. That reproduces the edition's tables, and it does not scale. A published signalling model of 914 amounts and 2,434 reactions, translated mechanically into this notation, passed every check and then did not get through its opening instant in fifteen minutes. [`kinetics.py`](src/cellmodel/kinetics.py) compiles the same description to floating-point source, writes out how every rate responds to every amount, and hands both to a stiff solver.
+
+```python
+from cellmodel.kinetics import integrate
+from examples.ch13_physics import run as physics
+
+found = integrate(physics.two_seconds)       # chapter 13's pump, responding continuously
+exact = physics.two_seconds.execute()        # the same run on the engine
+inside = "inside.Na"
+assert found.status == exact.status == "settled"
+assert abs(float(found.value(inside).value.value) - float(exact.value(inside).value.value)) < 1e-8
+assert "stiff numerical integration (Radau) in floating point" in found.value(inside).method
+```
+
+It runs only what needs no decision at an instant: stocks, flows and cycles whose rates are formulas with no condition. A description with an event, a wait, a control, a sharing policy, a balance, a law or a sensing schedule is refused with its reasons, and still runs on the engine. Five of the edition's 32 runs are plain kinetics.
+
+On the large model, with a tolerance of 1e-9:
+
+| Run | Radau, the default | BDF |
+| --- | --- | --- |
+| A resting cell, one simulated day | 3.0 s | 0.9 s |
+| A resting cell, three days | 3.4 s | 1.0 s |
+| Growth factor and insulin added, one hour | 5.1 s | 2.2 s |
+| Growth factor and insulin added, three days | 5.8 s | 1.6 s |
+| A stimulated day, stopped and restarted every 30 s | 130 s | 88 s |
+| Largest difference from an independent solution, relative | 9 parts in 10¹⁰ | 8 parts in 10⁹ |
+
+The independent solution parses the model's equations by itself and integrates them with another method. It was compared at one hour and at one day for the resting cell, and at one hour for the stimulated one. Restarting BDF every 30 s costs it accuracy: after a day it is about 5 parts in 10⁶ from the uninterrupted run. Radau takes one step at a time and loses nothing.
+
+What the prototype does not do:
+
+- It returns a small `Trajectory`, with the value of an amount and the rate of a flow at a time. It records no transfers, saves no state and keeps no alternatives.
+- It needs SciPy, in the `stiff` dependency group. The rest of the package has no dependencies.
+- Where a rate takes a stock below zero it stops and says so. Deciding what happens at an empty stock is the engine's work.
+- An author's Python function is called through quantities, as declared, and its slope is measured by a small difference.
+- Its rule for the error allowed near nothing is simpler than the engine's ([C56](CALLS.md#numbers)).
+- The large model's gene expression is random and is updated every 30 s while the rest responds continuously. Neither can be written in the notation yet, so only its deterministic equations were run.
+
 ## What is not implemented
 
 Each of these is open in the third edition as well. None is hidden behind a default.
@@ -444,8 +487,8 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 33 source files |
-| `uv run pytest` | 560 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 35 source files |
+| `uv run pytest` | 572 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |

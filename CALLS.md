@@ -110,6 +110,18 @@ Where amounts are integrated, a threshold is located a hair past itself, and the
 
 **C53 · A conditional balance may read what other balances recover.** `balance(S, 2 U + P, during=C > 0 U)` is in force while `C` is positive, and `C` may itself be an unknown that another balance gives. The balances with no condition are taken first, the unknowns they recover decide the conditions of the rest, and each balance that comes into force can settle the condition of another. An earlier draft judged every condition before anything was recovered. Neither of two such balances then held, the unknown was free at every time, and the result was called settled. *Test: a holding that follows a count until a second holding is used up.*
 
+**C56 · A floating-point core for plain kinetics, as a prototype.** The exact engine cannot run a large model. A published signalling model of 914 amounts and 2,434 reactions was translated mechanically, outside this repository. It passed every check. It did not get through its opening instant in fifteen minutes, because the exact rates grew to fractions of thousands of digits. Its fastest process has a time constant of 5 ms and its runs last days, which an explicit method cannot cover either. `kinetics.py` is the other end of that trade, and these are its calls.
+
+- *One description, two cores.* Each formula node can write itself as floating-point source and can write how it changes with each amount it reads. Nothing is translated twice and the engine is untouched.
+- *Only what needs no decision.* A description with an event, a wait, a control, a policy, a balance, a law or a sensing schedule is refused with its reasons. Deciding at an instant stays with the engine. Five of the edition's 32 runs qualify.
+- *SciPy does the integration.* That ends [C24](#numbers)'s "no dependencies" for this module only, through a dependency group the rest of the package does not need. Writing a sparse implicit method here was the alternative.
+- *The Jacobian is written out from the formulas.* The solver's own estimate by differences failed for a stimulated cell, where many amounts start at nothing. An author's Python function is the exception: its slope is measured.
+- *Radau is the default.* It takes one step at a time, so it holds its tolerance over a run and loses nothing at a restart. BDF is two to four times faster, drifted to 8 parts in 10⁹ at a tolerance of 1e-9, and after 2,880 restarts was 5 parts in 10⁶ out. An engine restarts at every instant, so the one-step method is the one to build on.
+- *Near nothing.* The solver is allowed the tolerance times the amount, plus the tolerance times a thousandth of the amount's starting size. An amount below a thousandth of the tolerance times the largest it has been is reported as none, as in [C47](#numbers). The engine's rule in [C46](#numbers) follows the largest size as the run goes on. This one fixes it at the start, which is simpler and is not the same.
+- *An emptied stock ends the run.* The core reports `overdrawn-stock` at the time it locates and answers nothing after it.
+
+On the large model a simulated day takes 3 s and three days 3.4 s. With growth factor and insulin added it takes 5.8 s for three days. Every amount that changes was within 9 parts in 10¹⁰ of an independent solution at the times compared. Stopping every 30 s, as that model's own program does, takes 130 s for a day. What cannot be written in the notation is unchanged: chance over time, a schedule for some rates and not others, and an event that sets an amount. So this is that model's deterministic part, and not the model. *Tests: a stiff chain against its closed form with three methods, chapter 13's pump against the engine, a refusal with its reasons, an emptied stock, and the Jacobian against differences.*
+
 ## Results
 
 **C31 · A result keeps the whole history.** Every stretch is retained, so any time in the run can be asked about afterwards, on either side of an instant. A question never changes the history. *Test: twenty-five extra reports change no action and no balance.*
@@ -213,6 +225,7 @@ The third review's fixes have had no independent review of their own. They are h
 ## What these calls leave open
 
 - The fixes made after the third review have not themselves been reviewed.
+- The floating-point core ([C56](#numbers)) is a prototype and has not been reviewed. It answers two questions about a run and none of the others a result can answer.
 - The calls on this page, as decisions, have had no reader but their author. The reviews tested what the engine does, against chapter 21 and against closed forms. They did not rule on whether each call is the right reading of the edition.
 - A condition that is not a straight line is searched at 256 points a stretch. A narrower excursion that shows no turn at those points is missed, and nothing reports that it was.
 - A threshold that an integrated amount only touches, without passing, may or may not be seen. A sine that peaks at exactly 1 U does not trigger `x >= 1 U`, and the answer is an approximate "never".

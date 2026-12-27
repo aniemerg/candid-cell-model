@@ -53,6 +53,30 @@ def _refuse_truth(what: str) -> NoReturn:
     )
 
 
+class NotCompiled(TypeError):
+    """This formula has no floating-point form yet. The exact engine can still evaluate it."""
+
+
+class Emitter(Protocol):
+    """Writes one formula as floating-point source. :mod:`cellmodel.kinetics` supplies it."""
+
+    def fact(self, key: str) -> str: ...
+    def parameter(self, key: str, declared: Quantity) -> str: ...
+    def number(self, value: Fraction) -> str: ...
+    def call(self, function: Function[..., Any], arguments: list[tuple[str, Unit]]) -> str: ...
+    def varies(self, key: str) -> bool: ...
+    def let(self, code: str) -> str: ...
+    def slope_of(self, function: Function[..., Any], arguments: list[tuple[str, Unit]], which: int) -> str: ...
+
+
+Partials = dict[str, str]
+"""For each amount a formula reads, the name of its rate of change with that amount."""
+
+
+def _summed(emit: Emitter, terms: list[str]) -> str:
+    return emit.let(" + ".join(terms)) if len(terms) > 1 else terms[0]
+
+
 class Resolver(Protocol):
     """Turns a reference written by an author into its key in the composed model."""
 
@@ -438,6 +462,14 @@ class Amount:
         """Whether this amount is a straight line in the facts it reads."""
         return True
 
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        """This amount as floating-point source, in the unit it was declared in."""
+        raise NotCompiled(f"{type(self).__name__} has no floating-point form.")
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        """This amount and how it changes with each amount it reads, as named floating-point values."""
+        raise NotCompiled(f"{type(self).__name__} has no floating-point form.")
+
 
 Operand = Amount | Quantity | int | float | Fraction
 
@@ -517,6 +549,35 @@ class Arithmetic(Amount):
             return left * right
         return None if right.value == 0 else left / right
 
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return f"({self.left._code(resolve, emit)} {self.op} {self.right._code(resolve, emit)})"
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        left, d_left = self.left._diff(resolve, emit)
+        right, d_right = self.right._diff(resolve, emit)
+        value = emit.let(f"{left} {self.op} {right}")
+        partials: Partials = {}
+        for read in sorted(set(d_left) | set(d_right)):
+            a, b = d_left.get(read), d_right.get(read)
+            terms: list[str] = []
+            if self.op in "+-":
+                if a is not None:
+                    terms.append(a)
+                if b is not None:
+                    terms.append(b if self.op == "+" else emit.let(f"-{b}"))
+            elif self.op == "*":
+                if a is not None:
+                    terms.append(emit.let(f"{a} * {right}"))
+                if b is not None:
+                    terms.append(emit.let(f"{left} * {b}"))
+            else:  # d(l / r) = dl / r - (l / r) dr / r
+                if a is not None:
+                    terms.append(emit.let(f"{a} / {right}"))
+                if b is not None:
+                    terms.append(emit.let(f"-{value} * {b} / {right}"))
+            partials[read] = _summed(emit, terms)
+        return value, partials
+
 
 class Constant(Amount):
     def __init__(self, quantity: Quantity) -> None:
@@ -528,6 +589,12 @@ class Constant(Amount):
 
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         return self.quantity
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.number(self.quantity.value)
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        return emit.number(self.quantity.value), {}
 
 
 class AmountFact(FactRef, Amount):
@@ -546,6 +613,14 @@ class AmountFact(FactRef, Amount):
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.fact(self))
         return value if isinstance(value, Quantity) else None
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.fact(resolve.fact(self))
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        key = resolve.fact(self)
+        name = emit.fact(key)
+        return name, ({name: "1.0"} if emit.varies(key) else {})
 
 
 class Parameter(Amount):
@@ -575,6 +650,12 @@ class Parameter(Amount):
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.parameter(self))
         return value if isinstance(value, Quantity) else self.value
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        return emit.parameter(resolve.parameter(self), self.value)
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        return emit.parameter(resolve.parameter(self), self.value), {}
 
 
 def _amount(value: Amount | Quantity | int, unit: Unit) -> Amount:
@@ -696,6 +777,8 @@ class Rate:
             value_reads=value_reads,
             margins=tuple(margins),
             active=active,
+            code=None if self.condition is not None else (lambda emit: self.value._code(resolve, emit)),
+            diff=None if self.condition is not None else (lambda emit: self.value._diff(resolve, emit)),
         )
 
 
@@ -841,6 +924,34 @@ class Applied(Amount):
                 f"the unit of {self.function.units_of}."
             )
         return result
+
+    def _code(self, resolve: Resolver, emit: Emitter) -> str:
+        arguments: list[tuple[str, Unit]] = []
+        for a in self.arguments:
+            if not isinstance(a, Amount):
+                raise NotCompiled(f"{self.function.name} is given a condition.")
+            arguments.append((a._code(resolve, emit), a.unit))
+        return emit.call(self.function, arguments)
+
+    def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
+        """What a Python function does is not visible, so its slope in each argument is measured."""
+        arguments: list[tuple[str, Unit]] = []
+        inner: list[Partials] = []
+        for a in self.arguments:
+            if not isinstance(a, Amount):
+                raise NotCompiled(f"{self.function.name} is given a condition.")
+            name, partials = a._diff(resolve, emit)
+            arguments.append((name, a.unit))
+            inner.append(partials)
+        value = emit.let(emit.call(self.function, arguments))
+        terms: dict[str, list[str]] = {}
+        for which, partials in enumerate(inner):
+            if not partials:
+                continue
+            slope = emit.let(emit.slope_of(self.function, arguments, which))
+            for read, through in partials.items():
+                terms.setdefault(read, []).append(emit.let(f"{slope} * {through}"))
+        return value, {read: _summed(emit, found) for read, found in sorted(terms.items())}
 
 
 class Baseline(Amount):
