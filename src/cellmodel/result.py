@@ -466,10 +466,8 @@ class History:
             return Inapplicable(f"{engine.quantity(time)} is outside the run.")
         values, segment = found
         opening = not segment.numeric or time == segment.t0
-        if opening:
-            rates = segment.rates
-        else:
-            rates = engine.rates(engine.snapshot(values, segment.mode), segment.mode)
+        snapshot = engine.snapshot(values, segment.mode)
+        rates = segment.rates if opening else engine.rates(snapshot, segment.mode)
         if key in segment.mode.retired:
             return Inapplicable(f"{key} has ended. Its stopping condition was met.")
         rate = None if key in segment.blocked else rates.get(key)
@@ -481,7 +479,8 @@ class History:
             if asked:
                 return Unknown(f"{asked[0].question} {asked[0].because}", asked[0].needed)
             return Unknown(f"The rate of {key} reads a value that is not known.")
-        inputs = self._through_balances(set(engine.depends[key]), segment)
+        # A rate that is switched off in this state reads nothing, and is exactly zero.
+        inputs = self._through_balances(set(engine._depends(key, snapshot)), segment)
         approximate = (
             engine.numerical_grid  # a rate held over a numerical step stands in for a moving one
             or (segment.mode.held is not None and self.branch.coarse)
