@@ -50,7 +50,7 @@ NOTHING = 1e-3
 SMALLEST_SCALE = 1e-12
 """Before the run, no amount's size is counted below this part of the largest starting amount."""
 CLOSE = 1e-6
-"""Two ends of a chosen rate's range closer than this part of their size are one value."""
+"""Two ends of a chosen rate's range closer than this part of the problem's size are one value."""
 SLACK = 1e-9
 """A later aim may give up this part of an earlier aim's best value. A float cannot hold it exactly."""
 
@@ -216,7 +216,7 @@ class Trajectory:
                 return Unknown(ends, "Balances and bounds that some rates satisfy.")
             least, most = ends
             unit = self._held[key]
-            if most - least > CLOSE * max(1.0, abs(least), abs(most)):
+            if most - least > CLOSE * max(abs(least), abs(most)):
                 # The ends are as HiGHS found them, to its own tolerance.
                 return Bounded(Quantity(Fraction(least), unit), Quantity(Fraction(most), unit))
             return Approximate(Quantity(Fraction((least + most) / 2), unit), self.method)
@@ -452,24 +452,35 @@ class Kinetics:
 
     # ----- rates that the balances and an objective choose -----------------------------------
 
-    def _best(self, y: list[float]) -> tuple[dict[str, Any], str]:
+    def _best(self, y: list[float]) -> tuple[dict[str, Any], float, str]:
         """The balances, the bounds, and each aim held at its best, as a question for HiGHS.
 
-        The second value says why there is no such state, if there is none.
+        The unknowns are measured in the second value, the size of the problem
+        itself: HiGHS judges feasibility to an absolute tolerance, and the rates
+        of a single cell can be far smaller than that in the units they are
+        declared in. The third value says why there is no such state, if none.
         """
         from scipy.optimize import linprog  # type: ignore[import-untyped]
         from scipy.sparse import csr_matrix
 
         coefficients, constants = self._system(y)
         count = len(self.unknowns)
-        given: dict[str, Any] = {"bounds": self.bounds, "method": "highs"}
+        ends = [abs(end) for pair in self.bounds for end in pair if end]
+        size = max((abs(c) for c in constants), default=0.0) or max(ends, default=0.0) or 1.0
+        given: dict[str, Any] = {
+            "bounds": [
+                (None if low is None else low / size, None if high is None else high / size)
+                for low, high in self.bounds
+            ],
+            "method": "highs",
+        }
         if constants:
             given["A_eq"] = csr_matrix(
                 (coefficients, (self.rows_at, self.columns_at)), shape=(len(constants), count)
             )
-            given["b_eq"] = [-constant for constant in constants]
+            given["b_eq"] = [-constant / size for constant in constants]
         if linprog([0.0] * count, **given).status == 2:
-            return {}, "No rates satisfy the balances and the bounds together."
+            return {}, size, "No rates satisfy the balances and the bounds together."
         rows: list[list[float]] = []
         most: list[float] = []
         for aim, weights in zip(self.engine.aims, self._aims(y)):
@@ -478,17 +489,17 @@ class Kinetics:
                 given["A_ub"], given["b_ub"] = rows, most
             found = linprog(cost, **given)
             if found.status == 3:
-                return {}, f"Nothing limits how {'large' if aim.most else 'small'} {aim.text} can be."
+                return {}, size, f"Nothing limits how {'large' if aim.most else 'small'} {aim.text} can be."
             if found.status != 0:
-                return {}, f"HiGHS did not find the best {aim.text}. {found.message}"
+                return {}, size, f"HiGHS did not find the best {aim.text}. {found.message}"
             # Every later question keeps this aim at its best, less what a float cannot hold.
             rows.append(cost)
             most.append(float(found.fun) + SLACK * max(1.0, abs(float(found.fun))))
         if rows:
             given["A_ub"], given["b_ub"] = rows, most
-        return given, ""
+        return given, size, ""
 
-    def _ends(self, given: dict[str, Any], key: str) -> tuple[float, float] | str:
+    def _ends(self, given: dict[str, Any], size: float, key: str) -> tuple[float, float] | str:
         from scipy.optimize import linprog
 
         cost = [0.0] * len(self.unknowns)
@@ -500,29 +511,29 @@ class Kinetics:
             return f"Nothing limits {key}."
         if low.status != 0 or high.status != 0:
             return f"HiGHS did not find the range of {key}."
-        return float(low.fun), -float(high.fun)
+        return float(low.fun) * size, -float(high.fun) * size
 
     def range_of(self, key: str, y: list[float]) -> tuple[float, float] | str:
         """The least and the most one chosen unknown can be in this state, over the best states."""
-        given, why = self._best(y)
-        return why if why else self._ends(given, key)
+        given, size, why = self._best(y)
+        return why if why else self._ends(given, size, key)
 
     def choose(self, y: list[float]) -> tuple[list[float], tuple[str, tuple[str, ...], str, str] | None]:
         """A value for every chosen unknown that a rate reads, or the finding that stops the run."""
         chosen = [0.0] * len(self.unknowns)
         if not self.read:
             return chosen, None
-        given, why = self._best(y)
+        given, size, why = self._best(y)
         if why:
             code = "conflicting-balances" if why.startswith("No rates") else "unresolved-balances"
             needed = "A withdrawn relation, a wider bound, or a rule for this state."
             return chosen, (code, tuple(self.engine.balances), why, needed)
         for key in self.read:
-            ends = self._ends(given, key)
+            ends = self._ends(given, size, key)
             if isinstance(ends, str):
                 return chosen, ("undecided-rate", (key,), ends, "A bound on it, or one more relation.")
             low, high = ends
-            if high - low > CLOSE * max(1.0, abs(low), abs(high)):
+            if high - low > CLOSE * max(size, abs(low), abs(high)):
                 because = (
                     f"A rate reads {key}, and the balances and the objective leave it "
                     f"between {low:g} and {high:g}."

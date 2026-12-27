@@ -535,6 +535,18 @@ assert held.value(mass).method.endswith("with the chosen rates found by HiGHS ev
 
 It keeps the engine's candour. A rate that the objective leaves a range for stops the run with `undecided-rate` and the two ends. Balances that no rates can satisfy stop it with `conflicting-balances`. Nothing is solved in exact fractions on this path, so its size is not limited by them. A synthetic network of 14,196 unknowns and 8,401 balances, written in the notation, was declared, checked and compiled in under a second. One choice of its rates took about 2 s. That network is random one-to-one conversions along a backbone. It shows that the pipeline carries the size, and says nothing about a real network.
 
+**Two models in one run.** As a probe, outside this repository, the large signalling model was composed with a small invented metabolism through shared stocks. Each of its 137 translation reactions was made to spend amino acids from a pool and to slow as the pool empties. The metabolism fills that pool at a rate its objective chooses. The sugar it may take up rises with active AKT, an amount the signalling model changes. The coupling is invented to exercise the mechanics and is not a claim about biology.
+
+The 2,436 rates and 7 chosen unknowns were composed, checked and compiled in 1.2 s. At rest the metabolism is limited by sugar, makes 0.68 of what translation asks for, and the pool falls. With growth factor and insulin added, active AKT rises about seventyfold in ten minutes, the metabolism makes twice as much, and the pool rises. An independent solution, with HiGHS choosing at every evaluation and SciPy integrating, was compared at ten simulated minutes over all 775 changing amounts.
+
+| Window | Resting: time, largest relative difference | Stimulated: time, largest relative difference |
+| --- | --- | --- |
+| 30 s | 2.3 s, 1 part in 10⁵ | 3.8 s, 5 parts in 10³ |
+| 3 s | 9.7 s, 1 part in 10⁶ | 10.7 s, 4 parts in 10⁴ |
+| 0.3 s | not run | 72 s, 4 parts in 10⁵ |
+
+The independent solution took 103 s at rest and 332 s stimulated. Where the signalling moves fast, a choice held for 30 s is half a percent out.
+
 What the prototype does not do:
 
 - A choice is several separate calls to HiGHS, each from a cold start. A real network will need a solver that is kept warm between windows.
