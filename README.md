@@ -410,7 +410,7 @@ assert reports["cap first"].status == "settled"
 PY
 ```
 
-A `Report` carries the experiment name, status, physical start and end times, history labels, findings and the selected answers. A refused run has findings and no observations. Other jobs can finish. Observer and transport errors propagate. Use `workers=2` with `run_experiments` to opt into threads when all the runs and observers are independent and thread-safe.
+A `Report` carries the experiment name, status, physical start and end times, history labels, findings and the selected answers. A refused run has findings and no observations. Other jobs can finish. A run with no clock is not a complete run, and is turned away before any job starts. Observer and transport errors propagate. Use `workers=2` with `run_experiments` to opt into threads when all the runs and observers are independent and thread-safe.
 
 For an existing workflow, call `register_experiments(core, experiments)` from [`cellmodel.bigraph`](src/cellmodel/bigraph.py). Wire the `experiment` input of `local:CandidExperiment` to a string naming a registered experiment and the `report` output to an `overwrite[string]` store. A [downstream Step](tests/test_bigraph.py) can read `Report.from_json(payload, expected="tie")`. A different name raises an error.
 
@@ -438,13 +438,14 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-Add the optional workflow tests with `uv run --extra bigraph pytest`. The core remains usable without the extra.
+Add the optional workflow tests with `uv run --extra bigraph pytest`. The core remains usable without the extra. The report format and what a Step does with one run are tested without it.
 
 | File | What it checks |
 | --- | --- |
 | [`test_edition_surface.py`](tests/test_edition_surface.py) | Every block of text the edition prints comes out of this package unchanged. Four Stage 2 test files run here unchanged, except the one test that asserted no engine exists. Stage 2's other tests compare the three shapes of Stage 1, and this package keeps only the chosen one. |
 | [`test_tables.py`](tests/test_tables.py) | Every table over time in chapters 1, 7, 9, 10, 13, 14, 17, 18 and 19. |
 | [`test_bigraph.py`](tests/test_bigraph.py), [`test_bigraph_codec.py`](tests/test_bigraph_codec.py) and [`test_bigraph_tables.py`](tests/test_bigraph_tables.py) | Local workflows, typed observations and all 139 worked values rebuilt from reports. |
+| [`test_bigraph_report.py`](tests/test_bigraph_report.py) | With no workflow framework installed: every run in the example files, every open run and every question of the worked tables, each reported as it answers directly. Reports that contradict themselves, and a run with no clock. |
 | [`test_interpretation.py`](tests/test_interpretation.py) | Chapter 21's rules, on small invented models: thresholds, waits and interruptions, same-instant conflicts, empty sources, boundaries with no continuation, unknown inputs, refusals. |
 | [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
@@ -674,9 +675,9 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 50 source files |
-| `uv run pytest` | 657 passed, two workflow test modules skipped |
-| `uv run --extra bigraph pytest` | 663 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 51 source files |
+| `uv run pytest` | 665 passed, two workflow test modules skipped |
+| `uv run --extra bigraph pytest` | Not run on this version. The two skipped modules hold six tests, which passed when the adapter was written. Its reviewer did not install the extra, and [says why](CALLS.md#results). |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |

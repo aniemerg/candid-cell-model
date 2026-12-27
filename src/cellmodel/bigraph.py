@@ -109,6 +109,25 @@ def _execute(name: str, experiment: Experiment) -> Report:
     )
 
 
+def _complete(experiments: Mapping[str, Experiment]) -> dict[str, Experiment]:
+    """The experiments by name, each one a run that can be taken to its end.
+
+    Checked before any run starts. A run with no clock would otherwise stop
+    the batch part way, and the reports of the runs before it would be lost.
+    """
+    registry = dict(experiments)
+    if not registry or any(not isinstance(key, str) or not key for key in registry):
+        raise ValueError("Supply experiments with nonempty string names.")
+    for key, experiment in registry.items():
+        if not isinstance(experiment, Experiment):
+            raise TypeError(f"Expected an Experiment for {key!r}, got {type(experiment).__name__}.")
+        if experiment.run.until is None:
+            raise ValueError(
+                f"Experiment {key!r} has no clock. A Step executes a complete run: give the run until=."
+            )
+    return registry
+
+
 def register_experiments(
     core: Any, experiments: Mapping[str, Experiment], *, name: str = "CandidExperiment"
 ) -> None:
@@ -117,10 +136,9 @@ def register_experiments(
     Wire its ``experiment`` input to a string naming a registered experiment
     and its ``report`` output to an overwrite string store. A consumer reads
     the store with ``Report.from_json``. Use a distinct Step name per registry.
+    A run with no clock is turned away here, before any run starts.
     """
-    registry = dict(experiments)
-    if not registry or any(not isinstance(key, str) or not key for key in registry):
-        raise ValueError("Supply experiments with nonempty string names.")
+    registry = _complete(experiments)
     if not name or name in core.link_registry:
         raise ValueError(f"Expected an unused Step name, got {name!r}.")
 
