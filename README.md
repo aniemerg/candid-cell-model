@@ -47,7 +47,7 @@ Every question returns one of these. The engine never returns a number it had to
 | Answer | Meaning |
 | --- | --- |
 | `Known(value)` | Exact. Amounts and times are fractions, computed without rounding. |
-| `Approximate(value, method)` | Integrated numerically or located by a numerical search. `method` says how. |
+| `Approximate(value, method)` | Integrated numerically, located by a search, or computed from something that was. `method` names every approximation the run made. A time, a flag or a rate can be approximate, as well as an amount. |
 | `Alternatives(outcomes, because)` | Several histories remain and they disagree here. Each outcome is labelled with the choice that leads to it. |
 | `Unknown(reason, needs)` | A decision or an input is missing, and this value depends on it. |
 | `Inapplicable(reason)` | The question does not apply, for example a time outside the run. |
@@ -192,7 +192,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in five groups.
+The tests are in seven groups.
 
 | File | What it checks |
 | --- | --- |
@@ -201,6 +201,8 @@ The tests are in five groups.
 | [`test_interpretation.py`](tests/test_interpretation.py) | Chapter 21's rules, on small invented models: thresholds, waits and interruptions, same-instant conflicts, empty sources, boundaries with no continuation, unknown inputs, refusals. |
 | [`test_saved_state.py`](tests/test_saved_state.py) | Chapter 21's table of nine repeatable checks of a saved state, one test or more for each row. |
 | [`test_engine_edges.py`](tests/test_engine_edges.py) | Supplied changes, sensing schedules, sharing policies, accuracy, effort limits, saving an open result. |
+| [`test_review.py`](tests/test_review.py) | Every defect that the first independent review found, as the model that showed it. |
+| [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
 
 [`test_results_document.py`](tests/test_results_document.py) keeps RESULTS.md current, checks each paper value against the page it is cited from, and runs the command line. [`test_readme.py`](tests/test_readme.py) runs the Python on this page.
 
@@ -226,15 +228,15 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 
 **Before time starts.** The Stage 2 checks run first. A description with an error is refused, and the refusal lists what the checks found. The supplied state is the state just before opening. Actions already due act at the origin, so the first settled report can differ from the supplied state. A fact with no starting value is unknown, and so is whatever reads it.
 
-**Between two changes.** The engine finds the next of these: a supplied change, a sensing instant, a completed wait, a threshold in any condition a rate or an event reads, a stock reaching empty, a law reaching its stopping condition, or the horizon. If no rate in force reads an amount that is moving, the stretch is advanced exactly and thresholds are solved for exactly. Otherwise the moving amounts are integrated with an adaptive Dormand–Prince method, every comparison is watched at every point the method tries, and a change is approached with shorter steps so that a rate that jumps is never integrated across. Work earned on the stretch is credited once. A report inside the stretch evaluates the solution there and gives no opportunity to act.
+**Between two changes.** The engine finds the next of these: a supplied change, a sensing instant, a completed wait, a threshold in any condition a rate or an event reads, an amount reaching empty, a law reaching its stopping condition, or the horizon. If no rate in force reads an amount that is moving, the stretch is advanced exactly. Otherwise the amounts involved are integrated with an adaptive Dormand–Prince method. A comparison that is a straight line in amounts that are not being integrated is solved for exactly, even beside integration. A comparison that reads an integrated amount is watched at every point the method tries, approached with shorter steps so that a rate that jumps is not integrated across, and then located by bisection. A comparison that is not a straight line, such as a product of two amounts, is searched for and labelled approximate. Work earned on the stretch is credited once. A report inside the stretch evaluates the solution there and gives no opportunity to act.
 
 **At an instant.** The six responsibilities of chapter 21's table, in order.
 
 | Order | Chapter 21 | Here |
 | --- | --- | --- |
 | 1 | Finish the preceding work and install due external inputs | `install`. A supplied change applies from its stated time. |
-| 2 | Collect due claims on the same state | `_due`. Every due event is judged on one common state. Equality qualifies for `>=`. A strict `>` acts at the boundary instant. |
-| 3 | Resolve incompatible use and changed eligibility together | `_arrange`. A priority rule defers the later event. With `either_order`, or with no rule, each admissible order becomes its own history. With no rule the result is also marked open. |
+| 2 | Collect due claims on the same state | `_due`. Every due event is judged on one common state. Equality qualifies for `>=`. A strict `>` acts at the boundary instant, judged with the others like it on the state just after. |
+| 3 | Resolve incompatible use and changed eligibility together | `_arrange`. A priority rule defers the later event. With `either_order`, or with no rule, each admissible order becomes its own history. With no rule the result is also marked open, with a finding for every pair. An event that the others defeat only together is treated the same way. |
 | 4 | Apply accepted effects together once | `_apply`. Facts nobody set are untouched. |
 | 5 | Reconsider newly enabled actions at this time | The loop in `_settle`. A state that comes back is reported as having no stable state. |
 | 6 | Publish the settled state and active laws, then report | `enter` finds the laws in force just after the instant. Either side of an instant can be asked for. |
@@ -245,16 +247,22 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 | --- | --- |
 | `unsettled-order` | Two events come due together, one defeats the other, and no rule orders them. Both histories are kept. |
 | `unshared-stock` | Two contributors draw on one stock and no owner publishes a policy. |
-| `unranked-claimants` | A priority policy leaves out two claimants who together want more than remains. |
+| `unranked-claimants` | A priority policy leaves out two claimants who together want more than remains, and something does remain. |
+| `joint-grant` | One claimant draws on two stocks, each with its own policy, and both are short. |
+| `negative-capacity` | The capacity a policy states has gone below zero. |
 | `unsettled-control` | Two controls replace the same rate. |
-| `overdrawn-stock` | A stock is empty, a rate still draws on it, and no rate states a rule for an empty source. |
+| `overdrawn-stock` | An amount is empty, a rate still takes from it, and no rate states a rule for an empty source. |
 | `no-continuation` | At a boundary every choice of rates contradicts the direction it produces. |
-| `accumulating-changes` | Changes keep arriving closer together than the run resolves. |
+| `accumulating-changes` | Forty changes in a row have each come sooner than those before, and the latest gap is a billionth of the time they took together. |
 | `no-stable-state` | The immediate actions at one instant bring the same state back. |
 | `missing-history` | A wait is already counting at the start and its age was not supplied. |
 | `depends-on-unknown` | A starting value is unknown or supplied only at a later time, and something reads it. |
 | `conflicting-balances`, `unresolved-balances` | The relations in force cannot all hold, or are not linear in the unknowns. |
-| `effort-limit` | A limit on work was reached. The finding says that the limit alone proves nothing. |
+| `undefined-rate` | A rate has no value in the state at an instant, for example because it divides by an amount that is zero. |
+| `integration-stopped` | A rate could not be evaluated part way through a numerical stretch. |
+| `effort-limit` | A limit on work was reached. The finding says that the limit alone proves nothing. A smooth law followed for some 600,000 of its own time constants ends this way. |
+
+A description that cannot be run at all is refused before time starts: a Stage 2 error, a rate or a wait in another time unit, a wait of less than no time, a supplied change dated before the start, or two laws for the rate of change of one quantity.
 
 ## What is not implemented
 
@@ -265,12 +273,19 @@ Each of these is an open item in the edition's own [list of gaps](../python-fram
 - **Relations that are not linear** in their unknowns stay unresolved. (G29)
 - **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied. (G26)
 - **Grants of whole items, reservations and remainders**, and a holder that two components may claim. (G18, G25)
-- **A threshold inside a Python function.** The engine locates thresholds in published conditions. A test inside `@function` code is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
+- **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
+- **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
+- **A tolerance on times, or on a whole run.** The tolerance is on amounts and on each numerical step, measured against the largest size each amount has had. Where an amount is nearly level as it crosses a threshold, the time of the crossing is less accurate than the tolerance. Over a long run the errors of the steps add up. [C46, C25](CALLS.md#numbers)
+- **A method for stiff systems and very long runs.** The integrator is explicit. A fast stage that empties a stock is handled, because an amount too small to tell from nothing is recorded as nothing. A smooth law followed for more than some 600,000 of its own time constants is not, and ends in an `effort-limit` finding after about twenty seconds. [C30, C47](CALLS.md#numbers)
+- **An amount that recovers from almost nothing.** Below a thousandth of the tolerance times its largest size an amount is recorded as zero, and a model in which it would grow back from there is not followed correctly. [C47](CALLS.md#numbers)
+- **A threshold that is only touched.** An integrated amount that reaches a threshold without passing it may not trigger the event, and the answer is then an approximate "never". [C25](CALLS.md#numbers)
+- **An order for two changes closer together than crossings are located.** They are settled at one instant, and if they conflict the result is an open question. [C42](CALLS.md#numbers)
+- **A joint settlement of two sharing policies.** One claimant cut by two policies at once is reported and left open. (G18) [C41](CALLS.md#what-nobody-decided)
 - **Enumerating the possible ages of a wait** whose history is missing. Its event is reported as undecided.
 - **The record chapters.** Chapters 2 to 6, 8, 11, 12, 15 and 16 describe records and questions about them. They pass their Stage 2 tests here and have no engine behind them. (G12 to G20, G22)
 - **Space, frames and division** beyond what the edition's examples use. (G14, G20, G27)
 
-The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about four seconds.
+The engine is written for clarity and for exact answers. It is pure Python with no dependencies and has not been tuned for speed. The whole test suite runs in about fifteen seconds.
 
 ## What changed from the Stage 2 package
 
@@ -294,8 +309,8 @@ On 27 December 2026, in this folder, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 30 source files |
-| `uv run pytest` | 338 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 32 source files |
+| `uv run pytest` | 483 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |
