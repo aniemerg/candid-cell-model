@@ -73,6 +73,13 @@ BOUNDARY_LIMIT = 100_000
 STEP_LIMIT = 200_000
 """Numerical steps in one stretch before the engine stops and says so."""
 
+SEARCH_POINTS = 256
+"""Points at which a condition that is not a straight line is sampled on each stretch."""
+
+SEARCH_TEXT = (
+    f"a search at {SEARCH_POINTS} points along each stretch for a condition that is not a straight line"
+)
+
 CREEP_LIMIT = 64
 """Shortest steps in a row that touch a comparison without passing it, before the engine stops there."""
 
@@ -138,6 +145,8 @@ class Segment:
     """Rates the engine could not give during this stretch."""
     curved: frozenset[str] = frozenset()
     """Rates whose opening value was extrapolated along a curve, and so is approximate."""
+    exact_start: bool = True
+    """Whether the time this stretch opens at is exact."""
 
 
 @dataclass
@@ -159,7 +168,6 @@ class Branch:
     segments: list[Segment] = field(default_factory=list)
     choices: tuple[str, ...] = ()
     findings: list[Diagnostic] = field(default_factory=list)
-    inexact_since: Fraction | None = None
     """The first instant that was located numerically. Every later time is approximate."""
     boundaries: int = 0
     stalls: int = 0
@@ -167,6 +175,8 @@ class Branch:
     """Whose comparison changed at the last located boundary."""
     held_back: bool = False
     """Whether the last stretch ended pressed against a comparison it could not pass."""
+    stirred: bool = False
+    """Whether something changed at the current instant: an input, an event, or a comparison."""
     stopped: bool = False
     opening: Values = field(default_factory=dict)
     tainted: set[str] = field(default_factory=set)
@@ -200,10 +210,6 @@ class Branch:
             findings=list(self.findings),
         )
 
-    @property
-    def inexact_time(self) -> bool:
-        return self.inexact_since is not None
-
     def report(self, finding: Diagnostic) -> None:
         if not any((f.code, f.where) == (finding.code, finding.where) for f in self.findings):
             self.findings.append(finding)
@@ -219,6 +225,8 @@ class Entered:
     slope: dict[str, Fraction]
     numeric: tuple[str, ...]
     curved: frozenset[str] = frozenset()
+    raw: Values = field(default_factory=dict)
+    """The carried values the snapshot was worked out from."""
 
 
 @dataclass(frozen=True)
@@ -344,7 +352,8 @@ class Engine:
         if self.grid is not None and self.grid <= 0:
             raise ValueError("A sensing interval or a numerical step must be longer than zero.")
         self.relative = float(reading.tolerance)
-        self.rounded = False
+        self.used: set[str] = set()
+        """Which approximations this run made: integration, search, rounding."""
 
     # ----- preparation -----------------------------------------------------
 
@@ -518,14 +527,23 @@ class Engine:
         return Quantity(time, self.time)
 
     def method_text(self) -> str:
-        """How an approximate answer was approximated."""
+        """How an approximate answer was approximated: every approximation this run made."""
         reading = self.run.interpretation
+        integration = f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
+        rounding = "held rates rounded to sixteen digits once their exact fractions grew too long"
+        parts: list[str] = []
         if self.numerical_grid:
-            return f"every rate held over numerical steps of {reading.step}"
-        if self.grid is not None:
-            # Rates are held between sensing instants, so nothing is integrated numerically.
-            return "held rates rounded to sixteen digits once their exact fractions grew too long"
-        return f"numerical integration to a relative tolerance of {float(reading.tolerance):g}"
+            parts.append(f"every rate held over numerical steps of {reading.step}")
+        if "integration" in self.used:
+            parts.append(integration)
+        if "rounding" in self.used:
+            parts.append(rounding)
+        if "search" in self.used:
+            parts.append(SEARCH_TEXT)
+        if not parts:
+            # Rates held between sensing instants leave nothing to integrate numerically.
+            parts.append(rounding if self.grid is not None else integration)
+        return ", and ".join(parts)
 
     def reading_text(self) -> str:
         """How this run reads time, in one line."""
@@ -940,7 +958,7 @@ class Engine:
                 agrees = attempt > 0 and signature == signatures[-1]
                 if agrees and (numeric_keys or slope == previous_slope):
                     opened, curved = self._opening_rates(branch, mode, heading, eps, rates)
-                    entered = Entered(mode, snapshot, opened, slope, numeric_keys, curved)
+                    entered = Entered(mode, snapshot, opened, slope, numeric_keys, curved, dict(probe))
                     break
                 if signature in signatures[:-1] or (agrees and attempt > 8):
                     disagreeing = (previous_slope or {}, slope)
@@ -963,7 +981,11 @@ class Engine:
             if lost_something:
                 continue
             if entered.numeric:
-                entered = replace(entered, snapshot=self._just_after(branch, entered, until))
+                raw = self._just_after(branch, entered, until)
+                if raw is not None:
+                    entered = replace(
+                        entered, raw=raw, snapshot=self.snapshot(raw, entered.mode)
+                    )
             return entered
 
     def _opening_rates(
@@ -997,7 +1019,7 @@ class Engine:
                 curved.add(key)
         return opened, frozenset(curved)
 
-    def _just_after(self, branch: Branch, entered: Entered, until: Fraction) -> Values:
+    def _just_after(self, branch: Branch, entered: Entered, until: Fraction) -> Values | None:
         """The state a very short time after this instant, following the laws in force.
 
         A straight look ahead misses an amount that starts from rest. One short
@@ -1011,9 +1033,9 @@ class Engine:
         short = 1e-13 * max(1.0, float(until))
         try:
             after, _ = numeric.step(slope, 0.0, y, short)
-            return self.snapshot(state(short, after), entered.mode)
+            return state(short, after)
         except _Trouble:
-            return entered.snapshot
+            return None
 
     def _signature(self, snapshot: Values, mode: Mode) -> tuple[object, ...]:
         signs: list[object] = [mode.balances, mode.retired]
@@ -1183,11 +1205,14 @@ class Engine:
         for key, signal in self.signals.items():
             for at, value in signal.steps:
                 if self._duration(at, "a signal change") == branch.time:
+                    if branch.values.get(key) != value:
+                        branch.stirred = True
                     branch.values[key] = value
 
     def settle(self, branch: Branch, until: Fraction) -> list[tuple[Branch, Entered | None]]:
         if branch.late_at != branch.time:
             branch.late, branch.late_at = set(), branch.time
+        branch.stirred = bool(branch.crossed)
         self.install(branch)
         return self._settle(branch, until, frozenset(), 0, None)
 
@@ -1197,7 +1222,7 @@ class Engine:
         until: Fraction,
         forced: frozenset[str],
         passes: int,
-        basis: Values | None,
+        basis: Entered | None,
     ) -> list[tuple[Branch, Entered | None]]:
         """Settle one instant. ``basis`` is the state just after it, on which late events are judged."""
         seen: list[tuple[Values, frozenset[str], tuple[tuple[str, bool], ...]]] = []
@@ -1208,16 +1233,16 @@ class Engine:
                 self._unsettled(branch, repeated=now in seen)
                 return [(branch, None)]
             seen.append(now)
-            snapshot = (
-                basis
-                if basis is not None
-                else self.snapshot(branch.values, self._mode(branch, branch.values))
-            )
+            if basis is not None:
+                raw, snapshot = basis.raw, basis.snapshot
+            else:
+                raw = branch.values
+                snapshot = self.snapshot(raw, self._mode(branch, raw))
             due = self._due(branch, snapshot, forced)
             forced, basis = frozenset(), None
             if not due:
                 break
-            alternatives = self._arrange(branch, due, snapshot)
+            alternatives = self._arrange(branch, due, snapshot, raw)
             if len(alternatives) == 1:
                 label, acting, findings = alternatives[0]
                 if not acting:
@@ -1244,7 +1269,7 @@ class Engine:
             # These events have no first instant at which their condition holds. They act
             # here, and are judged, with each other, on the state just after this instant.
             branch.late |= late
-            return self._settle(branch, until, late, passes, entered.snapshot)
+            return self._settle(branch, until, late, passes, entered)
         self._count(branch, entered)
         return [(branch, entered)]
 
@@ -1269,15 +1294,24 @@ class Engine:
                     due.append(event)
         return due
 
+    def _with(self, branch: Branch, raw: Values, events: Iterable[EventDecl]) -> Values:
+        """The state as it would read once these events have acted.
+
+        It is worked out again from the carried values, so a balance that
+        what they set brings into force, or ends, is seen.
+        """
+        values = {**raw, **{s.fact: s.value for event in events for s in event.sets}}
+        return self.snapshot(values, self._mode(branch, values))
+
     def _arrange(
-        self, branch: Branch, due: list[EventDecl], snapshot: Values
+        self, branch: Branch, due: list[EventDecl], snapshot: Values, raw: Values
     ) -> list[tuple[str, list[EventDecl], tuple[Diagnostic, ...]]]:
         """Decide which due events act together now. Each alternative is one admissible order."""
         deferred: set[str] = set()
         open_pairs: list[tuple[EventDecl, EventDecl, Diagnostic | None]] = []
         for i, a in enumerate(due):
             for b in due[i + 1 :]:
-                why = self._conflict(a, b, snapshot)
+                why = self._conflict(branch, a, b, snapshot, raw)
                 if why is None:
                     continue
                 rule = next((r for r in self.model.rules if r.covers(a.key, b.key)), None)
@@ -1304,7 +1338,7 @@ class Engine:
                         )
                     )
         if not open_pairs:
-            return self._grouped(branch, [e for e in due if e.key not in deferred], snapshot)
+            return self._grouped(branch, [e for e in due if e.key not in deferred], snapshot, raw)
         findings = tuple(d for _, _, d in open_pairs if d is not None)
         alternatives: list[tuple[str, list[EventDecl], tuple[Diagnostic, ...]]] = []
         for picks in product((0, 1), repeat=len(open_pairs)):
@@ -1325,7 +1359,7 @@ class Engine:
         return alternatives or [("", [], ())]
 
     def _grouped(
-        self, branch: Branch, acting: list[EventDecl], snapshot: Values
+        self, branch: Branch, acting: list[EventDecl], snapshot: Values, raw: Values
     ) -> list[tuple[str, list[EventDecl], tuple[Diagnostic, ...]]]:
         """Check each event against everything else that would act with it.
 
@@ -1337,10 +1371,9 @@ class Engine:
             others = [e for e in acting if e is not reader]
             if holds is None or not others or holds(snapshot) is not True:
                 continue
-            together = {s.fact: s.value for e in others for s in e.sets}
-            if holds({**snapshot, **together}) is not False:
+            if holds(self._with(branch, raw, others)) is not False:
                 continue
-            reads = set(reader.condition.reads)
+            reads = self._through(reader.condition.reads, self._mode(branch, raw))
             writers = [e for e in others if any(s.fact in reads for s in e.sets)] or others
             rules = [
                 next((r for r in self.model.rules if r.covers(reader.key, w.key)), None)
@@ -1372,15 +1405,14 @@ class Engine:
         return [("", acting, ())]
 
     def _conflict(
-        self, a: EventDecl, b: EventDecl, snapshot: Values
+        self, branch: Branch, a: EventDecl, b: EventDecl, snapshot: Values, raw: Values
     ) -> tuple[str, str, str, tuple[str, ...]] | None:
         """Why the order of two due events matters, if it does."""
         for reader, writer in ((a, b), (b, a)):
             assert reader.condition.holds is not None
-            after = {**snapshot, **{s.fact: s.value for s in writer.sets}}
             if reader.condition.holds(snapshot) is not True:
                 continue
-            if reader.condition.holds(after) is False:
+            if reader.condition.holds(self._with(branch, raw, [writer])) is False:
                 for assignment in writer.sets:
                     if assignment.fact in reader.condition.reads:
                         why = _order_matters(reader, writer.key, assignment.fact, assignment.value)
@@ -1406,6 +1438,7 @@ class Engine:
 
     def _apply(self, branch: Branch, acting: list[EventDecl]) -> None:
         """Apply the accepted effects together, once. Every other fact is left as it was."""
+        branch.stirred = branch.stirred or bool(acting)
         for event in acting:
             for assignment in event.sets:
                 if assignment.fact in branch.tainted:
@@ -1486,10 +1519,13 @@ class Engine:
         """Refresh held rates, if this instant is one at which the run senses."""
         if self.grid is None:
             return
-        if not self.numerical_grid and (branch.time / self.grid).denominator != 1:
-            return  # a physical schedule: nothing is sensed between its instants
-        # A numerical step stands in for continuous response, so a change at any settled
-        # instant is seen at once. Only the stretch between changes is held.
+        if (branch.time / self.grid).denominator != 1:
+            # A physical schedule senses nothing between its instants. A numerical step
+            # stands in for continuous response, so a change at this instant is seen at
+            # once. An instant at which nothing changed, such as a stop, senses nothing,
+            # so stopping and resuming leaves the history as it was.
+            if not (self.numerical_grid and branch.stirred) and branch.held is not None:
+                return
         branch.held = None
         mode = self._mode(branch, branch.values)
         sensed = self.rates(self.snapshot(branch.values, mode), mode, branch)
@@ -1502,7 +1538,7 @@ class Engine:
                 # that has grown past any use is rounded, and the result says so.
                 sensed[key] = Quantity(Fraction(float(rate.value)), rate.unit)
                 if too_long and not self.numerical_grid:
-                    self.rounded = True
+                    self.used.add("rounding")
                     branch.coarse = True
         branch.held = sensed
 
@@ -1552,6 +1588,10 @@ class Engine:
             if holds is None:
                 self._undecided(branch, event)
             elif holds and branch.armed.get(event.key, True):
+                if not wait.counting:
+                    # A spell begins. It completes at an exact time if it began at one, and
+                    # if every earlier spell it carries on from did.
+                    wait.exact = (wait.exact or not wait.progress) and branch.now_exact
                 wait.counting = True
             else:
                 if not holds and not event.once:
@@ -1563,6 +1603,8 @@ class Engine:
                     )
                 if event.wait.on_interrupt is not Interrupt.PAUSE:
                     wait.progress = Fraction(0)
+                elif wait.counting:
+                    wait.exact = wait.exact and branch.now_exact
                 wait.counting = False
 
     # ----- between two changes -----------------------------------------------------
@@ -1756,6 +1798,7 @@ class Engine:
                     roots.append((-g0.value / rise, tracked.owner, sure))
                 continue
             self._uncertain(branch, tracked.owner)
+            self.used.add("search")
             found = _first_crossing(lambda offset: value(state(offset)), span)
             if found is not None:
                 roots.append((found, tracked.owner, False))
@@ -1823,12 +1866,11 @@ class Engine:
                 steps or [],
                 frozenset(branch.blocked),
                 entered.curved,
+                branch.now_exact,
             )
         )
         branch.time = t0 + span
         branch.now_exact = end_exact
-        if not end_exact and branch.inexact_since is None:
-            branch.inexact_since = branch.time
 
     # ----- a stretch that needs numerical integration ------------------------------
 
@@ -1884,6 +1926,7 @@ class Engine:
         """A rate reads an amount that is changing. Integrate, and watch every comparison."""
         keys = entered.numeric
         mode = entered.mode
+        self.used.add("integration")
         start = dict(branch.values)
         linear_slope = {k: v for k, v in entered.slope.items() if k not in keys}
         tainted = self._tainted(branch, entered)
@@ -2184,7 +2227,7 @@ def _first_crossing(
 ) -> Fraction | None:
     """Where a margin that is not a straight line first changes sign, within a stretch.
 
-    The margin is sampled at 256 points. A change of sign between two of them
+    The margin is sampled at ``SEARCH_POINTS`` points. A change of sign between two of them
     is located. So is a turn toward zero and back that the samples reveal. An
     excursion narrower than the spacing that shows no turn can still be missed.
     """
@@ -2194,7 +2237,7 @@ def _first_crossing(
         return None if value is None else float(value.value)
 
     length = float(span)
-    pieces = 256
+    pieces = SEARCH_POINTS
     points = [length * i / pieces for i in range(pieces + 1)]
     points[0] = length / (pieces * 2**20)
     values = [at(point) for point in points]

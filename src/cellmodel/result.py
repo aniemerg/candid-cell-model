@@ -27,7 +27,18 @@ from cellmodel.answers import (
     Unknown,
 )
 from cellmodel.description import ConditionInfo, Nothing, StartValue, nothing
-from cellmodel.engine import Branch, Engine, Lost, Occurrence, Segment, Values, Wait, _shifted
+from cellmodel.engine import (
+    SEARCH_POINTS,
+    SEARCH_TEXT,
+    Branch,
+    Engine,
+    Lost,
+    Occurrence,
+    Segment,
+    Values,
+    Wait,
+    _shifted,
+)
 from cellmodel.expr import Condition, Direct
 from cellmodel.model import (
     Diagnostic,
@@ -73,8 +84,8 @@ class Saved:
     approx: Mapping[str, Fraction]
     blocked: Mapping[str, Lost]
     choices: tuple[str, ...]
-    inexact_since: Fraction | None
     findings: tuple[Diagnostic, ...] = ()
+    methods: frozenset[str] = frozenset()
     stopped: bool = False
     tainted: frozenset[str] = frozenset()
     late: frozenset[str] = frozenset()
@@ -108,7 +119,6 @@ class Saved:
             held=None if self.held is None else dict(self.held),
             log=list(self.occurrences),
             choices=self.choices,
-            inexact_since=self.inexact_since,
             opening=dict(self.values),
         )
 
@@ -140,7 +150,7 @@ class Saved:
                 "approx": {k: str(v) for k, v in self.approx.items()},
                 "blocked": {k: _lost_out(v) for k, v in self.blocked.items()},
                 "choices": list(self.choices),
-                "inexact_since": None if self.inexact_since is None else str(self.inexact_since),
+                "methods": sorted(self.methods),
                 "findings": [_finding_out(f) for f in self.findings],
                 "stopped": self.stopped,
                 "tainted": sorted(self.tainted),
@@ -184,7 +194,7 @@ class Saved:
             approx={k: Fraction(v) for k, v in raw["approx"].items()},
             blocked={k: _lost_in(v) for k, v in raw["blocked"].items()},
             choices=tuple(raw["choices"]),
-            inexact_since=None if raw["inexact_since"] is None else Fraction(raw["inexact_since"]),
+            methods=frozenset(raw["methods"]),
             findings=tuple(_finding_in(f) for f in raw["findings"]),
             stopped=bool(raw["stopped"]),
             tainted=frozenset(raw["tainted"]),
@@ -329,8 +339,11 @@ class History:
         return any(key in approx and approx[key] < time for key in keys)
 
     def _exact_time(self, time: Fraction) -> bool:
-        since = self.branch.inexact_since
-        return since is None or time < since
+        """Whether a time counted from the opening of its stretch is exact."""
+        for segment in self.branch.segments:
+            if segment.t0 <= time < segment.t1 or segment.t0 == time == segment.t1:
+                return segment.exact_start
+        return self.branch.now_exact
 
     def _why_lost(self, key: str, time: Fraction) -> Unknown:
         lost = self.branch.lost.get(key)
@@ -360,6 +373,11 @@ class History:
                     return Known(supply.value)
         found = self.state(time, before)
         if found is None:
+            if before and time == self.start and self.branch.resumed:
+                return Inapplicable(
+                    f"This result resumes from {engine.quantity(time)} with that instant already "
+                    "settled. The state before it belongs to the result that was saved."
+                )
             return Inapplicable(
                 f"{engine.quantity(time)} is outside the run, which covers "
                 f"{engine.quantity(self.start)} to {engine.quantity(self.until)}."
@@ -484,8 +502,16 @@ class History:
         engine = self.engine
         holds = condition.holds
         assert holds is not None
-        how = engine.method_text()
         searched = False
+        sampled = False
+
+        def how() -> str:
+            """Every approximation behind this answer, the search made here included."""
+            made = engine.method_text()
+            if not sampled or SEARCH_TEXT in made:
+                return made
+            exact_run = not engine.used and not engine.numerical_grid
+            return SEARCH_TEXT if exact_run else f"{made}, and {SEARCH_TEXT}"
 
         def judged(segment: Segment, time: Fraction) -> bool | None:
             return holds(engine.snapshot(self._values(segment, time), segment.mode))
@@ -494,7 +520,7 @@ class History:
             at = engine.quantity(time)
             reads = self._through_balances(set(condition.reads), segment)
             sure = exact and not searched and self._exact_time(time) and not self._approximate(reads, time)
-            return Known(at) if sure else Approximate(at, how)
+            return Known(at) if sure else Approximate(at, how())
 
         for segment in self.branch.segments:
             now = judged(segment, segment.t0)
@@ -535,7 +561,8 @@ class History:
             if segment.numeric:
                 times = [at for at, _ in segment.steps]
             else:
-                times = [segment.t0 + span * i / 256 for i in range(257)]
+                sampled = True
+                times = [segment.t0 + span * i / SEARCH_POINTS for i in range(SEARCH_POINTS + 1)]
             earlier = segment.t0
             for later in times[1:]:
                 if judged(segment, later):
@@ -546,10 +573,10 @@ class History:
                             high = middle
                         else:
                             low = middle
-                    return Approximate(engine.quantity(Fraction(float(high))), how)
+                    return Approximate(engine.quantity(Fraction(float(high))), how())
                 earlier = later
         if searched or self._approximate(set(condition.reads), self.until):
-            return Approximate(nothing, how)
+            return Approximate(nothing, how())
         return Known(nothing)
 
     # ----- differences over an interval ---------------------------------------------
@@ -605,7 +632,7 @@ class History:
             approx=dict(branch.approx),
             blocked=dict(branch.blocked),
             choices=branch.choices,
-            inexact_since=branch.inexact_since,
+            methods=frozenset(self.engine.used),
             findings=tuple(branch.findings),
             stopped=branch.stopped,
             tainted=frozenset(branch.tainted),
@@ -908,6 +935,7 @@ def execute(run: Run, until: Quantity | None = None, saved: Saved | None = None)
         if saved.time.unit != engine.time:
             raise ValueError(f"The saved state is timed in {saved.time.unit}. The run uses {engine.time}.")
         opening = saved.branch()
+        engine.used |= saved.methods
         declared = {*engine.facts, *engine.record_units}
         carried = {*opening.values, *opening.lost}
         histories = {f"{event.key}.history" for event in engine.events}
