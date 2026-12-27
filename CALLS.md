@@ -122,6 +122,19 @@ Where amounts are integrated, a threshold is located a hair past itself, and the
 
 On the large model a simulated day takes 3 s and three days 3.4 s. With growth factor and insulin added it takes 5.8 s for three days. Every amount that changes was within 9 parts in 10¹⁰ of an independent solution at the times compared. Stopping every 30 s, as that model's own program does, takes 130 s for a day. What cannot be written in the notation is unchanged: chance over time, a schedule for some rates and not others, and an event that sets an amount. So this is that model's deterministic part, and not the model. *Tests: a stiff chain against its closed form with three methods, chapter 13's pump against the engine, a refusal with its reasons, an emptied stock, and the Jacobian against differences.*
 
+**C57 · An objective is a declaration, and what it leaves open stays a range.** Chapter 10 lists an objective with its feasible set and tie policy as not translated. Many models of metabolism are written that way: balances, limits, and the statement that the cell grows as fast as it can. `objective(most(...), least(...))` declares one. These are its calls, in a prototype.
+
+- *The feasible set is what is already declared.* The balances in force and the bounds of the variables. A limit that moves with an amount is a balance with a slack variable that cannot be negative.
+- *The aims are in order, and a later one is the tie policy.* Each chooses among the states that already do best by those before it. In exact arithmetic that set is found without a tolerance: at a best state, every column whose reduced cost is positive is held at zero.
+- *What no aim settles is a range.* `Run.solve` gives `Bounded` with exact ends, and `Result.value` does the same at a time. Nothing returns the first best state found. A flow that reads such a rate is the open finding `undecided-rate`, and what does not depend on it is still computed.
+- *Two objectives need an order.* Declared by two contributions with nothing between them, they choose nothing, and the check reports `unordered-objectives`. One objective that lists every aim in order settles it. That is the sharing chapter's rule that an owner publishes the policy.
+- *An aim that nothing limits has no best state.* The answer is `Unknown`, naming the aim.
+- *The engine chooses afresh at every evaluation.* An unknown with one value in every best state is recovered as the balances recover one. A rate chosen this way bends wherever a different limit starts to bind, so a comparison that reads it is searched and not solved as a straight line.
+- *Several free unknowns no longer end in `Unresolved`.* With or without an objective, the range of a question over linear balances and bounds is found exactly. Before, more than one free direction was reported as needing an optimization.
+- *A relation that reads a missing value is reported as that.* It was reported as not linear in the unknowns, which was wrong. When numerical integration stops because the balances cannot all hold, the finding now says so and names them.
+
+It is exact and dense, which suits tens of unknowns. On an invented network of nine rates and five balances, a culture followed for 3.75 hours took 5 s and agreed with a solution by HiGHS and SciPy to 1 part in 10⁸. A network of thousands of reactions needs floating point, and the per-evaluation choice here would need to become a choice held over a window. Neither is written. A range is not carried through time: a stock fed by an undecided rate is `Unknown`. *Tests: exact values and ranges on the network, a tie policy, two objectives, an unlimited aim, bounds in conflict, a nonlinear aim, HiGHS on the same network and on 160 random problems, a culture against an independent solution, starvation, and an undecided rate.*
+
 ## Results
 
 **C31 · A result keeps the whole history.** Every stretch is retained, so any time in the run can be asked about afterwards, on either side of an instant. A question never changes the history. *Test: twenty-five extra reports change no action and no balance.*
@@ -226,6 +239,7 @@ The third review's fixes have had no independent review of their own. They are h
 
 - The fixes made after the third review have not themselves been reviewed.
 - The floating-point core ([C56](#numbers)) is a prototype and has not been reviewed. It answers two questions about a run and none of the others a result can answer.
+- Objectives ([C57](#numbers)) are a prototype and have not been reviewed. The exact simplex was compared with HiGHS on random problems of up to seven unknowns, and on nothing larger.
 - The calls on this page, as decisions, have had no reader but their author. The reviews tested what the engine does, against chapter 21 and against closed forms. They did not rule on whether each call is the right reading of the edition.
 - A condition that is not a straight line is searched at 256 points a stretch. A narrower excursion that shows no turn at those points is missed, and nothing reports that it was.
 - A threshold that an integrated amount only touches, without passing, may or may not be seen. A sine that peaks at exactly 1 U does not trigger `x >= 1 U`, and the answer is an approximate "never".

@@ -45,7 +45,9 @@ from cellmodel.description import (
     OpenDecl,
     ParameterDecl,
     Priority,
+    ObjectiveDecl,
     RelationDecl,
+    Value,
     ShareDecl,
     SignalDecl,
     StartValue,
@@ -256,6 +258,9 @@ class Model:
     def relations(self) -> dict[str, RelationDecl]:
         return {r.key: r for c in self.contributions for r in c.relations}
 
+    def objectives(self) -> dict[str, ObjectiveDecl]:
+        return {o.key: o for c in self.contributions for o in c.objectives}
+
     def derives(self) -> dict[str, DeriveDecl]:
         return {d.key: d for c in self.contributions for d in c.derives}
 
@@ -352,6 +357,8 @@ class Model:
             found += [Read(s.owner, s.key, f, "capacity") for f in s.capacity.reads]
         for r in self.relations().values():
             found += [Read(r.owner, r.key, f, "relation") for f in r.reads]
+        for o in self.objectives().values():
+            found += [Read(o.owner, o.key, f, "relation") for f in o.reads]
         for d in self.derives().values():
             found += [Read(d.owner, d.key, f, "derive") for f in d.reads]
         return tuple(found)
@@ -417,6 +424,7 @@ class Model:
             *self._check_rules(),
             *self._check_controls(),
             *self._check_sharing(),
+            *self._check_objectives(),
             *self._check_same_instant(),
         ]
         return _sorted(found)
@@ -684,6 +692,23 @@ class Model:
                 )
         return found
 
+    def _check_objectives(self) -> list[Diagnostic]:
+        """Two objectives need an order. The states that do best by one need not do best by the other."""
+        declared = sorted(self.objectives())
+        if len(declared) < 2:
+            return []
+        return [
+            Diagnostic(
+                "unordered-objectives",
+                Severity.OPEN,
+                tuple(declared),
+                f"Which comes first, {' or '.join(declared)}?",
+                "Each says what to make largest or smallest, and nothing orders them. "
+                "No unknown is chosen by either until that is stated.",
+                "One objective that lists every aim in order.",
+            )
+        ]
+
     def _check_coverage(self) -> list[Diagnostic]:
         found: list[Diagnostic] = []
         for r in self.reads():
@@ -873,6 +898,8 @@ class Model:
                 until = f" until {r.until.text}" if r.until else ""
                 during = f" while {r.during.text}" if r.during else ""
                 lines.append(f"  {r.kind:<10} {r.name}: {r.text}{until}{during}")
+            for aimed in c.objectives:
+                lines.append(f"  objective  {aimed.name}: {aimed.text}")
             for dv in c.derives:
                 lines.append(f"  derive     {dv.name} = {dv.text}")
             for s in c.supplies:
@@ -1411,6 +1438,15 @@ class Run:
             active = self._balances(snapshot)
         except BalanceUnavailable as error:
             return Unresolved(str(error))
+        # A relation that reads a value nobody supplied says nothing. It is not one that bends.
+        available = {k for k, v in snapshot.items() if not isinstance(v, Unknown)}
+        available |= {unknown.key for unknown in free}
+        reading = [(key, relation.reads) for key, relation in active.items()]
+        reading += [(o.key, o.reads) for o in self.model.objectives().values()]
+        for key, reads in reading:
+            absent = [read for read in reads if read not in available]
+            if absent:
+                return Unresolved(f"{key} reads {absent[0]}, which was not supplied.")
 
         def probing(
             evaluate: Callable[[Mapping[str, StartValue]], Quantity | None],
@@ -1423,13 +1459,36 @@ class Run:
             {k: probing(r.value) for k, r in active.items() if r.value is not None},
         )
 
+    def _aims(self, snapshot: Mapping[str, StartValue]) -> list[linear.Aim] | Unknown:
+        """The published aims in order, each read in the supplied state."""
+        declared = self.model.objectives()
+        if len(declared) > 1:
+            return Unknown(
+                f"Nothing says which of {' and '.join(sorted(declared))} comes first.",
+                "One objective that lists every aim in order.",
+            )
+        aims: list[linear.Aim] = []
+        for found in declared.values():
+            for aim in found.aims:
+                assert aim.value is not None
+
+                def probe(
+                    values: Mapping[str, Quantity], evaluate: Value = aim.value
+                ) -> Quantity | None:
+                    return evaluate({**snapshot, **values})
+
+                aims.append(linear.Aim(aim.text, probe, aim.most))
+        return aims
+
     def _resolved(self, given: Supplied | None) -> dict[str, StartValue]:
-        """The supplied state, with every unknown the balances determine filled in."""
+        """The supplied state, with every unknown the balances and the objective determine filled in."""
         problem = self._problem(given)
         if isinstance(problem, Unresolved):
             return self.state(given)
         snapshot, free, balances = problem
         opening = self.state(given)
+        ordered = self._aims(snapshot)
+        aims = ordered if isinstance(ordered, list) else []
         for unknown in free:
 
             def asked(values: Mapping[str, Quantity], key: str = unknown.key) -> Quantity | None:
@@ -1440,7 +1499,7 @@ class Run:
                 for r in self.model.relations().values()
                 if r.kind == "balance"
             )
-            found = linear.solve(asked, unknown.unit, balances, free) if mentioned else None
+            found = linear.solve(asked, unknown.unit, balances, free, aims) if mentioned else None
             if isinstance(found, Known):
                 snapshot[unknown.key] = found.value
             elif not mentioned and unknown.key in opening:
@@ -1453,12 +1512,16 @@ class Run:
         """The value the declared balances give an unknown, or an expression, in the supplied state.
 
         A linear system is decided exactly: one value, a range, or a proven
-        conflict. Anything else is reported as unresolved.
+        conflict. Anything else is reported as unresolved. Where an objective
+        is published, the answer is taken over the states that do best by it.
         """
         problem = self._problem(given)
         if isinstance(problem, Unresolved):
             return problem
         snapshot, free, balances = problem
+        aims = self._aims(snapshot)
+        if isinstance(aims, Unknown):
+            return aims
         if isinstance(what, Amount):
             expression = what
 
@@ -1477,7 +1540,7 @@ class Run:
                 return found if isinstance(found, Quantity) else None
 
             unit = fact.unit
-        return linear.solve(asked, unit, balances, free)
+        return linear.solve(asked, unit, balances, free, aims)
 
     def rate_of_change(
         self, of: KeyLike, given: Supplied | None = None

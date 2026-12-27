@@ -47,6 +47,7 @@ from cellmodel.description import (
     Priority,
     RateInfo,
     RelationDecl,
+    Value,
     StartValue,
     Unknown,
 )
@@ -301,6 +302,10 @@ class Engine:
         self.balances: dict[str, RelationDecl] = {
             k: r for k, r in sorted(relations.items()) if r.kind == "balance"
         }
+        # Two objectives with no order choose nothing. The check reports that as an open question.
+        published = list(model.objectives().values())
+        self.aims = list(published[0].aims) if len(published) == 1 else []
+        self.aim_reads = {read for aim in self.aims for read in aim.reads}
         self.derives = model.derives()
         self.signals = model.signals()
         self.controls: dict[str, list[str]] = {}
@@ -319,7 +324,7 @@ class Engine:
             for key, fact in self.facts.items()
             if fact.kind is FactKind.UNKNOWN and key not in with_law
         )
-        mentioned = {read for b in self.balances.values() for read in b.reads}
+        mentioned = {read for b in self.balances.values() for read in b.reads} | self.aim_reads
         self.constants: Values = {
             key: start
             for key in self.recovered
@@ -796,10 +801,27 @@ class Engine:
             evaluate = relation.value
             return lambda unknowns: evaluate({**state, **unknowns})
 
+        def aiming(evaluate: Value) -> linear.Probe:
+            return lambda unknowns: evaluate({**state, **unknowns})
+
         wanted = set(balances)
+        # A relation that reads a value no longer known says nothing here. That is not a
+        # relation that bends, and it must not be reported as one.
+        available = state.keys() | {unknown.key for unknown in self.free}
+        reading = [(key, self.balances[key].reads) for key in self.balances if key in wanted]
+        reading += [(aim.text, aim.reads) for aim in self.aims]
+        for key, reads in reading:
+            absent = [read for read in reads if read not in available]
+            if absent:
+                return Unresolved(f"{key} reads {absent[0]}, which is not known in this state.")
         return linear.determined(
             {key: probing(self.balances[key]) for key in self.balances if key in wanted},
             self.free,
+            [
+                linear.Aim(aim.text, aiming(aim.value), aim.most)
+                for aim in self.aims
+                if aim.value is not None
+            ],
         )
 
     def _request(self, key: str, snapshot: Values, branch: Branch | None) -> Quantity | None:
@@ -1114,7 +1136,7 @@ class Engine:
                 rates = self.rates(snapshot, mode, branch)
                 slope, unknown = self.slopes(rates)
                 for target, source in unknown.items():
-                    lost_something |= self._lose_target(branch, target, source)
+                    lost_something |= self._lose_target(branch, target, source, snapshot)
                 if lost_something:
                     break
                 slope = {k: v for k, v in slope.items() if k in branch.values}
@@ -1240,7 +1262,7 @@ class Engine:
         if mode.held is not None:
             return ()
         moving = {k for k, v in slope.items() if v != 0}
-        through_balances: set[str] = set()
+        through_balances: set[str] = set(self.aim_reads)
         for key in mode.balances:
             through_balances.update(self.balances[key].reads)
         through_balances -= set(self.recovered)
@@ -1260,13 +1282,19 @@ class Engine:
                     grew = True
         return tuple(sorted({target for key in varying for target, _ in self.effects[key]}))
 
-    def _lose_target(self, branch: Branch, target: str, source: str) -> bool:
+    def _lose_target(
+        self, branch: Branch, target: str, source: str, snapshot: Values | None = None
+    ) -> bool:
         blocked = branch.blocked.get(source)
         if blocked is not None:
             return self.lose(branch, target, blocked.reason, blocked.needs)
         declared = self.governed.get(source)
         reads = declared.rate.reads if declared is not None else self.laws[source].reads
         missing = sorted(r for r in reads if r in branch.lost)
+        # An unknown the balances, or the objective, leave a range for is absent from the state.
+        undecided = sorted(
+            r for r in reads if snapshot is not None and r in self.recovered and r not in snapshot
+        )
         # A finding about anyone this rate shares a stock with, or about the stock, explains it.
         related = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
         if source in self.pooled:
@@ -1277,6 +1305,24 @@ class Engine:
         elif missing:
             why = f"The rate of {source} reads {', '.join(missing)}. {branch.lost[missing[0]].reason}"
             needs = branch.lost[missing[0]].needs
+        elif undecided:
+            settled_by = "the balances and the objective" if self.aims else "the balances"
+            why = (
+                f"The rate of {source} reads {', '.join(undecided)}, "
+                f"and {settled_by} do not give {'it' if len(undecided) == 1 else 'them'} one value."
+            )
+            needs = "One more relation" + (", or a tie policy in the objective." if self.aims else ".")
+            branch.report(
+                Diagnostic(
+                    "undecided-rate",
+                    Severity.OPEN,
+                    (source, *undecided),
+                    f"What is the rate of {source}?",
+                    why,
+                    needs,
+                    at=self.quantity(branch.time),
+                )
+            )
         else:
             why = f"The rate of {source} cannot be evaluated in this state."
             needs = "A rate defined in this state, or a condition that switches it off here."
@@ -1314,7 +1360,7 @@ class Engine:
                     tuple(self.balances),
                     "What do the balances give for the unknowns?",
                     found.tried,
-                    "Relations that are linear in the unknowns, or a solver for these.",
+                    "Relations that are linear in the unknowns and read known values, or a solver for these.",
                     at=self.quantity(branch.time),
                 )
             )
@@ -2151,6 +2197,7 @@ class Engine:
         """What a reading depends on, counting what the balances in force use to recover an unknown."""
         found = set(reads)
         if found.intersection(self.recovered):
+            found.update(self.aim_reads)
             for key in mode.balances:
                 found.update(self.balances[key].reads)
         return found
@@ -2159,11 +2206,12 @@ class Engine:
         """Whether what a comparison reads is a straight line in the amounts all the way down.
 
         An unknown that the balances recover is a straight line in the amounts
-        only if every balance in force is one.
+        only if every balance in force is one. One chosen by an objective
+        bends wherever a different bound starts to limit it.
         """
         if not set(reads).intersection(self.recovered):
             return True
-        return all(self.balances[key].affine for key in mode.balances)
+        return not self.aims and all(self.balances[key].affine for key in mode.balances)
 
     def _tainted(self, branch: Branch, entered: Entered) -> frozenset[str]:
         """Amounts moved on this stretch by a rate that was computed from an approximate value."""
@@ -2386,11 +2434,19 @@ class Engine:
         def slope(offset: float, y: list[float]) -> list[float]:
             if first is not None and offset == 0.0 and list(y) == opening:
                 return list(first)
-            snapshot = self.snapshot(state(offset, y), mode)
+            trouble: list[Inconsistent | Unresolved] = []
+            snapshot = self.snapshot(state(offset, y), mode, trouble)
             found, unknown = self.slopes(self.rates(snapshot, mode))
             missing = [k for k in unknown if k in keys]
             if missing:
-                raise _Trouble(f"The rate of change of {missing[0]} cannot be evaluated.")
+                why = ""
+                for met in trouble:  # say why, where the balances are the reason
+                    if isinstance(met, Inconsistent):
+                        why = f" No values of the unknowns satisfy {', '.join(met.declarations)} together."
+                    else:
+                        why = f" {met.tried}"
+                    break
+                raise _Trouble(f"The rate of change of {missing[0]} cannot be evaluated.{why}")
             return [float(found.get(k, Fraction(0))) for k in keys]
 
         return slope, state

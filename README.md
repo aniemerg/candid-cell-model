@@ -180,6 +180,84 @@ Use `context` for what the reader supplies. Every restriction on a claim must ho
 `product("P")` preserves a blank form field. `product("P", exact="P")` means the source explicitly named the base form. Using `exact="a"` would assert a different product form. Use `on_copy("a")` to record individual identity. A model query by copy adds that identity to the context and resolves its bound form. A declared copy without a form binding returns `Unknown`. When querying by product alone, the model searches that exact form across contributions.
 
 The existing `Evidence.denied` lists forms with negatives in any scope. Use [`lookup`](src/cellmodel/evidence.py) to check both signs in a given context. [Examples and tests](tests/test_evidence_lookup.py) cover duplicate source rows, changing the supplied context and copies sharing a form.
+## Rates chosen by an objective
+
+This is a prototype on the branch `float-core`. It has not been reviewed.
+
+Some models do not give a formula for every rate. They give balances and limits, and say that the cell does as well as it can by some measure. Chapter 10 asks that such an objective be published with its feasible set and its tie policy, and that whatever it does not settle stays a range. `objective` is that declaration. The balances and the bounds of the variables are the feasible set.
+
+A cell takes up a sugar through two carriers. It can burn the sugar, which yields more energy and is limited by air, or ferment it.
+
+```python
+from cellmodel import Bounded, Component, Known, Variable, balance, compose, least, most
+from cellmodel import objective, reads_variable, run, unit, variable
+
+mmol, hour = unit("mmol"), unit("hour")
+rate = mmol / hour
+
+class Feeding(Component):
+    source = "Invented."
+    carrier_a = variable(rate, low=0, high=8)
+    carrier_b = variable(rate, low=0, high=8)
+    left_outside = variable(rate, low=0)
+    burned = variable(rate, low=0, high=4)            # air allows no more
+    fermented = variable(rate, low=0)
+    energy = variable(rate, low=0)
+    supply = balance(carrier_a + carrier_b + left_outside, 10 * rate)
+    sugar = balance(carrier_a + carrier_b, burned + fermented)
+    made = balance(energy, 12 * burned + 2 * fermented)
+
+class MostEnergy(Component):
+    source = "Invented."
+    energy: Variable = reads_variable(rate)
+    aim = objective(most(energy))
+
+feeding = Feeding()
+alone = run(compose(feeding), label="limits only")
+assert alone.solve(feeding.energy) == Bounded(0 * rate, 60 * rate)
+
+best = run(compose(feeding, MostEnergy(energy=feeding.energy)), label="most energy")
+assert best.solve(feeding.energy) == Known(60 * rate)
+assert best.solve(feeding.fermented) == Known(6 * rate)
+assert best.solve(feeding.carrier_a) == Bounded(2 * rate, 8 * rate)
+```
+
+The limits alone give a range for everything. The objective pins the energy and the split between burning and fermenting. It says nothing about which carrier brings the sugar in, so each carrier keeps a range. A solver that returned one number there would have made that choice for the author.
+
+A later aim is the tie policy. It chooses among the states that already do best by the aims before it.
+
+```python
+class ThenSpareB(Component):
+    source = "Invented."
+    energy: Variable = reads_variable(rate)
+    carrier_b: Variable = reads_variable(rate)
+    aim = objective(most(energy), least(carrier_b))
+
+settled = run(compose(feeding, ThenSpareB(energy=feeding.energy, carrier_b=feeding.carrier_b)), label="settled")
+assert settled.solve(feeding.carrier_a) == Known(8 * rate)
+assert settled.solve(feeding.carrier_b) == Known(2 * rate)
+```
+
+| Situation | Answer |
+| --- | --- |
+| The aims leave one value | `Known`, as an exact fraction |
+| The aims leave several | `Bounded`, with the exact ends |
+| Nothing limits an aim | `Unknown`, naming the aim and what would limit it |
+| No state satisfies the balances and bounds | `Inconsistent` |
+| An aim or a balance is not a straight line in the unknowns | `Unresolved` |
+| Two objectives and nothing orders them | `Unknown`, and the check reports `unordered-objectives` |
+
+**Over time.** A flow may read a rate the objective chooses. The engine then chooses afresh at every evaluation, from the amounts as they are. [`test_objectives.py`](tests/test_objectives.py) grows a culture this way: the supply of sugar falls as the sugar is eaten, the cells ferment while air is the limit, and the run agrees with an independent solution to 1 part in 10⁷. When too little sugar is left to meet the cell's upkeep, no rates satisfy the balances. The run stops there and says so, because the model does not say what a starved cell does.
+
+A flow that reads a rate the objective leaves a range for is an open question, `undecided-rate`. What does not depend on that rate is still computed.
+
+What the prototype does not do:
+
+- It works in exact fractions with a dense simplex. That suits tens of unknowns. A network of thousands of reactions needs a floating-point solver, and that path is not written.
+- An aim must be a straight line in the unknowns.
+- A range is not carried through time. A stock fed by an undecided rate is `Unknown`, where chapter 10 asks for its range.
+- An objective applies throughout. It cannot yet be limited to a condition, as a balance can with `during`.
+- Without an objective, an unknown that only the bounds pin down is still not recovered during a run.
 
 ## Sampled response and numerical steps are different things
 
@@ -322,7 +400,7 @@ uv run python -m runs.tables --check
 
 The last command recomputes [RESULTS.md](RESULTS.md) and fails if the page is out of date or any value differs from the edition's. Without `--check` it rewrites the page.
 
-The tests are in ten groups.
+The tests are in eleven groups.
 
 | File | What it checks |
 | --- | --- |
@@ -337,6 +415,7 @@ The tests are in ten groups.
 | [`test_review_two.py`](tests/test_review_two.py) | The same for the second review, which ran after the first review's defects were fixed. |
 | [`test_review_three.py`](tests/test_review_three.py) | The same for the third review, which tried the places where the engine's parts meet: a threshold crossed slowly, one that pushes back, a run stopped just after an event. |
 | [`test_kinetics.py`](tests/test_kinetics.py) | The floating-point core against closed forms, against the engine on a run of the edition, and its written-out Jacobian against differences. |
+| [`test_objectives.py`](tests/test_objectives.py) | Rates chosen by an objective: exact values and ranges, a tie policy, an independent solver on the same network and on random problems, and a culture that runs on the chosen rates. |
 
 [`test_results_document.py`](tests/test_results_document.py) keeps RESULTS.md current, checks each paper value against the page it is cited from, and runs the command line. [`test_readme.py`](tests/test_readme.py) runs the Python on this page.
 
@@ -392,7 +471,9 @@ The engine follows chapter 21 section by section. [`engine.py`](src/cellmodel/en
 | `no-stable-state` | The immediate actions at one instant bring the same state back. |
 | `missing-history` | A wait is already counting at the start and its age was not supplied. |
 | `depends-on-unknown` | A starting value is unknown or supplied only at a later time, and something reads it. |
-| `conflicting-balances`, `unresolved-balances` | The relations in force cannot all hold, or are not linear in the unknowns. |
+| `conflicting-balances`, `unresolved-balances` | The relations in force cannot all hold, are not linear in the unknowns, or read a value that is no longer known. |
+| `undecided-rate` | A rate reads an unknown that the balances, and the objective if there is one, leave a range for. |
+| `unordered-objectives` | Two objectives are declared and nothing says which comes first. Neither chooses anything. |
 | `undefined-rate` | A rate has no value in the state at an instant, for example because it divides by an amount that is zero. |
 | `integration-stopped` | A rate could not be evaluated part way through a numerical stretch. |
 | `effort-limit` | A limit on work was reached. The finding says that the limit alone proves nothing. A smooth law followed for some 600,000 of its own time constants ends this way. |
@@ -447,8 +528,8 @@ Each of these is open in the third edition as well. None is hidden behind a defa
 
 - **Chance over time.** No stochastic hazard, no weights on alternatives, no distribution over histories. Alternatives are kept as a set. Chapter 9's one-shot choices are computed by the Stage 2 `Chance` type and are not connected to the engine.
 - **Voltage, capacitance and current.** The engine counts charge crossed as an amount. It owns no voltage.
-- **General nonlinear solving.** `Run.solve` leaves nonlinear relations unresolved. [Finite whole counts](#which-whole-counts-are-possible) can be checked by evaluating each candidate directly.
-- **Replaying a supplied interval total.** A [completed transfer](#read-a-completed-transfer) can answer questions about whole intervals. The engine cannot infer a finer profile from a total.
+- **General nonlinear solving.** `Run.solve` leaves nonlinear relations and nonlinear aims unresolved. [Finite whole counts](#which-whole-counts-are-possible) can be checked by evaluating each candidate directly.
+- **A supplied interval total** that must be split over a finer profile. Only a value at a stated time can be supplied.
 - **Grants of whole items, reservations and remainders during a run**, and a holder that two components may claim. A static allocation lists possibilities without granting anything.
 - **A threshold inside a rate's Python function.** The engine locates thresholds in published conditions. A test inside the `@function` code of a rate is honoured when the rate is evaluated, and the instant it flips is not searched for. [C14](CALLS.md#at-an-instant)
 - **A guarantee for conditions that are not straight lines.** A condition through a product or a function is sampled at 256 points along each stretch. An excursion narrower than the spacing that shows no turn at those points is missed, and nothing reports that it was. [C14](CALLS.md#at-an-instant)
@@ -487,8 +568,8 @@ On 27 December 2026, in a fresh clone of this repository, with Python 3.13.
 
 | Check | Result |
 | --- | --- |
-| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 35 source files |
-| `uv run pytest` | 572 passed |
+| `uv run mypy` (strict, over the package, `runs/` and `tests/`) | No issues in 39 source files |
+| `uv run pytest` | 600 passed |
 | `uv run python -m runs.tables --check` | Current. 139 of 139 values agree. |
 | The 16 blocks of text the edition prints | Reproduced unchanged |
 | The Stage 2 tests of the core and of the record, structure and law chapters | 70 of 71 run here unchanged and pass. The other asserted that no engine exists. |

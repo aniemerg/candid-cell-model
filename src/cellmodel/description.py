@@ -396,6 +396,44 @@ class RelationDecl:
 
 
 @dataclass(frozen=True)
+class AimDecl:
+    """One aim of an objective: as much, or as little, of an expression as the feasible set allows."""
+
+    most: bool
+    text: str
+    reads: tuple[str, ...]
+    unit: Unit
+    parameters: tuple[str, ...] = ()
+    value: Value | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class ObjectiveDecl:
+    """What the solution does best by. The balances and the bounds of the unknowns are its feasible set.
+
+    The aims are in order. A later aim is the tie policy for the earlier ones:
+    it chooses among the states that already do best. What no aim settles
+    stays a range.
+    """
+
+    owner: str
+    name: str
+    aims: tuple[AimDecl, ...]
+
+    @property
+    def key(self) -> str:
+        return f"{self.owner}.{self.name}"
+
+    @property
+    def reads(self) -> tuple[str, ...]:
+        return tuple(sorted({read for aim in self.aims for read in aim.reads}))
+
+    @property
+    def text(self) -> str:
+        return ", then ".join(f"{'most' if aim.most else 'least'} {aim.text}" for aim in self.aims)
+
+
+@dataclass(frozen=True)
 class DeriveDecl:
     """A value computed from other facts. Reading it changes nothing."""
 
@@ -488,6 +526,7 @@ class Contribution:
     shares: tuple[ShareDecl, ...] = ()
     extents: tuple[ExtentDecl, ...] = ()
     relations: tuple[RelationDecl, ...] = ()
+    objectives: tuple[ObjectiveDecl, ...] = ()
     derives: tuple[DeriveDecl, ...] = ()
     boundaries: tuple[BoundaryDecl, ...] = ()
 
@@ -511,6 +550,7 @@ class Contribution:
             shares=tuple(sorted(self.shares, key=lambda x: x.key)),
             extents=tuple(sorted(self.extents, key=lambda x: x.key)),
             relations=tuple(sorted(self.relations, key=lambda x: x.key)),
+            objectives=tuple(sorted(self.objectives, key=lambda x: x.key)),
             derives=tuple(sorted(self.derives, key=lambda x: x.key)),
             boundaries=tuple(sorted(self.boundaries, key=lambda x: x.key)),
         )

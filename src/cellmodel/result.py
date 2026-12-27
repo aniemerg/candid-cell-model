@@ -464,7 +464,7 @@ class History:
                 if self._approximate(reads, time, before):
                     return Approximate(recovered, how)
                 return Known(recovered)
-            return self._unrecovered(key, values, segment)
+            return self._unrecovered(key, values, segment, time)
         if key not in values:
             return self._why_lost(key, time)
         carried = values[key]
@@ -475,11 +475,14 @@ class History:
 
     def _through_balances(self, reads: set[str], segment: Segment) -> set[str]:
         if reads.intersection(self.engine.recovered):
+            reads = reads | self.engine.aim_reads
             for key in segment.mode.balances:
                 reads = reads | set(self.engine.balances[key].reads)
         return reads
 
-    def _unrecovered(self, key: str, values: Values, segment: Segment) -> Answer[Reading]:
+    def _unrecovered(
+        self, key: str, values: Values, segment: Segment, time: Fraction
+    ) -> Answer[Reading]:
         """Say why the balances in force do not give one value for an unknown."""
         engine = self.engine
         base: Values = {**engine.constants, **engine.parameters, **values}
@@ -496,8 +499,23 @@ class History:
 
         if key not in {f.key for f in engine.free}:
             return Unknown(f"No balance mentions {key} and it has no starting value.", "A relation.")
+        # What the balances read may itself have been lost. Then that is the reason.
+        available = base.keys() | {f.key for f in engine.free}
+        reading = {r for name in segment.mode.balances for r in engine.balances[name].reads}
+        for read in sorted(reading | engine.aim_reads):
+            if read not in available:
+                return self._why_lost(read, time)
         balances = {name: probing(name) for name in segment.mode.balances}
-        answer = linear.solve(asked, fact.unit, balances, engine.free)
+
+        def aiming(evaluate: Value) -> linear.Probe:
+            return lambda unknowns: evaluate({**base, **unknowns})
+
+        aims = [
+            linear.Aim(aim.text, aiming(aim.value), aim.most)
+            for aim in engine.aims
+            if aim.value is not None
+        ]
+        answer = linear.solve(asked, fact.unit, balances, engine.free, aims)
         if isinstance(answer, Known):
             return Unknown(f"{key} reads a value that is not known.", "The missing value.")
         return answer
