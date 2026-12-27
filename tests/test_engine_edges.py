@@ -393,3 +393,71 @@ def test_a_fraction_that_outgrows_its_use_is_rounded_and_the_answer_says_so() ->
     assert 15.286 < about(answer, 3) < 15.548, "between the table's rows for 1/8 s and 1/256 s"
     exact = relations.two_seconds.sensed(every=1 * s).execute().value(relations.pump.N)
     assert isinstance(exact, Known)
+
+
+# ----- what does not depend on the units chosen ---------------------------------------------
+
+
+@pytest.mark.parametrize("per", [Fraction(1), Fraction(1, 10**9), Fraction(10**9)])
+def test_the_size_of_the_time_unit_changes_no_located_time(per: Fraction) -> None:
+    """Chapter 18's pump with an alarm at 3 U, in a time unit a thousand million times larger or smaller."""
+    from math import log
+
+    from cellmodel.units import time_unit
+
+    clock = time_unit({Fraction(1): "T1", Fraction(1, 10**9): "GT", Fraction(10**9): "nT"}[per])
+
+    class Patch(Component):
+        source = "Invented."
+        thing: Subject = role("thing")
+        C: Stock = reads_amount(U)
+        S: Stock = reads_amount(U)
+        v = parameter(2 / per * U / clock)
+        half = parameter(Fraction(1, 2) / per / clock)
+        rang = published(flag(on=thing))
+        pump = flow(source=C, target=S, rate=v, publish_total=True)
+        back = flow(source=S, target=C, rate=half * S, publish_total=True)
+        ring = event(when=S >= 3 * U, sets=[rang.to(True)])
+
+    cell = Cell("cell")
+    thing = cell.subject("thing", "thing")
+    C, S = cell.stock(thing, "C", U), cell.stock(thing, "S", U)
+    patch = Patch(thing=thing, C=C, S=S)
+    result = run(
+        compose(cell, patch),
+        label="patch",
+        until=3 * per * clock,
+        start={C: 8 * U, S: 2 * U, patch.rang: False},
+    ).execute()
+    rings = result.occurrences(patch.ring)
+    assert isinstance(rings, Approximate) and isinstance(rings.value, tuple)
+    found = float(rings.value[0].value / per)
+    assert abs(found - 2 * log(2)) < 1e-8
+    assert abs(about(result.value(S), 12) - (4 - 2 * exp(-1.5))) < 1e-8
+
+
+class Fading(Component):
+    source = "Invented."
+    thing: Subject = role("thing")
+    S: Stock = reads_amount(U)
+    k = parameter(1 / T)
+    bell = signal(False, then=[(1 * T, True)])
+    heard = published(flag(on=thing))
+    decay = flow(source=S, target=external("sink"), rate=k * S)
+    hear = event(when=bell & (S >= 0.5 * U), sets=[heard.to(True)])
+
+
+def test_an_event_judged_on_an_approximate_value_is_approximate_at_an_exact_time() -> None:
+    """The bell rings at exactly 1 T. Whether it is heard depends on S, which was integrated."""
+    cell = Cell("cell")
+    thing = cell.subject("thing", "thing")
+    S = cell.stock(thing, "S", U)
+    fading = Fading(thing=thing, S=S)
+    result = run(
+        compose(cell, fading), label="fading", until=2 * T, start={S: 2 * U, fading.heard: False}
+    ).execute()
+    heard = result.occurrences(fading.hear)
+    assert isinstance(heard, Approximate) and heard.value == (1 * T,)
+    flagged = result.value(fading.heard)
+    assert isinstance(flagged, Approximate) and flagged.value is True
+    assert result.value(fading.heard, 0 * T) == Known(False)

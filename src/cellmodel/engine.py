@@ -1030,7 +1030,7 @@ class Engine:
         linear_slope = {k: v for k, v in entered.slope.items() if k not in keys}
         slope, state = self.slope_function(start, linear_slope, entered.mode, keys, entered.rates)
         y = [float(_number(start[k])) for k in keys]
-        short = 1e-13 * max(1.0, float(until))
+        short = 1e-13 * float(until - branch.time if until > branch.time else until)
         try:
             after, _ = numeric.step(slope, 0.0, y, short)
             return state(short, after)
@@ -1439,7 +1439,17 @@ class Engine:
     def _apply(self, branch: Branch, acting: list[EventDecl]) -> None:
         """Apply the accepted effects together, once. Every other fact is left as it was."""
         branch.stirred = branch.stirred or bool(acting)
+        mode = self._mode(branch, branch.values)
+        unsure = set(branch.approx)
+        # What is approximate here was already approximate as this instant was approached.
+        since = branch.segments[-1].t0 if branch.segments else branch.time
         for event in acting:
+            # An event that acts at an approximate time, or whose condition was judged on
+            # approximate values, is approximate, and so is what it sets.
+            reads = self._through(event.condition.reads, mode)
+            sure = branch.now_exact and not reads & unsure
+            if not sure:
+                branch.approx.setdefault(f"{event.key}.history", since)
             for assignment in event.sets:
                 if assignment.fact in branch.tainted:
                     continue
@@ -1449,14 +1459,16 @@ class Engine:
                     branch.gaps.setdefault(assignment.fact, []).append(
                         (was.since, branch.time, was)
                     )
-                if not branch.now_exact:
-                    branch.approx.setdefault(assignment.fact, branch.time)
+                if not sure:
+                    branch.approx[assignment.fact] = min(
+                        since, branch.approx.get(assignment.fact, since)
+                    )
             branch.log.append(
                 Occurrence(
                     branch.time,
                     event.key,
                     tuple((s.fact, s.value) for s in event.sets),
-                    exact=branch.now_exact,
+                    exact=sure,
                 )
             )
             if event.once:
@@ -1965,9 +1977,11 @@ class Engine:
 
         span = float(whole)
         y = [float(_number(start[k])) for k in keys]
-        finest = 1e-13 * max(1.0, span)
+        # Every length here is a fraction of the stretch, so the size of the time unit
+        # changes nothing.
+        finest = 1e-13 * span
         coarsest_stray = max(finest, self.relative * span)
-        near = max(finest, self.relative * max(1.0, span))
+        near = coarsest_stray
         steps: list[tuple[Fraction, dict[str, Fraction]]] = [
             (branch.time, {k: Fraction(v) for k, v in zip(keys, y)})
         ]
