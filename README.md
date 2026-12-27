@@ -126,6 +126,50 @@ assert resumed.occurrences(cells.skeleton.cap) == Known((2 * T,))
 assert resumed.value(cells.actin_in_F) == Known(6 * U)
 ```
 
+## Write a small model
+
+A component is a typed class. It names what it reads, what it publishes and what governs each change. The run supplies the start. Nothing in the component says when to look: the engine finds the instant the level reaches 3 U, and the wait that follows.
+
+```python
+from cellmodel import Cell, Component, Stock, Subject, compose, event, external, flag, flow, held
+from cellmodel import published, reads_amount, role, run
+
+
+class Tank(Component):
+    source = "Invented for this page."
+
+    tank: Subject = role("tank")
+    level: Stock = reads_amount(U)
+
+    full = published(flag(on=tank))
+    confirmed = published(flag(on=tank))
+
+    fill = flow(source=external("tap"), target=level, rate=2 * U / T)
+    reach = event(when=level >= 3 * U, sets=[full.to(True)])
+    confirm = event(after=held(full, 0.5 * T), sets=[confirmed.to(True)])
+
+
+cell = Cell("cell")
+subject = cell.subject("tank", "tank")
+water = cell.stock(subject, "water", U)
+tank = Tank(tank=subject, level=water)
+
+filling = run(
+    compose(cell, tank),
+    label="a tank",
+    until=4 * T,
+    start={water: 0 * U, tank.full: False, tank.confirmed: False},
+    waits_start_at_zero=True,
+)
+filled = filling.execute()
+
+assert filled.occurrences(tank.reach) == Known((1.5 * T,))
+assert filled.occurrences(tank.confirm) == Known((2 * T,))
+assert filled.value(water) == Known(8 * U)
+```
+
+Leave out a starting value and the run is refused with the question it needs answered. Leave out a decision that only matters later, and the run proceeds until it matters.
+
 ## Check it yourself
 
 You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. Run these in `first-implementation/`. The folder `../python-framework` must be present, because the examples are read from there.
