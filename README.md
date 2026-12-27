@@ -139,6 +139,47 @@ Supply a Python `range` of nonnegative counts for each `variable()` to search. Y
 
 An omitted input needed by a balance or its condition gives `Unknown`. If no allocation fits the stated domains, the answer is `Inconsistent`. An undefined calculation or a search above `max_candidates` gives `Unresolved`, with no partial list. The default limit is 100,000 combinations before filtering. Use this for small inventories where you can justify the ranges.
 
+## Did the source name this copy?
+
+Two copies share one product form. A general claim is compatible with the left compartment. Only the negative report names an individual there.
+
+```python
+from cellmodel import Cell, Evidence, EvidenceMatch, EvidenceStatus, claim, compose
+from cellmodel import enables, occurs_in, on_copy, product, support
+
+item = product("P")
+inventory = Cell("inventory")
+a = inventory.subject("a", "item", form=item)
+b = inventory.subject("b", "item", form=item)
+left = occurs_in("left")
+sorting = enables("sorting")
+sheet = Evidence("sheet", (
+    claim(subject=item, relation=sorting, support=support("general", row=1)),
+    claim(subject=item, relation=~sorting, applies=(on_copy("a"), left),
+          support=support("observation", row=2)),
+), source="table 1")
+
+assert sheet.lookup(item, sorting, context=(left,)).status is EvidenceStatus.AFFIRMED
+explicit = sheet.lookup(item, sorting, context=(left,), recorded=(left,))
+assert explicit.status is EvidenceStatus.NEITHER
+
+model = compose(inventory, sheet)
+both = model.evidence_for(a, sorting, context=(left,))
+assert isinstance(both, EvidenceMatch) and both.status is EvidenceStatus.BOTH
+assert both.copy == "a" and both.form == item
+assert both.denied[0].source == "table 1" and both.denied[0].claim.support.row == 2
+
+for copy, expected in ((a, EvidenceStatus.DENIED), (b, EvidenceStatus.NEITHER)):
+    answer = model.evidence_for(copy, sorting, context=(left,), recorded=(on_copy(copy.key), left))
+    assert isinstance(answer, EvidenceMatch) and answer.status is expected
+```
+
+Use `context` for what the reader supplies. Every restriction on a claim must hold together. Use `recorded` to require particular qualifications on that same claim. Requiring a qualification never supplies it. Both filters apply equally to positive and negative rows. The two lists, `affirmed` and `denied`, retain the contribution name, source and original claim. The status describes the matching evidence. A conflict stays visible and a missing row supplies no negative.
+
+`product("P")` preserves a blank form field. `product("P", exact="P")` means the source explicitly named the base form. Using `exact="a"` would assert a different product form. Use `on_copy("a")` to record individual identity. A model query by copy adds that identity to the context and resolves its bound form. A declared copy without a form binding returns `Unknown`. When querying by product alone, the model searches that exact form across contributions.
+
+The existing `Evidence.denied` lists forms with negatives in any scope. Use [`lookup`](src/cellmodel/evidence.py) to check both signs in a given context. [Examples and tests](tests/test_evidence_lookup.py) cover duplicate source rows, changing the supplied context and copies sharing a form.
+
 ## Sampled response and numerical steps are different things
 
 A run can sense its rates on a schedule and hold them between. That is a statement about the biology. A numerical step is a method, and the result labels it as an approximation. Chapter 19 makes the distinction with a table, and the engine reproduces it.

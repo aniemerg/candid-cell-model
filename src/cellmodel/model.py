@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from enum import Enum
 from fractions import Fraction
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, overload
 
 from cellmodel import linear
 from cellmodel.description import (
@@ -55,7 +55,9 @@ from cellmodel.description import (
 )
 from cellmodel.expr import Amount, Direct
 from cellmodel.answers import Answer, Inapplicable, Inconsistent, Known, Unresolved
-from cellmodel.evidence import Claim, Evidence, Qualification, Relation
+from cellmodel.evidence import (
+    Claim, Evidence, EvidenceMatch, Product, Qualification, Relation, _individual, _lookup,
+)
 from cellmodel.units import Number, Quantity, Unit, exact, per_time
 
 if TYPE_CHECKING:
@@ -263,6 +265,53 @@ class Model:
     def claims(self) -> tuple[Claim, ...]:
         return tuple(k for c in self.contributions for k in c.claims)
 
+    @overload
+    def evidence_for(
+        self, subject: Product, relation: Relation, *,
+        context: Iterable[Qualification] = (), recorded: Iterable[Qualification] = (),
+    ) -> EvidenceMatch: ...
+
+    @overload
+    def evidence_for(
+        self, subject: KeyLike, relation: Relation, *,
+        context: Iterable[Qualification] = (), recorded: Iterable[Qualification] = (),
+    ) -> EvidenceMatch | Unknown: ...
+
+    def evidence_for(
+        self,
+        subject: Product | KeyLike,
+        relation: Relation,
+        *,
+        context: Iterable[Qualification] = (),
+        recorded: Iterable[Qualification] = (),
+    ) -> EvidenceMatch | Unknown:
+        """Look up a form or a declared copy across all contributions.
+
+        A copy contributes its exact form and its identity to the context.
+        Use recorded=(on_copy(key),) to require a report about that individual.
+        An unbound copy has no form to look up, even if a ledger has a row
+        whose product form was left blank.
+        """
+        context = tuple(context)
+        if isinstance(subject, Product):
+            individual = _individual(context)
+            if individual is None:
+                return _lookup(self.contributions, subject, relation, context, recorded)
+            key = individual
+        else:
+            key = key_of(subject)
+        matches = [s for c in self.contributions for s in c.subjects if s.key == key]
+        if not matches:
+            raise KeyError(key)
+        if len(matches) > 1:
+            raise CompositionError(f"More than one subject is named {key}.")
+        form = matches[0].form
+        if isinstance(subject, Product) and subject != form:
+            raise ValueError(f"{key} is not bound to the requested product form.")
+        if form is None:
+            return Unknown(f"{key} has no product binding.", "Supply the copy's form.")
+        return _lookup(self.contributions, form, relation, context, recorded, copy=key)
+
     def supported(
         self, relation: Relation, *, context: Iterable[Qualification] = ()
     ) -> tuple[str, ...]:
@@ -270,7 +319,15 @@ class Model:
 
         A copy qualifies through the exact form the run bound it to. Support is
         grounds for a rule. It is not a contact, an activity or a count.
+        When the context names an individual, only that copy can qualify.
         """
+        context = tuple(context)
+        individual = _individual(context)
+        if individual is not None:
+            if individual not in self.subjects():
+                return ()
+            match = self.evidence_for(individual, relation, context=context)
+            return (individual,) if isinstance(match, EvidenceMatch) and match.affirmed else ()
         ledger = Evidence("model", self.claims())
         return tuple(
             key
