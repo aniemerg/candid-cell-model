@@ -380,7 +380,7 @@ Leave out a starting value and the run is refused with the question it needs ans
 
 ## Run independent experiments with Process Bigraph
 
-Use the optional `bigraph` extra to connect complete Candid runs to a [Process Bigraph](https://pypi.org/project/process-bigraph/) workflow. Each Step calls `Run.execute()` once and asks the supplied observer for named answers. Candid owns physical time, including when to sample, how to settle simultaneous events and which histories to keep. A downstream Step can read the report without advancing the cell again.
+Use the optional `bigraph` extra to connect complete runs of this package to a [Process Bigraph](https://pypi.org/project/process-bigraph/) workflow. The adapter calls the package Candid, as the repository's name does. Each Step calls `Run.execute()` once and asks the supplied observer for named answers. Candid owns physical time, including when to sample, how to settle simultaneous events and which histories to keep. A downstream Step can read the report without advancing the cell again.
 
 Try two versions of the marker experiment from the repository root.
 
