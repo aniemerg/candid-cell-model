@@ -140,6 +140,44 @@ Supply a Python `range` of nonnegative counts for each `variable()` to search. Y
 
 An omitted input needed by a balance or its condition gives `Unknown`. If no allocation fits the stated domains, the answer is `Inconsistent`. An undefined calculation or a search above `max_candidates` gives `Unresolved`, with no partial list. The default limit is 100,000 combinations before filtering. Use this for small inventories where you can justify the ranges.
 
+## How many distinct items do the reports cover?
+
+Use [`identities`](src/cellmodel/records.py) when a report can lack a key or the records may be incomplete. Supply the identity rule with `by`. Set `complete=True` only if every item in the requested scope has a report after any `where` filter.
+
+```python
+from cellmodel import Bounded, Inconsistent, Known, Unknown, identities
+
+reports = (("a", 1), ("a", 1), (None, 1))
+items = identities(reports, by=lambda row: row[0], complete=True)
+assert items.reports == 3
+assert items.confirmed == {"a"}
+assert items.unresolved == 1
+assert isinstance(items.count(), Unknown)
+assert items.count(inventory=2) == Bounded(1, 2)
+
+partial = identities(("a", "a"), by=lambda key: key, complete=False)
+assert partial.count(inventory=2) == Bounded(1, 2)
+```
+
+The unidentified report could describe `a` again. In the partial record another item could go unreported. Supply `inventory` only when every selected report confirms one item drawn from a fixed inventory of that size. The count then gives the tight range, a single known count, or `Inconsistent` if the reports cannot fit. Without that assumption, missing keys or incomplete coverage leave the total unknown.
+
+`None` and `Unknown` always indicate unresolved keys. Use `missing=` for additional placeholders, for example `missing=lambda key: "" in key` for a tuple of strings. With optional keys, mypy may need a named predicate with a typed argument. The [regression tests](tests/test_identities.py) show both forms. The simpler `distinct` counts every literal key, including `None`.
+
+Before summing amounts, ask for one agreed value per identity. Repeated reports of the same amount count once. Open `groups[key]` to inspect the original rows if their values disagree.
+
+```python
+agreed = identities((("a", 1), ("a", 1), ("b", 2)), by=lambda row: row[0], complete=True)
+amounts = agreed.values(lambda row: row[1])
+assert isinstance(amounts, Known)
+assert sum(amounts.value.values()) == 3
+
+disputed = identities((("a", 1), ("a", 0)), by=lambda row: row[0], complete=True)
+assert disputed.count() == Known(1)
+assert isinstance(disputed.values(lambda row: row[1]), Inconsistent)
+```
+
+Use hashable keys and values. A conflict on a confirmed key remains visible even with partial coverage. Otherwise missing keys, missing values or incomplete coverage give `Unknown` for the mapping. A complete empty record gives an empty mapping. A recorded zero keeps its key.
+
 ## Did the source name this copy?
 
 Two copies share one product form. A general claim is compatible with the left compartment. Only the negative report names an individual there.

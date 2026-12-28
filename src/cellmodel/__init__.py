@@ -78,7 +78,7 @@ from cellmodel.model import (
 )
 from cellmodel.allocations import Allocations, whole_allocations
 from cellmodel.populations import Population
-from cellmodel.records import count, distinct, overlap
+from cellmodel.records import IdentityReport, count, distinct, identities, overlap
 from cellmodel.result import Compared, History, Reported, Result, Saved, shown
 from cellmodel.components import (
     Balance,
@@ -223,6 +223,8 @@ __all__ = [
     "held",
     "History",
     "history",
+    "identities",
+    "IdentityReport",
     "Inapplicable",
     "Inconsistent",
     "independently",
