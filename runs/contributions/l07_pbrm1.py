@@ -13,6 +13,7 @@ opening even at fixed total SMARCA4. No extra active motor supply.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
 from runs.contributions.l07_esbaf45 import BAF45Binding
+from runs.contributions.l07_esbaf_arid import scaffold as common
 from runs.contributions.l07_nbaf import NeuronalOpening
 from runs.contributions.l07_npbaf import free_phf10
 from runs.contributions.l07_pbaf import RemodelerAccess, gbaf
@@ -45,3 +46,20 @@ parts: tuple[Component, ...] = (
     degradation(pbrm1, 0.05 / T, source="Borrow GBAF 20 T lifetime without converting hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (pbrm1, motor, scaffold, core, active)}
+
+# R-HSA-9932843. PMID 30343899 supports ARID2 commitment of the
+# common core. Select SMARCD1 on the SMARCC1-SMARCC2 heterodimer.
+# Assume BRD7 binds after ARID2 and before PHF10. The earlier scaffold
+# pulse remains an alternative starting form. Count one common core
+# in every state from ARID2 capture through productive motor docking.
+# The shared access rule in l07_np_precursor also covers this route.
+arid2 = cell.stock(nucleus, "free_arid2", U)
+brd7 = cell.stock(nucleus, "free_brd7", U)
+committed = cell.stock(nucleus, "arid2_smarcc_core", U)
+start.update({arid2: 0 * U, brd7: 0 * U, committed: 0 * U})
+parts += (
+    PolybromoDocking(scaffold=common, partner=arid2, assembled=committed).named("pbaf_arid2"),
+    PolybromoDocking(scaffold=committed, partner=brd7, assembled=scaffold).named("pbaf_brd7"),
+    RemodelerAccess(pool=committed).named("arid2_core_access"),
+    RemodelerAccess(pool=scaffold).named("arid2_brd7_access"),
+)
