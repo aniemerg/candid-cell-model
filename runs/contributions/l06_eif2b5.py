@@ -1,7 +1,7 @@
 """Q13144. Mammalian eIF2B epsilon can exchange nucleotide in isolation
-(PMID 11323413). Resolve gamma binding before delta allocation, then
-feed the gamma/delta/epsilon allotment to l05_eif2b2. No stable trimer
-is required. Supply these chains instead of initial partner sets.
+(PMID 11323413). Form gamma-epsilon and beta-delta pairs before
+tetramer assembly. Supply these chains instead of initial partner sets.
+The original l05_eif2b2 route still handles preallocated sets.
 Each tetramer retains one epsilon and each decamer retains two.
 Only the assembled decamer uses the existing phospho-eIF2 inhibition.
 
@@ -28,6 +28,8 @@ class EpsilonEntry(Component):
     gamma: Stock = reads_amount(U)
     pair: Stock = reads_amount(U)
     delta: Stock = reads_amount(U)
+    regulatory: Stock = reads_amount(U)
+    beta_subunit: Stock = reads_amount(U)
     complete: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
@@ -43,8 +45,6 @@ class EpsilonEntry(Component):
                      per_cycle=[move(1, gamma, pair), spend(1, enzyme)], publish_extent=True)
     paired_reload = cycle(rate=paired_fraction * g.partition.reload_rate * pair * waiting * gtp,
                           per_cycle=[move(1, waiting, ready), move(1, gtp, gdp)], publish_extent=True)
-    commit = cycle(rate=beta.reaction.association * pair * delta,
-                   per_cycle=[move(1, pair, complete), spend(1, delta)], publish_extent=True)
     reload = cycle(rate=fraction * g.partition.reload_rate * enzyme * waiting * gtp,
                    per_cycle=[move(1, waiting, ready), move(1, gtp, gdp)], publish_extent=True)
 
@@ -53,14 +53,21 @@ epsilon = cell.stock(cytosol, "free_eif2b5", U)
 gamma = cell.stock(cytosol, "free_eif2b3", U)
 delta = cell.stock(cytosol, "free_eif2b4", U)
 pair = cell.stock(cytosol, "eif2b_gamma_epsilon", U)
+regulatory = cell.stock(cytosol, "eif2b_beta_delta", U)
 parts: tuple[Component, ...] = (
-    EpsilonEntry(enzyme=epsilon, gamma=gamma, delta=delta, pair=pair, complete=beta.partners,
+    EpsilonEntry(enzyme=epsilon, gamma=gamma, delta=delta, pair=pair, complete=beta.tetramer,
+                 regulatory=regulatory, beta_subunit=beta.beta,
                  waiting=g.spent, ready=g.ready, gtp=g.gtp, gdp=g.gdp),
+    Access(pool=beta.beta).named("eif2b_beta_allocation"),
+    Access(pool=regulatory).named("eif2b_beta_delta_access"),
+    Access(pool=delta).named("eif2b4_access"),
+    synthesis(delta, 0 * U / T, source="Optional delta supply alongside free gamma."),
+    degradation(delta, 0.1 / T, source="Match unassembled gamma lifetime."),
     Access(pool=gamma).named("eif2b3_access"),
-    synthesis(gamma, 0 * U / T, source="Conditional gamma supply. Delta is a closed allotment."),
+    synthesis(gamma, 0 * U / T, source="Conditional gamma supply."),
     degradation(gamma, 0.1 / T, source="Match free epsilon lifetime. Bound chains protected."),
     Access(pool=epsilon).named("eif2b5_access"),
     synthesis(epsilon, 0 * U / T, source="Optional precursor pulse separate from intact eIF2B supply."),
     degradation(epsilon, 0.1 / T, source="Assume 10 T lifetime before assembly."),
 )
-start: dict[Stock, Quantity] = {epsilon: 0 * U, gamma: 0 * U, delta: 0 * U, pair: 0 * U}
+start: dict[Stock, Quantity] = {regulatory: 0 * U, epsilon: 0 * U, gamma: 0 * U, delta: 0 * U, pair: 0 * U}
