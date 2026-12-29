@@ -11,7 +11,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_aak1 import neck, bud, amph, dynamin, membrane
 from runs.contributions.l11_avpr2_grk import marked
 from runs.contributions.l11_gapvd1 import coated
-from runs.contributions.l11_kiaa0319 import DirectSelection
+from runs.contributions.l11_ubqln2 import ArrestinSelection, epn1, occupied
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -33,16 +33,6 @@ class V2Recruitment(Component):
                     per_cycle=[move(1, receptor, selected), spend(1, arrestin)], publish_extent=True)
 
 
-class ArrestinSelection(DirectSelection):
-    source = (
-        "R-HSA-8866283 PMID 9169477 arrestin-clathrin contact. Assume "
-        "one arrestin cargo per mature AP2 neck, permissive UBQLN2 "
-        "background. Borrow KIAA0319 effective capture, reversible pit "
-        "binding and scission, conditional on the same AMPH/DNM1 team. "
-        "Reuse assembled pits without inferring availability from liver totals."
-    )
-
-
 arrestin, selected, captured, internal = (
     cell.stock(cytosol, name, U) for name in (
         "available_arrb2", "avp_p_avpr2_arrb2", "avp_p_avpr2_arrb2_neck", "internal_avp_p_avpr2_arrb2",
@@ -50,7 +40,7 @@ arrestin, selected, captured, internal = (
 )
 parts: tuple[Component, ...] = (
     V2Recruitment(receptor=marked, arrestin=arrestin, selected=selected),
-    ArrestinSelection(surface=selected, pit=neck, captured=captured, internal=internal, membrane=bud,
+    ArrestinSelection(epsin1=epn1, inhibited=occupied, surface=selected, pit=neck, captured=captured, internal=internal, membrane=bud,
                       patch=coated, epsin=membrane, coat=lattice, adaptor=amph, team=dynamin,
                       donor=gtp, released=gdp, pi=phosphate_c),
     synthesis(arrestin, 0 * U / T, source="Optional ARRB2 pulse."),
