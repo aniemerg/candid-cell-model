@@ -48,6 +48,13 @@ parts: tuple[Component, ...] = (
     LacNAcSialylation(active=extend, donor=donor, acceptor=mono,
                       product=di, released=cmp).named("st8sia3_extend"),
     GlycopeptideExit(substrate=mono, processed=di, early=mono_out, mature=di_out).named("sialylated_exit"),
+    # The primed terminus is spent by the alpha2,8 extension above, by the
+    # exit, and now by the alpha1,3 fucosylation to sialyl Lewis X of
+    # l10b_slex, R-HSA-9605682. Three components draw on it, so it needs one
+    # sharing policy, declared here with the stock. Same two equivalents per
+    # T as the acceptor before sialylation. No import of that module is
+    # added here.
+    TerminalAccess(sites=mono).named("st8sia3_primed_access"),
     *(part for enzyme in (prime, extend) for part in (
         synthesis(enzyme, 0 * U / T, source="Supply a selected Golgi enzyme pulse only."),
         degradation(enzyme, 0.05 / T, source="Borrow ST6GALNAC2 20 T lifetime."),
