@@ -13,6 +13,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l03_porcn import arrived
 from runs.contributions.l11_dab2 import pit
 from runs.contributions.l11_rab27b import internal
+from runs.contributions.l11_ykt6 import double as ykt6
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -29,29 +30,39 @@ class WlsExosomeSorting(Component):
         "not consumed. Assume 0.05/(U T) entry, a tenth of the lumped "
         "release at unit pit access, so the exosome share stays minor, "
         "and 0.5/T inclusion into intraluminal vesicles with ESCRT "
-        "permissive. The measured exosome fraction is not "
-        "transferred. One release equivalent per "
+        "permissive. PMID 22983114 states that transport of Wnts with "
+        "the cargo receptor Evi/WLS through endosomal compartments onto "
+        "exosomes requires the R-SNARE Ykt6, so inclusion is gated on "
+        "the doubly prenylated YKT6 of l11_ykt6, read and retained, at "
+        "an assumed 0.5 U half-response; no Ykt6 dependence was "
+        "quantified. That pool is also spent on Golgi STX5:GOSR1:BET1L "
+        "assembly, so exosomal Wnt release and Golgi SNARE supply "
+        "compete for the same lipidated R-SNARE. The measured exosome "
+        "fraction is not transferred. One release equivalent per "
         "complex joins the generic MVB cargo of l11_rab27b, whose "
-        "Rab27B delivery and VAMP5 fusion are unchanged. Only WNT3A is "
-        "resolved, the other WNT ligands of the event keep their "
-        "existing routes. PMID 35579278 EV2 Table 3 row 6264 estimates "
+        "Rab27B delivery and VAMP5 fusion are unchanged. The other WNT "
+        "ligands of the event take the same two steps through "
+        "l11b_wnt_exosome_ykt6, which reuses this component. "
+        "PMID 35579278 EV2 Table 3 row 6264 estimates "
         "8140 WLS copies per hepatocyte, whole cell, not mapped to U."
     )
     complex_: Stock = reads_amount(U)
     pits: Stock = reads_amount(U)
     endosomal: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
+    snare: Stock = reads_amount(U)
     uptake = parameter(0.05 / (U * T), nonnegative=True)
     inclusion = parameter(0.5 / T, nonnegative=True)
+    half = parameter(0.5 * U, nonnegative=True)
     internalize = cycle(rate=uptake * pits * complex_,
                         per_cycle=[move(1, complex_, endosomal)], publish_extent=True)
-    package = cycle(rate=inclusion * endosomal,
+    package = cycle(rate=inclusion * endosomal * snare / (half + snare),
                     per_cycle=[move(1, endosomal, cargo)], publish_extent=True)
 
 
 endosomal = cell.stock(cytosol, "endosomal_wls_wnt3a", U)
 parts: tuple[Component, ...] = (
-    WlsExosomeSorting(complex_=arrived, pits=pit, endosomal=endosomal,
+    WlsExosomeSorting(complex_=arrived, pits=pit, endosomal=endosomal, snare=ykt6,
                       cargo=internal).named("l11b_wls_wnt3a_exosome_sorting"),
 )
 start: dict[Stock, Quantity] = {endosomal: 0 * U}
