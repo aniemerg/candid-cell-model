@@ -11,6 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.contributions.l11_hsd3b7 import substrate
+from runs.contributions.l12_bpnt1 import pap
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -50,7 +51,6 @@ class SterolPartition(Component):
 sult2b1 = cell.stock(cytosol, "active_sult2b1b", U)
 cyp7a1 = cell.stock(cytosol, "er_active_cyp7a1", U)
 paps = cell.stock(cytosol, "paps", U)
-pap = cell.stock(cytosol, "pap", U)
 sulfate = cell.stock(cytosol, "cholesterol_sulfate", U)
 branch = SterolPartition(
     transferase=sult2b1, hydroxylase=cyp7a1, free=cholesterol, donor=paps, spent=pap,
@@ -64,4 +64,4 @@ parts: tuple[Component, ...] = (
     )),
 )
 # Synthetic donor input with no earlier product. Cholesterol starts upstream.
-start: dict[Stock, Quantity] = {sult2b1: 1 * U, cyp7a1: 1 * U, paps: 1 * U, pap: 0 * U, sulfate: 0 * U}
+start: dict[Stock, Quantity] = {sult2b1: 1 * U, cyp7a1: 1 * U, paps: 1 * U, sulfate: 0 * U}
