@@ -1,7 +1,8 @@
 """At fixed waiting cohort vary existing IARS1 and compare competing
-Trp capture. Include the encounter in ribosome, tRNA and eEF1A totals. Each productive encounter returns one tRNA-Ile to charging,
-one GDP factor to exchange and one ribosome to the eEF2 stage. Earlier
-ternary binding and reversible loss stay with l06_iars1.
+Trp capture. Include occupied, accommodated, ready, moving and terminal
+complexes in ribosome and tRNA totals. Only occupied still carries eEF1A.
+Include moving and spent eEF2 in the eEF2 total. Count one GTP retained
+in moving, and one GDP retained in spent eEF2 until nucleotide release.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
@@ -9,6 +10,7 @@ from runs.contributions.l06_iars1 import bound, free
 from runs.contributions.l06_eef1b import inactive
 from runs.contributions import l06_eef2 as e, l06_queuine as q, translation as tr
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l10_cyclase import gtp, gdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -30,6 +32,10 @@ class IleDelivery(Component):
     accommodated: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     moving: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    inactive_factor: Stock = reads_amount(U)
+    terminal: Stock = reads_amount(U)
     recycled: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     empty: Stock = reads_amount(U)
@@ -50,15 +56,27 @@ class IleDelivery(Component):
     # from the implicit P carrier to the accommodated Ile carrier.
     # Retain both tRNAs through transfer, buffering the prior carrier
     # throughout. Only the final translocation and rapid termination
-    # return tracked tRNA-Ile. Borrow the l06_eef2 GTP buffer and rates.
+    # return tracked tRNA-Ile. Borrow l06_eef2 turnover only.
     transfer_rate = parameter(1 / T, nonnegative=True)
     transfer = cycle(rate=transfer_rate * accommodated,
                      per_cycle=[move(1, accommodated, translocating)], publish_extent=True)
-    recruit = cycle(rate=e.step.association * factor * translocating,
-                    per_cycle=[move(1, translocating, moving), spend(1, factor)])
-    finish = cycle(rate=e.step.turnover * moving,
-                   per_cycle=[move(1, moving, recycled), form(1, factor), form(1, empty),
-                              form(1, product)], publish_extent=True)
+    # R-HSA-156915. Treat accessible factor as rapidly nucleotide-free
+    # before GTP capture. Resolve A to P and P to E movement together.
+    # Borrow eEF2 capture at 1 U GTP, assume 1 T for GDP release and
+    # another 1 T for pooled termination with release factors buffered.
+    binding = parameter(4 / (U * U * T), nonnegative=True)
+    exchange = parameter(1 / T, nonnegative=True)
+    termination = parameter(1 / T, nonnegative=True)
+    recruit = cycle(rate=binding * donor * factor * translocating,
+                    per_cycle=[move(1, translocating, moving), spend(1, factor), spend(1, donor)])
+    shift = cycle(rate=e.step.turnover * moving,
+                  per_cycle=[move(1, moving, terminal), form(1, inactive_factor), form(1, phosphate)],
+                  publish_extent=True)
+    reset = cycle(rate=exchange * inactive_factor,
+                  per_cycle=[move(1, inactive_factor, factor), form(1, released)])
+    finish = cycle(rate=termination * terminal,
+                   per_cycle=[move(1, terminal, recycled), form(1, empty), form(1, product)],
+                   publish_extent=True)
 
 
 waiting, occupied, accommodated, ready, moving = (
@@ -67,8 +85,11 @@ waiting, occupied, accommodated, ready, moving = (
         "peptidyl_ile_trna_pretranslocation", "eef2_peptidyl_ile_trna_80s",
     )
 )
+spent_factor = cell.stock(cytosol, "eef2_gdp_after_translocation", U)
+terminal = cell.stock(cytosol, "post_translocation_peptidyl_ile_80s", U)
 reaction = IleDelivery(occupied=occupied, ternary=bound, waiting=waiting, translocating=ready,
                        empty=free, spent=inactive, phosphate=phosphate_c, accommodated=accommodated,
+                       donor=gtp, released=gdp, inactive_factor=spent_factor, terminal=terminal,
                        factor=e.active, moving=moving, recycled=tr.free, product=q.product)
 parts: tuple[Component, ...] = (reaction,)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (waiting, occupied, accommodated, ready, moving)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (waiting, occupied, accommodated, ready, moving, spent_factor, terminal)}
