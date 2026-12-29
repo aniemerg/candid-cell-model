@@ -10,6 +10,7 @@ calibration. Human QARS1 UniProt P47897 reaction supplies stoichiometry.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -61,7 +62,13 @@ pulse = GlutaminePulse(
     sodium_out=pump.sodium_out, sodium_in=pump.sodium_in,
     atp=atp_c, amp=amp, ppi=ppi, trna=trna, charged=charged,
 )
-parts: tuple[Component, ...] = (pulse, *(
+parts: tuple[Component, ...] = (
+    # QARS1 charging here, ASCT2 exchange, KYAT1, the purinosome and the
+    # matrix entry of l03_glutamine_entry all draw on cytosolic glutamine,
+    # which had no published split. One policy, with its owner.
+    Access(pool=glutamine).named("cytosolic_glutamine_access"),
+    pulse,
+    *(
     process for protein in (snat1, qars1) for process in (
         synthesis(protein, 0.1 * U / T, source="Assume arrival balanced at 1 U active protein."),
         degradation(protein, 0.1 / T, source="Assume 10 T lifetime, slow versus charging."),

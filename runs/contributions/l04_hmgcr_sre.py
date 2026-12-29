@@ -61,6 +61,9 @@ supply, = (p for p in target.parts if isinstance(p, pt.Synthesis) and p.protein 
 parts: tuple[Component, ...] = (
     PromoterBinding(free=trimer, vacant=site, bound=primed, opened=ac.opened,
                     closed=ac.closed).named("l04_hmgcr_nfy_contact"),
+    # The NF-Y contact here and the EGR2 element of l07_hmgcr_egr2 both
+    # draw the vacant promoter, so its one policy sits here.
+    RemodelerAccess(pool=site).named("l04_hmgcr_promoter_access"),
     RemodelerAccess(pool=primed).named("l04_hmgcr_nfy_access"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04_hmgcr_induced_decay"),
     SterolSupply(supply=supply.produce, message=message).named("l04_hmgcr_induction"),

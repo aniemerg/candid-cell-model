@@ -7,6 +7,7 @@ the TULP3 receptor cohort. No measured dependence for that GPCR inferred.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_tulp3 import loaded
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -40,6 +41,8 @@ mobile = cell.stock(cytosol, "available_tmem216", U)
 scaffold = cell.stock(cytosol, "tectonic_zone_sites", U)
 occupied = cell.stock(cytosol, "tmem216_zone_sites", U)
 zone = ZoneAssembly(mobile=mobile, scaffold=scaffold, occupied=occupied, cargo=loaded)
-parts: tuple[Component, ...] = (zone,)
+# Docking here and the TMEM216 loss in l12_tmem138_crm both spend this
+# pool, so the owner declares its one proportional allocation policy.
+parts: tuple[Component, ...] = (zone, Access(pool=mobile).named("available_tmem216_access"))
 # Closed assembly pulse alongside l11_tulp3, one site per recruited unit.
 start: dict[Stock, Quantity] = {mobile: 0 * U, scaffold: 0 * U, occupied: 0 * U}

@@ -42,6 +42,10 @@ parts: tuple[Component, ...] = (
     Crop206(enzyme=mir.processor, primary=primary, hairpin=hairpin),
     mir.GuideRelease(enzyme=mir.d.active, substrate=hairpin, held=held, product=guide).named("dice_mir206"),
     Access(pool=loaded).named("mir206_loaded_access"),
+    # The miR-206 promoter here, the CDK4 hold of l12b_cdk4_myod1 and the
+    # TGFBR3 E-box of l04_tgfbr3_myod all draw the competent dimer, so
+    # its one policy sits here with its declaration.
+    Access(pool=myod).named("competent_myod_dimer_access"),
     risc.Mecp2Target(guide=guide, ago2=risc.ago.ago2, loaded=loaded, effector=risc.effector,
                      message=notch.message, bound=bound).named("notch3_mir206_capture"),
 )

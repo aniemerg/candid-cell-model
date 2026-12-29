@@ -99,7 +99,6 @@ parts: tuple[Component, ...] = (
     AccOne(loaded=bound, ligase=ligase, amp=amp, apo=metalled, holo=active, charged=charged,
            atp=atp_c, adp=adp_c, pi=phosphate_c, base=bicarbonate, acetyl=donor, product=malonyl,
            promoter=mig12, citrate=citrate_c),
-    Access(pool=bound).named("cytosolic_hlcs_biotinyl_amp_access"),
     Access(pool=apo).named("apo_acc1_access"),
     Access(pool=active).named("active_acc1_access"),
     # Spent by the HLCS transfer above and by metal release in

@@ -26,7 +26,6 @@ bound = cell.stock(nucleus, "ubr7_ube2e1_ub", U)
 parts: tuple[Component, ...] = (
     Ubr7Transfer(writer=active, charged=charged, occupied=bound, idle=idle,
                  substrate=site, marked=marked),
-    Access(pool=charged).named("charged_ube2e1_access"),
     Access(pool=site).named("h2bk120_access"),
     Access(pool=bound).named("ubr7_complex_access"),
     Access(pool=active).named("ubr7_access"),

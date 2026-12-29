@@ -10,6 +10,7 @@ Include loaded and inbound in the whole cargo balance.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_arf1 import active
 from runs.contributions.l11_copii import er, golgi
 from runs.expression_inventory import cytosol
@@ -55,5 +56,12 @@ free = cell.stock(cytosol, "copi_available_capacity", U)
 loaded = cell.stock(cytosol, "copi_loaded", U)
 inbound = cell.stock(cytosol, "er_bound_surface_protein", U)
 retrieval = CopiRetrieval(arf=active, donor=golgi, free=free, coated=loaded, inbound=inbound, destination=er)
-parts: tuple[Component, ...] = (retrieval,)
+# This capacity is spent by the packaging above and by every borrower of
+# the same pool: p24 return (l11_p24), the ERGIC and cargo retrieval
+# instances (l02_erp44_shuttle, l02_hsp47_ergic, l02_lman1, l02_lrpap1,
+# l02_surf4, l11_sacm1l, l11_surf4_epo, l12_ergic_motor) and the
+# coatomer-bound ARFGAP3 of l08_arfgap3, which holds a unit while bound.
+# Declare the one allocation policy here, in the owner, matching
+# copii_capacity_access in l11_copii.
+parts: tuple[Component, ...] = (retrieval, Access(pool=free).named("copi_capacity_access"))
 start: dict[Stock, Quantity] = {free: 1 * U, loaded: 0 * U, inbound: 0 * U}

@@ -46,6 +46,11 @@ route = ThyroidHalides(pores=active, ca=calcium, ci=chloride_in, co=lumen_cl, ii
 parts: tuple[Component, ...] = (
     route, Access(pool=lumen_cl).named("follicular_chloride_access"),
     Access(pool=lumen_i).named("follicular_iodide_access"),
+    # The surface pore pool is now spent by the retrieval below and by
+    # CLCA4 capture in l08_clca4_ano1, the regulation role the event
+    # assigns, so the two draws need one published split. Declared here
+    # with the stock; no import of that module is added.
+    Access(pool=active).named("thyroid_surface_ano1_access"),
     synthesis(active, 0 * U / T, source="Optional follicular channel pulse."),
     degradation(active, 0.1 / T, source="Assume pendrin-like 10 T residence."),
 )

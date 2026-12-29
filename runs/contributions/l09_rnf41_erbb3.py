@@ -47,9 +47,11 @@ rnf41 = cell.stock(cytosol, "available_rnf41", U)
 docked = cell.stock(cytosol, "rnf41_surface_erbb3", U)
 parts: tuple[Component, ...] = (
     synthesis(rnf41, 0 * U / T, source="Optional free RNF41 input. No Translation makes it yet."),
-    degradation(rnf41, 0.5 / T, source=(
-        "Assume a 2 T free lifetime, five times shorter than the usual 10 T, for a "
-        "ligase that tags itself. The rate absorbs self-ubiquitination and USP8 rescue.")),
+    degradation(rnf41, 0.1 / T, source=(
+        "Assume the usual 10 T free-ligase lifetime. The former 2 T here stood for "
+        "self-ubiquitination and USP8 rescue, which l09_usp8_rnf41 now resolves as "
+        "explicit reactions (R-HSA-1358795, PMID 17210635), so this rate no longer "
+        "absorbs them and covers other routes only.")),
     Access(pool=rnf41).named("l09_available_rnf41_access"),
     NrdpReceptorDocking(inhibitor=rnf41, partner=receptor, bound=docked).named("l09_rnf41_erbb3_docking"),
     # One policy for the docked stock, published by its owner for the tagging step to share.

@@ -7,6 +7,7 @@ term and include removed kinase in phosphate balances over time.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.l01_pak3 import active as pak3
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_ireb2 import pair, cdc14a
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -89,6 +90,9 @@ route = Erk3Relay(upstream=pak3, latent=latent, active=active, substrate=target,
                   downstream=mk5, atp=atp_c, adp=adp_c, stable_active=both)
 parts: tuple[Component, ...] = (
     route,
+    # N-terminal tagging in l09_mapk6_nterm draws on the latent kinase
+    # beside the relay, the mitotic route and the loss below.
+    Access(pool=latent).named("available_mapk6_access"),
     MitoticErk3(kinase=pair, eraser=cdc14a, upstream=pak3, plain=latent, primed=active,
                 stable=stable, both=both, atp=atp_c, adp=adp_c, pi=phosphate_c),
     degradation(stable, 0.05 / T, source="Assumed twofold mitotic stabilization."),

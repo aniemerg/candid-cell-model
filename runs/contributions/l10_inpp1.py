@@ -18,7 +18,10 @@ class InositolOnePhosphatase(Component):
         "Borrow calf brain Km 4-5 micromolar (PMID 2824473), taking "
         "4.5 micromolar at assumed 0.4 micromolar/U matching the "
         "BPNT1 bisphosphate midpoint. Borrow BPNT1 maximum 1/T. "
-        "Exclude Ins(1,3,4)P3 in this Ins(1,4,5)P3-derived cohort."
+        "Ins(1,3,4)P3 was excluded from this Ins(1,4,5)P3-derived "
+        "cohort; l05_inpp1 now adds it on this same enzyme pool, so "
+        "the two substrates compete and no Ins(1,3,4)P3 constant is "
+        "available to tell them apart."
     )
     enzyme: Stock = reads_amount(U)
     bis: Stock = reads_amount(U)
