@@ -2,13 +2,17 @@ import pytest
 
 from cellmodel import T, U
 from runs import expression_inventory as ex, shared_cell as sc
-from runs.contributions import l04_ejc as ejc, translation
+from runs.contributions import destinations, l04_ejc as ejc, translation
 from tests.test_shared_cell import amount, settled
 
 
 def test_message_competition_and_reader_return():
     # Vary starting demand without assuming either gene stops producing RNA.
-    base = sc.expanded.changing({ex.aldh2_mrna: 1 * U}, label="ALDH2 pulse")
+    # Keep downstream shared allocation away from an unresolved empty-pool
+    # boundary in every arm. These synthetic product seeds are held fixed.
+    base = sc.expanded.changing({
+        ex.aldh2_mrna: 1 * U, ex.actb_protein: 1 * U, destinations.tetramer: 1 * U,
+    }, label="ALDH2 pulse")
     both = base.changing({ex.actb_mrna: 2 * U}, label="Add ACTB pulse")
     trapped = both.with_parameters({translation.actb.loading: 0 / (U * T)}, label="Hold ACTB readers")
     single, mixed, held = map(settled, (base, both, trapped))
