@@ -50,5 +50,9 @@ parts: tuple[Component, ...] = (
                 association=2 / (U * T)).named("l07_serpine1_men1_smad3_contact"),
     pai.PaiOutput(productive=ac.productive, actb=pai.tx.actb_available, aldh2=pai.tx.aldh2_available,
                   available=occupied, message=pai.message).named("l07_serpine1_men1_smad3_output"),
+    # Release above and the TGIF1 mask of l04_tgif1, added for R-HSA-2106586,
+    # both draw the SMAD-occupied SERPINE1 site. Its one policy sits here
+    # with its declaration and start.
+    RemodelerAccess(pool=occupied).named("l07_serpine1_men1_smad3_occupied_access"),
 )
 start: dict[Stock, Quantity] = {menin: 1 * U, complex_: 0 * U, occupied: 0 * U}
