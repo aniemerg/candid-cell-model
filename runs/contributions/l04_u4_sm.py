@@ -78,5 +78,5 @@ parts: tuple[Component, ...] = (
     U4SmRing(carrier=gemin5, presented=presented, machine=smn, efg=trimer, early=early, late=dimer, rna=rna, bound=bound,
              waiting=waiting, product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, bound, waiting)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, presented, bound, waiting)}
 
