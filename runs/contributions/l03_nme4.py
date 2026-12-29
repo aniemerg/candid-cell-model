@@ -6,6 +6,8 @@ pores with cytosolic nucleotides. No matrix entry assumed.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_dctd import dtdp, dttp
+from runs.contributions.l04_nudt16 import idp
+from runs.contributions.l10_itpa import itp
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -18,7 +20,7 @@ class IMSPhosphotransfer(Component):
         "EC 2.7.4.6. Count individual sites on assembled hexamers. "
         "Select dTDP in an ATP-rich pulse, implicit Mg. Choose two "
         "forward steps of 0.5 T each at unit reactants to match "
-        "cytosolic NDPK throughput. Omit reverse exchange."
+        "cytosolic NDPK throughput. Retain dTTP as a forward sink."
     )
     resting: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
@@ -26,11 +28,22 @@ class IMSPhosphotransfer(Component):
     released: Stock = reads_amount(U)
     acceptor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
+    idp: Stock = reads_amount(U)
+    itp: Stock = reads_amount(U)
     rate_constant = parameter(2 / (U * T), nonnegative=True)
     prime = cycle(
         rate=rate_constant * resting * donor,
         per_cycle=[move(1, resting, charged), move(1, donor, released)],
     )
+    # MAR07895 RHEA:30350. Assume the same dilute coefficient for
+    # both inosine directions and ADP return. Share phosphohistidine
+    # with dTDP, permitting net transfer directly from ITP to dTDP.
+    restore = cycle(rate=rate_constant * charged * released,
+                    per_cycle=[move(1, charged, resting), move(1, released, donor)], publish_extent=True)
+    from_itp = cycle(rate=rate_constant * resting * itp,
+                     per_cycle=[move(1, resting, charged), move(1, itp, idp)], publish_extent=True)
+    to_itp = cycle(rate=rate_constant * charged * idp,
+                   per_cycle=[move(1, charged, resting), move(1, idp, itp)], publish_extent=True)
     transfer = cycle(
         rate=rate_constant * charged * acceptor,
         per_cycle=[move(1, charged, resting), move(1, acceptor, product)], publish_extent=True,
@@ -40,12 +53,13 @@ class IMSPhosphotransfer(Component):
 active = cell.stock(cytosol, "ims_nme4_sites", U)
 charged = cell.stock(cytosol, "ims_nme4_phosphohistidine", U)
 route = IMSPhosphotransfer(resting=active, charged=charged, donor=atp_c, released=adp_c,
-                          acceptor=dtdp, product=dttp)
+                          acceptor=dtdp, product=dttp, idp=idp, itp=itp)
 parts: tuple[Component, ...] = (
+    Access(pool=charged).named("charged_nme4_access"),
     route, Access(pool=dtdp).named("dtdp_access"), Access(pool=active).named("nme4_access"),
     synthesis(active, 0 * U / T, source="Optional assembled NME4 pulse."),
     degradation(active, 0.05 / T, source="Assume DTYMK lifetime for resting sites."),
 )
 # Vary NME4 at equal dTMP. dTTP can inhibit DCTD. ADP formed here
-# equals cumulative transfers plus phosphate retained on charged sites.
+# equals dTTP formed plus net ITP formed and change in charged sites.
 start: dict[Stock, Quantity] = {active: 0 * U, charged: 0 * U}
