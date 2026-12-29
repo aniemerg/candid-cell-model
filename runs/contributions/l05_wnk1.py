@@ -45,6 +45,8 @@ parts: tuple[Component, ...] = (
     Oxsr1(free=wnk, resting=idle, primed=kinase, nkcc=transporter, marked=active, atp=atp_c, adp=adp_c),
     Access(pool=wnk).named("wnk1_access"),
     Access(pool=idle).named("oxsr1_activation_access"),
+    # Loss shares active OXSR1 with RELL2 docking in l02_rell2.
+    Access(pool=kinase).named("active_oxsr1_access"),
     *(synthesis(s, 0 * U / T, source="Optional pulse in a transporter-expressing cell.") for s in (wnk, idle)),
     *(degradation(s, 0.1 / T, source="Assume SPAK 10 T residence.") for s in (wnk, idle, kinase)),
 )
