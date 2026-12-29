@@ -57,6 +57,10 @@ class PurineNine(Component):
 
 
 active = cell.stock(matrix, "competent_trmt10c", U)
+# Mathieson PMID 29449567 Data 2 row 5077, non-dividing primary human
+# hepatocytes, 63.063 and 63.905 h, gene level. Use the mean at the
+# local 10 min/T clock. Replaces a borrowed 10 T lifetime.
+loss = 0.693147 / (63.484 * 6 * T)
 unmarked = cell.stock(matrix, "mt_lys_before_m1a9", U)
 paired = cell.stock(matrix, "trmt10c_pair_sdr5c1_tetramer", U)
 ile = cell.stock(matrix, "mt_ile_before_m1g9", U)
@@ -66,9 +70,11 @@ parts: tuple[Component, ...] = (
     ReaderAssembly(reader=active, partner=sdr5c1, paired=paired),
     Access(pool=active).named("free_trmt10c_access"),
     Access(pool=sdr5c1).named("free_sdr5c1_access"),
+    # l03_rna19 also draws assembled readers into CPX-2240 with ELAC2.
+    Access(pool=paired).named("trmt10c_sdr5c1_platform_access"),
     writer,
-    synthesis(active, 0.1 * U / T, source="Balance unit TRMT10C delivery."),
-    degradation(active, 0.1 / T, source="Borrow SDR5C1 mean life of 10 T."),
+    synthesis(active, loss * (1 * U), source="Balance unit free TRMT10C."),
+    degradation(active, loss, source="Whole-cell TRMT10C half-life proxy above."),
 )
 # Vary TRMT10C at fixed unit RNA input. Each SAH produced by this
 # route accounts for one new PUS1 substrate destined for KARS1.
