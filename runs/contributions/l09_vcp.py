@@ -56,12 +56,11 @@ loss = degradation(motor, 0.1 / T, source="Assume motor lifetime 10 T, slow rela
 extraction = Extraction(motor=motor, attached=attached, released=released, atp=atp_c, adp=adp_c)
 delivery = er.Delivery(extracted=released, available=p.free, occupied=occupied).named("vcp_delivery")
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_vcp_clients")
-# The unloaded hexamer is spent by SVIP retention in l09_svip and by the
-# ATXN3 contact of l06b_atxn3_vcp, R-HSA-5688834, so the reserve adaptor
-# recruitment draws on now has more than one claimant and needs one shared
-# ceiling, declared with the stock. No import of either module is added.
-parts: tuple[Component, ...] = (supply, loss, extraction, delivery, processing,
-                                p.Access(pool=hexamer).named("unloaded_vcp_hexamer_access"))
+# The unloaded hexamer is spent by SVIP retention in l09_svip and now also
+# by the ATXN3 contact of l06b_atxn3_vcp, R-HSA-5688834. Its one shared
+# ceiling is already declared, in l09_hsf1, and covers that co-user too,
+# so no second policy is added here.
+parts: tuple[Component, ...] = (supply, loss, extraction, delivery, processing)
 # Synthetic initial motor abundance. No added pulse in the reference cell.
 start: dict[Stock, Quantity] = {
     hexamer: 0.5 * U, motor: 1 * U, attached: 0 * U, released: 0 * U, occupied: 0 * U, products: 0 * U,
