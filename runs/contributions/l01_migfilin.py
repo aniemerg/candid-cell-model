@@ -8,6 +8,7 @@ without assigning another ACTB unit to an existing polymer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_kindlin import bound
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,5 +54,10 @@ route = MigfilinRecruitment(
     adhesion=bound, adaptor=migfilin, recruited=recruited,
     crosslinker=filamin, polymer=filament, bridge=bridged,
 )
-parts: tuple[Component, ...] = (route,)
+# The accessible filamin dimers are spent by the bridge here, by the
+# two-actin crosslink of l01_flna and by FILIP1 in l02_filip1_flna.
+# One policy for all three, with the declaration.
+parts: tuple[Component, ...] = (
+    route, Access(pool=filamin).named("migfilin_accessible_filamin_access"),
+)
 start: dict[Stock, Quantity] = {migfilin: 0 * U, recruited: 0 * U, filamin: 0 * U, bridged: 0 * U}
