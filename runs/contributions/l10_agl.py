@@ -12,6 +12,8 @@ from cellmodel import (
 )
 from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l10_fbp2 import f6p
+from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_glycogen import glycogen
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -42,21 +44,28 @@ class Debranching(Component):
 class GlucoseTrapping(Component):
     source = (
         "Human HK1 UniProt P19367 catalytic activity and product inhibition "
-        "(PMID 1637300). Assume Mg and H+ buffered, half inhibition at 1 U "
-        "G6P and one T trapping time at unit enzyme and ATP without inhibition. "
+        "(PMID 1637300). Borrow human erythrocyte competitive Ki ratio "
+        "(PMID 911866, G6P 10.8 vs F6P 160 micromolar) and partial Pi "
+        "relief. Assume equal hexose scaling, Mg and H+ buffered, half "
+        "inhibition at 1 U G6P in the dilute ATP limit. Assume 1 U "
+        "midpoints for ATP and Pi and residual half sensitivity with Pi. "
+        "Omit direct high Pi inhibition in this released Pi regime. "
         "Share up to two cytosolic glucose pools per T with GLUT4 efflux."
     )
     active: Stock = reads_amount(U)
     sugar: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
+    isomer: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     inhibition = parameter(1 / U, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(sugar, capacity=ceiling * sugar, grant=proportional)
+    _feedback = inhibition * (product + (10.8 / 160) * isomer) * (1 * U + 0.5 * pi) / (1 * U + pi)
     trap = cycle(
-        rate=activity * active * sugar * donor / (1 + inhibition * product),
+        rate=2 * activity * active * sugar * donor / (1 + donor / (1 * U) + _feedback),
         per_cycle=[spend(1, sugar), spend(1, donor), form(1, product), form(1, released)],
         publish_extent=True,
     )
@@ -68,7 +77,8 @@ branch = cell.stock(cytosol, "limit_dextrin_four_residue_branches", U)
 stub = cell.stock(cytosol, "glycogen_single_residue_stubs", U)
 g6p = cell.stock(cytosol, "glucose_6_phosphate", U)
 debranch = Debranching(active=agl, branch=branch, stub=stub, linear=glycogen, sugar=glucose)
-kinase = GlucoseTrapping(active=hk1, sugar=glucose, product=g6p, donor=atp_c, released=adp_c)
+kinase = GlucoseTrapping(active=hk1, sugar=glucose, product=g6p, donor=atp_c, released=adp_c,
+                         isomer=f6p, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     debranch, kinase,
     *(part for enzyme in (agl, hk1) for part in (
