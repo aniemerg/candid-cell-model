@@ -1,0 +1,63 @@
+"""Adhesion pulse. Compare ARF5-dependent beta1 uptake and ARF6-GTP
+as EB2 varies at matched MAP4K4. Count occupied EB2 and kinase in
+both totals. Each marked IQSEC1 retains one phosphate and leaves the
+ARF5 cohort until the end of this pulse. No second GEF supply.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l01_ska2 import SkaPairing
+from runs.contributions.l02_arap2 import active, mobile
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_cyclase import gtp, gdp
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l11_iqsec1 import gef
+from runs.contributions.l12_tuba1b import interface
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class EbTwoDelivery(SkaPairing):
+    source = (
+        "PMID 25490267 keratinocyte EB2:MAP4K4 association. Assume "
+        "one kinase per EB2 dimer with 1/(U T) capture and 0.5/T release."
+    )
+
+
+class AdhesionExchange(Component):
+    source = (
+        "PMID 25490267 MAP4K4-dependent IQSEC1 phosphorylation in cells "
+        "and ARF6 activation. Model one effective transfer, allowing "
+        "indirect action. Use growing interfaces as delivery cue at 1 U "
+        "half-scale. Assume transient ARF6 specificity, 1/(U² T) marking "
+        "and exchange matching ARF5 activation at unit GTP."
+    )
+    kinase: Stock = reads_amount(U)
+    ends: Stock = reads_amount(U)
+    unmarked: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    resting: Stock = reads_amount(U)
+    switched: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    transfer = parameter(1 / (U * U * T), nonnegative=True)
+    activation = parameter(1 / (U * U * T), nonnegative=True)
+    write = cycle(rate=transfer * kinase * unmarked * atp * ends / (1 * U + ends),
+                  per_cycle=[move(1, unmarked, marked), move(1, atp, adp)], publish_extent=True)
+    exchange = cycle(rate=activation * marked * resting * donor,
+                     per_cycle=[move(1, resting, switched), move(1, donor, released)], publish_extent=True)
+
+
+eb2, kinase, pair, marked = states = tuple(cell.stock(cytosol, name, U) for name in
+    ("mapre2_dimer", "available_map4k4", "eb2_map4k4", "adhesion_iqsec1_p"))
+parts: tuple[Component, ...] = (
+    EbTwoDelivery(first=eb2, second=kinase, pair=pair),
+    AdhesionExchange(kinase=pair, ends=interface, unmarked=gef, marked=marked, resting=mobile,
+                     switched=active, atp=atp_c, adp=adp_c, donor=gtp, released=gdp),
+    Access(pool=kinase).named("map4k4_access"),
+    Access(pool=gef).named("unmarked_iqsec1_access"),
+    synthesis(kinase, 0 * U / T, source="Optional adhesion MAP4K4 input."),
+    degradation(kinase, 0.1 / T, source="Borrow free IQSEC1 lifetime of 10 T."),
+)
+start: dict[Stock, Quantity] = {s: 0 * U for s in states}
