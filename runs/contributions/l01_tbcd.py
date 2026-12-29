@@ -11,6 +11,9 @@ one alpha GTP and one beta GDP. Each exchange releases one free GDP.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_tbca import held, tbca
+from runs.contributions.l01_tbcb import AlphaHandoff, tbcb, held as alpha_held, resting
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_tbce import c as tbcc
 from runs.contributions.l06_ift74 import soluble
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
@@ -69,9 +72,28 @@ class CofactorTransfer(Component):
     )
 
 
+class DimerHydrolysis(Component):
+    source = (
+        "PMID 20740604 recombinant human TBCD with TBCC stimulates "
+        "beta GTP hydrolysis in soluble heterodimers in vitro. Model "
+        "the dilute reaction at 0.1/(U² T), one tenth the unit handoff "
+        "scale, with rapid release. Reuse D-containing sites, exclude "
+        "ARL2-bound D. Water buffered. The dimer already carries GTP."
+    )
+    available: Stock = reads_amount(U)
+    catalyst: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    activity = parameter(0.1 / (U * U * T), nonnegative=True)
+    hydrolyze = cycle(rate=activity * available * catalyst * loaded,
+                      per_cycle=[spend(1, loaded), form(1, product), form(1, pi)],
+                      publish_extent=True)
+
+
 waiting = cell.stock(cytosol, "tbcd_beta_tubulin_gtp", U)
-tbcc = cell.stock(cytosol, "active_tbcc", U)
-resting = cell.stock(cytosol, "tubulin_alpha_gtp_beta_gdp", U)
+alpha_route = AlphaHandoff(chain=alpha.intermediate, carrier=tbcb, held=alpha_held, partner=waiting,
+                           catalyst=tbcc, available=sites, dimer=resting, pi=phosphate_c)
 route = CofactorTransfer(
     donor=held, carrier=tbca, available=sites, waiting=waiting, partner=alpha.intermediate,
     catalyst=tbcc, resting=resting, dimer=soluble, gtp=gtp, gdp=gdp, pi=phosphate_c,
@@ -79,8 +101,10 @@ route = CofactorTransfer(
 # Compare waiting D occupancy and IFT74 supply at equal GTP with
 # varying active C. Liver total copies do not resolve this fraction.
 parts: tuple[Component, ...] = (
-    route,
-    synthesis(tbcc, 0.05 * U / T, source="Balance the illustrative unit handoff capacity."),
+    route, alpha_route,
+    DimerHydrolysis(available=sites, catalyst=tbcc, loaded=soluble, product=resting, pi=phosphate_c),
+    Access(pool=tbcc).named("free_tbcc_access"),
+    synthesis(tbcc, 0.05 * U / T, source="Approach unit free TBCC from the l12_tbce zero start."),
     degradation(tbcc, 0.05 / T, source="Match pooled folding cofactors' 20 T lifetime."),
 )
-start: dict[Stock, Quantity] = {waiting: 0 * U, resting: 0 * U, tbcc: 1 * U}
+start: dict[Stock, Quantity] = {waiting: 0 * U}

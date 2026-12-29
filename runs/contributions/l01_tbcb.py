@@ -6,9 +6,6 @@ occupied D. Pairing hydrolyzes the beta nucleotide and sends the GDP
 dimer to existing exchange. Free plus loaded B is fixed on this interval.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l01_tbcd import waiting, resting, tbcc
-from runs.contributions.l10_nak import phosphate_c
-from runs.contributions.l12_tubulin_cct import alpha, sites
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -50,7 +47,7 @@ class AlphaHandoff(Component):
 
 tbcb = cell.stock(cytosol, "free_tbcb", U)
 held = cell.stock(cytosol, "tbcb_alpha_tubulin_gtp", U)
-route = AlphaHandoff(chain=alpha.intermediate, carrier=tbcb, held=held, partner=waiting,
-                     catalyst=tbcc, available=sites, dimer=resting, pi=phosphate_c)
-parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {tbcb: 0 * U, held: 0 * U}
+# Wire both handoffs in l01_tbcd after l12_tbce has defined shared TBCC.
+resting = cell.stock(cytosol, "tubulin_alpha_gtp_beta_gdp", U)
+parts: tuple[Component, ...] = ()
+start: dict[Stock, Quantity] = {tbcb: 0 * U, held: 0 * U, resting: 0 * U}
