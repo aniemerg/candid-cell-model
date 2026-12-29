@@ -53,6 +53,8 @@ for name, site, sugar, product, released in (
     ("b4galt4", lc3, gal, nlc4, udp),
 ):
     enzyme = golgi_stock("active_" + name)
+    if name == "b4galt4":
+        b4galt4 = enzyme
     amount = 0.5 if name in ("b4galt3", "b4galt4") else 1
     start[enzyme] = amount * U
     parts += (
