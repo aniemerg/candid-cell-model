@@ -13,7 +13,7 @@ from runs.contributions.l09_atp6ap2 import v1
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class C1Recruitment(Component):
@@ -38,7 +38,9 @@ parts: tuple[Component, ...] = (
     C1Recruitment(c1=c1, partial=partial, complete=v1),
     Access(pool=c1).named("atp6v1c1_access"),
     Access(pool=v1).named("spare_v1_access"),
-    synthesis(c1, 0 * U / T, source="Optional pulse as for spare V0."),
+    # Supply now comes from translation of the MITF-M-driven message in
+    # l09_mitf_atp6v1c1 (R-HSA-9858912, PMID 26092939), which owns it; the
+    # former zero-rate input here is removed so there is one owner.
     degradation(c1, 0.1 / T, source="Assume 10 T free lifetime, five recruitment times at 1 U."),
 )
 start: dict[Stock, Quantity] = {c1: 0 * U, partial: 0 * U}
