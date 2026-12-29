@@ -4,6 +4,7 @@ one TIMM29 and one AGK plus associated small TIM complement
 per new groove. Keep resident partners separate from itinerant
 client slots. Assume membrane insertion after TOM passage is
 rapid at permissive potential. Matrix indexes the inner membrane.
+l03_timm10b forms the complement from the TIM9-TIM10-TIM10B hexamer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions import translation as tr
