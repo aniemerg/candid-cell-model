@@ -31,7 +31,7 @@ class Tc10CalBinding(SkaPairing):
 
 class Tc10CalReturn(Component):
     source = (
-        "PMID 15546864 TC10 moves CAL toward the plasma membrane. "
+        "R-HSA-5627071. PMID 15546864 TC10 moves CAL toward the plasma membrane. "
         "Assume 1 T delivery of the held channel to the surface, the "
         "scale of STX6 sorting in l11_gopc, returning GOPC and "
         "RHOQ-GTP. Carrier and SNARE use on this return are lumped."
