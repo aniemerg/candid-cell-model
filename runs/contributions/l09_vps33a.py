@@ -53,6 +53,9 @@ parts: tuple[Component, ...] = (
     Access(pool=site).named("hops_endosomal_access"),
     Access(pool=docked).named("stx7_docked_access"),
     Access(pool=held).named("vps33a_held_access"),
+    # HOPS completion and CORVET core completion (l11b_corvet) both draw
+    # on free VPS33A, the subunit the two tethers share.
+    Access(pool=subunit).named("vps33a_subunit_access"),
     HopsFusion(subunit=subunit, remainder=remainder, tether=site, cargo=docked,
                held=held, slot=ready, spent=spent, lumen=delivered, cis=cis),
 )

@@ -42,6 +42,9 @@ pair = cell.stock(cytosol, "vps11_vps39", U)
 parts: tuple[Component, ...] = (
     HopsPrecursor(v16=v16, v18=enzyme, v41=adaptor, trio=trio, pair=pair, precursor=remainder),
     Access(pool=enzyme).named("vps18_access"),
+    # HOPS precursor capture and CORVET core assembly (l11b_corvet) both
+    # draw on free VPS16. The owner holds its one allocation policy.
+    Access(pool=v16).named("vps16_access"),
     Access(pool=adaptor).named("vps41_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (v16, trio, pair)}
