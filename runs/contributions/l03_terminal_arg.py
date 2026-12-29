@@ -1,8 +1,8 @@
 """R-HSA-5389857. Choose a cognate Arg codon just before the
 canonical stop of l03_gfm1. The catalytic center belongs to the
 assembled mitochondrial 55S, not to a separate free protein. Input
-includes mRNA and a P-site peptidyl-tRNA. Reserve TUFM and its GTP
-with the aminoacyl-tRNA only upon delivery. Omit rejection and proofreading.
+includes mRNA and a P-site peptidyl-tRNA. R-HSA-5389845 PMID 19524667. Resolve free
+ternary complex before docking. Omit rejection and proofreading.
 R-HSA-5419269 and P43897 support TSFM-driven GDP release. Follow
 R-HSA-5419268 for displacement upon GTP rebinding. P43897 also
 describes retention through hydrolysis, an alternative left out here.
@@ -54,16 +54,18 @@ class TerminalTransfer(Component):
     docked: Stock = reads_amount(U)
     accommodated: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    capture = parameter(1 / (U * U * U * T), nonnegative=True)
+    ternary: Stock = reads_amount(U)
+    capture = parameter(1 / (U * U * T), nonnegative=True)
     chemistry = parameter(1 / T, nonnegative=True)
-    deliver = cycle(rate=capture * waiting * carrier * charged * gtp,
-                    per_cycle=[move(1, waiting, docked), spend(1, charged),
-                               spend(1, gtp), spend(1, carrier)], publish_extent=True)
-    again = parameter(1 / (U * U * T), nonnegative=True)
-    repeat = cycle(rate=again * waiting * ready * charged,
-                   per_cycle=[move(1, waiting, docked), spend(1, charged),
-                              spend(1, ready)],
+    deliver = cycle(rate=capture * carrier * charged * gtp,
+                    per_cycle=[move(1, charged, ternary), spend(1, gtp), spend(1, carrier)],
+                    publish_extent=True)
+    again = parameter(1 / (U * T), nonnegative=True)
+    repeat = cycle(rate=again * ready * charged,
+                   per_cycle=[move(1, charged, ternary), spend(1, ready)],
                    publish_extent=True)
+    dock = cycle(rate=again * waiting * ternary,
+                 per_cycle=[move(1, waiting, docked), spend(1, ternary)], publish_extent=True)
     turnover = parameter(1 / T, nonnegative=True)
     hydrolyze = cycle(rate=turnover * docked,
                       per_cycle=[move(1, docked, accommodated), form(1, spent), form(1, pi)],
@@ -73,6 +75,7 @@ class TerminalTransfer(Component):
 
 
 waiting = cell.stock(matrix, "terminal_arg_open_a_site_55s", U)
+ternary = cell.stock(matrix, "tufm_gtp_arg_trna", U)
 docked = cell.stock(matrix, "terminal_arg_tufm_gtp_55s", U)
 accommodated = cell.stock(matrix, "terminal_arg_accommodated_55s", U)
 tsfm = cell.stock(matrix, "active_tsfm", U)
@@ -86,19 +89,18 @@ pair = cell.stock(matrix, "tufm_tsfm", U)
 loss = 0.693147 / (74.3655 * 6 * T)
 parts: tuple[Component, ...] = (
     TerminalTransfer(waiting=waiting, charged=loaded, carrier=factor, gtp=gtp, spent=spent, ready=ready,
-                     pi=phosphate, accommodated=accommodated, docked=docked, product=before),
+                     pi=phosphate, ternary=ternary, accommodated=accommodated, docked=docked, product=before),
     FactorExchange(enzyme=tsfm, spent=spent, open_pair=pair, nucleotide=gdp, incoming=gtp, ready=ready),
     Access(pool=tsfm).named("tsfm_access"),
-    Access(pool=waiting).named("terminal_arg_delivery_access"),
     synthesis(tsfm, loss * (1 * U), source="Balance unit free exchange factor."),
     degradation(tsfm, loss, source="Hepatocyte half-life proxy above."),
     Access(pool=loaded).named("matrix_arginyl_trna_access"),
 )
 # With limiting GTP one TUFM:TSFM pair withholds one exchange
 # factor from GDP release. Each ready TUFM already holds its GTP.
-# At fixed waiting cohort vary RARS2. Each accommodation diverts
+# At fixed waiting cohort vary RARS2. Each ternary diverts
 # one charged Arg from generic extension until GFM2 recycling.
 # Both tRNAs remain on the same particle during peptide transfer.
 start: dict[Stock, Quantity] = {
-    docked: 0 * U, waiting: 0 * U, accommodated: 0 * U, tsfm: 1 * U, spent: 0 * U, pair: 0 * U, ready: 0 * U,
+    ternary: 0 * U, docked: 0 * U, waiting: 0 * U, accommodated: 0 * U, tsfm: 1 * U, spent: 0 * U, pair: 0 * U, ready: 0 * U,
 }
