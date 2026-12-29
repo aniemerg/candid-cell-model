@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional,
 from runs.contributions import l09_pcsk9 as client
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import free
 from runs.contributions.l11_sar1b import LipoproteinExit, gef, site
 from runs.expression_inventory import cytosol
@@ -46,6 +47,10 @@ route = SelectedExport(gef=gef, resting=resting, active=active, gtp=gtp, gdp=gdp
                        loaded=loaded, outbound=outbound, golgi=client.golgi)
 parts: tuple[Component, ...] = (
     route, ExportAllocation(cargo=client.mature, receptor=site),
+    # The SEC24C, SEC24D and SEC24A/B sorting routes and this one all spend
+    # ER SAR1A-GTP. It carried no allocation policy for those simultaneous
+    # draws; the owner holds the single ceiling for it.
+    Access(pool=active).named("er_sar1a_gtp_access"),
     synthesis(resting, 0 * U / T, source="Supply a GDP-loaded SAR1A pulse only."),
     degradation(resting, 0.1 / T, source="Borrow SAR1B 10 T lifetime for the GDP form."),
 )
