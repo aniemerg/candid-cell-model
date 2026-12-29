@@ -19,27 +19,66 @@ from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
+# Reactome R-HSA-8852128. Keep a single nuclear loading path for
+# all RAD6Charging users, including other E2 classes. UBA1 total
+# includes adenylate and thioester. Each holds one ubiquitin, and
+# the adenylate retains one AMP equivalent until thioester formation.
+adenylate = cell.stock(nucleus, "uba1_ub_adenylate", U)
+thioester = cell.stock(nucleus, "uba1_ub_thioester", U)
+
+
+class NuclearActivation(Component):
+    source = (
+        "R-HSA-8852128, PMID 6277905 and PMID 8010951. Track the "
+        "first activation cycle, omitting second adenylation before "
+        "E2 transfer as in l09_uba1. Assume rapid nuclear access to "
+        "Ub, ATP and nucleotide products. Split the original 1 T "
+        "unit-input lag equally across adenylation, thiol capture "
+        "and E2 handoff. Only free E1 can retire."
+    )
+    enzyme: Stock = reads_amount(U)
+    ub: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
+    ppi: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    activation = parameter(3 / (U * U * T), nonnegative=True)
+    conversion = parameter(3 / T, nonnegative=True)
+    adenylate_ub = cycle(rate=activation * enzyme * ub * atp,
+                         per_cycle=[spend(1, enzyme), spend(1, ub), spend(1, atp),
+                                    form(1, intermediate), form(1, ppi)], publish_extent=True)
+    conjugate = cycle(rate=conversion * intermediate,
+                      per_cycle=[spend(1, intermediate), form(1, loaded), form(1, amp)],
+                      publish_extent=True)
+
+
 class RAD6Charging(Component):
     source = (
-        "PMID 17597759 motivates explicit E1 identity. Assume fast nuclear "
-        "access to cytosolic free ubiquitin and ATP. Pool ubiquitin activation "
-        "and E2 transfer with rapid UBA1 recycling. Use 1 T mean loading "
-        "at unit partners as in l09_uba6. No direct use of E2 donor packages."
+        "PMID 17597759. UBA1 transfers one Ub to one E2, returning "
+        "free E1. All nuclear E2s compete for a common thioester. "
+        "Use 1/3 T handoff at unit free E2 before allocation."
     )
     e1: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
-    ub: Stock = reads_amount(U)
-    atp: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
-    amp: Stock = reads_amount(U)
-    ppi: Stock = reads_amount(U)
-    loading = parameter(1 / (U * U * U * T), nonnegative=True)
+    donor: Stock = reads_amount(U)
+    loading = parameter(3 / (U * T), nonnegative=True)
     charge = cycle(
-        rate=loading * e1 * free * ub * atp,
-        per_cycle=[spend(1, free), spend(1, ub), spend(1, atp),
-                   form(1, charged), form(1, amp), form(1, ppi)],
+        rate=loading * donor * free,
+        per_cycle=[spend(1, donor), spend(1, free), form(1, e1), form(1, charged)],
         publish_extent=True,
     )
+
+    def __init__(self, *, e1: Stock, free: Stock, charged: Stock, ub: Stock,
+                 atp: Stock, amp: Stock, ppi: Stock) -> None:
+        # Existing E2 callers specify their activation pools. They must
+        # match the shared upstream reaction now paying the ATP cost.
+        required = (activation.enzyme, activation.ub, activation.atp, activation.amp, activation.ppi)
+        if any(given.key != shared.key
+               for given, shared in zip((e1, ub, atp, amp, ppi), required)):
+            raise ValueError("Nuclear E2 loading requires the common UBA1 activation pools")
+        super().__init__(e1=e1, free=free, charged=charged, donor=thioester)
 
 
 class H2BTransfer(Component):
@@ -97,11 +136,15 @@ charged = cell.stock(nucleus, "charged_ube2a", U)
 ligase = cell.stock(nucleus, "active_rnf20_rnf40", U)
 site = cell.stock(nucleus, "free_h2bk120", U)
 marked = cell.stock(nucleus, "h2bk120ub", U)
+activation = NuclearActivation(enzyme=e1, ub=ubiquitin, atp=atp_c, amp=amp, ppi=ppi,
+                               intermediate=adenylate, loaded=thioester)
 charging = RAD6Charging(e1=e1, free=free, ub=ubiquitin, atp=atp_c, charged=charged, amp=amp, ppi=ppi)
 writer = H2BTransfer(paf=paf, wac=wac, scaffold=scaffold, bound=bound,
                      charged=charged, free=free, ligase=ligase, pol=productive, site=site, marked=marked)
 parts: tuple[Component, ...] = (
     Access(pool=ligase).named("rnf20_access"), Access(pool=scaffold).named("paf_wac_access"),
+    activation, Access(pool=e1, ceiling=4 / T).named("nuclear_uba1_access"),
+    Access(pool=thioester, ceiling=3 / T).named("nuclear_uba1_thioester_access"),
     charging, writer, Access(pool=free).named("ube2a_access"),
     *(synthesis(s, 0.05 * U / T, source="Assume steady replacement at unit abundance.")
       for s in (e1, free, ligase)),
@@ -110,6 +153,7 @@ parts: tuple[Component, ...] = (
 )
 # Add a ubiquitin pulse to compare allocation to UBA6 versus UBA1.
 start: dict[Stock, Quantity] = {
+    adenylate: 0 * U, thioester: 0 * U,
     paf: 1 * U, wac: 1 * U, scaffold: 0 * U, bound: 0 * U,
     e1: 1 * U, free: 1 * U, charged: 0 * U, ligase: 1 * U, site: 1 * U, marked: 0 * U,
 }
