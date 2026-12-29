@@ -9,6 +9,7 @@ each nuclear complex. Keep the SMAD5 cohort closed like SMAD1.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_acvr2a import activated, atp_c, adp_c
 from runs.contributions.l07_smad import smad4
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -44,5 +45,7 @@ trimer = cell.stock(nucleus, "smad5_smad4_trimer", U)
 parts: tuple[Component, ...] = (
     SMAD5Response(receptor=activated, resting=resting, marked=marked,
                   partner=smad4, trimer=trimer, atp=atp_c, adp=adp_c),
+    # Marked SMAD5 is also held at the envelope in l05_tmem53. One policy, owned here.
+    Access(pool=marked).named("l09_phospho_smad5_access"),
 )
 start: dict[Stock, Quantity] = {resting: 0 * U, marked: 0 * U, trimer: 0 * U}
