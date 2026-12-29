@@ -48,6 +48,8 @@ parts: tuple[Component, ...] = (
     Ube2e1Loading(e1=e1, free=idle, ub=ubiquitin, atp=atp_c, charged=charged, amp=amp, ppi=ppi),
     WriterEngagement(writer=active, charged=charged, occupied=bound, idle=idle, substrate=h2a, marked=h2aub),
     Access(pool=idle).named("ube2e1_access"),
+    # TOPORS in l09_topors_p53 draws on the charged enzyme beside the writer here.
+    Access(pool=charged).named("charged_ube2e1_access"),
     Access(pool=bound).named("ube2e1_writer_access"),
     synthesis(idle, 0.025 * U / T, source="Match effective nuclear UBE2D1 supply."),
     degradation(idle, 0.1 / T, source="Borrow nuclear UBE2D1 idle lifetime."),
