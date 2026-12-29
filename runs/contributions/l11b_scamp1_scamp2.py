@@ -89,6 +89,10 @@ parts: tuple[Component, ...] = (
     # Two draws on free SCAMP1, the pairing above and the loss below, so its
     # policy belongs here with the stock.
     Access(pool=scamp1).named("available_scamp1_access"),
+    # Two draws on the pair as well, its own escape above and the ternary
+    # addition in l11b_scamp_ternary, which builds on this complex rather than
+    # pairing the free subunits a second time.
+    Access(pool=complexed).named("scamp1_scamp2_access"),
     synthesis(scamp1, 0.05 * U / T, source="Effective supply holding the declared 0.5 U free "
               "SCAMP1 pool at the loss below. Assumed; the measured 2.43e+05 copies/cell "
               "(PMID 35579278 EV2 Tab3 row 2195) is whole-cell and does not set U."),
