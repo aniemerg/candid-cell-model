@@ -8,6 +8,7 @@ before ring closure. MTHFD1 bears the ATP cost of formate activation.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_shmt1 import thf
 from runs.contributions.l06_mthfs import donor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_paics import aicar
 from runs.contributions.l12_impdh1 import imp
 from runs.expression_inventory import cytosol
@@ -31,12 +32,28 @@ class PurineRingCompletion(Component):
     product: Stock = reads_amount(U)
     transfer = parameter(1 / T, nonnegative=True)
     closure = parameter(1 / T, nonnegative=True)
+    # Human ATIC PMID 10985775 measured transformylase K' 0.024
+    # toward FAICAR + THF. Use this ratio at equal activity scales,
+    # assigning 1/T to the favored direction. MAR04038 supports
+    # reverse cyclohydrolase. Assume 1000:1 closure bias so net
+    # synthesis remains favored at unit stocks. No measured ring K'.
+    formyl_ratio = parameter(0.024, nonnegative=True)
+    open_ratio = parameter(0.001, nonnegative=True)
+    _transfer = (transfer * dimer /
+                 ((1 * U + precursor + intermediate) * (1 * U + formyl + carrier)))
+    _ring = closure * dimer / (1 * U + intermediate + product)
     donate = cycle(
-        rate=transfer * dimer * precursor / (1 * U + precursor) * formyl / (1 * U + formyl),
+        rate=formyl_ratio * _transfer * precursor * formyl,
         per_cycle=[move(1, precursor, intermediate), move(1, formyl, carrier)], publish_extent=True,
     )
+    return_formyl = cycle(
+        rate=_transfer * intermediate * carrier,
+        per_cycle=[move(1, intermediate, precursor), move(1, carrier, formyl)], publish_extent=True,
+    )
+    open_ring = cycle(rate=open_ratio * _ring * product,
+                      per_cycle=[move(1, product, intermediate)], publish_extent=True)
     close_ring = cycle(
-        rate=closure * dimer * intermediate / (1 * U + intermediate),
+        rate=_ring * intermediate,
         per_cycle=[move(1, intermediate, product)], publish_extent=True,
     )
 
@@ -47,6 +64,7 @@ route = PurineRingCompletion(dimer=active, precursor=aicar, formyl=donor, carrie
                              intermediate=faicar, product=imp)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=faicar).named("atic_faicar_access"),
     synthesis(active, 0.05 * U / T, source="Assume assembled supply balancing 1 U dimers."),
     degradation(active, 0.05 / T, source="Borrow PAICS illustrative lifetime 20 T."),
 )
