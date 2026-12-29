@@ -1,102 +1,72 @@
-"""Cyclin D1 ends the p300-bound, acetylated state of RUNX3.
+"""R-HSA-8951442. RUNX3 withholds beta-catenin from the CCND1 promoter.
 
-R-HSA-8952058, with R-HSA-8951951, R-HSA-8951966, R-HSA-8952062 and
-R-HSA-8952069 for the states it needs. Order and sites follow the
-Reactome summations of PMID 24229708 (Cancer Cell 2013): p300 binds
-RUNX3 and acetylates K94 and K171, cyclin D1 binds the acetylated
-complex and displaces p300, then recruits HDAC4, which
-deacetylates RUNX3. The paper itself was not consulted here. PMID
-15138260 reports that acetylation shields RUNX3 from
-ubiquitin-dependent loss. Only free RUNX3 meets MDM2 in l09_runx3,
-so that holds by construction. CBFB and BRD2 have no stock and stay
-implicit in every state, unknown and not zero.
+Tetsu and McCormick 1999 (PMID 10201372) and Shtutman 1999 (PMID
+10318916), both in colon carcinoma cells, make cyclin D1 a target of
+beta-catenin through TCF and LEF-1 sites in its promoter. That
+binding is already in l07_fos_sumo, as one beta-catenin on a
+TAF1-acetylated CCND1 footprint with TCF buffered. It is not built
+again here.
 
-Assume one RUNX3 per p300, cyclin D1 and HDAC4, unit-scale contacts
-with 2 T residence, and displacement that p300 does not reverse.
-Pool the two acetyl transfers into one completion that charges two
-donors. Reactome stops at a RUNX3:cyclin D1:HDAC4 complex. Release
-of all three on deacetylation is assumed so the cohort can cycle.
-HDAC4 is named as the deacetylase. A contribution from its
-associated class I enzyme (l07_hdac4) is not resolved. No rate here
-is measured.
+The event lists one regulator that the cell lacks. Ito 2008 (PMID
+18772112, human colorectal tumours and Runx3 mutant mice) reports a
+ternary complex of RUNX3 with beta-catenin and TCF4 that attenuates
+Wnt signalling. Reactome reads it as keeping the pair off the CCND1
+promoter. No affinity, rate or occupancy is given.
 
-Compare nuclear CDK-free cyclin D1 entry off and on at matched
-RUNX3, p300 and nuclear acetyl-CoA. Cyclin D1 is the limiting
-partner: without it the acetylated complex keeps its p300. Each
-displacement returns one p300 to the pool shared with AUTS2 and
-TAp63 cofactor use, and holds one cyclin D1 away from AR masking
-until HDAC4 resets it. Free RUNX3 for the NOTCH1 coactivator
-contact falls while the cohort cycles. Each round moves two acetyl
-groups from the shared donor to CoA and releases two acetate.
-Implemented, not run.
+Form that complex from nuclear RUNX3 of l09_runx3, nuclear
+beta-catenin of l09_kdm2a and unmodified TCF7L2 of l10_pias4_sumo,
+in one concerted reversible step as for SOX17. The complex binds no
+promoter. So less beta-catenin loads the CCND1 footprint, less CCND1
+reaches eIF4E export and translation in l04_hhex, and less is left
+for AXIN2, NKD2, DKK1, TBL sites and LEF1 at MITF. Held TCF7L2 is
+lost to TBL sites, SOX17, PIAS4 and TNIK. Held RUNX3 is out of reach
+of MDM2 in l09_runx3 until release. LEF1, TCF7L1 and TCF7 as
+alternative partners are left out.
+
+The footprint keeps its buffered TCF, so the explicit TCF7L2 drawn
+here limits the complex but not the footprint. Only the withdrawal
+of beta-catenin reaches CCND1. That mismatch is the older
+approximation and is left in place.
+
+Conditional on an intestinal or gastric epithelial nucleus. RUNX3
+and TCF7L2 start at zero. Compare matched footprints, beta-catenin
+and TCF7L2 with and without RUNX3. Count one RUNX3, one beta-catenin
+and one TCF7L2 per complex. No protein supply or loss is added.
+Implemented and parsed only, not run.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l07_auts2 import p300
-from runs.contributions.l07_ccnd1_ar import free as cyclin
-from runs.contributions.l07_hdac4 import acetate, scaffold as hdac4
-from runs.contributions.l07_hmgn3 import NucleosomeContact
-from runs.contributions.l07_k18 import coa, donor
-from runs.contributions.l07_pbaf import RemodelerAccess
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_kdm2a import client as beta
 from runs.contributions.l09_runx3 import client as runx3
+from runs.contributions.l10_pias4_sumo import tcf
 from runs.nuclear_inventory import cell, nucleus
 
 
-class Runx3Contact(NucleosomeContact):
-    source = "R-HSA-8951951 and R-HSA-8952062. Assume 1/(U T) association and 2 T residence."
-
-
-class Runx3Acetylation(Component):
+class RuntCapture(Component):
     source = (
-        "R-HSA-8951966. Borrow the 0.3/(U T) acetyl transfer scale of K18 "
-        "writing at 1 U donor for the bound pair. Protons implicit."
+        "PMID 18772112. One RUNX3 per beta-catenin and TCF7L2. Borrow "
+        "the l07_sox17 ternary 1/(U² T) association and 2 T dwell. No "
+        "commitment to loss. The fixed rate absorbs the order in which "
+        "the Runt domain meets the HMG box and beta-catenin."
     )
-    paired: Stock = reads_amount(U)
-    marked: Stock = reads_amount(U)
-    donor: Stock = reads_amount(U)
-    coa: Stock = reads_amount(U)
-    activity = parameter(0.3 / (U * T), nonnegative=True)
-    write = cycle(rate=activity * paired * donor,
-                  per_cycle=[move(1, paired, marked), move(2, donor, coa)], publish_extent=True)
-
-
-class CyclinDisplacement(Component):
-    source = "R-HSA-8952058. Assume 1/(U T) exchange at unit cyclin D1, p300 leaving intact."
-    marked: Stock = reads_amount(U)
-    cyclin: Stock = reads_amount(U)
-    displaced: Stock = reads_amount(U)
-    coactivator: Stock = reads_amount(U)
-    exchange = parameter(1 / (U * T), nonnegative=True)
-    swap = cycle(rate=exchange * marked * cyclin,
-                 per_cycle=[move(1, marked, displaced), spend(1, cyclin), form(1, coactivator)],
-                 publish_extent=True)
-
-
-class Runx3Reset(Component):
-    source = "R-HSA-8952069. Assume 1 T removal of both marks, water buffered, then full release."
-    loaded: Stock = reads_amount(U)
+    runx: Stock = reads_amount(U)
+    beta: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
-    cyclin: Stock = reads_amount(U)
-    enzyme: Stock = reads_amount(U)
-    acetate: Stock = reads_amount(U)
-    erasure = parameter(1 / T, nonnegative=True)
-    erase = cycle(rate=erasure * loaded,
-                  per_cycle=[spend(1, loaded), form(1, factor), form(1, cyclin), form(1, enzyme),
-                             form(2, acetate)], publish_extent=True)
+    held: Stock = reads_amount(U)
+    on = parameter(1 / (U * U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    capture = cycle(rate=on * runx * beta * factor,
+                    per_cycle=[spend(1, runx), spend(1, beta), spend(1, factor), form(1, held)],
+                    publish_extent=True)
+    escape = cycle(rate=off * held,
+                   per_cycle=[spend(1, held), form(1, runx), form(1, beta), form(1, factor)])
 
 
-paired, marked, displaced, loaded = states = tuple(cell.stock(nucleus, key, U) for key in (
-    "runx3_ep300", "runx3_k94ac_k171ac_ep300", "runx3_k94ac_k171ac_ccnd1",
-    "runx3_k94ac_k171ac_ccnd1_hdac4",
-))
+held = cell.stock(nucleus, "runx3_ctnnb1_tcf7l2", U)
+# Each partner has one policy: beta-catenin in l08_cby1, TCF7L2 through
+# l01_tnik, and RUNX3 in its owner's file l09_runx3, added with this
+# change because MDM2 and this capture now both draw on it. The complex
+# is drawn only by its own release.
 parts: tuple[Component, ...] = (
-    Runx3Contact(reader=p300, free=runx3, bound=paired).named("l07_runx3_ep300_contact"),
-    RemodelerAccess(pool=paired).named("l07_runx3_ep300_access"),
-    Runx3Acetylation(paired=paired, marked=marked, donor=donor, coa=coa).named("l07_runx3_acetylation"),
-    CyclinDisplacement(marked=marked, cyclin=cyclin, displaced=displaced,
-                       coactivator=p300).named("l07_runx3_ccnd1_swap"),
-    Runx3Contact(reader=hdac4, free=displaced, bound=loaded).named("l07_runx3_hdac4_contact"),
-    RemodelerAccess(pool=loaded).named("l07_runx3_hdac4_access"),
-    Runx3Reset(loaded=loaded, factor=runx3, cyclin=cyclin, enzyme=hdac4,
-               acetate=acetate).named("l07_runx3_reset"),
+    RuntCapture(runx=runx3, beta=beta, factor=tcf, held=held).named("l07b_runx3_ctnnb1_tcf7l2_capture"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+start: dict[Stock, Quantity] = {held: 0 * U}

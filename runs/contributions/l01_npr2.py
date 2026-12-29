@@ -5,6 +5,7 @@ and approximated at rapid equilibrium in the low receptor limit.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, cgmp
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
@@ -53,5 +54,8 @@ parts: tuple[Component, ...] = (
                gtp=gtp, cyclic=cgmp, pyrophosphate=ppi),
     synthesis(free, 0 * U / T, source="Optional mature NPR2 pulse indexed at cytosolic surface."),
     degradation(free, 0.1 / T, source="Borrow soluble cyclase 10 T lifetime before binding."),
+    # CNP is drawn by NPR2 here and by the NPR3 clearance route in l06_npr3.
+    # Its one policy sits here with its owner.
+    Access(pool=peptide).named("outside_cnp_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, peptide: 0 * U, occupied: 0 * U}
