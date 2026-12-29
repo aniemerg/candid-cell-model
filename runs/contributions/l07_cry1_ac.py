@@ -7,7 +7,8 @@ CRY1 binding traps the modified footprint, delaying reset by SIRT1.
 PER and kinase availability are implicit for this recognition step.
 
 Compare equal CRY1 with limiting and ample acetyl-CoA. Include modified
-and blocked states once each in CLOCK and promoter totals and count
+and blocked states twice in CLOCK and once in promoter totals. Assume
+one acetylated BMAL1 per pair for this effective blockade and count
 one CRY1 in blocked. One reset consumes NAD and exports the transferred
 acetyl group in acetyl-ADP-ribose, returning a dimer eligible for reuse.
 """
