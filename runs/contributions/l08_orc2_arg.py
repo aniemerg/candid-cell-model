@@ -24,6 +24,10 @@ ORC2 pulse. Pair its movement with the same proton equivalent
 as citrulline so the two cancel on this branch. Compare HARS2
 charging as cytosolic citrulline rises at fixed free histidine.
 One histidine returning to cytosol releases one citrulline to OTC.
+MAR06318 couples incoming citrulline to matrix ornithine release.
+Compare OTC substrate with matched ORC1 and varying cytosolic
+citrulline. The imported citrulline can support reverse OTC while
+ornithine returns to cytosol, with one proton equivalent spent.
 MAR06311 adds citrulline entry against arginine and its return.
 Include the inverse lysine limb of MAR06305. Use one proton
 equivalent moving with neutral citrulline, as in ORC1, to balance
@@ -102,6 +106,8 @@ class ArginineEntry(Component):
                         per_cycle=[move(1, cm, cc), move(1, hc, hm)], publish_extent=True)
     _cit_in = _base * _cit * cc * drive / (1 * U + drive)
     _cit_out = _base * _cit * cm * (1 * U) / (1 * U + drive)
+    orn_cit_in = cycle(rate=_cit_in * om,
+                       per_cycle=[move(1, cc, cm), move(1, om, orn), spend(1, drive)], publish_extent=True)
     arg_cit_in = cycle(rate=_cit_in * _arg * am,
                        per_cycle=[move(1, cc, cm), move(1, am, ac), spend(1, drive)], publish_extent=True)
     arg_cit_out = cycle(rate=_cit_out * _arg * ac,
