@@ -58,6 +58,9 @@ parts: tuple[Component, ...] = (
     MuscleTrimer(alpha=alpha, beta=beta, gamma=three, trimer=ready).named("form_a2b2g3"),
     Access(pool=alpha).named("prkaa2_access"),
     Access(pool=beta).named("prkab2_access"),
+    # Policy added with the stock, in its declaring file: form_a2b2g1 above and
+    # the O-GlcNAc writer in l11b_prkag1_oglcnac both spend free PRKAG1.
+    Access(pool=one).named("prkag1_access"),
     GammaThreePriming(kinase=upstream, substrate=ready, activated=active, atp=atp_c, adp=adp_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
