@@ -32,6 +32,7 @@ from cellmodel import Component, Quantity, Stock, U, external, flow, reads_amoun
 from runs import accessibility as ac
 from runs.contributions import l04_hes5 as hes, l05_notch3 as n, transcription as tx
 from runs.contributions.l07_maml2 import HesContact
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -67,6 +68,9 @@ bound = cell.stock(nucleus, "hes1_nicd1_rbpj_maml1", U)
 # policy each, in l05_notch3 and l07_ptov1. None is added here.
 parts: tuple[Component, ...] = (
     CanonicalHesContact(scaffold=hes.empty, partner=n.complexed, assembled=bound).named("l04_hes1_maml1"),
+    # Ternary release and the HIF1A dock of l07_hif1a_notch_hes1 both
+    # draw the bound promoter. Its one policy sits here with the owner.
+    RemodelerAccess(pool=bound).named("l04_hes1_maml1_bound_access"),
     CanonicalHesInduction(bound=bound, opened=ac.opened, closed=ac.closed, productive=ac.productive,
                           actb=tx.actb_available, aldh2=tx.aldh2_available,
                           rna=hes.rna).named("l04_hes1_maml1_induction"),
