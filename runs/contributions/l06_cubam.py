@@ -7,6 +7,7 @@ Endosomal cargo is not matrix adenosylcobalamin.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dab2 import pit
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,7 +57,13 @@ internal = cell.stock(cytosol, "recycling_cubam", U)
 delivered = cell.stock(cytosol, "endosomal_if_b12", U)
 uptake = CubamEntry(exposed=surface, cargo=cargo, docked=docked, adaptor=pit, loaded=loaded,
                     internal=internal, delivered=delivered)
-parts: tuple[Component, ...] = (uptake,)
+parts: tuple[Component, ...] = (
+    uptake,
+    # The apical cohort is now docked by two ligands: IF-B12 here and
+    # filtered apoA-I in l08_cubam_apoa1 (PMID 10371504), which is the
+    # competition for one receptor. The owner publishes its allocation.
+    Access(pool=surface).named("apical_cubam_access"),
+)
 # Closed receptor cohort. Use location labels as in the existing PRL route.
 start: dict[Stock, Quantity] = {
     surface: 0.25 * U, cargo: 0 * U, docked: 0 * U, loaded: 0 * U, internal: 0 * U, delivered: 0 * U,
