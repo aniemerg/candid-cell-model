@@ -11,7 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l10_dusp7 import active, erk2, phosphate_c
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class NuclearReset(Component):
@@ -62,7 +62,10 @@ route = NuclearReset(stable=stable, atp=atp_c, adp=adp_c,
                      cyt_plain=erk2, enzyme=enzyme, phosphate=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(enzyme, 0 * U / T, source="Supply induced DUSP1 as an initial cohort."),
+    # l12b_adarb2_dusp1 now translates this enzyme from the DUSP1 message, so
+    # the zero-rate placeholder synthesis that stood for induced enzyme is
+    # removed and production has one owner. A run that wants a starting
+    # cohort sets it in start below. Both degradations stay here.
     degradation(enzyme, 0.1 / T, source="Assume lifetime fivefold longer than reference reset."),
     degradation(stable, 0.05 / T, source="Assume doubled lifetime in the stabilizing regime."),
 )
