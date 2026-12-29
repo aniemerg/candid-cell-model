@@ -271,11 +271,13 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.1 / T, source="Borrow UBE2R2 idle lifetime of 10 T.")
       for s in (ube2c, ube2s)),
     p.Access(pool=active).named("apc_fzr1_access"),
-    # Competent FZR1 is now also spent reloading a bare APC/C core in
-    # l06b_fzr1_dissociation, R-HSA-174139, which resolves the CDK-driven
-    # release this module's exchange lumps away at low CDK activity. Its
-    # one shared ceiling is already declared, in l10_fzr1, and covers that
-    # co-user too, so no second policy is added here.
+    # Competent FZR1 is spent by four components: the coactivator exchange
+    # here, the first cyclin A-CDK mark in l10_fzr1, the reloading of a bare
+    # APC/C core in l06b_fzr1_dissociation and the direct loading onto a
+    # coactivator-free core in l06_apc_fzr1. An earlier note here said the
+    # ceiling was declared in l10_fzr1; it is not, that module carries no
+    # policy at all, so the one policy is declared here with the stock.
+    p.Access(pool=fzr1).named("competent_fzr1_access"),
     *(p.Access(pool=s).named(f"apc11_cyclin_access_{i}") for i, s in enumerate(held, 1)),
     p.Access(pool=docked).named("apc2_ube2c_access"),
     # Tagged cyclin now goes either to the proteasome or to the K11/K48
