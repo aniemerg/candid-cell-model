@@ -26,7 +26,7 @@ from runs.nuclear_inventory import cell, nucleus
 
 
 def nfy_response(gene, processes, enzyme):
-    """Use DHCR7 template scale and LDLR dimer capture, with effective ER delivery."""
+    """Use DHCR7 template scale and LDLR dimer capture, with effective protein delivery."""
     supply, = (p for p in processes if isinstance(p, pt.Synthesis) and p.protein is enzyme)
     site = cell.stock(nucleus, gene + "_sre", U)
     primed = cell.stock(nucleus, gene + "_nfy", U)
