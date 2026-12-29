@@ -3,8 +3,14 @@ Na-dependent purine nucleoside uptake. Select apicolateral adenosine
 and 1:1 sodium coupling. MAR05129 adds guanosine
 based on PMID 18635603, transport in cultured human hepatocytes.
 Compare PNP substrate at matched bath guanosine with and without
-adenosine. Net sodium gain from CNT2 equals the sum of the two
-net nucleoside transfers. Proton-only CNT3 uptake is excluded.
+adenosine. Net sodium gain from CNT2 equals the sum of the
+net nucleoside transfers. Count CNT3 separately.
+
+MAR05041. PMID 33910126 human CNT2 in COS-7 cells, apparent
+dGuo uptake Km 54.9 µM. Use 1 mM/U as for ENT1 with equal face
+affinities and maximal turnover. Compare PNP and DCK use at equal
+external dGuo as guanosine varies. Each dGuo carries one Na and
+retains its deoxyribose during transport.
 
 Compare ADK activation flux and extracellular ADA2 turnover at fixed
 CD73 delivery with and without CNT2. One Na and one adenosine enter
@@ -13,6 +19,7 @@ adenosine without returning Na. Free adenosine shares are in l08_ent1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l10_pnp_dg import dg
 from runs.contributions.l01_pnp import guanosine
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_ent1 import cyt, adenosine
@@ -36,9 +43,17 @@ class Cnt2(Component):
     ai: Stock = reads_amount(U)
     go: Stock = reads_amount(U)
     gi: Stock = reads_amount(U)
+    outer: Stock = reads_amount(U)
+    inner: Stock = reads_amount(U)
+    kd = parameter(0.0549 * U, within=(0.001, 1000))
     half = parameter(1 * U, within=(0.001, 1000))
     activity = parameter(1 / (3 * U * U * T), nonnegative=True)
-    _rate = activity * carrier * half / (half + ao + ai + go + gi)
+    _weight = half / kd
+    _rate = activity * carrier * half / (half + ao + ai + go + gi + _weight * (outer + inner))
+    dg_in = cycle(rate=_rate * _weight * no * outer,
+                  per_cycle=[move(1, no, ni), move(1, outer, inner)], publish_extent=True)
+    dg_out = cycle(rate=_rate * _weight * ni * inner,
+                   per_cycle=[move(1, ni, no), move(1, inner, outer)], publish_extent=True)
     guanosine_in = cycle(rate=_rate * no * go,
                          per_cycle=[move(1, no, ni), move(1, go, gi)], publish_extent=True)
     guanosine_out = cycle(rate=_rate * ni * gi,
@@ -51,11 +66,12 @@ class Cnt2(Component):
 
 carrier = cell.stock(cytosol, "apicolateral_cnt2", U)
 bath = cell.stock(cytosol, "outside_guanosine", U)
+deoxy = cell.stock(cytosol, "outside_deoxyguanosine", U)
 route = Cnt2(carrier=carrier, no=sodium_out, ni=sodium_in, ao=adenosine, ai=cyt,
-             go=bath, gi=guanosine)
+             go=bath, gi=guanosine, outer=deoxy, inner=dg)
 parts: tuple[Component, ...] = (
     route, Access(pool=guanosine).named("cytosolic_guanosine_access"),
     synthesis(carrier, 0 * U / T, source="Optional epithelial surface pulse."),
     degradation(carrier, 0.05 / T, source="Borrow ENT1 mean lifetime of 20 T."),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U, deoxy: 0 * U}
