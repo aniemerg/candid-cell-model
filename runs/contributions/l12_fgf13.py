@@ -41,10 +41,11 @@ class DiscRecovery(Component):
 
 factor = cell.stock(cytosol, "cardiac_fgf13", U)
 bound = cell.stock(cytosol, "inactive_nav15_fgf13", U)
+recovery = DiscRecovery(plain=inactive, bound=bound, factor=factor, available=surface)
 parts: tuple[Component, ...] = (
     Access(pool=inactive).named("inactive_nav15_access"),
     Access(pool=bound).named("nav15_fgf13_access"),
     ChannelTail(scaffold=inactive, partner=factor, assembled=bound),
-    DiscRecovery(plain=inactive, bound=bound, factor=factor, available=surface),
+    recovery,
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, bound: 0 * U}
