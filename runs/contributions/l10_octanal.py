@@ -58,13 +58,18 @@ class OctanalOxidation(Component):
     _six = shorter / (0.62 * U)
     # PMC3457645 human ALDH3B1 supports trans-2-octenal use.
     # Borrow octanal midpoint and maximum for the trans isomer.
-    # Use only the requested NADP arm for this substrate.
+    # MAR20043 RHEA:59921. At matched oxidized cofactors compare
+    # NADH delivery to LDH and NADPH delivery to GSR. Use the same
+    # dinucleotide occupancy factors as the two saturated aldehydes.
     trans_km = parameter(0.08 * U, within=(0.001, 1000))
     _trans = unsaturated / trans_km
     _capacity = turnover * sites / (1 + _eight + _six + _trans) / (1 + _n + _p)
     trans_nadp = cycle(rate=_capacity * _trans * _p,
                        per_cycle=[move(1, unsaturated, trans_acid), move(1, p, ph)],
                        publish_extent=True)
+    trans_nad = cycle(rate=_capacity * _trans * _n,
+                      per_cycle=[move(1, unsaturated, trans_acid), move(1, n, nh)],
+                      publish_extent=True)
     _rate = _capacity * _eight
     _short_rate = _capacity * _six * (679 / 1239)
     short_nad = cycle(rate=_short_rate * _n, per_cycle=[move(1, shorter, c6), move(1, n, nh)],
@@ -90,6 +95,7 @@ route = OctanalOxidation(sites=active, aldehyde=substrate, acid=acid, imported=o
                          shorter=hexanal, c6=hexanoate, local=matrix_c6,
                          n=nad, nh=nadh, p=nadp, ph=nadph)
 parts: tuple[Component, ...] = (route, Access(pool=substrate).named("octanal_access"),
+                                Access(pool=octenal).named("trans_octenal_access"),
                                 Access(pool=hexanal).named("hexanal_access"))
 start: dict[Stock, Quantity] = {substrate: 0 * U, acid: 0 * U, hexanal: 0 * U, hexanoate: 0 * U}
 start.update({octenal: 0 * U, octenoate: 0 * U})
