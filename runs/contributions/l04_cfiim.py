@@ -13,7 +13,7 @@ from runs.nuclear_inventory import cell, nucleus
 class CleavageFactorII(Component):
     source = (
         "Assume a 1 T pairing time at 0.25 U partner, a 2 T residence "
-        "and 2/T access as for the CLP1 substrate. Closed PCF11 pulse."
+        "and 2/T access as for the CLP1 substrate. PCF11 synthesis and turnover in l04_pcf11_pas."
     )
     kinase: Stock = reads_amount(U)
     partner: Stock = reads_amount(U)
