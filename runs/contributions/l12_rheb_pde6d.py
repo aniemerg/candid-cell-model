@@ -13,6 +13,7 @@ and ARL2-GDP. Liver RHEB totals cannot resolve distal GDP fraction.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_pde6d import CiliaryDelivery, carrier, phosphate_c
 from runs.contributions.l09_rheb import resting
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -33,5 +34,8 @@ distal, soluble, switch, recycling, inactive = states = tuple(cell.stock(cytosol
 parts: tuple[Component, ...] = (
     EndomembraneRelease(cargo=distal, carrier=carrier, loaded=soluble, switch=switch,
                         delivered=resting, recycling=recycling, inactive=inactive, pi=phosphate_c),
+    # KRAS release in l11_kras_pde6d spends the same mobile ARL2-GTP. Its carrier and
+    # ARL2 return through the recycle step above.
+    Access(pool=switch).named("mobile_arl2_gtp_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
