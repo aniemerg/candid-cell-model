@@ -16,7 +16,7 @@ from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class MitoticTagging(Component):
@@ -52,13 +52,13 @@ associated = cell.stock(cytosol, "separase_associated_securin", U)
 tagged = cell.stock(cytosol, "tagged_securin", U)
 occupied = cell.stock(cytosol, "proteasome_securin", U)
 products = cell.stock(cytosol, "securin_peptide_equivalents", U)
-supply = synthesis(active, 0.1 * U / T, source="Assume 1 U assembled, checkpoint-sensitive APC/C.")
+# l09_cdc27 now supplies assembled APC/C via free CDC20.
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime before optional FZR1 exchange.")
 tagging = MitoticTagging(ligase=active, opposed=paired, donor=donor,
                          free=free, associated=associated, tagged=tagged)
 delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_securin")
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_securin")
-parts: tuple[Component, ...] = (supply, loss, tagging, delivery, processing)
+parts: tuple[Component, ...] = (loss, tagging, delivery, processing)
 # No opposed pairs initially. Tagging waits for the shared attachment model.
 start: dict[Stock, Quantity] = {
     active: 1 * U, free: 0.8 * U, associated: 0.2 * U, tagged: 0 * U,
