@@ -13,11 +13,33 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_ampk import active as ampk
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l05_dtd1 import amp
-from runs.contributions.l09_turnover import Access
+from runs.contributions.l09_turnover import Access, Process, free as proteasome
 from runs.contributions.l10_alpha2 import active as alpha2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class UnpairedAtg13(Component):
+    source = (
+        "Q9BSB4 PMID 19597335. ATG101 protects ATG13 from proteasomal "
+        "turnover. Assume protection begins at HORMA pairing. Lump "
+        "licensing into presentation without assigning an E3. At the "
+        "initial 0.5 U free proteasome capacity, 0.2/(U T) reproduces "
+        "the former 0.1/T free loss before allocation. Follow ULK1 "
+        "assembly and peptide equivalents alongside occupied slots."
+    )
+    client: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    busy: Stock = reads_amount(U)
+    binding = parameter(0.2 / (U * T), nonnegative=True)
+    capture = cycle(rate=binding * client * available,
+                    per_cycle=[spend(1, client), spend(1, available), form(1, busy)],
+                    publish_extent=True)
+
+
+busy_atg13 = cell.stock(cytosol, "proteasome_atg13", U)
+peptides_atg13 = cell.stock(cytosol, "atg13_peptide_equivalents", U)
 
 
 class Initiation(Component):
@@ -180,7 +202,9 @@ parts: tuple[Component, ...] = (
     *(synthesis(s, 0.1316 * U / T, source="Replace former intact assembly supply plus free loss.")
       for s in (atg13, atg101, dimer, ulk)),
     *(degradation(s, 0.1 / T, source="Assume 10 T unincorporated lifetime.")
-      for s in (atg13, atg101, dimer, ulk)),
+      for s in (atg101, dimer, ulk)),
+    UnpairedAtg13(client=atg13, available=proteasome, busy=busy_atg13),
+    Process(bound=busy_atg13, free=proteasome, products=peptides_atg13).named("process_atg13"),
     *(Access(pool=s).named("ulk_assembly_access_" + s.key.replace(".", "_"))
       for s in (atg13, atg101, dimer, ulk)),
 )
@@ -190,3 +214,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {second: 0 * U, pre_loop: 0 * U, mapk15: 0 * U, docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
 
 start.update({s: 0.316 * U for s in (atg13, atg101, dimer, ulk, pair, scaffold)})
+
+start.update({busy_atg13: 0 * U, peptides_atg13: 0 * U})
