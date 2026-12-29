@@ -64,8 +64,9 @@ class TypeOneSugars(Component):
 active = cell.stock(cytosol, "er_active_plod1", U)
 early = cell.stock(cytosol, "procollagen_i_helical_lys", U)
 hyl = cell.stock(cytosol, "procollagen_i_helical_hyl", U)
+post = cell.stock(cytosol, "er_lh1_procollagen_i_hyl", U)
 intermediate = cell.stock(cytosol, "procollagen_i_helical_gal_hyl", U)
-route = HelicalHydroxylation(enzyme=active, substrate=early, ready=immature, hyl=hyl,
+route = HelicalHydroxylation(enzyme=active, substrate=early, ready=immature, hyl=hyl, post=post,
                             donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
 sugars = TypeOneSugars(first=colgalt1, loaded=loaded, hyl=hyl, intermediate=intermediate,
                        ready=immature, gal=galactose, spent=spent, udp=udp)
@@ -77,8 +78,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Match LH3 illustrative 20 T lifetime."),
 )
 # At fixed TENT5A-derived chain input vary LH1 and compare COPII
-# capture and ER GalCer formation. Include early, hyl and intermediate
+# capture and ER GalCer formation. Include early, post, hyl and intermediate
 # in the chain balance and one UDP per sugar added, including LH3-bound
 # UDP. In addition to both proline modifications each LH1 event consumes
 # one oxygen and one 2-oxoglutarate and forms one succinate and one CO2.
-start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
