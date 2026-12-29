@@ -8,6 +8,8 @@ PP2A capture. Each scaffold carries one backbone and one shoulder,
 including the U1, U2 and INTS6-associated states. Totals are closed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -31,3 +33,17 @@ parts: tuple[Component, ...] = (
     IntegratorScaffold(backbone=backbone, shoulder=shoulder, scaffold=scaffold),
 )
 start: dict[Stock, Quantity] = {backbone: 0 * U, shoulder: 0 * U, scaffold: 1 * U}
+
+
+# PMID 33548203. Resolve one INTS5 and INTS8 in each shoulder.
+# Match scaffold unit encounter and 10 T residence. Compare replacing
+# assembled input with equal backbone and limiting INTS8 for snRNA
+# processing and PP2A occupancy. Only free shoulder dissociates.
+ints5 = cell.stock(nucleus, "free_ints5", U)
+ints8 = cell.stock(nucleus, "free_ints8", U)
+parts += (
+    Access(pool=shoulder).named("free_ints58_access"),
+    CapPartner(cap=ints5, partner=ints8, occupied=shoulder,
+               association=1 / (U * T), dissociation=0.1 / T).named("ints58_pair"),
+)
+start.update({ints5: 0 * U, ints8: 0 * U})
