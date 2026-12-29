@@ -17,6 +17,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions import l05_gabaa as base, l11_copii as coat
+from runs.contributions.l03_gaba312 import beta1
 from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
 from runs.contributions.l08_taut import outside
 from runs.expression_inventory import cytosol
@@ -49,7 +50,6 @@ class SharedLigandGate(Component):
     leave = flow(source=ci, target=co, rate=base.gate.passage * opened * ci, publish_total=True)
 
 
-beta1 = cell.stock(cytosol, "er_gabrb1", U)
 pair = cell.stock(cytosol, "er_gabra1_gabrb1", U)
 assembled, loaded, outbound, golgi, closed, opened = (
     cell.stock(cytosol, "cpx8636_" + name, U)
@@ -65,8 +65,8 @@ gate = SharedLigandGate(closed=closed, opened=opened, ligand=outside,
 parts: tuple[Component, ...] = (
     assembly, export, delivery, gate,
     SubunitAccess(pool=base.alpha1).named("gabra1_access"),
-    SubunitAccess(pool=base.gamma2).named("gabrg2_access"),
+    SubunitAccess(pool=beta1).named("gabrb1_access"),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (beta1, pair, assembled, loaded, outbound, golgi, closed, opened)
+    s: 0 * U for s in (pair, assembled, loaded, outbound, golgi, closed, opened)
 }
