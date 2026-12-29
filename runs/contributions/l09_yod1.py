@@ -35,6 +35,8 @@ parts: tuple[Component, ...] = (
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_itch"),
     Process(bound=busy, free=free, products=products).named("process_itch"),
     Access(pool=tagged).named("turnover_itch_access"),
+    # l09_vcp_yod1 docks free YOD1 on VCP beside the loss below. One policy, published here.
+    Access(pool=enzyme).named("itch_accessible_yod1_access"),
     synthesis(enzyme, 0 * U / T, source="Optional active cytosolic YOD1 cohort."),
     degradation(enzyme, 0.1 / T, source="Borrow ITCH idle 10 T lifetime."),
 )
