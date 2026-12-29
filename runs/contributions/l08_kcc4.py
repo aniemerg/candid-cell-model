@@ -37,7 +37,7 @@ class SurfaceKcc4(Component):
     relative = parameter(17.5 / 25.5, within=(0.001, 1000))
     _out = ki * ci * wo * wo
     _in = ko * co * wi * wi
-    _scale = turnover * active / (relative * U * U * U * U + _out + _in)
+    _scale = turnover * active / (relative * (1 * U * U * U * U) + _out + _in)
     export = cycle(rate=_scale * _out, per_cycle=[move(1, ki, ko), move(1, ci, co)], publish_extent=True)
     uptake = cycle(rate=_scale * _in, per_cycle=[move(1, ko, ki), move(1, co, ci)], publish_extent=True)
 
