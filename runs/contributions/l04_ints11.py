@@ -21,6 +21,7 @@ eligible window and is retained separately in each RNA balance.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_phax as export, l06_wdr73 as assembly
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l04_ints1 import scaffold as shoulder
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -55,7 +56,6 @@ u1, u2, first, second, tail1, tail2 = (
         "u1_downstream_product", "u2_downstream_product",
     )
 )
-shoulder = cell.stock(nucleus, "ints5_ints8_module", U)
 miss1 = cell.stock(nucleus, "u1_readthrough", U)
 miss2 = cell.stock(nucleus, "u2_readthrough", U)
 parts: tuple[Component, ...] = (
@@ -69,4 +69,4 @@ parts: tuple[Component, ...] = (
                       product=export.u2, fragment=tail2).named("integrator_u2_cut"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (u1, u2, first, second, tail1, tail2)}
-start.update({shoulder: 1 * U, miss1: 0 * U, miss2: 0 * U})
+start.update({miss1: 0 * U, miss2: 0 * U})
