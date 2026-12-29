@@ -40,6 +40,7 @@ from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_tfap2a import dimer
 from runs.contributions.l09_rnf25 import cargo
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -86,6 +87,9 @@ message, inactive, busy, er, loaded, outbound, golgi = cytosolic = tuple(
 parts: tuple[Component, ...] = (
     Ap2Site(free=dimer, vacant=vacant, bound=bound, opened=ac.opened,
             closed=ac.closed).named("l07b_tgfa_ap2_binding"),
+    # Dimer release and the CITED2 and p300 dock (l07_cited2_ap2) both
+    # draw on the occupied site. Its one policy sits here with the owner.
+    Access(pool=bound).named("l07b_tgfa_ap2_bound_access"),
     TgfaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=bound, message=message).named("l07b_tgfa_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_tgfa_message_decay"),
