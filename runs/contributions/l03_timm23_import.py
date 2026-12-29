@@ -8,6 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l02_timm8a import free
 from runs.contributions.l03_p5cs import slots
 from runs.contributions.l03_timm9 import TIMCarrierDelivery, timm22
+from runs.contributions.l03b_timm17a import CorePairing, core, free as timm17a
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -34,9 +35,18 @@ precursor, held, engaged, inserted, partners = (
 # Borrow the one-T stages of carrier delivery. Add held and engaged
 # to TIMM8A and TIMM22 balances respectively. Newly completed slots
 # can capture ALDH18A1. Omit retirement over this import pulse.
+# UPB-O14925-Q99595 (PMID 15044455, from the record) names TIMM17A as
+# the other core membrane subunit, which the preassembled partner set
+# used to absorb: the inserted TIMM23 now pairs with a free TIMM17A
+# chain from l03b_timm17a first, and the set completes the channel
+# from that pair. Each finished slot therefore holds one TIMM17A,
+# which belongs in the slot balance and not in the free pool. With an
+# empty chain pool no pair forms and no new slot appears. The generic
+# PamCompletion class is unchanged, as five other modules reuse it.
 parts: tuple[Component, ...] = (
     TIMCarrierDelivery(free=free, client=precursor, held=held, gate=timm22,
                        engaged=engaged, inserted=inserted).named("timm23_import"),
-    PamCompletion(subunit=inserted, partners=partners, channel=slots),
+    CorePairing(subunit=inserted, chain=timm17a, pair=core).named("timm17a_timm23_core"),
+    PamCompletion(subunit=core, partners=partners, channel=slots),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, held, engaged, inserted, partners)}
