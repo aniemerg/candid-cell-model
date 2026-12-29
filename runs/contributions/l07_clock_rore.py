@@ -8,7 +8,7 @@ Translation supplies the same cytosolic chain available to unmodified
 BMAL1 and CRY. PMC3873547 supports CDK5-p35 phosphorylation at T451
 and T461 with enhanced activator function. Select that high-activity
 route for this incremental cohort. Resolve phosphate number without
-specifying order. After two transfers assume rapid nuclear arrival at
+specifying order. After two transfers await BMAL1-dependent import to
 the existing CLOCK stock. Other CLOCK sources remain outside this pulse.
 """
 from cellmodel import Component, Quantity, Stock, U
@@ -34,6 +34,7 @@ class ClockPriming(CadherinTailTransfer):
     source = "PMC3873547. Borrow CK2 1/T per mark at unit kinase with 1 U ATP half-response."
 
 
+competent = cell.stock(cytosol, "cytosolic_t451_t461_clock", U)
 site = cell.stock(nucleus, "clock_rore", U)
 bound = cell.stock(nucleus, "clock_rore_rora_sets", U)
 message, inactive, engaged, primed = (cell.stock(cytosol, name, U) for name in (
@@ -47,6 +48,6 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=clock).named("translate_clock"),
     RemodelerAccess(pool=clock).named("cytosolic_clock_access"),
     ClockPriming(kinase=kinase, before=clock, after=primed, atp=atp_c, adp=adp_c).named("clock_cdk5_first"),
-    ClockPriming(kinase=kinase, before=primed, after=bm.clock, atp=atp_c, adp=adp_c).named("clock_cdk5_second"),
+    ClockPriming(kinase=kinase, before=primed, after=competent, atp=atp_c, adp=adp_c).named("clock_cdk5_second"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (site, bound, message, inactive, engaged, primed)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (site, bound, message, inactive, engaged, primed, competent)}
