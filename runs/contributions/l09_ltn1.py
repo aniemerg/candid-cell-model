@@ -7,7 +7,7 @@ one precharged package per Ub as in l08_pex5l_tag. The tag travels with
 the chain through ANKZF1 and downstream clearance, without Ub recovery.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l06_rqc import available
 from runs.contributions.l08_pex5l_tag import PeroxisomalUbiquitination, e2
 from runs.contributions.l09_ankzf1 import cargo
@@ -40,16 +40,44 @@ class Ltn1Transfer(PeroxisomalUbiquitination):
     )
 
 
+class AcceptorOrientation(Component):
+    source = (
+        "Q9BQ70, PMID 40169231. TCF25 in the reserved assembly "
+        "orients the acceptor ubiquitin during extension only. "
+        "Use a reversible pre-equilibrium surrogate before E2 "
+        "capture, 1 T for positioning and 2 T residence. In this "
+        "K48-selective branch only positioned chains extend. No "
+        "second TCF25 molecule or additional ubiquitin consumed."
+    )
+    loose: Stock = reads_amount(U)
+    aligned: Stock = reads_amount(U)
+    position = parameter(1 / T, nonnegative=True)
+    relax = parameter(0.5 / T, nonnegative=True)
+    orient = flow(source=loose, target=aligned, rate=position * loose, publish_total=True)
+    escape = flow(source=aligned, target=loose, rate=relax * aligned)
+
+
 chain = cell.stock(cytosol, "unbound_60s_peptidyl_trna_ala", U)
 stages = tuple(cell.stock(cytosol, f"ltn1_ala_ub_{i}", U) for i in range(3))
 bound = tuple(cell.stock(cytosol, f"ltn1_ala_ub_{i}_with_ube2d_ub", U) for i in range(3))
 assembly = Ltn1Recruitment(available=available, chain=chain, ligase=stages[0])
+aligned = tuple(cell.stock(cytosol, f"tcf25_aligned_ltn1_ala_ub_{i}", U) for i in (1, 2))
+inputs = (stages[0], *aligned)
+orientations = tuple(
+    AcceptorOrientation(loose=stages[i], aligned=site).named(f"orient_acceptor_{i}")
+    for i, site in enumerate(aligned, 1)
+)
 steps = tuple(
-    Ltn1Transfer(occupied=stages[i], e2=e2, package=donor, complexed=bound[i],
+    Ltn1Transfer(occupied=inputs[i], e2=e2, package=donor, complexed=bound[i],
                  tagged=product).named(f"ltn1_transfer_{i + 1}")
     for i, product in enumerate((*stages[1:], cargo))
 )
-parts: tuple[Component, ...] = (assembly, Access(pool=available).named("ltn1_slot_access"), *steps)
+parts: tuple[Component, ...] = (
+    assembly, Access(pool=available).named("ltn1_slot_access"), *orientations, *steps,
+    *(Access(pool=s).named(f"tcf25_positioned_access_{i}") for i, s in enumerate(aligned, 1)),
+)
+# Compare cargo arrival at fixed E2 while varying positioning. Aligned
+# states hold the same partners and Ub counts as their loose counterparts.
 # Supply chain with reserved 40S. Include all stages and bound states
 # in ribosome, tRNA and RQC totals. Each bound state also holds one E2.
-start: dict[Stock, Quantity] = {stock: 0 * U for stock in (chain, *stages, *bound)}
+start: dict[Stock, Quantity] = {stock: 0 * U for stock in (chain, *stages, *aligned, *bound)}
