@@ -59,6 +59,13 @@ class PamEntry(Component):
                     per_cycle=[spend(1, precursor), spend(1, free), form(1, held)])
 
 
+class MotorAccess(Component):
+    source = "Shared HSPA9 availability across matrix clients and free motor loss."
+    motor: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(motor, capacity=ceiling * motor, grant=proportional)
+
+
 class MatrixMotor(Component):
     source = (
         "R-HSA-1299475 and PMID 18678864 support an ATP-dependent "
@@ -78,8 +85,6 @@ class MatrixMotor(Component):
     pi: Stock = reads_amount(U)
     transfer = parameter(1 / (3 * U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(motor, capacity=ceiling * motor, grant=proportional)
     pull = cycle(
         rate=transfer * held * atp * motor,
         per_cycle=[spend(1, held), spend(1, atp), spend(1, motor),
@@ -108,7 +113,7 @@ translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound,
                              imported=active, atp=atp_m, adp=adp_m, pi=phosphate)
 supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
 parts: tuple[Component, ...] = (
-    p5cs, supply, uptake, translocation,
+    p5cs, supply, uptake, translocation, MotorAccess(motor=motor),
     synthesis(motor, 0.05 * U / T, source="Assume import balances free motor at unit amount."),
     degradation(motor, 0.05 / T, source="Assume motor lifetime of 20 T."),
 )
