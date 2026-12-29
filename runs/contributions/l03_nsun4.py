@@ -68,6 +68,9 @@ parts: tuple[Component, ...] = (
     NsunPartition(adaptor=adaptor, writer=active, complexed=dimer),
     Access(pool=adaptor).named("unpaired_mterf4_access"),
     Access(pool=active).named("free_nsun4_access"),
+    # The C841 mark here and ERAL1 binding in l03_eral1 both draw on the
+    # unmodified pre-SSU particle.
+    Access(pool=unmarked).named("l03b_pre_ssu_unmodified_access"),
     degradation(adaptor, 0.1 / T, source="Assume same free lifetime as the dimer."),
     synthesis(active, 0.05 * U / T, source="Assume delivery balances unit SSU-directed pool."),
     degradation(active, 0.05 / T, source="Borrow 20 T TRMT61B lifetime."),
