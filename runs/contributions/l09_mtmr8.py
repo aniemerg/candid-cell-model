@@ -16,7 +16,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class LipidHydrolysis(Component):
@@ -45,7 +45,16 @@ enzyme = cell.stock(cytosol, "late_endosome_accessible_mtmr8", U)
 parts: tuple[Component, ...] = (
     LipidHydrolysis(enzyme=enzyme, mono=patch, bis=bis, plain=plain, five=five, pi=phosphate_c),
     Access(pool=bis).named("late_endosome_bis_access"),
-    synthesis(enzyme, 0.05 * U / T, source="Assume delivery matching MTMR6 complex."),
+    # The cohort is now assembled from free MTMR8 and the shared MTMR9
+    # adaptor in l06b_mtmr8_mtmr9, following PMID 22647598, so the named
+    # MTMR9-bound catalyst of R-HSA-6809320 is the form that runs these
+    # cycles. The effective delivery this module used to add absorbed that
+    # assembly and keeping it would give the cohort two births; it is
+    # removed and retirement stays here, its one owner. Dissociation there
+    # and retirement here both draw on the cohort, so it needs the one
+    # shared-access policy below, declared with the stock. No import of
+    # that module is added here, so nothing points back into it.
+    Access(pool=enzyme).named("mtmr8_mtmr9_cohort_access"),
     degradation(enzyme, 0.05 / T, source="Borrow MTMR6 effective 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
