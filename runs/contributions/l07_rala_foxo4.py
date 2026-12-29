@@ -17,6 +17,7 @@ from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, mo
 from runs import accessibility as ac
 from runs.contributions import l04_foxo3 as cat, l11_lzk as j, transcription as tx
 from runs.contributions.l08_ralgps1 import active
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_mlk3 import mlk3
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -68,5 +69,10 @@ parts: tuple[Component, ...] = (
                 jnk=j.jnk, fox=fox, nuclear=nuclear, atp=j.atp_c, adp=j.adp_c),
     JointCat(three=cat.foxo3, four=nuclear, productive=ac.productive, actb=tx.actb_available,
              aldh2=tx.aldh2_available, output=cat.response.transcribe),
+    # Nuclear FOXO4 is now taken by two promoter contacts, the IGFBP1
+    # element of l04b_igfbp1_foxo4 and the SOD2 element of
+    # l04b_sod2_foxo4, so its one policy is published here with the
+    # declaration. The catalase control only reads it.
+    Access(pool=nuclear).named("nuclear_foxo4_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (jip, fox, nuclear)}
