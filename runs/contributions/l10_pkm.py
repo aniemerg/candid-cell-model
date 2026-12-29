@@ -11,6 +11,7 @@ from runs.contributions.l01_dctd import dtdp, dttp
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l02_rrm1 import datp
 from runs.contributions.l05_txnrd1 import dadp
+from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_pyruvate import pep, pyruvate
 from runs.expression_inventory import cytosol
@@ -30,6 +31,9 @@ class MusclePepTransfer(Component):
         "(PMID 164465). Assume same dNDP weights and 0.001 reverse "
         "weight for strong forward bias, unmeasured for human dTTP."
     )
+    # MAR04171 RHEA:30297. PMC4662905 ref 40 gives ADP > GDP > dADP
+    # affinity. Assume GDP weight 0.3, intermediate on a log scale.
+    # At fixed PEP, GDP diverts ATP production toward GTP for UCK2.
     sites: Stock = reads_amount(U)
     pep: Stock = reads_amount(U)
     pyruvate: Stock = reads_amount(U)
@@ -39,16 +43,21 @@ class MusclePepTransfer(Component):
     datp: Stock = reads_amount(U)
     dtdp: Stock = reads_amount(U)
     dttp: Stock = reads_amount(U)
+    gdp: Stock = reads_amount(U)
+    gtp: Stock = reads_amount(U)
+    guanine = parameter(0.3, nonnegative=True)
     maximum = parameter(1 / T, nonnegative=True)
     relative = parameter(0.1, nonnegative=True)
     reverse = parameter(0.001, nonnegative=True)
-    _binding = adp + relative * (dadp + dtdp + reverse * dttp)
+    _binding = adp + guanine * gdp + relative * (dadp + dtdp + reverse * dttp)
     _common = maximum * sites / (1 * U + pep + reverse * pyruvate) / (1 * U + _binding)
     _rate = _common * pep
     ribo = cycle(rate=_rate * adp, per_cycle=[move(1, pep, pyruvate), move(1, adp, atp)],
                  publish_extent=True)
     deoxy = cycle(rate=_rate * relative * dadp,
                   per_cycle=[move(1, pep, pyruvate), move(1, dadp, datp)], publish_extent=True)
+    charge_gdp = cycle(rate=_rate * guanine * gdp,
+                       per_cycle=[move(1, pep, pyruvate), move(1, gdp, gtp)], publish_extent=True)
     thymidine = cycle(rate=_rate * relative * dtdp,
                       per_cycle=[move(1, pep, pyruvate), move(1, dtdp, dttp)], publish_extent=True)
     restore = cycle(rate=_common * reverse * pyruvate * relative * dttp,
@@ -57,7 +66,8 @@ class MusclePepTransfer(Component):
 
 active = cell.stock(cytosol, "active_pkm1_sites", U)
 route = MusclePepTransfer(sites=active, pep=pep, pyruvate=pyruvate, adp=adp_c,
-                          atp=atp_c, dadp=dadp, datp=datp, dtdp=dtdp, dttp=dttp)
+                          atp=atp_c, dadp=dadp, datp=datp, dtdp=dtdp, dttp=dttp,
+                          gdp=gdp, gtp=gtp)
 parts: tuple[Component, ...] = (
     route, Access(pool=dttp).named("dttp_access"),
     synthesis(active, 0 * U / T, source="Optional PKM1 tetramer site pulse."),
