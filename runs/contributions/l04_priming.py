@@ -77,8 +77,21 @@ class CatalyticPriming(Component):
         source=external("post_b_act_i_opportunities"), target=pending,
         rate=early.activation.return_rate * early_stage * dependent, publish_total=True,
     )
-    assemble = cycle(rate=capture * waiting * prp2 * aquarius,
-                     per_cycle=[spend(1, waiting), spend(1, prp2), spend(1, aquarius), form(1, assembled)])
+    # PMID 25599396. IBC cross-links to U2 proteins in activated
+    # particles. Model a composite docking surface including resident
+    # SNRPA1, not an isolated binary contact or a second U2 debit.
+    # Assume positioning precedes stable PRP2 capture. Split the
+    # previous 0.5 T delay equally at unit inputs before retries.
+    # Scarce DHX16 now traps one IBC in each positioned opportunity.
+    positioned: Stock = reads_amount(U)
+    encounter = parameter(4 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    position = cycle(rate=encounter * waiting * aquarius,
+                     per_cycle=[spend(1, waiting), spend(1, aquarius), form(1, positioned)])
+    detach = cycle(rate=escape * positioned,
+                   per_cycle=[spend(1, positioned), form(1, waiting), form(1, aquarius)])
+    assemble = cycle(rate=encounter * positioned * prp2,
+                     per_cycle=[spend(1, positioned), spend(1, prp2), form(1, assembled)])
     recruitment = parameter(2 / (U * T), nonnegative=True)
     mature = cycle(rate=recruitment * assembled * prp17,
                    per_cycle=[spend(1, assembled), spend(1, prp17), form(1, late)])
@@ -117,7 +130,9 @@ dhx16 = cell.stock(nucleus, "active_dhx16", U)
 pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
+positioned = cell.stock(nucleus, "major_bact_u2_positioned_ibc", U)
 priming = CatalyticPriming(
+    positioned=positioned,
     syf2=syf2, prp19=tetramer, fourth=fourth,
     prp17=cdc40, late=late, assembled=assembled, cofactor=gpkow.free, modified=gpkow.marked,
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
@@ -126,6 +141,7 @@ priming = CatalyticPriming(
 )
 parts: tuple[Component, ...] = (
     priming,
+    Access(pool=positioned, ceiling=5 / T).named("u2_positioned_ibc_access"),
     Access(pool=aqr).named("aqr_ibc_access"),
     Access(pool=dhx16).named("dhx16_access"),
     degradation(aqr, 0.1 / T, source="Borrow active DHX16 lifetime of 10 T."),
@@ -133,5 +149,6 @@ parts: tuple[Component, ...] = (
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
 start: dict[Stock, Quantity] = {cdc40: 1 * U, late: 0 * U, assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
-start.update({syf2: 1 * U, tetramer: 1 * U, fourth: 0 * U})
+start.update({positioned: 0 * U, syf2: 1 * U, tetramer: 1 * U, fourth: 0 * U})
+
 
