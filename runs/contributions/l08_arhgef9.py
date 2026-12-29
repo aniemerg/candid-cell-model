@@ -25,6 +25,7 @@ Implemented without execution, illustrative U,T scale.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_gphn import active as gephyrin
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l11_fgd5 import gdp as resting, gtp as loaded
 from runs.contributions.l12_dock9 import NucleotideExchange
@@ -71,6 +72,8 @@ parts: tuple[Component, ...] = (
                         active=loaded).named("l08b_arhgef9_cdc42_exchange"),
     GephyrinRecruitment(carrier=free, scaffold=gephyrin, held=held).named(
         "l08b_arhgef9_gephyrin_recruitment"),
+    # Release and glycine receptor docking (l02_glrb_gphn) both draw on the cluster.
+    Access(pool=held).named("submembrane_arhgef9_gephyrin_access"),
     synthesis(free, 0 * U / T, source="Optional neuronal open collybistin supply."),
     degradation(free, 0.1 / T, source="Borrow the FGD5 and DOCK9 free lifetime of 10 T."),
 )
