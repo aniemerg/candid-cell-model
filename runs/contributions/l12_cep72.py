@@ -47,6 +47,7 @@ satellite, mobile, transit = states = tuple(cell.stock(cytosol, name, U) for nam
 ))
 parts: tuple[Component, ...] = (
     Access(pool=site).named("cep63_parent_access"),
+    Access(pool=mobile).named("mobile_cdk5rap2_access"),
     SatelliteDelivery(satellite=satellite, mobile=mobile, transit=transit, local=scaffold,
                       available=cep152, parent=site, growing=occupied),
 )
