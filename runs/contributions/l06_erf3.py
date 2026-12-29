@@ -22,6 +22,7 @@ class StopHydrolysis(Component):
     one: Stock = reads_amount(U)
     three: Stock = reads_amount(U)
     stop: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
     hydrolyzed: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
@@ -30,11 +31,17 @@ class StopHydrolysis(Component):
     peptide: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(three, capacity=ceiling * three, grant=proportional)
-    capture = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
-    bind = cycle(rate=capture * one * three * stop,
-                 per_cycle=[spend(1, one), spend(1, three), move(1, stop, recruited)])
+    # Reactome R-HSA-141691 requires a preassembled complex. Borrow
+    # reversible binding from l05_n6amt1 and assume 1/(U T) stop capture.
+    departure = parameter(0.5 / T, nonnegative=True)
+    associate = cycle(rate=capture * one * three,
+                      per_cycle=[move(1, one, pair), spend(1, three)])
+    detach = cycle(rate=departure * pair, per_cycle=[move(1, pair, one), form(1, three)])
+    bind = cycle(rate=capture * pair * stop,
+                 per_cycle=[spend(1, pair), move(1, stop, recruited)], publish_extent=True)
     hydrolyze = cycle(rate=turnover * recruited,
                       per_cycle=[move(1, recruited, hydrolyzed), form(1, phosphate)],
                       publish_extent=True)
@@ -49,8 +56,9 @@ stop, recruited, hydrolyzed, spent, post, peptide = (
         "erf3_gdp", "post_termination_erf1_80s", "stop_released_peptide",
     )
 )
+pair = cell.stock(cytosol, "me_oh_erf1_erf3_gtp", U)
 parts: tuple[Component, ...] = (
-    StopHydrolysis(one=both, three=partner, stop=stop, recruited=recruited, hydrolyzed=hydrolyzed,
+    StopHydrolysis(one=both, three=partner, pair=pair, stop=stop, recruited=recruited, hydrolyzed=hydrolyzed,
                    phosphate=phosphate_c, spent=spent, post=post, peptide=peptide),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (stop, recruited, hydrolyzed, spent, post, peptide)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (pair, stop, recruited, hydrolyzed, spent, post, peptide)}
