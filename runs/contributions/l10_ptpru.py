@@ -43,7 +43,7 @@ reaction = JunctionShield(available=free, adaptor=phosphop120, occupied=bound)
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=free).named("ptpru_access"),
-    synthesis(free, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(free, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(free, 0.1 * U / T, source="Assume balanced maturation at 1 U free junctional receptor."),
+    degradation(free, 0.1 / T, source="Illustrative mean free lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, bound: 0 * U}
