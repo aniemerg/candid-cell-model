@@ -36,11 +36,11 @@ class GluA1(Component):
     midpoint = parameter(1 * U, within=(0.001, 1000))
     sodium = parameter(0.1 / (U * T), nonnegative=True)
     calcium = parameter(0.025 / (U * T), nonnegative=True)
-    activation = ligand / (midpoint + ligand)
-    na = flow(source=na_out, target=na_in, rate=sodium * surface * activation * na_out,
+    _activation = ligand / (midpoint + ligand)
+    na = flow(source=na_out, target=na_in, rate=sodium * surface * _activation * na_out,
               publish_total=True)
     ca = flow(source=ca_out, target=ca_in,
-              rate=calcium * surface * activation * (1 + activation) * ca_out,
+              rate=calcium * surface * _activation * (1 + _activation) * ca_out,
               publish_total=True)
 
 
