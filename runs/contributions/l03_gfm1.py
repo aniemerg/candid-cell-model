@@ -86,7 +86,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 # Pi production minus GDP release counts shifted 55S unavailable to MTRF1L.
-# Move the GFM2 pulse upstream to before. Chains count post particles
+# Move the GFM2 pulse upstream to before. Chains count free and MRRF-bound post particles
 # plus cumulative splitting. Only splitting releases the Arg tRNA.
 start: dict[Stock, Quantity] = {
     shifted: 0 * U, bound: 0 * U, active: 1 * U, release: 1 * U, before: 0 * U, after: 0 * U, previous: 0 * U, chain: 0 * U,
