@@ -16,6 +16,7 @@ and follow the shared ATP budget during DAG phosphorylation.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l10_synj2 import pip2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -62,10 +63,10 @@ class DagPhosphorylation(Component):
     )
 
 
-occupied, inactive, plc, dgka, pip2, dag, pa, ip3 = (
+occupied, inactive, plc, dgka, dag, pa, ip3 = (
     cell.stock(cytosol, name, U) for name in (
         "occupied_bdkrb2", "uncoupled_bdkrb2", "surface_plc_beta", "surface_active_dgka",
-        "surface_pi45p2", "surface_12_dag", "surface_phosphatidate", "inositol_145_trisphosphate",
+        "surface_12_dag", "surface_phosphatidate", "inositol_145_trisphosphate",
     )
 )
 response = SurfacePhospholipase(
@@ -81,5 +82,5 @@ parts: tuple[Component, ...] = (response, kinase, *(
 # No stimulated receptor cohort in the reference. Lipid amounts are arbitrary.
 start: dict[Stock, Quantity] = {
     occupied: 0 * U, inactive: 0 * U, plc: 1 * U, dgka: 1 * U,
-    pip2: 1 * U, dag: 0 * U, pa: 0 * U, ip3: 0 * U,
+    dag: 0 * U, pa: 0 * U, ip3: 0 * U,
 }
