@@ -18,6 +18,7 @@ from runs.nuclear_inventory import nucleus
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l09_aph1a import domain, eligible
 from runs.contributions.l07_ptov1 import rbpj
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_cdh1 import OccupiedCadherin
 
 
@@ -85,6 +86,8 @@ parts: tuple[Component, ...] = (reaction,
                      actb=tx.actb_available, aldh2=tx.aldh2_available, rna=precursor).named("notch3_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("notch3_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=protein).named("notch3_translation"),
+    # Ternary capture here and NCOR displacement (l04_rbpj_ncor) both draw MAML1.
+    RemodelerAccess(pool=maml).named("available_maml1_access"),
 )
 start: dict[Stock, Quantity] = {
     maml: 0 * U,
