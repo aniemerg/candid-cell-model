@@ -63,6 +63,7 @@ from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l09_wwp1 import client
 from runs.expression_inventory import cytosol
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -92,6 +93,10 @@ message, inactive, busy = (cell.stock(cytosol, "runx2_i_" + key, U)
 parts: tuple[Component, ...] = (
     Runx2DistalElement(free=esr1, vacant=vacant, bound=bound, opened=ac.opened,
                        closed=ac.closed).named("l04b_runx2_esr1_binding"),
+    # This element and the homeodomain element of l04_runx2_dlx5 both
+    # draw the vacant distal promoter, so its one policy sits here with
+    # the owner.
+    RemodelerAccess(pool=vacant).named("l04b_runx2_distal_promoter_access"),
     Runx2DistalOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                       available=bound, message=message).named("l04b_runx2_esr1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04b_runx2_i_decay"),

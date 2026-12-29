@@ -91,6 +91,7 @@ from runs.contributions import (
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.expression_inventory import cytosol
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
