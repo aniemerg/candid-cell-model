@@ -12,6 +12,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l03_mto1 import dhf
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l09_dmgdh import thf
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -26,12 +27,21 @@ class MitochondrialDHFR(Component):
         "volumes and matched folate tails. No matrix pH adjustment."
     )
     enzyme: Stock = reads_amount(U)
+    folate: Stock = reads_amount(U)
     di: Stock = reads_amount(U)
     tetra: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     k = parameter(1 / (U * U * T), nonnegative=True)
     ratio = parameter(1.78e-5, nonnegative=True)
+    # MAR04656. PMC2730961 Table 2, highest human liver extract
+    # activity at pH 7.4 was 0.02 nmol THF/min/g wet liver for folic
+    # acid, 1300-fold below DHF. Borrow the ratio for the limiting
+    # first reduction only, assuming equal dilute scaling. Matrix
+    # transport and the absolute mitochondrial rate are unknown.
+    relative = parameter(1 / 1300, nonnegative=True)
+    first = cycle(rate=k * relative * enzyme * folate * reduced,
+                  per_cycle=[move(1, folate, di), move(1, reduced, oxidized)], publish_extent=True)
     recover = cycle(rate=k * enzyme * di * reduced,
                     per_cycle=[move(1, di, tetra), move(1, reduced, oxidized)], publish_extent=True)
     reverse = cycle(rate=k * ratio * enzyme * tetra * oxidized,
@@ -39,10 +49,14 @@ class MitochondrialDHFR(Component):
 
 
 active = cell.stock(matrix, "active_dhfr", U)
-route = MitochondrialDHFR(enzyme=active, di=dhf, tetra=thf, reduced=nadph, oxidized=nadp)
+folate = cell.stock(matrix, "folic_acid", U)
+route = MitochondrialDHFR(enzyme=active, folate=folate, di=dhf, tetra=thf, reduced=nadph, oxidized=nadp)
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=dhf).named("matrix_dhf_access"),
     synthesis(active, 0 * U / T, source="Follow a finite imported cohort only."),
     degradation(active, 0.05 / T, source="Borrow cytosolic illustrative 20 T lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U}
+# Compare equal local folate versus DHF pulses with imported DHFR.
+# A completed folate-to-THF passage costs two NADPH. Interception
+# by FPGS after one reduction retains the DHF backbone in longer tails.
+start: dict[Stock, Quantity] = {active: 0 * U, folate: 0 * U}
