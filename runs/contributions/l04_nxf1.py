@@ -15,6 +15,7 @@ All factors are closed for this short pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l08_assembly as assembly, l04_trex_loading as trex
+from runs.contributions import l08_nup62 as npc
 from runs.contributions.l08_nup98 import resident, primed
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -36,6 +37,7 @@ class TapLoading(Component):
     resident: Stock = reads_amount(U)
     primed: Stock = reads_amount(U)
     pore: Stock = reads_amount(U)
+    channel: Stock = reads_amount(U)
     pairing = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.25 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
@@ -65,8 +67,15 @@ class TapLoading(Component):
     )
     dock = flow(source=loaded, target=docked, rate=docking * loaded * (resident + primed),
                 publish_total=True)
+    # R-HSA-75097. Use the same installed NUP62 channel equivalents
+    # as XPOT. Assume low cargo density and independent NUP98 docking.
+    # Reference 1 U preexisting channels retains 0.5 T passage. New
+    # channels increase transit proportionally. Compare 0 and 32 U
+    # supplied trimers with scaffold fixed for DDX19 demand. Count
+    # each translocated cargo once in TAP, CBC and RNA totals.
+    _availability = (npc.route.background + channel) / npc.route.background
     deliver = cycle(
-        rate=transit * docked,
+        rate=transit * docked * _availability,
         per_cycle=[spend(1, docked), form(1, pore)],
         publish_extent=True,
     )
@@ -79,7 +88,7 @@ docked = cell.stock(nucleus, "npc_nxf1_nxt1_cbc_am", U)
 arrived = cell.stock(cytosol, "pore_nxf1_nxt1_cbc_am", U)
 loading = TapLoading(tap=tap, p15=assembly.nxt1, pair=pair, cargo=trex.bound, scaffold=trex.free,
                      resident=resident, primed=primed, docked=docked,
-                     loaded=loaded, pore=arrived)
+                     loaded=loaded, pore=arrived, channel=npc.channel)
 parts: tuple[Component, ...] = (loading,)
 # NXT1 input remains optional under l08_assembly.
 start: dict[Stock, Quantity] = {tap: 1 * U, pair: 0 * U, loaded: 0 * U, docked: 0 * U, arrived: 0 * U}
