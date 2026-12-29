@@ -1,4 +1,4 @@
-"""Human-GEM MAR06031, MAR06001 MAR06015 and MAR06016. PMID 22878645, expressed MCT1 transports
+"""Human-GEM MAR06031, MAR06001 MAR06015 MAR06016 and MAR06038. PMID 22878645, expressed MCT1 transports
 both acetate and formate in oocytes. This does not establish an
 obligatory exchange. Approximate a pair of opposite proton-coupled
 trips as a single event, cancelling the proton movements. Omit
@@ -12,7 +12,10 @@ Acetoacetate competes with formate for paired acetate transport
 and supplies AACS from a bath pulse. Use 0.7 mM from the same
 MCT1 measurements for pyruvate. Compare LDH and MPC substrate
 as extracellular acetate rises at fixed cytosolic pyruvate.
-Pyruvate entry can also deplete MTHFD1 substrate via formate loss.
+Pyruvate entry can deplete MTHFD1 substrate via formate loss.
+Lactate from LDH can instead bring in formate. Use the l10_mct1
+1 U lactate occupancy scale, allowing only paired trips on capacity
+remaining after unpaired lactate requests.
 
 Use existing MCT1 amounts and lifetime. Whole hepatocyte copies
 do not specify the fraction in an active surface complex.
@@ -55,9 +58,13 @@ class PairedTrips(Component):
     kf = parameter(10 * U, within=(0.001, 1000))
     _free = (1 * U + hi + ho) / (1 * U + hi + ho + (hi * li + ho * lo) / (1 * U))
     _ready = pair_rate * active * _free * hi / (hi + 1 * U) * ho / (ho + 1 * U)
-    _in = 1 + ai / ka + fi / kf + ki / kk + pi / kp
-    _out = 1 + ao / ka + fo / kf + ko / kk + po / kp
+    _in = 1 + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
+    _out = 1 + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
+    lactate_for_formate = cycle(rate=_scale * li / (1 * U) * fo / kf,
+                                per_cycle=[move(1, li, lo), move(1, fo, fi)], publish_extent=True)
+    formate_for_lactate = cycle(rate=_scale * fi / kf * lo / (1 * U),
+                                per_cycle=[move(1, fi, fo), move(1, lo, li)], publish_extent=True)
     give_formate = cycle(rate=_scale * fi / kf * po / kp,
                          per_cycle=[move(1, fi, fo), move(1, po, pi)], publish_extent=True)
     take_formate = cycle(rate=_scale * fo / kf * pi / kp,
