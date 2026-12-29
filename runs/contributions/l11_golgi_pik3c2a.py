@@ -52,12 +52,19 @@ class GolgiPiThreeKinase(EndosomePiThreeKinase):
 
 class GolgiPiThreePhosphatase(Component):
     source = (
-        "R-HSA-1676114 Q9NTJ5. doi:10.1074/jbc.M003923200 rat Sac1 "
-        "hydrolyses PI3P, PI4P and PI(3,5)P2 in vitro. Borrow the Golgi "
-        "PI4P scale of 2/(U T), relative preference not measured here. "
-        "Dilute mass action, so PI4P does not displace PI3P from the "
-        "enzyme. Water buffered. Zero without Golgi SAC1, which leaves "
-        "PI3P and its PI unavailable to the PI 4-kinases."
+        "R-HSA-1676114 Q9NTJ5, monomeric catalyst. PMID 14527956 human "
+        "SAC1 phosphatase and its COPI-dependent ER retrieval, "
+        "doi:10.1074/jbc.M003923200 rat Sac1 hydrolyses PI3P, PI4P and "
+        "PI(3,5)P2 in vitro. Borrow the Golgi PI4P scale of 2/(U T), "
+        "relative preference not transferred. Dilute mass action, so "
+        "PI4P does not displace PI3P from the enzyme. Water buffered. "
+        "Zero without Golgi SAC1, which leaves PI3P and its PI "
+        "unavailable to the PI 4-kinases. Enzyme amount, export and "
+        "retrieval are owned by l11_sacm1l and l05_orp6. PMID 35579278 "
+        "EV2 Table 3 row 9442 estimates 445000 copies per hepatocyte, "
+        "PMID 29449567 Data 2 row 4192 half-lives 129.677 and 129.511 h, "
+        "whole-cell values with Golgi fraction, copies/U and hours/T "
+        "unresolved, so no amount or loss is set from them here."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
