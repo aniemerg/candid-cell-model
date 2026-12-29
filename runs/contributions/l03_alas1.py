@@ -3,6 +3,16 @@ liver-like setting. Reuse the ALAS2 route from matrix ALA onward.
 PMC3143606 supports heme-dependent LONP1 turnover of mature ALAS1
 in human liver cells. Use newly made matrix heme b as a proxy for
 accessible heme. PBG connects to PPIX via l10_urod, l03_cpox and l03_ppox.
+
+CPX-6177 mitochondrial ClpXP (Complex Portal human table line 720,
+ECO:0000353): twelve CLPX O76031 and fourteen CLPP Q16740, PMID
+15522782, PMID 31056398. Purified human CLPP is a stable heptamer
+that forms the active double ring only with CLPX (Kang et al., J Biol
+Chem 2005). The barrel owned here is now paired from two heptamers
+in a step that needs a free CLPX ring and falls apart without one.
+CLPX therefore limits ClpXP twice, as the unfoldase on each client
+and as the partner that keeps barrels closed. Rings held on ALAS2
+loading or TFAM packaging leave fewer barrels for ALAS1 and ATP5F1B.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -78,10 +88,35 @@ class HepaticALA(Component):
     )
 
 
+class BarrelPairing(Component):
+    source = (
+        "Assumed rates. With unit heptamers and unit free rings 1 U of "
+        "barrels is held, and an uncapped barrel opens after a mean 1 T. "
+        "The ring is read and retained. ATP binding by CLPX is buffered. "
+        "Barrels engaged with a client elsewhere do not open."
+    )
+    heptamer: Stock = reads_amount(U)
+    ring: Stock = reads_amount(U)
+    barrel: Stock = reads_amount(U)
+    pairing = parameter(1 / (U * U * T), nonnegative=True)
+    opening = parameter(1 / T, nonnegative=True)
+    pair = cycle(rate=pairing * heptamer * heptamer * ring,
+                 per_cycle=[spend(2, heptamer), form(1, barrel)], publish_extent=True)
+    part = cycle(rate=opening * barrel, per_cycle=[spend(1, barrel), form(2, heptamer)])
+
+
 intermediate = cell.stock(matrix, "alas1_plp_2_amino_3_oxoadipate", U)
 active = cell.stock(matrix, "active_plp_alas1", U)
 lon = cell.stock(matrix, "active_lonp1", U)
 clpp = cell.stock(matrix, "free_clpp_barrel", U)
+heptamer = cell.stock(matrix, "free_clpp_heptamer", U)
+# Mathieson PMID 29449567 Data 2 row 910, non-dividing primary human
+# hepatocytes: CLPP 110.201 and 109.209 h, gene level. Use the mean at
+# the l03_slc25a13 clock of 10 min/T for heptamers and free barrels.
+# Row 913 gives CLPX 31.473 and 32.516 h. l02_clpx owns ring turnover.
+# Niu PMID 35579278 EV2 Tab3 row 2703: CLPX 5.14e5 copies per cell.
+# No CLPP estimate was supplied, which is unknown and not zero.
+clpp_loss = 0.693147 / (109.705 * 6 * T)
 held = cell.stock(matrix, "clpxp_bound_alas1", U)
 route = HepaticALA(enzyme=active, intermediate=intermediate, donor=ala.succinyl, amino=ala.glycine, free=ala.coa,
                    gas=ala.co2, made=ala.made, heme=product, protease=lon,
@@ -89,12 +124,19 @@ route = HepaticALA(enzyme=active, intermediate=intermediate, donor=ala.succinyl,
 parts: tuple[Component, ...] = (
     route,
     Access(pool=active).named("free_alas1_access"), Access(pool=clpp).named("clpp_access"),
-    synthesis(clpp, 0.05 * U / T, source="Balance unit matrix barrel supply."),
-    degradation(clpp, 0.05 / T, source="Borrow CLPX free lifetime of 20 T."),
+    BarrelPairing(heptamer=heptamer, ring=clpx, barrel=clpp).named("l03_clpp_barrel_pairing"),
+    Access(pool=heptamer).named("free_clpp_heptamer_access"),
+    # One supply for CLPP, as heptamers. It balances 1 U heptamers plus
+    # 1 U barrels, three heptamer equivalents. Replaces a direct barrel
+    # supply and a borrowed 20 T barrel loss. No Translation makes CLPP.
+    synthesis(heptamer, clpp_loss * (3 * U), source="Balance unit heptamers and unit barrels."),
+    degradation(heptamer, clpp_loss, source="Hepatocyte CLPP half-life proxy above."),
+    degradation(clpp, clpp_loss, source="Hepatocyte CLPP half-life proxy above."),
     synthesis(active, 0.1 * U / T, source="Basal supply only. Inducible increment in l03_alas1_promoter."),
     synthesis(lon, 0.05 * U / T, source="Assume unit assembled matrix protease."),
     degradation(lon, 0.05 / T, source="Assume 20 T mean lifetime."),
 )
 # At fixed substrate supply vary PPIX. Each extra ALAS1 retirement
 # removes one site. Both ALAS isoforms supply two ALA per PBG.
-start: dict[Stock, Quantity] = {intermediate: 0 * U, active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {intermediate: 0 * U, active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U,
+                                heptamer: 1 * U}
