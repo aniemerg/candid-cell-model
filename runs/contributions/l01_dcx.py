@@ -40,7 +40,7 @@ class DoublecortinRelease(Component):
                    publish_extent=True)
 
 
-free = next(s for s in clients if s == cell.stock(cytosol, "eligible_dcx", U))
+free = next(s for s in clients if s.key == f"{cytosol.key}.eligible_dcx")
 occupied = cell.stock(cytosol, "lattice_dcx", U)
 released = cell.stock(cytosol, "released_phospho_dcx", U)
 kinase = cell.stock(cytosol, "active_cdk5_p35", U)
