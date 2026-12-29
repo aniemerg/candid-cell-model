@@ -4,7 +4,8 @@ exchange through pores as in l10_nuclear_dtymk. Count dIDP + dITP
 + dIMP and ATP + ADP separately. Each hydrolysis releases one PPi.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
-from runs.contributions.l01_dctd import dtdp, dttp
+from runs.contributions.l01_dctd import dtdp, dttp, dctp
+from runs.contributions.l10_cmpk1 import dcdp
 from runs.contributions.l02_glycan import kinase
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -61,9 +62,17 @@ class NuclearNmeExchange(Component):
     tt: Stock = reads_amount(U)
     gd: Stock = reads_amount(U)
     gt: Stock = reads_amount(U)
+    dcd: Stock = reads_amount(U)
+    dct: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _bound = atp + adp + it + idp + ct + cd + td + tt + gd + gt
+    _bound = atp + adp + it + idp + ct + cd + td + tt + gd + gt + dcd + dct
     _rate = turnover * sites / (1 * U + _bound) / (1 * U)
+    # MAR07891. Compare dCTP access by DCTPP1 during a GUK1 pulse.
+    # Keep deoxycytidine and ribocytidine pools separately balanced.
+    charge_dc = cycle(rate=_rate * atp * dcd,
+                      per_cycle=[move(1, atp, adp), move(1, dcd, dct)], publish_extent=True)
+    return_dc = cycle(rate=_rate * adp * dct,
+                      per_cycle=[move(1, adp, atp), move(1, dct, dcd)], publish_extent=True)
     # MAR07888. PKLR and nuclear NME compete for GUK1 product.
     # Count dGDP + dGTP through both directions, excluding matrix stocks.
     charge_g = cycle(rate=_rate * atp * gd,
@@ -90,7 +99,8 @@ local = cell.stock(nucleus, "active_nme_ndpk", U)
 dimp, didp, ditp = (cell.stock(cytosol, name, U) for name in ("dimp", "didp", "ditp"))
 partition = NmePartition(free=kinase, local=local)
 route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp,
-                           ct=ctp, cd=cdp, td=dtdp, tt=dttp, gd=dgdp, gt=dgtp)
+                           ct=ctp, cd=cdp, td=dtdp, tt=dttp, gd=dgdp, gt=dgtp,
+                           dcd=dcdp, dct=dctp)
 parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
