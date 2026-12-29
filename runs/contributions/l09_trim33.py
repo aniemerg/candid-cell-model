@@ -7,7 +7,7 @@ promoter-bound fraction. Preserve both SMAD2 phosphates.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l07_rbpms import imported
 from runs.contributions.l07_smad import smad4
-from runs.contributions.l08_pex5 import usp9x
+from runs.contributions.l08_usp9x import ReleaseReceptor, usp9x
 from runs.contributions.l09_uba6 import ubiquitin
 from runs.contributions.l09_ube2d1 import charged, site
 from runs.contributions.l10_tgfbr1 import dual
@@ -30,24 +30,30 @@ class SmadExchange(Component):
     pair: Stock = reads_amount(U)
     phospho: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
-    hydrolase: Stock = reads_amount(U)
-    available: Stock = reads_amount(U)
-    ub: Stock = reads_amount(U)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
-    cleavage = parameter(1 / (U * T), nonnegative=True)
     separate = cycle(rate=transfer * ligase * donor * pair,
                      per_cycle=[move(1, donor, discharged), spend(1, pair),
                                 form(1, phospho), form(1, modified)])
-    restore = cycle(rate=cleavage * hydrolase * modified,
-                    per_cycle=[spend(1, modified), form(1, available), form(1, ub)])
 
 
+class SmadRecovery(ReleaseReceptor):
+    source = (
+        "PMID 19135894. Split the prior 1 T unit-input assumption into "
+        "0.5 T productive capture at unit enzyme and 0.5 T hydrolysis. "
+        "Borrow PEX5 timing only. This substrate has a K519 isopeptide "
+        "linkage. Count one SMAD4, ubiquitin and USP9X per occupied "
+        "enzyme. PEX5 and precursor processing require free USP9X."
+    )
+
+
+occupied = cell.stock(cytosol, "usp9x_monoub_smad4", U)
 active = cell.stock(nucleus, "active_trim33", U)
 modified = cell.stock(cytosol, "monoub_smad4", U)
 parts: tuple[Component, ...] = (
     SmadExchange(ligase=active, donor=charged, discharged=site, pair=imported,
-                 phospho=dual, modified=modified, hydrolase=usp9x, available=smad4, ub=ubiquitin),
+                 phospho=dual, modified=modified),
+    SmadRecovery(enzyme=usp9x, client=modified, bound=occupied, receptor=smad4, ub=ubiquitin),
     synthesis(active, 0.05 * U / T, source="Assume steady nuclear delivery at 0.5 U."),
     degradation(active, 0.1 / T, source="Borrow 10 T free UBE2D1 lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 0.5 * U, modified: 0 * U}
+start: dict[Stock, Quantity] = {active: 0.5 * U, modified: 0 * U, occupied: 0 * U}
