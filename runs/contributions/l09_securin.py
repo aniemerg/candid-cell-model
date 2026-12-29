@@ -53,7 +53,7 @@ tagged = cell.stock(cytosol, "tagged_securin", U)
 occupied = cell.stock(cytosol, "proteasome_securin", U)
 products = cell.stock(cytosol, "securin_peptide_equivalents", U)
 supply = synthesis(active, 0.1 * U / T, source="Assume 1 U assembled, checkpoint-sensitive APC/C.")
-loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, no CDC20 to CDH1 switch.")
+loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime before optional FZR1 exchange.")
 tagging = MitoticTagging(ligase=active, opposed=paired, donor=donor,
                          free=free, associated=associated, tagged=tagged)
 delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_securin")
