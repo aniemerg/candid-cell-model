@@ -10,15 +10,20 @@ combined precursor capture to two encounters per T as for beta-catenin.
 R-HSA-72672 and in vitro initiation studies PMID 15601822 and
 17242201. Each free equivalent supplies one committed small subunit
 and releases its reserved 60S into the shared unpaired pool. Thus the
-40S balance includes scanning, small and joined. The 60S balance
-includes spare and joined. R-HSA-72619, PMID 11642363: only bound
+40S balance includes scanning, small, docked, joined and post. The 60S balance
+includes spare, joined and post. R-HSA-72619, PMID 11642363: only bound
 eIF2-GTP is hydrolyzed, with eIF5 retained. Use a 1 T scanning delay
 at unit eIF5 as for linear MAP1B, buffered initiator tRNA, and 1/T
 loading at 1 U ready factor and message. GDP stays on eIF2 for
 exchange. The earlier readiness cost covers capacity, not this start.
-Resolve eIF5B-GTP joining before hydrolytic release. Borrow the
-1/T completion scale, 2/T joining at unit partners and 2/T large
-subunit access. No explicit eIF1A or nucleotide-exchange delay.
+O60841, PMID 10659855 and 35732735. Reserve eIF5B-GTP on late
+48S before 60S arrival. Only joined ribosomes stimulate hydrolysis.
+Assume eIF1A ejection with phosphate release, then departure of
+GDP-bound eIF5B and rapid GDP dissociation. The reported 1 pmol/min
+per microgram in a ribosome-dependent assay is mass-specific activity,
+not a cellular rate constant. Use 2/T capture and joining at unit
+partners, 2/T hydrolysis and 2/T departure, preserving the previous
+1 T mean post-joining delay. Joined stock already includes the enzyme.
 """
 from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share
 from cellmodel import cycle, form, spend
@@ -54,6 +59,8 @@ class CadherinInitiation(Component):
     large: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     nucleotide: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    post: Stock = reads_amount(U)
     joined: Stock = reads_amount(U)
     engaged: Stock = reads_amount(U)
     gdp: Stock = reads_amount(U)
@@ -61,8 +68,10 @@ class CadherinInitiation(Component):
     product: Stock = reads_amount(U)
     recognition = parameter(1 / (U * T), nonnegative=True)
     loading = parameter(1 / (U * U * T), nonnegative=True)
-    association = parameter(2 / (U * U * U * T), nonnegative=True)
-    hydrolysis = parameter(1 / T, nonnegative=True)
+    association = parameter(2 / (U * U * T), nonnegative=True)
+    joining = parameter(2 / (U * T), nonnegative=True)
+    hydrolysis = parameter(2 / T, nonnegative=True)
+    departure = parameter(2 / T, nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(large, capacity=ceiling * large, grant=proportional)
@@ -72,12 +81,14 @@ class CadherinInitiation(Component):
     recognize = cycle(rate=recognition * eif5 * scanning,
                       per_cycle=[spend(1, scanning), form(1, small), form(1, spent), form(1, pi)],
                       publish_extent=True)
-    join = cycle(rate=association * factor * small * large * nucleotide,
-                 per_cycle=[spend(1, small), spend(1, large), spend(1, factor),
-                            spend(1, nucleotide), form(1, joined)], publish_extent=True)
-    release = cycle(rate=hydrolysis * joined,
-                    per_cycle=[spend(1, joined), form(1, factor), form(1, engaged),
-                               form(1, gdp), form(1, pi)])
+    dock = cycle(rate=association * factor * small * nucleotide,
+                 per_cycle=[spend(1, small), spend(1, factor), spend(1, nucleotide), form(1, docked)])
+    join = cycle(rate=joining * docked * large,
+                 per_cycle=[spend(1, docked), spend(1, large), form(1, joined)], publish_extent=True)
+    hydrolyze = cycle(rate=hydrolysis * joined,
+                      per_cycle=[spend(1, joined), form(1, post), form(1, pi)], publish_extent=True)
+    release = cycle(rate=departure * post,
+                    per_cycle=[spend(1, post), form(1, factor), form(1, engaged), form(1, gdp)])
     complete = cycle(rate=turnover * engaged,
                      per_cycle=[spend(1, engaged), form(1, free), form(1, product)],
                      publish_extent=True)
@@ -87,12 +98,15 @@ scanning = cell.stock(cytosol, "cdh1_48s_eif2_gtp", U)
 eif5 = cell.stock(cytosol, "active_eif5", U)
 small = cell.stock(cytosol, "cdh1_48s", U)
 factor = cell.stock(cytosol, "free_eif5b", U)
+docked = cell.stock(cytosol, "cdh1_48s_eif5b_gtp", U)
+post = cell.stock(cytosol, "cdh1_80s_eif5b_gdp", U)
 joined = cell.stock(cytosol, "cdh1_80s_eif5b_gtp", U)
 engaged = cell.stock(cytosol, "cdh1_ribosomes", U)
 parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("cdh1_decay"),
     CadherinInitiation(template=message, free=tr.free, small=small, large=spare,
                        ready=ready, spent=spent, scanning=scanning, eif5=eif5,
+                       docked=docked, post=post,
                        factor=factor, nucleotide=gtp, joined=joined, engaged=engaged,
                        gdp=gdp, pi=phosphate_c, product=nascent).named("cdh1_translation"),
     synthesis(eif5, 0.1 * U / T, source="Balance 1 U active eIF5."),
@@ -103,5 +117,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {
     engaged: 0 * U, small: 0 * U, joined: 0 * U, factor: 1 * U,
-    scanning: 0 * U, eif5: 1 * U,
+    scanning: 0 * U, docked: 0 * U, post: 0 * U, eif5: 1 * U,
 }
