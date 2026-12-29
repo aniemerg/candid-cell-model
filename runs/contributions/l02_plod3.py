@@ -20,6 +20,7 @@ from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l03_collagen_iv import collagen
 from runs.contributions.l08_p3h2 import nascent
 from runs.contributions.l10_maoa import oxygen
+from runs.contributions.l09_turnover import Access
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -27,7 +28,7 @@ class Plod3Hydroxylation(Component):
     source = (
         "Assume 1 U half scale without concentration conversion. "
         "Match P3H2 0.5/T hazard at unit inputs and equal escape rate. "
-        "Borrow rapid ER cosubstrate exchange and active iron loading. "
+        "Assume rapid ER cosubstrate exchange and holoenzyme input. "
         "Ascorbate maintenance and proton exchange buffered."
     )
     enzyme: Stock = reads_amount(U)
@@ -54,6 +55,34 @@ class Plod3Hydroxylation(Component):
     bypass = flow(source=substrate, target=ready, rate=escape * substrate, publish_total=True)
 
 
+class LH3IronLoading(Component):
+    source = (
+        "R-HSA-1981148 and human LH3 structure PDB 6FXR. Load one "
+        "catalytic Fe(II) per protomer of a folded ER dimer. Omit the "
+        "additional inhibitory site (doi:10.3389/fmolb.2022.876352). "
+        "Assume equivalent independent encounters of 1/(U T) "
+        "with statistical multiplicity and retention until turnover."
+    )
+    apo: Stock = reads_amount(U)
+    one: Stock = reads_amount(U)
+    iron: Stock = reads_amount(U)
+    holo: Stock = reads_amount(U)
+    encounter = parameter(1 / (U * T), nonnegative=True)
+    first = cycle(rate=2 * encounter * apo * iron,
+                  per_cycle=[move(1, apo, one), spend(1, iron)])
+    second = cycle(rate=encounter * one * iron,
+                   per_cycle=[move(1, one, holo), spend(1, iron)], publish_extent=True)
+
+
+# Count one dimer per active, post and LH3 nucleotide-bound unit.
+# Model the fully matured cohort entering both activities, leaving
+# glycosylation by iron-poor forms unresolved. Local ER Fe(II) input
+# is a finite pulse, without an assumed transporter. Count two ions
+# per retired holoenzyme outside the boundary. Vary iron at fixed
+# apo delivery and compare Hyl production and UDP-glucose occupancy.
+apo = collagen("er_apo_plod3_dimer")
+one = collagen("er_plod3_single_fe")
+iron = collagen("er_labile_fe2")
 active = collagen("er_active_plod3")
 early = collagen("er_early_alpha5_lys")
 post = collagen("er_lh3_alpha5_hyl")
@@ -61,7 +90,13 @@ hyl = collagen("er_early_alpha5_hyl")
 parts: tuple[Component, ...] = (
     Plod3Hydroxylation(enzyme=active, substrate=early, ready=nascent, hyl=hyl, post=post,
                        donor=keto, oxygen=oxygen, acid=succinate, gas=gas),
-    synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U active."),
+    LH3IronLoading(apo=apo, one=one, iron=iron, holo=active),
+    Access(pool=iron).named("er_fe2_loading"),
+    Access(pool=apo).named("plod3_apo_access"),
+    synthesis(apo, 0.05 * U / T, source="Retain prior delivery rate before metal loading."),
+    degradation(apo, 0.05 / T, source="Borrow free LH3 lifetime of 20 T."),
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T ER lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U}
+start: dict[Stock, Quantity] = {
+    apo: 0 * U, one: 0 * U, iron: 2 * U, active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U,
+}
