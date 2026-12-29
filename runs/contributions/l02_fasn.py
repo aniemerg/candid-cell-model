@@ -39,15 +39,16 @@ class PalmitateSynthesis(Component):
     )
 
 
+apo = cell.stock(cytosol, "apo_fasn_dimer", U)
 active = cell.stock(cytosol, "active_fasn_dimer", U)
 malonyl = cell.stock(cytosol, "malonyl_coa", U)
 route = PalmitateSynthesis(active=active, primer=donor, extender=malonyl, reductant=nadph,
                           oxidized=nadp, free=coa, acid=palmitate, gas=gas)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume balanced dimer maturation at 1 U."),
+    synthesis(apo, 0.05 * U / T, source="Assume dimer supply before AASDHPPT maturation."),
     degradation(active, 0.05 / T, source="Illustrative lifetime of 20 T spanning donor pulse."),
 )
 # With 1 U NADPH compare ACSL1 and PIGW extent to zero malonyl input.
 # Pulse can consume that much NADPH. Per chain 2 + 7*3 = 16 + 7 carbons.
-start: dict[Stock, Quantity] = {active: 1 * U, malonyl: 0.5 * U}
+start: dict[Stock, Quantity] = {apo: 0 * U, active: 1 * U, malonyl: 0.5 * U}
