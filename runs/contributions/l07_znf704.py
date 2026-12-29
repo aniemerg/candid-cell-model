@@ -12,15 +12,9 @@ third of PER weight is PER2 and only this share can be fully blocked.
 Unused weight returns to background. No change to upstream NAMPT share.
 """
 
-from cellmodel import Component, Quantity, Stock, U, function
+from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l04_tead1 import TeadOccupancy
 from runs.nuclear_inventory import cell, nucleus
-
-
-@function(units_of="weight")
-def remaining(weight: Quantity, vacant: Quantity, blocked: Quantity) -> Quantity:
-    total = vacant + blocked
-    return weight - weight * (blocked / total) / 3 if total.value else weight
 
 
 class Per2Repression(TeadOccupancy):
@@ -30,6 +24,10 @@ class Per2Repression(TeadOccupancy):
 factor = cell.stock(nucleus, "znf704_sin3a_sets", U)
 vacant = cell.stock(nucleus, "per2_promoter_units", U)
 blocked = cell.stock(nucleus, "per2_znf704_sin3a", U)
-start: dict[Stock, Quantity] = {factor: 0 * U, vacant: 1 * U, blocked: 0 * U}
+clock_site = cell.stock(nucleus, "per2_two_clock_bmal1_kmt2a_crebbp", U)
+npas_site = cell.stock(nucleus, "per2_two_npas2_bmal1_kmt2a_crebbp", U)
+start: dict[Stock, Quantity] = {
+    factor: 0 * U, vacant: 1 * U, blocked: 0 * U, clock_site: 0 * U, npas_site: 0 * U,
+}
 binding = Per2Repression(factor=factor, site=vacant, occupied=blocked)
 parts: tuple[Component, ...] = (binding,)

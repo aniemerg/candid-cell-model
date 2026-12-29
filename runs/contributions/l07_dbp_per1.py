@@ -27,7 +27,3 @@ def per1_weight(weight: Quantity, productive: Quantity, actb: Quantity,
     return (weight + (maximum - weight) * occupancy) / 3
 
 
-@function(units_of="weight")
-def per2_weight(weight: Quantity, vacant: Quantity, blocked: Quantity) -> Quantity:
-    total = vacant + blocked
-    return weight * (vacant / total) / 3 if total.value else 0 * U
