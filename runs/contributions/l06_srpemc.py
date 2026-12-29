@@ -19,7 +19,7 @@ class AnchorTransfer(Component):
         "Reactome 99 R-HSA-9986695, PMID 36764302. Consider the retained "
         "signal-anchor class only. Reactome 99 R-HSA-9988084, PMID 34020957: "
         "SRP54-GTP engages SRPRA on the SRPRA:SRPRB heterodimer. Track "
-        "one receptor GTP on SRPRA, leaving the SRPRB nucleotide implicit. "
+        "one receptor GTP on SRPRA, retaining the structural SRPRB nucleotide. "
         "Assume reversible loading with 1 U dissociation scale, then "
         "charge both hydrolyses at productive handoff. "
         "Other nucleotide states buffered. Assume 1 T for docking at unit "
@@ -72,7 +72,7 @@ targeting = AnchorTransfer(captured=bound, receptor=receptor, primed=primed, loa
 class ReceptorAssembly(Component):
     source = (
         "P08240 and PMID 10859309 support alpha association with nucleotide-bound "
-        "beta. Treat ER-anchored SRPRB as already nucleotide-bound throughout, "
+        "beta. Treat assembled SRPRB as GTP-bound throughout, "
         "separate from GTP on SRPRA and SRP54. Assume reversible association "
         "only outside targeting, unit capture at 1 U partners and 4 T mean "
         "residence, with the same 2/T access limit as free heterodimer."
@@ -91,11 +91,35 @@ class ReceptorAssembly(Component):
                    per_cycle=[move(1, pair, alpha), form(1, beta)])
 
 
+class BetaExchange(Component):
+    source = (
+        "CPX-630, PMID 10859309 and SR beta-GTP:alpha structure PMID "
+        "12654246. Select GTP-bound beta for assembly. Assume effective "
+        "GDP exchange at 1/T with unit GTP and slow free-beta hydrolysis "
+        "at 0.25/T, matching receptor dissociation. No beta hydrolysis "
+        "charge per transfer. Each beta in a receptor retains one GTP "
+        "in addition to the SRPRA and SRP54 nucleotides. Bound nucleotide "
+        "leaves with retiring protein. No hepatocyte copy or hour mapping."
+    )
+    idle: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    displaced: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    exchange = parameter(1 / (U * T), nonnegative=True)
+    hydrolysis = parameter(0.25 / T, nonnegative=True)
+    reload = cycle(rate=exchange * idle * donor,
+                   per_cycle=[move(1, idle, ready), move(1, donor, displaced)], publish_extent=True)
+    reset = cycle(rate=hydrolysis * ready, per_cycle=[move(1, ready, idle), form(1, pi)])
+
+
+idle = cell.stock(cytosol, "er_srprb_gdp", U)
 # Vary SRPRA at fixed SRPRB. Each receptor state retains both subunits.
 # Existing intact receptor pulses still enter directly through start.
 alpha = cell.stock(cytosol, "available_srpra", U)
 beta = cell.stock(cytosol, "er_nucleotide_bound_srprb", U)
 assembly = ReceptorAssembly(alpha=alpha, beta=beta, pair=receptor)
+switch = BetaExchange(idle=idle, ready=beta, donor=gtp, displaced=gdp, pi=phosphate_c)
 loss = degradation(receptor, 0.05 / T, source="Assume 20 T lifetime and joint loss of idle pair.")
 turnover = tuple(
     part for stock in (alpha, beta) for part in (
@@ -103,5 +127,5 @@ turnover = tuple(
         degradation(stock, 0.05 / T, source="Borrow 20 T lifetime from idle receptor."),
     )
 )
-parts: tuple[Component, ...] = (targeting, assembly, loss, *turnover)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, primed, loaded, inserting, alpha, beta)}
+parts: tuple[Component, ...] = (targeting, assembly, switch, loss, *turnover)
+start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, primed, loaded, inserting, alpha, beta, idle)}
