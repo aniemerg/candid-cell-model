@@ -80,6 +80,11 @@ parts: tuple[Component, ...] = (
     # RUNX2 release and RB1 joining both draw the RUNX2-bound site.
     # RUNX2, RB1 and the COL1A1 message keep their owners' policies.
     RemodelerAccess(pool=bound).named("l04_col1a1_runx2_bound_access"),
+    # RUNX2 alone and the soluble RUNX2:RB1 pair (l04_runx2_rb1) both
+    # draw the vacant site. RB1 release and pair release both draw the
+    # paired state.
+    RemodelerAccess(pool=vacant).named("l04_col1a1_ose2_vacant_access"),
+    RemodelerAccess(pool=paired).named("l04_col1a1_runx2_rb1_access"),
     Ose2Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=bound, message=message).named("l04_col1a1_runx2_output"),
     Ose2CoactivatedOutput(bound=paired, opened=ac.opened, closed=ac.closed, productive=ac.productive,
