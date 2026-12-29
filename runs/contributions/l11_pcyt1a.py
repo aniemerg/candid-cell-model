@@ -37,6 +37,8 @@ class CholineActivation(Component):
     activity = parameter(1 / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(pool, capacity=limit * pool, grant=proportional)
+    # Common headgroup ceiling for PHOSPHO1 and both CCTs, as for phosphoethanolamine.
+    heads = share(head, capacity=limit * head, grant=proportional)
     recruit = flow(source=pool, target=membrane,
                    rate=exchange * pool * (1 + gain * signal / (1 * U + signal)))
     detach = flow(source=membrane, target=pool, rate=exchange * membrane)
