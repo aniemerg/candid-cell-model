@@ -17,6 +17,13 @@ supply across glutamine pulses. Count one exported serine per
 glutamine entering by this route, with both routes drawing on the
 same trimer sites.
 
+MAR05487. Select ASCT2 in view of the direct serine uptake
+against glutamine in PMC7360689 Fig 3B. Retain inward Na drive as
+for alanine entry, with the assumed 0.077 U serine scale on both
+faces. A round of opposing neutral exchanges draws two Na while
+returning the two amino acids. Compare SHMT1 and pump demand at
+matched SNAT1 input and increasing external serine.
+
 MAR05627 adds asparagine as a second glutamine counter-solute.
 PMC7360689 Fig 3B shows both serine and asparagine uptake against
 internal glutamine. Assume the GEM amino acid pairing also works
@@ -65,9 +72,14 @@ class AsctTwo(Component):
     _ao = ao / (1 * U)
     _qi = qi / (0.3 * U)
     _qo = qo / (0.3 * U)
+    _so = so / (0.077 * U)
     _si = si / (0.077 * U)
     _xi = xi / (0.3 * U)
-    _capacity = turnover * _active / (1 + _ao + _qo) / (1 + _si + _qi + _xi)
+    _capacity = turnover * _active / (1 + _ao + _qo + _so) / (1 + _si + _qi + _xi)
+    take_serine = cycle(
+        rate=_capacity * _so * _qi,
+        per_cycle=[move(1, so, si), move(1, qi, qo), move(1, no, ni)], publish_extent=True,
+    )
     send_asn = cycle(
         rate=_capacity * _qo * _xi,
         per_cycle=[move(1, qo, qi), move(1, xi, xo), move(1, no, ni)], publish_extent=True,
