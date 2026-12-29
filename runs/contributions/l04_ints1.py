@@ -31,6 +31,10 @@ shoulder = cell.stock(nucleus, "ints5_ints8_module", U)
 scaffold = cell.stock(nucleus, "integrator_backbone_shoulder", U)
 parts: tuple[Component, ...] = (
     IntegratorScaffold(backbone=backbone, shoulder=shoulder, scaffold=scaffold),
+    # The scaffold is drawn by its own split, by INTS11 docking in
+    # l04_ints11 and by the double-mark contact of l04b_cdk7_ser7, so its
+    # one policy sits here with the declaration.
+    Access(pool=scaffold).named("integrator_scaffold_access"),
 )
 start: dict[Stock, Quantity] = {backbone: 0 * U, shoulder: 0 * U, scaffold: 1 * U}
 
