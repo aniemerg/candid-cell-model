@@ -9,19 +9,20 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l10_complex_iv import precursor
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class SortEntry(Component):
     source = (
         "Track IMS-facing cargo and inner membrane under matrix. "
         "Assume one COX4I1 per preassembled SORT slot, separate from "
-        "the PAM pool, with permissive potential. Lump cleavage and "
-        "lateral release. Assume one T each for unit-input capture, "
+        "the PAM pool, with permissive potential. Assume one T each for capture, "
         "insertion and handoff, faster than 5 T PET100 maturation."
     )
     free: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
+    processed: Stock = reads_amount(U)
     inserted: Stock = reads_amount(U)
     partners: Stock = reads_amount(U)
     matched: Stock = reads_amount(U)
@@ -30,23 +31,50 @@ class SortEntry(Component):
     completion = parameter(1 / (U * T), nonnegative=True)
     capture = cycle(rate=binding * cargo * free,
                     per_cycle=[spend(1, cargo), spend(1, free), form(1, bound)])
-    lateral = cycle(rate=release * bound,
-                    per_cycle=[spend(1, bound), form(1, inserted), form(1, free)])
+    lateral = cycle(rate=release * processed,
+                    per_cycle=[spend(1, processed), form(1, inserted), form(1, free)])
     match = cycle(rate=completion * inserted * partners,
                   per_cycle=[spend(1, inserted), spend(1, partners), form(1, matched)],
                   publish_extent=True)
 
 
+class SortingCleavage(Component):
+    source = (
+        "R-HSA-1299482 places cleavage before lateral release. PMC2373553 "
+        "discusses MPP processing of COX IV presequence reporters. Assume "
+        "the matrix PMPCA-PMPCB heterodimer cuts one presequence from "
+        "this human client while it occupies SORT. Water and catalytic "
+        "metal buffered. At unit enzyme match the insertion timescale."
+    )
+    enzyme: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
+    processed: Stock = reads_amount(U)
+    leader: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
+    cut = cycle(rate=activity * enzyme * client,
+                per_cycle=[spend(1, client), form(1, processed), form(1, leader)],
+                publish_extent=True)
+
+
+mpp = cell.stock(matrix, "active_pmpca_pmpcb", U)
+processed = cell.stock(matrix, "timm23_sort_processed_cox4i1", U)
+leader = cell.stock(matrix, "released_cox4i1_presequence", U)
+cleavage = SortingCleavage(enzyme=mpp, client=bound, processed=processed, leader=leader)
 free, cargo, bound, inserted, partners = (
     cell.stock(matrix, name, U) for name in (
         "free_timm23_sort", "ims_cox4i1", "timm23_sort_cox4i1",
         "inner_membrane_cox4i1", "complex_iv_sets_lacking_cox4i1",
     )
 )
-route = SortEntry(free=free, cargo=cargo, bound=bound, inserted=inserted,
+route = SortEntry(free=free, cargo=cargo, bound=bound, processed=processed, inserted=inserted,
                   partners=partners, matched=precursor)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (route, cleavage,
+    synthesis(mpp, 0.05 * U / T, source="Assume balanced unit matrix heterodimer supply."),
+    degradation(mpp, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
+)
 # Supply equal precursor and complementary sets. Compare PET100 flux
-# with free slots reduced. Sum cargo, bound, inserted and cumulative
-# matching for COX4. Free + bound counts the closed translocase pool.
-start: dict[Stock, Quantity] = {free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U}
+# with free slots reduced. Sum cargo, bound, processed, inserted and cumulative
+# matching for COX4. Free + bound + processed counts the closed translocase pool.
+start: dict[Stock, Quantity] = {
+    mpp: 1 * U, processed: 0 * U, leader: 0 * U,
+    free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U}
