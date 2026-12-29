@@ -45,8 +45,8 @@ class ClockOutput(Component):
     message: Stock = reads_amount(U)
     transcribe = flow(
         source=external("implicit_nucleotides"), target=message,
-        # Reserve 0.001 of 0.125 U for explicit CRY1 occupancy (l07_cry1).
-        rate=0.992 * ac.elongation.turnover * per_family.of(productive, actb, aldh2, activator, cry, per),
+        # Reserve 0.001 U each of 0.125 U for l07_cry1 and l07_cry2_site.
+        rate=0.984 * ac.elongation.turnover * per_family.of(productive, actb, aldh2, activator, cry, per),
         publish_total=True,
     )
 
