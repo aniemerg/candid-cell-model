@@ -5,10 +5,11 @@ PMID 28350015 supports activation from the intermembrane face.
 Follow initial import into a matrix with available phosphate.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l03_pdpr import mg
 from runs.contributions.l07_slc41a1 import mg_in
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, atp_m
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_respiration import phosphate
@@ -36,8 +37,6 @@ class MgATPImport(Component):
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.2 * U, nonnegative=True)
     kpi = parameter(1.64 * U, nonnegative=True)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(external_mg, capacity=limit * external_mg, grant=proportional)
     _complex = external_mg * external_atp / (1 * U + external_mg + external_atp)
     exchange = cycle(
         rate=turnover * carrier * ca / (1 * U + ca) * _complex / (half + _complex)
@@ -51,17 +50,30 @@ class MgATPImport(Component):
 active = cell.stock(matrix, "active_slc25a24", U)
 transport = MgATPImport(carrier=active, ca=calcium, external_mg=mg_in, internal_mg=mg,
                         external_atp=atp_c, internal_atp=atp_m, external_pi=phosphate_c,
-                        internal_pi=phosphate)
+                        internal_pi=phosphate).named("apc1_exchange")
+
+# Q9BV35 RHEA:65840, PMID 15123600 reconstitution. ATP-Mg Km
+# 0.22 mM, distinct from free ATP 0.31 mM and AMP 1.3 mM. Borrow
+# APC1 Pi term and Ca response only as illustrative approximations.
+# Compare a unit pulse of active inserted APC2 against its absence
+# at matched APC1. Each additional swap draws the same finite Pi.
+apc2 = cell.stock(matrix, "active_slc25a23", U)
+second = MgATPImport(carrier=apc2, ca=calcium, external_mg=mg_in, internal_mg=mg,
+                     external_atp=atp_c, internal_atp=atp_m, external_pi=phosphate_c,
+                     internal_pi=phosphate, half=0.22 * U).named("apc2_exchange")
 # PMID 29449567 Data 2 row 4404, primary human nondividing hepatocytes.
 # Mean of 58.946 and 50.927 h. Assume active inserted fraction
 # follows total gene product with 10 min/T locally.
 loss = 0.693147 / (54.9365 * 6 * T)
 parts: tuple[Component, ...] = (
-    transport,
+    Access(pool=mg_in).named("cytosolic_magnesium_access"),
+    transport, second,
+    synthesis(apc2, 0 * U / T, source="No replenishment in pulse comparison."),
+    degradation(apc2, 0.05 / T, source="Assume active APC2 lifetime 20 T."),
     synthesis(active, loss * (1 * U), source="Balance unit active APC1."),
     degradation(active, loss, source="Hepatocyte half-life proxy above."),
 )
 # Compare at matched calcium with APC1 turnover disabled. Each swap
 # raises matrix adenylate inventory by one, delivering magnesium to
 # the PDPR pathway while withholding one Pi from ATP synthesis.
-start: dict[Stock, Quantity] = {active: 1 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, apc2: 0 * U}
