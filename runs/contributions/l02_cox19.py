@@ -1,4 +1,11 @@
-"""Q49B96 PMID 35750769 supports COX19-assisted COX11 copper
+"""PMID 26321642 MITRAC membership, PMC4793088 human fibroblast
+COX1 assembly intermediates with residual assembly in SURF1 deficiency.
+Assume SURF1 accelerates maturation after CuB delivery on this branch.
+COA3 remains in the intermediate. No direct COA3 binding or specific
+heme transfer chemistry assigned. Each extra set reserves two heme A
+equivalents upstream (l03_cox15), so no second debit here.
+
+Q49B96 PMID 35750769 supports COX19-assisted COX11 copper
 coordination in human cells. Borrow COX17 donation from purified yeast
 proteins (PMID 15199057). Count transferable Cu(I) site equivalents
 on COX11 without assigning oligomer size. Follow a CuB-resolved route
@@ -33,6 +40,12 @@ class CuBRelay(Component):
     partners: Stock = reads_amount(U)
     module: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
+    factor: Stock = reads_amount(U)
+    assisted: Stock = reads_amount(U)
+    # Assume residual capture at one quarter of the assisted rate,
+    # testing direction only. Permit escape if partner supply stalls.
+    residual = parameter(0.25 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
     encounter = parameter(1 / (U * T), nonnegative=True)
     bind = cycle(rate=encounter * escort * vacant,
                  per_cycle=[move(1, vacant, held), spend(1, escort)])
@@ -40,7 +53,14 @@ class CuBRelay(Component):
                  per_cycle=[move(1, donor, returned), move(1, held, holo), form(1, escort)])
     insert = cycle(rate=encounter * client * holo,
                    per_cycle=[move(1, client, metalated), move(1, holo, vacant)], publish_extent=True)
-    complete = cycle(rate=encounter * metalated * partners,
+    recruit = cycle(rate=encounter * factor * metalated,
+                    per_cycle=[move(1, metalated, assisted), spend(1, factor)])
+    release = cycle(rate=escape * assisted,
+                    per_cycle=[move(1, assisted, metalated), form(1, factor)])
+    mature = cycle(rate=encounter * assisted * partners,
+                   per_cycle=[move(1, assisted, module), spend(1, partners),
+                              form(1, site), form(1, factor)], publish_extent=True)
+    complete = cycle(rate=residual * metalated * partners,
                      per_cycle=[move(1, metalated, module), spend(1, partners), form(1, site)],
                      publish_extent=True)
 
@@ -48,8 +68,15 @@ class CuBRelay(Component):
 escort, vacant, held, holo, metalated = states = tuple(cell.stock(matrix, name, U) for name in (
     "ims_cox19", "ims_cox11_site", "ims_cox19_cox11", "ims_cox11_cui", "mitrac_co1_cox4_cub",
 ))
+surf = cell.stock(matrix, "mitrac_available_surf1", U)
+assisted = cell.stock(matrix, "surf1_mitrac_co1_cox4_cub", U)
 parts: tuple[Component, ...] = (
-    CuBRelay(escort=escort, vacant=vacant, held=held, donor=loaded, returned=two, holo=holo,
+    Access(pool=metalated).named("mitrac_cub_maturation"),
+    Access(pool=assisted).named("surf1_mitrac_partition"),
+    Access(pool=surf).named("surf1_free_access"),
+    synthesis(surf, 0.05 * U / T, source="Assume balanced delivery for 1 U free SURF1."),
+    degradation(surf, 0.05 / T, source="Borrow free MITRAC loss."),
+    CuBRelay(factor=surf, assisted=assisted, escort=escort, vacant=vacant, held=held, donor=loaded, returned=two, holo=holo,
              client=paired, metalated=metalated, partners=extra, module=first, site=free),
     Access(pool=loaded).named("cox17_copper_partition"),
     Access(pool=paired).named("mitrac_cub_access"),
@@ -59,4 +86,4 @@ parts: tuple[Component, ...] = (
         degradation(stock, 0.05 / T, source="Borrow free MITRAC 20 T lifetime."),
     )),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+start: dict[Stock, Quantity] = {**{s: 0 * U for s in states}, assisted: 0 * U, surf: 1 * U}
