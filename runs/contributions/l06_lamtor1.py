@@ -7,6 +7,7 @@ C14 costs ATP to AMP and PPi. Each acyl transfer recovers one CoA.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_stearate import LongAcidActivation, ligase, coa, atp_c, amp, ppi
 from runs.contributions.l08_lamtor3 import lamtor1
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_abhd3 import myristate
 from runs.contributions.l11_abhd17a import transferase, acyl_c
 from runs.expression_inventory import cytosol
@@ -54,6 +55,10 @@ parts: tuple[Component, ...] = (
     MyristateSupply(enzyme=ligase, acid=myristate, free=coa, acyl=c14, atp=atp_c, amp=amp, ppi=ppi),
     AnchorMaturation(nmt=nmt, dhhc=transferase, precursor=nascent, intermediate=lipidated,
                      anchor=lamtor1, c14=c14, c16=acyl_c, carrier=coa),
+    # One policy for the shared myristoyl-CoA donor, declared with the stock in
+    # its owner's file: the LAMTOR1 transfer above and the PRKG2 anchoring in
+    # l11b_prkg2_myristoyl both spend it.
+    Access(pool=c14).named("myristoyl_coa_access"),
     synthesis(nmt, 0 * U / T, source="Optional cytosolic NMT1 delivery."),
     degradation(nmt, 0.1 / T, source="Assume 10 T activity lifetime as for Ragulator."),
 )
