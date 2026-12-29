@@ -27,7 +27,7 @@ class CyclinExit(MitfExit):
 
 class CyclinRecognition(PerRecognition):
     source = (
-        "Pool dimerization into one CRYAB-bound competent "
+        "Dimerization is resolved in l09_fbxo4_s12. Use one CRYAB-bound competent "
         "FBXO4 receptor equivalent per SCF. Borrow BTRC 1 T docking "
         "at unit input, 2 T escape and one donor package per commitment."
     )
