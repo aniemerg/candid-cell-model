@@ -15,7 +15,7 @@ the free multiciliogenesis cohort. Only coactivated sites contribute
 to the late increment. Assume rapid Golgi localization and keep
 direct cyclin delivery off. Existing free cyclin turnover applies.
 """
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l01_ccnb2 import cyclin
