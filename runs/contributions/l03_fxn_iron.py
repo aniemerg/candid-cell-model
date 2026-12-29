@@ -34,6 +34,9 @@ occupied = cell.stock(matrix, "monomeric_fxn_ferrous", U)
 parts: tuple[Component, ...] = (
     FerrousFrataxin(free=mature, metal=iron, occupied=occupied),
     Access(pool=mature).named("mature_monomeric_fxn_access"),
+    # Unloading here and donation to ferrochelatase in l03_fech_frataxin
+    # both draw on the ferrous monomer.
+    Access(pool=occupied).named("monomeric_fxn_ferrous_access"),
 )
 # Compare FECH and NIAUFX formation at matched MPP input. Include
 # one Fe and one processed FXN per occupied monomer, no O2 debit.

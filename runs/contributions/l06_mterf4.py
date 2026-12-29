@@ -13,6 +13,7 @@ from cellmodel import (
 )
 from runs import protein_turnover as turnover
 from runs.contributions import translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 
@@ -97,7 +98,11 @@ loss = turnover.degradation(dimer, 0.1 / T, source="Assume loss of unbound dimer
 delivery = turnover.synthesis(mrm2, 0.1 * U / T, source="Pool MRM2 translation and import.")
 retire = turnover.degradation(mrm2, 0.1 / T, source="Assume slow matrix MRM2 turnover.")
 
-parts: tuple[Component, ...] = (supply, exposure, maturation, loss, delivery, retire)
+parts: tuple[Component, ...] = (
+    supply, exposure, maturation, loss, delivery, retire,
+    # Subunit joining in l03_mtif3 and COX1 priming in l03_co1_arrest.
+    Access(pool=mature_large).named("mitochondrial_large_subunit_access"),
+)
 # A single scaffold cohort awaits a message pulse as in l03_mrps10.
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, dimer: 0 * U,

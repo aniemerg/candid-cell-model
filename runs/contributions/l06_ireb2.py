@@ -6,6 +6,7 @@ one phosphate per modified protein.
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, proportional, reads_amount, reads_flow, share, spend
 from runs.contributions.l01_iron import parts as iron_parts
 from runs.contributions.l09_fzr1 import cyclin
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -69,6 +70,9 @@ cdk, pair, cdc14a, free, marked = (
 protector = cell.stock(cytosol, "free_ciao2a", U)
 protected = cell.stock(cytosol, "ciao2a_irp2", U)
 parts: tuple[Component, ...] = (
+    # Bora priming in l05_bora and matrix entry in l03_cdk1_complex_i
+    # both draw on the active pair.
+    Access(pool=pair).named("l06_active_ccnb1_cdk1_access"),
     MitoticIronControl(cyclin=cyclin, cdk=cdk, complexed=pair, eraser=cdc14a,
                        free=free, marked=marked, atp=atp_c, adp=adp_c, pi=phosphate_c,
                        protector=protector, protected=protected, assembly=iron_parts[1].produce),

@@ -36,6 +36,9 @@ bare, modified, ready, loaded, outbound, arrived = states = tuple(
 )
 parts: tuple[Component, ...] = (
     Access(pool=er.escort).named("wls_client_access"),
+    # Ligand release with WLS return and the exosome diversion of
+    # l11b_wnt_exosome_ykt6 both draw on the Golgi WLS:WNT1 pool.
+    Access(pool=arrived).named("golgi_wls_wnt1_access"),
     WntOneProcessing(enzyme=er.active, substrate=bare, donor=er.donor, free=er.coa,
                      modified=modified, escort=er.escort, ready=ready, arrived=arrived, outside=outside),
     Budding(cargo=ready, capacity=free, loaded=loaded, outbound=outbound, arrived=arrived).named("wnt1_export"),

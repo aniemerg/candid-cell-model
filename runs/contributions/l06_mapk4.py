@@ -52,6 +52,9 @@ parts: tuple[Component, ...] = (
     Access(pool=reader.free).named("igf2bp1_access"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=latent).named("translate_mapk4"),
     Access(pool=latent).named("latent_erk4_access"),
+    # Retirement and MK5 complex formation (l11b_mk5_activated_exit) both draw
+    # on the Ser186-marked pool. The owner holds its one allocation policy.
+    Access(pool=active).named("erk4_p186_access"),
     Access(pool=relay.target).named("latent_mk5_access"),
     Erk4Relay(pak=relay.pak3, latent=latent, active=active, target=relay.target,
               product=relay.mk5, atp=relay.atp_c, adp=relay.adp_c),

@@ -43,6 +43,9 @@ suppressed = cell.stock(nucleus, "cdca4_e2f3_promoter", U)
 parts: tuple[Component, ...] = (
     E2fSixSite(free=factor, vacant=e.sites, bound=blocked, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=e.sites).named("e2f_distal_site_access"),
+    # Site blocking here and the MGA:MAX complex of l04_mga_e2f6 both
+    # draw E2F6:DP1, so its one policy sits here with the owner.
+    RemodelerAccess(pool=factor).named("e2f6_dp1_access"),
     Cdc6Allocation(vacant=e.sites, active=e.active, masked=e.masked, blocked=blocked,
                    suppressed=suppressed, output=induction.induce),
 )

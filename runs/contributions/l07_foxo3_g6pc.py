@@ -44,6 +44,7 @@ from runs.contributions import l07_g6pc_tcf19 as basal, l07_ncoa2_g6pc as gene, 
 from runs.contributions.l04_foxo3 import foxo3
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -68,11 +69,15 @@ vacant, bound = sites = tuple(cell.stock(nucleus, key, U) for key in (
 ))
 output = IrsOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                    available=bound, message=gene.message).named("l07b_g6pc1_foxo3_output")
-# Available FOXO3 has its one policy in l01_pax7. Both element states are
+# Available FOXO3 has its one policy in l01_pax7. The occupied state is
 # drawn by one component. This control is the only one on this output.
+# The vacant element now has a second draw from the FOXO1 arm of
+# l04b_g6pc1_foxo1, which PMID 16840535 measures on the same sequences,
+# so its one policy is published here with the declaration.
 parts: tuple[Component, ...] = (
     IrsBinding(free=foxo3, vacant=vacant, bound=bound, opened=ac.opened,
                closed=ac.closed).named("l07b_g6pc1_foxo3_binding"),
+    RemodelerAccess(pool=vacant).named("l07b_g6pc1_irs_access"),
     output,
     IrsExclusion(supply=output.transcribe, free=basal.vacant, occupied=basal.held,
                  blocked=basal.bound).named("l07b_g6pc1_irs_exclusion"),

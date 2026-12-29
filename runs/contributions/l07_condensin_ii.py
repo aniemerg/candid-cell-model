@@ -35,9 +35,14 @@ class CondensinContact(Component):
 free = cell.stock(nucleus, "condensin_ii", U)
 held = cell.stock(nucleus, "condensin_ii_h4k20me1", U)
 start: dict[Stock, Quantity] = {free: 0.5 * U, held: 0 * U}  # Match initial L3MBTL1 for competition.
-# The dock here and the RB1 contact in l05b_rb1_condensin both spend the
-# free cohort, so this pool needs one policy, kept with its declaration.
+# Two pools here are shared. The dock below and the RB1 contact in
+# l05b_rb1_condensin both spend the free cohort, and release below and
+# the CDK1 mark on NCAPD3 in l06b_ncapd3_cdk1 (R-HSA-2294600, PMID
+# 21498573, which licenses PLK1 and holds the complex on the mark) both
+# spend the docked one. Each therefore carries one shared ceiling,
+# declared with its stock, and no import of either module is added here.
 parts: tuple[Component, ...] = (
     CondensinContact(free=free, tail=h4k20me1, held=held),
     Access(pool=free).named("condensin_ii_free_access"),
+    Access(pool=held).named("condensin_ii_docked_access"),
 )

@@ -6,6 +6,7 @@ CDK5 phosphate is charged here, retained after LIS1 release.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_dcx import kinase
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_pafah import beta_pair
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -52,5 +53,9 @@ primed, marked, weak, strong = (
 parts: tuple[Component, ...] = (
     LisRetention(enzyme=kinase, primed=primed, marked=marked, lis=beta_pair,
                  weak=weak, strong=strong, atp=atp_c, adp=adp_c),
+    # LIS1 retention here and katanin p60 retention in l12b_ndel1_katna1 both
+    # claim the dual-marked state, which carried no allocation policy. Add the
+    # one policy here, in the owner's file, at the same 2/T as the primed pool.
+    Access(pool=marked).named("dual_marked_ndel1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (primed, marked, weak, strong)}

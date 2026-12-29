@@ -66,6 +66,8 @@ parts: tuple[Component, ...] = (
     Access(pool=occupied).named("lrp2_tcn2_access"),
     RenalCobalamin(receptor=surface, ligand=carrier, occupied=occupied, adaptor=pit, coated=coated,
                     recycling=returning, lumen=lumen),
+    # Cystatin F in l09_cst7 binds this enzyme beside the loss below.
+    Access(pool=ctsl).named("mature_lysosomal_ctsl_access"),
     CarrierBreakdown(enzyme=ctsl, lumen=lumen, acid=acid, released=vitamin, fragments=fragments),
     synthesis(ctsl, 0.1 * U / T, source="Assume balanced mature delivery at unit enzyme."),
     degradation(ctsl, 0.1 / T, source="Borrow 10 T lysosomal enzyme lifetime."),

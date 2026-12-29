@@ -29,5 +29,13 @@ message, guide, loaded, bound, engaged, protein = (
 route = Npas4Target(guide=guide, ago2=risc.ago.ago2, loaded=loaded, effector=risc.effector,
                     message=message, bound=bound)
 translate = tr.Translation(message=message, free=tr.free, engaged=engaged, product=protein).named("translate_npas4")
-parts: tuple[Component, ...] = (route, translate, Access(pool=loaded).named("mir224_access"))
+# The message is now templated by the REST-repressible NPAS4 element of
+# l07_rest_npas4 and decayed beside it, so miR-224 capture and that decay
+# both draw on the pool. Its one allocation policy belongs here, with its
+# declaration and start.
+parts: tuple[Component, ...] = (
+    route, translate,
+    Access(pool=loaded).named("mir224_access"),
+    Access(pool=message).named("npas4_mrna_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (message, guide, loaded, bound, engaged, protein)}

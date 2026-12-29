@@ -56,6 +56,8 @@ route = AppProcessing(enzyme=active, substrate=app, ectodomain=shed, stub=stub,
                       secretase=enzyme, bound=bound, domain=domain, peptides=peptides)
 parts: tuple[Component, ...] = (
     route, Access(pool=enzyme).named("aph1a_secretase_access"),
+    # CHRM1 capture in l09_bace1_chrm1 draws on mature BACE1 beside the loss here.
+    Access(pool=active).named("l09_endomembrane_bace1_access"),
     synthesis(active, 0.05 * U / T, source="Assume delivery matched to APH1A."),
     degradation(active, 0.1 / T, source="Borrow PS1 complex mean lifetime."),
 )

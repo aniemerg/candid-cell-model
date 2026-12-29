@@ -61,6 +61,9 @@ start: dict[Stock, Quantity] = {
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=bm.partners).named("arntl_sets_access"),
     RemodelerAccess(pool=rora).named("rora_access"),
+    # RORA exchange here and the SREBF1 LXRE cofactor of l04_srebf1_lxr
+    # both draw the PGC-1alpha:NRIP1 sets, so their one policy sits here.
+    RemodelerAccess(pool=cofactors).named("ppargc1a_nrip1_sets_access"),
     ReceptorExchange(scaffold=rora, partner=cofactors, assembled=bm.partners),
     SterolSite(free=rora, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=bound).named("srebf1_rora_access"),

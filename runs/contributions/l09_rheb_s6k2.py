@@ -20,6 +20,7 @@ Implemented, not executed.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_gator import active as mtorc1
 from runs.contributions.l06_s6k2 import active
+from runs.contributions.l09_glmn_met import glmn
 from runs.contributions.l09_rheb import loaded
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -49,11 +50,26 @@ class RhebDrivenActivation(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    # Q92990, PMID 11571281 (Grisendi et al. 2001, J Biol Chem, human
+    # cells and binding assays): FAP68, the protein GLMN, binds the
+    # inactive HGF receptor, is released when the receptor is
+    # phosphorylated, and free FAP68 stimulates p70S6K, while the
+    # nonphosphorylated receptor prevents that stimulation. The cytosolic
+    # pool and its sequestration on free surface MET are in l09_glmn_met;
+    # only its free form is read here. The paper used p70S6K, which is
+    # S6K1, so applying it to the S6K2 cohort of this cell is a paralog
+    # substitution, as the RHEB ratio above already is. No rate is
+    # reported: assume at most a twofold gain with half occupancy at
+    # 0.15 U, the resting cohort, and no ATP charge of its own, as for
+    # the other facilitators in this cell.
+    stimulator: Stock = reads_amount(U)
+    stimulator_half = parameter(0.15 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * U * T), nonnegative=True)
     without_rheb = parameter(0.031, within=(0, 1))
     reset = parameter(0.5 / T, nonnegative=True)
     _tuned = without_rheb + (1 - without_rheb) * rheb / (1 * U)
-    activate = cycle(rate=activity * kinase * _tuned * resting * atp,
+    _gain = 1 + stimulator / (stimulator_half + stimulator)
+    activate = cycle(rate=activity * kinase * _tuned * resting * atp * _gain,
                      per_cycle=[move(1, resting, active), move(1, atp, adp)], publish_extent=True)
     inactivate = cycle(rate=reset * active,
                        per_cycle=[move(1, active, resting), form(1, pi)], publish_extent=True)
@@ -63,7 +79,8 @@ class RhebDrivenActivation(Component):
 resting = cell.stock(cytosol, "resting_rps6kb2", U)
 parts: tuple[Component, ...] = (
     RhebDrivenActivation(kinase=mtorc1, rheb=loaded, resting=resting, active=active,
-                         atp=atp_c, adp=adp_c, pi=phosphate_c).named("l09_rheb_mtorc1_s6k2"),
+                         stimulator=glmn, atp=atp_c, adp=adp_c,
+                         pi=phosphate_c).named("l09_rheb_mtorc1_s6k2"),
     Access(pool=resting).named("resting_rps6kb2_access"),
     synthesis(resting, 0.015 * U / T, source="Assume supply that balances a 0.15 U cohort."),
     degradation(resting, 0.1 / T, source="Borrow the 10 T active S6K2 lifetime."),

@@ -29,6 +29,12 @@ sites = cell.stock(cytosol, "centrosomal_sdccag8_sites", U)
 held = cell.stock(cytosol, "centrosomal_sdccag8_rabep2", U)
 parts: tuple[Component, ...] = (
     Access(pool=free).named("rabep2_partition"),
+    # The site pool gained a second consumer: l02b_sdccag8_cep131 binds
+    # CEP131 to the same sites (PMID 27224062 reports both partners).
+    # The finite proportional ceiling is declared once, here in the
+    # owner's file, so RABEP2 and CEP131 share the sites instead of
+    # drawing on them independently.
+    Access(pool=sites).named("l12_sdccag8_site_access"),
     CentrosomalRetention(scaffold=sites, partner=free, assembled=held),
 )
 start: dict[Stock, Quantity] = {sites: 0 * U, held: 0 * U}

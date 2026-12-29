@@ -7,6 +7,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.contributions.l10_glud1 import (
+    retirement,
     MatrixGlutamateOxidation, active, glutamate, alpha_ketoglutarate, ammonium, nad, nadh,
 )
 from runs.expression_inventory import matrix
@@ -44,7 +45,7 @@ residual = MatrixGlutamateOxidation(
 parts: tuple[Component, ...] = (
     route, residual,
     synthesis(enzyme, 0 * U / T, source="Optional preassembled matrix cohort."),
-    degradation(enzyme, 0.05 / T, source="Borrow GLUD1 lifetime of 20 T."),
-    degradation(marked, 0.05 / T, source="Retire GLUD1 with adduct at unmarked rate."),
+    degradation(enzyme, 0.05 / T, source="Assumed 20 T lifetime."),
+    degradation(marked, retirement, source="Retire GLUD1 with adduct at unmarked rate."),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, marked: 0 * U}

@@ -14,6 +14,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l10_vipr1 as vip
 from runs.contributions.l06_pac1 import PeptideAccess
 from runs.contributions.l08_asip import msh
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -30,6 +31,8 @@ surface = cell.stock(cytosol, "surface_mc4r", U)
 bound = cell.stock(cytosol, "mc4r_msh", U)
 parts: tuple[Component, ...] = (
     PeptideAccess(available=msh).named("alpha_msh_access"),
+    # l02_mrap_mc4r holds the same surface receptor, a second consumer.
+    Access(pool=surface).named("surface_mc4r_access"),
     MC4Exchange(ligand=msh, receptor=surface, bound=bound, assembled=vip.trimer,
                 alpha=vip.active, beta_gamma=vip.partner, donor=vip.gtp, released=vip.gdp),
 )

@@ -1,5 +1,10 @@
 """RHOQ-GTP binds GOPC-held CFTR and returns it to the surface.
 
+The switch is now taken from the Golgi-associated vesicle pool that
+l11b_rhoq_golgi declares, and a completed delivery releases it into the
+surface pool, so one round trip carries RHOQ from the juxtanuclear CAL
+compartment to the plasma membrane with its channel.
+
 With endocytosed CFTR held on GOPC vary surface RHOQ-GTP and compare
 channels sent on by STX6 toward lysosomes with channels back at the
 surface, chloride exchange there, and RHOQ-GTP left for the exocyst
@@ -13,6 +18,7 @@ from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_gopc import free as gopc, routes
 from runs.contributions.l11_lmtk2 import marked, surface
+from runs.contributions.l11b_rhoq_golgi import golgi as golgi_rhoq_gtp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -25,7 +31,12 @@ class Tc10CalBinding(SkaPairing):
         "surface CFTR and blocks its CAL-dependent lysosomal loss in "
         "cultured cells. One RHOQ-GTP per GOPC:CFTR, competing with "
         "STX6 for the same pair. Borrow the 1/(U T) encounter and 2 T "
-        "escape of the CAL steps in l11_gopc."
+        "escape of the CAL steps in l11_gopc. The switch comes from the "
+        "Golgi-associated vesicle pool of l11b_rhoq_golgi, not the "
+        "surface pool: PMID 15546864 places this binding in the "
+        "juxtanuclear region where CAL sits before redistribution, and "
+        "R-HSA-9018836 names that compartment. Escape returns it there; "
+        "only a completed delivery leaves it at the surface."
     )
 
 
@@ -50,7 +61,8 @@ _surface = {"cftr": surface, "cftr_lmtk2": marked}
 held = {name: cell.stock(cytosol, "rhoq_gtp_gopc_" + name, U) for name, *_ in routes}
 parts: tuple[Component, ...] = tuple(
     part for name, _, bound, *_ in routes for part in (
-        Tc10CalBinding(first=bound, second=rhoq_gtp, pair=held[name]).named("l11b_rhoq_gopc_" + name),
+        Tc10CalBinding(first=bound, second=golgi_rhoq_gtp,
+                       pair=held[name]).named("l11b_rhoq_gopc_" + name),
         # Escape back to GOPC:CFTR and surface return both draw on the held complex.
         Access(pool=held[name]).named("l11b_rhoq_gopc_" + name + "_access"),
         Tc10CalReturn(held=held[name], channel=_surface[name], adaptor=gopc,

@@ -6,6 +6,7 @@ Assume incorporation exposes the existing CFAP45 site for AK8.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_cfap45 import anchor
 from runs.contributions.l08_dynein2 import cilium
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -31,6 +32,10 @@ small = cell.stock(cilium, "unincorporated_cfap276", U)
 scaffold = cell.stock(cilium, "unincorporated_cfap45", U)
 parts: tuple[Component, ...] = (
     JunctionAssembly(site=position, small=small, scaffold=scaffold, available=anchor).named("cfap276_junctionassembly"),
+    # The unincorporated CFAP45 cohort now also feeds the A-tubule CFAP52
+    # pairing in l01b_cfap52_cfap45, so the owner publishes a split for the
+    # two draws: proportional grants under two pool turnovers per T.
+    Access(pool=scaffold).named("unincorporated_cfap45_access"),
 )
 # Replace preloaded anchor with components and compare AMP occupancy.
 # Count one CFAP276 in anchor and both AK8-bound states.

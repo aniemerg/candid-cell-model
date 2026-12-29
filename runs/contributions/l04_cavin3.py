@@ -34,5 +34,9 @@ partner = cell.stock(cytosol, "available_cavin3", U)
 occupied = cell.stock(cytosol, "caveolar_cavin1_cavin3", U)
 parts: tuple[Component, ...] = (
     Cavin3Allocation(mobile=coat.mobile, partner=partner, occupied=occupied),
+    # The coat unit is now spent by disassembly here and by cavicle budding
+    # in l12_cavin3_cavicle (PMID 19262564), so its owner carries the one
+    # allocation policy for it.
+    Access(pool=occupied).named("cavin3_coat_access"),
 )
 start: dict[Stock, Quantity] = {partner: 0 * U, occupied: 0 * U}

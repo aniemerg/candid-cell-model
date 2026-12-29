@@ -10,6 +10,7 @@ from runs.contributions.l03_pdk4 import supply
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l09_arf import charged, free
 from runs.contributions.l09_pias4 import active as pias4
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -48,5 +49,10 @@ repressed = cell.stock(nucleus, "sumo1_ppara_ncor1", U)
 response = PparaResponse(ligase=pias4, receptor=receptor, marked=marked,
                          donor=charged, spent=free, delivery=supply.produce)
 mask = PparaMask(reader=ncor, free=marked, bound=repressed)
-parts: tuple[Component, ...] = (response, mask)
+parts: tuple[Component, ...] = (
+    response, mask,
+    # Ligand-dependent corepressor release in l08_fabp1_nuclear draws on
+    # the repressed receptor alongside this contact's own detachment.
+    Access(pool=repressed).named("sumo1_ppara_ncor1_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, marked, ncor, repressed)}

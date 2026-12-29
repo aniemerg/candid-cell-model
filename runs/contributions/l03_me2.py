@@ -50,11 +50,16 @@ class MalateDecarboxylation(Component):
 
 
 active = cell.stock(matrix, "active_me2_sites", U)
+# Measured: non-dividing primary human hepatocyte ME2 half-lives 76.72 and
+# 73.261 h (Mathieson et al., PMID 29449567, row 2603, gene-level). Mean on
+# a 10 min per T clock, replacing an assumed 20 T lifetime. It pools the
+# tetramer with any free chain, so it is a proxy for assembled sites.
+loss = 0.693147 / (74.9905 * 6 * T)
 parts: tuple[Component, ...] = (
     MalateDecarboxylation(enzyme=active, fumarate=fumarate, malate=malate_m, nad=nad, atp=atp_m,
                           pyruvate=pyruvate, gas=co2, nadh=nadh),
-    synthesis(active, 0.05 * U / T, source="Maintain one U assembled sites."),
-    degradation(active, 0.05 / T, source="Assume 20 T lifetime, no hepatocyte hour mapping."),
+    synthesis(active, loss * (1 * U), source="Maintain one U assembled sites."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 2603."),
 )
 # At fixed malate, compare PDH substrate delivery and MDH2 oxidation.
 # Four carbons leave as three plus one and NAD(H) total is unchanged.

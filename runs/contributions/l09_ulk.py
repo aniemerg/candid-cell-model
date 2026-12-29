@@ -1,5 +1,10 @@
 """Nutrient-limited initiation upstream of the shared LC3 closure step.
 
+AMPK-primed cyclin Y with CDK16 (l04_ccny) now facilitates the same
+AMPK-dependent priming of ULK1 as MAPK15, so an AMPK pulse reaches
+autophagy through that complex as well. See EnergyActivation for the
+evidence and the assumed response. Implemented, not exercised.
+
 R03 CPX-373 Description, ECO:0000353. Russell et al., Nat Cell Biol
 2013 doi:10.1038/ncb2757 link nutrient limitation to ULK-dependent
 Beclin-1 phosphorylation in ATG14L complexes in mammalian cells.
@@ -9,6 +14,7 @@ residue number or absolute vesicle size.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l04_ccny import bound as ccny_cdk16
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_ampk import active as ampk
 from runs.contributions.l10_nak import phosphate_c
@@ -84,6 +90,23 @@ class EnergyActivation(Component):
     # MAPK15, the same amount scale as the starting ULK cohort.
     facilitator: Stock = reads_amount(U)
     half = parameter(1 * U, within=(0.001, 1000))
+    # Q8ND76, PMID 32098961 (Dite et al. 2020, Nat Commun; protein
+    # microarrays, in vitro kinase assays and cultured human cells):
+    # AMPK phosphorylates cyclin Y at Ser326, that mark promotes its
+    # binding to CDK16 and stimulates the kinase, CCNY/CDK16 is
+    # sufficient to promote autophagy and is necessary for efficient
+    # AMPK-dependent autophagy. The CDK16 substrate in autophagy is
+    # not identified there, so, as for MAPK15 above, the complex is a
+    # facilitator of productive transfer after docking and carries no
+    # ATP charge of its own. Reuse the same form and bound: at most a
+    # twofold gain, with half occupancy at 0.1 U, the free CDK16 that
+    # l04_ccny starts with, since the whole competent cyclin pulse
+    # there is 0.2 U. The two facilitators act independently, which is
+    # an assumption; no rate is taken from the paper. The complex is
+    # read and retained, so it also keeps pausing NSF in l09_cdk16.
+    cyclin: Stock = reads_amount(U)
+    cyclin_half = parameter(0.1 * U, within=(0.001, 1000))
+    _gain = (1 + facilitator / (half + facilitator)) * (1 + cyclin / (cyclin_half + cyclin))
     # R-HSA-5672008 and PMID 21819378. PMC5604869 supports
     # activation-loop autophosphorylation. Assume AMPK priming
     # precedes this step for the selected cohort. Treat local ULK1
@@ -124,7 +147,7 @@ class EnergyActivation(Component):
     release_alpha2 = cycle(rate=abort * second,
                            per_cycle=[spend(1, second), form(1, alpha2), form(1, resting)])
     prime_alpha2 = cycle(
-        rate=activity * second * atp * (1 + facilitator / (half + facilitator)),
+        rate=activity * second * atp * _gain,
         per_cycle=[spend(1, second), spend(1, atp), form(1, intermediate),
                    form(1, adp), form(1, alpha2)], publish_extent=True)
     associate = cycle(
@@ -133,7 +156,7 @@ class EnergyActivation(Component):
     )
     dissociate = cycle(rate=abort * docked,
                        per_cycle=[spend(1, docked), form(1, regulator), form(1, signal), form(1, resting)])
-    prime_ulk = cycle(rate=activity * docked * atp * (1 + facilitator / (half + facilitator)),
+    prime_ulk = cycle(rate=activity * docked * atp * _gain,
                      per_cycle=[spend(1, docked), spend(1, atp), form(1, intermediate),
                                 form(1, adp), form(1, regulator), form(1, signal)])
     activate = cycle(rate=loop_rate * intermediate * atp,
@@ -193,7 +216,8 @@ parts: tuple[Component, ...] = (
     Access(pool=docked).named("ampk_ulk1_access"),
     synthesis(mapk15, 0 * U / T, source="Conditional MAPK15 activity pulse."),
     degradation(mapk15, 0.1 / T, source="Assume 10 T active lifetime like ULK relaxation."),
-    EnergyActivation(alpha2=alpha2, second=second, intermediate=pre_loop, facilitator=mapk15, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    EnergyActivation(alpha2=alpha2, second=second, intermediate=pre_loop, facilitator=mapk15,
+                     cyclin=ccny_cdk16, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
     InitiationAssembly(atg13=atg13, atg101=atg101, pair=pair, dimer=dimer,
                        scaffold=scaffold, ulk=ulk, resting=resting),
     # Equal 0.316 U intermediates give approximately 0.1 U/T

@@ -5,10 +5,12 @@ without active PGS1. Both draw on the one inner membrane CDP-DAG pool
 of l01_serac1, so a cardiolipin made from new PG costs two CDP-DAG:
 one here and one at CRLS1. Each turn also takes one glycerol 3-phosphate
 from the pool shared with GPD1, GPD2 and PGP phosphatase, and releases
-one matrix CMP for SLC25A36. PGP waits for PTPMT1 (R-HSA-1483197),
-which is not in the cell yet. Until then PGP only accumulates, so the
-enzyme starts empty as an optional cohort. Give it 1 U and 0.05 U/T
-once PGP has a consumer. Implemented and parse-checked only. Not run.
+one matrix CMP for SLC25A36. PGP now has its consumer: PTPMT1
+dephosphorylates it to PG in l05_ptpmt1 (R-HSA-1483197), so this
+enzyme is switched on at the 1 U and 0.05 U/T this file asked for,
+and the de novo route to PG runs. Set the supply and start back to
+zero to recover the earlier optional cohort. Implemented and
+parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_gpcpd1 import glycerol3p
@@ -55,7 +57,7 @@ route = GlycerophosphateTransfer(
 parts: tuple[Component, ...] = (
     route,
     Access(pool=pgp).named("l10_pgp_access"),
-    synthesis(active, 0 * U / T, source="Optional cohort until PTPMT1 drains PGP. Lumps import and membrane insertion."),
+    synthesis(active, 0.05 * U / T, source="Balanced at 1 U now that PTPMT1 drains PGP. Lumps import and membrane insertion."),
     degradation(active, 0.05 / T, source="Borrow the CRLS1 lifetime of 20 T."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, pgp: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, pgp: 0 * U}

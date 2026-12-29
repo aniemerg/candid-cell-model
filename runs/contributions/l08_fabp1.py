@@ -32,6 +32,11 @@ class PalmitateBuffer(Component):
     second_off = parameter(0.5 / T, nonnegative=True)
     ceiling = parameter(3 / T, nonnegative=True)
     access = share(free, capacity=ceiling * free, grant=proportional)
+    # l08_fabp1_nuclear now withdraws loaded carrier into the nucleus
+    # alongside this cycle, so the owner carries their allocation too.
+    # Borrow the same ceiling for the two loaded forms.
+    single_access = share(single, capacity=ceiling * single, grant=proportional)
+    double_access = share(double, capacity=ceiling * double, grant=proportional)
     enter = flow(source=bath, target=free, rate=passage * bath, publish_total=True)
     exit_cell = flow(source=free, target=bath, rate=passage * free, publish_total=True)
     bind_first = cycle(rate=association * free * apo,

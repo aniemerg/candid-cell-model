@@ -75,6 +75,9 @@ parts: tuple[Component, ...] = (
     Access(pool=hexamer).named("unloaded_vcp_access"), Access(pool=sensor).named("hsf1_sensor_access"),
     # Owner policy for resting HSF1, taken by sensor assembly here and by IER5:B55 in l05_b55_ier5.
     Access(pool=factor).named("resting_hsf1_access"),
+    # Owner policy for the released monomer, taken by trimer assembly in
+    # l02_dnajb1 and by nuclear HSP90 holding in l06_hsf1_hsp90.
+    Access(pool=released).named("released_hsf1_access"),
 )
 # Closed short HSF1 pulse. Compare FKBP8 loading and HDAC6 recycling
 # at fixed sensor inputs. Count all downstream aggregate stages in HDAC6.

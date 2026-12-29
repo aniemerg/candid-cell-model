@@ -66,6 +66,10 @@ class NeuronalUptake(Component):
 
 
 active = cell.stock(cytosol, "surface_slc6a15", U)
+# The facilitated LAT3 leg in l08b_lat3_valine draws this bath pool as
+# well, and the Lat3Transfer class it instantiates carries the one
+# allocation policy on it, with the same 2/T cap used across these
+# files. No second policy belongs here.
 outside_val = cell.stock(cytosol, "external_valine", U)
 outside_met = cell.stock(cytosol, "external_methionine", U)
 parts: tuple[Component, ...] = (

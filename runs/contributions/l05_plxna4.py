@@ -98,6 +98,10 @@ parts: tuple[Component, ...] = (
                      pi=phosphate_c).named("l05_plxna4_sema6a_rap_reset"),
     # Both ligand contexts and loss draw on free PLXNA4; unbinding and pairing on the SEMA6A unit.
     Access(pool=receptor).named("l05_surface_plxna4_access"),
+    # The class 3 liganded site is claimed by homodimer pairing above
+    # and now by the mixed PLXNA1:PLXNA4 unit of l02b_plxna1_plxna4
+    # (PMID 25335892), so it gets the one ceiling of its owner.
+    Access(pool=class3_site).named("l05_liganded_nrp1_plxna4_access"),
     Access(pool=class6_site).named("l05_sema6a_plxna4_access"),
     synthesis(receptor, 0 * U / T, source="Optional neuronal surface PLXNA4 pulse."),
     degradation(receptor, 0.05 / T, source=(

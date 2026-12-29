@@ -6,6 +6,7 @@ Carrier amount is conserved across recycling, surface and loaded states.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l02_sc5d import cholesterol
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,6 +47,7 @@ surface = cell.stock(cytosol, "apical_npc1l1", U)
 loaded = cell.stock(cytosol, "internalized_npc1l1_cholesterol", U)
 lumen = cell.stock(cytosol, "intestinal_luminal_cholesterol", U)
 route = SterolUptake(resting=resting, surface=surface, loaded=loaded, lumen=lumen, internal=cholesterol)
-parts: tuple[Component, ...] = (route,)
+# l01_lima1_myo5b carries the same recycling carriers to the surface.
+parts: tuple[Component, ...] = (route, Access(pool=resting).named("npc1l1_recycling_access"))
 # Supply resting and lumen to start the pulse. Omit carrier renewal.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (resting, surface, loaded, lumen)}

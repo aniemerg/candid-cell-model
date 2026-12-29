@@ -35,3 +35,5 @@ for isoform in ("fl", "lap", "lip"):
         degradation(product, 0.1 / T, source="Assume 10 T nuclear lifetime as for CEBPA."),
     )
     start.update({busy: 0 * U, product: 0 * U})
+# Free loss here and the DAPK1 element in l09_atf6_dapk1 both draw on LAP.
+parts += (Access(pool=products["lap"]).named("l09_cebpb_lap_access"),)

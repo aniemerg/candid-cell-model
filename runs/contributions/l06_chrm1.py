@@ -9,6 +9,7 @@ Each retained receptor holds one TMEM147, each occupied one agonist.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_nomo3 import tmem
 from runs.contributions.l05_bdkrb2 import dag, ip3, pip2, plc
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_chrne import ligand
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -50,6 +51,9 @@ er, retained, surface, occupied = (
     cell.stock(cytosol, name, U) for name in ("er_chrm1", "er_chrm1_tmem147", "surface_chrm1", "ach_chrm1")
 )
 parts: tuple[Component, ...] = (
+    # BACE1 capture in l09_bace1_chrm1 draws on the same surface receptor
+    # as agonist engagement.
+    Access(pool=surface).named("l06_surface_chrm1_access"),
     MuscarinicDelivery(er=er, partner=tmem, retained=retained, surface=surface, agonist=ligand,
                        occupied=occupied, enzyme=plc, lipid=pip2, dag=dag, ip3=ip3),
 )

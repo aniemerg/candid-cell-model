@@ -52,6 +52,10 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=chain).named("translate_cltc"),
     Access(pool=hub).named("cltc_hub_choice"),
     Access(pool=light).named("cltb_loading_access"),
+    # l11_mixed_triskelion loads CLTA onto these partly filled hubs beside
+    # the homogeneous steps here. One policy each, owned with the stocks.
+    Access(pool=single).named("cltc_one_cltb_access"),
+    Access(pool=double).named("cltc_two_cltb_access"),
     Access(pool=chain).named("cltc_assembly_or_loss"),
     TriskelionSupply(chain=chain, trimer=hub, light=light, single=single, double=double, complete=lattice),
     degradation(chain, 0.1 / T, source="Borrow free adaptin 10 T lifetime for unassembled heavy chain."),

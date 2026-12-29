@@ -11,6 +11,7 @@ from cellmodel import (
 )
 from runs.contributions.l01_pitpna import er_pi
 from runs.contributions.l08_orp8 import pm_pip
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -65,6 +66,12 @@ transport = SurfacePiSupply(
 )
 parts: tuple[Component, ...] = (
     transport,
+    # Surface PI is now spent by the PI4KA step above and by the type I
+    # PIP5K1A/B step of l06b_pip5k1ab_pi5p, which takes it to PI5P instead
+    # of PI4P. A pool two components spend needs one shared ceiling, and
+    # it belongs with the declaration, here. No import of that module is
+    # added, so nothing points back into it.
+    Access(pool=surface).named("pm_pi_access"),
     synthesis(free, 0 * U / T, source="Optional carrier pulse without replenishment."),
     degradation(free, 0.1 / T, source="Assume 10 T free lifetime and protection while loaded."),
     synthesis(kinase, 0.1 * U / T, source="Assume balanced surface delivery at 1 U."),

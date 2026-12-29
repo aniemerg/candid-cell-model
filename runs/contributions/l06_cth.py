@@ -84,6 +84,10 @@ second = Ligation(enzyme=gss, substrate=intermediate, partner=glycine, product=g
 # Illustrative amounts give sequential turnover on the shared T scale.
 parts: tuple[Component, ...] = (
     supply, first, second, GlutamateAccess(pool=glutamate),
+    # One policy for cytosolic GSH, spent by the conjugating and
+    # peroxidase routes of this cell and by selenite reduction
+    # (l06_selenite_gsh). The same proportional allocation is used.
+    GlutamateAccess(pool=gsh).named("cytosolic_gsh_access"),
     *(part for enzyme, amount in ((cth, 0.5), (gcl, 0.25), (gss, 0.5)) for part in (
         synthesis(enzyme, amount * 0.1 * U / T, source="Assume steady supply of active sites."),
         degradation(enzyme, 0.1 / T, source="Assume 10 T mean active lifetime."),

@@ -7,6 +7,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -62,5 +63,11 @@ signaling = GoCycle(
 # synthesis/loss boundary with it. Trimer + partner conserves beta-gamma.
 supply = synthesis(resting, 0 * U / T, source="Optional pulse of GDP-loaded alpha only.")
 loss = degradation(resting, 0.05 / T, source="Assume slow free alpha retirement over 20 T.")
-parts: tuple[Component, ...] = (signaling, supply, loss)
+parts: tuple[Component, ...] = (
+    signaling, supply, loss,
+    # The heterotrimer is spent by the background receptor drive here and
+    # by the galanin-GALR3 exchange of l12_galr3_girk (PMID 9722565), so
+    # its owner carries the one allocation policy for it.
+    Access(pool=trimer).named("surface_go_trimer_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (resting, active, partner, trimer)}

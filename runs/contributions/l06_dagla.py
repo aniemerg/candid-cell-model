@@ -6,6 +6,7 @@ from cellmodel import (
     proportional, reads_amount, share,
 )
 from runs.contributions.l05_bdkrb2 import dag
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -34,8 +35,16 @@ class SurfaceDagLipase(Component):
 active = cell.stock(cytosol, "surface_active_dagla", U)
 mono = cell.stock(cytosol, "surface_2_monoacylglycerol", U)
 acid = cell.stock(cytosol, "dagla_unresolved_sn1_fatty_acid", U)
+# MGLL (l10_mgll) hydrolyzes this 2-MAG, PNPLA2 (l10_pnpla2_2mag_to_dag)
+# transacylates two of them back to DAG and AWAT2 (l10_awat2_mag) acylates one
+# of them to DAG from acyl-CoA, so the pool is contested; PNPLA2 also adds to
+# it from the same surface DAG this cohort takes (l10_pnpla2_dag_lipase),
+# which the DAG policy in the component above already covers. Its one
+# allocation policy lives here with the owner, on the same synthetic 2/T
+# ceiling and proportional grant used for the DAG substrate above.
 parts: tuple[Component, ...] = (
     SurfaceDagLipase(active=active, substrate=dag, mono=mono, acid=acid),
+    Access(pool=mono).named("l10_surface_2mag_access"),
     synthesis(active, 0.1 * U / T, source="Assume effective surface delivery for 1 U DAGLA."),
     degradation(active, 0.1 / T, source="Assume 10 T mean surface lifetime."),
 )

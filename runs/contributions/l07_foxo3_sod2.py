@@ -47,6 +47,7 @@ from runs.contributions.l04_foxo3 import foxo3
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_chd6 import NqoSupply
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -77,11 +78,16 @@ message, inactive = cytosolic = tuple(cell.stock(cytosol, key, U) for key in (
     "sod2_foxo3_induced_mrna", "sod2_foxo3_inactive_mrna",
 ))
 supply, = (p for p in sod.parts if isinstance(p, pt.Synthesis) and p.protein.key == sod.rest.key)
-# Available FOXO3 has its one policy in l01_pax7. Every stock declared
+# Available FOXO3 has its one policy in l01_pax7. The vacant element now
+# has a second draw from the FOXO4 arm of l04b_sod2_foxo4, which PMID
+# 21536589 measures on the same promoter, so its one policy is published
+# here with the declaration; that arm writes into the induced message
+# below rather than adding a second control. Every other stock declared
 # here is drawn by one component. No other control acts on SOD2 supply.
 parts: tuple[Component, ...] = (
     SodElement(free=foxo3, vacant=vacant, bound=bound, opened=ac.opened,
                closed=ac.closed).named("l07b_sod2_foxo3_binding"),
+    RemodelerAccess(pool=vacant).named("l07b_sod2_foxo_element_access"),
     SodOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
               available=bound, message=message).named("l07b_sod2_foxo3_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_sod2_foxo3_message_decay"),

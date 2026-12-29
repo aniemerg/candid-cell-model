@@ -6,14 +6,27 @@ with nuclear subunits. Pool remaining partners excluding b hemes in finite
 completion sets. Do not infer a direct complex IV reaction.
 A completed unit now enters l03_rieske_processing before it
 counts as active complex III.
+
+GP-Q6UW78-0034551. PMID 25605331 supports both UQCC3 in complex III
+assembly (IMP) and UQCC3 binding phosphatidic acid (IDA). UQCC3 was
+held here as a free helper with no lipid requirement. A helper now
+has to take one inner membrane phosphatidate of l03_crls1 before it
+can convert a protected CYTB into COMC, and it gives the lipid back
+when it leaves that complex. So complex III assembly competes with
+cardiolipin synthesis for the same phosphatidate, and a membrane short
+of it holds UQCC3 in the lipid-free form.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend,
+)
 from runs.contributions import translation as tr
+from runs.contributions.l03_crls1 import pa
 from runs.contributions.l03_fech import product as heme_b
 from runs.expression_inventory import cytosol
 from runs.contributions.l03_rieske_processing import unprocessed
 from runs.expression_inventory import matrix
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -95,9 +108,31 @@ uq = cell.stock(matrix, "inner_membrane_uqcrq", U)
 early = cell.stock(matrix, "mt_cyb_uqcrb_uqcrq", U)
 b_message = cell.stock(cytosol, "uqcrb_mrna", U)
 b_engaged = cell.stock(cytosol, "uqcrb_ribosomes", U)
-helper, comc, loaded, first = (
+class LipidBinding(Component):
+    """A helper has to hold phosphatidate before it can act."""
+
+    source = (
+        "PMID 25605331 reports phosphatidic acid binding by UQCC3; the "
+        "affinity is not taken from it. Assumed 1/(U T) association and "
+        "a 2 T stay, the scale this module uses for its own subunit "
+        "captures. One lipid per helper, returned when the helper "
+        "leaves COMC, so phosphatidate is conserved across the cycle."
+    )
+    bare: Stock = reads_amount(U)
+    lipid: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    take = cycle(rate=binding * bare * lipid,
+                 per_cycle=[move(1, bare, loaded), spend(1, lipid)], publish_extent=True)
+    give = cycle(rate=off * loaded,
+                 per_cycle=[move(1, loaded, bare), form(1, lipid)], publish_extent=True)
+
+
+bare, helper, comc, loaded, first = (
     cell.stock(matrix, label, U) for label in (
-        "inner_membrane_uqcc3", "comc_cytb", "comc_cytb_two_heme_b", "comc_cytb_uqcrq",
+        "lipid_free_uqcc3", "inner_membrane_uqcc3", "comc_cytb", "comc_cytb_two_heme_b",
+        "comc_cytb_uqcrq",
     )
 )
 protection = CYTBProtection(helper=helper, comc=comc, heme=heme_b, loaded=loaded, first=first,
@@ -105,6 +140,8 @@ protection = CYTBProtection(helper=helper, comc=comc, heme=heme_b, loaded=loaded
                             uqcrb=ub, uqcrq=uq, early=early, partners=partners, mature=late)
 parts: tuple[Component, ...] = (
     protection,
+    LipidBinding(bare=bare, lipid=pa, loaded=helper).named("l03_uqcc3_phosphatidate_binding"),
+    Access(pool=bare).named("l03_lipid_free_uqcc3_access"),
     # Assume prompt import and insertion after cytosolic translation.
     tr.Translation(message=message, free=tr.free, engaged=engaged,
                    product=subunit).named("translate_uqcr11"),
@@ -125,4 +162,6 @@ start.update({ub: 1 * U, uq: 1 * U, early: 0 * U, b_message: 0 * U, b_engaged: 0
 # cohort waits before UQCRQ. Vary UQCC3 at fixed FECH and compare
 # SDHD heme use. Each charge retains two hemes from loaded onward.
 # Free helper plus comc + loaded + first stays fixed over this pulse.
-start.update({helper: 1 * U, comc: 0 * U, loaded: 0 * U, first: 0 * U})
+# The helper now starts lipid free and loads from l03_crls1 phosphatidate,
+# which itself starts empty there, so this cohort waits for lipid supply.
+start.update({bare: 1 * U, helper: 0 * U, comc: 0 * U, loaded: 0 * U, first: 0 * U})

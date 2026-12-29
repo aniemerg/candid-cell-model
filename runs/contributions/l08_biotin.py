@@ -36,7 +36,9 @@ class VitaminPassage(Component):
 
 parts: tuple[Component, ...] = (
     VitaminPassage(cyt=biotin, matrix=local, drive=gradient),
-    Access(pool=biotin).named("cytosolic_biotin_access"),
+    # Cytosolic biotin keeps its one policy with its owner in
+    # l06_hlcs_acc2, which already names it cytosolic_biotin_access.
+    # A second share here duplicated both the policy and the name.
     Access(pool=local).named("matrix_biotin_access"),
 )
 start: dict[Stock, Quantity] = {}

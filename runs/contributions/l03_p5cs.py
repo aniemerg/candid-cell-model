@@ -127,10 +127,21 @@ uptake = PamEntry(precursor=precursor, free=slots, held=held).named("p5cs_pam")
 # l03_grpel1 adds explicit exchange. Other cargos retain lumped release.
 translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound, release=0.1 / T,
                              imported=active, atp=atp_m, adp=adp_m, pi=phosphate)
-supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
+# Measured: non-dividing primary human hepatocyte ALDH18A1 half-lives 42.99
+# and 42.129 h (Mathieson et al., PMID 29449567, row 179, gene-level). Mean
+# on a 10 min per T clock, one of the shortest in the matrix set. Before
+# this the imported enzyme had no first-order loss at all and the 0.05 U/T
+# precursor supply let it grow without bound; the supply now balances 1 U
+# of free enzyme at the measured rate. The measurement pools every route,
+# including the LONP1 capture of l03_lonp1, which still retires enzyme on
+# top of this when the protease is supplied, so the two together overstate
+# loss in that case.
+retirement = 0.693147 / (42.5595 * 6 * T)
+supply = synthesis(precursor, retirement * (1 * U), source="Replacement balancing the measured loss. Covers translation and TOM only.")
 parts: tuple[Component, ...] = (
     Access(pool=active).named("free_p5cs_access"),
     p5cs, supply, uptake, translocation, MotorAccess(motor=motor),
+    degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 179."),
     synthesis(motor, 0.05 * U / T, source="Assume import balances free motor at unit amount."),
     degradation(motor, 0.05 / T, source="Assume motor lifetime of 20 T."),
 )

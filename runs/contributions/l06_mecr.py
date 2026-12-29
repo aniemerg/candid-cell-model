@@ -9,6 +9,7 @@ lipoate transfer, with no mixing into the ETF octanoyl-CoA pool.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l02_cbr4 import hydroxy
 from runs.contributions.l03_p5cs import nadph, nadp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -45,7 +46,12 @@ enoyl = cell.stock(matrix, "trans_2_octenoyl_acp", U)
 octanoyl = cell.stock(matrix, "octanoyl_acp", U)
 reaction = EnoylReduction(dehydratase=htd2, reductase=mecr, substrate=hydroxy,
                           intermediate=enoyl, product=octanoyl, donor=nadph, spent=nadp).named("mecr_enoylreduction")
-parts: tuple[Component, ...] = (reaction, *(
+parts: tuple[Component, ...] = (
+    reaction,
+    # LIPT2 transfer in l03_lipt2 and the C8 condensation round of
+    # l03_oxsm_c8 both draw on octanoyl-ACP.
+    Access(pool=octanoyl).named("matrix_octanoyl_acp_access"),
+    *(
     part for enzyme in (htd2, mecr) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Effective synthesis and matrix import."),
         degradation(enzyme, 0.05 / T, source="Borrow the CBR4 synthetic 20 T lifetime."),

@@ -17,7 +17,10 @@ class MatrixLeucineOxidation(Component):
         "P12694:P21953 E1 with ThDP and P11182 E2. As for "
         "valine assume half T waits at unit inputs for each of "
         "decarboxylation, reductive acylation and CoA transfer. "
-        "The fourth half T is shared DLD recycling in l03_bckdha."
+        "The fourth half T is shared DLD recycling in l03_bckdha. "
+        "PMID 3593587 gives KIC 0.61 against KIV 0.86 at equal Km on "
+        "purified human liver BCKDH, so scale the E1 capture by 0.709. "
+        "See l03_bckdha for the measurement and its scale."
     )
     active: Stock = reads_amount(U)
     keto: Stock = reads_amount(U)
@@ -27,7 +30,7 @@ class MatrixLeucineOxidation(Component):
     coa: Stock = reads_amount(U)
     dithiol: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    e1 = parameter(2 / (U * T), nonnegative=True)
+    e1 = parameter(0.709 * 2 / (U * T), nonnegative=True)
     load = parameter(2 / T, nonnegative=True)
     e2 = parameter(2 / (U * T), nonnegative=True)
     capture = cycle(rate=e1 * active * keto,

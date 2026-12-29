@@ -12,6 +12,7 @@ Count that set in spent as well, with one retrieval capacity after fusion.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_ap5 import ready
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_cog import nsf
 from runs.contributions.l08_stx16 import syntaxin
 from runs.contributions.l11_arl5b import membrane
@@ -137,7 +138,13 @@ delivery = LateFusion(mobile=stripped, ready=ready, cis=spent, vamp=vamp3, arriv
                       garp=membrane, free=gcc185, held=tethered)
 supply = synthesis(free, 0 * U / T, source="Optional initial enzyme cohort only.")
 loss = degradation(free, 0.1 / T, source="Assume mean 10 T lifetime of free enzyme.")
-parts: tuple[Component, ...] = (route, delivery, reset, supply, loss)
+parts: tuple[Component, ...] = (
+    route, delivery, reset, supply, loss,
+    # Released TIP47 is spent by droplet coating in l01_plin3 and by the
+    # Rab9A-dependent CI-MPR loading of l12_rab9a_tip47 (PMID 12032303),
+    # so its owner carries the one allocation policy for it.
+    Access(pool=tip47).named("released_tip47_access"),
+)
 start: dict[Stock, Quantity] = {
     vamp3: 1 * U, spent: 0 * U, partners: 1 * U, paired: 0 * U,
     free: 0 * U, tip47: 0 * U, mobile: 0 * U, docked: 0 * U, stripped: 0 * U,

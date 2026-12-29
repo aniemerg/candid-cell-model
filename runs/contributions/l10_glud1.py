@@ -25,7 +25,8 @@ class MatrixGlutamateOxidation(Component):
         "doi:10.1152/japplphysiol.01077.2017. Use an illustrative midpoint "
         "of 1 U, without mapping its ~200 micromolar estimate onto this "
         "cell. Assume twofold maximal enhancement and 4 T basal wait with "
-        "unit enzyme and NAD+. GTP gating is in l10_glud1_gtp. Leucine implicit."
+        "unit enzyme and NAD+. GTP gating is in l10_glud1_gtp and "
+        "leucine opening in l03_glud1_leucine."
     )
     enzyme: Stock = reads_amount(U)
     amino: Stock = reads_amount(U)
@@ -51,7 +52,12 @@ reaction = MatrixGlutamateOxidation(
 )
 # l10_glud1_gtp keeps a second unit GTP-closed at rest and retires it at
 # the same rate. Supply both so that 1 U stays open at the default state.
-supply = synthesis(active, 0.1 * U / T, source="Assume balanced synthesis, import and assembly of 1 U open and 1 U GTP-closed.")
-loss = degradation(active, 0.05 / T, source="Assume 20 T mean lifetime relative to short pulse.")
+# Measured: non-dividing primary human hepatocyte GLUD1 half-lives 389.893
+# and 407.752 h (Mathieson et al., PMID 29449567, row 1809, gene-level).
+# Mean on a 10 min per T clock, replacing an assumed 20 T lifetime. Every
+# modified or closed GLUD1 form uses the same value.
+retirement = 0.693147 / (398.8225 * 6 * T)
+supply = synthesis(active, retirement * (2 * U), source="Assume balanced synthesis, import and assembly of 1 U open and 1 U GTP-closed.")
+loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 1809.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U}

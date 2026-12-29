@@ -43,5 +43,7 @@ parts: tuple[Component, ...] = (
     LipidGating(scaffold=scaffold, lipid=pip2, bound=bound, ca=calcium,
                 signal=gi2, ready=ready, opened=opened),
     Access(pool=ready).named("trpc5_opening_access"),
+    # l01_trpc4_sestd1 docks this lipid-loaded scaffold on TRPC4.
+    Access(pool=bound).named("pip2_sestd1_access"),
 )
 start: dict[Stock, Quantity] = {scaffold: 0 * U, bound: 0 * U}

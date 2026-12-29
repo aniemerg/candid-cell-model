@@ -10,7 +10,7 @@ excludes this specific target. No linkage-specific repair is inferred.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_oxidation import nad
 from runs.contributions.l05_sirt4 import enzyme, nam
-from runs.contributions.l10_glud1 import active
+from runs.contributions.l10_glud1 import active, retirement
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation
@@ -47,6 +47,6 @@ transfer = GludTransfer(writer=enzyme, donor=nad, oxidase=active, inhibited=inhi
 # nicotinamide, while the remaining active GLUD1 still generates NADH.
 parts: tuple[Component, ...] = (
     transfer,
-    degradation(inhibited, 0.05 / T, source="Retire marked GLUD1 with its adduct at the free rate."),
+    degradation(inhibited, retirement, source="Retire marked GLUD1 with its adduct at the free rate."),
 )
 start: dict[Stock, Quantity] = {inhibited: 0 * U}

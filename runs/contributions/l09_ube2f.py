@@ -49,12 +49,17 @@ free = cell.stock(cytosol, "free_ube2f", U)
 loaded = cell.stock(cytosol, "nedd8_ube2f", U)
 nascent = cell.stock(cytosol, "unmodified_cul5_rbx2", U)
 active = cell.stock(cytosol, "neddylated_cul5_rbx2", U)
-charge = m.Charge(free=free, donor=m.donor, loaded=loaded).named("charge_ube2f")
+# Charging UBE2F moved to l10b_e1_ube2f, which gates it on the second
+# NEDD8 in the E1 adenylation site (R-HSA-8951766, PMID 17220875). The
+# lumped one-step charge that used to sit here let a free E2 take NEDD8
+# from any occupied E1 site, which the structures rule out. That module
+# imports the free and loaded stocks declared below; nothing is imported
+# back from it, so the one owner of this process now lives there.
 docked = cell.stock(cytosol, "ac_ube2f_nedd8_on_cul5_rbx2", U)
 transfer = CullinActivation(docked=docked, loaded=loaded, free=free, nascent=nascent, active=active)
 retire = degradation(active, 0.1 / T, source="Assume 10 T assembled lifetime, attached NEDD8 exits.")
 parts: tuple[Component, ...] = (
-    charge, transfer, retire, Access(pool=docked).named("ube2f_cul5_access"),
+    transfer, retire, Access(pool=docked).named("ube2f_cul5_access"),
     Access(pool=m.donor).named("activated_nedd8_access"),
     Access(pool=free).named("ube2f_access"),
     synthesis(free, 0.025 * U / T, source="Assume replacement at 0.25 U idle UBE2F."),

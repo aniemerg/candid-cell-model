@@ -5,12 +5,14 @@ electroneutral exchange of one proton plus citrate for one malate.
 Buffer the proton and collapse outer membrane transit. Use the same
 effective volume on both sides and omit pH bias and alternative partners.
 This limits the comparison to carbon partitioning under matched pH.
+The same carrier also exchanges isocitrate, in l03_slc25a1_isocitrate.
 """
 
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_pdk4 import citrate
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -48,9 +50,18 @@ malate_c = cell.stock(cytosol, "malate", U)
 malate_m = cell.stock(matrix, "malate", U)
 exchange = CitrateMalateExchange(carrier=active, citrate_m=citrate, citrate_c=citrate_c,
                                  malate_c=malate_c, malate_m=malate_m)
-supply = synthesis(active, 0.05 * U / T, source="Assume insertion balances loss at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assume slow 20 T membrane lifetime.")
-parts: tuple[Component, ...] = (exchange, supply, loss)
+# Measured: non-dividing primary human hepatocyte SLC25A1 half-lives
+# 145.532 and 139.967 h (Mathieson et al., PMID 29449567, row 4395,
+# gene-level). Mean on a 10 min per T clock, replacing an assumed 20 T.
+retirement = 0.693147 / (142.7495 * 6 * T)
+supply = synthesis(active, retirement * (1 * U), source="Assume insertion balances loss at 1 U.")
+loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 4395.")
+parts: tuple[Component, ...] = (
+    exchange, supply, loss,
+    # This exchange, the isocitrate exchange of l03_slc25a1_isocitrate and
+    # the malyl-CoA ligation of l03_malyl_coa all draw on matrix malate.
+    Access(pool=malate_m).named("l03b_matrix_malate_access"),
+)
 # A finite 1 U malate pulse competes for citrate as it becomes available.
 # At zero counter-substrate the forward demand vanishes.
 start: dict[Stock, Quantity] = {

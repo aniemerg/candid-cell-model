@@ -45,5 +45,9 @@ route = NeuroglobinPartition(ferrous=ferrous, oxy=oxy, ferric=ferric,
                              gas=oxygen, nitrite=nitrite, product=nitric_oxide)
 # At equal nitrite vary ferrous NGB. Each NO generated leaves one
 # ferric heme. Count all three heme states in the protein balance.
-parts: tuple[Component, ...] = (route, Access(pool=ferrous).named("deoxy_ngb_access"))
+parts: tuple[Component, ...] = (
+    route, Access(pool=ferrous).named("deoxy_ngb_access"),
+    # This reduction and CYB5B in l03_cyb5b_nitrite both draw on nitrite.
+    Access(pool=nitrite).named("cytosolic_nitrite_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (ferrous, oxy, ferric, nitrite)}

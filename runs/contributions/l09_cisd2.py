@@ -39,5 +39,7 @@ parts: tuple[Component, ...] = (
     ERScaffold(anchor=cisd2, complex_pool=bcl2, tethered=pair),
     ERBeclinRetention(anchor=pair, complex_pool=site, tethered=held),
     Access(pool=pair).named("cisd2_bcl2_access"),
+    # Spontaneous release here and DAPK1 release in l09_atf6_dapk1 both draw on it.
+    Access(pool=held).named("l09_bcl2_beclin_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cisd2, bcl2, pair, held)}

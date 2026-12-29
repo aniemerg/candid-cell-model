@@ -49,6 +49,13 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=light).named("translate_clta"),
     Access(pool=light).named("clta_loading_access"),
     Access(pool=tacc3).named("mitotic_tacc3_access"),
+    # l11_mixed_triskelion loads CLTB onto these partly filled hubs beside
+    # the homogeneous steps here. One policy each, owned with the stocks.
+    Access(pool=single).named("cltc_one_clta_access"),
+    Access(pool=double).named("cltc_two_clta_access"),
+    # TACC3 recruitment to the mitotic bridge and coat entry
+    # (l11b_clta_coat) both draw on the finished CLTA triskelion.
+    Access(pool=full).named("cltc_three_clta_access"),
     LightChainLoading(light=light, hub=hub, single=single, double=double, full=full,
                       eligible=tacc3, ready=scaffold),
 )

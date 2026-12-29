@@ -6,7 +6,8 @@ and pit reuse rapid, retaining membrane adaptors as one assembly.
 
 Compare Hrs access for CDH1 and lysosomal EGFR arrival as TRAK1
 increases from zero. Count bound once in Hrs, TRAK1 and receptor
-totals. Retain one phosphotyrosine and the ubiquitin package in the
+totals. Hrs release now leaves cargo for the ESCRT-I step of
+l09_vps28_egfr, which is where luminal arrival is decided. Retain one phosphotyrosine and the ubiquitin package in the
 residual ledger. Release one tracer leucine as in l09_cdh1_lysosome.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -31,6 +32,7 @@ class EndosomalTransit(Component):
     hrs: Stock = reads_amount(U)
     trak: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
+    sorted_cargo: Stock = reads_amount(U)
     late: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     remnants: Stock = reads_amount(U)
@@ -48,7 +50,7 @@ class EndosomalTransit(Component):
     sort = cycle(rate=capture * early * hrs * trak,
                  per_cycle=[move(1, early, bound), spend(1, hrs), spend(1, trak)])
     deliver = cycle(rate=transit * bound, publish_extent=True,
-                    per_cycle=[move(1, bound, late), form(1, hrs), form(1, trak)])
+                    per_cycle=[move(1, bound, sorted_cargo), form(1, hrs), form(1, trak)])
     digest = cycle(rate=cleavage * late * enzyme,
                    per_cycle=[move(1, late, remnants), form(1, leucine)], publish_extent=True)
 
@@ -56,6 +58,8 @@ class EndosomalTransit(Component):
 trak = cell.stock(cytosol, "endosomal_trak1", U)
 early = cell.stock(cytosol, "early_endosomal_ub_egfr", U)
 bound = cell.stock(cytosol, "hrs_trak1_ub_egfr", U)
+# Hrs passes cargo to ESCRT-I here. l09_vps28_egfr carries it into the lumen.
+sorted_cargo = cell.stock(cytosol, "hrs_sorted_ub_egfr", U)
 late = cell.stock(lysosome, "luminal_ub_egfr", U)
 remnants = cell.stock(lysosome, "ub_egfr_residual_equivalents", U)
 parts: tuple[Component, ...] = (
@@ -63,6 +67,6 @@ parts: tuple[Component, ...] = (
     Access(pool=hrs).named("endosomal_hrs_access"),
     EndosomalTransit(selected=selected, empty=competent, dynamin=loaded, idle=idle,
                      gdp=gdp, pi=phosphate_c, early=early, hrs=hrs, trak=trak, bound=bound,
-                     late=late, enzyme=protease, remnants=remnants, leucine=lumen),
+                     sorted_cargo=sorted_cargo, late=late, enzyme=protease, remnants=remnants, leucine=lumen),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (trak, early, bound, late, remnants)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (trak, early, bound, sorted_cargo, late, remnants)}

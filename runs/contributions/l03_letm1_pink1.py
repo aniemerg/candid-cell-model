@@ -39,6 +39,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l03_letm1 import LetmExchange, active
 from runs.contributions.l03_pink1 import incoming as pink1
 from runs.contributions.l03_uniporter import calcium, matrix_calcium
+from runs.contributions.l10_respiration import gradient
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import matrix
@@ -70,7 +71,10 @@ class MarkedExchange(LetmExchange):
     source = (
         "Same Ca/2H exchange law, midpoint and proton weighting as "
         "LetmExchange. Turnover 1/T per carrier, twice the unmarked "
-        "0.5/T. The factor of two is assumed."
+        "0.5/T. The factor of two is assumed. The proton leg of that "
+        "law now spends and forms shared drive equivalents, so the "
+        "faster marked carrier also dissipates more of the gradient "
+        "per unit time while exporting calcium."
     )
 
 
@@ -78,7 +82,7 @@ marked = cell.stock(matrix, "inner_membrane_letm1_pt192", U)
 parts: tuple[Component, ...] = (
     Thr192Switch(kinase=pink1, plain=active, marked=marked,
                  atp=atp_c, adp=adp_c).named("l03b_letm1_thr192_switch"),
-    MarkedExchange(carrier=marked, inside=matrix_calcium, outside=calcium,
+    MarkedExchange(carrier=marked, inside=matrix_calcium, outside=calcium, drive=gradient,
                    turnover=1 / T).named("l03b_letm1_pt192_exchange"),
     Access(pool=marked).named("l03b_letm1_pt192_access"),
     degradation(marked, 0.1 / T, source="Same borrowed 10 T residence as unmarked LETM1."),

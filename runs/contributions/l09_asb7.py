@@ -36,6 +36,8 @@ parts: tuple[Component, ...] = (
     HeterochromatinDock(anchor=bound_a, complex_pool=active, tethered=docked),
     Access(pool=bound_a).named("k9me3_hp1alpha_access"),
     Access(pool=active).named("crl5_asb7_access"),
+    # HP1 release here and CDK1 block in l09_asb7_cdk1 both draw on it.
+    Access(pool=docked).named("l09_docked_asb7_access"),
     Tagging(ligase=docked, donor=nuclear_donor, client=suv39h1,
             tagged=tagged).named("tag_suv39h1"),
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_suv39h1"),

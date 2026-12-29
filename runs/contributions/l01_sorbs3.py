@@ -36,6 +36,8 @@ adapter = cell.stock(cytosol, "vinexin_alpha", U)
 retained = cell.stock(cytosol, "sorbs3_alpha_pxn_vcl_actb", U)
 parts: tuple[Component, ...] = (
     Access(pool=tether).named("pxn_vcl_actb_access"),
+    # l02_srcin1_sorbs3 also draws on free vinexin alpha.
+    Access(pool=adapter).named("vinexin_alpha_access"),
     VinexinCapture(adapter=adapter, tether=tether, retained=retained),
 )
 # PMID 35579278 liver estimate of 34300 copies/cell does not resolve alpha or local U.

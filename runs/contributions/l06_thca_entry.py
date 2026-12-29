@@ -75,6 +75,8 @@ parts: tuple[Component, ...] = (
     SterolOxidation(racemase=amacr, oxidase=acox2, r=r, s=s, product=enoyl,
                     gas=oxygen, oxidant=peroxide).named("thca_entry_steroloxidation"),
     Access(pool=s).named("thca_25s_access"),
+    # PEX2 tagging in l09_pex2_pmp70 draws on the dimer beside the loss here.
+    Access(pool=abcd3).named("abcd3_dimer_access"),
     synthesis(abcd3, 0.05 * U / T, source="Assume delivery balancing 1 U assembled dimers."),
     degradation(abcd3, 0.05 / T, source="Borrow illustrative ACOX2 20 T lifetime."),
 )

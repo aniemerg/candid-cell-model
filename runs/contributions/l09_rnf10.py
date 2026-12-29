@@ -10,6 +10,7 @@ elongating 80S stalls, whose 40S already counts in l06_rqc.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_granule import usp_pair
 from runs.contributions.l05_processome import mature
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_uba1 import charged, e2, ubiquitin
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -48,6 +49,9 @@ route = HalfMerRescue(stalled=stalled, marked=marked, reusable=mature, ligase=ac
                       charged=charged, free=e2, editor=usp_pair, ub=ubiquitin)
 parts: tuple[Component, ...] = (
     route,
+    # Programmed loss of the marked subunit in l09_rnf10_40s competes with
+    # the USP10 rescue above for the same marked pool.
+    Access(pool=marked).named("l09_released_40s_rps3_ub_access"),
     synthesis(active, 0.05 * U / T, source="Assume matching ZNF598 supply."),
     degradation(active, 0.05 / T, source="Borrow 20 T ZNF598 lifetime."),
 )

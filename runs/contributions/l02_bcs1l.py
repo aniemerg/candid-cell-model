@@ -7,7 +7,15 @@ Readiness represents availability for completion, not free release
 into the intermembrane space. Preexisting ready sets bypass this step.
 PMC11143374 mammalian Bcs1L structures motivate a concerted ring cycle.
 Use one ATP per subunit of a heptamer as a replaceable budget, not a
-measured coupling ratio. No mapping from hepatocyte hours to T.
+measured coupling ratio.
+
+GP-Q9Y276-0034551. Non-dividing primary human hepatocyte BCS1L
+half-lives are 192.055 and 197.367 h (Mathieson et al., PMID 29449567,
+row 507, gene-level). The mean is applied below on the 10 min per T
+clock the other matrix modules use, replacing an assumed 20 T lifetime
+for the free ring. It pools free and client-bound rings, so it is a
+proxy for the free pool; rings holding UQCRFS1 stay protected, as
+before.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
@@ -54,11 +62,12 @@ active, rieske, loaded, remaining = (
         "active_bcs1l_ring", "folded_holo_uqcrfs1", "bcs1l_uqcrfs1", "ciii_sets_without_rieske",
     )
 )
+retirement = 0.693147 / (194.711 * 6 * T)
 parts: tuple[Component, ...] = (
     RieskePositioning(ring=active, rieske=rieske, loaded=loaded, remaining=remaining,
                       ready=partners, atp=atp_m, adp=adp_m, pi=phosphate),
-    synthesis(active, 0.05 * U / T, source="Assume balance at unit free ring."),
-    degradation(active, 0.05 / T, source="Assume 20 T mean free lifetime beyond assembly."),
+    synthesis(active, retirement * (1 * U), source="Assume balance at unit free ring."),
+    degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 507."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, rieske: 0 * U, loaded: 0 * U, remaining: 0 * U,

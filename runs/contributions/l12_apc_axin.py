@@ -72,6 +72,9 @@ parts: tuple[Component, ...] = (
                         degron=degron, ck1=ck1, gsk=gsk3, atp=atp_c, adp=adp_c),
     CateninRecognition(ligase=ligase, client=degron, bound=bound, package=donor, tagged=tagged),
     Access(pool=bound).named("bound_cytosolic_ctnnb1_access"),
+    # Wnt-driven CRBN tagging in l09_crbn_ck1a draws on the same kinase pool
+    # as the loss below, which now stands for the routes needing no ligase.
+    Access(pool=ck1).named("cytosolic_ck1_alpha_access"),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_cytosolic_ctnnb1"),
     Process(bound=busy, free=free, products=retired).named("process_cytosolic_ctnnb1"),
     synthesis(apc, 0 * U / T, source="Conditional pulse of free APC sites."),

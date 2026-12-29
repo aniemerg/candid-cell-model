@@ -46,8 +46,11 @@ parts: tuple[Component, ...] = (
     MethylcrotonylCarboxylation(sites=sites, donor=bicarbonate, acceptor=methylcrotonyl,
                                product=precursor, atp=atp_m, adp=adp_m, pi=phosphate),
     Access(pool=methylcrotonyl).named("methylcrotonyl_access"),
-    synthesis(sites, 0.05 * U / T, source="Balance one U assembled and biotinylated sites."),
-    degradation(sites, 0.05 / T, source="Assume 20 T lifetime as for hepatic GLYAT."),
+    # Non-dividing hepatocyte half-lives, PMID 29449567, 10 min per T.
+    # MCCC1 135.682 and 143.344 h (row 2583), MCCC2 237.77 and 240.522 h
+    # (row 2584). Retire assembled sites with the shorter-lived alpha chain.
+    synthesis(sites, 0.693147 / (139.513 * 6 * T) * (1 * U), source="Balance one U assembled and biotinylated sites."),
+    degradation(sites, 0.693147 / (139.513 * 6 * T), source="Measured hepatocyte MCCC1 half-life, PMID 29449567 row 2583."),
 )
 # Each C5 unit from IVD stays free, enters conjugate or consumes
 # one bicarbonate to enter the C6 branch. Only conjugation frees CoA.

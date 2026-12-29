@@ -37,8 +37,12 @@ active = cell.stock(matrix, "active_hibch", U)
 precursor = cell.stock(matrix, "hydroxyisobutyryl_coa", U)
 hib = cell.stock(matrix, "hydroxyisobutyrate", U)
 hydrolase = HIBCHHydrolysis(enzyme=active, ester=precursor, acid=hib, released=coa)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady active HIBCH arrival after import.")
-loss = degradation(active, 0.05 / T, source="Borrow the 20 T illustrative PDK4 lifetime.")
+# Measured: non-dividing primary human hepatocyte HIBCH half-lives 248.772
+# and 278.416 h (Mathieson et al., PMID 29449567, row 1999, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 20 T lifetime.
+rate = 0.693147 / (263.594 * 6 * T)
+supply = synthesis(active, rate * (1 * U), source="Assume steady active HIBCH arrival after import.")
+loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 1999.")
 parts: tuple[Component, ...] = (hydrolase, supply, loss)
 # Synthetic ester pulse equal to the initial free matrix CoA pool.
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 1 * U, hib: 0 * U}

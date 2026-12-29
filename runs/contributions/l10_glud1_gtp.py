@@ -29,7 +29,7 @@ Implemented from the equations. No run has exercised this module.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_m
-from runs.contributions.l10_glud1 import active
+from runs.contributions.l10_glud1 import active, retirement
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -46,7 +46,7 @@ class PurineGate(Component):
         "the 1 U ADP midpoint that l10_glud1 uses for activation. "
         "Nondepleting nucleotide binding. Rates stay inside the 2/T "
         "access ceiling on open GLUD1 up to about 4 U GTP. ATP at the "
-        "GTP site and leucine are left implicit."
+        "GTP site is left implicit. Leucine acts in l03_glud1_leucine."
     )
     opened: Stock = reads_amount(U)
     closed: Stock = reads_amount(U)
@@ -65,7 +65,7 @@ parts: tuple[Component, ...] = (
     PurineGate(opened=active, closed=closed, inhibitor=gtp,
                activator=adp_m).named("l10_glud1_gtp_gate"),
     Access(pool=closed).named("l10_glud1_gtp_closed_access"),
-    degradation(closed, 0.05 / T, source="Retire closed GLUD1 at the open rate of l10_glud1."),
+    degradation(closed, retirement, source="Retire closed GLUD1 at the open rate of l10_glud1."),
 )
 # Resting share at the default matrix GTP and ADP. Supplied by l10_glud1.
 start: dict[Stock, Quantity] = {closed: 1 * U}

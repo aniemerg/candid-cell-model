@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l03_acacb import active
 from runs.contributions.l03_hlcs import PccaBiotinylation
 from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -30,6 +31,13 @@ ligase, bound, biotin, apo = (
     ("free_hlcs", "hlcs_biotinyl_amp", "biotin", "outer_surface_apo_acc2")
 )
 parts: tuple[Component, ...] = (
+    # Cytosolic biotin is drawn by adenylation here and by matrix entry
+    # in l03_biotin_entry.
+    Access(pool=biotin).named("cytosolic_biotin_access"),
+    # The adenylated intermediate now serves two acceptors: apo-ACC2
+    # here and the PCCA precursor in l08_pcca_precursor_biotin, whose
+    # transfer is the fast one (PMID 22123817). Publish its allocation.
+    Access(pool=bound).named("cytosolic_hlcs_biotinyl_amp_access"),
     Acc2Biotinylation(ligase=ligase, bound=bound, biotin=biotin, apo=apo,
                       holo=active, atp=atp_c, amp=amp, ppi=ppi, transfer=0.1 / (U * T)),
     synthesis(ligase, 0.05 * U / T, source="Borrow unit idle scale of matrix HLCS."),

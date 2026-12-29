@@ -9,6 +9,7 @@ XPOT loading at equal cargo and varying KPNA1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_xpot import ran_gtp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_parp16 import target
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -49,7 +50,13 @@ nuclear = cell.stock(nucleus, "free_kpna1", U)
 complexed = cell.stock(nucleus, "kpnb1_ran_gtp", U)
 route = KpnaOneImport(alpha=alpha, beta=target, cargo=cargo, bound=bound,
                       ran=ran_gtp, arrived=arrived, nuclear=nuclear, complexed=complexed)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (
+    route,
+    # RB1 (l11_rb1_import), LRRC59 (l01_lrrc59), phospho-GLI3
+    # (l11_gli3_import) and this route all draw on free KPNA1. One policy
+    # for them, owned here with the stock.
+    Access(pool=alpha).named("free_kpna1_access"),
+)
 # Stable carrier cohort. Count bound in both carrier and cargo totals,
 # complexed in KPNB1 and Ran totals. No extra cargo supplied by default.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (alpha, cargo, bound, arrived, nuclear, complexed)}

@@ -96,10 +96,11 @@ class MonoacylglycerolHydrolysis(Component):
 
 monomer = cell.stock(cytosol, "mgll_monomer", U)
 dimer = cell.stock(cytosol, "er_active_mgll_dimer", U)
-# The 2-MAG policy stays with l06_dagla's substrate; nothing else spends the
-# 2-MAG pool, and glycerol and free arachidonate already carry one policy each
-# (l08_aqp3 and l08_fatp4). Only the monomer is newly contested here, by
-# pairing and by its own first-order loss, so its one policy lives here.
+# The 2-MAG pool is also spent by l10_pnpla2_2mag_to_dag, so its one policy
+# lives with its owner l06_dagla; glycerol and free arachidonate already carry
+# one policy each (l08_aqp3 and l08_fatp4) and are only formed here. The
+# monomer is newly contested, by pairing and by its own first-order loss, so
+# its one policy lives here.
 parts: tuple[Component, ...] = (
     MgllDimerAssembly(monomer=monomer, dimer=dimer).named("l10_mgll_dimer_assembly"),
     MonoacylglycerolHydrolysis(dimer=dimer, substrate=mono, chain=arachidonate,

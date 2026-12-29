@@ -87,6 +87,10 @@ conversion = GranuleConversion(
 ).named("dbh_granuleconversion")
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=copper.loaded).named("cu_atox1_access"),
+    # Copper excess now also draws this cohort to the plasma membrane
+    # for efflux (l08_atp7a_efflux, R-HSA-936802), alongside its own
+    # retirement, so the owner publishes one allocation for it.
+    RemodelerAccess(pool=pump).named("active_atp7a_access"),
     synthesis(pump, 0 * U / T, source="Optional ATP7A cohort without sustained input."),
     degradation(pump, 0.1 / T, source="Borrow ATP7B mean lifetime of 10 T."),
     transfer, conversion,

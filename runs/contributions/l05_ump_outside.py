@@ -1,6 +1,10 @@
 """MAR08487 RHEA:29360. Optional extracellular UMP supplies CNT3 and CNT1.
-Human CD73 substrate panel PMC8677862. Borrow the AMP midpoint from
-l10_nt5e (10.5 micromolar at 1 mM/U) and assume 1/T each for dissociation
+Human CD73 substrate panel PMC8677862. The UMP midpoint is the
+measured 31.6 micromolar of Heuts et al. 2012 (PMID 22997138), one
+matched panel on the human enzyme that also gives AMP 3.8, GMP 6.5,
+IMP 7.1, dTMP 8, CMP 56.4 and NMN 880; it replaces the AMP midpoint
+of l10_nt5e borrowed here before, so UMP now binds three times more
+weakly than that borrow implied. Assume 1/T each for dissociation
 and cleavage. Sequester occupied sites from other substrates and shedding.
 Rapid competitors in l10_nt5e are unresolved during UMP capture. Buffered
 water. Each cleaved nucleotide adds one bath uridine and phosphate."""
@@ -22,7 +26,7 @@ class SurfaceUridylate(Component):
     uridine: Stock = reads_amount(U)
     off = parameter(1 / T, nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
-    bind = cycle(rate=(off + turnover) * free * ump / (0.0105 * U),
+    bind = cycle(rate=(off + turnover) * free * ump / (0.0316 * U),
                  per_cycle=[spend(1, free), spend(1, ump), form(1, held)], publish_extent=True)
     release = cycle(rate=off * held,
                     per_cycle=[spend(1, held), form(1, free), form(1, ump)], publish_extent=True)

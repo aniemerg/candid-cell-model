@@ -8,6 +8,7 @@ initial pulse. Each cleavage adds one acetyl-CoA to the common pool.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_pdk4 import acetyl_coa
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -52,12 +53,19 @@ route = MatrixHydration(
     hydratase=auh, lyase=hmgcl, precursor=precursor, hmg=hmg,
     acetyl=acetyl_coa, ketone=acetoacetate,
 )
+# Measured: non-dividing primary human hepatocyte HMGCL half-lives 206.802
+# and 232.116 h (Mathieson et al., PMID 29449567, row 2032, gene-level).
+# Mean on a 10 min per T clock. It pools matrix and peroxisomal enzyme.
+# AUH has no row there, so it keeps the assumed 10 T.
+hmgcl_loss = 0.693147 / (219.459 * 6 * T)
 parts: tuple[Component, ...] = (
     route,
-    *(synthesis(enzyme, 0.1 * U / T, source="Balanced effective matrix delivery at 1 U.")
-      for enzyme in (auh, hmgcl)),
-    *(degradation(enzyme, 0.1 / T, source="Assumed 10 T lifetime as for matrix MRM2.")
-      for enzyme in (auh, hmgcl)),
+    synthesis(auh, 0.1 * U / T, source="Balanced effective matrix delivery at 1 U."),
+    degradation(auh, 0.1 / T, source="Assumed 10 T lifetime as for matrix MRM2."),
+    synthesis(hmgcl, hmgcl_loss * (1 * U), source="Balanced effective matrix delivery at 1 U."),
+    degradation(hmgcl, hmgcl_loss, source="Measured hepatocyte half-life, PMID 29449567 row 2032."),
+    # Drawn by loss here and by disulfide linking in l03_hmgcl_redox.
+    Access(pool=hmgcl).named("open_hmgcl_access"),
 )
 start: dict[Stock, Quantity] = {
     auh: 1 * U, hmgcl: 1 * U, precursor: 0 * U, hmg: 0 * U, acetoacetate: 0 * U,

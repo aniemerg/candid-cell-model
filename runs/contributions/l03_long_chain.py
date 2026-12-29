@@ -89,11 +89,17 @@ parts: tuple[Component, ...] = (
     degradation(lcad, 0.05 / T, source="Borrow VLCAD lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (lcad, c14, c12, c14_enoyl, c12_enoyl)}
+# Name the resolved intermediates so other modules draw on these pools
+# instead of declaring parallel copies. l08_cact_intermediates takes the
+# C16 pair for the reverse carnitine cycle.
+hydroxyacyl: dict[int, Stock] = {}
+oxoacyl: dict[int, Stock] = {}
 for size, donor, enoyl, shorter in (
     (16, acyl_m, c16_enoyl, c14), (14, c14, c14_enoyl, c12), (12, c12, c12_enoyl, c10),
 ):
     hydroxy = cell.stock(matrix, f"hydroxy_c{size}_coa_3s", U)
     keto = cell.stock(matrix, f"oxo_c{size}_coa_3", U)
+    hydroxyacyl[size], oxoacyl[size] = hydroxy, keto
     start.update({hydroxy: 0 * U, keto: 0 * U})
     parts += (LcadEntry(active=lcad, donor=donor, enoyl=enoyl, oxidized=ref.oxidized,
                             radical=ref.radical).named(f"lcad_c{size}"),)
@@ -108,6 +114,13 @@ for size, donor, enoyl, shorter in (
         middle.named(f"matrix_c{size}_middle"),
         LongSplit(enzyme=sites, c8=keto, free=ref.coa, c6=shorter, c2=ref.acetyl_coa).named(f"hadhb_c{size}"),
     )
+# CPT2 esterification in l08_cact_intermediates now withdraws from the
+# two C16 intermediates alongside HADHA oxidation and HADHB thiolysis,
+# so this owner carries their shared allocation.
+parts += (
+    Access(pool=hydroxyacyl[16]).named("matrix_hydroxy_c16_coa_access"),
+    Access(pool=oxoacyl[16]).named("matrix_oxo_c16_coa_access"),
+)
 # At equal CPT2 input vary LCAD. Its first reaction competes
 # with reverse CPT2 and VLCAD and supplies the same HADHA pool. A complete C16 to C8 passage
 # consumes four free CoA, yields four acetyl-CoA and four NADH

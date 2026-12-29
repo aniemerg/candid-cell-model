@@ -15,6 +15,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_respiration import ubiquinol, ubiquinone
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class ETFReduction(Component):
@@ -81,8 +82,24 @@ reductase = ETFDehydrogenase(
 access = QuinoneAccess(available=ubiquinone)
 # Active MCAD is drawn by retirement in l07_acadm and by acetylation
 # in l03_sirt3_mcad. One policy, here with the stock.
+# RH-24052. Measured: non-dividing primary human hepatocyte ETFDH
+# half-lives 483.947 and 480.115 h (Mathieson et al., PMID 29449567, row
+# 1519, gene-level). Mean on a 10 min per T clock, about 2890 T, the
+# longest in this set. l03_etfdh builds new holoenzyme from apo chains
+# through FAD and cluster loading but nothing retired it, so the pool
+# could only grow. The supply balances the 1 U start and absorbs any
+# import route the apo cohort does not cover.
+etfdh_loss = 0.693147 / (482.031 * 6 * T)
 parts: tuple[Component, ...] = (
     access, acceptor, reductase, Access(pool=mcad).named("active_mcad_access"),
+    Access(pool=etfdh).named("active_etfdh_access"),
+    synthesis(etfdh, etfdh_loss * (1 * U), source="Balance 1 U holoenzyme at the measured loss."),
+    degradation(etfdh, etfdh_loss, source="Measured hepatocyte half-life, PMID 29449567 row 1519."),
+    # Every acyl-CoA dehydrogenase and matrix flavin dehydrogenase in this
+    # cell reduces this pool: MCAD here, IVD, ACADS, ACAD8, ACADSB, the odd
+    # chains, D2HGDH and the C5 alternatives of l03_pentanoyl_alternatives.
+    # One published split for all of them, at the usual two pools per T.
+    Access(pool=oxidized).named("l03b_oxidized_etf_access"),
 )
 # Start with fully oxidized ETF and no product in the tracked C8 cohort.
 start: dict[Stock, Quantity] = {

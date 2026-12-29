@@ -1,7 +1,7 @@
 """Q96I36 PMID 23260140, PMC5331208. Track newly translated COX1
 at the inner membrane, indexed under matrix as in l03_timm23_sort.
 COX14 and COA3 engage before imported COX4. Use the completed protein
-pool so ribosome pausing and nascent-chain feedback are unresolved.
+pool. l03_co1_arrest adds the paused ribosome that waits for COX4.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_timm23_sort import co1, inserted, extra, first

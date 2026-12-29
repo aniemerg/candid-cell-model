@@ -42,6 +42,7 @@ from runs.contributions.l04_ipo8_ago2 import RecruitedSilencing
 from runs.contributions.l04_limd1 import tnrc6a
 from runs.contributions.l05_ago2 import loaded
 from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 from runs.expression_inventory import cytosol
 
@@ -62,5 +63,8 @@ parts: tuple[Component, ...] = (
                dissociation=1 / T).named("l04_tnrc6a_ago2_mir26_pairing"),
     EffectorSilencing(pair=bound, message=message,
                       inactive=inactive).named("l04_tnrc6a_cdc6_silencing"),
+    # Pair release here and nuclear import (l04_tnrc6a_import) both draw
+    # the complex, so its one policy sits here with the owner.
+    Access(pool=bound).named("l04_tnrc6a_ago2_mir26_access"),
 )
 start: dict[Stock, Quantity] = {bound: 0 * U}

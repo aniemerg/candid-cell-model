@@ -19,11 +19,16 @@ from runs.nuclear_inventory import cell
 # The 2/T cap exceeds their combined 1.05/T reference demand.
 parts: tuple[Component, ...] = (Access(pool=beta).named("free_pccb_access"),)
 start: dict[Stock, Quantity] = {}
+# Name the cytosolic precursors so another module can act on a chain
+# before import instead of declaring a parallel pool.
+# l08_pcca_precursor_biotin loads biotin onto the PCCA chain here.
+precursors: dict[str, Stock] = {}
 for label, mature in (("pcca", apo), ("pccb", beta)):
     message, inactive, engaged, precursor = (
         cell.stock(cytosol, label + "_" + suffix, U)
         for suffix in ("mrna", "inactive", "ribosomes", "precursor")
     )
+    precursors[label] = precursor
     # Borrow TFAM TOM, TIM23-PAM and MPP timing for each chain.
     # Treat folding after leader cleavage as fast. Gene-level PCC
     # lifetimes do not measure import kinetics or precursor residence.
@@ -35,6 +40,9 @@ for label, mature in (("pcca", apo), ("pccb", beta)):
     )
     start.update(initial)
     start.update({s: 0 * U for s in (message, inactive, engaged, precursor)})
+# Cytosolic biotinylation in l08_pcca_precursor_biotin draws on the PCCA
+# chain alongside its apo import, so this owner carries the allocation.
+parts += (Access(pool=precursors["pcca"]).named("pcca_precursor_access"),)
 
 # Withhold preloaded alpha and PCC. Vary PCCA message at fixed PCCB
 # and compare propionyl-CoA use. Excess PCCA competes for import.

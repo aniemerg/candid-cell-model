@@ -1,6 +1,6 @@
 """P61916, PMID 18772377. Purified NPC2 supports bidirectional
 cholesterol exchange between bilayers and NPC1. Model net forward
-passage during lysosomal ester delivery with effective onward ER sink.
+passage during lysosomal ester delivery to the limiting membrane pool.
 No direct NPC2 transport through the membrane and no ATP debit.
 
 Resolve l11_msr1.carrier as the membrane NPC1 capacity of the original

@@ -51,6 +51,7 @@ from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_foxo3 import foxo3
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -90,11 +91,14 @@ message, inactive, busy, er, loaded, outbound, golgi = cytosolic = tuple(
 )
 # FOXO3, SEC61 sites, ribosomes and COPII capacity each have one policy
 # with their owners. Free phosphorylated carrier is now drawn by IGF1
-# capture and by clearance, so its policy is added in l02_igfbp1. Every
-# stock declared here is drawn by one component.
+# capture and by clearance, so its policy is added in l02_igfbp1. The
+# vacant element has a second draw from the FOXO4 arm of
+# l04b_igfbp1_foxo4, so its one policy is published here with the
+# declaration. Every other stock declared here is drawn by one component.
 parts: tuple[Component, ...] = (
     IreBinding(free=foxo3, vacant=vacant, bound=bound, opened=ac.opened,
                closed=ac.closed).named("l07b_igfbp1_foxo3_binding"),
+    RemodelerAccess(pool=vacant).named("l07b_igfbp1_ire_access"),
     IgfbpOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=bound, message=message).named("l07b_igfbp1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_igfbp1_message_decay"),

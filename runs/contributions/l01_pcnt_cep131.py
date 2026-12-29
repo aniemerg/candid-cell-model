@@ -48,6 +48,9 @@ site, ready, installed = (
     ("core_pcnt_sites", "core_pcnt_cep290", "core_pcnt_cep290_cep131")
 )
 parts: tuple[Component, ...] = (
+    # CEP290 recruitment here and the pole capture of l12_pcnt_nin both
+    # spend core sites, which l02_pcm1_pcnt now supplies.
+    Access(pool=site).named("core_pcnt_site_access"),
     Access(pool=ready).named("pcnt_cep290_access"),
     Access(pool=mobile).named("mobile_cep131_access"),
     CoreRecruitment(site=site, partner=free, ready=ready, cargo=mobile, installed=installed,

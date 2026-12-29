@@ -5,6 +5,7 @@ one mature site, one terminal dimer and one released phosphate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_kank1 import tethered
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_tuba1b import interface, tip, sites, route
 from runs.expression_inventory import cytosol
@@ -42,7 +43,12 @@ class InterfaceProtection(Component):
 
 free = cell.stock(cytosol, "available_clasp2", U)
 protected = cell.stock(cytosol, "clasp2_terminal_pair", U)
+# The free CLASP2 pool gained a second consumer: l02b_clasp2_clip2
+# pairs it with CLIP-115 (PMID 11290329, PMID 15631994), so it gets the
+# one finite proportional ceiling of its owner and interface protection
+# and CLIP binding share it instead of drawing independently.
 parts: tuple[Component, ...] = (
+    Access(pool=free).named("l01_available_clasp2_access"),
     InterfaceProtection(cortex=tethered, free=free, exposed=interface, protected=protected,
                         terminal=tip, mature=sites, pi=phosphate_c),
 )

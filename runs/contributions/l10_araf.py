@@ -7,6 +7,7 @@ between encounters and no appreciable ERK activation by single-mark MEK1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_dusp7 import mek1
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l12_pak5 import substrate
@@ -40,6 +41,9 @@ active = cell.stock(cytosol, "active_araf", U)
 single = cell.stock(cytosol, "single_activation_loop_phosphate_mek1", U)
 parts: tuple[Component, ...] = (
     ArafTransfer(kinase=active, free=substrate, single=single, dual=mek1, atp=atp_c, adp=adp_c),
+    # Singly marked MEK1 is now also taken by the endosomal MP1-p14 scaffold
+    # in l11_mp1_mek1. One policy for the two routes, owned here.
+    Access(pool=single).named("primed_mek1_access"),
     synthesis(active, 0 * U / T, source="Optional active ARAF pulse."),
     degradation(active, 0.5 / T, source="Assume transient 2 T mean active lifetime."),
 )

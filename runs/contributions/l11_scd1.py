@@ -10,7 +10,7 @@ from runs.contributions.l06_scd5 import stearoyl, oleoyl
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class DiironDesaturation(Component):
@@ -41,7 +41,9 @@ class DiironDesaturation(Component):
 active = cell.stock(cytosol, "er_diiron_scd1", U)
 route = DiironDesaturation(enzyme=active, saturated=stearoyl, unsaturated=oleoyl,
                            ferrous=reduced, ferric=oxidized, gas=oxygen)
-supply = synthesis(active, 0 * U / T, source="Optional ER holoenzyme pulse.")
+# The holoenzyme now arrives from the translation of the
+# PPARgamma-driven SCD message in l07_scd_pparg, which owns that
+# source. The zero-rate optional pulse that stood here was removed.
 loss = degradation(active, 0.02 / T, source="Borrow SCD5 illustrative 50 T mean lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (route, loss)
 start: dict[Stock, Quantity] = {active: 0 * U}
