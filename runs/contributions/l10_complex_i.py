@@ -38,6 +38,8 @@ class RespiratoryEntry(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     free_access = share(accessory, capacity=ceiling * accessory, grant=proportional)
     core_access = share(core, capacity=ceiling * core, grant=proportional)
+    # Retirement here and wear in l03_n_module_salvage both draw.
+    stable_access = share(stable, capacity=ceiling * stable, grant=proportional)
     stabilize = cycle(
         rate=association * accessory * core,
         per_cycle=[spend(1, accessory), spend(1, core), form(1, stable)],
