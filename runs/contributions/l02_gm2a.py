@@ -8,6 +8,7 @@ or its GlcNAc-specific salvage route for this GalNAc product.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l08_zinc import lysosome
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_asah1 import lipid as ceramide, base as sphingosine
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
@@ -91,8 +92,10 @@ presentation = Presentation(lipid=gm2, carrier=carrier, bound=bound, hexa=hexa,
                             cer=ceramide, base=sphingosine,
                             remainder=gm3, released=released, sugar=sugar)
 salvage = GalNAcSalvage(kinase=kinase, sugar=sugar, product=product, atp=atp_c, adp=adp_c)
+# GM2 presentation here and the GM1 removal in l09_gm1 both spend the
+# activator, so this pool needs one policy, kept with its declaration.
 parts: tuple[Component, ...] = (
-    presentation, salvage,
+    presentation, salvage, Access(pool=carrier).named("free_gm2a_access"),
     *(synthesis(s, 0.1 * U / T, source="Effective delivery balancing loss at 1 U.")
       for s in (hexa, kinase)),
     *(degradation(s, 0.1 / T, source="Borrow l09_hexb 10 T mean lifetime.")
