@@ -9,7 +9,7 @@ Collapse earlier marking into the interval between joining and export.
 Use the shared KMT2A nuclear donor pool and one SAM to SAH conversion per mark.
 
 All U and T synthetic. At unit donor and enzyme, marking competes with
-TREX-2 capture in l04_trex. Allow up to 3 U per T per unit of joined RNA for this
+3-prime processing in l04_cpsf6. Allow up to 3 U per T per unit of joined RNA for this
 rare cohort. Assume WMM renewal tenfold slower. Both templates use shared
 ribosomes with the same translation defaults. Products count equivalents.
 """
