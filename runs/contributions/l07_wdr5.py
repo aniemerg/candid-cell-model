@@ -15,6 +15,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l07_chd8 import chd8
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_kmt2b import free_a, kmt2a
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -42,5 +43,9 @@ wdr5 = cell.stock(nucleus, "free_wdr5", U)
 parts: tuple[Component, ...] = (
     WdrExchange(original=kmt2a, free=wdr5, released=free_a, rad=rad),
     WdrContact(scaffold=chd8, partner=wdr5, assembled=bound).named("chd8_wdr5_contact"),
+    # WRAD recovery, the CHD8 contact and SET1A core assembly
+    # (l04_set1a) all draw free WDR5, so its one policy sits here
+    # with the owner.
+    RemodelerAccess(pool=wdr5).named("free_wdr5_access"),
 )
 start: dict[Stock, Quantity] = {bound: 0 * U, rad: 0 * U, wdr5: 0 * U}
