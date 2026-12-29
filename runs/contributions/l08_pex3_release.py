@@ -9,6 +9,7 @@ states. Each membrane product plus the remaining complex is conserved.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l02_pex19 import free
 from runs.contributions.l05_catalase import peroxisome
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -35,6 +36,7 @@ docked = cell.stock(peroxisome, "membrane_pex16_pex19_pex3", U)
 pex16 = cell.stock(peroxisome, "membrane_pex16", U)
 pex3 = cell.stock(peroxisome, "membrane_pex3", U)
 route = Pex3Insertion(docked=docked, carrier=free, receptor=pex16, inserted=pex3)
-parts: tuple[Component, ...] = (route,)
+# l05_pex16_er adds first-order loss beside PEX19:PEX3 docking.
+parts: tuple[Component, ...] = (route, Access(pool=pex16).named("membrane_pex16_access"))
 # No extra docked cohort by default. Background docking partners remain implicit.
 start: dict[Stock, Quantity] = {docked: 0 * U, pex16: 0 * U, pex3: 0 * U}
