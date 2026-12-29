@@ -13,6 +13,7 @@ or additional MARK1 modification of these cohorts.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l07_mark1 import bare, tau
 from runs.contributions.l09_fbxo17 import client
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -73,5 +74,9 @@ primed, double, first, second = (
 parts: tuple[Component, ...] = (
     TauPriming(cdk=active, gsk=client, free=tau, primed=primed, double=double, atp=atp_c, adp=adp_c),
     MarkedTracks(tracks=bare, primed=primed, double=double, first=first, second=second),
+    # Lattice capture here and the Thr231 reset in l12b_tau_calcineurin_sites
+    # both claim the doubly marked form, which carried no allocation policy.
+    # Add the one policy here, in the owner's file, matching the primed pool.
+    Access(pool=double).named("tau_ps235_pt231_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (primed, double, first, second)}
