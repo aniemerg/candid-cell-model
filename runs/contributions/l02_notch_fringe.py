@@ -61,6 +61,9 @@ parts += (Access(pool=galactosylated).named("notch1_gal_glcnac_fuc_access"),)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (
     plain, marked, ligand, cleaved_plain, cleaved_marked, galactosylated, cleaved_galactosylated,
     sialylated, cleaved_sialylated)}
+# R-HSA-1912382. Mature heterodimers leave for the surface below. l11_notch_tmed2 restrains
+# each of these flows when Golgi p24 dimers accumulate.
+deliveries: dict[str, SurfaceDelivery] = {}
 for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2),
                                 ("gal_glcnac_fuc", cleaved_galactosylated, 2),
                                 ("sia_gal_glcnac_fuc", cleaved_sialylated, 2)):
@@ -68,8 +71,9 @@ for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleave
     surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
         for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
     start.update({s: 0 * U for s in states})
+    deliveries[form_name] = SurfaceDelivery(arrived=cargo, exposed=surface).named(key + "_delivery")
     parts += (
-        SurfaceDelivery(arrived=cargo, exposed=surface).named(key + "_delivery"),
+        deliveries[form_name],
         DeltaContact(ligand=ligand, receptor=surface, engaged=engaged, protease=adam10,
                      remaining=stub, exported=exported, capture=scale / (U * T)).named(key + "_capture"),
         Access(pool=engaged).named(key + "_access"),
