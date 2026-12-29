@@ -6,7 +6,7 @@ simultaneous free pulses. Prior occupation of INSIG1 can break this
 symmetry. Empty pulses do not estimate background expression.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,6 +26,9 @@ class ScapRetention(Component):
     sites: Stock = reads_amount(U)
     mobile: Stock = reads_amount(U)
     retained: Stock = reads_amount(U)
+    # Finite access for COPII vs retention. Above both unit-input hazards.
+    ceiling = parameter(3 / T, nonnegative=True)
+    allocation = share(mobile, capacity=ceiling * mobile, grant=proportional)
     capture = parameter(1.8 / (U * T), nonnegative=True)
     release = parameter(0.2 / T, nonnegative=True)
     hold = cycle(
@@ -36,6 +39,13 @@ class ScapRetention(Component):
         rate=release * retained,
         per_cycle=[spend(1, retained), form(1, sites), form(1, mobile)],
     )
+
+
+class InsigAllocation(Component):
+    source = "Proportional sharing at the combined unit-input demand, rounded to 4/T."
+    sites: Stock = reads_amount(U)
+    ceiling = parameter(4 / T, nonnegative=True)
+    allocation = share(sites, capacity=ceiling * sites, grant=proportional)
 
 
 insig1 = cell.stock(cytosol, "er_insig1_available", U)
@@ -57,7 +67,7 @@ retain2 = ScapRetention(sites=insig1, mobile=er2, retained=held2).named("insig1_
 export2 = Budding(
     cargo=er2, capacity=free, loaded=loaded2, outbound=outbound2, arrived=golgi2,
 ).named("export_srebf2")
-parts: tuple[Component, ...] = (retain1, retain2, export1, export2)
+parts: tuple[Component, ...] = (InsigAllocation(sites=insig1), retain1, retain2, export1, export2)
 start: dict[Stock, Quantity] = {
     insig1: 1 * U, er1: 0 * U, er2: 0 * U, held1: 0 * U, held2: 0 * U,
     loaded1: 0 * U, loaded2: 0 * U, outbound1: 0 * U, outbound2: 0 * U,
