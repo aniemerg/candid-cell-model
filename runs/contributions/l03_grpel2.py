@@ -2,7 +2,7 @@
 thermophoresis under reducing conditions gave GRPEL2 affinities
 152 nM without ADP and 942 nM with ADP. Select one dimeric
 binding unit and borrow only the dissociation constant ratio.
-Keep GRPEL1-supported ADP release implicit in MatrixMotor.
+Resolve GRPEL1-assisted ADP release for ALDH18A1 in l03_grpel1.
 No assignment of independent exchange activity to GRPEL2.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
