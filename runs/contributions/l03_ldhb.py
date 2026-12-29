@@ -11,6 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions import translation as tr
 from runs.contributions.l03_ldha import HomotetramerAssembly
 from runs.contributions.l06_ldh4 import lactate, nad, nadh
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -62,6 +63,8 @@ assembly = B4Assembly(chains=chains, active=active)
 exchange = B4Exchange(active=active, pyr=pyruvate, lac=lactate, oxidized=nad, reduced=nadh)
 parts: tuple[Component, ...] = (
     production, assembly, exchange,
+    # l03_ldh3 also draws these chains for the A2B2 tetramer.
+    Access(pool=chains).named("ldhb_chain_assembly_access"),
     degradation(active, 0.05 / T, source="Borrow LDH-4 lifetime of 20 T for the whole tetramer."),
 )
 start: dict[Stock, Quantity] = {message: 0 * U, engaged: 0 * U, chains: 0 * U, active: 0 * U}
