@@ -18,6 +18,7 @@ from cellmodel import (
 from runs.contributions.l02_nrxn2 import TransContact, sites
 from runs.contributions.l08_lin7b import core
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -60,5 +61,8 @@ parts: tuple[Component, ...] = (
                    ligand=sites, atp=atp_c, adp=adp_c),
     TransContact(receptor=free, sites=sites, occupied=contact).named("nrxn1_contact"),
     TransContact(receptor=marked, sites=sites, occupied=phospho_contact).named("phospho_nrxn1_contact"),
+    # l01_nlgn1_dlg4 retains PSD-95 on both NLGN1 contact states.
+    Access(pool=contact).named("nrxn1_beta_nlgn1_access"),
+    Access(pool=phospho_contact).named("nrxn1_beta_phospho_nlgn1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, bound, marked, contact, phospho_contact)}
