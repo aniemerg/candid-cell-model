@@ -1,7 +1,11 @@
 """Human-GEM 2.2.0 MAR05460. Select SLC7A10:SLC3A2.
 PMID 10863037 supports human Asc-1 transport and PMID 25755256
 links Asc-1 to serine and glycine metabolism in mouse brain.
-Use only L-serine and glycine, one for one without Na movement.
+MAR07644 adds D-alanine, distinct from LAT2 L-alanine.
+Rutter et al. (2007) mouse Asc-1 loss supports D-alanine uptake.
+Assume reversible human heteroexchange without sodium. Compare
+outside D-alanine present vs absent for competition with serine
+and glycine delivered to the bath. D-alanine totals are conserved.
 Compare SHMT1 supply and GlyT2 uptake as extracellular L-serine
 varies at fixed internal glycine. Count each species across both
 sides before interconversion or other transport.
@@ -15,6 +19,13 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l06_asct1 import serine, outside as ser_out
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_asc1 import carrier, glycine, outside, alanine, outside_ala
+
+
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+
+d_in = cell.stock(cytosol, "d_alanine", U)
+d_out = cell.stock(cytosol, "bath_d_alanine", U)
 
 
 class AscSerine(Component):
@@ -31,6 +42,10 @@ class AscSerine(Component):
     ao: Stock = reads_amount(U)
     si: Stock = reads_amount(U)
     so: Stock = reads_amount(U)
+    di: Stock = reads_amount(U)
+    do: Stock = reads_amount(U)
+    # Equal to L-alanine as a sensitivity baseline only, 20 µM/U.
+    d_half = parameter(0.458 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.077 * U, within=(0.001, 1000))
     _gi = gi / (1 * U)
@@ -38,13 +53,20 @@ class AscSerine(Component):
     _ai = ai / (0.458 * U)
     _ao = ao / (0.458 * U)
     _used = (_gi * _ao + _go * _ai) / (1 + _gi + _ai) / (1 + _go + _ao)
-    _scale = turnover * active * (1 - _used) / (1 + _gi + si / half) / (1 + _go + so / half)
+    _scale = turnover * active * (1 - _used) / (1 + _gi + si / half + di / d_half) / (
+        1 + _go + so / half + do / d_half
+    )
+    import_d = cycle(rate=_scale * _gi * do / d_half,
+                     per_cycle=[move(1, gi, go), move(1, do, di)], publish_extent=True)
+    export_d = cycle(rate=_scale * _go * di / d_half,
+                     per_cycle=[move(1, go, gi), move(1, di, do)], publish_extent=True)
     import_ser = cycle(rate=_scale * _gi * so / half,
                        per_cycle=[move(1, gi, go), move(1, so, si)], publish_extent=True)
     export_ser = cycle(rate=_scale * _go * si / half,
                        per_cycle=[move(1, go, gi), move(1, si, so)], publish_extent=True)
 
 
-route = AscSerine(active=carrier, gi=glycine, go=outside, ai=alanine, ao=outside_ala, si=serine, so=ser_out)
+route = AscSerine(active=carrier, gi=glycine, go=outside, ai=alanine, ao=outside_ala, si=serine, so=ser_out,
+                  di=d_in, do=d_out)
 parts: tuple[Component, ...] = (route, Access(pool=ser_out).named("outside_serine_access"))
-start: dict[Stock, Quantity] = {}
+start: dict[Stock, Quantity] = {d_in: 0 * U, d_out: 0 * U}
