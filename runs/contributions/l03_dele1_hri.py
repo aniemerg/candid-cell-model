@@ -45,6 +45,8 @@ parts: tuple[Component, ...] = (
     HriContact(fragment=fragment, kinase=hri, held=held, substrate=spent, product=phospho,
                atp=atp_c, adp=adp_c, signal=heme),
     Access(pool=hri).named("hri_dele1_access"),
+    # l03_sifi also draws free octamers. Proportional split at 2/T.
+    Access(pool=fragment).named("released_dele1_octamer_access"),
 )
 # At fixed HRI and heme compare available eIF2B across occupancy.
 # Each held unit removes one kinase from the free phosphorylation

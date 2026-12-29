@@ -77,6 +77,8 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.05 * U / T, source="Effective assembly balancing unit site supply."),
     degradation(active, 0.05 / T, source="Borrow PGK1 active lifetime of 20 T."),
     SharedDraw(pool=dgtp).named("cytosol_dgtp_shared_draw"),
+    # l03_pklr_fbp also draws free sites, into the ligand-bound form.
+    SharedDraw(pool=active).named("cytosol_active_pklr_sites_shared_draw"),
 )
 # Synthetic pulse, no preexisting product in this cohort. Rates above are illustrative.
 start: dict[Stock, Quantity] = {pep: 2 * U, pyruvate: 0 * U, active: 1 * U, dgdp: 0 * U, dgtp: 0 * U}
