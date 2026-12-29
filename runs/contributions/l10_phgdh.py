@@ -28,6 +28,10 @@ from runs.protein_turnover import degradation, synthesis
 class SerineEntry(Component):
     source = (
         "PHGDH as above. Human PSAT1 Q9Y617 aminotransferase supplies "
+        "the reversible MAR03841 link. Human PSAT DOI 10.1002/pro.4609 "
+        "gives equilibrium about 10 toward phosphoserine. Assume equal "
+        "activity scales. More cytosolic AKG can divert PSPH substrate "
+        "back to PHP while retaining one amino group. Products are "
         "phosphoserine and 2-oxoglutarate. Assume PLP loaded. Choose 1/T "
         "PHP capture at unit enzyme and glutamate, comparable to reverse "
         "flux at 0.25 U NADH. Share 3-PG and NADH up to 3 pools per T."
@@ -43,12 +47,14 @@ class SerineEntry(Component):
     product: Stock = reads_amount(U)
     oxidation = parameter(0.2 / (U * U * T), nonnegative=True)
     bias = parameter(20, nonnegative=True)
+    psat_equilibrium = parameter(10, within=(0.001, 1000))
     transfer = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(3 / T, nonnegative=True)
     php_ceiling = parameter(10 / T, nonnegative=True)
     substrate_access = share(pg, capacity=ceiling * pg, grant=proportional)
     reducing_access = share(reduced, capacity=ceiling * reduced, grant=proportional)
     intermediate_access = share(intermediate, capacity=php_ceiling * intermediate, grant=proportional)
+    product_access = share(product, capacity=php_ceiling * product, grant=proportional)
     forward = cycle(
         rate=oxidation * enzyme * pg * oxidized,
         per_cycle=[spend(1, pg), spend(1, oxidized), form(1, intermediate), form(1, reduced)],
@@ -57,6 +63,11 @@ class SerineEntry(Component):
     reverse = cycle(
         rate=bias * oxidation * enzyme * intermediate * reduced,
         per_cycle=[spend(1, intermediate), spend(1, reduced), form(1, pg), form(1, oxidized)],
+        publish_extent=True,
+    )
+    return_amino = cycle(
+        rate=transfer * transaminase * acceptor * product / psat_equilibrium,
+        per_cycle=[spend(1, acceptor), spend(1, product), form(1, intermediate), form(1, amino)],
         publish_extent=True,
     )
     aminate = cycle(
