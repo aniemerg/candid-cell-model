@@ -24,6 +24,15 @@ class LcadEntry(ref.ETFReduction):
     source = "P28330. Borrow VLCAD demand for two one-electron ETF acceptors per FAD-loaded site."
 
 
+class LaurateEntry(ref.ETFReduction):
+    source = (
+        "MAR05095. Human P11310 accepts saturated C6-C12 chains "
+        "with ETF as physiological acceptor (PMID 2251268). Assume "
+        "a common MCAD dilute coefficient at C8 and C12, with "
+        "bound FAD and no preference fitted at the upper limit."
+    )
+
+
 class LongHydroxyTransfer(Component):
     source = (
         "One HADHA site per assembled HADHB site. Borrow ECHS1 "
@@ -58,6 +67,10 @@ c12 = cell.stock(matrix, "dodecanoyl_coa", U)
 c14_enoyl = cell.stock(matrix, "trans_2_tetradecenoyl_coa", U)
 c12_enoyl = cell.stock(matrix, "trans_2_dodecenoyl_coa", U)
 parts: tuple[Component, ...] = (
+    # With LCAD absent vary MCAD. One C12 entry competes with
+    # reverse CPT2 and reduces two ETF before delivery to ECHS1.
+    LaurateEntry(active=ref.mcad, donor=c12, enoyl=c12_enoyl,
+                 oxidized=ref.oxidized, radical=ref.radical),
     synthesis(lcad, 0 * U / T, source="Conditional FAD-loaded LCAD pulse."),
     degradation(lcad, 0.05 / T, source="Borrow VLCAD lifetime of 20 T."),
 )
