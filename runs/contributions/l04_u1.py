@@ -65,5 +65,5 @@ def recognition(name: str, gene: tx.Transcript, bound: Stock) -> Component:
 actb = recognition("actb_u1", tx.actb, actb_u1)
 aldh2 = recognition("aldh2_u1", tx.aldh2, aldh2_u1)
 parts: tuple[Component, ...] = (U1Access(free=free_u1), actb, aldh2)
-# Closed cohort of preassembled particles over this short observation.
+# Preassembled starting cohort. l04_prmt5 supplies additional U1 from SmD1.
 start: dict[Stock, Quantity] = {free_u1: 1 * U, actb_u1: 0 * U, aldh2_u1: 0 * U}
