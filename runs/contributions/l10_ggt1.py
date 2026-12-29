@@ -63,7 +63,7 @@ ala_pair = cell.stock(cytosol, "gamma_glutamyl_alanine_outside", U)
 parts: tuple[Component, ...] = (
     Access(pool=gsh).named("external_gsh_access"),
     Access(pool=pair).named("external_cys_gly_access"),
-    Access(pool=outside_ala).named("external_alanine_access"),
+    # SerineExchange.alanine_access in l06_asct1 allocates bath alanine.
     SurfaceGlutathioneRecovery(ggt=ggt, peptidase=dpep, tripeptide=gsh, dipeptide=pair,
                                glu=outside, gly=glycine, cys=cys_o, alanine=outside_ala, conjugate=ala_pair),
     *(rule for enzyme in (ggt, dpep) for rule in (
