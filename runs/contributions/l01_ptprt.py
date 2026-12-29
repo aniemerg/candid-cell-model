@@ -8,6 +8,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.l01_parva_pxn import pxn
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -48,6 +49,8 @@ active = cell.stock(cytosol, "membrane_active_ptprt", U)
 substrate = cell.stock(cytosol, "membrane_pxn_py88", U)
 bound = cell.stock(cytosol, "ptprt_pxn_py88", U)
 parts: tuple[Component, ...] = (
+    # l01_ptpn12_pxn clears the same tracer with a second phosphatase.
+    Access(pool=substrate).named("membrane_pxn_py88_access"),
     PaxillinReset(phosphatase=active, substrate=substrate, complex_pool=bound,
                   mobile=pxn, pi=phosphate_c),
     synthesis(active, 0 * U / T, source="Optional active membrane phosphatase pulse."),
