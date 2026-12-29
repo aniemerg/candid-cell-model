@@ -44,12 +44,13 @@ exchange = DeoxynucleotideExchange(mobile=kinase, ad=dadp, at=datp, td=dtdp, tt=
 
 class NdpKinaseReturn(Component):
     source = (
-        "Human-GEM MAR04044 RHEA:27677. Same mobile human NDPK "
+        "Human-GEM MAR04044 RHEA:27677 and MAR04635 RHEA:27685. Same NDPK "
         "pool and transient histidyl phosphate assumption as above. "
-        "Match l02_rrm1 forward coefficient to close the dATP/dTTP/ATP "
+        "Match l02_rrm1 and l01_dctd forward coefficient to close the dATP/dTTP/ATP "
         "exchange triangle at unit equilibrium ratios. Buffered Mg. "
         "More ADP can drain dATP inhibition of RRM1, retaining both "
-        "adenylate families separately."
+        "adenylate families separately. Likewise dTTP donation "
+        "competes with ASMTL and relieves DCTD inhibition."
     )
     mobile: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -66,7 +67,10 @@ class NdpKinaseReturn(Component):
 adenine_return = NdpKinaseReturn(
     mobile=kinase, donor=datp, spent=dadp, acceptor=adp_c, product=atp_c,
 ).named("ndpk_datp_return")
+thymine_return = NdpKinaseReturn(
+    mobile=kinase, donor=dttp, spent=dtdp, acceptor=adp_c, product=atp_c,
+).named("ndpk_dttp_return")
 parts: tuple[Component, ...] = (
-    exchange, adenine_return, Access(pool=datp).named("cytosolic_datp_access"),
+    exchange, adenine_return, thymine_return, Access(pool=datp).named("cytosolic_datp_access"),
 )
 start: dict[Stock, Quantity] = {}
