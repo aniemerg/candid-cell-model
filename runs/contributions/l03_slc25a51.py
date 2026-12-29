@@ -19,18 +19,22 @@ from runs.protein_turnover import degradation, synthesis
 class MatrixNADImport(Component):
     source = (
         "Net inward approximation during energized replenishment. Half "
-        "drive at 8 U, one ATP synthase rotation equivalent. Assume 0.5/T "
-        "maximum fractional delivery at 1 U carrier to resolve competition "
-        "for the 1 U cytosolic NAD pulse within 4 T. Ignore reverse passage."
+        "drive at 8 U. Luongo et al. Nature 2020, human SLC25A51 in "
+        "yeast mitochondria, apparent Km 200 +/- 60 micromolar. "
+        "Map 1 U here to 106 micromolar free cytosolic NAD in HEK293T "
+        "(Cambronne et al. Science 2016), giving Km 1.89 U. Assume "
+        "1.445/T maximal turnover to retain 0.5 U/T at unit carrier "
+        "and NAD with saturating drive. Ignore reverse passage."
     )
     carrier: Stock = reads_amount(U)
     outside: Stock = reads_amount(U)
     inside: Stock = reads_amount(U)
     drive: Stock = reads_amount(U)
     half = parameter(8 * U)
-    activity = parameter(0.5 / (U * T), nonnegative=True)
+    km = parameter(1.89 * U)
+    activity = parameter(1.445 / T, nonnegative=True)
     deliver = flow(source=outside, target=inside,
-                   rate=activity * carrier * outside * drive / (half + drive),
+                   rate=activity * carrier * outside / (km + outside) * drive / (half + drive),
                    publish_total=True)
 
 
