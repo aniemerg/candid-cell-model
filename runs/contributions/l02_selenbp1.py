@@ -5,7 +5,7 @@ in recombinant assays. Include bound metal in active capacity. No
 selenium consumption or direct NAD(P)H debit. Redox demand can pass
 through l05_catalase peroxide handling to reduced thioredoxin.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_catalase import cytosolic
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -25,8 +25,6 @@ class ThiolOxidation(Component):
     peroxide: Stock = reads_amount(U)
     sulfur: Stock = reads_amount(U)
     carbon: Stock = reads_amount(U)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(oxygen, capacity=limit * oxygen, grant=proportional)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     convert = cycle(rate=activity * active * substrate * oxygen,
                     per_cycle=[spend(1, substrate), spend(1, oxygen), form(1, peroxide),
