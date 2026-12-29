@@ -9,7 +9,8 @@ from runs.contributions.l08_ap1b import lattice
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_aak1 import neck, bud, amph, dynamin, membrane
-from runs.contributions.l11_avpr2_arrb import ArrestinSelection, arrestin
+from runs.contributions.l11_avpr2_arrb import arrestin
+from runs.contributions.l11_ubqln2 import ArrestinSelection, epn1, occupied
 from runs.contributions.l11_gapvd1 import coated
 from runs.contributions.l11_grk6 import marked
 from runs.contributions.l12_adrb2 import internal
@@ -50,7 +51,7 @@ selected, captured, entered = (
 parts: tuple[Component, ...] = (
     AdrenergicArrestin(receptor=marked, free=arrestin, selected=selected, entered=entered,
                        endosome=internal, pi=phosphate_c),
-    ArrestinSelection(surface=selected, pit=neck, captured=captured, internal=entered, membrane=bud,
+    ArrestinSelection(epsin1=epn1, inhibited=occupied, surface=selected, pit=neck, captured=captured, internal=entered, membrane=bud,
                       patch=coated, epsin=membrane, coat=lattice, adaptor=amph, team=dynamin,
                       donor=gtp, released=gdp, pi=phosphate_c).named("adrb2_arrb2_entry"),
 )
