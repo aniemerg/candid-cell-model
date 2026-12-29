@@ -20,7 +20,7 @@ class CompetitiveMethylation(Component):
         "Assume equal RNA affinities and rapid competitive occupancy. "
         "Use unit half saturation for each RNA alone and SAM. Choose "
         "one turnover per T at saturation to match the MTERF4 time "
-        "scale. Allow four unit donor demands per T across writers."
+        "scale. Matrix SAM allocation is owned by l06_trmt11."
     )
     enzyme: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -45,8 +45,6 @@ class CompetitiveMethylation(Component):
     single: Stock = reads_amount(U)
     double: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    limit = parameter(4 / T, nonnegative=True)
-    access = share(donor, capacity=limit * donor, grant=proportional)
     # R-HSA-9937518. Count sites A333, A458 and A707 as exchangeable.
     # One donor per unoccupied site, no prescribed order or cooperativity.
     _sites = 2 * cyb + single + nd1 + trna + rrna + co1 + co2 + nd4l + 3 * zero + 2 * one + two
