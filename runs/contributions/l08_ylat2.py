@@ -1,0 +1,51 @@
+"""Conditional surface 4F2hc:y+LAT2 pulse using three shared gradients.
+
+Q92536 RHEA:70831 assigns leucine + sodium inward per arginine outward.
+PMID 10903140 supports the heterodimer and exchange direction. PMID
+16785209, Xenopus oocyte transport, gives apparent Km scales 185 and
+201 micromolar for arginine and leucine. Borrow them at 100 micromolar/U
+for both sides, without claiming a measured intracellular affinity.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l06_arg1 import arginine
+from runs.contributions.l08_cat1 import bath
+from runs.contributions.l10_nak import sodium_in, sodium_out
+from runs.contributions.l11_lat2 import leucine, outside_leu
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+
+
+class YLatExchange(Component):
+    source = (
+        "Assume a common saturating denominator and equal volumes. "
+        "Equal opposing concentration products yield zero requested net "
+        "exchange. Sodium scale is the 3 U bath reference. Assume "
+        "maximum directional rate 1 U/T per active heterodimer U."
+    )
+    carrier: Stock = reads_amount(U)
+    ai: Stock = reads_amount(U)
+    ao: Stock = reads_amount(U)
+    li: Stock = reads_amount(U)
+    lo: Stock = reads_amount(U)
+    ni: Stock = reads_amount(U)
+    no: Stock = reads_amount(U)
+    ka = parameter(1.85 * U, within=(0.001, 1000))
+    kl = parameter(2.01 * U, within=(0.001, 1000))
+    kn = parameter(3 * U, within=(0.001, 1000))
+    activity = parameter(1 / T, nonnegative=True)
+    _scale = activity * carrier / (ka + ai + ao) / (kl + li + lo) / (kn + ni + no)
+    export = cycle(rate=_scale * ai * lo * no,
+                   per_cycle=[move(1, ai, ao), move(1, lo, li), move(1, no, ni)], publish_extent=True)
+    reverse = cycle(rate=_scale * ao * li * ni,
+                    per_cycle=[move(1, ao, ai), move(1, li, lo), move(1, ni, no)], publish_extent=True)
+
+
+carrier = cell.stock(cytosol, "surface_slc7a6_4f2hc", U)
+route = YLatExchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
+                     lo=outside_leu, ni=sodium_in, no=sodium_out)
+supply = synthesis(carrier, 0 * U / T, source="Optional assembled surface pulse.")
+loss = degradation(carrier, 0.1 / T, source="Match CAT1 illustrative lifetime.")
+parts: tuple[Component, ...] = (route, supply, loss)
+# At fixed cytosolic arginine compare ARG1 use and leucine-dependent
+# translation. Export less reverse equals both sodium and leucine gain.
+start: dict[Stock, Quantity] = {carrier: 0 * U}
