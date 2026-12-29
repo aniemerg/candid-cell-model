@@ -29,7 +29,6 @@ class CoreAllocation(Component):
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    access = share(baseline, capacity=ceiling * baseline, grant=proportional)
     assemble = cycle(
         rate=association * baseline * partners,
         per_cycle=[spend(1, baseline), spend(1, partners), form(1, specialized)],
@@ -87,6 +86,7 @@ actl6b = partners
 smarca2 = cell.stock(nucleus, "free_smarca2", U)
 start[smarca2] = 1 * U
 parts += (
+    RemodelerAccess(pool=gbaf).named("gbaf_access"),
     RemodelerAccess(pool=actl6b).named("actl6b_access"),
     RemodelerAccess(pool=smarca2).named("smarca2_access"),
     synthesis(smarca2, 0.05 * U / T, source="Assume replacement at a free pool of 1 U."),
