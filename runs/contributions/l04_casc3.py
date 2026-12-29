@@ -40,7 +40,6 @@ factor = cell.stock(cytosol, "available_casc3", U)
 retained = cell.stock(cytosol, "casc3_ejc_candidate", U)
 parts: tuple[Component, ...] = (
     Access(pool=retained).named("casc3_ejc_access"),
-    Access(pool=selection.upf3b).named("casc3_upf3b_access"),
     PersistentJunction(factor=factor, reader=selection.ejc.free, message=selection.message,
                        retained=retained, upf=selection.upf3b, selected=selection.bound),
 )
