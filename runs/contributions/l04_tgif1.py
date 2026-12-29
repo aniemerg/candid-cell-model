@@ -30,5 +30,9 @@ parts: tuple[Component, ...] = (
     Access(pool=locus.induced).named("cdkn2b_smad_access"),
     TgifContact(reader=free, free=reporter.occupied, bound=masked).named("tgif1_reporter"),
     TgifContact(reader=free, free=locus.induced, bound=held).named("tgif1_cdkn2b"),
+    # TGIF1 release and HDAC1 docking (l07_tgif1_hdac1) both draw on each
+    # masked site. Their one policy each sits here with the owner.
+    Access(pool=masked).named("tgif1_reporter_masked_access"),
+    Access(pool=held).named("tgif1_cdkn2b_masked_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
