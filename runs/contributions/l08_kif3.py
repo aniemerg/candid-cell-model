@@ -9,6 +9,7 @@ Count assembled KIF3AB with KAP3 available. Leave early uptake independent.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_dynactin as dy
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -55,6 +56,10 @@ motion = Positioning(
 # close to the modeled steady dynein complex abundance for comparable loads.
 supply = synthesis(motor, 0.005 * U / T, source="Illustrative net delivery of active complexes.")
 loss = degradation(motor, 0.02 / T, source="Slow effective motor retirement, illustrative.")
-parts: tuple[Component, ...] = (motion, supply, loss)
+parts: tuple[Component, ...] = (
+    motion, supply, loss,
+    # Loss here, FLCN transport (l01_flcn_kif3) and dynactin pairing (l01b_dctn1_kif3a) draw on the motor.
+    Access(pool=motor).named("active_kif3_access"),
+)
 # Track a synthetic positional pulse, separate from membrane cargo counts.
 start: dict[Stock, Quantity] = {motor: 0.25 * U, central: 1 * U, peripheral: 0 * U}
