@@ -1,0 +1,54 @@
+"""Branched C5 oxidation shares matrix ETF and ECHS1 with other acyl chains.
+
+Count the CoA-bearing pulse across precursor, tiglyl and hydrated product.
+Each oxidation generates two ETF semiquinones in the existing convention.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.contributions.l10_etf import oxidized, radical
+from runs.contributions.l10_hsd17b10 import echs1
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class BranchedOxidation(Component):
+    source = (
+        "P45954 rows 272630,272632 EXP. MedlinePlus Genetics ACADSB, "
+        "isoleucine branch 2-methylbutyryl-CoA to tiglyl-CoA. Assume "
+        "FAD retained and fast sequential electron transfers as in l10_etf. "
+        "Match MCAD demand 0.4 U/T at 1 U enzyme, 1 U acyl and 2 U ETF. "
+        "Assume ECHS1 hydration in the dilute regime as in l10_hsd17b10, "
+        "UniProt P30084. Borrow its rate scale without assigning exclusive "
+        "responsibility for branched-chain hydration. Water buffered."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    tiglyl: Stock = reads_amount(U)
+    hydratase: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    oxidation = parameter(0.2 / (U * U * T), nonnegative=True)
+    hydration = parameter(1 / (U * T), nonnegative=True)
+    oxidize = cycle(
+        rate=oxidation * enzyme * substrate * acceptor,
+        per_cycle=[move(1, substrate, tiglyl), move(2, acceptor, reduced)], publish_extent=True,
+    )
+    hydrate = flow(
+        source=tiglyl, target=product, rate=hydration * hydratase * tiglyl, publish_total=True,
+    )
+
+
+active = cell.stock(matrix, "active_acadsb", U)
+precursor = cell.stock(matrix, "2_methylbutyryl_coa", U)
+tiglyl = cell.stock(matrix, "tiglyl_coa", U)
+product = cell.stock(matrix, "2_methyl_3_hydroxybutyryl_coa", U)
+reaction = BranchedOxidation(
+    enzyme=active, substrate=precursor, acceptor=oxidized, reduced=radical,
+    tiglyl=tiglyl, hydratase=echs1, product=product,
+)
+supply = synthesis(active, 0.05 * U / T, source="Effective FAD loading and matrix import at 1 U.")
+loss = degradation(active, 0.05 / T, source="Assumed 20 T lifetime exceeds short acyl pulse.")
+parts: tuple[Component, ...] = (reaction, supply, loss)
+start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}
