@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l05_ampk_eef2k import AMPKInput
 from runs.contributions.l05_gamma1 import active, amp, atp_c, adp_c
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_ampk import active as beta1
 from runs.contributions.l10_hepatic import gys2, udp_glucose, glycogen, udp, GlycogenExtension
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -17,9 +18,11 @@ from runs.nuclear_inventory import cell
 class HepaticMark(AMPKInput):
     source = (
         "PMID 22233421 recombinant AMPK directly phosphorylates GYS2 "
-        "at site 2 (Ser7 in study). Select PRKAA2 catalysis within "
-        "the shared gamma1 trimer conditionally, no isoform preference. "
-        "Borrow GYS1 0.4/(U² T) per available chain and gamma1 tenfold "
+        "at site 2 (Ser7 in study). Conditional PRKAA2 in A2B2G1 or "
+        "PRKAA1 in A1B1G2. OPM-Q9Y478-P54840 PRKAB1 is the scaffold "
+        "of the latter. Compare equal trimer pulses with differential "
+        "upstream protection retained. No isoform preference inferred. "
+        "Borrow GYS1 0.4/(U² T) per available chain and tenfold "
         "ceiling. Assume independent sites, no reset or GYG2 capture "
         "after marking during the short pulse."
     )
@@ -37,9 +40,11 @@ class MarkedExtension(GlycogenExtension):
 states = [gys2] + [cell.stock(cytosol, f"gys2_sets_{n}_site2_marks", U) for n in range(1, 5)]
 parts: tuple[Component, ...] = (
     Access(pool=gys2).named("gys2_free_access"),
-    *(HepaticMark(trimer=active, kinase=states[n-1], marked=states[n], atp=atp_c,
+    *(Access(pool=states[n]).named(f"gys2_mark_{n}_access") for n in range(1, 4)),
+    *(HepaticMark(trimer=trimer, kinase=states[n-1], marked=states[n], atp=atp_c,
                   adp=adp_c, signal=amp, boost=9, activity=(0.4 * (5-n)) / (U * U * T)
-                  ).named(f"gys2_mark_{n}") for n in range(1, 5)),
+                  ).named(f"gys2_mark_{label}_{n}")
+      for label, trimer in (("a2b2g1", active), ("a1b1g2", beta1)) for n in range(1, 5)),
     *(MarkedExtension(active=states[n], donor=udp_glucose, residues=glycogen, released=udp,
                       activity=(0.5 * (1 - 0.2*n)) / (U * T)
                       ).named(f"gys2_extend_{n}") for n in range(1, 5)),
