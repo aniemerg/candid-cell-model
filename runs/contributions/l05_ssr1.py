@@ -9,9 +9,17 @@ Supply chains instead of intact TRAP units. At equal SEC61 channel
 supply vary SSR1 and follow docking and soluble cargo translocation.
 Count alpha and beta from the pair onwards, all four from TRAP
 through assembled sites, cargo states and site retirement.
+
+Q9UNL2. Resolve gamma synthesis from a short stable template pulse.
+Assume pre-existing ER insertion capacity is permissive during
+translation. Borrow SSR2 loading and completion rates and use its
+existing beta chains. Compare proapelin and CDH1 channel access as
+gamma supply varies. No calcium passage inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l06_sec61a1 import trap
+from runs.contributions.l06_ssr2 import beta
+from runs.contributions import translation as tr
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -34,15 +42,20 @@ class TrapAssembly(Component):
                    publish_extent=True)
 
 
-chains = tuple(cell.stock(cytosol, f"er_free_ssr{i}", U) for i in range(1, 5))
-alpha, beta, gamma, delta = chains
+own = {i: cell.stock(cytosol, f"er_free_ssr{i}", U) for i in (1, 3, 4)}
+alpha, gamma, delta = own.values()
+chains = (alpha, beta, gamma, delta)
+message = cell.stock(cytosol, "ssr3_mrna", U)
+engaged = cell.stock(cytosol, "ssr3_ribosomes", U)
 pair = cell.stock(cytosol, "er_ssr1_ssr2", U)
 parts: tuple[Component, ...] = (
     TrapAssembly(alpha=alpha, beta=beta, gamma=gamma, delta=delta, pair=pair, complete=trap),
-    *(rule for i, s in enumerate(chains, 1) for rule in (
+    tr.Translation(message=message, free=tr.free, engaged=engaged, product=gamma).named("translate_ssr3"),
+    *(rule for i, s in own.items() for rule in (
         Access(pool=s).named(f"ssr{i}_access"),
-        synthesis(s, 0 * U / T, source="Optional arrival after ER membrane insertion."),
+
         degradation(s, 0.05 / T, source="Borrow free SEC61A1 lifetime of 20 T."),
     )),
+    *(synthesis(s, 0 * U / T, source="Optional ER delivery.") for s in (alpha, delta)),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (*chains, pair)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*own.values(), pair, message, engaged)}
