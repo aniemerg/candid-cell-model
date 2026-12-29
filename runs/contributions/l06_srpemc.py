@@ -67,7 +67,41 @@ inserting = cell.stock(cytosol, "emc_surface_anchor_80s", U)
 targeting = AnchorTransfer(captured=bound, receptor=receptor, primed=primed, loaded=loaded, srp=available,
                            donor=gtp, spent=gdp, pi=phosphate_c, insertase=emc,
                            inserting=inserting, delivered=docked)
-supply = synthesis(receptor, 0 * U / T, source="Optional receptor pulse.")
-loss = degradation(receptor, 0.05 / T, source="Assume free receptor lifetime 20 T.")
-parts: tuple[Component, ...] = (targeting, supply, loss)
-start: dict[Stock, Quantity] = {receptor: 0 * U, primed: 0 * U, loaded: 0 * U, inserting: 0 * U}
+
+
+class ReceptorAssembly(Component):
+    source = (
+        "P08240 and PMID 10859309 support alpha association with nucleotide-bound "
+        "beta. Treat ER-anchored SRPRB as already nucleotide-bound throughout, "
+        "separate from GTP on SRPRA and SRP54. Assume reversible association "
+        "only outside targeting, unit capture at 1 U partners and 4 T mean "
+        "residence, with the same 2/T access limit as free heterodimer."
+    )
+    alpha: Stock = reads_amount(U)
+    beta: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(0.25 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    alpha_access = share(alpha, capacity=ceiling * alpha, grant=proportional)
+    beta_access = share(beta, capacity=ceiling * beta, grant=proportional)
+    attach = cycle(rate=binding * alpha * beta,
+                   per_cycle=[move(1, alpha, pair), spend(1, beta)], publish_extent=True)
+    detach = cycle(rate=release * pair,
+                   per_cycle=[move(1, pair, alpha), form(1, beta)])
+
+
+# Vary SRPRA at fixed SRPRB. Each receptor state retains both subunits.
+# Existing intact receptor pulses still enter directly through start.
+alpha = cell.stock(cytosol, "available_srpra", U)
+beta = cell.stock(cytosol, "er_nucleotide_bound_srprb", U)
+assembly = ReceptorAssembly(alpha=alpha, beta=beta, pair=receptor)
+loss = degradation(receptor, 0.05 / T, source="Assume 20 T lifetime and joint loss of idle pair.")
+turnover = tuple(
+    part for stock in (alpha, beta) for part in (
+        synthesis(stock, 0 * U / T, source="Optional free subunit pulse."),
+        degradation(stock, 0.05 / T, source="Borrow 20 T lifetime from idle receptor."),
+    )
+)
+parts: tuple[Component, ...] = (targeting, assembly, loss, *turnover)
+start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, primed, loaded, inserting, alpha, beta)}
