@@ -12,6 +12,7 @@ commitment are borrowed approximations. No inference of centriole count.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l10_nat10 import active, acetyl_coa, coa
 from runs.contributions.l09_rnf157 import exit_route, late
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -54,5 +55,7 @@ parts: tuple[Component, ...] = (
                    apc=late.active, substrate=chain[0], first=chain[1],
                    charged=late.charged_c, idle=late.ube2c),
     *exit_route("sass6", chain, busy, products)[1:],
+    # Untagged SASS6 is also drawn by primed STIL in l05_stil. One policy, owned here.
+    Access(pool=chain[0]).named("l05_untagged_sass6_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, acetyl, busy, products, *chain)}
