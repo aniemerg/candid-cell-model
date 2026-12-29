@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, flow, function, parameter, proportional,
     reads_amount, share,
 )
+from runs.contributions.l08_nup98 import resident, primed
 from runs.contributions.transcription import actb, aldh2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -32,14 +33,19 @@ class CarrierCycle(Component):
     spent: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
     second: Stock = reads_amount(U)
+    resident: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     ceiling = parameter(1 / T, nonnegative=True)
     recycling = parameter(0.75 / T, nonnegative=True)
 
     # Reuse the bound transport parameters, including per-gene overrides.
     _a = actb.transport * first
     _b = aldh2.transport * second
-    _actb = export_grant.of(_a, _b, ceiling * available)
-    _aldh2 = export_grant.of(_b, _a, ceiling * available)
+    # Assume the reference 1 U of pore-associated NUP98 supports full
+    # capacity. Priming alone leaves the site accessible until release.
+    _capacity = ceiling * available * ((resident + primed) / (1 * U))
+    _actb = export_grant.of(_a, _b, _capacity)
+    _aldh2 = export_grant.of(_b, _a, _capacity)
     limit_actb = share(first, capacity=_actb, grant=proportional)
     limit_aldh2 = share(second, capacity=_aldh2, grant=proportional)
     depart = flow(source=available, target=spent, rate=_actb + _aldh2, publish_total=True)
@@ -48,7 +54,7 @@ class CarrierCycle(Component):
 
 free = cell.stock(nucleus, "free_mrna_carrier", U)
 returning = cell.stock(cytosol, "unloaded_mrna_carrier", U)
-carriers = CarrierCycle(available=free, spent=returning, first=actb.mature, second=aldh2.mature)
+carriers = CarrierCycle(resident=resident, primed=primed, available=free, spent=returning, first=actb.mature, second=aldh2.mature)
 parts: tuple[Component, ...] = (carriers,)
 # Illustrative starting condition with every tracked carrier ready.
 start: dict[Stock, Quantity] = {free: 1 * U, returning: 0 * U}
