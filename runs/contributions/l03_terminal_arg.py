@@ -18,8 +18,6 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-
-
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -42,7 +40,7 @@ class FactorExchange(Component):
 
 class TerminalTransfer(Component):
     source = (
-        "TUFM Gene 7284. One GTP upon successful accommodation, "
+        "R-HSA-5389842, TUFM Gene 7284. One GTP upon successful accommodation, "
         "water and protons buffered. No extra ATP or GTP for peptide "
         "transfer. Match unit GFM1 times for each stage."
     )
@@ -53,23 +51,29 @@ class TerminalTransfer(Component):
     spent: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     accommodated: Stock = reads_amount(U)
-    ready: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
     capture = parameter(1 / (U * U * U * T), nonnegative=True)
     chemistry = parameter(1 / T, nonnegative=True)
     deliver = cycle(rate=capture * waiting * carrier * charged * gtp,
-                    per_cycle=[move(1, waiting, accommodated), spend(1, charged),
-                               spend(1, gtp), move(1, carrier, spent), form(1, pi)], publish_extent=True)
+                    per_cycle=[move(1, waiting, docked), spend(1, charged),
+                               spend(1, gtp), spend(1, carrier)], publish_extent=True)
     again = parameter(1 / (U * U * T), nonnegative=True)
     repeat = cycle(rate=again * waiting * ready * charged,
-                   per_cycle=[move(1, waiting, accommodated), spend(1, charged),
-                              move(1, ready, spent), form(1, pi)],
+                   per_cycle=[move(1, waiting, docked), spend(1, charged),
+                              spend(1, ready)],
                    publish_extent=True)
+    turnover = parameter(1 / T, nonnegative=True)
+    hydrolyze = cycle(rate=turnover * docked,
+                      per_cycle=[move(1, docked, accommodated), form(1, spent), form(1, pi)],
+                      publish_extent=True)
     transfer = cycle(rate=chemistry * accommodated,
-                     per_cycle=[move(1, accommodated, ready)], publish_extent=True)
+                     per_cycle=[move(1, accommodated, product)], publish_extent=True)
 
 
 waiting = cell.stock(matrix, "terminal_arg_open_a_site_55s", U)
+docked = cell.stock(matrix, "terminal_arg_tufm_gtp_55s", U)
 accommodated = cell.stock(matrix, "terminal_arg_accommodated_55s", U)
 tsfm = cell.stock(matrix, "active_tsfm", U)
 spent = cell.stock(matrix, "tufm_gdp", U)
@@ -82,7 +86,7 @@ pair = cell.stock(matrix, "tufm_tsfm", U)
 loss = 0.693147 / (74.3655 * 6 * T)
 parts: tuple[Component, ...] = (
     TerminalTransfer(waiting=waiting, charged=loaded, carrier=factor, gtp=gtp, spent=spent, ready=ready,
-                     pi=phosphate, accommodated=accommodated, ready=before),
+                     pi=phosphate, accommodated=accommodated, docked=docked, product=before),
     FactorExchange(enzyme=tsfm, spent=spent, open_pair=pair, nucleotide=gdp, incoming=gtp, ready=ready),
     Access(pool=tsfm).named("tsfm_access"),
     Access(pool=waiting).named("terminal_arg_delivery_access"),
@@ -96,5 +100,5 @@ parts: tuple[Component, ...] = (
 # one charged Arg from generic extension until GFM2 recycling.
 # Both tRNAs remain on the same particle during peptide transfer.
 start: dict[Stock, Quantity] = {
-    waiting: 0 * U, accommodated: 0 * U, tsfm: 1 * U, spent: 0 * U, pair: 0 * U, ready: 0 * U,
+    docked: 0 * U, waiting: 0 * U, accommodated: 0 * U, tsfm: 1 * U, spent: 0 * U, pair: 0 * U, ready: 0 * U,
 }
