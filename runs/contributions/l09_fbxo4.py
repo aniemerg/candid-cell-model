@@ -14,7 +14,7 @@ from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_turnover import Access, Process, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class CyclinExit(MitfExit):
@@ -27,7 +27,7 @@ class CyclinExit(MitfExit):
 
 class CyclinRecognition(PerRecognition):
     source = (
-        "Pool dimerization and CRYAB availability into one competent "
+        "Pool dimerization into one CRYAB-bound competent "
         "FBXO4 receptor equivalent per SCF. Borrow BTRC 1 T docking "
         "at unit input, 2 T escape and one donor package per commitment."
     )
@@ -45,7 +45,7 @@ parts: tuple[Component, ...] = (
     CyclinExit(bound=bound, cargo=cyclin, receptor=pore.xpo1, ran=pore.ran_gtp,
                arrived=arrived, ranbp2=pore.ranbp2, stripped=pore.stripped, outside=outside),
     ScfAssembly(core=core, receptor=receptor, active=active).named("assemble_fbxo4"),
-    synthesis(receptor, 0 * U / T, source="Optional FBXO4 CRYAB cohort."),
+    # l09_cryab supplies the assembled receptor.
     degradation(active, 0.1 / T, source="Borrow BTRC idle 10 T lifetime."),
     CyclinRecognition(ligase=active, client=outside, bound=held, package=donor, tagged=tagged),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_exported_ccnd1"),
