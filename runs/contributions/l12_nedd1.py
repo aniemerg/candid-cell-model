@@ -10,7 +10,7 @@ occupancy and soluble tubulin available to IFT74. Add four NEDD1
 per tetramer and per occupied ring and fourteen gamma equivalents
 per occupied ring. Only alpha-beta dimers enter the polymer.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Flow, control, reads_flow, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_nme7 import RingActivation
 from runs.contributions.l05_brsk1 import gamma
 from runs.contributions.l06_ift74 import soluble, polymer
@@ -41,9 +41,30 @@ free, tetramer, recruited = stocks = tuple(
     cell.stock(cytosol, name, U) for name in
     ("centrosomal_nedd1", "nedd1_tetramer", "nedd1_gamma_turc")
 )
+
+
+class CentrosomalRestraint(Component):
+    source = (
+        "PMID 32402286, CCDC57 depletion in human cells increased "
+        "centrosomal microtubule regrowth without increasing local "
+        "gamma-tubulin. Test suppression of effective nucleation on "
+        "the basal NEDD1 cohort alone. Assume half output at 1 U local "
+        "CCDC57 and no change in occupied ring number or direct binding."
+    )
+    local: Stock = reads_amount(U)
+    growth: Flow = reads_flow(U / T)
+    half = parameter(1 * U, within=(0.001, 1000))
+    restrain = control(target=growth, replace=growth.baseline * half / (half + local))
+
+
+# Compare soluble dimers available for IFT74 with equal recruited rings.
+# Closed pulse of prepositioned scaffold before centrosome remodeling.
+local = cell.stock(cytosol, "centrosomal_ccdc57", U)
+route = NeddRecruitment(enzyme=tetramer, gamma=gamma, occupied=recruited,
+                        dimers=soluble, lattice=polymer, gain=1)
 parts: tuple[Component, ...] = (
     NeddAssembly(free=free, tetramer=tetramer),
-    NeddRecruitment(enzyme=tetramer, gamma=gamma, occupied=recruited,
-                    dimers=soluble, lattice=polymer, gain=1),
+    route,
+    CentrosomalRestraint(local=local, growth=route.grow),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in stocks}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*stocks, local)}
