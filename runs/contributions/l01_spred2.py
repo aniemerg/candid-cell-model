@@ -30,6 +30,8 @@ class SpredRecruitment(Component):
     limit = parameter(2 / T, nonnegative=True)
     gap_access = share(gap, capacity=limit * gap, grant=proportional)
     ras_access = share(loaded, capacity=limit * loaded, grant=proportional)
+    # l09_nf1_spred lets the KBTBD7 ligase draw on SPRED2-held NF1 beside detachment.
+    held_access = share(active, capacity=limit * active, grant=proportional)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     hydrolysis = parameter(1 / (U * T), nonnegative=True)
