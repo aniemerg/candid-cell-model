@@ -9,8 +9,12 @@ return UBE2D at each transfer. Assume pooled cytosolic UBE2D can
 support the in vitro UBE2D2 activity. No assignment of other clients.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l06_rqc import extracted
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_ankzf1 import tri
+from runs.contributions.l09_erad import Delivery
+from runs.contributions.l09_turnover import free
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l08_pex5l_tag import e2
 from runs.contributions.l09_uba1 import charged
 from runs.contributions.l09_klhdc10 import TailCapture, TailTagging, client
@@ -20,6 +24,30 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
+class RchyClearance(Component):
+    source = (
+        "R-HSA-9954728, PMID 33909987. Track the RCHY1 cohort "
+        "separately from pooled LTN1 disposal. Assume one PSMD14 "
+        "cut releases intact K48 tri-Ub. Existing USP5 supplies "
+        "the three monomers. Count one motor ATP as a lower bound "
+        "per chain, 1 T processing at unit ATP like l06_clearance."
+    )
+    occupied: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    chain: Stock = reads_amount(U)
+    products: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    turnover = parameter(1 / (U * T), nonnegative=True)
+    digest = cycle(rate=turnover * occupied * atp,
+                   per_cycle=[move(1, occupied, available), move(1, atp, adp), form(1, pi),
+                              form(1, chain), form(1, products)], publish_extent=True)
+
+
+extracted = cell.stock(cytosol, "rchy1_k48_triub_tail", U)
+occupied = cell.stock(cytosol, "proteasome_rchy1_k48_tail", U)
+products = cell.stock(cytosol, "rchy1_tail_peptide_sets", U)
 # Match KLHDC10 encounter and release scales to isolate the effect of
 # ligase availability. No additional requirement for the Elongin pair.
 active = cell.stock(cytosol, "active_rchy1", U)
@@ -33,6 +61,9 @@ steps = tuple(
     for i in range(3)
 )
 parts: tuple[Component, ...] = (
+    Delivery(extracted=extracted, available=free, occupied=occupied).named("rchy1_delivery"),
+    RchyClearance(occupied=occupied, available=free, chain=tri, products=products,
+                  atp=atp_c, adp=adp_c, pi=phosphate_c),
     capture, *steps, Access(pool=active).named("rchy1_access"),
     Access(pool=client).named("alanine_tail_access"),
     synthesis(active, 0.025 * U / T, source="Match KLHDC10 precursor supply."),
@@ -40,4 +71,4 @@ parts: tuple[Component, ...] = (
 )
 # Each intermediate holds one tail and one RCHY1. Bound forms add a
 # charged E2. Compare KLHDC10 turnover at matched tail and E2 input.
-start: dict[Stock, Quantity] = {active: 0.25 * U, **{s: 0 * U for s in (*stages, *bound)}}
+start: dict[Stock, Quantity] = {active: 0.25 * U, **{s: 0 * U for s in (*stages, *bound, extracted, occupied, products)}}
