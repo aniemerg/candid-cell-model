@@ -15,7 +15,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
-class ExportHypusinatedFactor(Component):
+class RanCargoExport(Component):
     source = (
         "Borrow XPOT unit-input recruitment and 1 T transit at reference "
         "pore abundance. Use its basal and RanGAP-assisted hydrolysis "
@@ -49,7 +49,7 @@ cargo = cell.stock(nucleus, "nuclear_hypusinated_eif5a", U)
 receptor = cell.stock(nucleus, "xpo4", U)
 loaded = cell.stock(nucleus, "xpo4_ran_gtp_eif5a", U)
 arrived = cell.stock(cytosol, "arrived_xpo4_ran_gtp_eif5a", U)
-route = ExportHypusinatedFactor(cargo=cargo, receptor=receptor, ran=x.ran_gtp, loaded=loaded,
+route = RanCargoExport(cargo=cargo, receptor=receptor, ran=x.ran_gtp, loaded=loaded,
                                 pore=resident, primed=primed, arrived=arrived, gap=x.gap,
                                 gdp=x.ran_gdp, pi=x.phosphate_c, delivered=active)
 parts: tuple[Component, ...] = (route,)
