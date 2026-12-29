@@ -14,7 +14,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, param
 from runs.contributions import l04_wbscr22 as late, l05_emg1 as writer
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class GuideIsomerization(Component):
@@ -49,7 +49,7 @@ parts: tuple[Component, ...] = (
     Access(pool=pseudo).named("psi1248_access"),
     GuideIsomerization(enzyme=active, uridine=uridine, pseudo=pseudo, methylase=writer.active,
                        marked=writer.modified, donor=writer.sam, spent=writer.sah, bypass=late.waiting),
-    synthesis(active, 0.1 * U / T, source="Assume unit assembled guide supply at steady state."),
+    # NAF1-dependent guide assembly supplies active SNORA13 (06-b).
     degradation(active, 0.1 / T, source="Borrow 10 T EMG1 lifetime for functional guide."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, uridine: 0 * U, pseudo: 0 * U}
