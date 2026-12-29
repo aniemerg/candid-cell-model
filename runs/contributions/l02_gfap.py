@@ -3,8 +3,9 @@
 R-HSA-9625197, PMID 20797626 (rat lysosome studies). Isolate the
 post-transit window of the approximately 700 kDa translocation
 complex. Assume the vacant multimer retains a GFAP contact until
-HSPA8 engages. Free GFAP can instead pair with phospho-GFAP exposed
-by EEF1A1 departure. Both contacts are on the cytosolic lysosome
+HSPA8 engages. Per R-HSA-9626242, protected GFAP pairs in situ with
+phospho-GFAP exposed by EEF1A1 departure. The pair must leave the
+multimer before reset. Both contacts are on the cytosolic lysosome
 surface. No claim about net CMA activation or GFAP filament dynamics.
 """
 from cellmodel import (
@@ -27,19 +28,24 @@ class MultimerProtection(Component):
     pore: Stock = reads_amount(U)
     protected: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
+    ternary: Stock = reads_amount(U)
     paired: Stock = reads_amount(U)
     binding = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
-    mobile_access = share(mobile, capacity=limit * mobile, grant=proportional)
+    # Assume departure on the 0.5 T EEF1A1 departure scale.
+    departure = parameter(2 / T, nonnegative=True)
+    protected_access = share(protected, capacity=limit * protected, grant=proportional)
     pore_access = share(pore, capacity=limit * pore, grant=proportional)
     site_access = share(site, capacity=limit * site, grant=proportional)
     protect = cycle(rate=binding * mobile * pore,
                     per_cycle=[move(1, pore, protected), spend(1, mobile)])
     expose = cycle(rate=release * protected,
                    per_cycle=[move(1, protected, pore), form(1, mobile)])
-    pair = cycle(rate=binding * mobile * site,
-                 per_cycle=[move(1, site, paired), spend(1, mobile)])
+    pair = cycle(rate=binding * protected * site,
+                 per_cycle=[move(1, site, ternary), spend(1, protected)])
+    depart = cycle(rate=departure * ternary,
+                   per_cycle=[move(1, ternary, paired), form(1, pore)], publish_extent=True)
     separate = cycle(rate=release * paired,
                      per_cycle=[move(1, paired, site), form(1, mobile)])
 
@@ -47,9 +53,12 @@ class MultimerProtection(Component):
 mobile = cell.stock(cytosol, "mobile_gfap", U)
 protected = cell.stock(lysosome, "gfap_lamp2a_multimer", U)
 paired = cell.stock(lysosome, "surface_phosphogfap_gfap", U)
-route = MultimerProtection(mobile=mobile, pore=empty, protected=protected, site=vacant, paired=paired)
+ternary = cell.stock(lysosome, "phosphogfap_gfap_lamp2a_multimer", U)
+route = MultimerProtection(mobile=mobile, pore=empty, protected=protected, site=vacant,
+                           ternary=ternary, paired=paired)
 parts: tuple[Component, ...] = (route,)
 # At matched induced presentation compare LAMP2A reset with and without
-# mobile GFAP. Protected holds two receptor units. Mobile + protected +
-# paired is conserved, with paired also holding one phospho-GFAP site.
-start: dict[Stock, Quantity] = {mobile: 0 * U, protected: 0 * U, paired: 0 * U}
+# vacant phospho-GFAP at fixed mobile GFAP. Protected and ternary each
+# hold two receptor units. Mobile + protected + ternary + paired is fixed.
+# Paired and ternary also hold one phospho-GFAP site apiece.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (mobile, protected, paired, ternary)}

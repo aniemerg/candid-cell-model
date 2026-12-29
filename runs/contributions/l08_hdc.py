@@ -10,6 +10,7 @@ as in the shared polyamine scenario. Ignore histamine export and storage.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l07_kmt2a import sah, sam
+from runs.contributions.l11_carns1 import his as histidine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -43,7 +44,6 @@ class HistamineTurnover(Component):
 
 hdc = cell.stock(cytosol, "active_hdc", U)
 hnmt = cell.stock(cytosol, "active_hnmt", U)
-histidine = cell.stock(cytosol, "l_histidine", U)
 histamine = cell.stock(cytosol, "histamine", U)
 product = cell.stock(cytosol, "tele_methylhistamine", U)
 path = HistamineTurnover(hdc=hdc, hnmt=hnmt, amino=histidine, amine=histamine,
@@ -54,8 +54,8 @@ parts: tuple[Component, ...] = (
       for e in (hdc, hnmt)),
     *(degradation(e, 0.05 / T, source="Illustrative 20 T lifetime.") for e in (hdc, hnmt)),
 )
-# Add histidine explicitly. The sum of the last three stocks tracks the
-# pulse, with one CO2 per conversion and one SAH per methylated product.
+# Include histamine and methylhistamine alongside the shared histidine
+# and dipeptide pools. Count one CO2 per conversion and one SAH per methylation.
 start: dict[Stock, Quantity] = {
-    hdc: 1 * U, hnmt: 1 * U, histidine: 0 * U, histamine: 0 * U, product: 0 * U,
+    hdc: 1 * U, hnmt: 1 * U, histamine: 0 * U, product: 0 * U,
 }

@@ -14,9 +14,9 @@ not nucleotide counts. Use the shared bulk clearance scale (0.5/T at
 unit enzyme), allowing twice that rate for the initial cap hydrolysis.
 All enzyme rates and supplies synthetic.
 """
-from cellmodel import Flow, reads_flow, control, share, proportional, Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
-from runs.contributions import l04_dcps as scavenger, translation as tr, l05_dtd1 as products
+from runs.contributions import l04_dis3l as reverse, translation as tr, l05_dtd1 as products
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -101,33 +101,21 @@ class ALDH2Fate(Component):
         "R-HSA-429845. Hold one LSM1-7 per decapped body until XRN1 "
         "returns it. Track body hydrolysates in RNA equivalents and the "
         "12 A tail from l04_pan2 in AMP units for both directions. "
-        "At 1 U partners borrow the 0.5/T bulk rate and DcpS split. "
-        "Assume rapid LSM loading with DCP2 and 3/T access like ARE export."
+        "At 1 U partners borrow the 0.5/T bulk rate and DIS3L split. "
+        "Assume rapid LSM loading with DCP2."
     )
-    direct: Flow = reads_flow(U / T)
     inactive: Stock = reads_amount(U)
     ring: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     decapped: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
-    residual: Stock = reads_amount(U)
-    digested: Stock = reads_amount(U)
-    amp: Stock = reads_amount(U)
     capture = parameter(0.5 / (U * U * T), nonnegative=True)
-    ceiling = parameter(3 / T, nonnegative=True)
-    replace_bulk = control(target=direct, replace=0 * direct.baseline)
-    access = share(inactive, capacity=ceiling * inactive, grant=proportional)
     decap = cycle(
-        rate=(1 - scavenger.scavenge.fraction) * capture * inactive * enzyme * ring,
+        rate=(1 - reverse.route.fraction) * capture * inactive * enzyme * ring,
         per_cycle=[spend(1, inactive), spend(1, ring), form(1, decapped), form(1, released)],
     )
-    reverse_digest = cycle(
-        rate=scavenger.scavenge.fraction * tr.aldh2_decay.clearance * inactive,
-        per_cycle=[spend(1, inactive), form(1, residual), form(1, digested), form(12, amp)],
-    )
 
 
-parts += (ALDH2Fate(direct=tr.aldh2_decay.clear, inactive=tr.aldh2_inactive, ring=lsm,
-                    enzyme=dcp2, decapped=aldh, released=cap, residual=scavenger.caps,
-                    digested=done, amp=products.amp),)
+parts += (ALDH2Fate(inactive=tr.aldh2_inactive, ring=lsm, enzyme=dcp2,
+                    decapped=aldh, released=cap),)
 start.update({lsm: 1 * U, aldh: 0 * U, done: 0 * U})

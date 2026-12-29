@@ -1,9 +1,8 @@
 """Resolve residual cap fate within the existing message clearance flux.
 
 R03 CPX-26632 Description and roster (ECO:0000353) place Q96C86 dimers
-after 3' to 5' digestion. For ACTB assume a quarter of bulk clearances leave one short
-capped residual substrate. ALDH2 now supplies its residual cap directly
-from the competing 3-prime route in l04_dcp2.
+after 3' to 5' digestion. l04_dis3l now supplies the short capped
+substrates by consuming inactive messages explicitly.
 
 Track active cytosolic dimers, with supply pooling translation, assembly
 and localization. Human DcpS shuttling (PMC2390800, Fig 1) motivates
@@ -14,8 +13,7 @@ single turnover (PMC2423256), omitting second-site effects. Assume 1/T
 turnover, half capacity at 1 U and renewal tenfold slower, chosen relative
 to 0.5/T RNA clearance. No conversion to concentrations or seconds.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
-from runs.contributions import translation as tr
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -23,18 +21,11 @@ from runs.protein_turnover import degradation, synthesis
 
 class CapScavenging(Component):
     source = "CPX-26632 Description. One methylated GMP and one diphosphate remnant per hydrolysis."
-    actb: Stock = reads_amount(U)
     caps: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     m7gmp: Stock = reads_amount(U)
     remnant: Stock = reads_amount(U)
-    fraction = parameter(0.25, within=(0, 1))
     turnover = parameter(1 / T, nonnegative=True)
-    residual = flow(
-        source=external("rna_fragments"), target=caps,
-        rate=fraction * tr.actb_decay.clearance * actb,
-        publish_total=True,
-    )
     hydrolyze = cycle(
         rate=turnover * enzyme * caps / (caps + 1 * U),
         per_cycle=[spend(1, caps), form(1, m7gmp), form(1, remnant)],
@@ -47,7 +38,7 @@ caps = cell.stock(cytosol, "residual_short_caps", U)
 m7gmp = cell.stock(cytosol, "m7gmp", U)
 remnant = cell.stock(cytosol, "diphosphate_rna_remnants", U)
 scavenge = CapScavenging(
-    actb=tr.actb_inactive, enzyme=dcps,
+    enzyme=dcps,
     caps=caps, m7gmp=m7gmp, remnant=remnant,
 )
 supply = synthesis(dcps, 0.1 * U / T, source="Synthetic effective supply in active dimer equivalents.")
