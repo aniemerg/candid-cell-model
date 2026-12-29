@@ -8,6 +8,7 @@ gene. Follow a canonical stop recognized by MTRF1L (UniProt Q9UGC7).
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_gfm2 import post
 from runs.contributions.l03_mto1 import gdp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
@@ -17,11 +18,12 @@ from runs.protein_turnover import degradation, synthesis
 
 class LastTranslocation(Component):
     source = (
-        "Assume one GTP per translocation with prompt E-site exit, "
+        "R-HSA-5419261. Assume one GTP per translocation with prompt E-site exit, "
         "then factor-catalyzed peptide hydrolysis. Buffer water and "
         "protons. Match unit 1 T waits to subsequent GFM2 recycling."
     )
     elongator: Stock = reads_amount(U)
+    engaged: Stock = reads_amount(U)
     terminator: Stock = reads_amount(U)
     before: Stock = reads_amount(U)
     after: Stock = reads_amount(U)
@@ -33,9 +35,16 @@ class LastTranslocation(Component):
     pi: Stock = reads_amount(U)
     advance = parameter(1 / (U * U * T), nonnegative=True)
     hydrolysis = parameter(1 / (U * T), nonnegative=True)
-    translocate = cycle(
+    turnover = parameter(1 / T, nonnegative=True)
+    recruit = cycle(
         rate=advance * elongator * before * gtp,
-        per_cycle=[move(1, before, after), form(1, previous), move(1, gtp, gdp), form(1, pi)],
+        per_cycle=[move(1, before, engaged), spend(1, elongator), spend(1, gtp)],
+        publish_extent=True,
+    )
+    translocate = cycle(
+        rate=turnover * engaged,
+        per_cycle=[move(1, engaged, after), form(1, elongator), form(1, previous),
+                   form(1, gdp), form(1, pi)],
         publish_extent=True,
     )
     terminate = cycle(
@@ -50,17 +59,26 @@ active, release, before, after, previous, chain = (
         "stop_55s_peptidyl_arg", "released_mito_e_site_trna", "completed_mito_chain_terminal_arg",
     )
 )
-route = LastTranslocation(elongator=active, terminator=release, before=before, after=after,
+bound = cell.stock(matrix, "gfm1_gtp_pretranslocation_55s", U)
+route = LastTranslocation(engaged=bound, elongator=active, terminator=release, before=before, after=after,
                           previous=previous, post=post, chain=chain, gtp=gtp, gdp=gdp, pi=phosphate)
+# Niu PMID 35579278 EV2 Tab3 row 8341 hepatocyte median 178000
+# copies/cell (n=3), unknown active fraction, ploidy and scale.
+# Mathieson PMID 29449567 Data 2 row 1770 mean 44.117 and
+# 45.251 h in nondividing hepatocytes, local proxy 10 min/T.
+loss = 0.693147 / (44.684 * 6 * T)
 parts: tuple[Component, ...] = (
-    route,
-    *(p for e in (active, release) for p in (
+    route, Access(pool=active).named("gfm1_free_access"),
+    synthesis(active, loss * (1 * U), source="Balance free GFM1 at unit stock."),
+    degradation(active, loss, source="Hepatocyte half-life proxy, protected while bound."),
+    *(p for e in (release,) for p in (
         synthesis(e, 0.1 * U / T, source="Assume unit active delivery."),
         degradation(e, 0.1 / T, source="Borrow GFM2 10 T lifetime."),
     )),
 )
+# Each bound particle retains one GTP and one GFM1 until translocation.
 # Move the GFM2 pulse upstream to before. Chains count post particles
 # plus cumulative splitting. Only splitting releases the Arg tRNA.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, release: 1 * U, before: 0 * U, after: 0 * U, previous: 0 * U, chain: 0 * U,
+    bound: 0 * U, active: 1 * U, release: 1 * U, before: 0 * U, after: 0 * U, previous: 0 * U, chain: 0 * U,
 }
