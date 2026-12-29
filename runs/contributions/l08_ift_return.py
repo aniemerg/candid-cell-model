@@ -11,11 +11,9 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
     share, spend,
 )
-from runs.contributions.l06_ift74 import empty, returning
+from runs.contributions.l06_ift74 import returning
 from runs.contributions.l08_dynein2 import cilium, motor, tip
-from runs.contributions.l08_ift_train import passenger
 from runs.contributions.l10_exchange import adp_c, atp_c
-from runs.contributions.l12_cplane import available
 from runs.nuclear_inventory import cell
 
 
@@ -30,9 +28,7 @@ class JointIftReturn(Component):
     b: Stock = reads_amount(U)
     motor: Stock = reads_amount(U)
     train: Stock = reads_amount(U)
-    peripheral: Stock = reads_amount(U)
-    sites: Stock = reads_amount(U)
-    inhibited: Stock = reads_amount(U)
+    basal: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     assembly = parameter(1 / (U * U * T), nonnegative=True)
@@ -44,15 +40,15 @@ class JointIftReturn(Component):
                     per_cycle=[spend(1, a), spend(1, b), spend(1, motor), form(1, train)])
     arrive = cycle(
         rate=transit * train * atp,
-        per_cycle=[spend(1, train), form(1, peripheral), form(1, sites), form(1, inhibited),
-                   move(1, atp, adp)], publish_extent=True,
+        per_cycle=[move(1, train, basal), move(1, atp, adp)], publish_extent=True,
     )
 
 
 train = cell.stock(cilium, "assembled_joint_retrograde_ift", U)
-traffic = JointIftReturn(a=tip, b=returning, motor=motor, train=train, peripheral=available,
-                         sites=empty, inhibited=passenger, atp=atp_c, adp=adp_c)
+basal = cell.stock(cilium, "intact_basal_retrograde_train", U)
+traffic = JointIftReturn(a=tip, b=returning, motor=motor, train=train, basal=basal,
+                         atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (traffic,)
 # At equal distal loads vary assembly and follow availability for tubulin
 # reload and passenger return. Count train once in all three inventories.
-start: dict[Stock, Quantity] = {train: 0 * U}
+start: dict[Stock, Quantity] = {train: 0 * U, basal: 0 * U}
