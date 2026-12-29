@@ -23,8 +23,8 @@ class DualHydrolase(Component):
     cgmp: Stock = reads_amount(U)
     amp: Stock = reads_amount(U)
     gmp: Stock = reads_amount(U)
-    km_a = parameter(2 * U, positive=True)
-    km_g = parameter(1 * U, positive=True)
+    km_a = parameter(2 * U, within=(0.001, 1000))
+    km_g = parameter(1 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _available = turnover * active / (1 + camp / km_a + cgmp / km_g)
     adenylate = flow(source=camp, target=amp, rate=_available * camp / km_a,
