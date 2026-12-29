@@ -62,6 +62,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Match illustrative free P3H1 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+# Held trimer and its coated form by label, for the escorted exit of l02_hsp47_ergic.
+escorts: dict[str, tuple[Stock, Stock]] = {}
 for label, folded, loaded in (
     ("i_lys", proc.ready, proc.loaded),
     ("i_hyl", hydroxy.ready, hydroxy.loaded),
@@ -69,6 +71,7 @@ for label, folded, loaded in (
 ):
     held = cell.stock(cytosol, "er_hsp47_procollagen_" + label, U)
     start[held] = 0 * U
+    escorts[label] = (held, loaded)
     parts += (TripleHelixSorting(free=active, folded=folded, held=held,
                                  coat=free, loaded=loaded).named("hsp47_" + label),)
 # At fixed I inputs vary III load. Compare free HSP47 and delivery to
