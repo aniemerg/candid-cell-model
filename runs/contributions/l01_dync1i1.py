@@ -44,5 +44,11 @@ parts: tuple[Component, ...] = (
                          roadblock=roadblock, lc8=lc8, complete=partners),
     # l01_rab6b_dynlrb1 takes the same dimers onto Rab6B carriers.
     Access(pool=roadblock).named("dynein1_roadblock_dimer_access"),
+    # The Tctex and LC8 dimers now have more than one drawer each, so the
+    # policies that were missing are added here with their declarations:
+    # l02_txndc17 cycles LC8 through its disulfide state, and the DYNC1I2
+    # cohort of l12b_dync1i2 takes one dimer of each light chain per set.
+    Access(pool=tctex).named("dynein1_tctex_dimer_access"),
+    Access(pool=lc8).named("dynein1_lc8_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
