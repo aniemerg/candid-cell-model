@@ -3,7 +3,7 @@ with and without VAPA messages. Shared AGO2 is also required for let-7
 loading. Count retained guide and scaffold once per occupied transcript.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l05_ago2 import ago2
+from runs.contributions.l05_ago2 import ago2, loaded as loaded26
 from runs.contributions.l06_mir132 import effector as scaffold
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -196,3 +196,33 @@ parts += tuple(cohort[-1] for cohort in pten_cohorts.values())
 guide205, loaded205, ready205, bound205, route205 = pten_cohorts["mir205"]
 guide214, loaded214, ready214, bound214, route214 = pten_cohorts["mir214"]
 guide22, loaded22, ready22, bound22, route22 = pten_cohorts["mir22"]
+
+
+class FamilyCapture(Component):
+    source = (
+        "Reactome 99 R-HSA-2318752, PMIDs 19487573 and 20080666. "
+        "For this comparison supply only miR-26a in the existing "
+        "miR-26 family cohort. Hold loaded AGO2 and TNRC6C together "
+        "on PTEN, reducing CDC6 access until release. No new loading "
+        "or guide loss here. Borrow 1 T unit-input encounter and "
+        "residence from miR-132, pooling effector and target capture."
+    )
+    loaded: Stock = reads_amount(U)
+    effector: Stock = reads_amount(U)
+    template: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    capture = parameter(1 / (U * U * T), nonnegative=True)
+    off = parameter(1 / T, nonnegative=True)
+    bind = cycle(rate=capture * loaded * effector * template,
+                 per_cycle=[move(1, template, bound), spend(1, loaded), spend(1, effector)],
+                 publish_extent=True)
+    detach = cycle(rate=off * bound,
+                   per_cycle=[move(1, bound, template), form(1, loaded), form(1, effector)])
+
+
+pten26 = cell.stock(cytosol, "pten_ago2_mir26a_tnrc6c", U)
+start[pten26] = 0 * U
+parts += (
+    FamilyCapture(loaded=loaded26, effector=scaffold, template=pten_message, bound=pten26),
+    Access(pool=loaded26).named("mir26_loaded_access"),
+)
