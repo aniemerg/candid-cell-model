@@ -57,7 +57,8 @@ route = CitrateMarking(writer=active, bare=cs, mono=mono, di=di, tri=tri, donor=
 # across methylation states. Use the CPT2 local mapping of 10 min/T.
 loss = 0.693147 / (95.1215 * 6 * T)
 parts: tuple[Component, ...] = (
-    synthesis(cs, loss * (1 * U), source="Balance total unit CS with unmarked imported sites."),
+    # CS supply moved to the cytosolic precursor of l03_cs_import, which
+    # delivers unmarked enzyme here through TOM, TIM23 and MPP.
     *(degradation(site, loss, source="Use total hepatocyte CS half-life for each K395 state.")
       for site in (cs, mono, di, tri)),
     *(Access(pool=site).named(f"cs_k395_me{i}_access") for i, site in enumerate((cs, mono, di))),
