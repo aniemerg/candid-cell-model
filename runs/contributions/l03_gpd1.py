@@ -1,0 +1,51 @@
+"""One cytosolic C3 pair exchanges reducing equivalents with LDH and PHGDH.
+
+R03 P21695 row 202839 (cytosol), GO:0141152 and RHEA:11092 specify
+the NAD pair. Exclude NADP from this comparison. NIST 10.1063/1.555939
+p. 529, EC 1.1.1.8, 58YOU/PAC, reports apparent equilibrium ratio
+[DHAP][NADH]/([glycerol 3-phosphate][NAD+]) = 3.07e-5 at pH 7.0,
+309.70 K, phosphate buffer. Borrow that dimensionless ratio for dilute
+opposing requests in one volume before resource limits are applied.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l01_gpcpd1 import glycerol3p
+from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l10_fbp2 import dhap
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class CytosolicGPD1(Component):
+    source = (
+        "Use a buffered proton pool and the same synthetic unit-pool "
+        "reduction timescale as MDH2 (0.5/T)."
+    )
+    active: Stock = reads_amount(U)
+    alcohol: Stock = reads_amount(U)
+    ketone: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    reduction = parameter(0.5 / (U * U * T), nonnegative=True)
+    equilibrium = parameter(0.0000307, nonnegative=True)
+    reduce = cycle(
+        rate=reduction * active * ketone * reduced,
+        per_cycle=[spend(1, ketone), spend(1, reduced), form(1, alcohol), form(1, oxidized)],
+        publish_extent=True,
+    )
+    oxidize = cycle(
+        rate=equilibrium * reduction * active * alcohol * oxidized,
+        per_cycle=[spend(1, alcohol), spend(1, oxidized), form(1, ketone), form(1, reduced)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(cytosol, "active_gpd1", U)
+reaction = CytosolicGPD1(active=active, alcohol=glycerol3p, ketone=dhap, oxidized=nad, reduced=nadh)
+supply = synthesis(active, 0.05 * U / T, source="Assume balanced active dimer delivery at 1 U.")
+loss = degradation(active, 0.05 / T, source="Assume a 20 T functional lifetime.")
+parts: tuple[Component, ...] = (reaction, supply, loss)
+# Compare zero reduction coefficient at fixed FBP input. Net reduction
+# adds one glycerol phosphate and regenerates one NAD+ per consumed DHAP.
+start: dict[Stock, Quantity] = {active: 1 * U}
