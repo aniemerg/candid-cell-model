@@ -48,13 +48,15 @@ class FourExtensions(Component):
     extra: Stock = reads_amount(U)
     formyl_six: Stock = reads_amount(U)
     dhf_five: Stock = reads_amount(U)
+    dhf_six: Stock = reads_amount(U)
     glu: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _other = other_a + other_b + other_c + other_d + third_a + third_b + third_c + third_d
-    _rate = (turnover * enzyme / (1 * U + one + two + three + four + _other + extra + formyl_six + dhf_five)
+    _long = extra + formyl_six + dhf_five + dhf_six
+    _rate = (turnover * enzyme / (1 * U + one + two + three + four + _other + _long)
              * glu / (1 * U + glu) * atp / (1 * U + atp))
     add_2 = cycle(rate=_rate * one, per_cycle=[
         move(1, one, two), spend(1, glu), move(1, atp, adp), form(1, pi),
@@ -76,9 +78,15 @@ class DhfExtensions(FourExtensions):
         "Compare direct Glu5 reduction with Glu6 production supplying "
         "SHMT1 after reduction. The latter branch spends one extra ATP."
     )
-    six: Stock = reads_amount(U)
+    seven: Stock = reads_amount(U)
     add_6 = cycle(rate=FourExtensions._rate * FourExtensions.dhf_five, per_cycle=[
-        move(1, FourExtensions.dhf_five, six), spend(1, FourExtensions.glu),
+        move(1, FourExtensions.dhf_five, FourExtensions.dhf_six), spend(1, FourExtensions.glu),
+        move(1, FourExtensions.atp, FourExtensions.adp), form(1, FourExtensions.pi),
+    ], publish_extent=True)
+    # MAR08107. Same assumed affinity at Glu6. Compare retention of
+    # the additional glutamate in THF-Glu7 versus Glu6 delivery to SHMT1.
+    add_7 = cycle(rate=FourExtensions._rate * FourExtensions.dhf_six, per_cycle=[
+        move(1, FourExtensions.dhf_six, seven), spend(1, FourExtensions.glu),
         move(1, FourExtensions.atp, FourExtensions.adp), form(1, FourExtensions.pi),
     ], publish_extent=True)
 
@@ -86,12 +94,12 @@ class DhfExtensions(FourExtensions):
 class LongTailReduction(FolateRecovery):
     source = (
         "Borrow P00374 dilute 1/(U² T) coefficient from l05_dhfr for "
-        "DHF-Glu5 and Glu6, assuming no length discrimination at low occupancy. "
+        "DHF-Glu5 through Glu7, assuming no length discrimination at low occupancy. "
         "Reduce the core only. Intermediate reductions omitted."
     )
 
 
-tails = tuple(cell.stock(cytosol, f"dhf_glu{n}", U) for n in range(2, 7))
+tails = tuple(cell.stock(cytosol, f"dhf_glu{n}", U) for n in range(2, 8))
 thf5 = cell.stock(cytosol, "thf_glu5", U)
 thf3, thf4, thf6, methylene6 = (
     cell.stock(cytosol, name, U) for name in ("thf_glu3", "thf_glu4", "thf_glu6", "methylene_thf_glu6")
@@ -156,21 +164,21 @@ class HexaglutamateDonation(GarFormylation):
 thf7 = cell.stock(cytosol, "thf_glu7", U)
 formyl = tuple(cell.stock(cytosol, f"ten_formyl_thf_glu{n}", U) for n in range(2, 8))
 formyl_extension = FormylExtensions(
-    extra=formyl[3], formyl_six=formyl[4], seven=formyl[5], dhf_five=tails[3],
+    extra=formyl[3], formyl_six=formyl[4], seven=formyl[5], dhf_five=tails[3], dhf_six=tails[4],
     enzyme=active, one=donor, two=formyl[0], three=formyl[1], four=formyl[2], five=formyl[3],
     other_a=extended, other_b=thf3, other_c=thf4, other_d=thf5,
     third_a=dhf, third_b=tails[0], third_c=tails[1], third_d=tails[2],
     glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c,
 ).named("ten_formyl_extensions")
 extension = DhfExtensions(
-    extra=formyl[3], formyl_six=formyl[4], dhf_five=tails[3], six=tails[4],
+    extra=formyl[3], formyl_six=formyl[4], dhf_five=tails[3], dhf_six=tails[4], seven=tails[5],
     enzyme=active, one=dhf, two=tails[0], three=tails[1], four=tails[2], five=tails[3],
     third_a=donor, third_b=formyl[0], third_c=formyl[1], third_d=formyl[2],
     other_a=extended, other_b=thf3, other_c=thf4, other_d=thf5,
     glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c,
 ).named("dhf_extensions")
 elongate = FourExtensions(
-    extra=formyl[3], formyl_six=formyl[4], dhf_five=tails[3],
+    extra=formyl[3], formyl_six=formyl[4], dhf_five=tails[3], dhf_six=tails[4],
     enzyme=active, one=extended, two=thf3, three=thf4, four=thf5, five=thf6,
     third_a=donor, third_b=formyl[0], third_c=formyl[1], third_d=formyl[2],
     other_a=dhf, other_b=tails[0], other_c=tails[1], other_d=tails[2],
@@ -181,6 +189,9 @@ exchange = LongTailOneCarbon(enzyme=shmt1, empty=thf6, charged=methylene6, ser=s
 parts: tuple[Component, ...] = (
     extension, recovery, elongate, exchange, Access(pool=dhf).named("cytosolic_dhf_access"),
     Access(pool=tails[3]).named("dhf_pentaglutamate_access"),
+    Access(pool=tails[4]).named("dhf_hexaglutamate_access"),
+    LongTailReduction(enzyme=reductase, substrate=tails[5], product=thf7,
+                      reduced=nadph, oxidized=nadp).named("dhfr_glu7"),
     LongTailReduction(enzyme=reductase, substrate=tails[4], product=thf6,
                       reduced=nadph, oxidized=nadp).named("dhfr_glu6"),
     formyl_extension, Access(pool=gar).named("glycinamide_ribonucleotide_access"),
