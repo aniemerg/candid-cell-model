@@ -6,6 +6,8 @@ stocks index membrane faces and cumulative cargo crossing into lysosomes.
 Keep this pulse distinct from the effective ferritin recovery pathway.
 """
 
+from functools import partial
+
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_cog as g
 from runs.contributions import l09_reformation as lys
@@ -16,7 +18,7 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class Expansion(Component):
+class Lipidation(Component):
     source = (
         "PMC8064641, mammalian reconstitution with clustered ubiquitin model "
         "cargo on giant vesicles. Borrow cargo-dependent LC3 lipidation only. "
@@ -28,12 +30,13 @@ class Expansion(Component):
     catalyst: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
     closed: Stock = reads_amount(U)
     coupling = parameter(1 / (U * U * U * T), nonnegative=True)
     seal = cycle(
         rate=coupling * catalyst * cargo * charged * lipid,
-        per_cycle=[spend(1, cargo), spend(1, charged), spend(1, lipid), form(1, closed)],
+        per_cycle=[spend(1, cargo), spend(1, charged), spend(1, lipid), form(1, closed), form(1, released)],
         publish_extent=True,
     )
 
@@ -63,6 +66,10 @@ class AutophagicDelivery(Component):
     )
 
 
+# R-HSA-5678490. All cargo classes return the same E2 after transfer
+# to PE. Free plus charged ATG3 changes only by free supply and loss.
+atg3 = cell.stock(cytosol, "free_atg3", U)
+Expansion = partial(Lipidation, released=atg3)
 active = cell.stock(cytosol, "active_atg12_atg5_atg16l1", U)
 cargo = cell.stock(cytosol, "clustered_autophagy_cargo", U)
 charged = cell.stock(cytosol, "atg3_charged_lc3", U)
@@ -80,9 +87,14 @@ fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=deliv
                             available=lys.ready, spent=lys.spent)
 access = Access(pool=lys.ready).named("lysosome_fusion_access")
 reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).named("autophagy_nsf")
-parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse, access)
+parts: tuple[Component, ...] = (
+    supply, loss, expansion, fusion, reuse, access,
+    Access(pool=atg3).named("atg3_access"),
+    synthesis(atg3, 0.1 * U / T, source="Assume the free ATG10 replacement flux."),
+    degradation(atg3, 0.1 / T, source="Borrow ATG10 free lifetime, charged pool protected."),
+)
 # Synthetic one-patch supplies, no pulse by default and limited fusion sets.
 start: dict[Stock, Quantity] = {
-    precursor: 0 * U, active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
+    atg3: 1 * U, precursor: 0 * U, active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
     closed: 0 * U, outer: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
 }

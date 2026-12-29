@@ -19,7 +19,7 @@ from runs.protein_turnover import synthesis, degradation
 class Activation(Component):
     source = (
         "Assume one ATP to AMP and PPi per activation, with no abort. "
-        "ATG3 remains implicit for LC3. Resolve ATG10 for ATG12. "
+        "Resolve ATG3 for LC3 and ATG10 for ATG12. "
         "R-HSA-5681980. Assume reversible recognition before chemical "
         "activation, extending this order to LC3. Set equal rates for "
         "both modifiers to avoid imputing selectivity. At unit inputs "
@@ -59,14 +59,15 @@ class Activation(Component):
 
 
 class LC3Transfer(Component):
-    source = "Assume ATG3 excess for the 1/T effective transfer."
+    source = "PMID 16963840. Assume unit free ATG3 matches prior 1/T transfer."
     site: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    transfer = parameter(1 / T, nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
     handoff = cycle(
-        rate=transfer * occupied,
-        per_cycle=[spend(1, occupied), form(1, site), form(1, product)],
+        rate=transfer * occupied * acceptor,
+        per_cycle=[spend(1, occupied), spend(1, acceptor), form(1, site), form(1, product)],
         publish_extent=True,
     )
 
@@ -125,7 +126,7 @@ activate8 = Activation(site=site, modifier=lc3, encounter=pair8, occupied=bound8
 activate12 = Activation(site=site, modifier=ph.precursor, encounter=pair12, occupied=bound12,
                         adenylate=intermediate12, atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
-    LC3Transfer(site=site, occupied=bound8, product=ph.charged),
+    LC3Transfer(site=site, occupied=bound8, acceptor=ph.atg3, product=ph.charged),
     ATG10Transfer(e1=site, donor=bound12, e2=atg10, docked=docked, associated=associated,
                   charged=loaded10, ligase=ph.active),
     Access(pool=docked).named("atg10_dock_access"),
