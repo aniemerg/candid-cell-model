@@ -2,11 +2,12 @@
 
 Q9UGB7 rows 740218 and 740223, RHEA:23696. Prefer the specific
 diiron oxygenase reaction over general alcohol dehydrogenase annotations.
-Assume buffered cytosolic oxygen and water, one O2 used per inositol.
+Use shared cytosolic oxygen, one O2 per inositol. Water buffered.
 No stoichiometric NADPH charge for maintaining the active iron state.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l08_cryl1 import gulonate
 from runs.expression_inventory import cytosol
@@ -23,16 +24,15 @@ class InositolOxidation(Component):
         "initial oxygenation from donor-limited reduction."
     )
     oxygenase: Stock = reads_amount(U)
+    o2: Stock = reads_amount(U)
     reductase: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    oxidation = parameter(1 / (U * T), nonnegative=True)
+    oxidation = parameter(1 / (U * U * T), nonnegative=True)
     reduction = parameter(1 / (U * U * T), nonnegative=True)
-    cleave = flow(source=substrate, target=acid, rate=oxidation * oxygenase * substrate,
-                  publish_total=True)
     reduce = cycle(rate=reduction * reductase * acid * donor,
                    per_cycle=[move(1, acid, product), move(1, donor, spent)], publish_extent=True)
 
@@ -41,7 +41,7 @@ miox = cell.stock(cytosol, "active_diiron_miox", U)
 akr = cell.stock(cytosol, "active_akr1a1", U)
 inositol = cell.stock(cytosol, "myo_inositol", U)
 acid = cell.stock(cytosol, "free_d_glucuronate", U)
-route = InositolOxidation(oxygenase=miox, reductase=akr, substrate=inositol, acid=acid,
+route = InositolOxidation(oxygenase=miox, o2=oxygen, reductase=akr, substrate=inositol, acid=acid,
                           product=gulonate, donor=nadph, spent=nadp)
 parts: tuple[Component, ...] = (route, *(
     process for protein in (miox, akr) for process in (
