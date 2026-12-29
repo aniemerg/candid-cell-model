@@ -6,13 +6,14 @@ kinetics for eIF4E capture. Model nuclear release then XPO1-dependent
 4E-T return with l08_cby1 stripping and Ran turnover. Count eIF4E
 across both compartments including cargo complexes. Assume a 1 T
 effective independent return of eIF4E, pooling export carriers.
-No nuclear eIF4E-dependent transcript assigned."""
+Imported eIF4E can also return on CCND1 export via l04_hhex."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
+from runs.contributions.l04_hhex import factor as imported
 from runs.contributions import l04_h10_export as h, l08_cby1 as p
 
 
@@ -52,7 +53,6 @@ class CapFactorTransport(Component):
 
 carrier = cell.stock(cytosol, "free_eif4enif1", U)
 bound = cell.stock(cytosol, "eif4enif1_eif4e", U)
-imported = cell.stock(nucleus, "available_eif4e", U)
 nuclear = cell.stock(nucleus, "free_eif4enif1", U)
 arrived = cell.stock(cytosol, "xpo1_ran_eif4enif1", U)
 reaction = CapFactorTransport(
@@ -73,7 +73,6 @@ parts: tuple[Component, ...] = (reaction, )
 start: dict[Stock, Quantity] = {
     carrier: 0 * U,
     bound: 0 * U,
-    imported: 0 * U,
     nuclear: 0 * U,
     arrived: 0 * U,
 }
