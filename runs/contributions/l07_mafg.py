@@ -32,5 +32,10 @@ parts: tuple[Component, ...] = (
     n.NqoContact(reader=n.chd6, free=occupied, bound=induced).named("nqo1_mafg_chd6"),
     n.NqoOutput(productive=ac.productive, actb=n.tx.actb_available, aldh2=n.tx.aldh2_available,
                 available=induced, message=n.message).named("nqo1_mafg_output"),
-    *(RemodelerAccess(pool=s).named(f"mafg_access_{i}") for i, s in enumerate((n.acetyl, pair, occupied))),
+    # free_mafg is now spent by the AcK-NFE2L2 pairing here and by the
+    # competing BACH1 pairing in l06b_bach1_are, so the pool this module
+    # owns needs a finite shared allocation. Appended, so the existing
+    # instance names keep their indices.
+    *(RemodelerAccess(pool=s).named(f"mafg_access_{i}")
+      for i, s in enumerate((n.acetyl, pair, occupied, mafg))),
 )

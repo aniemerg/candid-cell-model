@@ -73,7 +73,13 @@ parts: tuple[Component, ...] = (
               available=induced, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("nqo1_decay"),
     NqoSupply(supply=supply.produce, message=message),
-    *(RemodelerAccess(pool=s).named(f"nqo1_access_{i}") for i, s in enumerate((pair, occupied, chd6))),
+    # nqo1_site is spent by the MAFK branch here and by the MAFG branch in
+    # l07_mafg, and free_mafk now also by the competing BACH1 pairing in
+    # l06b_bach1_are. Both pools this module owns therefore need a finite
+    # shared allocation. Appended, so existing instance names keep their
+    # indices.
+    *(RemodelerAccess(pool=s).named(f"nqo1_access_{i}")
+      for i, s in enumerate((pair, occupied, chd6, site, mafk))),
     pt.synthesis(chd6, 0 * U / T, source="Optional nuclear CHD6 pulse."),
     pt.degradation(chd6, 0.1 / T, source="Borrow CHD8 10 T free lifetime and bound protection."),
 )
