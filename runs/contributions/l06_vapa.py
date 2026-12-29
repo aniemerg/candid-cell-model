@@ -85,3 +85,31 @@ guide19b, loaded19b, ready19b, bound19b, route19b = guide_cohort(
     "mir19b", "mir19b_guide", pseudogene, "ptenp1", PseudogeneOccupancy,
 )
 parts += (route19b,)
+
+
+class PseudogeneCapture(Component):
+    source = (
+        "Reactome 99 R-HSA-8948536, PMID 20577206. Use the existing "
+        "miR-20:AGO2:TNRC6C pool. Assume equal 1 T residence and unit "
+        "capture on VAPA and PTENP1. Compare VAPA occupancy at fixed "
+        "miR-20 and variable PTENP1. Count both targets in guide totals "
+        "and both miR-19b and miR-20 complexes in the PTENP1 total."
+    )
+    loaded: Stock = reads_amount(U)
+    target: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    occupy = cycle(rate=binding * loaded * target,
+                   per_cycle=[move(1, loaded, held), spend(1, target)], publish_extent=True)
+    detach = cycle(rate=release * held,
+                   per_cycle=[move(1, held, loaded), form(1, target)])
+
+
+held20 = cell.stock(cytosol, "ptenp1_ago2_mir20_tnrc6c", U)
+start[held20] = 0 * U
+parts += (
+    PseudogeneCapture(loaded=ready20, target=pseudogene, held=held20),
+    Access(pool=pseudogene).named("ptenp1_access"),
+    Access(pool=ready20).named("mir20_risc_access"),
+)
