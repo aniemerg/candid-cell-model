@@ -9,7 +9,7 @@ Use 1/T encounter at unit available amounts and 0.5 T bound residence,
 shorter than the 2 T mean lumped basal completion time. Neither fraction
 nor timing was measured. Conserve the supplied release factor over 4 T.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l07_sl1 as pol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -24,8 +24,7 @@ class TerminalRelease(Component):
     accessible = parameter(0.25, within=(0, 1))
     encounter = parameter(1 / (U * T), nonnegative=True)
     clearance = parameter(2 / T, nonnegative=True)
-    ceiling = parameter(1 / T, nonnegative=True)
-    allocation = share(productive, capacity=ceiling * productive, grant=proportional)
+    # l09_polr1a owns the allocation across all productive Pol I exits.
     dock = cycle(
         rate=encounter * factor * accessible * productive,
         per_cycle=[spend(1, productive), spend(1, factor), form(1, bound)],
