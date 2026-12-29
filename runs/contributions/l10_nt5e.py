@@ -13,6 +13,7 @@ supplying guanosine to CNT2. One phosphate released per nucleoside.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_plpp3 import phosphate
 from runs.contributions.l09_ada2 import adenosine, outside as inosine
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -89,6 +90,8 @@ parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, 0.001 * U / T, source="Assume surface delivery sustaining 0.01 U sites."),
     degradation(active, 0.1 / T, source="Assume 10 T surface lifetime including shedding."),
+    # Owner policy for bath IMP, which the umami receptor (l06_tas1r1) also binds.
+    Access(pool=imp).named("imp_outside_access"),
 )
 start: dict[Stock, Quantity] = {guanosine: 0 * U, active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
 start.update({fad: 0 * U, fmn: 0 * U, cmp: 0 * U, cytidine: 0 * U, gmp: 0 * U})
