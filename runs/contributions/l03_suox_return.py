@@ -38,6 +38,5 @@ class SulfiteOxidaseReturn(Component):
 parts: tuple[Component, ...] = (
     SulfiteOxidaseReturn(four=reduced, five=spent, six=oxidized, ferric=oxidized_c, ferrous=reduced_c),
     Access(pool=reduced).named("suox_reduced_access"),
-    Access(pool=oxidized_c).named("ferricytochrome_c_access"),
 )
 start: dict[Stock, Quantity] = {}
