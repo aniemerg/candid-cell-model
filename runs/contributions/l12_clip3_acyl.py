@@ -11,6 +11,7 @@ membrane and AKT2-bound forms. Each transfer returns one CoA.
 """
 from cellmodel import Component, Quantity, Stock, U, cycle, flow, move, reads_amount
 from runs.contributions.l11_zdhhc17 import active, route, acyl_c, coa
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_clip3 import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -41,5 +42,7 @@ cargo, single, double = states = tuple(cell.stock(cytosol, "golgi_clip3_" + key,
 parts: tuple[Component, ...] = (
     ClipMaturation(enzyme=active, cargo=cargo, single=single, double=double,
                    surface=free, donor=acyl_c, released=coa),
+    # l01_zdhhc13_clip3 holds the same unmodified pool on zDHHC13.
+    Access(pool=cargo).named("golgi_unmodified_clip3_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
