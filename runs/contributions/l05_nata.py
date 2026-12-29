@@ -7,9 +7,11 @@ No template specificity is assigned to the existing ACTB or ALDH2 cohorts.
 
 Gottlieb & Marmorstein, PMCID PMC6031454, recombinant human NatA kinetics
 with H4 peptide and acetyl-CoA (micromolar concentrations, turnover in
-1/s). Borrow the ordered donor-first mechanism only. Model reversible
-donor loading explicitly and pool peptide encounter and transfer. No HYPK
-regulation. U and T are arbitrary. Rates assume loading, transfer and
+1/s). Borrow the ordered donor-first mechanism only. Assume rapid donor
+equilibration and negligible sequestration between transfers. Saturate
+donor occupancy at a synthetic half-point of half the initial pool.
+Use linear chain dependence in the low-client approximation. No HYPK
+regulation. U and T are arbitrary. Rates assume transfer and
 completion compete over similar times at unit substrate abundance.
 """
 
@@ -19,6 +21,7 @@ from cellmodel import (
 )
 from runs import protein_turnover as pt
 from runs.contributions import translation as tr
+from runs.contributions.l01_naa80 import coa, donor as acetyl_coa
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -27,35 +30,23 @@ class NatA(Component):
     source = (
         "CPX-6271 Description and RHEA:50496. Track one acetyl donor per "
         "N-terminus. Release CoA and reuse the NAA10-NAA15 complex. "
-        "Assume only free enzyme turns over during this cohort."
+        "Approximate turnover on the entire active enzyme pool."
     )
     enzyme: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
-    loaded: Stock = reads_amount(U)
     coa: Stock = reads_amount(U)
     engaged: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
-    binding = parameter(2 / (U * T), nonnegative=True)
-    dissociation = parameter(0.5 / T, nonnegative=True)
+    half = parameter(0.5 * U, within=(0.001, 1000))
     activity = parameter(2 / (U * T), nonnegative=True)
-    # Proportional limits for competing binding/loss, unloading/transfer,
-    # and completion/transfer. These high synthetic caps allow equal access.
+    # Synthetic proportional limits for competition with NAA80 and completion.
     ceiling = parameter(4 / T, nonnegative=True)
-    enzyme_access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
-    loaded_access = share(loaded, capacity=ceiling * loaded, grant=proportional)
+    donor_access = share(donor, capacity=ceiling * donor, grant=proportional)
     chain_access = share(engaged, capacity=ceiling * engaged, grant=proportional)
-    bind = cycle(
-        rate=binding * enzyme * donor,
-        per_cycle=[spend(1, enzyme), spend(1, donor), form(1, loaded)],
-    )
-    unload = cycle(
-        rate=dissociation * loaded,
-        per_cycle=[spend(1, loaded), form(1, enzyme), form(1, donor)],
-    )
     transfer = cycle(
-        rate=activity * loaded * engaged,
+        rate=activity * enzyme * donor / (donor + half) * engaged,
         per_cycle=[
-            spend(1, loaded), spend(1, engaged), form(1, enzyme), form(1, coa), form(1, modified),
+            spend(1, donor), spend(1, engaged), form(1, coa), form(1, modified),
         ],
         publish_extent=True,
     )
@@ -74,9 +65,6 @@ class ModifiedCompletion(Component):
 
 
 active = cell.stock(cytosol, "active_nata", U)
-loaded = cell.stock(cytosol, "nata_acetyl_coa", U)
-acetyl_coa = cell.stock(cytosol, "acetyl_coa", U)
-coa = cell.stock(cytosol, "coa", U)
 message = cell.stock(cytosol, "nata_client_mrna", U)
 engaged = cell.stock(cytosol, "nata_client_ribosomes", U)
 modified = cell.stock(cytosol, "ribosomes_with_nata_acetylated_client", U)
@@ -89,13 +77,13 @@ client = tr.Translation(
     message=message, free=tr.free, engaged=engaged, product=plain,
 ).named("translate_nata_clients")
 nata = NatA(
-    enzyme=active, donor=acetyl_coa, loaded=loaded, coa=coa, engaged=engaged, modified=modified,
+    enzyme=active, donor=acetyl_coa, coa=coa, engaged=engaged, modified=modified,
 )
 completion = ModifiedCompletion(modified=modified, free=tr.free, product=acetylated)
 parts: tuple[Component, ...] = (synthesis, loss, client, nata, completion)
-# Initially no tracked clients or loaded complexes. The finite donor cohort
+# Initially no tracked clients. The finite donor cohort
 # is cytosolic only, independent of the implicit nuclear histone donor.
 start: dict[Stock, Quantity] = {
-    active: 0.25 * U, loaded: 0 * U, acetyl_coa: 0.5 * U, coa: 0 * U,
+    active: 0.25 * U,
     message: 0 * U, engaged: 0 * U, modified: 0 * U, plain: 0 * U, acetylated: 0 * U,
 }
