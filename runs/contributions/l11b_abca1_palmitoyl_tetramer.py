@@ -62,7 +62,16 @@ l11_hhat uses for HHAT, so the two palmitoylation routes draw on
 palmitoyl-CoA on equal terms; the 1/(U U U T) four-partner association
 used for the other multi-subunit assemblies in this run; the l11_copii
 Budding and post-Golgi dispatch rates; and the 20 T surface lifetime
-l09_abca1 assumes. Limiting cases: palmitoylation is irreversible here,
+l09_abca1 assumes. Limiting cases: the effective ER DHHC8 activity
+this module declared has since been replaced, as the paragraph above asked:
+l08_zdhhc8 declares ZDHHC8 (Q9ULC8) for R-HSA-5682084 with apo and
+palmitoylated pools and runs the enzyme's own acylation, so the transfer
+step here now discharges four acyl-enzyme thioesters per chain and returns
+four apo enzymes instead of spending palmitoyl-CoA directly. The four
+palmitoyl-CoA and four CoA per chain are unchanged in total; they are now
+counted one step back, in the autoacylation that module owns, and so is
+the donor half-saturation. The route is no longer silent on the enzyme
+side, only on the chain. Further: palmitoylation is irreversible here,
 although PMID 19556522 calls it a dynamically regulated modification and
 no acyl-protein thioesterase acts on it in this cell, so the cycle is
 one-way and the modification cannot be reversed to release the particle's
@@ -75,8 +84,7 @@ supplied.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
-from runs.contributions.l01_naa80 import coa
-from runs.contributions.l03_bbox1 import acyl_c
+from runs.contributions.l08_zdhhc8 import apo as zdhhc8, loaded as palmitoyl_zdhhc8
 from runs.contributions.l09_abca1 import active as surface
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -97,13 +105,18 @@ class AbcaPalmitoylation(Component):
         "losing those sites reduces both its plasma membrane "
         "localisation and its lipid efflux to apolipoprotein A-I. All "
         "four sites are modified in one effective step, since no order "
-        "or per-site rate is reported, spending four palmitoyl-CoA and "
-        "releasing four CoA. Borrow the HHAT transfer scale of "
-        "l11_hhat, 1/(U T) at unit enzyme with a 1 U donor "
-        "half-saturation, so the two palmitoylation routes meet the "
-        "shared donor pool on equal terms. The transferase is read and "
-        "retained; its pool is an effective ER DHHC8 activity, since "
-        "ZDHHC8 is not declared in this cell. Irreversible here: no "
+        "or per-site rate is reported, spending four loaded enzymes and "
+        "returning four apo ones. Borrow the HHAT transfer scale of "
+        "l11_hhat, 1/(U T) at unit enzyme. The donor is now the "
+        "palmitoyl-ZDHHC8 thioester declared in l08_zdhhc8 for "
+        "R-HSA-5682084, not palmitoyl-CoA: that module runs the first "
+        "half-reaction and holds the donor half-saturation, so the term "
+        "is dropped here instead of applied twice, and this step is "
+        "first order in loaded enzyme and in chain, as the second "
+        "half-reaction of a ping-pong mechanism is. The enzyme is still "
+        "retained, now explicitly, by returning it to the apo pool. "
+        "Palmitoyl-CoA is still debited four times per chain and CoA "
+        "released four times, one step further back. Irreversible here: no "
         "acyl-protein thioesterase acts on these sites, so the dynamic "
         "regulation the paper describes is one-way in this model."
     )
@@ -113,7 +126,7 @@ class AbcaPalmitoylation(Component):
     released: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
-    modify = cycle(rate=activity * enzyme * chain * donor / (donor + 1 * U),
+    modify = cycle(rate=activity * enzyme * chain,
                    per_cycle=[move(1, chain, modified),
                               move(PALMITATES_PER_CHAIN, donor, released)],
                    publish_extent=True)
@@ -141,17 +154,21 @@ class AbcaTetramer(Component):
 
 # One ABCA1 chain per modified unit with four palmitates; four of each per
 # particle and in every state after it, plus one coat slot while in transit.
-enzyme, chain, modified, particle, loaded, outbound, golgi = states = tuple(
+chain, modified, particle, loaded, outbound, golgi = states = tuple(
     cell.stock(cytosol, name, U) for name in (
-        "er_active_zdhhc8", "er_abca1", "er_abca1_tetrapalmitoyl", "er_abca1_tetramer",
+        "er_abca1", "er_abca1_tetrapalmitoyl", "er_abca1_tetramer",
         "copii_abca1_tetramer", "outbound_abca1_tetramer", "golgi_abca1_tetramer",
     )
 )
 parts: tuple[Component, ...] = (
     # Palmitoylation competes with orphan loss on the unmodified chain.
     Access(pool=chain).named("l11b_er_abca1_access"),
-    AbcaPalmitoylation(enzyme=enzyme, chain=chain, donor=acyl_c, released=coa,
-                       modified=modified).named("l11b_abca1_palmitoylation"),
+    # The loaded enzyme is both the catalyst read here and the palmitate
+    # donor consumed: four thioesters are discharged per chain and four apo
+    # ZDHHC8 returned. l08_zdhhc8 owns both pools, their starting amounts,
+    # their allocation and the palmitoyl-CoA to CoA accounting of loading.
+    AbcaPalmitoylation(enzyme=palmitoyl_zdhhc8, chain=chain, donor=palmitoyl_zdhhc8,
+                       released=zdhhc8, modified=modified).named("l11b_abca1_palmitoylation"),
     AbcaTetramer(chain=modified, particle=particle).named("l11b_abca1_tetramer"),
     coat.Budding(cargo=particle, capacity=coat.free, loaded=loaded, outbound=outbound,
                  arrived=golgi).named("l11b_abca1_tetramer_export"),
@@ -164,12 +181,9 @@ parts: tuple[Component, ...] = (
         "Assume a 5 T orphan lifetime for the unmodified chain, the convention "
         "this cell uses for unassembled subunits. PMID 19556522 shows "
         "unpalmitoylated ABCA1 is mislocalised, not that it is less stable.")),
-    synthesis(enzyme, 0 * U / T, source=(
-        "Optional effective ER DHHC8 activity. Zero by default, which also "
-        "makes this route silent. PMID 19556522 shows more DHHC8 gives more "
-        "ABCA1 palmitoylation, which is the comparison this supports.")),
-    degradation(enzyme, 0.05 / T, source=(
-        "Borrow the 20 T active residence l11_hhat assumes for the other ER "
-        "palmitoyl transferase in this cell.")),
+    # The effective `er_active_zdhhc8` pool this module declared, with its
+    # own supply and loss, is gone: l08_zdhhc8 declares ZDHHC8 itself and
+    # owns its turnover. PMID 19556522's result that more DHHC8 gives more
+    # ABCA1 palmitoylation is now a comparison on that module's abundance.
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
