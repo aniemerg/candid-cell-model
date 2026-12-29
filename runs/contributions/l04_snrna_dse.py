@@ -18,9 +18,10 @@ far arrived only as a supplied pulse. Nuclear Sp1 is one shared pool
 
 Model. One effective DSE per gene cohort, for U1 and U2 only. A DSE
 is occupied when one Oct-1, one Sp1 and one ZNF143 unit bind
-together, and all three return on release. Occupied genes template
-extended snRNA from the shared productive Pol II share, feeding the
-existing Integrator step.
+together, and all three return on release. An occupied gene then
+loads SNAPc at its proximal element in l07_snrna_pse, and that
+loaded gene templates extended snRNA for the existing Integrator
+step. The templates moved there with that step.
 
 What limits. All three are needed, so the scarcest sets occupancy.
 Sp1 is the contested one: PDGFA, CDH1, CDH11, CCND1, FASN, MIER1 and
@@ -33,8 +34,8 @@ factor.
 Assumed. Joint binding in one step, cooperative as PMID 8668525
 suggests for Sp1 and Oct-1, with no partial states. Unoccupied genes
 give no output, an upper bound on DSE dependence. The proximal
-element, SNAPc and Pol II recruitment are absorbed in the template
-weight. POU2F2 and the other listed genes (U4, U4atac, U5, U11, U12)
+element and SNAPc are in l07_snrna_pse. Pol II recruitment is
+absorbed in the template weight. POU2F2 and the other listed genes (U4, U4atac, U5, U11, U12)
 are not resolved here and are unknown, not zero. Oct-1, ZNF143 and
 Sp1 default to zero, so the route is silent until they are supplied.
 No tested behavior is claimed.
@@ -90,13 +91,15 @@ u1_vacant, u1_bound, u2_vacant, u2_bound = sites = tuple(cell.stock(nucleus, key
     "u1_dse_vacant", "u1_dse_oct1_sp1_znf143", "u2_dse_vacant", "u2_dse_oct1_sp1_znf143",
 ))
 parts: tuple[Component, ...] = (
-    *(part for label, vacant, bound, product in (
-        ("u1", u1_vacant, u1_bound, cut.u1), ("u2", u2_vacant, u2_bound, cut.u2),
+    *(part for label, vacant, bound in (
+        ("u1", u1_vacant, u1_bound), ("u2", u2_vacant, u2_bound),
     ) for part in (
         DistalAssembly(oct=oct1, sp=sp1, staf=znf143, vacant=vacant, occupied=bound,
                        opened=ac.opened, closed=ac.closed).named(f"l04_{label}_dse_assembly"),
-        SnrnaTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                      available=bound, message=product).named(f"l04_{label}_dse_template"),
+        # Factor release here and SNAPc loading in l07_snrna_pse both draw
+        # the occupied gene. Its one policy sits here with the owner. The
+        # SnrnaTemplate instances moved to l07_snrna_pse with that step.
+        RemodelerAccess(pool=bound).named(f"l04_{label}_dse_occupied_access"),
     )),
     # Both gene cohorts and loss draw each factor owned here. Sp1 keeps
     # its one policy in l07_sp1.
