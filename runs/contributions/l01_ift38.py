@@ -16,6 +16,7 @@ Golgi-bound precursor in IFT20 totals. No extra tubulin flux assigned.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l08_ift20_release import mobile
 from runs.contributions.l08_iftb import IftBJoining, b2
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -39,5 +40,7 @@ parts: tuple[Component, ...] = (
     PeripheralAssembly(b1=ift54, b2=mobile, ready=pair20).named("ift54_20_pair"),
     PeripheralAssembly(b1=pair38, b2=pair20, ready=core).named("ift_b2_tetramer"),
     PeripheralAssembly(b1=core, b2=rest, ready=b2).named("ift_b2_completion"),
+    # One policy for the tetramer. l12_ift38_ift80 also draws on it.
+    Access(pool=core).named("ift_b2_tetramer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
