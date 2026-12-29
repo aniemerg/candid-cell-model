@@ -4,7 +4,7 @@ CPX-3272 Description (ECO:0000353) and roster O43482(2), Q6P0N0(2),
 Q9NYP9(4). Count intact Mis18 recruitment sets. Human HJURP-dependent
 Mis18 removal (Mol Cell, S1097276516001234) motivates a single-use license.
 A set moves to a refractory pool after deposition. These are closed
-structural cohorts over one renewal episode, with no new assembly.
+structural cohorts over one renewal episode, with optional soluble loading in l07_hjurp.
 
 Supply 1 U of vacant centromere positions in the early G1 scenario.
 Compare the licensed supply with a reduced Mis18 pool. Carry the resulting
@@ -30,6 +30,7 @@ class CentromereRenewal(Component):
     factor: Stock = reads_amount(U)
     licensed: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
     refractory: Stock = reads_amount(U)
     deposited: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
@@ -43,7 +44,7 @@ class CentromereRenewal(Component):
     )
     deposit = cycle(
         rate=delivery * licensed * cargo * (1 - mitotic),
-        per_cycle=[spend(1, licensed), spend(1, cargo), form(1, refractory), form(1, deposited)],
+        per_cycle=[spend(1, licensed), spend(1, cargo), form(1, refractory), form(1, deposited), form(2, released)],
         publish_extent=True,
     )
     present = flow(
@@ -56,14 +57,16 @@ vacancy = cell.stock(nucleus, "cenpa_renewal_positions", U)
 mis18 = cell.stock(nucleus, "mis18_recruitment_sets", U)
 licensed = cell.stock(nucleus, "mis18_licensed_positions", U)
 cargo = cell.stock(nucleus, "hjurp_cenpa_h4_cargo", U)
+# PMID 23771058. Count two released chains outside this loading window.
+released = cell.stock(nucleus, "released_hjurp_chains", U)
 refractory = cell.stock(nucleus, "mis18_refractory", U)
 deposited = cell.stock(nucleus, "cenpa_renewed_positions", U)
 start: dict[Stock, Quantity] = {
-    vacancy: 0 * U, mis18: 1 * U, licensed: 0 * U, cargo: 1 * U,
+    released: 0 * U, vacancy: 0 * U, mis18: 1 * U, licensed: 0 * U, cargo: 1 * U,
     refractory: 0 * U, deposited: 0 * U,
 }
 renewal = CentromereRenewal(
-    vacancy=vacancy, factor=mis18, licensed=licensed, cargo=cargo,
+    released=released, vacancy=vacancy, factor=mis18, licensed=licensed, cargo=cargo,
     refractory=refractory, deposited=deposited, competent=sites,
 )
 parts: tuple[Component, ...] = (renewal,)
