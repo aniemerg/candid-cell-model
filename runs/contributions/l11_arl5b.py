@@ -9,6 +9,7 @@ pulse for either ARL5B or GARP.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l08_bloc3 import BlocExchange
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,7 +54,11 @@ switch = BlocExchange(
 traffic = GarpRecruitment(active=active, soluble=soluble, membrane=membrane)
 supply = synthesis(gef, 0.1 * U / T, source="Synthetic active supply balanced at 1 U.")
 loss = degradation(gef, 0.1 / T, source="Borrow 10 T lifetime from l10_cyclase.")
-parts: tuple[Component, ...] = (switch, traffic, supply, loss)
+parts: tuple[Component, ...] = (
+    switch, traffic, supply, loss,
+    # Retirement and l09_flcn_checkpoint both draw on free Ragulator.
+    Access(pool=gef).named("arl5_ragulator_access"),
+)
 start: dict[Stock, Quantity] = {
     gef: 1 * U, resting: 0 * U, active: 0 * U, soluble: 1 * U, membrane: 0 * U,
 }
