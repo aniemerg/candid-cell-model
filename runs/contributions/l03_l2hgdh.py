@@ -8,6 +8,7 @@ replaceable cross-species hypothesis, without direct proton pumping.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
 from runs.contributions.l10_respiration import ubiquinol, ubiquinone
 from runs.expression_inventory import matrix
@@ -44,7 +45,12 @@ recovery = LHydroxyglutarateRecovery(
 )
 supply = synthesis(active, 0.05 * U / T, source="Assume balanced holoenzyme arrival at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume slow loss over a 20 T mean lifetime.")
-parts: tuple[Component, ...] = (recovery, supply, loss)
+# Matrix L-2-hydroxyglutarate is drawn by this repair and by the exit of
+# l03_l2hg_exchange.
+parts: tuple[Component, ...] = (
+    recovery, supply, loss,
+    Access(pool=substrate).named("matrix_l_2_hydroxyglutarate_access"),
+)
 # Compare a 1 U pulse against no added hydroxyacid at fixed TMLHE substrate.
 # recover.extent counts gross recovery even as hydroxylation spends it.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
