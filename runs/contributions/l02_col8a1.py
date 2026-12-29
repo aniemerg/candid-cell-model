@@ -10,6 +10,7 @@ each transport intermediate three, each loaded trimer one coat slot.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l02_col3a1 import ProcollagenHomotrimer
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,12 +38,17 @@ class TypeVIIICluster(Component):
 
 parts: tuple[Component, ...] = ()
 start: dict[Stock, Quantity] = {}
+# ER chains by gene, for the mixed trimers of l02_col8a2_mixed.
+chains: dict[str, Stock] = {}
 for gene in ("col8a1", "col8a2"):
     chain, folded, loaded, outbound, golgi, secreted, unit = states = tuple(
         cell.stock(cytosol, gene + "_" + label, U)
         for label in ("er_chain", "er_trimer", "loaded", "outbound", "golgi", "secreted", "cluster")
     )
+    chains[gene] = chain
     parts += (
+        # Homotrimers here and mixed trimers elsewhere draw on each chain.
+        Access(pool=chain).named(gene + "_chain_access"),
         TypeVIIITrimer(chain=chain, trimer=folded).named(gene + "_assembly"),
         Budding(cargo=folded, capacity=free, loaded=loaded, outbound=outbound,
                 arrived=golgi).named(gene + "_export"),
