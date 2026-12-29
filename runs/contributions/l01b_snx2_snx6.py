@@ -50,6 +50,8 @@ two, unit, carrier, traveling = states = tuple(cell.stock(cytosol, label, U) for
 parts: tuple[Component, ...] = (
     # Unit breakup and cargo packaging both draw on the assembled unit.
     Access(pool=unit).named("l01b_snx2_snx6_unit_access"),
+    # SNX6 here and SNX32 in l11_snx2_snx32 both pair with free SNX2.
+    Access(pool=two).named("endosomal_snx2_access"),
     EndosomalHeterodimer(receptor=two, sites=six, occupied=unit).named("l01b_snx2_snx6_pair"),
     Snx2Return(selected=route.held, nexin=unit, carrier=carrier, motor=route.dynein,
                scaffold=route.dynactin, traveling=traveling, lattice=route.polymer,
