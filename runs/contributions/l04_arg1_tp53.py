@@ -25,7 +25,7 @@ class ArgRepression(Component):
 
 vacant = cell.stock(nucleus, "arg1_vacant", U)
 bound = cell.stock(nucleus, "arg1_tp53", U)
-supply = next(p for p in arg.parts if isinstance(p, Synthesis) and p.protein == arg.arg1)
+supply = next(p for p in arg.parts if isinstance(p, Synthesis) and p.protein.key == arg.arg1.key)
 parts: tuple[Component, ...] = (
     sf.SFNBinding(free=sf.p53, vacant=vacant, bound=bound,
                   opened=ac.opened, closed=ac.closed).named("arg1_p53_binding"),
