@@ -15,6 +15,7 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l03_bbox1 import acyl_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l10_exchange import atp_c
 
@@ -61,7 +62,8 @@ reaction = DropletMobilization(
     ppi=ppi,
     atp=atp_c,
 )
-parts: tuple[Component, ...] = (reaction, *(
+# LIPE in l01_lipe and transacylation in l10_pnpla2_transacylase both draw on DAG.
+parts: tuple[Component, ...] = (reaction, Access(pool=dag).named("droplet_13_dag_access"), *(
     process for enzyme in (lipase, ligase,) for process in (
         synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
         degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
