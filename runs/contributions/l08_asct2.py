@@ -24,6 +24,13 @@ faces. A round of opposing neutral exchanges draws two Na while
 returning the two amino acids. Compare SHMT1 and pump demand at
 matched SNAT1 input and increasing external serine.
 
+MAR08733. PMC3773703, human ASCT2 in oocytes,
+external glutamine or alanine promoted D-serine efflux. Use that
+carrier in a retinal glial pulse. Compare external D-serine for
+GluD2 with varied glutamine and fixed SRR input. Keep L-serine
+separate. Assume tenfold weaker internal access for D-serine
+than for L-serine and the same inward Na coupling as for L-serine.
+
 MAR05627 adds asparagine as a second glutamine counter-solute.
 PMC7360689 Fig 3B shows both serine and asparagine uptake against
 internal glutamine. Assume the GEM amino acid pairing also works
@@ -36,6 +43,8 @@ from runs.contributions import l11_copii as coat
 from runs.contributions.l04_tead1 import precursor
 from runs.contributions.l05_snat1 import glutamine, outside
 from runs.contributions.l06_asct1 import serine, outside as ser_out
+from runs.contributions.l08_grid2 import outside as ds_out
+from runs.contributions.l10_srr import d_serine
 from runs.contributions.l08_atb_histidine import asn, asn_out
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_lat2 import alanine, outside_ala
@@ -60,6 +69,9 @@ class AsctTwo(Component):
     qo: Stock = reads_amount(U)
     si: Stock = reads_amount(U)
     so: Stock = reads_amount(U)
+    di: Stock = reads_amount(U)
+    do: Stock = reads_amount(U)
+    kd = parameter(0.77 * U, within=(0.001, 1000))
     xi: Stock = reads_amount(U)
     xo: Stock = reads_amount(U)
     ni: Stock = reads_amount(U)
@@ -74,8 +86,17 @@ class AsctTwo(Component):
     _qo = qo / (0.3 * U)
     _so = so / (0.077 * U)
     _si = si / (0.077 * U)
+    _di = di / kd
     _xi = xi / (0.3 * U)
-    _capacity = turnover * _active / (1 + _ao + _qo + _so) / (1 + _si + _qi + _xi)
+    _capacity = turnover * _active / (1 + _ao + _qo + _so) / (1 + _si + _qi + _xi + _di)
+    give_d_serine = cycle(
+        rate=_capacity * _qo * _di,
+        per_cycle=[move(1, qo, qi), move(1, di, do), move(1, no, ni)], publish_extent=True,
+    )
+    give_d_for_ala = cycle(
+        rate=_capacity * _ao * _di,
+        per_cycle=[move(1, ao, ai), move(1, di, do), move(1, no, ni)], publish_extent=True,
+    )
     take_serine = cycle(
         rate=_capacity * _so * _qi,
         per_cycle=[move(1, so, si), move(1, qi, qo), move(1, no, ni)], publish_extent=True,
@@ -100,7 +121,7 @@ er, loaded, outbound, golgi, surface = (
 )
 route = AsctTwo(chain=precursor, assembled=er, surface=surface, ai=alanine, ao=outside_ala,
                 qi=glutamine, qo=outside, ni=sodium_in, no=sodium_out, si=serine, so=ser_out,
-                xi=asn, xo=asn_out)
+                xi=asn, xo=asn_out, di=d_serine, do=ds_out)
 parts: tuple[Component, ...] = (
     route,
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
