@@ -44,8 +44,14 @@ class MatrixMalateExchange(Component):
 active = cell.stock(matrix, "active_mdh2", U)
 exchange = MatrixMalateExchange(enzyme=active, malate=malate, oaa=oxaloacetate,
                                 oxidized=nad, reduced=nadh)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced delivery of active matrix MDH2.")
-loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T GOT2 lifetime.")
+# Measured: non-dividing primary human hepatocyte MDH2 half-lives 106.421
+# and 103.49 h (Mathieson et al., PMID 29449567, row 2600, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 20 T GOT2 lifetime.
+# UniProt P40926 calls MDH2 a homodimer; dimer closure is not resolved
+# here, so one U is one working dimer as before.
+retirement = 0.693147 / (104.9555 * 6 * T)
+supply = synthesis(active, retirement * (1 * U), source="Assume balanced delivery of active matrix MDH2.")
+loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 2600.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
 # Matrix malate arrives by SLC25A1 exchange or OAA reduction.
 start: dict[Stock, Quantity] = {active: 1 * U}
