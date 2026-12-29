@@ -63,6 +63,8 @@ end, factor, protected, anchored = (
 parts: tuple[Component, ...] = (
     LoadMyomegalin(scaffold=docked, partner=myomegalin, assembled=ready),
     Access(pool=ready).named("myomegalin_scaffold_access"),
+    # AKAP450 loading here and unpaired loss (l01b_pde4dip_akap9) both draw on free myomegalin.
+    Access(pool=myomegalin).named("camsap2_myomegalin_access"),
     Access(pool=protected).named("camsap2_end_access"),
     MinusEndCapture(end=end, lattice=polymer, factor=factor, protected=protected,
                     golgi=ready, anchored=anchored),
