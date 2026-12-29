@@ -39,6 +39,7 @@ complex. Implemented and parsed only, not run.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l05_nmd3 import npm1
 from runs.contributions.l07_hmgn3 import NucleosomeContact
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_tfap2a import dimer
 from runs.nuclear_inventory import cell, nucleus
 
@@ -53,8 +54,10 @@ class CorepressorPair(NucleosomeContact):
 
 held = cell.stock(nucleus, "tfap2a_homodimer_npm1", U)
 # The dimer and shuttling NPM1 each have one policy with their owners
-# (l07_tfap2a, l05_rps9). The complex is drawn only by its release.
+# (l07_tfap2a, l05_rps9). Release here and the HSPD1 promoter contact
+# of l04_hspd1_npm1 both draw the complex, so its one policy sits here.
 parts: tuple[Component, ...] = (
     CorepressorPair(reader=npm1, free=dimer, bound=held).named("l07b_tfap2a_npm1_pair"),
+    RemodelerAccess(pool=held).named("l07b_tfap2a_npm1_access"),
 )
 start: dict[Stock, Quantity] = {held: 0 * U}
