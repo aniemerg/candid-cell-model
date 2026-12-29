@@ -36,5 +36,8 @@ parts: tuple[Component, ...] = (
     TleContact(reader=tetramer, free=site, bound=tbl_bound).named("tle1_tbl"),
     RemodelerAccess(pool=vacant).named("axin2_tcf_access"),
     RemodelerAccess(pool=tetramer).named("tle1_tetramer_access"),
+    # TLE1 release here and HDAC1 docking in l04_tle_hdac1 both draw on the blocked states.
+    RemodelerAccess(pool=axin_bound).named("axin2_tcf_tle1_access"),
+    RemodelerAccess(pool=tbl_bound).named("tbl_tcf7l2_tle1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (tetramer, axin_bound, tbl_bound)}
