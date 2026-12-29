@@ -32,6 +32,8 @@ parts: tuple[Component, ...] = (
     Cin85Selection(inhibitor=free, partner=held, bound=blocked).named("cin85_shkbp1"),
     Cin85Selection(inhibitor=engaged, partner=held, bound=recruited).named("cin85_cbl_egfr"),
     Access(pool=held).named("cin85_sh3gl2_access"),
+    # l09_cbl_cin85 marks CIN85 in the recruited complex beside its release. One policy, here.
+    Access(pool=recruited).named("egfr_cbl_cin85_sh3gl2_access"),
     Access(pool=free).named("shkbp1_access"),
     synthesis(free, 0 * U / T, source="Optional membrane-accessible SHKBP1 pulse."),
     degradation(free, 0.1 / T, source="Borrow c-Cbl 10 T free lifetime."),
