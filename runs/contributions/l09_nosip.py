@@ -46,6 +46,8 @@ parts: tuple[Component, ...] = (
     UbcH5cCharging(e1=e1, free=idle, ub=ubiquitin, atp=atp_c, charged=loaded, amp=amp, ppi=ppi),
     PP2AMarking(ligase=ligase, donor=loaded, discharged=idle, active=holo, masked=masked, ub=ubiquitin),
     Access(pool=idle).named("nuclear_ube2d3_access"),
+    # Loss here and export in l11_nosip_nos3 both draw on the nuclear ligase.
+    Access(pool=ligase).named("nuclear_nosip_access"),
     *(synthesis(s, 0 * U / T, source="Optional nuclear pulse without replenishment.")
       for s in (idle, ligase)),
     *(degradation(s, 0.1 / T, source="Borrow free nuclear UBE2D1 lifetime of 10 T.")
