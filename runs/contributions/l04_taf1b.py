@@ -5,7 +5,7 @@ and K443ac. Only the optional mitotic kinase opens this branch.
 Reserve the matched promoter opportunity through a transient pT852
 state, with no claim of continued DNA contact. Track acetyl counts
 without assigning order. Assume a short mitotic entry window before
-CDC14B and PCAF restoration. Complete repression is terminal here.
+CDC14B and PCAF restoration. Exit is resolved by l04_sl1_return.
 
 Compare matched CDK1:cyclin B pulses with different available SIRT1
 for fully repressed slots, NAD salvage and acetyl-ADPR production.
