@@ -8,6 +8,8 @@ and scission. No peroxisomal sites included.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_prkaa2_acc2 import active as muscle
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_ampk_eef2k import AMPKInput, amp
 from runs.contributions.l05_gamma1 import active as kinase
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -21,6 +23,16 @@ class MffMark(AMPKInput):
         "demand per site from l05_ampk_eef2k. Pool both single "
         "marks. Double the first slope for two independent "
         "equally accessible sites. Ignore phosphate removal."
+    )
+
+
+class MuscleMffMark(AMPKInput):
+    source = (
+        "OPM-Q9UGI9-Q9GZY8. PRKAG3 regulates the alpha2:beta2:gamma3 "
+        "trimer. Transfer by alpha2 as above is assumed. PMID 26542978 "
+        "motivates omitting direct AMP enhancement while preserving "
+        "nucleotide protection in l03_prkaa2_acc2. Use the same basal "
+        "slope as for gamma1 at each site."
     )
 
 
@@ -52,6 +64,12 @@ parts: tuple[Component, ...] = (
             signal=amp, boost=9, activity=0.8 / (U * U * T)).named("mff_first"),
     MffMark(trimer=kinase, kinase=one, marked=two, atp=atp_c, adp=adp_c,
             signal=amp, boost=9).named("mff_second"),
+    MuscleMffMark(trimer=muscle, kinase=plain, marked=one, atp=atp_c, adp=adp_c,
+                  signal=amp, boost=0, activity=0.8 / (U * U * T)).named("gamma3_mff_first"),
+    MuscleMffMark(trimer=muscle, kinase=one, marked=two, atp=atp_c, adp=adp_c,
+                  signal=amp, boost=0).named("gamma3_mff_second"),
+    Access(pool=plain).named("mff_unmarked_access"),
+    Access(pool=one).named("mff_single_access"),
     RecruitDrp(receptor=two, soluble=drp1, bound=docked),
 )
 # At equal MFF vary the LKB1-responsive gamma1 cohort and compare
