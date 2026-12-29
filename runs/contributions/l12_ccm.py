@@ -7,6 +7,7 @@ Conserve structural proteins during this short redistribution interval.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_krit1 import krit
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -45,7 +46,8 @@ class JunctionalCapture(Component):
 scaffold = cell.stock(cytosol, "ccm2_pdcd10_scaffold", U)
 junction = cell.stock(cytosol, "junctional_cpx984", U)
 capture = JunctionalCapture(mobile=krit, scaffold=scaffold, junction=junction)
-parts: tuple[Component, ...] = (capture,)
+# The scaffold also joins HEG1-anchored KRIT1 in l05_heg1. One policy, owned here.
+parts: tuple[Component, ...] = (capture, Access(pool=scaffold).named("l12_ccm2_pdcd10_scaffold_access"))
 # Supply this optional scaffold alongside the KRIT1 cohort for the endothelial case.
 # Without an added cohort the pre-existing ICAP1 comparison is unchanged.
 start: dict[Stock, Quantity] = {scaffold: 0 * U, junction: 0 * U}
