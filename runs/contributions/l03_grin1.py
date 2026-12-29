@@ -9,6 +9,7 @@ sensors read the resulting stock.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
 from runs.contributions.l01_cardiac import calcium
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_eaat2 import outside
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
@@ -63,7 +64,12 @@ delivery = coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12a_de
 # the GluN2D (l08_grin2d) and GluN2B (l11b_glun2b_assembly) pairings all draw
 # on it. Its single allocation policy is grin1_pairing_access, declared in
 # l08_grin2d; no second one belongs here.
-parts: tuple[Component, ...] = (activation, export, delivery)
+parts: tuple[Component, ...] = (
+    activation, export, delivery,
+    # Completion of a GluN2A receptor here and the cross-pairing of
+    # l11b_glun2a2c_triheteromer both draw on the GluN1:GluN2A heterodimer.
+    Access(pool=pair).named("glun12a_pair_access"),
+)
 # Optional stable subunit and coagonist pulses. Vary GluN1 at fixed GluN2A.
 start: dict[Stock, Quantity] = {
     stock: 0 * U for stock in (one, two, glycine, pair, er, loaded, outbound, golgi, closed, opened)
