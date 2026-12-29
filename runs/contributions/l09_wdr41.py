@@ -1,13 +1,15 @@
 """PMID 31851326. Lysosomal PQLC2 recruits C9orf72-SMCR8-WDR41
 during cationic amino acid scarcity. Q6ZP29. Histidine now
 competes with proton-coupled PHT1, lysine feeds KARS1. Keep the existing ARF1
-GAP assignment. Assume a lysosome-bound complex loses access to
+GAP assignment. Digested cargo supplies the lumenal lysine and arginine
+(l09_ppt1). Assume a lysosome-bound complex loses access to
 Golgi ARF1 until release. Compare COPI return and TM4SF5 loading
 at fixed total arginine. Count held in both protein balances.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_slc25a29 import lys_c
 from runs.contributions.l08_pht1 import lumen as his_l, his, acid
+from runs.contributions.l09_ppt1 import lysosomal_lysine as lys_l
 from runs.contributions.l09_tm4sf5 import arginine, lumen, lysosome
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_arf1 import gap
@@ -59,7 +61,6 @@ class Picklock(Component):
     release = cycle(rate=off * held, per_cycle=[move(1, held, carrier), form(1, enzyme)])
 
 
-lys_l = cell.stock(lysosome, "lysine", U)
 pqlc2 = cell.stock(lysosome, "available_pqlc2", U)
 held = cell.stock(lysosome, "pqlc2_wdr41_smcr8_c9orf72", U)
 parts: tuple[Component, ...] = (
@@ -72,4 +73,4 @@ parts: tuple[Component, ...] = (
     synthesis(pqlc2, 0 * U / T, source="Optional lysosome-localized PQLC2 cohort."),
     degradation(pqlc2, 0.05 / T, source="Borrow free PHT1 lifetime of 20 T."),
 )
-start: dict[Stock, Quantity] = {lys_l: 0 * U, pqlc2: 0 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {pqlc2: 0 * U, held: 0 * U}
