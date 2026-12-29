@@ -10,7 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l01_hsd17b4 import keto
 from runs.contributions.l05_catalase import peroxisome
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class PeroxisomalCoARecovery(Component):
@@ -54,7 +54,7 @@ reaction = PeroxisomalCoARecovery(thioesterase=acot4, thiolase=acaa1, succinyl=s
                                   shortened=shortened, acetyl=acetyl)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(acot4, 0.05 * U / T, source="Assume balanced mature ACOT4 import as for HSD17B4."),
+    # l08_pts1 supplies ACOT4 through PEX5.
     # l08_pts2 supplies ACAA1 through PEX7 and PEX5L.
     *(degradation(e, 0.05 / T, source="Borrow 20 T HSD17B4 lifetime.") for e in (acot4, acaa1)),
 )
