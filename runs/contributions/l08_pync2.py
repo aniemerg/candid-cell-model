@@ -1,16 +1,19 @@
 """Human-GEM MAR20136 SLC25A36. PMID 25320081 human
 reconstitution supports pyrimidine exchange. Borrow this model's
-specific dCMP pair and reversibility, with no assumption that the
+specific dCMP and dCTP (MAR20134) pairs and reversibility, with no assumption that the
 reported CTP self-exchange rates apply. Reuse the carrier of
 l03_slc25a36. Omit electrogenic costs at fixed membrane conditions.
 
 Compare mitochondrial RNA incorporation during matched CTP pulses
 with varied TK2 deoxycytidine input. Every CTP delivered removes
-one matrix dCMP and supplies cytosolic DCTD and CMPK1. Balance
+one matrix dCMP or dCTP. Reverse exchange can supply POLG from
+cytosolic dCTP, drawing from the DCTD activator pool. Balance
 ribo- and deoxynucleotides separately with their conversions.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
-from runs.contributions.l01_dctd import dcmp as cyt
+from runs.contributions.l01_dctd import dcmp as cyt, dctp
+from runs.contributions.l03_polg2 import dctp as matrix_dctp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_slc25a36 import active, ctp, ctp_m, cmp_m
 from runs.contributions.l05_tk2 import dcmp
 
@@ -28,12 +31,17 @@ class PyrimidineSwap(Component):
     co: Stock = reads_amount(U)
     di: Stock = reads_amount(U)
     do: Stock = reads_amount(U)
+    ti: Stock = reads_amount(U)
+    to: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _rate = turnover * carrier / (1 + cmp / (1 * U)) / (1 * U + ci + di) / (1 * U + co + do)
+    _rate = turnover * carrier / (1 + cmp / (1 * U)) / (1 * U + ci + di + ti) / (1 * U + co + do + to)
+    release_dctp = cycle(rate=_rate * co * ti, per_cycle=[move(1, co, ci), move(1, ti, to)], publish_extent=True)
+    import_dctp = cycle(rate=_rate * ci * to, per_cycle=[move(1, ci, co), move(1, to, ti)], publish_extent=True)
     deliver = cycle(rate=_rate * co * di, per_cycle=[move(1, co, ci), move(1, di, do)], publish_extent=True)
     return_ctp = cycle(rate=_rate * ci * do, per_cycle=[move(1, ci, co), move(1, do, di)], publish_extent=True)
 
 
-route = PyrimidineSwap(carrier=active, cmp=cmp_m, ci=ctp_m, co=ctp, di=dcmp, do=cyt)
-parts: tuple[Component, ...] = (route,)
+route = PyrimidineSwap(carrier=active, cmp=cmp_m, ci=ctp_m, co=ctp, di=dcmp, do=cyt,
+                       ti=matrix_dctp, to=dctp)
+parts: tuple[Component, ...] = (route, Access(pool=matrix_dctp).named("matrix_dctp_access"))
 start: dict[Stock, Quantity] = {}
