@@ -9,6 +9,7 @@ available for activation, with no assumed conversion yield to acetyl-CoA.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l01_aspg import asp as aspartate
 from runs.contributions.l06_acy1 import acetate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -38,7 +39,6 @@ class Aspartoacylase(Component):
 
 
 naa = cell.stock(cytosol, "n_acetylaspartate", U)
-aspartate = cell.stock(cytosol, "l_aspartate", U)
 active = cell.stock(cytosol, "active_aspa", U)
 reaction = Aspartoacylase(enzyme=active, naa=naa, acetate=acetate, aspartate=aspartate)
 parts: tuple[Component, ...] = (
@@ -47,4 +47,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T mean lifetime including activity loss."),
 )
 # Add an NAA pulse to isolate release via reaction.hydrolyze.extent.
-start: dict[Stock, Quantity] = {active: 0.25 * U, naa: 0 * U, aspartate: 0 * U}
+start: dict[Stock, Quantity] = {active: 0.25 * U, naa: 0 * U}
