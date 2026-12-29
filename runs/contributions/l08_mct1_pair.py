@@ -181,7 +181,7 @@ route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_
                     xi=hydroxy, xo=alpha_out, di=d_lactate, do=d_out)
 parts: tuple[Component, ...] = (
     NeutralAcidTransfer(cyt=butyrate, matrix=matrix_butyrate).named("matrix_butyrate_transfer"),
-    Access(pool=matrix_butyrate).named("matrix_butyrate_access"),
+    # l03_acsm1 allocates matrix butyrate across both ligases and return.
     Access(pool=but_out).named("external_butyrate_access"),
     Access(pool=butyrate).named("cytosolic_butyrate_access"),
     route, Access(pool=succinate).named("cytosolic_succinate_access"),
