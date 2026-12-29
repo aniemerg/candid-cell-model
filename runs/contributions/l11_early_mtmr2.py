@@ -5,9 +5,10 @@ delivered to PIP4Ks. Count one lipid per intermediate, one ATP
 per 5-phosphorylation and one Pi liberated per 3-hydrolysis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
-from runs.contributions.l03_mtmr6 import kinase, bis, five, plain, atp_c, adp_c, phosphate_c
+from runs.contributions.l03_mtmr6 import kinase, bis, five, atp_c, adp_c, phosphate_c
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_inpp4a import product, gtp
+from runs.contributions.l11_inpp5f import cleared as base
 from runs.contributions.l11_mtmr2 import enzyme
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -32,7 +33,6 @@ class EarlyBranch(Component):
     base: Stock = reads_amount(U)
     late_pair: Stock = reads_amount(U)
     late_remaining: Stock = reads_amount(U)
-    late_base: Stock = reads_amount(U)
     rab: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
@@ -52,15 +52,15 @@ class EarlyBranch(Component):
     strip = cycle(rate=_hazard * mono, per_cycle=[move(1, mono, base), form(1, pi)])
     carry_pair = flow(source=pair, target=late_pair, rate=mature * rab * pair)
     carry_five = flow(source=remaining, target=late_remaining, rate=mature * rab * remaining)
-    carry_base = flow(source=base, target=late_base, rate=mature * rab * base)
 
 
-local, pair, remaining, base = (cell.stock(cytosol, "early_endosomal_" + name, U)
-                                for name in ("mtmr2", "pi35p2", "pi5p", "pi"))
+local, pair, remaining = (cell.stock(cytosol, "early_endosomal_" + name, U)
+                                for name in ("mtmr2", "pi35p2", "pi5p"))
 parts: tuple[Component, ...] = (
     Access(pool=enzyme).named("mobile_mtmr2_access"),
     EarlyBranch(mobile=enzyme, local=local, writer=kinase, mono=product, pair=pair,
                 remaining=remaining, base=base, late_pair=bis, late_remaining=five,
-                late_base=plain, rab=gtp, donor=atp_c, released=adp_c, pi=phosphate_c),
+                rab=gtp, donor=atp_c, released=adp_c, pi=phosphate_c),
 )
-start: dict[Stock, Quantity] = {stock: 0 * U for stock in (local, pair, remaining, base)}
+start: dict[Stock, Quantity] = {stock: 0 * U for stock in (local, pair, remaining)}
+
