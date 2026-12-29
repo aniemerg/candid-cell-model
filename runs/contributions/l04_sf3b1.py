@@ -25,3 +25,31 @@ core = cell.stock(nucleus, "sf3b1_sf3b3_sf3b5_phf5a", U)
 delivered = cell.stock(nucleus, "delivered_sf3b2_sf3b4", U)
 parts: tuple[Component, ...] = (Sf3bCompletion(core=core, cargo=delivered, product=sf3b),)
 start: dict[Stock, Quantity] = {core: 1 * U, delivered: 0 * U}
+
+
+class Sf3bCoreAssembly(Component):
+    source = (
+        "O75533/Q7RTV0, PMID 27720643. Resolve PHF5A contact "
+        "with the SF3B1 HEAT domain and require SF3B3 plus SF3B5 "
+        "to enter the existing core. Pool transient intermediates "
+        "without inferring a stable binary pair. Assume 1 T per "
+        "unit partner set as for SF3B2 incorporation."
+    )
+    scaffold: Stock = reads_amount(U)
+    pocket: Stock = reads_amount(U)
+    third: Stock = reads_amount(U)
+    fifth: Stock = reads_amount(U)
+    assembled: Stock = reads_amount(U)
+    capture = parameter(1 / (U * U * U * T), nonnegative=True)
+    join = cycle(rate=capture * scaffold * pocket * third * fifth,
+                 per_cycle=[move(1, scaffold, assembled), spend(1, pocket),
+                            spend(1, third), spend(1, fifth)], publish_extent=True)
+
+
+# Compare PHF5A availability in place of equal preassembled core.
+# One copy of each partner stays associated through U2 delivery.
+sf3b1, phf5a, sf3b3, sf3b5 = (
+    cell.stock(nucleus, key, U) for key in ("free_sf3b1", "free_phf5a", "free_sf3b3", "free_sf3b5")
+)
+parts += (Sf3bCoreAssembly(scaffold=sf3b1, pocket=phf5a, third=sf3b3, fifth=sf3b5, assembled=core),)
+start.update({s: 0 * U for s in (sf3b1, phf5a, sf3b3, sf3b5)})
