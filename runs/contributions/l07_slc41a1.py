@@ -7,6 +7,7 @@ directions. Equal effective volumes and ideal activities as in l10_nak.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l10_nak import sodium_in, sodium_out
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -43,6 +44,9 @@ mg_in = cell.stock(cytosol, "free_magnesium", U)
 mg_out = cell.stock(cytosol, "free_magnesium_outside", U)
 surface = cell.stock(cytosol, "surface_slc41a1", U)
 parts: tuple[Component, ...] = (
+    # Export here and the NMNAT2 cofactor loading of l11b_nmnat2_magnesium
+    # both draw on cytosolic free magnesium.
+    Access(pool=mg_in).named("free_magnesium_access"),
     MagnesiumExchange(carrier=surface, ni=sodium_in, no=sodium_out, mi=mg_in, mo=mg_out),
     synthesis(surface, 0.05 * U / T, source="Assume combined translation and insertion."),
     degradation(surface, 0.05 / T, source="Assume 20 T mean active residence."),
