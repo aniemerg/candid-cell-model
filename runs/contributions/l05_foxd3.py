@@ -42,10 +42,8 @@ parts: tuple[Component, ...] = (
     Access(pool=locus.available).named("mitf_m_promoter_access"),
     PaxOutput(site=occupied, active=m.ac.productive, opened=m.ac.opened, closed=m.ac.closed,
               actb=m.tx.actb_available, aldh2=m.tx.aldh2_available, rna=locus.rna),
-    *(rule for stock, label in ((pax3, "pax3"), (foxd3, "foxd3")) for rule in (
-        Access(pool=stock).named(label + "_access"),
-        synthesis(stock, 0 * U / T, source="Optional nuclear input."),
-        degradation(stock, 0.1 / T, source="Borrow free ALX3 lifetime."),
-    )),
-)
+    Access(pool=pax3).named("pax3_access"),
+    Access(pool=foxd3).named("foxd3_access"),
+    synthesis(pax3, 0 * U / T, source="Optional nuclear PAX3 input."),
+    *(degradation(stock, 0.1 / T, source="Borrow free ALX3 lifetime.") for stock in (pax3, foxd3)),)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (pax3, foxd3, pair, occupied)}
