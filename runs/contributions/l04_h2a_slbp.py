@@ -1,7 +1,7 @@
 """Replication-dependent H2A cohort, separate from the H4 pulse.
 
 R-HSA-77584 and PMID 10207079 (mouse H2a-614 substrate, human SLBP)
-motivate an SLBP-facilitated U7 route. Follow only this fraction, omitting
+motivate an SLBP-facilitated U7 route. Also allow
 residual processing without SLBP. R-HSA-77585 and PMID 16714279
 (human ZFP100 binding to Lsm11 and histone reporter processing)
 support bridging U7 to the occupied stem-loop. Lump ZFP100 association
@@ -13,7 +13,7 @@ Assume rapid nuclear return after message inactivation. An H2A input
 can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
 in each bound precursor, recruited, mature, loaded, docked and translatable message.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l04_cpsf6 as cpsf, l04_nxf1 as tap, l12_lsm11 as u7
 from runs.contributions.l08_nup98 import resident, primed
 from runs.contributions import translation as tr
@@ -33,6 +33,22 @@ class H2AProcessing(Component):
     particle: Stock = reads_amount(U)
     bridge: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
+    direct: Stock = reads_amount(U)
+    bare: Stock = reads_amount(U)
+    # R-HSA-111438, PMID 11782445. Track the ZFP100-associated U7
+    # fraction without requiring a bridge contact to SLBP. PMID 10207079
+    # reports residual 5-10% processing in mouse H2a-614 extract assays.
+    # Assume a slower encounter for a compatible human H2A cohort,
+    # not a kinetic fit to that endpoint. Allow later stem-loop capture
+    # before export. Compare low and unit SLBP at fixed precursor pulse,
+    # counting direct in both U7 and bridge totals, bare in cleaved RNA.
+    # Proportional access up to two unit encounters per T.
+    direct_rate = parameter(0.1 / (U * U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    precursors = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    particles = share(particle, capacity=ceiling * particle, grant=proportional)
+    bridges = share(bridge, capacity=ceiling * bridge, grant=proportional)
+    factors = share(factor, capacity=ceiling * factor, grant=proportional)
     additional: Stock = reads_amount(U)
     nuclease: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
@@ -72,6 +88,18 @@ class H2AProcessing(Component):
         per_cycle=[spend(1, particle), spend(1, bridge), spend(1, bound), form(1, recruited)],
         publish_extent=True,
     )
+    pair = cycle(
+        rate=direct_rate * particle * bridge * precursor,
+        per_cycle=[spend(1, particle), spend(1, bridge), spend(1, precursor), form(1, direct)],
+        publish_extent=True,
+    )
+    cut = cycle(
+        rate=cleavage * nuclease * direct,
+        per_cycle=[spend(1, direct), form(1, bare), form(1, fragment),
+                   form(1, particle), form(1, bridge)],
+    )
+    recover = cycle(rate=association * bare * factor,
+                    per_cycle=[spend(1, bare), spend(1, factor), form(1, mature)])
     process = cycle(
         rate=(cleavage * nuclease + alternate * additional) * recruited,
         per_cycle=[spend(1, recruited), form(1, mature), form(1, fragment),
@@ -91,6 +119,8 @@ class H2AProcessing(Component):
 mblac1 = cell.stock(nucleus, "active_mblac1", U)
 bridge = cell.stock(nucleus, "free_znf473", U)
 recruited = cell.stock(nucleus, "u7_znf473_slbp_h2a", U)
+direct = cell.stock(nucleus, "u7_znf473_h2a_without_slbp", U)
+bare = cell.stock(nucleus, "cleaved_h2a_without_slbp", U)
 slbp = cell.stock(nucleus, "free_slbp", U)
 precursor = cell.stock(nucleus, "canonical_h2a_pre_mrna", U)
 bound = cell.stock(nucleus, "slbp_h2a_pre_mrna", U)
@@ -104,7 +134,7 @@ engaged = cell.stock(cytosol, "canonical_h2a_ribosomes", U)
 protein = cell.stock(cytosol, "new_soluble_canonical_h2a", U)
 parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
-                  bridge=bridge, recruited=recruited,
+                  bridge=bridge, recruited=recruited, direct=direct, bare=bare,
                   additional=mblac1, nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
                   resident=resident, primed=primed, docked=docked,
                   loaded=loaded, template=template, inactive=inactive),
@@ -115,6 +145,7 @@ parts: tuple[Component, ...] = (
     degradation(protein, 0.1 / T, source="Borrow soluble H4 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
+    direct: 0 * U, bare: 0 * U,
     mblac1: 0 * U, bridge: 1 * U, recruited: 0 * U,
     slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
     loaded: 0 * U, docked: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
