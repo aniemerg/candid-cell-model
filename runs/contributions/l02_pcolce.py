@@ -11,7 +11,7 @@ from cellmodel import (
 )
 from runs.contributions import l01_pcolce2 as basal, l02_plod2 as hydroxy, l02_fkbp14 as third
 from runs.contributions.l02_fkbp10 import secreted
-from runs.contributions.l02_hydroxyallysine import tip
+from runs.contributions.l02_adamts2 import pn_hyl, pn_lys
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -66,8 +66,8 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 for label, substrate, product, fragment in (
-    ("i_lys", secreted, basal.collagen, basal.fragment),
-    ("i_hyl", hydroxy.secreted, tip, basal.fragment),
+    ("i_lys", secreted, pn_lys, basal.fragment),
+    ("i_hyl", hydroxy.secreted, pn_hyl, basal.fragment),
     ("iii", third.secreted, third.cleaved, third.fragment),
 ):
     bound = cell.stock(cytosol, "pcpe1_procollagen_" + label, U)
