@@ -38,6 +38,10 @@ parts: tuple[Component, ...] = (
     SnoNRepression(trimer=occupied, ski=snon, repressed=repressed, ligase=active,
                    donor=nuclear_donor, ub=ubiquitin, tagged=tagged),
     Access(pool=repressed).named("skil_reporter_access"),
+    # Free SnoN has a second draw from the SMAD3:SMAD4 trimer in
+    # l04b_skil_ncor_smad, so its one policy is published here with the
+    # declaration, as l09_rnf111 does for free SKI.
+    Access(pool=snon).named("free_skil_access"),
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_skil"),
     Process(bound=busy, free=nuclear_slots, products=products).named("process_skil"),
 )
