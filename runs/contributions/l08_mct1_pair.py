@@ -1,8 +1,8 @@
 """Human-GEM MAR06031, MAR06001 MAR06015 MAR06016 and MAR06038. PMID 22878645, expressed MCT1 transports
 both acetate and formate in oocytes. This does not establish an
 obligatory exchange. Approximate a pair of opposite proton-coupled
-trips as a single event, cancelling the proton movements. Omit
-unpaired short-chain acid transport. Compare acetate for ACSS2
+trips as a single event, cancelling the proton movements. Restrict
+acetate and formate to paired transport. Compare acetate for ACSS2
 as external formate varies with an equal lactate load. Each acid
 is separately conserved between cytosol and bath.
 
@@ -36,6 +36,12 @@ acetate. Follow ACOT9-derived C4 through cytosol to bath, counting
 one formate returning per paired export. Matrix passage approximates
 butyric acid (pKa ~4.82) by the acetate partition and permeability.
 Compare ACSM6 charging at different extracellular formate amounts.
+
+MAR06027. PMC6333934, colonic H-coupled MCT1 uptake of
+butyrate. Retain the existing butyrate scale and permit return
+of the empty carrier, with no assumed AKG translocation. Compare
+matrix C4 availability under an acid gradient without formate.
+Each unpaired net entry transfers one proton to the cytosol.
 
 MAR06006 couples LDHB-derived S-2-hydroxybutyrate to ketone
 uptake. Borrow the racemate comparison scale of 2.6 mM in the
@@ -113,6 +119,10 @@ class PairedTrips(Component):
     _out = 1 + do / kd + xo / kx + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
     _single = 2 * pair_rate * active * _free / _in / _out
+    c4_entry = cycle(rate=_single * ho / (ho + 1 * U) * bo / kb,
+                     per_cycle=[move(1, bo, bi), move(1, ho, hi)], publish_extent=True)
+    c4_exit = cycle(rate=_single * hi / (hi + 1 * U) * bi / kb,
+                    per_cycle=[move(1, bi, bo), move(1, hi, ho)], publish_extent=True)
     d_entry = cycle(rate=_single * ho / (ho + 1 * U) * do / kd,
                     per_cycle=[move(1, do, di), move(1, ho, hi)], publish_extent=True)
     d_exit = cycle(rate=_single * hi / (hi + 1 * U) * di / kd,
@@ -172,6 +182,7 @@ route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_
 parts: tuple[Component, ...] = (
     NeutralAcidTransfer(cyt=butyrate, matrix=matrix_butyrate).named("matrix_butyrate_transfer"),
     Access(pool=matrix_butyrate).named("matrix_butyrate_access"),
+    Access(pool=but_out).named("external_butyrate_access"),
     Access(pool=butyrate).named("cytosolic_butyrate_access"),
     route, Access(pool=succinate).named("cytosolic_succinate_access"),
     Access(pool=ket_out).named("external_acetoacetate_access"),
