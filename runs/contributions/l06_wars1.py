@@ -9,6 +9,7 @@ adenylate balance. No Trp dependence assigned to untracked peptides.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l06_queuine as q, l10_exchange as energy
+from runs.contributions.l05_dtd1 import amp, ppi
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -61,8 +62,6 @@ trp = cell.stock(cytosol, "tryptophan", U)
 empty = cell.stock(cytosol, "empty_trna_trp", U)
 charged = cell.stock(cytosol, "charged_trna_trp", U)
 waiting = cell.stock(cytosol, "trp_waiting_ribosomes", U)
-amp = cell.stock(cytosol, "wars1_released_amp", U)
-ppi = cell.stock(cytosol, "wars1_released_ppi", U)
 supply = synthesis(enzyme, 0.025 * U / T, source="Lump WARS1 production and cofactor loading.")
 loss = degradation(enzyme, 0.05 / T, source="Illustrative slow loss balanced initially.")
 ligase = TrpCharging(enzyme=enzyme, trp=trp, empty=empty, charged=charged,
@@ -70,8 +69,8 @@ ligase = TrpCharging(enzyme=enzyme, trp=trp, empty=empty, charged=charged,
 delivery = TrpDelivery(waiting=waiting, decoded=q.engaged, charged=charged, empty=empty)
 parts: tuple[Component, ...] = (supply, loss, ligase, delivery)
 # Synthetic rates allow turnover on the T scale at unit inputs. No added
-# amino acid or pre-engaged ribosomes by default. Products track provenance.
+# amino acid or pre-engaged ribosomes by default. The charge extent tracks provenance.
 start: dict[Stock, Quantity] = {
     enzyme: 0.5 * U, trp: 0 * U, empty: 1 * U, charged: 0 * U,
-    waiting: 0 * U, amp: 0 * U, ppi: 0 * U,
+    waiting: 0 * U,
 }
