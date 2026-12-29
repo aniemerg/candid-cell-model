@@ -6,7 +6,7 @@ No default overlap of the two expression contexts is assumed.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_pdk4 import gradient, substrate, mpc
-from runs.contributions.l10_pyruvate import pyruvate
+from runs.contributions.l03_pdk4 import ims_pyruvate as pyruvate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis

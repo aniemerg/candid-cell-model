@@ -10,7 +10,7 @@ Use the CTH/SDS supply and allocation to GPT from l10_gpt_c4.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_bckdha import active, spent, co2, coa
-from runs.contributions.l03_pdk4 import mpc, substrate as matrix_pyruvate, pyruvate
+from runs.contributions.l03_pdk4 import mpc, substrate as matrix_pyruvate, ims_pyruvate as pyruvate
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_oleoyl import ReversiblePair
 from runs.contributions.l06_cth import ketoacid
