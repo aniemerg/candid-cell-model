@@ -15,7 +15,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
-def binding_step(j: int) -> Component:
+def binding_step(j: int, cohort: tuple[Stock, ...], label: str) -> Component:
     class Occupancy(Component):
         source = (
             "Independent sites. Weight association by vacancies and "
@@ -32,7 +32,7 @@ def binding_step(j: int) -> Component:
         unbind = cycle(rate=release * after,
                        per_cycle=[move(1, after, before), form(1, ligand)])
 
-    return Occupancy(before=states[j], after=states[j + 1], ligand=g.outside).named(f"rho1_step_{j}")
+    return Occupancy(before=cohort[j], after=cohort[j + 1], ligand=g.outside).named(f"{label}_step_{j}")
 
 
 class RhoOnePassage(Component):
@@ -57,7 +57,7 @@ parts: tuple[Component, ...] = (
     coat.Budding(cargo=ring, capacity=coat.free, loaded=loaded, outbound=outbound,
                  arrived=golgi).named("rho1_export"),
     coat.SurfaceDelivery(arrived=golgi, exposed=states[0]).named("rho1_delivery"),
-    *(binding_step(j) for j in range(5)),
+    *(binding_step(j, states, "rho1") for j in range(5)),
     *(Access(pool=states[j]).named(f"rho1_access_{j}") for j in range(1, 5)),
     RhoOnePassage(three=states[3], four=states[4], five=states[5], ci=g.chloride_in, co=g.chloride_out),
 )
