@@ -39,11 +39,11 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Assume 20 T free lifetime beyond assembly."),
     *(Access(pool=s).named("ppih_" + name) for name, s in (
         ("free_access", free), ("module_access", trimer), ("partners_access", precursor.partners),
-        ("u4_access", precursor.held), ("u6_access", pair.carried),
+        ("u4_access", precursor.loaded), ("u6_access", pair.carried),
     )),
     # Assume unit capture and 4 T trimer residence as for stable nuclear partners.
     CapPartner(cap=precursor.partners, partner=free, occupied=trimer,
                association=1 / (U * T), dissociation=0.25 / T).named("ppih_assembly"),
-    PrpModuleCapture(module=trimer, u4=precursor.held, carried=pair.carried, product=pair.pair),
+    PrpModuleCapture(module=trimer, u4=precursor.loaded, carried=pair.carried, product=pair.pair),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, trimer: 0 * U}
