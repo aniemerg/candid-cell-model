@@ -38,7 +38,7 @@ class InitiatorMaturation(Component):
     delivered: Stock = reads_amount(U)
     ceiling = parameter(3 / T, nonnegative=True)
     exits = share(precursor, capacity=ceiling * precursor, grant=proportional)
-    sites = share(receptor, capacity=ceiling * receptor, grant=proportional)
+    # l05_mettl1 owns allocation of the same XPOT and Ran pools.
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
     turnover = parameter(0.25 / T, nonnegative=True)
     modify = cycle(rate=activity * enzyme * precursor * donor,
