@@ -28,6 +28,11 @@ sulfation and available PAPS at matched TCA load. Include free
 TLCA, SULT2A1-bound TLCA and TLCA sulfate in the balance, and
 count two sodium ions entering per free TLCA delivered.
 
+MAR05436. Suga Table 4 NTCP GLCA Km 4.87 µM. Vary GLCA
+at matched TLCA, comparing both uptake and sulfate partitioning
+under shared SULT2A1 and PAPS. Track the glycine conjugate in
+sinusoid, cytosol and sulfate independently of the taurine form.
+
 For an optional hepatocyte pulse vary basolateral NTCP at fixed
 OATP1B1, BSEP and ABCA8. Compare canalicular secretion, bicarbonate
 return and Na pump demand. Track taurocholate independently in
@@ -39,6 +44,7 @@ from runs.contributions.l08_oatp1b1 import gca, gca_in, tca, tca_in
 from runs.contributions.l08_oatp1b1 import tcdca, tcdca_in
 from runs.contributions.l08_oatp1b1 import gcdca, gcdca_in
 from runs.contributions.l05_tlca import tlca
+from runs.contributions.l10_sult2a1 import glca
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
@@ -68,6 +74,9 @@ class HepaticBileSymport(Component):
     tlca_i: Stock = reads_amount(U)
     tlca_o: Stock = reads_amount(U)
     tlca_half = parameter(6.5 * U, within=(0.001, 1000))
+    glca_i: Stock = reads_amount(U)
+    glca_o: Stock = reads_amount(U)
+    glca_half = parameter(4.87 * U, within=(0.001, 1000))
     gly_half = parameter(15.8 * U, within=(0.001, 1000))
     half = parameter(19.8 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
@@ -75,7 +84,8 @@ class HepaticBileSymport(Component):
         1 + to / half
         + tcdca_o / tcdca_half
         + gcdca_o / gcdca_half
-        + tlca_o / tlca_half + go / gly_half
+        + tlca_o / tlca_half
+        + glca_o / glca_half + go / gly_half
     )
     tcdca_uptake = cycle(
         rate=_capacity * tcdca_o / tcdca_half,
@@ -89,6 +99,10 @@ class HepaticBileSymport(Component):
         rate=_capacity * tlca_o / tlca_half,
         per_cycle=[move(1, tlca_o, tlca_i), move(2, no, ni)], publish_extent=True,
     )
+    glca_uptake = cycle(
+        rate=_capacity * glca_o / glca_half,
+        per_cycle=[move(1, glca_o, glca_i), move(2, no, ni)], publish_extent=True,
+    )
     gly_uptake = cycle(rate=_capacity * go / gly_half,
                        per_cycle=[move(1, go, gi), move(2, no, ni)], publish_extent=True)
     uptake = cycle(rate=_capacity * to / half,
@@ -96,12 +110,14 @@ class HepaticBileSymport(Component):
 
 
 tlca_in = cell.stock(cytosol, "sinusoidal_tlca", U)
+glca_in = cell.stock(cytosol, "sinusoidal_glca", U)
 active = cell.stock(cytosol, "sinusoidal_slc10a1_sites", U)
 parts: tuple[Component, ...] = (
     HepaticBileSymport(carrier=active, ni=sodium_in, no=sodium_out, ti=tca, to=tca_in,
                        tcdca_o=tcdca_in, tcdca_i=tcdca,
                        gcdca_o=gcdca_in, gcdca_i=gcdca,
                        tlca_o=tlca_in, tlca_i=tlca,
+                       glca_o=glca_in, glca_i=glca,
                        go=gca_in, gi=gca),
     Access(pool=gcdca_in).named("sinusoidal_gcdca_access"),
     Access(pool=tcdca_in).named("sinusoidal_tcdca_access"),
@@ -110,4 +126,4 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0 * U / T, source="Conditional hepatocyte NTCP delivery."),
     degradation(active, 0.1 / T, source="Borrow OATP1B1 10 T residence."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, tlca_in: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, glca_in: 0 * U, tlca_in: 0 * U}
