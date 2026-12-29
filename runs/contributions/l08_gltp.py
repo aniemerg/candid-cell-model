@@ -20,8 +20,8 @@ from runs.protein_turnover import degradation, synthesis
 class GltpExchange(Component):
     source = (
         "Assume rapid cytosolic diffusion. At 1 U free carrier, extraction "
-        "has a mean delay of 1 T. Release to either membrane is equiprobable "
-        "with a combined 1/T hazard. Retirement applies only to free GLTP."
+        "has a mean delay of 1 T. Release to each accessible membrane "
+        "has a 0.5/T hazard. Retirement applies only to free GLTP."
     )
     free: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
@@ -58,5 +58,5 @@ parts: tuple[Component, ...] = (
     synthesis(free, 0.01 * U / T, source="Assume replacement at 0.5 U free carrier."),
     degradation(free, 0.02 / T, source="Borrow 50 T protein lifetime from ATP10B."),
 )
-# Count bound in the GLTP balance and in glc_in + glc_out + bound + golgi.
+# Count bound in the GLTP balance and in glc_in + glc_out + bound + golgi + both surface leaflets.
 start: dict[Stock, Quantity] = {free: 0.5 * U, bound: 0 * U, golgi: 0 * U}
