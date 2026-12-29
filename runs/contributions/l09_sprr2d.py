@@ -51,6 +51,10 @@ crosslink = Cornification(available=available, calcium=calcium, active=active, c
                           acceptor=acceptor, envelope=envelope, ammonia=ammonium)
 parts: tuple[Component, ...] = (
     crosslink, Access(pool=available).named("tgm3_access"),
+    # SPRR2D cornification here and the envoplakin cross-link in l12b_evpl
+    # both consume these envelope acceptor sites, which carried no allocation
+    # policy. Add the one policy here, in the owner's file.
+    Access(pool=acceptor).named("cornified_envelope_acceptor_access"),
     synthesis(available, 0 * U / T, source="Only the processed enzyme pulse is supplied."),
     degradation(available, 0.1 / T, source="Assume 10 T free lifetime and protection while bound."),
 )
