@@ -7,12 +7,19 @@ association. Both type I and II P4H tetramers now supply the same
 proline per set beside the already modified Y-position proline.
 Transfer this order to a selected type I site without requiring
 3-Hyp for eventual export. PPIB isomerization remains implicit.
+
+R-HSA-1981104. Send both outcomes through the helical lysine window
+before telopeptide processing. PMC7887705 supports lysine modification
+before triple helix completion. The relative order of these selected
+proline and lysine windows is illustrative. Exiting the proline window
+does not imply a mature helix. Count the same chain set from TENT5A
+through LH1, optional sugar additions, FKBP65 and extracellular LOX.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter,
     proportional, reads_amount, share, spend,
 )
-from runs.contributions.l02_fkbp10 import immature
+from runs.contributions.l02_plod1 import early as helical_lys
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -60,13 +67,13 @@ early = cell.stock(cytosol, "procollagen_i_p3h1_accessible", U)
 held = cell.stock(cytosol, "procollagen_i_4hyp_p3h1_crtap_ppib", U)
 modified = cell.stock(cytosol, "procollagen_i_3hydroxyproline", U)
 route = TypeOne3Hydroxylation(enzyme=active, nascent=early, held=held, modified=modified,
-                              mature=immature, donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
+                              mature=helical_lys, donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Assume complex assembly at unit abundance."),
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T lifetime while free."),
 )
-# Compare PLOD2 and FKBP10 arrival at fixed P4HA precursor and varying
+# Compare LH1 and FKBP10 arrival at fixed P4HA precursor and varying
 # P3H1. Include held in both enzyme and chain totals. Completion via
 # both hydroxylations uses two oxygen and two 2-oxoglutarate per set.
 start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, held: 0 * U, modified: 0 * U}
