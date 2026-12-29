@@ -11,7 +11,9 @@ its full text and not stated in the abstract.
 
 No Eph receptor was present. Supply an ephrin-A engaged, kinase
 competent EphA4 cohort as a conditional neuronal input, with no
-ligand, clustering or endocytosis modeled. The recruited partner is
+ligand or clustering modeled. Clathrin uptake of the same engaged
+cohort now lives in l11b_eph_efn_uptake and competes with docking
+for it through the allocation policy added below. The recruited partner is
 NGEF. Once marked it holds membrane RhoA-GDP from the l05_ggtase pool
 that the generic GEF and Ephexin5 also use, and returns RhoA-GTP to
 the l02_arhgap18 signal read by DIAPH1 growth and GAP reset. Compare
@@ -88,6 +90,10 @@ parts: tuple[Component, ...] = (
     # Unmarking and RhoA capture draw on marked, docking and loss on free.
     Access(pool=marked).named("l08b_ngef_marked_access"),
     Access(pool=free).named("l08b_ngef_free_access"),
+    # Ephexin docking is no longer the only use of the engaged receptor:
+    # l11b_eph_efn_uptake loads the same cohort into a clathrin pit. The
+    # owner carries the one allocation policy for that contest.
+    Access(pool=receptor).named("l08b_ngef_receptor_access"),
     synthesis(free, 0 * U / T, source="Optional neuronal NGEF supply, no message modeled."),
     degradation(free, 0.05 / T, source="Borrow the Ephexin5 free lifetime of 20 T."),
 )
