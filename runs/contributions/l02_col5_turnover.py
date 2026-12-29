@@ -16,7 +16,7 @@ from runs.contributions.l02_mmp13 import CollagenaseThree
 from runs.contributions.l02_mmp15 import active as mmp2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class TypeVGelatinaseChoice(Component):
@@ -51,7 +51,6 @@ parts: tuple[Component, ...] = (
     CollagenaseThree(free=mmp2, substrate=cut, held=held2,
                      product=fragments).named("mmp2_type_v"),
     TypeVGelatinaseChoice(substrate=cut, enzyme=active, held=held9, n_side=n_side, c_side=c_side),
-    synthesis(active, 0 * U / T, source="Optional processed extracellular MMP9 pulse."),
     degradation(active, 0.05 / T, source="Borrow MMP2 free 20 T lifetime."),
 )
 # At fixed V supply vary MMP9 and compare MMP2 access to IV.
