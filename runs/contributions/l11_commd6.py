@@ -39,6 +39,22 @@ class RingContact(SkaPairing):
     )
 
 
+class SecondArm(SkaPairing):
+    source = (
+        "UniProt Q86X83 and Q9H0A8 PMIDs 37172566, 38459129 COMMD2:3 "
+        "and COMMD4:8 in human Commander. Assume paired inputs meet "
+        "one CCDC22/93 scaffold sequentially before ring closure. Use "
+        "the same 1/(U T) encounter and 0.5/T escape for each contact. "
+        "Vary free COMMD2 at matched COMMD3 and follow Retriever use."
+    )
+
+
+two, three, pair23, four, eight, pair48, scaffold, staged = second = tuple(
+    cell.stock(cytosol, name, U) for name in (
+        "free_commd2", "free_commd3", "commd2_3", "free_commd4", "free_commd8",
+        "commd4_8", "available_ccdc22_ccdc93", "commd2_3_ccdc22_ccdc93",
+    )
+)
 seven, nine, pair79, pair510, tetramer, other = inputs = tuple(
     cell.stock(cytosol, name, U) for name in (
         "free_commd7", "free_commd9", "commd7_9", "commd5_10",
@@ -48,6 +64,12 @@ seven, nine, pair79, pair510, tetramer, other = inputs = tuple(
 six = cell.stock(cytosol, "free_commd6", U)
 remainder = cell.stock(cytosol, "commd2_3_4_5_7_8_9_10_ccdc22_ccdc93_sets", U)
 parts: tuple[Component, ...] = (
+    SecondArm(first=two, second=three, pair=pair23).named("commd2_3_pair"),
+    SecondArm(first=four, second=eight, pair=pair48).named("commd4_8_pair"),
+    SecondArm(first=pair23, second=scaffold, pair=staged).named("commd2_3_stage"),
+    SecondArm(first=staged, second=pair48, pair=other).named("commd4_8_stage"),
+    *(Access(pool=s).named("commd_arm_access_" + label) for s, label in (
+        (pair23, "23"), (pair48, "48"), (staged, "staged"), (other, "assembled"))),
     RingContact(first=seven, second=nine, pair=pair79).named("commd7_9_pair"),
     RingContact(first=pair79, second=pair510, pair=tetramer).named("commd7_9_5_10_join"),
     Access(pool=pair79).named("commd7_9_access"),
@@ -55,5 +77,6 @@ parts: tuple[Component, ...] = (
     RingPreparation(subunit=tetramer, remainder=other, assembled=remainder).named("commd7_set"),
     RingPreparation(subunit=six, remainder=remainder, assembled=kit),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (*inputs, six, remainder)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*inputs, *second, six, remainder)}
+
 
