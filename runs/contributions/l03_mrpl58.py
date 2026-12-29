@@ -1,0 +1,60 @@
+"""Q14197 RHEA:54448, PMID 20186120 and PMC4814080.
+Select intact 55S stalled at a truncated message with open A
+site. Assume soluble ICT1 acting in trans as in biochemical
+release assays, separate from structural copies in ribosomes
+and the split 39S cohort of MTRFR.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l03_gtpbp6 import vacant
+from runs.contributions.l03_rars2 import free
+from runs.contributions.l09_turnover import Access
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class NonstopRelease(Component):
+    source = (
+        "Choose one peptidyl-tRNA Arg per stalled particle. Hydrolyze "
+        "the ester, buffer water and protons, assume rapid release of "
+        "RNA and factor before splitting. Borrow one T capture at unit "
+        "inputs and one T residence from matrix rescue."
+    )
+    enzyme: Stock = reads_amount(U)
+    stalled: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    trna: Stock = reads_amount(U)
+    peptide: Stock = reads_amount(U)
+    message: Stock = reads_amount(U)
+    empty: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
+    recruit = cycle(
+        rate=binding * enzyme * stalled,
+        per_cycle=[spend(1, enzyme), spend(1, stalled), form(1, bound)],
+    )
+    release = cycle(
+        rate=turnover * bound,
+        per_cycle=[spend(1, bound), form(1, enzyme), form(1, trna), form(1, peptide),
+                   form(1, message), form(1, empty)], publish_extent=True,
+    )
+
+
+active, stalled, bound, peptide, message = (
+    cell.stock(matrix, name, U) for name in (
+        "free_ict1", "nonstop_55s_peptidyl_trna_arg", "ict1_on_55s",
+        "truncated_peptide_ending_arg", "released_nonstop_message",
+    )
+)
+route = NonstopRelease(enzyme=active, stalled=stalled, bound=bound, trna=free,
+                       peptide=peptide, message=message, empty=vacant)
+parts: tuple[Component, ...] = (
+    route, Access(pool=active).named("ict1_access"),
+    synthesis(active, 0 * U / T, source="Optional matrix ICT1 pulse."),
+    degradation(active, 0.1 / T, source="Assume GTPBP6-like 10 T free lifetime."),
+)
+# Replace free tRNA with stalled cohort. Vary ICT1 and compare
+# RARS2 charging and GTPBP6 splitting. Each released chain restores
+# one tRNA and one intact vacant ribosome.
+start: dict[Stock, Quantity] = {x: 0 * U for x in (active, stalled, bound, peptide, message)}
