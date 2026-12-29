@@ -1,13 +1,13 @@
 """Alternative ER O-fucosylation of the l06_pofut4 pulse.
 
-R-HSA-9935449 and doi:10.1038/s41589-024-01815-x. Human HEK293T
+R-HSA-9935449, R-HSA-9935469 and doi:10.1038/s41589-024-01815-x. Human HEK293T
 EMI domain experiments support overlapping acceptors and reduced secretion
 without O-fucose. Follow one shared eligible site per cargo equivalent.
 Assign the secretion difference to ER export competence as an assumption.
 No specific SEC24 recognition inferred. Both forms can leave the ER.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, move, parameter, proportional,
+    Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional,
     reads_amount, share,
 )
 from runs.contributions.l06_pofut4 import bare, gdp, lumen, marked
@@ -45,12 +45,33 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow FUT11 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
-# Assume half the usual COPII capture for bare EMI. No fitted fold change.
-for label, cargo, rate in (("bare_emi", bare, 0.45), ("fucosylated_emi", marked, 0.9)):
+
+
+class EmiExportReadiness(Component):
+    source = (
+        "Assume a 1 T mean wait after FUT11 or FUT10 modification, "
+        "comparable to COPII capture at 1 U coat. Double that wait for "
+        "unmodified cargo. Commitment ends ER acceptor availability."
+    )
+    unmodified: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
+    slow: Stock = reads_amount(U)
+    fast: Stock = reads_amount(U)
+    basal = parameter(0.5 / T, nonnegative=True)
+    facilitated = parameter(1 / T, nonnegative=True)
+    escape = flow(source=unmodified, target=slow, rate=basal * unmodified, publish_total=True)
+    mature = flow(source=modified, target=fast, rate=facilitated * modified, publish_total=True)
+
+
+slow = cell.stock(cytosol, "er_exportable_bare_emi", U)
+fast = cell.stock(cytosol, "er_exportable_fucosylated_emi", U)
+parts += (EmiExportReadiness(unmodified=bare, modified=marked, slow=slow, fast=fast),)
+start.update({slow: 0 * U, fast: 0 * U})
+for label, cargo in (("bare_emi", slow), ("fucosylated_emi", fast)):
     loaded, transit, arrived = (
         cell.stock(cytosol, stage + label, U)
         for stage in ("copii_", "outbound_", "golgi_")
     )
     parts += (Budding(cargo=cargo, capacity=free, loaded=loaded, outbound=transit,
-                      arrived=arrived, capture=rate / (U * T)).named("export_" + label),)
+                      arrived=arrived).named("export_" + label),)
     start.update({loaded: 0 * U, transit: 0 * U, arrived: 0 * U})
