@@ -23,10 +23,9 @@ class Tff1Coactivation(Component):
     cofactor: Stock = reads_amount(U)
     induction: Flow = reads_flow(U / T)
     dependent = parameter(0.5, within=(0, 1))
-    half = parameter(1 * U, positive=True)
     regulate = control(
         target=induction,
-        replace=induction.baseline * (1 - dependent * half / (half + cofactor)),
+        replace=induction.baseline * (1 - dependent * (1 * U) / (1 * U + cofactor)),
     )
 
 
