@@ -4,11 +4,14 @@ from cellmodel import T, U
 from runs import shared_cell as sc
 from runs.contributions import l10_exchange as e
 from runs.contributions.l10_pyruvate import pep
+from runs.contributions.l10_respiration import synthase
 from tests.test_shared_cell import amount, settled
 
 
 def test_matrix_export_supports_cytosolic_demand():
-    plan = sc.expanded.changing({pep: 0 * U}, label="No local ATP regeneration")
+    plan = sc.expanded.changing({pep: 0 * U}, label="No local ATP regeneration").with_parameters(
+        {synthase.activity: 0 / (U * U * U * T)}, label="Initial ATP only",
+    )
     supplied = settled(plan)
     isolated = settled(plan.with_parameters(
         {e.exchange.export_rate: 0 / (U * T)}, label="No exchange",
