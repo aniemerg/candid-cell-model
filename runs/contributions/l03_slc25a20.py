@@ -40,11 +40,11 @@ vlcad = cell.stock(matrix, "active_vlcad", U)
 enoyl = cell.stock(matrix, "trans_2_hexadecenoyl_coa", U)
 oxidation = LongChainOxidation(active=vlcad, donor=acyl_m, product=enoyl,
                                acceptor=oxidized, reduced=radical)
-parts: tuple[Component, ...] = (oxidation, *(
-    part for protein in (vlcad, carrier) for part in (
-        synthesis(protein, 0.05 * U / T, source="Assume balanced inner membrane delivery."),
-        degradation(protein, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime."),
-    )
-))
-# Match MCAD capacity and track newly produced enoyl-CoA.
+# TIMM9-mediated insertion now supplies the carrier from its precursor.
+parts: tuple[Component, ...] = (
+    oxidation,
+    synthesis(vlcad, 0.05 * U / T, source="Assume balanced VLCAD delivery."),
+    degradation(vlcad, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime."),
+    degradation(carrier, 0.05 / T, source="Assume 20 T residence after insertion."),
+)
 start: dict[Stock, Quantity] = {vlcad: 1 * U, enoyl: 0 * U}
