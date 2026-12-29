@@ -37,8 +37,8 @@ class FiveBetaRemoval(Component):
         "preferentially through 1-InsP7. "
         "Borrowed: each enzyme keeps the midpoint and turnover its own "
         "module uses for 5-IP7 (l10_nudt4, l10_nudt10, l10_nudt11). "
-        "DIPP1 keeps its l11_nudt3 1/T turnover, 20 times DIPP2, with "
-        "the DIPP2 0.1 U midpoint. "
+        "DIPP1 keeps its l11_nudt3 1/T turnover, 20 times DIPP2, and "
+        "the 0.52 U 5-IP7 midpoint that l12_ip6k2 uses for it. "
         "Assumed: all flux goes through 1-IP7, and 5-IP7 competes for "
         "the same site with the same midpoint. The 5-IP7 laws in those "
         "modules do not yet carry the reciprocal term, which matters "
@@ -85,7 +85,7 @@ class OneBetaRemoval(Component):
 
 
 _dipps = (
-    ("nudt3", nudt3, 0.1 * U, 1 / T),
+    ("nudt3", nudt3, 0.52 * U, 1 / T),
     ("nudt4", nudt4, 0.1 * U, 0.05 / T),
     ("nudt10", nudt10, 0.88 * U, 0.05 / T),
     ("nudt11", nudt11, 0.53 * U, 0.1 / T),
