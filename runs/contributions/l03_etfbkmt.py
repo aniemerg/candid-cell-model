@@ -1,8 +1,11 @@
 """Q8IXQ9 RHEA:54192 twice. Human METTL20, PMC4281744.
 Track completed trimethylation of both ETF beta lysines 200 and
 203 on oxidized matrix heterodimer. Follow marked ETF through
-MCAD only. Compare with other ETF-dependent donors absent to
-avoid inferring their response from the MCAD experiment.
+MCAD here. The same paper also reports reduced transfer from
+glutaryl-CoA dehydrogenase, which l03_gcdh_marked_etf adds, so
+marked ETF now has two donors and needs a policy. Other
+ETF-dependent donors are left out rather than inferred from these
+two experiments.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, spend, move, parameter, reads_amount
@@ -64,6 +67,9 @@ deliver = etf.ETFDehydrogenase(
 ).named("marked_etf_deliver")
 parts: tuple[Component, ...] = (
     route, accept, deliver, Access(pool=etf.octanoyl).named("mcad_octanoyl_access"),
+    # MCAD here, ETFDH delivery and GCDH in l03_gcdh_marked_etf all draw.
+    Access(pool=marked).named("marked_oxidized_etf_access"),
+    Access(pool=radical).named("marked_etf_semiquinone_access"),
     synthesis(active, 0 * U / T, source="Optional matrix pulse without replacement."),
     degradation(active, 0.05 / T, source="Assume NSUN4-like 20 T mean lifetime."),
 )
