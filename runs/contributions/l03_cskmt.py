@@ -2,12 +2,16 @@
 of human METTL12-dependent CS methylation by oxaloacetate and SAH,
 and lower CS activity after in vitro methylation. Follow one Lys395
 per CS site equivalent. Use an initially unmarked accessible cohort
-and the same stable CS assumption as l03_pdk4 over the pulse.
+and follow replacement of modified sites by new unmarked sites.
+PMC5663892 Fig. 7A reports about 30% activity reduction after
+in vitro methylation of recombinant CS. Assume that contrast at
+full trimethylation and interpolate the two partial occupancies.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_pdk4 import cs, oxaloacetate, acetyl_coa, citrate, coa
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -48,10 +52,18 @@ active = cell.stock(matrix, "active_cskmt", U)
 mono, di, tri = (cell.stock(matrix, f"citrate_synthase_k395_me{i}", U) for i in (1, 2, 3))
 route = CitrateMarking(writer=active, bare=cs, mono=mono, di=di, tri=tri, donor=sam, spent=sah,
                        oaa=oxaloacetate, acetyl=acetyl_coa, free=coa, product=citrate)
+# Mathieson PMID 29449567, Data 2 row 1044. Mean of 95.165 and
+# 95.078 h in nondividing primary hepatocytes, assuming equal loss
+# across methylation states. Use the CPT2 local mapping of 10 min/T.
+loss = 0.693147 / (95.1215 * 6 * T)
 parts: tuple[Component, ...] = (
+    synthesis(cs, loss * (1 * U), source="Balance total unit CS with unmarked imported sites."),
+    *(degradation(site, loss, source="Use total hepatocyte CS half-life for each K395 state.")
+      for site in (cs, mono, di, tri)),
+    *(Access(pool=site).named(f"cs_k395_me{i}_access") for i, site in enumerate((cs, mono, di))),
     route, synthesis(active, 0.05 * U / T, source="Assume unit imported activity."),
     degradation(active, 0.05 / T, source="Borrow PDK4 mean lifetime."),
 )
-# Compare total condensation across both routes. CS sites are conserved.
-# Mono + twice di + three times tri counts SAM used by this enzyme.
+# Sum all four CS states with replacement and losses. Count 1/2/3
+# methyl groups on retained and retired mono/di/tri sites for SAM use.
 start: dict[Stock, Quantity] = {active: 1 * U, mono: 0 * U, di: 0 * U, tri: 0 * U}
