@@ -9,12 +9,12 @@ used as a CMP counterexchange rate.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol, matrix
-from runs.nuclear_inventory import cell
+from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -61,15 +61,57 @@ extended = cell.stock(matrix, "rna_ends_plus_c", U)
 route = MatrixPyrimidineSupply(carrier=active, polymerase=polrmt, outside_ctp=ctp,
                                inside_ctp=ctp_m, outside_cmp=cmp_c, inside_cmp=cmp_m,
                                ends=ends, extended=extended, diphosphate=ppi)
-parts: tuple[Component, ...] = (route, *(
-    part for enzyme in (active, polrmt) for part in (
-        synthesis(enzyme, 0.05 * U / T, source="Assume balanced matrix arrival at 1 U."),
-        degradation(enzyme, 0.05 / T, source="Illustrative 20 T functional lifetime."),
+
+
+class PolrmtExpression(Component):
+    source = (
+        "Reactome R-HSA-1592243, PMID 19951946. Resolve nuclear output, "
+        "cytosolic translation and matrix delivery. Assign 0.01 U of "
+        "the background Pol II weight, as for the MNT reporter, with "
+        "promoter regulation implicit. Pool processing and export at "
+        "half the single-stage 1/T rate. Borrow MRPS10 import kinetics."
     )
-))
-# Compare a 1 U CMP counter-pulse against no counter-substrate.
-# Matrix CTP plus extended ends counts imported cytidine equivalents.
+    productive: Stock = reads_amount(U)
+    actb: Stock = reads_amount(U)
+    aldh2: Stock = reads_amount(U)
+    nuclear: Stock = reads_amount(U)
+    message: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    active: Stock = reads_amount(U)
+    weight = parameter(0.01 * U, nonnegative=True)
+    maturation = parameter(0.5 / T, nonnegative=True)
+    transfer = parameter(0.7 / T, nonnegative=True)
+    transcribe = flow(
+        source=external("implicit_nucleotides"), target=nuclear,
+        rate=ac.elongation.turnover * productive * weight / (actb + aldh2 + 1 * U),
+        publish_total=True,
+    )
+    export = flow(source=nuclear, target=message, rate=maturation * nuclear)
+    deliver = flow(source=precursor, target=active, rate=transfer * precursor, publish_total=True)
+
+
+nuclear = cell.stock(nucleus, "polrmt_pre_mrna", U)
+message = cell.stock(cytosol, "polrmt_mrna", U)
+inactive = cell.stock(cytosol, "polrmt_inactive_message", U)
+engaged = cell.stock(cytosol, "polrmt_ribosomes", U)
+precursor = cell.stock(cytosol, "polrmt_precursor", U)
+expression = PolrmtExpression(
+    productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+    nuclear=nuclear, message=message, precursor=precursor, active=polrmt,
+)
+translation = tr.Translation(
+    message=message, free=tr.free, engaged=engaged, product=precursor,
+).named("translate_polrmt")
+decay = tr.MessageDecay(message=message, inactive=inactive).named("polrmt_decay")
+parts: tuple[Component, ...] = (
+    route, expression, translation, decay,
+    synthesis(active, 0.05 * U / T, source="Assume balanced carrier arrival at 1 U."),
+    degradation(active, 0.05 / T, source="Illustrative 20 T carrier lifetime."),
+    degradation(polrmt, 0.05 / T, source="Retain 20 T POLRMT lifetime with explicit replacement."),
+)
+# Pre-existing polymerase can decline while new transcripts mature.
 start: dict[Stock, Quantity] = {
     active: 1 * U, polrmt: 1 * U, ctp_m: 0 * U, cmp_m: 1 * U,
     cmp_c: 0 * U, ends: 1 * U, extended: 0 * U,
+    nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U,
 }
