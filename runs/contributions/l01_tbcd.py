@@ -5,6 +5,9 @@ can occupy the D site even without alpha. That site is unavailable to
 the existing direct assembly route until dimer release. Count waiting
 complexes toward beta, bound GTP and cofactor balance. Both routes
 return assembly-ready dimers with two GTP after hydrolysis and exchange.
+Here release precedes exchange, so scarce free GTP can delay supply
+to IFT74 without preventing site recycling. Each resting dimer contains
+one alpha GTP and one beta GDP. Each exchange releases one free GDP.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_tbca import held, tbca
@@ -30,6 +33,7 @@ class CofactorTransfer(Component):
     available: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
     partner: Stock = reads_amount(U)
+    resting: Stock = reads_amount(U)
     dimer: Stock = reads_amount(U)
     gtp: Stock = reads_amount(U)
     gdp: Stock = reads_amount(U)
@@ -38,24 +42,33 @@ class CofactorTransfer(Component):
     site_access = share(available, capacity=ceiling * available, grant=proportional)
     alpha_access = share(partner, capacity=ceiling * partner, grant=proportional)
     transfer = parameter(0.5 / (U * T), nonnegative=True)
-    completion = parameter(1 / (U * U * T), nonnegative=True)
+    # R-HSA-389974. The beta nucleotide is already present. Assume net
+    # forward exchange in a GTP-rich pulse, 1 T at unit soluble donor.
+    completion = parameter(1 / (U * T), nonnegative=True)
+    renewal = parameter(1 / (U * T), nonnegative=True)
     handoff = cycle(
         rate=transfer * donor * available,
         per_cycle=[spend(1, donor), spend(1, available), form(1, carrier), form(1, waiting)],
         publish_extent=True,
     )
     pair = cycle(
-        rate=completion * waiting * partner * gtp,
-        per_cycle=[spend(1, waiting), spend(1, partner), spend(1, gtp),
-                   form(1, available), form(1, dimer), form(1, gdp), form(1, pi)],
+        rate=completion * waiting * partner,
+        per_cycle=[spend(1, waiting), spend(1, partner),
+                   form(1, available), form(1, resting), form(1, pi)],
+        publish_extent=True,
+    )
+    exchange = cycle(
+        rate=renewal * resting * gtp,
+        per_cycle=[spend(1, resting), spend(1, gtp), form(1, dimer), form(1, gdp)],
         publish_extent=True,
     )
 
 
 waiting = cell.stock(cytosol, "tbcd_beta_tubulin_gtp", U)
+resting = cell.stock(cytosol, "tubulin_alpha_gtp_beta_gdp", U)
 route = CofactorTransfer(
     donor=held, carrier=tbca, available=sites, waiting=waiting, partner=alpha.intermediate,
-    dimer=soluble, gtp=gtp, gdp=gdp, pi=phosphate_c,
+    resting=resting, dimer=soluble, gtp=gtp, gdp=gdp, pi=phosphate_c,
 )
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {waiting: 0 * U}
+start: dict[Stock, Quantity] = {waiting: 0 * U, resting: 0 * U}
