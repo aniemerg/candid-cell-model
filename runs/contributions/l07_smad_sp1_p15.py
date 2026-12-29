@@ -48,10 +48,12 @@ class CooperativeSite(ReporterBinding):
 
 parts: tuple[Component, ...] = ()
 start: dict[Stock, Quantity] = {}
+joint: dict[str, Stock] = {}  # Sp1-bound SMAD complexes by label, for other promoters.
 for label, smad in (("smad2_smad4", imported), ("smad3_smad4", trimer)):
     complex_ = cell.stock(nucleus, "sp1_" + label, U)
     occupied = cell.stock(nucleus, "cdkn2b_sp1_" + label, U)
     start.update({complex_: 0 * U, occupied: 0 * U})
+    joint[label] = complex_
     parts += (
         Sp1Contact(first=smad, second=sp1, pair=complex_).named("l07_sp1_" + label + "_contact"),
         RemodelerAccess(pool=complex_).named("l07_sp1_" + label + "_access"),
