@@ -80,6 +80,7 @@ body = cell.stock(cytosol, "nmd_decapped_body", U)
 cap = cell.stock(cytosol, "m7gdp", U)
 cleared = cell.stock(cytosol, "nmd_cleared_bodies", U)
 fragments = cell.stock(cytosol, "endov_cleared_downstream", U)
+# Also receives the 5'-phosphate pieces of guide-directed AGO2 cuts (l04_risc_slicing).
 smg6_body = cell.stock(cytosol, "smg6_downstream", U)
 smg6_cleared = cell.stock(cytosol, "smg6_cleared_downstream", U)
 are_body = cell.stock(cytosol, "are_decapped", U)

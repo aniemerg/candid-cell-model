@@ -74,6 +74,7 @@ class NMDIncision(Component):
 
 
 active = cell.stock(cytosol, "active_smg6", U)
+# Also receives the capped pieces of guide-directed AGO2 cuts (l04_risc_slicing).
 upstream = cell.stock(cytosol, "smg6_capped_fragment", U)
 # One SMG6 on the N-terminal platform of a message that also holds SMG5-SMG7.
 docked = cell.stock(cytosol, "smg6_smg5_smg7_upf1_rna", U)
