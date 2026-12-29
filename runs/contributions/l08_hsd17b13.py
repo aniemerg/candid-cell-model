@@ -106,8 +106,14 @@ supply = synthesis(free, 0.1 * U / T, source=(
     "amount, the value this module supplied directly before the binding was "
     "resolved. Lumps translation and maturation, which this cell does not model."
 ))
+# The all-trans retinal declared here is reduced by RDH11 in l11_rdh11,
+# oxidised by ALDH1A1, ALDH1A2 and ALDH1A3, made by BCO1 in l10_bco1 and
+# now bound by CRBP(II) in l08b_rbp2_retinal. It had no allocation
+# policy, so those simultaneous draws were unbounded; its one policy
+# belongs here, with its declaration.
 parts: tuple[Component, ...] = (
     oxidation, association, supply,
+    Access(pool=retinal).named("all_trans_retinal_access"),
     Access(pool=free).named("l10_cytosolic_hsd17b13_access"),
     Access(pool=active).named("l10_droplet_hsd17b13_access"),
     degradation(free, 0.1 / T, source="Assume the same 10 T lifetime as the bound form."),

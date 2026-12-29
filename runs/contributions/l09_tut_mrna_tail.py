@@ -35,6 +35,7 @@ from runs.contributions.l04_dcp2 import lsm
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l06_lin28a import enzyme as tut4
 from runs.contributions.l06_tpk1 import utp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_tut7 import active as tut7
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -75,6 +76,11 @@ marked = cell.stock(cytosol, "oligouridylated_aldh2_inactive_mrna", U)
 parts: tuple[Component, ...] = (
     TailUridylation(four=tut4, seven=tut7, short=tr.aldh2_inactive, marked=marked, donor=utp,
                     released=ppi, ring=lsm, capped=capped, residue=ump).named("l09b_tut_aldh2_tail"),
+)
+parts += (
+    # The LSM1-7 ring route here and the DIS3L2 route of l09_dis3l2_tail both
+    # draw on the marked message. One policy, here with its owner.
+    Access(pool=marked).named("l09b_oligouridylated_aldh2_access"),
 )
 # Marked counts one short ALDH2 body with its cap, 12 A residues and two
 # uridines. The inactive message, UTP and the LSM1-7 ring keep the

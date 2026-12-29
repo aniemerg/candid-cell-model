@@ -54,6 +54,7 @@ Implemented and parsed only, not run.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l04_kmt2a_men1_hcfc1 import DockedK4Transfer, MeninDocking
 from runs.contributions.l07_kmt2a import me2, sah, sam
 from runs.contributions.l07_kmt2b import active
@@ -81,10 +82,12 @@ class Mll2MeninTransfer(DockedK4Transfer):
 docked = cell.stock(nucleus, "kmt2b_complex_men1", U)
 # Available menin keeps its one policy in l07_men1_smad3, the assembled
 # KMT2B complex its own in l07_kmt2b, and the K4 states and SAM theirs in
-# l07_kmt2a and l07_phf8. Only release draws the docked state declared here.
+# l07_kmt2a and l07_phf8. The docked state is drawn by its own release and
+# by the PSIP1 docking of l04b_psip1_kmt2b, so its policy sits here.
 parts: tuple[Component, ...] = (
     Mll2MeninDocking(scaffold=active, partner=menin, assembled=docked).named("l04b_kmt2b_men1_docking"),
     Mll2MeninTransfer(enzyme=docked, substrate=me2, product=me3, donor=sam, spent=sah,
                       opened=ac.opened, closed=ac.closed).named("l04b_kmt2b_men1_write_me3"),
+    RemodelerAccess(pool=docked).named("l04b_kmt2b_men1_access"),
 )
 start: dict[Stock, Quantity] = {docked: 0 * U}

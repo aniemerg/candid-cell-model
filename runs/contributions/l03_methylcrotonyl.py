@@ -14,7 +14,7 @@ from runs.contributions.l10_propionyl import bicarbonate
 from runs.contributions.l10_respiration import phosphate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class MethylcrotonylCarboxylation(Component):
@@ -49,7 +49,11 @@ parts: tuple[Component, ...] = (
     # Non-dividing hepatocyte half-lives, PMID 29449567, 10 min per T.
     # MCCC1 135.682 and 143.344 h (row 2583), MCCC2 237.77 and 240.522 h
     # (row 2584). Retire assembled sites with the shorter-lived alpha chain.
-    synthesis(sites, 0.693147 / (139.513 * 6 * T) * (1 * U), source="Balance one U assembled and biotinylated sites."),
+    # The matching effective synthesis of already-biotinylated sites is
+    # gone: R-HSA-2993799 makes HLCS the only route to a biotinylated
+    # MCCC1 carrier domain, so sites now arrive through the l08_mcc_assembly
+    # dodecamer and the l03_hlcs_mcc transfer. Keeping both would supply
+    # this pool twice and leave that transfer unable to change anything.
     degradation(sites, 0.693147 / (139.513 * 6 * T), source="Measured hepatocyte MCCC1 half-life, PMID 29449567 row 2583."),
 )
 # Each C5 unit from IVD stays free, enters conjugate or consumes

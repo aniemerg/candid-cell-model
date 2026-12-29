@@ -127,6 +127,10 @@ parts: tuple[Component, ...] = (
     synthesis(kinase, 0.05 * U / T, source="Assume effective supply maintaining 1 U."),
     degradation(kinase, 0.05 / T, source="Assume slow 20 T turnover during docking."),
     SharedDraw(pool=mark4).named("cytosol_available_mark4_shared_draw"),
+    # Its own loss and the CEP78 sequestration of l12b_cep78 both claim this
+    # effective ligase activity, which carried no allocation policy. Add the
+    # one policy here, in the owner's file, with its own default draw.
+    SharedDraw(pool=ligase).named("mpp9_ligase_activity_shared_draw"),
 )
 # Supply capped sites separately from already available CEP290. Compare
 # NPHP5 binding and BBS2 entry. Each uncapping frees both partners once.
