@@ -113,3 +113,21 @@ parts += (
     Access(pool=pseudogene).named("ptenp1_access"),
     Access(pool=ready20).named("mir20_risc_access"),
 )
+
+
+class PtenOccupancy(VapaOccupancy):
+    source = (
+        "Reactome 99 R-HSA-8944706, PMID 20223231 and PMID 17681183. "
+        "Select noncleaving AGO2:miR-21 with TNRC6C. Borrow 1 T "
+        "unit-input capture and release from VAPA. At fixed guides "
+        "compare TNRC6C availability for miR-20 capture of PTENP1. "
+        "An occupied PTEN transcript remains intact over this interval."
+    )
+
+
+pten_message = cell.stock(cytosol, "pten_mrna", U)
+start[pten_message] = 0 * U
+guide21, loaded21, ready21, bound21, route21 = guide_cohort(
+    "mir21", "mir21_guide", pten_message, "pten", PtenOccupancy,
+)
+parts += (route21,)
