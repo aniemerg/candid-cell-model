@@ -10,6 +10,7 @@ leaving phospholipid incorporation and membrane distribution unresolved.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l06_chkb import phosphoethanolamine
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -54,7 +55,13 @@ supply = EthanolamineSupply(
     lyase=sgpl1, transferase=pcyt2, substrate=substrate, aldehyde=aldehyde,
     head=phosphoethanolamine, ctp=ctp, cdp_ethanolamine=cdp_ethanolamine, ppi=ppi,
 )
-parts: tuple[Component, ...] = (supply,) + tuple(
+# Cleavage here is no longer the only draw on the cytosolic saturated
+# phosphate: l08b_mfsd2b_sphingoid_export takes it out of the cell on
+# SPNS2 and MFSD2B. One policy belongs with the declaration, so the
+# shared l09_turnover ceiling is added here rather than in that file.
+parts: tuple[Component, ...] = (
+    supply, Access(pool=substrate).named("cytosolic_sphinganine_1_phosphate_access"),
+) + tuple(
     rule for enzyme in (sgpl1, pcyt2) for rule in (
         synthesis(enzyme, 0.05 * U / T, source="Assume balanced ER delivery at unit enzyme."),
         degradation(enzyme, 0.05 / T, source="Assume enzyme lifetime of 20 T."),
