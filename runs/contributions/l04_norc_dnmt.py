@@ -6,7 +6,7 @@ DNMT3B by a NoRC-associated triplex. HDAC activity is resolved in l04_norc_hdac.
 No sequence or copy specificity. Capture a pre-equipped slot with UBF
 access blocked, leaving the promoter unavailable to SL1 reloading.
 
-Model first methyl transfer only. Assume maintenance and reversal
+Model first methyl transfer here. See l04_rdna_mbd2 for maintenance. Assume reversal
 slower than the pulse. Compare free DNMT3B, DNA methylation and SAH
 at fixed wrapped sites with and without promoter RNA. Count held and
 marked with promoters, held with pRNA, NoRC and DNMT3B. Each mark
