@@ -5,6 +5,7 @@ the tracked cohort. Free phosphate enters the same pool as pump products.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -39,5 +40,11 @@ product = cell.stock(cytosol, "inositol_pentakisphosphate", U)
 reaction = Dipp1(enzyme=enzyme, substrate=substrate, product=product, phosphate=phosphate_c)
 supply = synthesis(enzyme, 0.1 * U / T, source="Assume steady supply at 1 U Mg-loaded enzyme.")
 loss = degradation(enzyme, 0.1 / T, source="Assume 10 T lifetime relative to a short substrate pulse.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+# The DIPP1 hydrolysis here and the DIPP2 hydrolysis in
+# l05b_nudt4_ppip4 both draw on the PP-InsP4 pool, so it needs one
+# policy, kept with its declaration.
+parts: tuple[Component, ...] = (
+    reaction, supply, loss,
+    Access(pool=substrate).named("pp_insp4_access"),
+)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, substrate: 0 * U, product: 0 * U}
