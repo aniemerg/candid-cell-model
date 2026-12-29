@@ -9,6 +9,9 @@ from runs.contributions import l05_cap as cap, translation as tr
 from runs.contributions.l05_eif4a import active
 from runs.contributions.l05_exchange import ready, spent
 from runs.contributions.l06_linear import LinearInitiation, accessory
+from runs.contributions.l05_cdh1_translation import eif5, factor
+from runs.contributions.l05_processome import spare
+from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -29,7 +32,7 @@ class ClosedInitiation(LinearInitiation):
     source = (
         "R-HSA-156808. Recruit 43S and eIF4B/H with the same assumed "
         "unit scaling as l06_linear. eIF4A and ATP support scanning as in R-HSA-72621, "
-        "eIF3 and eIF1A buffered. Hold a matched 60S through scanning. "
+        "eIF3 and eIF1A buffered. Borrow eIF5 and eIF5B steps of R-HSA-72697 and l06_linear. "
         "Release the intact loop on commitment without assuming any "
         "kinetic advantage from closure."
     )
@@ -53,6 +56,8 @@ class ChainCompletion(Component):
 
 
 recognized = cell.stock(cytosol, "cp_48s", U)
+small = cell.stock(cytosol, "cp_loop_post_recognition_40s", U)
+joined = cell.stock(cytosol, "cp_loop_joined_eif5b_80s", U)
 message, loop, scanning, engaged, precursor = (
     cell.stock(cytosol, name, U) for name in (
         "cp_mrna_eif4e_pabp", "cp_mrna_closed_loop", "cp_scanning",
@@ -63,9 +68,11 @@ close = CloseLoop(cap=message, partner=cap.scaffold, occupied=loop)
 initiation = ClosedInitiation(template=loop, ribosome=tr.free, accessory=accessory,
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=engaged, recognized=recognized,
+                              small=small, large=spare, eif5=eif5, factor=factor,
+                              gtp=gtp, gdp=gdp, joined=joined,
                               atp=atp_c, adp=adp_c, pi=phosphate_c)
 # Only the completion leg is used. A scanning complex is required for each start.
 completion = ChainCompletion(free=tr.free, engaged=engaged, product=precursor)
 loss = degradation(precursor, 0.05 / T, source="Assume precursor lifetime 20 T.")
 parts: tuple[Component, ...] = (FactorAccess(pool=accessory), close, initiation, completion, loss)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (message, loop, scanning, recognized, engaged, precursor)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (message, loop, scanning, recognized, small, joined, engaged, precursor)}
