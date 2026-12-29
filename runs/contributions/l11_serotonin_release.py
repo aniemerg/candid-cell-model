@@ -34,8 +34,9 @@ class SerotoninStorage(granule.MonoamineStorage):
 
 class SerotoninCommitment(GranuleCommitment):
     source = (
-        "R-HSA-380901, event references PMID 17891149, PMID 17478680 "
-        "and PMID 12519779. One standard load meets one Rab3-docked "
+        "R-HSA-380901 release and R-HSA-380905 docking and priming, "
+        "event references PMID 17891149, PMID 17478680, PMID 12519779, "
+        "PMID 17989281, PMID 15935055 and PMID 9701566. One standard load meets one Rab3-docked "
         "capacity within 1 T at unit supply, assumed as for "
         "noradrenaline. Complexin, liprin-alpha and RIM of the event "
         "are folded into CAPS priming and the ready SNARE set. "
