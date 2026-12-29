@@ -36,7 +36,6 @@ a, b, rna = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=shared.core).named("u2_12s_access"),
-    Access(pool=shared.sf3b).named("u2_sf3b_access"),
     U2CoreProgression(a=a, b=b, rna=rna, core=shared.core, sf3b=shared.sf3b, precursor=late.precursor),
 )
 start: dict[Stock, Quantity] = {a: 0 * U, b: 0 * U, rna: 0 * U}

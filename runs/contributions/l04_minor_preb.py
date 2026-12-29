@@ -69,7 +69,17 @@ class MinorRecruitment(Component):
     encounter = parameter(20 / (U * U * T), nonnegative=True)
     docking = parameter(20 / (U * T), nonnegative=True)
     progression = parameter(2 / T, nonnegative=True)
-    activation = parameter(2 / T, nonnegative=True)
+    # PMID 33509932. SCNM1 plays an SF3a-like structural role in
+    # activated human minor spliceosomes. Count one SCNM1 at entry
+    # with SF3B1 already in U12 (l04_sf3b6). No second SF3b draw.
+    # Split 0.5 T among capture at 0.1 U and activation. Assume
+    # factor recovery with recognition capacity. Include stabilized
+    # in RNA, U5, minor pair, ZRSR2, U11/U12 and SCNM1 totals.
+    # Vary SCNM1 to compare U5 return at matched minor B input.
+    scnm1: Stock = reads_amount(U)
+    stabilized: Stock = reads_amount(U)
+    stabilization = parameter(40 / (U * T), nonnegative=True)
+    activation = parameter(4 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(tri, capacity=ceiling * tri, grant=proportional)
     recognize = cycle(
@@ -80,9 +90,11 @@ class MinorRecruitment(Component):
     recruit = cycle(rate=docking * early * tri,
                     per_cycle=[spend(1, early), spend(1, tri), form(1, assembled)], publish_extent=True)
     form_b = flow(source=assembled, target=b, rate=progression * assembled, publish_total=True)
+    stabilize = cycle(rate=stabilization * b * scnm1,
+                      per_cycle=[spend(1, b), spend(1, scnm1), form(1, stabilized)])
     activate = cycle(
-        rate=activation * b,
-        per_cycle=[spend(1, b), form(1, factor), form(1, recognition), form(1, activated), form(1, pair), form(1, u5)],
+        rate=activation * stabilized,
+        per_cycle=[spend(1, stabilized), form(1, scnm1), form(1, factor), form(1, recognition), form(1, activated), form(1, pair), form(1, u5)],
         publish_extent=True,
     )
 
@@ -97,10 +109,14 @@ activated = cell.stock(nucleus, "minor_activated_rna", U)
 supply = BackgroundRNA(
     productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available, precursor=precursor,
 )
+scnm1 = cell.stock(nucleus, "available_scnm1", U)
+stabilized = cell.stock(nucleus, "minor_scnm1_sf3b", U)
 assembly = MinorRecruitment(
+    scnm1=scnm1, stabilized=stabilized,
     factor=zrsr2, early=early, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
     pair=minor.pair, u5=u5, b=b,
     precursor=precursor, recognition=recognition, tri=minor.tri, assembled=pre_b, activated=activated,
 )
 parts: tuple[Component, ...] = (supply, assembly)
-start: dict[Stock, Quantity] = {zrsr2: 0.1 * U, precursor: 0 * U, recognition: 0.1 * U, early: 0 * U, pre_b: 0 * U, b: 0 * U, activated: 0 * U}
+start: dict[Stock, Quantity] = {scnm1: 0.1 * U, stabilized: 0 * U, zrsr2: 0.1 * U, precursor: 0 * U, recognition: 0.1 * U, early: 0 * U, pre_b: 0 * U, b: 0 * U, activated: 0 * U}
+
