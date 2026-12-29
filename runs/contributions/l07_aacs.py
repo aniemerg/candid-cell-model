@@ -56,7 +56,6 @@ reaction = AcetoacetateLigation(
 parts: tuple[Component, ...] = (
     reaction,
     # Split cytosolic CoA proportionally at two pool equivalents per T.
-    RemodelerAccess(pool=coa).named("cytosolic_coa_access"),
     pt.synthesis(aacs, 0.1 * U / T, source="Assume replacement balances initial losses."),
     pt.degradation(aacs, 0.1 / T, source="Borrow the ACSL1 10 T effective lifetime."),
 )

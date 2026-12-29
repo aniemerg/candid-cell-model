@@ -30,7 +30,6 @@ parts: tuple[Component, ...] = (
     Atp11cFlip(carrier=active, outer_pe=membrane.outer_pe, inner_pe=membrane.inner_pe,
                outer_ps=membrane.outer_ps, inner_ps=membrane.pm_ps, atp=membrane.atp_c,
                adp=membrane.adp_c, pi=membrane.phosphate_c),
-    Access(pool=membrane.outer_pe).named("outer_pe_access"),
     synthesis(active, 0 * U / T, source="Optional surface pulse with assembly implicit."),
     degradation(active, 0.1 / T, source="Borrow ATP11A 10 T active residence."),
 )
