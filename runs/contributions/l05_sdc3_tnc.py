@@ -9,6 +9,7 @@ Compare talin retention and FN1 masking as SDC3 sites increase.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l02_integrin_ii import MatrixContact
 from runs.contributions.l02_tenascin import site
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -21,5 +22,7 @@ surface = cell.stock(cytosol, "surface_hs_sdc3", U)
 bound = cell.stock(cytosol, "sdc3_tenascin_c_contact", U)
 parts: tuple[Component, ...] = (
     SyndecanThreeContact(receptor=surface, matrix=site, bound=bound),
+    # Tenascin-C here and pleiotrophin in l02_sdc3_ptn both draw on surface SDC3.
+    Access(pool=surface).named("surface_hs_sdc3_access"),
 )
 start: dict[Stock, Quantity] = {surface: 0 * U, bound: 0 * U}
