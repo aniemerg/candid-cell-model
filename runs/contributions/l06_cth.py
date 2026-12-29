@@ -11,6 +11,7 @@ from cellmodel import (
     share, spend,
 )
 from runs.contributions.l05_shmt1 import glycine
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_vglut1 import glutamate
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -83,6 +84,9 @@ second = Ligation(enzyme=gss, substrate=intermediate, partner=glycine, product=g
                   atp=atp_c, adp=adp_c, phosphate=phosphate_c).named("gss_ligation")
 # Illustrative amounts give sequential turnover on the shared T scale.
 parts: tuple[Component, ...] = (
+    # Lanthionine and H2S formation in l09_cth_h2s draws on the same cysteine
+    # as the GCL ligation here, so the pool needs one shared policy.
+    Access(pool=cysteine).named("cytosolic_cysteine_access"),
     supply, first, second, GlutamateAccess(pool=glutamate),
     # One policy for cytosolic GSH, spent by the conjugating and
     # peroxidase routes of this cell and by selenite reduction
