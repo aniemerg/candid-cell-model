@@ -73,7 +73,6 @@ parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("elovl3_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=enzyme).named("elovl3_translation"),
     degradation(enzyme, 0.1 / T, source="Assume 10 T mean lifetime of active elongase."),
-    Access(pool=malonyl).named("malonyl_coa_access"),
     # The occupied promoter is drawn by pair escape in l04_pparg_rxra, by
     # the PIAS1 transfer above and by both coactivator recruitments in
     # l07_pparg_coactivator, so its one sharing policy sits here.

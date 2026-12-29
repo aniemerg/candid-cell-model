@@ -35,6 +35,5 @@ free = cell.stock(cytosol, "outside_apoc1_sites", U)
 bound = cell.stock(cytosol, "outside_apoc1_oleate", U)
 parts: tuple[Component, ...] = (
     OleateBinding(sites=free, fatty=outside, occupied=bound),
-    Access(pool=outside).named("outside_oleate_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
