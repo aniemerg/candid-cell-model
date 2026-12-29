@@ -20,19 +20,29 @@ class Activation(Component):
     source = (
         "Assume one ATP to AMP and PPi per activation, with no abort. "
         "ATG3 remains implicit for LC3. Resolve ATG10 for ATG12. "
-        "Equal assumed 1 T activation and transfer times at unit inputs "
-        "isolate competition without assigning a preferred substrate."
+        "R-HSA-5681980. Assume reversible recognition before chemical "
+        "activation, extending this order to LC3. Set equal rates for "
+        "both modifiers to avoid imputing selectivity. At unit inputs "
+        "capture and activation each take 0.5 T on average without "
+        "dissociation. Assume 1 T residence when ATP is absent."
     )
     site: Stock = reads_amount(U)
     modifier: Stock = reads_amount(U)
+    encounter: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     nucleotide: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
-    efficiency = parameter(1 / (U * U * T), nonnegative=True)
+    bind = parameter(2 / (U * T), nonnegative=True)
+    off = parameter(1 / T, nonnegative=True)
+    efficiency = parameter(2 / (U * T), nonnegative=True)
+    capture = cycle(rate=bind * site * modifier,
+                    per_cycle=[spend(1, site), spend(1, modifier), form(1, encounter)])
+    release = cycle(rate=off * encounter,
+                    per_cycle=[spend(1, encounter), form(1, site), form(1, modifier)])
     load = cycle(
-        rate=efficiency * site * modifier * atp,
-        per_cycle=[spend(1, site), spend(1, modifier), spend(1, atp),
+        rate=efficiency * encounter * atp,
+        per_cycle=[spend(1, encounter), spend(1, atp),
                    form(1, occupied), form(1, nucleotide), form(1, diphosphate)],
         publish_extent=True,
     )
@@ -84,11 +94,13 @@ associated = cell.stock(cytosol, "atg7_dimer_site_atg10_atg12", U)
 loaded10 = cell.stock(cytosol, "atg10_atg12", U)
 site = cell.stock(cytosol, "free_atg7_sites", U)
 lc3 = cell.stock(cytosol, "activation_ready_lc3", U)
+pair8 = cell.stock(cytosol, "atg7_lc3_encounter", U)
+pair12 = cell.stock(cytosol, "atg7_atg12_encounter", U)
 bound8 = cell.stock(cytosol, "atg7_lc3", U)
 bound12 = cell.stock(cytosol, "atg7_atg12", U)
-activate8 = Activation(site=site, modifier=lc3, occupied=bound8,
+activate8 = Activation(site=site, modifier=lc3, encounter=pair8, occupied=bound8,
                        atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_lc3")
-activate12 = Activation(site=site, modifier=ph.precursor, occupied=bound12,
+activate12 = Activation(site=site, modifier=ph.precursor, encounter=pair12, occupied=bound12,
                         atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
     LC3Transfer(site=site, occupied=bound8, product=ph.charged),
@@ -97,10 +109,13 @@ parts: tuple[Component, ...] = (
     Access(pool=atg10).named("atg10_access"),
     synthesis(atg10, 0.1 * U / T, source="Assume twice the shared E1 site supply."),
     degradation(atg10, 0.1 / T, source="Borrow free E1 lifetime, charged E2 protected."),
+    Access(pool=pair8).named("lc3_encounter_access"),
+    Access(pool=pair12).named("atg12_encounter_access"),
     activate8, activate12, Access(pool=site).named("atg7_access"),
     synthesis(site, 0.05 * U / T, source="Assume replacement at 0.5 U free sites."),
     degradation(site, 0.1 / T, source="Assume 10 T free lifetime, occupied sites protected."),
 )
 # Synthetic pulse matching the initial ATG3 charge. Site plus all E1-bound
 # intermediates changes only through effective supply and loss.
-start: dict[Stock, Quantity] = {associated: 0 * U, atg10: 1 * U, loaded10: 0 * U, site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U}
+start: dict[Stock, Quantity] = {
+    pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U, site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U}
