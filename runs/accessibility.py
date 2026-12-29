@@ -6,7 +6,9 @@ are population averages without site matching. GBAF ATP supply and
 most elongation factors are implicit. Reading a signal does not sequester it.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, flow, function, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l07_cdk9 import active_t2b, t2b_fraction
 from runs.contributions.l07_pbaf import PBAFOpening, gbaf, pbaf
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -50,6 +52,13 @@ class Compaction(Component):
     opened: Stock = reads_amount(U)
 
     activity = parameter(0.5 / (U * T), nonnegative=True)
+    # Open chromatin is drawn on by this compaction, by Pausing below and, since
+    # R-HSA-2514854 was wired, by the CDK1-activated condensin I of
+    # l10_condensin_i. It had no allocation policy; it gets its one here, on the
+    # component that declares opened as its own field and already moves it, with
+    # a synthetic 2/T ceiling matching the Access default used elsewhere.
+    limit = parameter(2 / T, nonnegative=True)
+    allocation = share(opened, capacity=limit * opened, grant=proportional)
     compact = flow(
         source=opened, target=closed, rate=activity * ubiquitinated * opened,
         publish_total=True,
