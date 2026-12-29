@@ -5,11 +5,13 @@ The shared application and changed tests run on the merged tree, even when
 several authors started from the same commit. Only integration is serialized.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+from time import monotonic
 
 
 def git(root: Path, *args: str) -> str:
@@ -20,11 +22,25 @@ def check(tree: Path, python: Path, previous: str) -> None:
     env = dict(os.environ, PYTHONPATH=str(tree / "src"))
     changed = git(tree, "diff", "--name-only", "--diff-filter=ACMR", previous, "HEAD")
     tests = {p for p in changed.splitlines() if p.startswith("tests/test_") and p.endswith(".py")}
-    tests.add("tests/test_shared_intervals.py")
-    # This test executes the whole composition, carries all stocks to the next
-    # interval and checks two different trajectories after the same restart.
-    subprocess.run([str(python), "-B", "-m", "pytest", "-q", *sorted(tests)],
-                   cwd=tree, env=env, check=True)
+    interval = "tests/test_shared_intervals.py"
+    tests.discard(interval)
+
+    def run_tests(paths: list[str]) -> None:
+        # Each process imports the same immutable candidate, with no shared
+        # pytest cache. Both must finish before the worktree is removed.
+        subprocess.run([str(python), "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths],
+                       cwd=tree, env=env, check=True)
+
+    if not tests:
+        run_tests([interval])
+        return
+    # The three-run whole-cell comparison and the author's focused tests
+    # are independent. Keep the merge itself serialized.
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        combined = workers.submit(run_tests, [interval])
+        focused = workers.submit(run_tests, sorted(tests))
+        combined.result()
+        focused.result()
 
 
 def integrate(source: Path, target: Path) -> None:
@@ -34,8 +50,10 @@ def integrate(source: Path, target: Path) -> None:
         raise ValueError("Use separate worktrees of the same repository.")
     tip = git(source, "rev-parse", "HEAD")
     python = target / ".venv/bin/python"
+    queued = monotonic()
     with (target / ".venv/integration.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        started = monotonic()
         base = git(target, "rev-parse", "HEAD")
         if git(target, "merge-base", tip, base) == tip:
             print("Already integrated", tip)
@@ -58,7 +76,8 @@ def integrate(source: Path, target: Path) -> None:
         if git(target, "rev-parse", "HEAD") != base:
             raise RuntimeError("Shared tip moved during the run. Retry against its new tip.")
         print(git(target, "merge", "--ff-only", candidate))
-        print("Integrated", tip, "as", candidate)
+        print("Integrated", tip, "as", candidate,
+              f"({started-queued:.1f}s waiting, {monotonic()-started:.1f}s integrating)")
 
 
 if __name__ == "__main__":

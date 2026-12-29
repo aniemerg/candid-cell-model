@@ -109,7 +109,7 @@ starts with the SC01 inventory and adds [mark turnover](runs/methylation.py),
 The Python entry point for the full run is `runs.shared_cell.expanded`.
 
 The first interval runs for four abstract time units. Both later intervals
-start from the same 26 computed amounts with both PRC2 writers off. One
+start from the same computed inventory with both PRC2 writers off. One
 retains methyl erasure and the other disables it. Time and cumulative
 flow totals restart at zero. Compare the two intervals at the same elapsed
 time to see how replacing one mark affects access and productive Pol II.
@@ -119,8 +119,35 @@ accumulate. The H2A writer retains a basal contribution and acts on a
 separate pool with its own removal process. The [interval test](tests/test_shared_intervals.py)
 checks the shared starting state and downstream response. Rates, pooled
 marks, reader competition and accessibility links are illustrative. Productive
-Pol II is a stock in the model. The simulation does not predict gene-specific
-RNA output.
+Pol II now supplies two modeled transcript cohorts. Run
+`uv run python -m runs.expression` to trace their competition through
+RNA export, translation, actin filament growth and matrix ALDH2 assembly.
+Outputs are illustrative and depend on the 0.01 T numerical step.
+
+## How long does an enzyme keep acting after synthesis stops?
+
+Run `uv run python -m runs.shared_cell --kdm6a`. All three runs start from
+the same computed nucleus when PRC2 writing stops. In the reference, ongoing
+synthesis balances degradation. Switching off catalysis immediately prevents
+KDM6A from removing marks. Switching off synthesis leaves existing nuclear
+KDM6A available, so the methyl signal continues to decay at a slowing rate.
+
+The [KDM6A example](runs/methylation.py) uses one active enzyme stock.
+Its rate is proportional to both methylated sites and available KDM6A.
+At the reference amount of 1 U it reproduces the earlier 0.3/T decay law.
+The supply of 0.25 U/T and loss coefficient of 0.25/T are assumptions.
+The [comparison](tests/test_shared_kdm6a.py) checks protein and site
+balances and the response of the methyl reader.
+
+When adding an enzyme, reuse the product of an existing translation or
+assembly process. For missing processes, [protein turnover](runs/protein_turnover.py)
+offers independent `synthesis(stock, rate, source=...)` and
+`degradation(stock, rate, source=...)` components. Include each needed
+component once in the owner's `parts`. Supply has units U/T and degradation
+has units 1/T. Override each component's `.rate` independently.
+Replace effective synthesis when explicit translation takes over.
+Use the same stock as a catalytic input and keep the enzyme available
+for subsequent reactions.
 
 ## An answer says how far it can be trusted
 
