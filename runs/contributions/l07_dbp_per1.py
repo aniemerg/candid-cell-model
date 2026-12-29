@@ -8,7 +8,7 @@ to the nuclear DBP pool. No loss of factor upon transcription.
 Split the PER family evenly as in l07_znf704. Only PER1 can capture
 additional weight, capped by its unused third of the PER allocation.
 At saturating DBP the PER2 block still removes its original share.
-Hold CLOCK availability fixed to isolate this feed-forward response.
+PER3 uses its own third in l07_per3. Hold CLOCK availability fixed to isolate this feed-forward response.
 """
 from cellmodel import Component, Quantity, Stock, U, function
 from runs.nuclear_inventory import cell, nucleus
@@ -27,4 +27,4 @@ def with_per1(weight: Quantity, productive: Quantity, actb: Quantity,
     occupancy = protein * protein / (protein * protein + half * half)
     total = vacant + blocked
     per2_loss = weight * (blocked / total) / 3 if total.value else 0 * U
-    return weight - per2_loss + (maximum - weight) * occupancy / 3
+    return weight * 2 / 3 - per2_loss + (maximum - weight) * occupancy / 3
