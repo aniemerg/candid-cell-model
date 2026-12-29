@@ -22,7 +22,7 @@ and rates are assumed. The normalized donor and KAT5 terms preserve the
 original K16 rate at starting supply. K12 gets the same nominal rate.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
 from runs import protein_turnover as pt
 from runs.contributions.l07_nua4 import nua4_local
 from runs.nuclear_inventory import cell, nucleus
@@ -48,13 +48,15 @@ class H4Writers(Component):
     _k16_rate = activity * kat5 * (local / (1 * U)) * substrate * (donor / (4 * U))
     _k12_rate = (k12_activity * hbo1 + jade1_activity * jade1) * k12 * (donor / (4 * U))
     _k5_rate = jade1_activity * jade1 * k5 * (donor / (4 * U))
-    write_k5 = flow(source=k5, target=k5ac, rate=_k5_rate, publish_total=True)
+    # Let K5 compete with SMYD3. Only granted K5 writes spend donor.
+    # Leave the original donor request ceiling unchanged for every input.
+    donor_access = share(donor, capacity=_k16_rate + _k12_rate + _k5_rate, grant=proportional)
+    write_k5 = cycle(rate=_k5_rate, per_cycle=[move(1, k5, k5ac), move(1, donor, coa)],
+                     publish_extent=True)
     acetylate = flow(source=substrate, target=product, rate=_k16_rate, publish_total=True)
     write_k12 = flow(source=k12, target=k12ac, rate=_k12_rate, publish_total=True)
-    # One sole, unconstrained exit per substrate. Reuse exactly the same
-    # rates for donor expenditure. Keep all four flows uncapped together.
     transfer = flow(
-        source=donor, target=coa, rate=_k16_rate + _k12_rate + _k5_rate, publish_total=True,
+        source=donor, target=coa, rate=_k16_rate + _k12_rate, publish_total=True,
     )
 
 
