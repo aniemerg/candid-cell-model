@@ -6,6 +6,8 @@ dCMP plus dCDP and each adenylate family separately.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_dctd import dcmp
+from runs.contributions.l02_dolichol import ump
+from runs.contributions.l02_glycan import udp
 from runs.contributions.l02_rrm1 import datp
 from runs.contributions.l05_txnrd1 import dadp
 from runs.contributions.l09_turnover import Access
@@ -49,3 +51,32 @@ parts: tuple[Component, ...] = (
     Access(pool=dcdp).named("cytosolic_dcdp_access"),
 )
 start: dict[Stock, Quantity] = {dcdp: 0 * U}
+
+
+class RiboPyrimidineTransfer(Component):
+    source = (
+        "MAR07869. Human CMPK1 Cancer Res 62 (2002) 1624 Table 2 "
+        "supports dATP use. Match the l09_uck1 dilute ribonucleotide "
+        "coefficient and assume unit equilibrium ratio at buffered Mg. "
+        "Only this dATP branch added. Existing ATP charging remains. "
+        "At fixed UMP, extra dATP can deliver UDP to NDPK while reducing "
+        "RRM1 feedback. Count ribopyrimidine and deoxyadenylate separately."
+    )
+    sites: Stock = reads_amount(U)
+    mono: Stock = reads_amount(U)
+    di: Stock = reads_amount(U)
+    high: Stock = reads_amount(U)
+    low: Stock = reads_amount(U)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    charge = cycle(
+        rate=activity * sites * mono * high,
+        per_cycle=[move(1, mono, di), move(1, high, low)], publish_extent=True,
+    )
+    recover = cycle(
+        rate=activity * sites * di * low,
+        per_cycle=[move(1, di, mono), move(1, low, high)], publish_extent=True,
+    )
+
+
+uridyl = RiboPyrimidineTransfer(sites=cmpk1, mono=ump, di=udp, high=datp, low=dadp)
+parts += (uridyl.named("cmpk1_ump_datp"),)
