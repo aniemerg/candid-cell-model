@@ -185,16 +185,19 @@ class Co3Module(Component):
     protect = cycle(rate=recruitment * client * factor,
                     per_cycle=[spend(1, client), spend(1, factor), form(1, protected)])
     release = cycle(rate=handoff * protected,
-                    per_cycle=[spend(1, protected), form(1, factor), form(1, ready)],
+                    per_cycle=[spend(1, protected), form(1, ready)],
                     publish_extent=True)
 
 
 higd2a = cell.stock(matrix, "available_higd2a", U)
 occupied = cell.stock(matrix, "higd2a_occupied_co3", U)
 ready3 = cell.stock(matrix, "mt_co3_ready_for_assembly", U)
+# Retain HIGD2A on ready3 and the joined intermediate until COXFA4
+# exchange. Exclude COXFA4 from the bundled accessory cohort.
+late_iv = cell.stock(matrix, "higd2a_bound_late_iv", U)
 third = Co3Module(factor=higd2a, client=co3, protected=occupied, ready=ready3)
 modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=competent, co3=ready3,
-                         first=first, second=second, matched=precursor)
+                         first=first, second=second, matched=late_iv)
 parts: tuple[Component, ...] = (
     route, cleavage, modules, maturation, third,
     degradation(co3, 0.2 / T, source="Assume 5 T mean orphan lifetime before HIGD2A capture."),
@@ -211,5 +214,5 @@ start: dict[Stock, Quantity] = {
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
     cox20: 1 * U, cox18: 1 * U, passing: 0 * U, protected: 0 * U, exposed: 0 * U,
-    copper: 2 * U, cua_loaded: 0 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U,
+    copper: 2 * U, cua_loaded: 0 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U, late_iv: 0 * U,
 }
