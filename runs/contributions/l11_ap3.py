@@ -11,6 +11,7 @@ from cellmodel import (
 )
 from runs.contributions import l08_zinc as z
 from runs.expression_inventory import cytosol
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
 
@@ -57,5 +58,8 @@ transport = z.ZincAntiport(
 supply = synthesis(precursor, 0 * U / T, source="No ongoing supply in the pulse.")
 early_loss = degradation(precursor, 0.1 / T, source="Assume 10 T lifetime before coat capture.")
 late_loss = degradation(delivered, 0.1 / T, source="Borrow lysosomal ZnT lifetime from l08_zinc.")
-parts: tuple[Component, ...] = (sorting, transport, supply, early_loss, late_loss)
+# Delivered ZnT2 is now drawn by its own loss and by heterodimer pairing in
+# l09b_znt2_znt10, so its one shared policy belongs here with the declaration.
+access = Access(pool=delivered).named("l09b_active_znt2_access")
+parts: tuple[Component, ...] = (sorting, transport, supply, early_loss, late_loss, access)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (sites, precursor, occupied, delivered)}
