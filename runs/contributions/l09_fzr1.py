@@ -10,9 +10,7 @@ loss through CDC20 precedes this pulse and is not inferred from FZR1.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l09_fbxl7 as aurora, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
-from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_securin import active as early
-from runs.contributions.l09_btrc import PerRecognition
 from runs.contributions.l09_per2 import E2Exchange
 from runs.contributions.l09_uba1 import loaded, enzyme as uba1
 from runs.expression_inventory import cytosol
@@ -152,21 +150,54 @@ tag_b = (
 )
 
 
-class AuroraRecognition(PerRecognition):
+class AuroraRecognition(Component):
     source = (
         "R-HSA-174088, PMID 12446569. Transfer DAD-dependent D-box "
-        "recognition to the eligible human AURKA cohort. One kinase "
-        "per competent phospho-APC/C:Cdh1. Match late cyclin capture "
-        "1/(U T) and escape 0.5/T. Keep the original single charged "
-        "package transfer at 1/(U T) with immediate APC/C recycling."
+        "recognition to eligible human AURKA. One kinase per competent "
+        "phospho-APC/C:Cdh1. Match late cyclin capture 1/(U T) and "
+        "escape 0.5/T. Assume release 1 T after the fourth transfer."
     )
+    ligase: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    completed: Stock = reads_amount(U)
+    tagged: Stock = reads_amount(U)
+    encounter = parameter(1 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    bind = cycle(rate=encounter * ligase * client,
+                 per_cycle=[spend(1, ligase), spend(1, client), form(1, bound)])
+    detach = cycle(rate=escape * bound,
+                   per_cycle=[spend(1, bound), form(1, ligase), form(1, client)])
+    separate = cycle(rate=release * completed,
+                     per_cycle=[spend(1, completed), form(1, ligase), form(1, tagged)],
+                     publish_extent=True)
 
 
-# Count selected_a in both APC/C and AURKA. Compare FBXL7 capture
-# during a donor-limited pulse where recognition can precede transfer.
+class AuroraTransfer(Component):
+    source = (
+        "R-HSA-174195 specifies four ubiquitins. PMID 16413484 motivates "
+        "testing the processive limit. Assume UBE2C initiation and three "
+        "UBE2S transfers at the APC11 extension scale. No premature exit "
+        "after initiation. Retain the completed complex until separation."
+    )
+    current: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    idle: Stock = reads_amount(U)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    add = cycle(rate=transfer * current * charged,
+                per_cycle=[spend(1, current), spend(1, charged), form(1, product), form(1, idle)],
+                publish_extent=True)
+
+
+# Count each stage in APC and AURKA totals, index in Ub. After release
+# pool the four Ub as one tag set with the FBXL7 route. Compare cyclin
+# availability during UBE2S limitation and FBXL7 capture before loading.
 selected_a = cell.stock(cytosol, "apc_cdh1_bound_aurka", U)
-tag_a = AuroraRecognition(ligase=active, package=donor, client=aurora.client,
-                          bound=selected_a, tagged=aurora.tagged).named("apc_tag_aurka")
+aurora_stages = (selected_a, *(cell.stock(cytosol, f"apc_aurka_ub{i}", U) for i in range(1, 5)))
+tag_a = AuroraRecognition(ligase=active, client=aurora.client, bound=selected_a,
+                          completed=aurora_stages[4], tagged=aurora.tagged).named("apc_tag_aurka")
 delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_cyclin_b")
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_cyclin_b")
 parts: tuple[Component, ...] = (
@@ -184,6 +215,9 @@ parts: tuple[Component, ...] = (
     p.Access(pool=docked).named("apc2_ube2c_access"),
     p.Access(pool=recognized).named("apc10_cyclin_access"),
     exchange, *tag_b, tag_a, delivery, processing,
+    *(AuroraTransfer(current=aurora_stages[i], product=aurora_stages[i + 1],
+                     charged=charged_s if i else charged_c, idle=ube2s if i else ube2c)
+      .named(f"apc_aurka_add_{i + 1}") for i in range(4)),
     p.Access(pool=early).named("apc_cdc20_access"),
     p.Access(pool=selected_a).named("apc_aurka_access"),
     p.Access(pool=aurora.client).named("aurka_tagging_access"),
@@ -196,7 +230,7 @@ start: dict[Stock, Quantity] = {
     # Match UBE2R2 pulse size. Supply free ubiquitin with active FZR1.
     ube2c: 0.25 * U, ube2s: 0.25 * U, charged_c: 0 * U, charged_s: 0 * U,
     **{s: 0 * U for s in (*chain, *held, docked, recognized)},
-    selected_a: 0 * U,
+    **{s: 0 * U for s in aurora_stages},
     fzr1: 0 * U, active: 0 * U, cdc20: 0 * U, cyclin: 0.5 * U,
     tagged: 0 * U, occupied: 0 * U, products: 0 * U,
 }
