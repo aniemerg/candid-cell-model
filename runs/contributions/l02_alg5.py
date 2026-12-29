@@ -16,7 +16,7 @@ from runs.contributions.l02_dolichol import dol_p
 from runs.contributions.l02_glycan import udp
 from runs.contributions.l02_ost import donor as mature
 from runs.contributions.l10_glycogen import udp_glucose
-from runs.contributions.l12_pigb import MannoseTransfer, donor as dol_man
+from runs.contributions.l12_pigb import donor as dol_man
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -48,16 +48,33 @@ class LloTransport(Component):
     deliver = flow(source=m5, target=acceptor, rate=flip * flippase * m5, publish_total=True)
 
 
-class LloGlucose(MannoseTransfer):
+class LuminalDonorUse(Component):
     source = (
-        "Use the same 1/(U² T) low-load law and rapid carrier return "
-        "as ALG12, replacing Dol-P-Man with Dol-P-Glc. H+ buffered."
+        "R-HSA-446188. PMID 11179430, mammalian Lec35 studies, "
+        "supports MPDU1-dependent utilization of both Dol-P-Man "
+        "and Dol-P-Glc. Model availability at transfer without "
+        "assigning flippase activity. Assume half response at 1 U "
+        "MPDU1 and 2/(U² T) maximal coefficient, preserving the "
+        "previous unit-input rate. Apply here to ALG3,6,8,10 only. "
+        "Other consumer modules retain implicit reference availability."
+    )
+    active: Stock = reads_amount(U)
+    regulator: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    carrier: Stock = reads_amount(U)
+    target_site: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    half = parameter(1 * U, within=(0.001, 1000))
+    turnover = parameter(2 / (U * U * T), nonnegative=True)
+    transfer = cycle(
+        rate=turnover * active * donor * target_site * regulator / (half + regulator),
+        per_cycle=[move(1, donor, carrier), move(1, target_site, product)], publish_extent=True,
     )
 
 
-rft1, alg3, alg5, alg6, alg8, alg10 = enzymes = tuple(
+mpdu1, rft1, alg3, alg5, alg6, alg8, alg10 = enzymes = tuple(
     cell.stock(cytosol, "er_active_" + name, U)
-    for name in ("rft1", "alg3", "alg5", "alg6", "alg8", "alg10")
+    for name in ("mpdu1", "rft1", "alg3", "alg5", "alg6", "alg8", "alg10")
 )
 inner5, loaded, inside, first, second = lipids = tuple(
     cell.stock(cytosol, "er_" + name, U)
@@ -67,9 +84,9 @@ inner5, loaded, inside, first, second = lipids = tuple(
 parts: tuple[Component, ...] = (
     LloTransport(enzyme=alg5, flippase=rft1, carrier=dol_p, sugar=udp_glucose, spent=udp,
                  loaded=loaded, inside=inside, m5=m5, acceptor=inner5),
-    MannoseTransfer(active=alg3, donor=dol_man, carrier=dol_p,
+    LuminalDonorUse(regulator=mpdu1, active=alg3, donor=dol_man, carrier=dol_p,
                     target_site=inner5, product=man6).named("alg3_man6"),
-    *(LloGlucose(active=enzyme, donor=inside, carrier=dol_p,
+    *(LuminalDonorUse(regulator=mpdu1, active=enzyme, donor=inside, carrier=dol_p,
                  target_site=before, product=after).named(name)
       for name, enzyme, before, after in (
           ("alg6_first", alg6, man9, first),
