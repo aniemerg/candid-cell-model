@@ -67,6 +67,9 @@ recovery = Ferritinophagy(cages=cages, receptor=receptor, iron=iron,
 feedback = IronFeedback(ligase=ligase, receptor=receptor, iron=iron, tagged=tagged)
 parts: tuple[Component, ...] = (
     recovery, feedback, p.Access(pool=receptor).named("ncoa4_access"),
+    # One policy for the labile iron pool, drawn on by ferroxidase export
+    # (l05_cp), iron loading and the BH3 radical reduction (l06_bh4_iron).
+    p.Access(pool=iron).named("labile_iron_access"),
     Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_ncoa4"),
     p.Process(bound=occupied, free=p.free, products=products).named("process_ncoa4"),
 )
