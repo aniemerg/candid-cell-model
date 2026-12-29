@@ -16,7 +16,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, param
 from runs.contributions import translation as tr
 from runs.contributions.l05_ago2 import ago2
 from runs.contributions.l09_aph1a import stub
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -78,8 +77,6 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=new).named("notch1_translation"),
     synthesis(adam10, 0.05 * U / T, source="Assume steady delivery at 1 U surface protease."),
     degradation(adam10, 0.05 / T, source="Assume 20 T lifetime longer than receptor delivery."),
-    # Surface ADAM10 is also held by RECK in l05_reck. One policy, owned here.
-    Access(pool=adam10).named("l05_surface_adam10_access"),
 )
 start: dict[Stock, Quantity] = {
     guide: 0 * U, loaded: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U,
