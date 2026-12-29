@@ -66,7 +66,11 @@ adpgk, axer, glucose, g6p, adp_er, amp_er, atp_er = (
     cell.stock(cytosol, "er_" + name, U)
     for name in ("adpgk", "axer", "glucose", "glucose_6_phosphate", "adp", "amp", "atp")
 )
-partition = LuminalPartition(kinase=adpgk, carrier=axer, sugar=glucose, product=g6p,
+# R-HSA-5696043 names a divalent on the enzyme. The loading itself is
+# l11_adpgk_mg's, on the one free magnesium pool this cell has; the stock,
+# its start and its turnover stay here. Only the loaded form phosphorylates.
+loaded = cell.stock(cytosol, "er_adpgk_mg", U)
+partition = LuminalPartition(kinase=loaded, carrier=axer, sugar=glucose, product=g6p,
                              donor=adp_er, amp=amp_er, imported=atp_er, atp=atp_c, returned=adp_c)
 parts: tuple[Component, ...] = (
     partition,
@@ -77,6 +81,6 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic initially ADP-only luminal cohort and finite glucose pulse.
 start: dict[Stock, Quantity] = {
-    adpgk: 1 * U, axer: 1 * U, glucose: 1 * U, g6p: 0 * U,
+    adpgk: 1 * U, axer: 1 * U, glucose: 1 * U, g6p: 0 * U, loaded: 0 * U,
     adp_er: 1 * U, amp_er: 0 * U, atp_er: 0 * U,
 }

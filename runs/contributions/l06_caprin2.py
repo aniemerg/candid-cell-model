@@ -10,6 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l03_lgr6 import engaged
 from runs.contributions.l06_cdk14 import primed
 from runs.contributions.l09_fbxo17 import client
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -50,5 +51,9 @@ chain, trimer, docked = (
 parts: tuple[Component, ...] = (
     CaprinAssembly(chain=chain, trimer=trimer, receptor=engaged, docked=docked,
                    kinase=client, primed=primed, atp=atp_c, adp=adp_c),
+    # Trimer assembly here and the OXT message contact in l12b_caprin2_oxt
+    # both claim this chain, which carried no allocation policy. Add the one
+    # policy here, in the owner's file, at the usual two uses per T.
+    Access(pool=chain).named("caprin2_chain_access"),
 )
 start: dict[Stock, Quantity] = {chain: 0 * U, trimer: 0 * U, docked: 0 * U}

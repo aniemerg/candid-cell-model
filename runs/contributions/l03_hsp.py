@@ -82,6 +82,9 @@ parts: tuple[Component, ...] = (
     HeavyElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
                     short=short, transcript=rna19).named("l03b_hsp_elongation"),
     Access(pool=occupied).named("l03b_tfam_hsp_access"),
+    # TFAM binding here and MTERF3 occlusion in l03_mterf3 both draw on
+    # the accessible promoter.
+    Access(pool=site).named("accessible_hsp1_access"),
     Access(pool=docked).named("l03b_hsp_opening_access"),
     Access(pool=closed).named("l03b_hsp_tfb2m_access"),
     Access(pool=elongating).named("l03b_heavy_polrmt_access"),

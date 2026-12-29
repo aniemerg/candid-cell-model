@@ -66,6 +66,9 @@ engaged = cell.stock(cytosol, "mrps10_ribosomes", U)
 precursor = cell.stock(cytosol, "mrps10_precursor", U)
 imported = cell.stock(matrix, "mrps10_free", U)
 scaffold = cell.stock(matrix, "small_subunits_lacking_mrps10_and_mrps33", U)
+# l03_mrps17 adds MRPS17 to that scaffold first, and the assembly below
+# now takes the particle that already holds it.
+with_s17 = cell.stock(matrix, "small_subunits_lacking_mrps10_and_mrps33_with_mrps17", U)
 small = cell.stock(matrix, "mitochondrial_small_subunits", U)
 material = cell.stock(matrix, "matrix_translation_material", U)
 peptide = cell.stock(matrix, "mitochondrial_translation_products", U)
@@ -74,7 +77,7 @@ supply = tr.Translation(
     message=message, free=tr.free, engaged=engaged, product=precursor,
 ).named("translate_mrps10")
 uptake = MRPS10Import(precursor=precursor, imported=imported)
-assembly = SmallSubunitAssembly(imported=imported, partner=m33.imported, scaffold=scaffold, small=small)
+assembly = SmallSubunitAssembly(imported=imported, partner=m33.imported, scaffold=with_s17, small=small)
 synthesis = MatrixTranslation(small=small, material=material, peptide=peptide)
 
 class SharedDraw(Component):
@@ -96,5 +99,5 @@ parts: tuple[Component, ...] = (supply, uptake, assembly, synthesis,
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, imported: 0 * U,
     # Two peptide-equivalent units preserve initial per-particle output of 1/T.
-    scaffold: 1 * U, small: 0 * U, material: 2 * U, peptide: 0 * U,
+    scaffold: 1 * U, with_s17: 0 * U, small: 0 * U, material: 2 * U, peptide: 0 * U,
 }

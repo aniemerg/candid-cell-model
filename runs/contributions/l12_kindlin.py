@@ -13,6 +13,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_krit1 import tail
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -49,6 +50,13 @@ free = cell.stock(cytosol, "kindlin2_available", U)
 bound = cell.stock(cytosol, "kindlin2_beta1", U)
 engaged = cell.stock(cytosol, "kindlin2_beta1_actin", U)
 recruitment = KindlinEngagement(tail=tail, free=free, bound=bound, engaged=engaged, tracks=filament)
-parts: tuple[Component, ...] = (recruitment,)
+parts: tuple[Component, ...] = (
+    recruitment,
+    # Available kindlin-2 is spent by this recruitment, by the second
+    # cohort in l02_fermt2 and by the SMURF1 ubiquitination of
+    # l12_smurf1_kindlin (PMID 28408404), so its owner carries the one
+    # allocation policy for it.
+    Access(pool=free).named("kindlin2_available_access"),
+)
 # Add a conserved kindlin cohort. Count bound + engaged in the tail balance.
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U, engaged: 0 * U}

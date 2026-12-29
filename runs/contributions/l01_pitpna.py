@@ -6,6 +6,7 @@ Net delivery assumes dilute acceptor membranes, no implied active pumping.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l09_pi3p import pi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_osbp import pc
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -49,6 +50,9 @@ er_pi = cell.stock(cytosol, "er_pi", U)
 er_pc = cell.stock(cytosol, "er_pc", U)
 transport = LipidPocket(free=free, donor_pi=er_pi, donor_pc=er_pc, bound_pi=bound_pi,
                         bound_pc=bound_pc, target_pi=pi, target_pc=pc)
-parts: tuple[Component, ...] = (transport,)
+# PITPNA loading here, SCP2 in l11_scp2, GPI initiation and the ER
+# 4-kinase of l10b_er_pi4p all spend this pool, so it is split here,
+# in its owner's file.
+parts: tuple[Component, ...] = (transport, Access(pool=er_pi).named("er_pi_access"))
 # Assume a stable half-unit carrier cohort during redistribution.
 start: dict[Stock, Quantity] = {free: 0.5 * U, bound_pi: 0 * U, bound_pc: 0 * U, er_pi: 0 * U, er_pc: 0 * U}

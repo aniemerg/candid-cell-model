@@ -28,6 +28,10 @@ parts: tuple[Component, ...] = (
     mpz.MpzSite(free=mpz.free, vacant=site, bound=primed, opened=mpz.ac.opened,
                 closed=mpz.ac.closed).named("egr2_sox10"),
     Access(pool=primed).named("egr2_sox10_access"),
+    # Available POU3F1 is drawn by the enhancer pairing below and by
+    # the loss that came with its SOX10-driven source in
+    # l07_pou3f1_sox10, so its one policy sits here with the owner.
+    Access(pool=oct6).named("available_pou3f1_access"),
     mpz.MpzEnhancer(first=primed, second=oct6, pair=active).named("egr2_oct6"),
     mpz.MNTTemplate(productive=mpz.ac.productive, actb=mpz.tx.actb_available, aldh2=mpz.tx.aldh2_available,
                     available=active, message=message).named("egr2_tx"),

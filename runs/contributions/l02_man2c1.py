@@ -4,13 +4,16 @@ The two alpha-linked branches can be removed without cleaving the
 beta-linked core. Use one illustrative order as in the lysosomal
 MAN2B route, with independent cytosolic stocks. PMC2132453 describes
 a Man5GlcNAc transport intermediate in HepG2. Do not assign all
-ENGASE high-mannose chains to this shorter Man3 substrate. Keep the
+ENGASE high-mannose chains to this shorter Man3 substrate; l09_man2c1_man9
+adds the Man9 to Man5 reaction on that pool (R-HSA-6799545) and shares this
+enzyme, so its substrate appears in the denominator below. Keep the
 residual disaccharide outside the lysosome absent a transport step.
 
 Human HK1 P19367 accepts free D-mannose. Supply cytosolic Man6P
 for MPI and phosphomannomutase, never GDP-mannose directly.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l02_engase import gn1
 from runs.contributions.l10_agl import f6p, g6p, hk1
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -27,13 +30,15 @@ class CytosolicMannoseRelease(Component):
         "Unresolved input origin and no link-specific rate ranking."
     )
     enzyme: Stock = reads_amount(U)
+    # The free high-mannose GlcNAc1 glycan competes for the same enzyme.
+    rival: Stock = reads_amount(U)
     three: Stock = reads_amount(U)
     two: Stock = reads_amount(U)
     one: Stock = reads_amount(U)
     sugar: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
-    _rate = turnover * enzyme / (half + three + two)
+    _rate = turnover * enzyme / (half + three + two + rival)
     first = cycle(rate=_rate * three, per_cycle=[move(1, three, two), form(1, sugar)], publish_extent=True)
     second = cycle(rate=_rate * two, per_cycle=[move(1, two, one), form(1, sugar)], publish_extent=True)
 
@@ -59,7 +64,7 @@ active, three, two, one, sugar = states = tuple(cell.stock(cytosol, name, U) for
     "active_man2c1", "branched_man3glcnac", "alpha16_man2glcnac", "beta14_manglcnac", "free_d_mannose",
 ))
 parts: tuple[Component, ...] = (
-    CytosolicMannoseRelease(enzyme=active, three=three, two=two, one=one, sugar=sugar),
+    CytosolicMannoseRelease(enzyme=active, rival=gn1, three=three, two=two, one=one, sugar=sugar),
     MannoseTrapping(active=hk1, sugar=sugar, product=six, glucose_p=g6p, isomer=f6p,
                     pi=phosphate_c, donor=atp_c, released=adp_c),
     synthesis(active, 0.05 * U / T, source="Assume steady 1 U hydrolase."),

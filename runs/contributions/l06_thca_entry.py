@@ -74,6 +74,12 @@ parts: tuple[Component, ...] = (
     EsterDelivery(transporter=abcd3, outer=outer, inner=r, donor=atp_c, spent=adp_c, pi=phosphate_c),
     SterolOxidation(racemase=amacr, oxidase=acox2, r=r, s=s, product=enoyl,
                     gas=oxygen, oxidant=peroxide).named("thca_entry_steroloxidation"),
+    # The ligation here and the SLC27A2 activation in l05b_slc27a2_thca
+    # both draw on the cytosolic acid, so it needs one policy. PMID
+    # 11980911, cited by the borrowed ligase, assigns C27 activation to
+    # SLC27A2 and C24 to SLC27A5: the catalyst used above is the C24
+    # enzyme, which its owner may want to revisit.
+    Access(pool=acid).named("thca_25r_acid_access"),
     Access(pool=s).named("thca_25s_access"),
     # PEX2 tagging in l09_pex2_pmp70 draws on the dimer beside the loss here.
     Access(pool=abcd3).named("abcd3_dimer_access"),

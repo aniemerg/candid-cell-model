@@ -45,6 +45,10 @@ parts: tuple[Component, ...] = (
     Id1Capture(scaffold=chain, partner=inhibitor, assembled=held),
     E47Footprint(free=dimer, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=chain).named("e47_monomer_access"),
+    # Nuclear ID1 is drawn by this capture, by the CLOCK and BMAL1 pairs
+    # of l07_id1 and by the loss that came with the CREB1-driven gene in
+    # l04b_id1_creb1, so its one policy sits here with the declaration.
+    RemodelerAccess(pool=inhibitor).named("nuclear_id1_access"),
     RemodelerAccess(pool=dimer).named("e47_pair_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (chain, dimer, inhibitor, held, bound)}
