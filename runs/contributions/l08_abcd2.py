@@ -4,6 +4,13 @@ Use optional human ABCD2 homodimers without obligate ABCD1
 pairing. Follow net acyl-CoA delivery per GEM at one ATP per chain.
 Hydrolysis and any reactivation are unresolved as in l08_abcd1.
 
+MAR04811. PMID 21145416 human ABCD2 complementation
+supports C22:0 oxidation. Assign equal binding weights for C22:0
+and C22:1 at shared dimers. Compare CERS2 saturated lipid supply
+as docosanoyl-CoA goes to peroxisomal C22 processing instead of
+ER ELOVL1. Each net C22:0 delivery retains its CoA and diverts one
+ATP from the common supply.
+
 Compare ELOVL1 C24:1 supply and CERS2 output at matched
 cis-13-docosenoyl-CoA. Track the intact ester on both faces
 then C20:1 cis-11 plus C2. The first turn retains the distal cis
@@ -11,7 +18,9 @@ bond. Assume the dilute saturated-chain rates until that bond
 requires distinct processing. Account for one O2, NAD+ and
 local CoA consumed, with peroxide and NADH returned.
 """
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, reads_amount
+from runs.contributions.l05_elovl1 import c22 as saturated
+from runs.contributions.l06_c24_to_c14 import chains
 from runs.contributions.l05_erucoyl import c22
 from runs.contributions.l06_c26 import turn
 from runs.contributions.l08_abcd1 import VeryLongImport, atp_c, adp_c, phosphate_c, peroxisome
@@ -27,13 +36,32 @@ class ErucoylImport(VeryLongImport):
         "human ABCD2 rate implied."
     )
 
+    donor: Stock = reads_amount(U)
+    recipient: Stock = reads_amount(U)
+    _capacity = VeryLongImport.turnover * VeryLongImport.dimer / (
+        VeryLongImport.half + VeryLongImport.outer + donor
+    ) * VeryLongImport.atp / (VeryLongImport.km + VeryLongImport.atp)
+    capture = cycle(
+        rate=_capacity * VeryLongImport.outer,
+        per_cycle=[move(1, VeryLongImport.outer, VeryLongImport.inner),
+                   move(1, VeryLongImport.atp, VeryLongImport.adp), form(1, VeryLongImport.pi)],
+        publish_extent=True,
+    )
+    take_saturated = cycle(
+        rate=_capacity * donor,
+        per_cycle=[move(1, donor, recipient), move(1, VeryLongImport.atp, VeryLongImport.adp),
+                   form(1, VeryLongImport.pi)], publish_extent=True,
+    )
+
 
 active = cell.stock(peroxisome, "abcd2_dimer", U)
 inner = cell.stock(peroxisome, "cis_13_docosenoyl_coa", U)
 product = cell.stock(peroxisome, "cis_11_eicosenoyl_coa", U)
 steps, intermediates = turn("22_cis13", inner, product)
 parts: tuple[Component, ...] = (
-    ErucoylImport(dimer=active, outer=c22, inner=inner, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    ErucoylImport(dimer=active, outer=c22, inner=inner, atp=atp_c, adp=adp_c, pi=phosphate_c,
+                  donor=saturated, recipient=chains[22]),
+    Access(pool=saturated).named("cytosolic_docosanoyl_access"),
     Access(pool=c22).named("erucoyl_coa_access"),
     *steps,
     synthesis(active, 0 * U / T, source="Optional peroxisomal ABCD2 dimer delivery."),
