@@ -6,7 +6,7 @@ territories. Extrapolate only to a permissive developmental context,
 off by default. Keep recruitment competence separate from ZEB2 abundance.
 The coarse promoter is either transcription-eligible, ZEB2-bound or
 PRC2-occupied. Mutual exclusion and complete suppression while occupied
-are assumptions. No chromatin memory or additional K27 chemistry.
+are assumptions. The companion methylation step can prolong suppression.
 
 Compare recruitment fractions 0 and 1. The occupied fraction removes
 equal amounts of free assembled PRC2 and promoter from circulation until
