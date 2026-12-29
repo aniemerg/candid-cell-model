@@ -18,7 +18,7 @@ from runs.contributions.l10_pyruvate import pyruvate
 from runs.contributions.l10_respiration import gradient
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import Synthesis, degradation, synthesis
+from runs.protein_turnover import Synthesis, degradation
 
 
 class PDK4Inhibition(Component):
@@ -153,7 +153,6 @@ supply = MuscleKinaseSupply(protein=pdk4, regulator=perm1).named("synthesis_" + 
 loss = degradation(pdk4, 0.05 / T, source="Borrow illustrative 20 T lifetime from RARS2.")
 parts: tuple[Component, ...] = (
     inhibition, oxidation, condensation, supply, loss,
-    synthesis(mpc, 0.05 * U / T, source="Balance insertion and 1:1 MPC1:MPC2 assembly."),
     degradation(mpc, 0.05 / T, source="Borrow SLC25A3 lifetime of 20 T."),
 )
 # Net CO2 from E1 equals CoA transfers plus the change in E1-bound

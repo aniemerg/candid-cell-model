@@ -5,11 +5,12 @@ No default overlap of the two expression contexts is assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l03_pdk4 import gradient, substrate
+from runs.contributions.l03_pdk4 import gradient, substrate, mpc
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation
+from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l09_turnover import Access
 
 
 class AlternateMPC(Component):
@@ -35,14 +36,36 @@ class AlternateMPC(Component):
     )
 
 
+class SomaticMPC(Component):
+    source = (
+        "Reactome R-HSA-372342, PMID 35278701. One MPC1 per MPC2. "
+        "Assume 0.2 U of each free and 1 U assembled initially. "
+        "1.25/(U T) then replaces 0.05 U/T of lost heterodimer. "
+        "PMID 29449567 hepatocyte MPC2 half-life ~409 h is gene-level "
+        "and T is uncalibrated, so retain the illustrative lifetime."
+    )
+    first: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    assembled: Stock = reads_amount(U)
+    association = parameter(1.25 / (U * T), nonnegative=True)
+    pair = cycle(rate=association * first * second,
+                 per_cycle=[spend(1, first), spend(1, second), form(1, assembled)],
+                 publish_extent=True)
+
+
+first = cell.stock(matrix, "free_mpc1", U)
 variant = cell.stock(matrix, "free_mpc1l", U)
 partner = cell.stock(matrix, "free_mpc2", U)
 active = cell.stock(matrix, "active_mpc1l_mpc2", U)
 route = AlternateMPC(variant=variant, partner=partner, carrier=active,
                      outside=pyruvate, inside=substrate, drive=gradient)
 parts: tuple[Component, ...] = (
+    SomaticMPC(first=first, second=partner, assembled=mpc),
+    Access(pool=partner).named("free_mpc2_access"),
+    synthesis(first, 0.05 * U / T, source="Assumed MPC1 insertion balancing basal pairing."),
+    synthesis(partner, 0.05 * U / T, source="Assumed shared MPC2 insertion matching MPC1."),
     route, degradation(active, 0.05 / T, source="Borrow somatic complex 20 T lifetime."),
 )
-# At equal total MPC2 decrease somatic carrier input by the free
-# partner pulse. Compare PDC access and ATP synthase drive use.
-start: dict[Stock, Quantity] = {variant: 0 * U, partner: 0 * U, active: 0 * U}
+# A variant pulse diverts partner from somatic replacement. Count
+# free MPC2 plus both dimers against insertion and complex losses.
+start: dict[Stock, Quantity] = {first: 0.2 * U, partner: 0.2 * U, variant: 0 * U, active: 0 * U}
