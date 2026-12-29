@@ -26,11 +26,12 @@ class RingReduction(Component):
     alternative: Stock = reads_amount(U)
     third: Stock = reads_amount(U)
     fourth: Stock = reads_amount(U)
+    fifth: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     turnover = parameter(1/T, nonnegative=True)
-    reduce_ring = cycle(rate=turnover * enzyme * substrate / (0.5*U + substrate + alternative + third + fourth)
+    reduce_ring = cycle(rate=turnover * enzyme * substrate / (0.5*U + substrate + alternative + third + fourth + fifth)
                         * donor / (1*U + donor),
                         per_cycle=[move(1, substrate, product), move(1, donor, spent)],
                         publish_extent=True)
@@ -55,31 +56,51 @@ diol_24s, mono_keto_24s, reduced_24s = other = tuple(cell.stock(cytosol, name, U
     "7alpha_24s_dihydroxycholest_4_en_3_one", "7alpha_24s_dihydroxy_5beta_cholestan_3_one",
     "5beta_cholestane_3alpha_7alpha_24s_triol",
 ))
+# MAR01768. Historical 27 denotes terminal (25R)26-hydroxylation.
+# Retain preexisting side-chain oxygen through both reductions.
+# The resulting alcohol can enter the second CYP27A1 stage.
+triol_27, keto_27, tetrol_27 = terminal = tuple(
+    cell.stock(cytosol, name, U) for name in (
+        "7alpha_12alpha_27_trihydroxycholest_4_en_3_one", "7alpha_12alpha_27_trihydroxy_5beta_cholestan_3_one",
+        "5beta_cholestane_3alpha_7alpha_12alpha_27_tetrol",
+    )
+)
 parts: tuple[Component, ...] = (
-    # MAR01741. Same access assumption for the non-12-hydroxylated pair.
-    RingReduction(enzyme=akr1d1, substrate=diol_24s, alternative=mono, third=diol, fourth=triol_24s,
-                  product=mono_keto_24s, donor=nadph, spent=nadp).named("akr1d1_24s_cdca"),
-    RingReduction(enzyme=akr1c4, substrate=mono_keto_24s, alternative=mono_keto, third=ketone, fourth=keto_24s,
-                  product=reduced_24s, donor=nadph, spent=nadp).named("akr1c4_24s_cdca"),
-    RingReduction(enzyme=akr1d1, fourth=diol_24s, substrate=triol_24s, alternative=mono, third=diol,
-                  product=keto_24s, donor=nadph, spent=nadp).named("akr1d1_24s_cholate"),
-    RingReduction(enzyme=akr1c4, fourth=mono_keto_24s, substrate=keto_24s, alternative=mono_keto, third=ketone,
-                  product=tetrol_24s, donor=nadph, spent=nadp).named("akr1c4_24s_cholate"),
-    # MAR01673 RHEA:46641. Before CYP8B1 the same AKRs can form
-    # the CDCA precursor. Assume equal affinity within each AKR and
-    # mutually exclusive substrates. NADPH is charged per reduction.
+    # MAR01673 and MAR01741 share capacity with MAR01595 and MAR01740.
     Access(pool=mono).named("hsd3b7_product_access"),
-    RingReduction(enzyme=akr1d1, fourth=diol_24s, substrate=mono, alternative=diol, third=triol_24s, product=mono_keto,
-                  donor=nadph, spent=nadp).named("akr1d1_cdca_branch"),
-    RingReduction(enzyme=akr1c4, fourth=mono_keto_24s, substrate=mono_keto, alternative=ketone, third=keto_24s, product=bile_diol,
-                  donor=nadph, spent=nadp).named("akr1c4_cdca_branch"),
-    RingReduction(enzyme=akr1d1, fourth=diol_24s, substrate=diol, alternative=mono, third=triol_24s, product=ketone,
+    RingReduction(enzyme=akr1d1, substrate=diol, product=ketone,
+                  alternative=mono, third=triol_24s, fourth=diol_24s, fifth=triol_27,
                   donor=nadph, spent=nadp).named("akr1d1_cholate_branch"),
-    RingReduction(enzyme=akr1c4, fourth=mono_keto_24s, substrate=ketone, alternative=mono_keto, third=keto_24s, product=triol,
+    RingReduction(enzyme=akr1c4, substrate=ketone, product=triol,
+                  alternative=mono_keto, third=keto_24s, fourth=mono_keto_24s, fifth=keto_27,
                   donor=nadph, spent=nadp).named("akr1c4_cholate_branch"),
+    RingReduction(enzyme=akr1d1, substrate=mono, product=mono_keto,
+                  alternative=diol, third=triol_24s, fourth=diol_24s, fifth=triol_27,
+                  donor=nadph, spent=nadp).named("akr1d1_cdca_branch"),
+    RingReduction(enzyme=akr1c4, substrate=mono_keto, product=bile_diol,
+                  alternative=ketone, third=keto_24s, fourth=mono_keto_24s, fifth=keto_27,
+                  donor=nadph, spent=nadp).named("akr1c4_cdca_branch"),
+    RingReduction(enzyme=akr1d1, substrate=triol_24s, product=keto_24s,
+                  alternative=diol, third=mono, fourth=diol_24s, fifth=triol_27,
+                  donor=nadph, spent=nadp).named("akr1d1_24s_cholate"),
+    RingReduction(enzyme=akr1c4, substrate=keto_24s, product=tetrol_24s,
+                  alternative=ketone, third=mono_keto, fourth=mono_keto_24s, fifth=keto_27,
+                  donor=nadph, spent=nadp).named("akr1c4_24s_cholate"),
+    RingReduction(enzyme=akr1d1, substrate=diol_24s, product=mono_keto_24s,
+                  alternative=diol, third=mono, fourth=triol_24s, fifth=triol_27,
+                  donor=nadph, spent=nadp).named("akr1d1_24s_cdca"),
+    RingReduction(enzyme=akr1c4, substrate=mono_keto_24s, product=reduced_24s,
+                  alternative=ketone, third=mono_keto, fourth=keto_24s, fifth=keto_27,
+                  donor=nadph, spent=nadp).named("akr1c4_24s_cdca"),
+    RingReduction(enzyme=akr1d1, substrate=triol_27, product=keto_27,
+                  alternative=diol, third=mono, fourth=triol_24s, fifth=diol_24s,
+                  donor=nadph, spent=nadp).named("akr1d1_27_cholate"),
+    RingReduction(enzyme=akr1c4, substrate=keto_27, product=tetrol_27,
+                  alternative=ketone, third=mono_keto, fourth=keto_24s, fifth=mono_keto_24s,
+                  donor=nadph, spent=nadp).named("akr1c4_27_cholate"),
     *(part for enzyme in (akr1d1, akr1c4) for part in (
         synthesis(enzyme, 0 * U/T, source="Optional hepatic active AKR supply."),
         degradation(enzyme, 0.05/T, source="Assume 20 T lifetime relative to 1 T turnover."),
     )),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in stocks + side + other}
+start: dict[Stock, Quantity] = {s: 0 * U for s in stocks + side + other + terminal}
