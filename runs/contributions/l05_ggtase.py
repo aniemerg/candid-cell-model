@@ -64,6 +64,11 @@ parts: tuple[Component, ...] = (
     # l12_mras_prenylation. It had no allocation policy; its owner
     # carries the one policy for it.
     Access(pool=ggpp).named("ggpp_donor_access"),
+    # The soluble prenylated RhoA pool is spent by membrane association
+    # here and by the RhoGDI-alpha capture of l12_arhgdia (PMID 8262133),
+    # which makes the GDI availability this file folded into its effective
+    # rates into a finite stock. Its owner carries the one policy for it.
+    Access(pool=soluble).named("soluble_prenyl_rhoa_access"),
 )
 # Supply stable RhoA templates explicitly. Count transferred lipid in both product states.
 start: dict[Stock, Quantity] = {
