@@ -8,7 +8,7 @@ reaction. The cytosolic product enters existing arginine metabolism.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_arg1 import arginine
 from runs.contributions.l06_gator import active
-from runs.contributions.l09_ppt1 import carrier, lysosome
+from runs.contributions.l09_ppt1 import carrier, lysosomal_arginine as lumen, lysosome
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -44,9 +44,9 @@ class ArgSensor(Component):
                    publish_extent=True)
 
 
-sensor, lumen, loaded, complexed = (
+sensor, loaded, complexed = (
     cell.stock(lysosome, name, U) for name in
-    ("available_tm4sf5", "free_arginine", "tm4sf5_arg", "tm4sf5_arg_slc38a9_mtorc1")
+    ("available_tm4sf5", "tm4sf5_arg", "tm4sf5_arg_slc38a9_mtorc1")
 )
 parts: tuple[Component, ...] = (
     ArgSensor(sensor=sensor, lumen=lumen, loaded=loaded, carrier=carrier,
@@ -57,4 +57,4 @@ parts: tuple[Component, ...] = (
     synthesis(sensor, 0 * U / T, source="Optional lysosomal sensor cohort."),
     degradation(sensor, 0.1 / T, source="Assume same free lifetime as SLC38A9."),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (sensor, lumen, loaded, complexed)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (sensor, loaded, complexed)}
