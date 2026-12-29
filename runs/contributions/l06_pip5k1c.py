@@ -3,7 +3,6 @@ arrival at ANK3 and count each cargo with its respective kinase-bound form.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l06_procdh1 as cargo
-from runs.contributions.l06_ank3 import pair
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -15,7 +14,7 @@ class GolgiCadherinSorting(Component):
         "Reactome R-HSA-9935209 Golgi complex. Ling et al PMID 17261850 "
         "epithelial PIPKI-gamma binding and AP1B trafficking. Assume one "
         "kinase per tail, permissive adaptor and processing, kinase recycled "
-        "on delivery. Lump Golgi maturation and export into 2 T residence. "
+        "on delivery. Resolve cleavage separately and lump export into 2 T residence. "
         "Assume unit binding and phosphorylation rates at 1 U inputs. "
         "PIP2 production is local, no fixed lipid cost per vesicle."
     )
@@ -49,11 +48,13 @@ free, first, second, pi4p, pip2 = (
         "pip5k1c", "cdh1_ctnnb1_pip5k1c", "cdh1_jup_pip5k1c", "pi4p", "pi45p2",
     )
 )
+immature_beta = cell.stock(cytosol, "surface_procdh1_ctnnb1", U)
+immature_gamma = cell.stock(cytosol, "surface_procdh1_jup", U)
 parts: tuple[Component, ...] = (
     GolgiCadherinSorting(free=free, beta=cargo.golgi_beta, gamma=cargo.golgi_gamma,
-                         first=first, second=second, delivered=pair, other=cargo.alternative,
+                         first=first, second=second, delivered=immature_beta, other=immature_gamma,
                          pi4p=pi4p, pip2=pip2, atp=atp_c, adp=adp_c),
     synthesis(free, 0.05 * U / T, source="Assume unit available kinase at baseline."),
     degradation(free, 0.05 / T, source="Assume 20 T free lifetime and protected complexes."),
 )
-start: dict[Stock, Quantity] = {free: 1 * U, first: 0 * U, second: 0 * U, pi4p: 1 * U, pip2: 0 * U}
+start: dict[Stock, Quantity] = {immature_beta: 0 * U, immature_gamma: 0 * U, free: 1 * U, first: 0 * U, second: 0 * U, pi4p: 1 * U, pip2: 0 * U}
