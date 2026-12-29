@@ -25,7 +25,6 @@ parts: tuple[Component, ...] = (
                    right=c18, coproduct=inner).named("cpt2_stearoyl"),
     Access(pool=outer).named("outer_stearoylcarnitine_access"),
     Access(pool=ester).named("matrix_stearoylcarnitine_access"),
-    Access(pool=c18).named("matrix_stearoyl_coa_access"),
 )
 # At equal TECR flux vary carnitine. Net import consumes one matrix
 # CoA, releases one cytosolic CoA and diverts one C18 from SCD5.
