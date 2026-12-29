@@ -3,10 +3,16 @@
 Follow repeated l06_insr capture and retained GLUT4 release. Include
 reset complexes in receptor and ligand totals, and dissociated insulin
 in the latter. Release one Pi per modeled receptor mark.
+
+Ligand separation and return now read recycling endosome acid, so the
+V-ATPase of l09_atp6v0e1 and the NHE6 and NHE9 leaks set how fast a
+reset receptor is reused. The acid link is implemented without
+execution and has not been exercised.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_insr import internal, receptor
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l11_nhe6 import protons
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -20,7 +26,16 @@ class ReceptorReset(Component):
         "permits removal of one representative phosphate, then ligand "
         "separation on return. This ordering is illustrative. Match "
         "l06_insr unit-input uptake timescale at each step. No mapping "
-        "from minutes to T. Buffer water and endosomal pH."
+        "from minutes to T. Buffer water. R-HSA-74723 endosome "
+        "acidification by the V-ATPase. PMID 8682206: an ATP-dependent "
+        "proton pump takes endosomes from about pH 7 to 5 and so "
+        "modulates receptor-ligand interactions. PMID 3061785 and "
+        "PMID 9793760 endosomal insulin degradation after uptake. "
+        "The earlier 1/T return buffered endosomal pH. Keep it as "
+        "the limit at ample recycling endosome acid and assume a "
+        "0.2 fraction without acid and a 1 U exchangeable proton "
+        "midpoint. Acid is read and not consumed, since ligand "
+        "release moves no counted protons. No pH inferred."
     )
     enzyme: Stock = reads_amount(U)
     inhibited: Stock = reads_amount(U)
@@ -29,14 +44,17 @@ class ReceptorReset(Component):
     surface: Stock = reads_amount(U)
     retained: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    acid: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
     # PMID 11579209 insulin receptor substrate. Assume half residual
     # activity after AKT phosphorylation for this receptor only.
     residual = parameter(0.5, within=(0, 1))
     recycling = parameter(1 / T, nonnegative=True)
+    neutral = parameter(0.2, within=(0, 1))
+    midpoint = parameter(1 * U, within=(0.001, 1000))
     remove = cycle(rate=activity * (enzyme + residual * inhibited) * marked,
                    per_cycle=[move(1, marked, reset), form(1, pi)], publish_extent=True)
-    reuse = cycle(rate=recycling * reset,
+    reuse = cycle(rate=recycling * reset * (neutral + (1 - neutral) * acid / (midpoint + acid)),
                   per_cycle=[move(1, reset, surface), form(1, retained)], publish_extent=True)
 
 
@@ -45,7 +63,7 @@ inhibited = cell.stock(cytosol, "er_ptpn1_ps50", U)
 reset = cell.stock(cytosol, "internalized_dephosphorylated_insr", U)
 retained = cell.stock(cytosol, "endosomal_insulin_equivalents", U)
 route = ReceptorReset(enzyme=active, inhibited=inhibited, marked=internal, reset=reset, surface=receptor,
-                      retained=retained, pi=phosphate_c)
+                      retained=retained, pi=phosphate_c, acid=protons)
 supply = synthesis(active, 0 * U / T, source="Optional ER phosphatase pulse.")
 loss = degradation(active, 0.1 / T, source="Borrow PTPRF assumed 10 T lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)

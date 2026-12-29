@@ -98,6 +98,8 @@ parts: tuple[Component, ...] = (
     synthesis(plk4, 0 * U / T, source="Optional active PLK4 input. No Translation makes it."),
     degradation(plk4, 0.1 / T, source="Assumed 10 T free PLK4 lifetime. Lumps autophosphorylation-driven loss."),
     Access(pool=plk4).named("l05b_plk4_access"),
+    # SAS-6 release here and CPAP wall capture in l01b_stil_cpap both draw on seeded STIL.
+    Access(pool=seeded).named("stil_pstan_plk4_sass6_access"),
 )
 # Primed STIL keeps its PLK4 and its mark for the rest of this pulse.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

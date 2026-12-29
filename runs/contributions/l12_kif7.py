@@ -13,6 +13,7 @@ throughout. Buffer tubulin nucleotide as in l06_ift74.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l06_ift74 import cargo
 from runs.contributions.l08_dynein2 import cilium
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -48,5 +49,7 @@ tip, motor, capped, extended = (
 )
 parts: tuple[Component, ...] = (
     EndOccupancy(tip=tip, motor=motor, capped=capped, cargo=cargo, extended=extended),
+    # End binding and SUFU-GLI docking (l02_kif7_sufu) both draw on tip KIF7.
+    Access(pool=motor).named("tip_kif7_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (tip, motor, capped, extended)}
