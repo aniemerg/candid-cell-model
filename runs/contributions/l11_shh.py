@@ -11,6 +11,7 @@ from runs.contributions.l01_naa80 import coa
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l03_bbox1 import acyl_c
 from runs.contributions.l09_erad import presented
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_hhat import DhhPalmitoylation, enzyme
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -52,5 +53,7 @@ export = coat.Budding(cargo=dual, capacity=coat.free, loaded=loaded, outbound=ou
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=surface).named("dual_shh_surface")
 supply = synthesis(precursor, 0 * U / T, source="No additional competent precursor after delivery.")
 loss = degradation(precursor, 0.05 / T, source="Assume slow unrelated loss on HHAT lifetime scale.")
-parts: tuple[Component, ...] = (route, modify, export, delivery, supply, loss)
+# PTCH1 recognition and GPC5 docking (l02_gpc5) both draw on surface SHH.
+parts: tuple[Component, ...] = (route, modify, export, delivery, supply, loss,
+                                 Access(pool=surface).named("shh_dual_surface_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, fragment, dual, loaded, outbound, golgi, surface)}
