@@ -1,12 +1,15 @@
 """Q15118 RHEA:23052. Focus on inhibitory E1 alpha site 1.
 PMID 11486000 compared recombinant human single-site substrates
 in phosphate buffer and found comparable PDK1 and PDK4 rates at
-site 1. Omit second hits and the PDK1-specific site 3 here.
+site 1. PMID 11485553 supports site 3 specifically for PDK1.
+Track nested site occupancy as a coarse approximation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l03_pdk4 import PDK4Inhibition, pdc, phosphorylated
 from runs.contributions.l10_exchange import adp_m, atp_m
+from runs.contributions.l03_pdk4_second import SecondMark, double, pdp1, pdp2, complex_pool, mg, matrix_calcium, phosphate
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -20,14 +23,29 @@ class PDK1Inhibition(PDK4Inhibition):
     )
 
 
+class ThirdMark(SecondMark):
+    source = (
+        "Use the PDK4 second-hit coefficient for an optional PDK1 "
+        "third hit on doubly marked sites. Borrow the same multisite "
+        "PDP2 reduction and calcium-sensitive PDP1 recovery. PMID "
+        "14644048 supports random PDP1 removal. Lump the remaining "
+        "two marks into the double pool irrespective of order."
+    )
+
+
+triple = cell.stock(matrix, "pdc_pdha1_three_phosphates", U)
 active = cell.stock(matrix, "pdc_bound_pdk1", U)
 route = PDK1Inhibition(kinase=active, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
 parts: tuple[Component, ...] = (
     route,
+    ThirdMark(kinase=active, one=double, two=triple, donor=atp_m, spent=adp_m,
+              free=pdp1, bound=complex_pool, magnesium=mg, calcium=matrix_calcium,
+              second=pdp2, pi=phosphate),
+    Access(pool=double).named("pdc_double_access"),
     synthesis(active, 0 * U / T, source="Conditional kinase pulse, no replacement."),
     degradation(active, 0.05 / T, source="Borrow illustrative PDK4 loss scale."),
 )
 # With fixed PDK4 compare unit PDK1 to absence during pyruvate entry.
-# Each extra inhibitory transfer makes one ADP, removes one unit of
-# active PDC and supplies one unit for PDP-mediated reactivation.
-start: dict[Stock, Quantity] = {active: 0 * U}
+# One ATP per event. The third hit retains inhibited PDC and requires
+# one extra phosphate removal before reactivation by PDP1 or PDP2.
+start: dict[Stock, Quantity] = {active: 0 * U, triple: 0 * U}
