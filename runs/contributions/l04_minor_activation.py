@@ -24,6 +24,12 @@ the MMTAG2 total. Preserve a 0.5 T branching delay at unit factor
 by assuming two 0.25 T steps. One U12 intron per RNA. The cleaved
 first exon remains associated. No separate ATP for cleavage.
 Assume 0.5 T for ligation.
+R-HSA-75079. Count one PRP16 on minor C in the Bai structure.
+Assume 0.5 T each for capture and remodeling at unit pools. Count
+loaded in the RNA, MMTAG2 and DHX38 balances. Only free DHX38
+turns over or services the major route. Compare major rearrangement
+with and without minor capture. Assume a 2/T free-pool spending cap
+as for minor tri-snRNP.
 R-HSA-75083. Bai et al. identify WDR25 and FAM204A orienting
 the U12 duplex for 3-prime splice-site docking. Count one of each
 per docked particle, released on ligation. Compare 0.1 and 1 U
@@ -34,7 +40,7 @@ uses no extra ATP. Each RNA becomes one joined product and one intron
 equivalent. The two counters do not represent equal nucleotide masses.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l04_minor_preb as minor, l04_priming as major, l10_exchange as energy
 from runs.contributions.l12_dhx38 import dhx38
 from runs.contributions.l10_nak import phosphate_c
@@ -51,6 +57,9 @@ class MinorActivation(Component):
     mmtag2: Stock = reads_amount(U)
     positioned: Stock = reads_amount(U)
     helicase: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(helicase, capacity=ceiling * helicase, grant=proportional)
     phosphate: Stock = reads_amount(U)
     branched: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
@@ -62,7 +71,8 @@ class MinorActivation(Component):
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
     stabilize = parameter(4 / (U * T), nonnegative=True)
     branching = parameter(4 / T, nonnegative=True)
-    exchange = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(2 / (U * T), nonnegative=True)
+    exchange = parameter(2 / (U * T), nonnegative=True)
     positioning = parameter(2 / (U * U * T), nonnegative=True)
     completion = parameter(2 / T, nonnegative=True)
     prime = cycle(
@@ -75,9 +85,13 @@ class MinorActivation(Component):
         per_cycle=[spend(1, competent), spend(1, mmtag2), form(1, positioned)],
     )
     branch = flow(source=positioned, target=branched, rate=branching * positioned, publish_total=True)
+    load = cycle(
+        rate=capture * helicase * branched,
+        per_cycle=[spend(1, branched), spend(1, helicase), form(1, loaded)],
+    )
     remodel = cycle(
-        rate=exchange * helicase * branched * atp,
-        per_cycle=[spend(1, branched), spend(1, atp), form(1, ready), form(1, mmtag2),
+        rate=exchange * loaded * atp,
+        per_cycle=[spend(1, loaded), form(1, helicase), spend(1, atp), form(1, ready), form(1, mmtag2),
                    form(1, adp), form(1, phosphate)], publish_extent=True,
     )
     dock = cycle(
@@ -97,6 +111,7 @@ competent = cell.stock(nucleus, "minor_primed_rna", U)
 mmtag2 = cell.stock(nucleus, "available_mmtag2", U)
 positioned = cell.stock(nucleus, "mmtag2_minor_branch_ready", U)
 branched = cell.stock(nucleus, "minor_c_branched_rna", U)
+loaded = cell.stock(nucleus, "minor_c_dhx38_bound", U)
 ready = cell.stock(nucleus, "minor_c_star_rna", U)
 wdr25 = cell.stock(nucleus, "available_wdr25", U)
 fam204a = cell.stock(nucleus, "available_fam204a", U)
@@ -105,7 +120,7 @@ joined = cell.stock(nucleus, "minor_joined_rna", U)
 intron = cell.stock(nucleus, "minor_intron_lariat", U)
 activation = MinorActivation(
     activated=minor.activated, enzyme=major.dhx16, atp=energy.atp_c, adp=energy.adp_c,
-    helicase=dhx38, phosphate=phosphate_c, branched=branched, ready=ready,
+    helicase=dhx38, loaded=loaded, phosphate=phosphate_c, branched=branched, ready=ready,
     wdr25=wdr25, fam204a=fam204a, docked=docked,
     mmtag2=mmtag2, positioned=positioned,
     competent=competent, joined=joined, intron=intron,
@@ -114,6 +129,6 @@ parts: tuple[Component, ...] = (activation,)
 # No prior products in the tracked background cohort.
 start: dict[Stock, Quantity] = {
     competent: 0 * U, branched: 0 * U, ready: 0 * U, joined: 0 * U, intron: 0 * U,
-    mmtag2: 1 * U, positioned: 0 * U,
+    mmtag2: 1 * U, positioned: 0 * U, loaded: 0 * U,
     wdr25: 1 * U, fam204a: 1 * U, docked: 0 * U,
 }
