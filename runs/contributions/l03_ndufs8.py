@@ -75,6 +75,23 @@ class TerminalLoading(Component):
     )
 
 
+class S7Hydroxylation(Component):
+    source = (
+        "Q5TEU4 PMID 27226634. Human NDUFAF5 mediates early "
+        "NDUFS7 Arg111 hydroxylation. Test the modified cohort "
+        "with modification after NDUFS2:3:7 association, before "
+        "NDUFS8 entry. Oxygen donor and redox chemistry unresolved. "
+        "Buffer cosubstrates without assuming SAM methyl transfer. "
+        "Assume one event per T at unit client and factor."
+    )
+    factor: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
+    process = cycle(rate=activity * factor * client,
+                    per_cycle=[move(1, client, marked)], publish_extent=True)
+
+
 class TerminalAssembly(ComplementarySet):
     source = (
         "Pool NDUFS2 and NDUFS3 as the initial pair. Require "
@@ -94,11 +111,14 @@ occupied = cell.stock(matrix, "glrx5_pair_n2_loaded", U)
 apo7 = cell.stock(matrix, "apo_ndufs7", U)
 loaded7 = cell.stock(matrix, "n2_loaded_ndufs7", U)
 pair = cell.stock(matrix, "ndufs2_ndufs3_pair", U)
+unmodified = cell.stock(matrix, "n2_loaded_q_trio_before_hydroxylation", U)
+ndufaf5 = cell.stock(matrix, "matrix_face_ndufaf5", U)
 parts: tuple[Component, ...] = (
     TerminalLoading(machinery=machinery, small=small, motor=motor, helper=hscb,
                     free=carrier, loaded=occupied, atp=atp_m, adp=adp_m, pi=phosphate,
                     donor=reduced, recycled=oxidized, apo=apo7, holo=loaded7),
-    TerminalAssembly(loaded=loaded7, partners=pair, complete=rest),
+    TerminalAssembly(loaded=loaded7, partners=pair, complete=unmodified),
+    S7Hydroxylation(factor=ndufaf5, client=unmodified, marked=rest),
     RelayLoading(machinery=machinery, small=small, apo=apo, holo=partial).named("ndufs8_first"),
     RelayLoading(machinery=machinery, small=small, apo=partial, holo=holo).named("ndufs8_second"),
     QAssembly(loaded=holo, partners=rest, complete=module),
@@ -114,3 +134,9 @@ start: dict[Stock, Quantity] = {
 }
 # Supply an oxidized FDX2 cohort to compare ACO2 and N2 demand.
 start.update({hscb: 1 * U, carrier: 2 * U, occupied: 0 * U})
+# At fixed N2 supply compare early Q recruitment with low and
+# unit factor. Both trios retain one N2 and each modified trio
+# gains one O atom from the untracked donor. Short closed factor
+# pulse. Initial rest denotes already modified units. Exclude
+# unmodified completion here without claiming it is impossible.
+start.update({ndufaf5: 1 * U, unmodified: 0 * U})
