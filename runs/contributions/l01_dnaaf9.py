@@ -10,6 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l01_pde6d import switch
 from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l08_kif3 import motor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_cplane import slots
@@ -61,5 +62,7 @@ spent = cell.stock(cilium, "arl3_gtp_dnaaf9", U)
 train = cell.stock(cilium, "distal_outer_arm_dnaaf9_on_ift", U)
 route = DistalTransport(packed=packed, arrived=arrived, arl3=switch, spent=spent, available=delivered,
                         kinesin=motor, slot=slots, train=train, atp=atp_c, adp=adp_c, pi=phosphate_c)
-parts: tuple[Component, ...] = (route,)
+# l02_daw1_ift46 launches the same packaged arms on an adapted slot,
+# so the packed pool is allocated between the two routes.
+parts: tuple[Component, ...] = (route, Access(pool=packed).named("distal_outer_arm_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (packed, train, arrived, spent)}
