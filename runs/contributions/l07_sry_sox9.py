@@ -22,14 +22,17 @@ opens the AMH promoter in l07_amh_promoter, which takes SF-1 again,
 and reaches HAPLN1 and FOXD3.
 
 Conditional on a pre-Sertoli nucleus. Enhancers and SRY start at
-zero. Supply 0.001 U of background locus weight and an SRY pulse,
-then compare SF-1 left for the other footprints and SOX9 made, with
-and without SRY. SOX9 with SF-1 on this enhancer after SRY has gone
-is the separate maintenance event and is not assigned here.
+zero. Supply 0.001 U of background locus weight and SRY, either as
+a starting amount or through its promoter in l07_sry_promoter, then
+compare SF-1 left for the other footprints and SOX9 made, with and
+without SRY. SOX9 with SF-1 on this enhancer after SRY has gone is
+the separate maintenance event and is not assigned here.
 
 Count one enhancer and one SF-1 in each occupied state and one SRY
-in the last. SOX9 keeps its one supply and one loss. Implemented and
-parsed only, not run.
+in the last. SOX9 keeps its one supply and one loss. SRY is declared
+here with its one loss. Its one maker is the translation in
+l07_sry_promoter, so there is no effective supply here. Implemented
+and parsed only, not run.
 """
 from cellmodel import (
     Component, Flow, Quantity, Stock, T, U, control, cycle, external, flow, form, move, parameter,
@@ -110,9 +113,9 @@ inactive = cell.stock(cytosol, "sox9_inactive_message", U)
 supply, = (p for p in crest.parts if isinstance(p, pt.Synthesis) and p.protein.key == crest.sox9.key)
 # SF-1 already has its one policy, in l07_trerf1. SRY is declared here
 # and is drawn by its loss and by the enhancer, so its policy is here.
-# The three enhancer states are drawn only by the assembly.
+# The three enhancer states are drawn only by the assembly. SRY is
+# translated in l07_sry_promoter, so no synthesis is added here.
 parts: tuple[Component, ...] = (
-    pt.synthesis(sry, 0 * U / T, source="Optional transient nuclear SRY pulse."),
     pt.degradation(sry, 0.1 / T, source="Borrow the 10 T free lifetime used for SOX9 and SOX10."),
     Access(pool=sry).named("l07b_sry_access"),
     TesAssembly(first=sf1, second=sry, vacant=vacant, primed=primed, active=active,
