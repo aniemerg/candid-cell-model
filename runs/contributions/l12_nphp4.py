@@ -61,5 +61,8 @@ parts: tuple[Component, ...] = (
     Access(pool=binary).named("adhesion_nephrocystin_access"),
     Access(pool=ternary).named("nephrocystin_cas_access"),
     Access(pool=kinase).named("adhesion_pyk2_access"),
+    # Free NPHP1 and NPHP4 are also drawn by the Cas-first order in l05_nphp1.
+    Access(pool=one).named("adhesion_nphp1_access"),
+    Access(pool=four).named("adhesion_nphp4_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
