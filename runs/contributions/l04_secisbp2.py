@@ -9,7 +9,7 @@ avoid another release reaction or a second count of ribosomes.
 
 Compare 0.1 and 1 U cytosolic SECISBP2 at unit GPX1 template, matched
 selenophosphate and GTP for free ribosomes and glutathione use. Include
-waiting, held and finishing in the ribosome balance. Supply capacities
+waiting, held, docked, accepted and finishing in the ribosome balance. Supply capacities
 inclusive of any existing loaded pulse. A supplied pulse in excess of
 capacity can finish, but no further initiation until capacity is free.
 """
@@ -27,10 +27,12 @@ class SecInitiation(Component):
     free: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    accepted: Stock = reads_amount(U)
     finishing: Stock = reads_amount(U)
     loading = parameter(1 / (U * U * T), nonnegative=True)
-    _available = vacant.of(templates, waiting + held + finishing)
-    _competent = vacant.of(factor, waiting + held)
+    _available = vacant.of(templates, waiting + held + docked + accepted + finishing)
+    _competent = vacant.of(factor, waiting + held + docked + accepted)
     initiate = flow(source=free, target=waiting, rate=loading * free * _available * _competent,
                     publish_total=True)
 
@@ -39,6 +41,6 @@ templates = cell.stock(cytosol, "total_gpx1_templates", U)
 factor = cell.stock(cytosol, "total_gpx1_secisbp2", U)
 parts: tuple[Component, ...] = (
     SecInitiation(templates=templates, factor=factor, free=sec.free, waiting=sec.waiting,
-                  held=pause.held, finishing=sec.engaged),
+                  held=pause.held, docked=sec.docked, accepted=sec.accepted, finishing=sec.engaged),
 )
 start: dict[Stock, Quantity] = {templates: 0 * U, factor: 0 * U}
