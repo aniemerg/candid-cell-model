@@ -20,7 +20,11 @@ class HeptoseEntry(Component):
         "1/T turnover and buffered Mg. Human TALDO1 PMID 18687684. "
         "Borrow isolated E4P F6P / (S7P GAP) equilibrium ratio 0.37 "
         "from PMID 3079759 rat liver study. Assume reverse 1 U/T at "
-        "unit inputs."
+        "unit inputs. Human-GEM 2.2 MAR09799 permits SHPK reversal. "
+        "PMID 18775706 establishes mouse C7 phosphorylation, not ATP "
+        "formation. Assume weaker reverse (1% relative Vmax) for sensitivity "
+        "and 1 U product midpoints, protons buffered. Compare zero reverse "
+        "at matched ADP and S7P to isolate competition with TALDO1."
     )
     kinase: Stock = reads_amount(U)
     transferase: Stock = reads_amount(U)
@@ -34,9 +38,16 @@ class HeptoseEntry(Component):
     turnover = parameter(1 / T, nonnegative=True)
     exchange = parameter(1 / (U * U * T), nonnegative=True)
     ratio = parameter(0.37, nonnegative=True)
-    _capacity = turnover * kinase * atp / (1 * U + atp)
-    phosphorylate = cycle(rate=_capacity * sugar / (0.6 * U + sugar),
+    reverse_fraction = parameter(0.01, nonnegative=True)
+    _a = atp / (1 * U)
+    _b = sugar / (0.6 * U)
+    _p = adp / (1 * U)
+    _q = seven / (1 * U)
+    _capacity = turnover * kinase / (1 + _a + _b + _a * _b + _p + _q + _p * _q)
+    phosphorylate = cycle(rate=_capacity * _a * _b,
                           per_cycle=[move(1, sugar, seven), move(1, atp, adp)], publish_extent=True)
+    return_phosphate = cycle(rate=reverse_fraction * _capacity * _p * _q,
+                             per_cycle=[move(1, seven, sugar), move(1, adp, atp)], publish_extent=True)
     forward = cycle(rate=ratio * exchange * transferase * seven * three,
                     per_cycle=[move(1, seven, four), move(1, three, six)], publish_extent=True)
     reverse = cycle(rate=exchange * transferase * four * six,
