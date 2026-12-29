@@ -92,8 +92,10 @@ parts: tuple[Component, ...] = (
     # Every nuclear export route in the cell spends this one precharged Ran
     # pool: XPOT here, CRM1 cargo in l08_cby1, PHAX snRNA, snurportin 1
     # return, MITF exit, ERF, the 60S routes and now the atypical MAPKs.
-    # It carried no allocation policy, so those simultaneous draws were
-    # unbounded. The owner holds the single ceiling for it.
+    # Every importin arrival spends it too (l08_kpna1, l08_kpna6, l05_utp3,
+    # l11_rb1_import, l11_gli3_import). It carried no allocation policy, so
+    # those simultaneous draws were unbounded. The owner holds the single
+    # ceiling for it.
     Access(pool=ran_gtp).named("nuclear_ran_gtp_access"),
 )
 start: dict[Stock, Quantity] = {
