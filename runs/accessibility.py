@@ -8,6 +8,7 @@ most elongation factors are implicit. Reading a signal does not sequester it.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
 from runs.contributions.l07_cdk9 import active_t2b, t2b_fraction
+from runs.contributions.l07_mediator import core as free_mediator
 from runs.nuclear_inventory import acetylated, brd4_bound, cell, h2aub, nucleus
 
 
@@ -68,9 +69,12 @@ class Pausing(Component):
     free: Stock = reads_amount(U)
     paused: Stock = reads_amount(U)
 
+    # Rapid promoter reuse. At 1 U free core recover the prior loading rate.
+    mediator: Stock = reads_amount(U)
+    per_core = parameter(1 / U, nonnegative=True)
     loading = parameter(1 / T, nonnegative=True)
     pause = flow(
-        source=free, target=paused, rate=loading * recruitable.of(free, opened, closed),
+        source=free, target=paused, rate=loading * per_core * mediator * recruitable.of(free, opened, closed),
         publish_total=True,
     )
 
@@ -113,7 +117,7 @@ productive = cell.stock(nucleus, "productive_pol_ii", U)
 
 opening = Opening(acetyl=acetylated, recruited=brd4_bound, closed=closed, opened=opened)
 compaction = Compaction(ubiquitinated=h2aub, closed=closed, opened=opened)
-pausing = Pausing(closed=closed, opened=opened, free=free, paused=paused)
+pausing = Pausing(closed=closed, opened=opened, free=free, paused=paused, mediator=free_mediator)
 elongation = Elongation(
     recruited=brd4_bound, free=free, paused=paused, productive=productive, kinase=active_t2b,
 )
