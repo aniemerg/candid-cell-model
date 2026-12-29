@@ -11,6 +11,7 @@ partner sets. No baseline duplication of existing TIM9/10 capacity.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_gfer import oxidized, reduced
 from runs.contributions.l03_timm9 import slots
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -45,6 +46,10 @@ incoming, ten, nine, paired = states = tuple(
 parts: tuple[Component, ...] = (
     SmallTimAssembly(incoming=incoming, ox=oxidized, red=reduced, ten=ten, nine=nine,
                      paired=paired, slot=slots),
+    # l03_timm10b also draws pair units and mature TIMM10 for the resident
+    # TIM9-TIM10-TIM10B hexamer. Proportional split under two turnovers per T.
+    Access(pool=paired).named("timm9_timm10_pair_access"),
+    Access(pool=ten).named("mature_timm10_access"),
 )
 # Compare SLC25A20 delivery and COX17 oxidation across TIMM10 pulses.
 # Incoming + ten + paired + 3 completed rings conserves tracer TIMM10.
