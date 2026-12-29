@@ -1,4 +1,4 @@
-"""Human-GEM MAR07586. Select lysosomal CTBS Q01459, PMID
+"""Human-GEM MAR07578 nonbisected cohort. Distinct from MAR07586 with a bisecting residue. Select lysosomal CTBS Q01459, PMID
 2531691 and NCBI Gene 1486. Keep cytosolic ENGASE separate.
 Assume free defucosylated Man3GlcNAc4 with both terminal GlcNAc
 exposed. Select reducing-end removal before Hex B arm cleavage
