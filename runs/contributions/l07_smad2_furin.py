@@ -24,7 +24,7 @@ coagulation and matrix precursors. The pair is drawn from the
 reporter, CDKN2B, Sp1 and TAZ routes. Count one pair per occupied
 template. Furin loss stays with its owner. Implemented, not run.
 """
-from cellmodel import Component, Flow, Quantity, Stock, U, control, reads_amount, reads_flow
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, reads_amount, reads_flow
 from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import l06_cdh1_cleavage as target, transcription as tx, translation as tr
 from runs.contributions.l07_rbpms import ReporterBinding, ReporterOutput, imported

@@ -21,6 +21,7 @@ tetramer states. This fold extent separates the alpha5 share.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l02_col6 import monomer, one, two
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -47,6 +48,7 @@ class AlphaFiveFold(Component):
 five = cell.stock(cytosol, "collagen_vi_er_alpha5", U)
 parts: tuple[Component, ...] = (
     AlphaFiveFold(one=one, two=two, five=five, monomer=monomer).named("l02_col6a5_fold"),
+    Access(pool=five).named("l02_col6a5_chain_access"),
     synthesis(five, 0 * U / T, source="Conditional ER arrival of processed alpha5 chain."),
     degradation(five, 0.1 / T, source="Assume a 10 T ER lifetime for an unassembled chain."),
 )
