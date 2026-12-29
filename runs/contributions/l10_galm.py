@@ -62,7 +62,11 @@ fresh_b = cell.stock(cytosol, "fresh_beta_glucose", U)
 reaction = GalactoseRotation(enzyme=galm, alpha=galactose, beta=beta,
                              fresh_a=fresh_a, fresh_b=fresh_b, bulk=glucose)
 parts: tuple[Component, ...] = (
-    reaction, Access(pool=galactose).named("alpha_galactose_access"),
+    reaction,
+    # Three unit demands on the alpha-accessible pool: GALK1 (l03_galt),
+    # the mutarotation above and AKR1B1 reduction (l05_akr1b1_galactose).
+    # The default ceiling covers two.
+    Access(pool=galactose, ceiling=3 / T).named("alpha_galactose_access"),
     Access(pool=fresh_a).named("fresh_glucose_a_access"),
     Access(pool=fresh_b).named("fresh_glucose_b_access"),
     synthesis(galm, 0.05 * U / T, source="Match illustrative GALK1 unit site supply."),
