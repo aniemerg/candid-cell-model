@@ -18,13 +18,13 @@ to Pol II. Include both states in bridge, CHD4 and CDK2AP1 balances.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
-from runs.acetylation import Deacetylation
+from runs.contributions.l07_nurd_tails import hydrolysis
 from runs.contributions.l07_chahp2 import chd4
 from runs.contributions.l07_chd3 import atp_c, adp_c, phosphate_c
 from runs.contributions.l07_mbd3 import NuRDTargeting, TargetedClosure, sites
 from runs.contributions.l07_nurd_bridge import NuRDBridge, bridged
 from runs.contributions.l07_pbaf import RemodelerAccess
-from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
+from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -48,7 +48,5 @@ parts: tuple[Component, ...] = (
     NuRDTargeting(reader=assembled, free=sites, bound=localized).named("chd4_nurd_target"),
     Chd4Closure(enzyme=localized, accessible=ac.opened, occluded=ac.closed,
                 atp=atp_c, adp=adp_c, pi=phosphate_c),
-    *(Deacetylation(catalyst=s, substrate=acetylated, recovered=unmarked).named(
-        "erase_" + s.key.replace(".", "_")) for s in (assembled, localized)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (partner, assembled, localized)}
