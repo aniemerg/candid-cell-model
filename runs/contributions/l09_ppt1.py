@@ -11,6 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, param
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_phagophore import delivered
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l11_lat2 import leucine
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
 
@@ -27,6 +28,7 @@ class TerminalDigestion(Component):
     acylated: Stock = reads_amount(U)
     accessible: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
+    lumen: Stock = reads_amount(U)
     products: Stock = reads_amount(U)
     thioesterase: Stock = reads_amount(U)
     protease: Stock = reads_amount(U)
@@ -41,7 +43,33 @@ class TerminalDigestion(Component):
         per_cycle=[spend(1, acylated), form(1, accessible), form(1, lipid)],
         publish_extent=True,
     )
-    digest = flow(source=accessible, target=products, rate=digestion * protease * accessible)
+    # Normalize one tracked leucine per digested cargo equivalent,
+    # analogous to the single limiting leucine per l11_lat2 product.
+    # Products remains the cumulative cargo counter, not free substrate.
+    digest = cycle(rate=digestion * protease * accessible,
+                   per_cycle=[spend(1, accessible), form(1, products), form(1, lumen)])
+
+
+class LeucineRecovery(Component):
+    source = (
+        "Q8NBW4 RHEA:73011. PMID 29053970, reconstituted transport "
+        "Km ~90 micromolar for leucine. The 39 mM value concerns "
+        "arginine transport, not activation. Assume permissive lumenal "
+        "arginine and a forward gradient during cargo digestion. "
+        "Use 1 U half-response since no lumen volume maps U to molarity. "
+        "Assume unit carrier capacity of 1 U/T matching digestion."
+    )
+    carrier: Stock = reads_amount(U)
+    lumen: Stock = reads_amount(U)
+    cytosolic: Stock = reads_amount(U)
+    half = parameter(1 * U, within=(0.001, 1000))
+    turnover = parameter(1 / T, nonnegative=True)
+    export = flow(source=lumen, target=cytosolic,
+                  rate=turnover * carrier * lumen / (half + lumen))
+
+
+lumen = cell.stock(lysosome, "free_leucine", U)
+carrier = cell.stock(lysosome, "active_slc38a9", U)
 
 
 ppt1 = cell.stock(lysosome, "active_ppt1", U)
@@ -52,15 +80,19 @@ accessible = cell.stock(lysosome, "accessible_fragments", U)
 lipid = cell.stock(lysosome, "released_palmitate", U)
 products = cell.stock(lysosome, "digested_cargo_equivalents", U)
 terminal = TerminalDigestion(incoming=delivered, acylated=acylated, accessible=accessible,
-                             lipid=lipid, products=products, thioesterase=ppt1, protease=protease)
+                             lipid=lipid, lumen=lumen, products=products, thioesterase=ppt1, protease=protease)
 # Synthetic service times of 1 T at 1 U enzyme, faster than replacement.
 parts: tuple[Component, ...] = (
+    LeucineRecovery(carrier=carrier, lumen=lumen, cytosolic=leucine),
+    synthesis(carrier, 0.1 * U / T, source="Assume mature carrier delivery matching protease supply."),
+    degradation(carrier, 0.1 / T, source="Borrow 10 T lysosomal protease lifetime."),
     terminal, Access(pool=delivered).named("lysosome_arrival_access"),
     *(synthesis(s, 0.1 * U / T, source="Assume input of 0.1 U per T.") for s in (precursor, protease)),
     *(degradation(s, 0.1 / T, source="Assume a 10 T lifetime.") for s in (ppt1, protease)),
 )
 # Incoming + both fragment states + products tracks cumulative arrivals.
 start: dict[Stock, Quantity] = {
+    lumen: 0 * U, carrier: 1 * U,
     precursor: 0.1 * U, ppt1: 1 * U, protease: 1 * U, acylated: 0 * U, accessible: 0 * U,
     lipid: 0 * U, products: 0 * U,
 }
