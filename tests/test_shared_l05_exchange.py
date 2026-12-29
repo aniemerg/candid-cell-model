@@ -11,9 +11,7 @@ from tests.test_shared_cell import amount, settled
 def test_reusing_factors_restores_more_capacity_and_increases_translation() -> None:
     fx = factors.exchange
     plan = sc.expanded.changing(
-        # A common monomer seed avoids a numerical boundary at zero.
-        # Completion extents count only newly translated ACTB.
-        {tr.free: 0 * U, rd.waiting: 1 * U, ex.actb_mrna: 1 * U, ex.actb_protein: 0.1 * U},
+        {tr.free: 0 * U, rd.waiting: 1 * U, ex.actb_mrna: 1 * U},
         label="Waiting ribosomes and one ACTB cohort",
     ).with_parameters(
         {ac.pausing.loading: 0 / T, rd.readiness.recovery: 0 / T},
