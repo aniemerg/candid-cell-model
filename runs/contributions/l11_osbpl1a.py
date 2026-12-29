@@ -1,7 +1,8 @@
 """At matched RILP-ORP1L, RAB7-GTP and ER VAPA, vary cholesterol.
 Compare late endosome positioning with competing OSBP recruitment.
 Each contact retains one VAPA, one scaffold and one GTP-bearing Rab.
-No sterol transfer or GTP hydrolysis assigned to the contact.
+No GTP hydrolysis assigned to the contact. l09_orp1l_egress reads it
+for sterol transfer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l11_vapa_contact import vapa

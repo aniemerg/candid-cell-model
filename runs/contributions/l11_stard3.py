@@ -4,6 +4,7 @@ At equal ER cholesterol pulse compare 0 and 1 U contact complexes.
 Include the late endosome contact fraction in the sterol balance.
 This slowly exchanging fraction excludes the rapidly accessible sterol
 used as an ORP1L proxy by l12_rilp. No inference about motor response.
+Lipoprotein sterol also enters this fraction from NPC1 (l11_msr1).
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share,
