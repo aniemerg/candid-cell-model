@@ -5,6 +5,7 @@ LRH-1. Compare SHP translation and CYP7A1 supply with and without
 transfer. The marked sites retain one SUMO1 through this pulse. Count
 the heterodimer in both SHP and LRH-1 balances. Bile acid input is
 implicit in the loaded cohort. No closed enterohepatic circuit assumed.
+l10_fxr_p160 can also load and unload this cohort from free partners.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
@@ -53,6 +54,8 @@ shp = cell.stock(nucleus, "available_nr0b2", U)
 pair = cell.stock(nucleus, "nr0b2_nr5a2", U)
 parts: tuple[Component, ...] = (
     FxrTransfer(receptor=active, tagged=marked, donor=charged, spent=free),
+    # SUMO transfer and l10_fxr_p160 unloading both draw on unmarked sites.
+    Access(pool=active).named("nr0b2_fxr_rxra_access"),
     ShpTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=active, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("nr0b2_decay"),
