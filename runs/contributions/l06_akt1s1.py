@@ -27,7 +27,7 @@ class Pras40Binding(CapPartner):
         "Assume newly produced PRAS40 is binding competent, one per "
         "active surface unit. Approximate occupied sites as unavailable "
         "until release. Borrow 2/(U T) binding and 0.5/T release. "
-        "Restrict to a short pulse without phosphorylation of PRAS40."
+        "The two-site release route competes with passive release."
     )
 
 
