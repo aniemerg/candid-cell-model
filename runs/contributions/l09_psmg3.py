@@ -84,10 +84,17 @@ class RingBiogenesis(Component):
     half: Stock = reads_amount(U)
     # R-HSA-9907919, PMIDs 38600324 and 18650933. Both POMP
     # and both PAC1:PAC2 pairs remain with the preholoproteasome.
-    # Treat propeptide processing and POMP loss as one intrinsic
-    # maturation event at the same 1/T scale as alpha assembly.
+    # R-HSA-9908101. Human endogenous intermediates (PMID
+    # 39792683) support POMP degradation before PAC1:PAC2 release.
+    # Pool intrinsic activation of catalytic sites within each core.
+    # Split the former 1 T mean delay equally between activation,
+    # POMP destruction and final release. No inter-core catalysis.
+    activated: Stock = reads_amount(U)
+    cleared: Stock = reads_amount(U)
+    activation = parameter(3 / T, nonnegative=True)
+    clearance = parameter(3 / T, nonnegative=True)
     preholo: Stock = reads_amount(U)
-    maturation = parameter(1 / T, nonnegative=True)
+    maturation = parameter(3 / T, nonnegative=True)
     ready: Stock = reads_amount(U)
     # R-HSA-9907912, Q969U7 supports PAC1:PAC2 engagement of
     # alpha subunits. R-HSA-9908052 selects post-ring capture,
@@ -165,9 +172,13 @@ class RingBiogenesis(Component):
         per_cycle=[spend(2, half), form(1, preholo)],
         publish_extent=True,
     )
+    activate = cycle(rate=activation * preholo,
+                     per_cycle=[spend(1, preholo), form(1, activated)])
+    clear = cycle(rate=clearance * activated,
+                  per_cycle=[spend(1, activated), form(1, cleared), form(2, fragments)])
     mature = cycle(
-        rate=maturation * preholo,
-        per_cycle=[spend(1, preholo), form(1, ready), form(2, fragments), form(2, support)],
+        rate=maturation * cleared,
+        per_cycle=[spend(1, cleared), form(1, ready), form(2, support)],
         publish_extent=True,
     )
 
@@ -245,6 +256,8 @@ seed = cell.stock(cytosol, "psmg3_psmg4_psma5", U)
 pomp = cell.stock(cytosol, "available_pomp", U)
 licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
+activated = cell.stock(cytosol, "activated_core_with_pomp", U)
+cleared = cell.stock(cytosol, "pomp_cleared_core_with_pac12", U)
 preholo = cell.stock(cytosol, "standard_preholoproteasome", U)
 supported = cell.stock(cytosol, "pac12_pac34_alpha_ring", U)
 b2 = cell.stock(cytosol, "core_assembly_b2", U)
@@ -262,6 +275,7 @@ through_b6 = cell.stock(cytosol, "core_assembly_through_b6", U)
 through_b1 = cell.stock(cytosol, "core_assembly_through_b1", U)
 assembly = RingBiogenesis(b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, b1=b1, b7=b7,
                           through_b2=through_b2, through_b3=through_b3, through_b4=through_b4, through_b5=through_b5, through_b6=through_b6, through_b1=through_b1,
+                          activated=activated, cleared=cleared,
                           supported=supported, preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
@@ -296,6 +310,7 @@ start: dict[Stock, Quantity] = {
     # For either PAC3:PAC4 subunit, free + available + seed + ring + supported + licensed + through_b2 changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0 * U, rpn12: 0.5 * U, base: 0 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
+    activated: 0 * U, cleared: 0 * U,
     supported: 0 * U, preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
