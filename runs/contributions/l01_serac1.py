@@ -23,7 +23,10 @@ class PgChainExchange(Component):
         "Assume cytosolic donor access and rapid intermembrane PG exchange. "
         "No direct dual catalytic role assigned. Pool hydrolysis and reacylation "
         "at 1/T at unit inputs as in SCD5. Share stearoyl-CoA with SCD5 "
-        "and PG with direct synthesis at twice unit demand."
+        "at twice unit demand. PG is shared across four unit demands: "
+        "this exchange, direct cardiolipin formation below, tafazzin "
+        "transacylation (l03_tafazzin) and PNPLA8 hydrolysis "
+        "(l05_pnpla8_pg). It was sized for the first two."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -31,9 +34,10 @@ class PgChainExchange(Component):
     remodeled: Stock = reads_amount(U)
     fatty: Stock = reads_amount(U)
     coa: Stock = reads_amount(U)
-    limit = parameter(2 / T, nonnegative=True)
-    pg_access = share(substrate, capacity=limit * substrate, grant=proportional)
-    donor_access = share(donor, capacity=limit * donor, grant=proportional)
+    pg_limit = parameter(4 / T, nonnegative=True)
+    donor_limit = parameter(2 / T, nonnegative=True)
+    pg_access = share(substrate, capacity=pg_limit * substrate, grant=proportional)
+    donor_access = share(donor, capacity=donor_limit * donor, grant=proportional)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     replace_chain = cycle(
         rate=activity * enzyme * substrate * donor,
