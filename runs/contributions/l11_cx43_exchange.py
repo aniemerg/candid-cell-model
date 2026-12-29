@@ -13,6 +13,7 @@ from runs.contributions.l01_gjc2 import partner
 from runs.contributions.l02_msra import repaired
 from runs.contributions.l09_annular import plaque
 from runs.contributions.l10_nak import potassium_in
+from runs.contributions.l11_cx43_src import assembled
 
 
 class PlaqueExchange(Component):
@@ -30,6 +31,7 @@ class PlaqueExchange(Component):
         "consumption or rescaling from total hepatocyte lifetimes."
     )
     channel: Stock = reads_amount(U)
+    recruited: Stock = reads_amount(U)
     calcium: Stock = reads_amount(U)
     sensor: Stock = reads_amount(U)
     local: Stock = reads_amount(U)
@@ -40,7 +42,8 @@ class PlaqueExchange(Component):
     strength = parameter(1 / U, nonnegative=True)
     _ca = calcium / (1 * U)
     _four = _ca * _ca * _ca * _ca
-    _open = channel / (1 + strength * sensor * _four / (1 + _four))
+    # Recruited channels remain conductive until SRC completes transfer.
+    _open = (channel + recruited) / (1 + strength * sensor * _four / (1 + _four))
     inward = flow(source=neighbor, target=local,
                   rate=when(neighbor > local, transfer * _open * (neighbor - local)), publish_total=True)
     outward = flow(source=local, target=neighbor,
@@ -48,6 +51,7 @@ class PlaqueExchange(Component):
 
 
 parts: tuple[Component, ...] = (
-    PlaqueExchange(channel=plaque, local=potassium_in, neighbor=partner, calcium=calcium, sensor=repaired),
+    PlaqueExchange(channel=plaque, recruited=assembled, local=potassium_in, neighbor=partner,
+                   calcium=calcium, sensor=repaired),
 )
 start: dict[Stock, Quantity] = {}
