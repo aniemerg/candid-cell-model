@@ -24,8 +24,8 @@ from runs.protein_turnover import degradation, synthesis
 
 class EnergyBrake(Component):
     source = (
-        "Assume one inhibitory phosphate per active complex turns off extension. "
-        "Inactive complexes leave the active cohort for this interval. Effective "
+        "Assume one inhibitory phosphate per complex removes basal extension. "
+        "Phosphorylated complexes remain responsive to glucose 6-P. Effective "
         "phosphatase activity gives unprotected AMPK an active lifetime of 2 T."
     )
     active: Stock = reads_amount(U)
