@@ -10,7 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from cellmodel import move
-from runs.contributions.l01_fads1 import acyl
+from runs.contributions.l01_fads1 import acyl, dgla
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l02_fasn import malonyl
 from runs.contributions.l02_hacd1 import tecr
@@ -58,10 +58,28 @@ reaction = AdrenoylFormation(elongase=active, reductase=tecr, chain=acyl, extend
                              donor=nadph, spent=nadp)
 middle = ElongationMiddleSteps(reductase=hsd, dehydratase=hacd2, reduced=nadph, oxidized=nadp,
                                keto=keto, hydroxy=hydroxy, enoyl=trans).named("adrenoyl_middle")
+# MAR02380 substrate supply. UniProt human Q9NYP7 favors 18:3 n-6.
+# Start with a separate cytosolic gamma-linolenoyl-CoA pulse.
+# The 6,9,12 chain becomes 8,11,14 C20:3 for existing FADS1.
+# Preserve its NADH-linked desaturation without adding a second
+# NADPH route. Each elongation independently spends two NADPH.
+# Borrow equal dilute coefficients pending a C18:C20 activity ratio.
+gla, oxo20, hydroxy20, trans20 = (
+    cell.stock(cytosol, name, U) for name in (
+        "gamma_linolenoyl_coa", "er_3_oxo_dgla_coa", "er_3r_hydroxy_dgla_coa",
+        "er_trans2_c20_4_n6_coa",
+    )
+)
 parts: tuple[Component, ...] = (
+    AdrenoylFormation(elongase=active, reductase=tecr, chain=gla, extender=malonyl,
+                      keto=oxo20, free=coa, co2=gas, trans=trans20, product=dgla,
+                      donor=nadph, spent=nadp).named("dgla_elongation"),
+    ElongationMiddleSteps(reductase=hsd, dehydratase=hacd2, reduced=nadph, oxidized=nadp,
+                          keto=oxo20, hydroxy=hydroxy20, enoyl=trans20).named("dgla_middle"),
     reaction,
     middle,
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, keto: 0 * U, hydroxy: 0 * U, trans: 0 * U, product: 0 * U}
+start.update({pool: 0 * U for pool in (gla, oxo20, hydroxy20, trans20)})
