@@ -7,8 +7,8 @@ as a preassembled recruitment-competent nuclear unit. Internal subunit
 counts and nucleotide occupancy are unresolved. Assume a single
 cofactor contact per ZEB1 footprint, excluding simultaneous BRG1.
 
-Compare 0 and 0.5 U of either unit at fixed nuclear ZEB1. Both contacts
-must clear before ZEB1 release. Track effective residence, BRG1 remaining
+Compare 0 and 0.5 U of either unit at fixed nuclear ZEB1. CtBP
+must clear for ZEB1 to leave alone. Track effective residence, BRG1 remaining
 for opening, basal CDH1 transcript and subsequent cadherin translation.
 Each retained state counts once in both promoter and ZEB1 inventories
 and reserves one corresponding CtBP unit. No additional transcript sink.
