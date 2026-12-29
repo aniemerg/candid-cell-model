@@ -7,6 +7,7 @@ balances. Cargo U counts whole particles, with no fixed lipid mass.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l08_commander as sorting
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -52,7 +53,14 @@ internal = cell.stock(cytosol, "internal_apobr", U)
 occupied = cell.stock(cytosol, "apobr_commander_in_use", U)
 traffic = ApoBReturn(outside=outside, lipid=lipid, exposed=surface, inside=internal,
                      available=sorting.localized, occupied=occupied)
-parts: tuple[Component, ...] = (traffic,)
+parts: tuple[Component, ...] = (
+    traffic,
+    # The surface cohort is the APOBR dimer, and it is now taken by two
+    # ligand classes: the apoB48 particles entering here and the VLDL
+    # bound in l08_apobr_vldl, which recognise the same determinant.
+    # The owner publishes its one allocation.
+    Access(pool=surface).named("surface_apobr_access"),
+)
 # As in LDLR, use a closed surface cohort and cytosol location labels.
 # No baseline added particles. Synthetic receptor and turnover scales.
 start: dict[Stock, Quantity] = {
