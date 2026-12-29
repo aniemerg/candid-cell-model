@@ -10,6 +10,7 @@ occupancy with and without the inhibitory branch at equal RhoA:GTP.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.l02_arhgap18 import signal
 from runs.contributions.l02_mypt1 import active, plain, modified, phosphate_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l12_limk2 import inactive as limk2, active as active2
 from runs.expression_inventory import cytosol
@@ -81,6 +82,10 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(kinase, 0 * U / T, source="Optional ROCK2 cohort without sustained supply."),
     degradation(kinase, 0.05 / T, source="Borrow cortical MRCK beta turnover scale."),
+    # Inactive LIMK1 is spent by Thr508 activation here and by the RNF6
+    # ubiquitination of l12_rnf6_limk1 (PMID 16204183), so its owner
+    # carries the one allocation policy for it.
+    Access(pool=limk).named("inactive_limk1_access"),
 )
 # Count inhibited as one PP1 and one MYPT1. Light chain total remains fixed.
 start: dict[Stock, Quantity] = {gfap: 0 * U, gfap_p: 0 * U, kinase: 0 * U, inhibited: 0 * U, limk: 0 * U, activated: 0 * U}
