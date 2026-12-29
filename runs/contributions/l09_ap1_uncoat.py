@@ -19,13 +19,16 @@ from runs.protein_turnover import synthesis, degradation
 
 class TgnScission(Component):
     source = (
-        "R-HSA-432707. PMID 8670264 supports TGN dynamin II, PMID "
+        "R-HSA-432706 and R-HSA-432707. Use participant counts "
+        "despite the schematic coat description. Each preliminary "
+        "bud retains 52 ARF1-GTP until neck assembly. PMID 8670264 supports TGN dynamin II, PMID "
         "11604418 endophilin curvature. Assume one SH3GL2 and one "
         "DNM2-equivalent per neck. Assign shared dynamin to DNM2 "
         "as in MYOF. Borrow DNM1 encounter 1/T at unit partners and "
         "1 T hydrolysis. GTP already paid by l09_serpinb13."
     )
     bud: Stock = reads_amount(U)
+    arf_gdp: Stock = reads_amount(U)
     motor: Stock = reads_amount(U)
     endophilin: Stock = reads_amount(U)
     neck: Stock = reads_amount(U)
@@ -36,7 +39,8 @@ class TgnScission(Component):
     capture = parameter(1 / (U * U * T), nonnegative=True)
     hydrolysis = parameter(1 / T, nonnegative=True)
     assemble = cycle(rate=capture * bud * motor * endophilin,
-                     per_cycle=[move(1, bud, neck), spend(1, motor), spend(1, endophilin)])
+                     per_cycle=[move(1, bud, neck), spend(1, motor), spend(1, endophilin),
+                                form(52, arf_gdp), form(52, pi)], publish_extent=True)
     sever = cycle(rate=hydrolysis * neck,
                   per_cycle=[move(1, neck, detached), form(1, endophilin), form(1, idle),
                              form(1, gdp), form(1, pi)], publish_extent=True)
@@ -45,13 +49,12 @@ class TgnScission(Component):
 class Ap1Release(Component):
     source = (
         "Assume unit lattice gives 1 T mean packaging, one ARF "
-        "hydrolysis per departing AP1 before neck formation. Match EPN3 "
+        "hydrolysis per AP1 at neck formation. Match EPN3 "
         "recruitment per carrier. Assume one HSPA8 ATP per triskelion "
         "via repeated turnover in 1 T at unit ATP, water buffered."
     )
     loaded: Stock = reads_amount(U)
     coat: Stock = reads_amount(U)
-    arf_gdp: Stock = reads_amount(U)
     budded: Stock = reads_amount(U)
     vesicle: Stock = reads_amount(U)
     gak: Stock = reads_amount(U)
@@ -69,8 +72,7 @@ class Ap1Release(Component):
     binding = parameter(2 / (U * U * T), nonnegative=True)
     release = parameter(1 / (U * T), nonnegative=True)
     bud = cycle(rate=assembly * loaded * coat,
-                per_cycle=[spend(52, loaded), spend(48, coat), form(1, budded),
-                           form(52, arf_gdp), form(52, pi)])
+                per_cycle=[spend(52, loaded), spend(48, coat), form(1, budded)])
     recruit = cycle(rate=binding * gak * hsc * vesicle,
                     per_cycle=[move(1, vesicle, engaged), spend(1, gak), spend(1, hsc)])
     uncoat = cycle(rate=release * engaged * atp,
@@ -87,12 +89,12 @@ vesicle, engaged, mpr, vamp, budded, neck, sh3gl2 = states = tuple(
 )
 parts: tuple[Component, ...] = (
     Access(pool=bound).named("ap1_loaded_platform_access"),
-    TgnScission(bud=budded, motor=motor, endophilin=sh3gl2, neck=neck,
+    TgnScission(bud=budded, arf_gdp=inactive, motor=motor, endophilin=sh3gl2, neck=neck,
                 detached=vesicle, idle=idle, gdp=gdp, pi=phosphate_c),
     Access(pool=sh3gl2).named("free_sh3gl2_access"),
     synthesis(sh3gl2, 0 * U / T, source="Optional endophilin A1 pulse."),
     degradation(sh3gl2, 0.05 / T, source="Borrow 20 T DNM1 lifetime."),
-    Ap1Release(loaded=bound, budded=budded, coat=lattice, arf_gdp=inactive, vesicle=vesicle, gak=active,
+    Ap1Release(loaded=bound, budded=budded, coat=lattice, vesicle=vesicle, gak=active,
                hsc=hspa8, engaged=engaged, atp=atp_c, adp=adp_c, pi=phosphate_c,
                ap1=adaptor, arrb=arrestin, receptor=mpr, snare=vamp, cargo=monoester),
 )
