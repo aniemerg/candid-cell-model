@@ -71,7 +71,14 @@ oxidized = cell.stock(cytosol, "mical_oxidized_actb", U)
 assembly = SemaphorinRecruitment(ligand=ligand, nrp2=nrp2, plexin=plexin, site=site, free=free, active=active)
 turnover = ActinOxidation(enzyme=active, polymer=filament, modified=oxidized, donor=nadph, spent=nadp)
 # Owner policy for surface NRP2, which the PLXNA3 SEMA3F route (l06_plxna3) also takes.
-parts: tuple[Component, ...] = (assembly, turnover, Access(pool=nrp2).named("surface_nrp2_access"))
+parts: tuple[Component, ...] = (
+    assembly, turnover,
+    Access(pool=nrp2).named("surface_nrp2_access"),
+    # The plexin-A4 arm of l02_sema3b_plxna4 spends the same ligand
+    # and MICAL1 pools, so each gets its one policy here.
+    Access(pool=ligand).named("sema3b_outside_access"),
+    Access(pool=free).named("available_mical1_access"),
+)
 start: dict[Stock, Quantity] = {
     ligand: 0 * U, nrp2: 0 * U, plexin: 0 * U, site: 0 * U,
     free: 0.5 * U, active: 0 * U, oxidized: 0 * U,
