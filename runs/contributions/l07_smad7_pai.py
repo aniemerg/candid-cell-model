@@ -67,6 +67,8 @@ parts: tuple[Component, ...] = (
     pai.PaiOutput(productive=ac.productive, actb=pai.tx.actb_available, aldh2=pai.tx.aldh2_available,
                   available=occupied, message=pai.message).named("pai_smad_output"),
     *(RemodelerAccess(pool=s).named(f"pai_smad_access_{i}")
-      for i, s in enumerate((trimer, local, pai.vacant))),
+      for i, s in enumerate((trimer, local, pai.vacant, plain))),
 )
+# Free SMAD3 has a second draw from STUB1 docking in l09_stub1_smad3, so
+# its one policy is published here with the declaration.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (plain, mono, dual, trimer, local, occupied, blocked)}
