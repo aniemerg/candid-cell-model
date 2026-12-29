@@ -14,7 +14,7 @@ from runs.contributions.l11_lat2 import leucine
 from runs.contributions.translation import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class Sec61Transfer(Component):
@@ -56,7 +56,6 @@ bound = cell.stock(cytosol, "sec61_trap_surface_cargo_80s", U)
 entry = Sec61Transfer(particle=loaded, site=site, occupied=bound, srp=available,
                       receptor=receptor, gdp=gdp, pi=phosphate_c, amino=leucine,
                       ribosome=free, cargo=er)
-supply = synthesis(site, 0 * U / T, source="Optional intact SEC61-TRAP pulse.")
 loss = degradation(site, 0.05 / T, source="Assume free translocon lifetime 20 T.")
-parts: tuple[Component, ...] = (entry, supply, loss)
+parts: tuple[Component, ...] = (entry, loss)
 start: dict[Stock, Quantity] = {site: 0 * U, bound: 0 * U}
