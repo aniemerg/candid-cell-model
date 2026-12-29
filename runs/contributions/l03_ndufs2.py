@@ -9,7 +9,6 @@ dimethylation of mature Arg85 and early complex I stabilization.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_trmt61b import nd1_protein
 from runs.contributions.l03_mettl8 import sam, sah
-from runs.contributions.l03_fastkd4 import partners
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -22,7 +21,8 @@ class NDUFS2Completion(Component):
         "two methyl transfers at unit half saturation of SAM and one "
         "completion/T per unit precursor and enzyme. Assume one ND1 "
         "per stabilized module and one complementary set. The route "
-        "joins existing ND3/ND6 accounting after a unit-input 1 T wait. "
+        "joins existing ND3/ND6 accounting after a unit-input 1 T wait "
+        "and NDUFA9 closure of the junction in l03_ndufa9. "
         "This order is hypothetical, with no specific direct bond implied."
     )
     enzyme: Stock = reads_amount(U)
@@ -47,14 +47,14 @@ class NDUFS2Completion(Component):
     )
 
 
-enzyme, module, marked, rest = (
+enzyme, module, marked, rest, loose = (
     cell.stock(matrix, name, U) for name in (
         "active_ndufaf7", "q_module_ndufs2", "q_module_ndufs2_sdma85",
-        "complex_i_sets_awaiting_q_nd1_nd3_nd6",
+        "complex_i_sets_awaiting_q_nd1_nd3_nd6", "complex_i_q_joined_sets_before_ndufa9",
     )
 )
 route = NDUFS2Completion(enzyme=enzyme, module=module, donor=sam, spent=sah,
-                         marked=marked, nd1=nd1_protein, rest=rest, product=partners)
+                         marked=marked, nd1=nd1_protein, rest=rest, product=loose)
 parts: tuple[Component, ...] = (
     route,
     synthesis(enzyme, 0.05 * U / T, source="Assume balanced matrix delivery."),
@@ -65,5 +65,6 @@ parts: tuple[Component, ...] = (
     Access(pool=rest).named("complex_i_awaiting_sets_access"),
 )
 # With ND1 translation enabled vary SAM. Each joined set removes
-# one ND1. Marked + cumulative joining counts half the SAH made here.
-start: dict[Stock, Quantity] = {enzyme: 1 * U, module: 0 * U, marked: 0 * U, rest: 0 * U}
+# one ND1. Marked + cumulative joining, less junctions that part in
+# l03_ndufa9, counts half the SAH made here.
+start: dict[Stock, Quantity] = {enzyme: 1 * U, module: 0 * U, marked: 0 * U, rest: 0 * U, loose: 0 * U}

@@ -11,6 +11,7 @@ Client: new MT-ND1 before Q-module joining. Held ND1 leaves the
 AFG3L2-exposed pool of l03_mtnd1 and joins the same SDMA85 Q module
 and complementary set as the unaided route of l03_ndufs2, which is
 kept because residual assembly is reported without single factors.
+Joined sets then need NDUFA9 (l03_ndufa9) as on the unaided route.
 After joining, the factor stays on later intermediates and returns
 after a lumped delay, so heavy assembly traffic lowers free factor.
 
@@ -23,8 +24,7 @@ retired ND1 with joined sets. Count ND1 across new, held, retired
 and joined forms, and TIMMDC1 across free, held and retained forms.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
-from runs.contributions.l03_fastkd4 import partners
-from runs.contributions.l03_ndufs2 import marked, rest
+from runs.contributions.l03_ndufs2 import loose, marked, rest
 from runs.contributions.l03_trmt61b import nd1_protein
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -73,7 +73,7 @@ parts: tuple[Component, ...] = (
     Access(pool=free).named("l02_timmdc1_access"),
     Access(pool=held).named("l02_timmdc1_nd1_access"),
     Nd1Chaperoning(chaperone=free, client=nd1_protein, held=held, module=marked,
-                   rest=rest, product=partners, retained=retained).named("l02_timmdc1_nd1"),
+                   rest=rest, product=loose, retained=retained).named("l02_timmdc1_nd1"),
     synthesis(free, 0.05 * U / T, source="Assume inner membrane insertion balancing loss at 1 U."),
     degradation(free, 0.05 / T, source="Borrow NDUFAF7 20 T mean life for the free factor only."),
 )
