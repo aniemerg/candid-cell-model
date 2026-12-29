@@ -139,6 +139,11 @@ class CapAssembly(Component):
     # kit excludes PSMD4 and includes assembly factors implicitly.
     precursor: Stock = reads_amount(U)
     psmd4: Stock = reads_amount(U)
+    # R-HSA-9907980. Assume PAAF1, PSMD10 and S5b return
+    # on core engagement. PSMD2/Rpn1 stays in the mature base.
+    s5b: Stock = reads_amount(U)
+    p28: Stock = reads_amount(U)
+    rpn14: Stock = reads_amount(U)
     cap: Stock = reads_amount(U)
     core: Stock = reads_amount(U)
     slots: Stock = reads_amount(U)
@@ -150,9 +155,13 @@ class CapAssembly(Component):
     stabilize = cycle(rate=assembly * precursor * psmd4,
                       per_cycle=[spend(1, precursor), spend(1, psmd4), form(1, cap)])
     engage = cycle(rate=assembly * cap * core,
-                   per_cycle=[spend(1, cap), spend(1, core), form(1, slots)], publish_extent=True)
+                   per_cycle=[spend(1, cap), spend(1, core), form(1, slots),
+                              form(1, s5b), form(1, p28), form(1, rpn14)], publish_extent=True)
 
 
+psmd5 = cell.stock(cytosol, "free_psmd5", U)
+psmd10 = cell.stock(cytosol, "free_psmd10", U)
+paaf1 = cell.stock(cytosol, "free_paaf1", U)
 precursor = cell.stock(cytosol, "lid_bound_19s_base_precursor", U)
 psmd4 = cell.stock(cytosol, "unincorporated_psmd4", U)
 lp2, rpn12, lid, base, cap, core = (
@@ -192,7 +201,7 @@ parts: tuple[Component, ...] = (
     Access(pool=support).named("pac12_access"),
     Access(pool=pac1).named("free_pac1_access"),
     Access(pool=pac2).named("free_pac2_access"),
-    CapAssembly(precursor=precursor, psmd4=psmd4, lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
+    CapAssembly(s5b=psmd5, p28=psmd10, rpn14=paaf1, precursor=precursor, psmd4=psmd4, lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
     synthesis(pomp, 0.05 * U / T, source="Match one POMP per new PAC pair at basal supply."),
     degradation(pomp, 0.1 / T, source="Borrow 10 T free PAC lifetime, protect assembled POMP."),
     Access(pool=pomp).named("pomp_access"),
