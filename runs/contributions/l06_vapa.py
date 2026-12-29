@@ -178,3 +178,11 @@ parts += (capture19b, Access(pool=ready19b).named("mir19b_risc_access"))
 # access limit above, including dissociation of free RISC.
 pten20, capture20 = pten_capture("mir20", ready20)
 parts += (capture20,)
+
+# Reactome 99 R-HSA-8944684, PMIDs 22374676 and 23856247.
+# Compare available PTEN and guide-20 partition at equal TNRC6C with
+# and without miR-205. Binding only, using the miR-21 pulse kinetics.
+guide205, loaded205, ready205, bound205, route205 = guide_cohort(
+    "mir205", "mir205_guide", pten_message, "pten", PtenOccupancy,
+)
+parts += (route205,)
