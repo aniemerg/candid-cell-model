@@ -170,6 +170,9 @@ parts: tuple[Component, ...] = (
     synthesis(factor, 0.05 * U / T, source="Assume balanced delivery of unit active dimers."),
     degradation(factor, 0.05 / T, source="Use POLRMT lifetime for unbound TEFM."),
     Access(pool=occupied).named("tfam_lsp_access"),
+    # TFAM binding here and MTERF3 occlusion in l03_mterf3 both draw on
+    # the accessible promoter.
+    Access(pool=site).named("accessible_lsp_access"),
     Access(pool=minor).named("tfb2m_initiation_access"),
     Access(pool=polrmt).named("polrmt_initiation_access"),
 )

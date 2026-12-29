@@ -54,5 +54,11 @@ parts: tuple[Component, ...] = (
     # Ligand-dependent corepressor release in l08_fabp1_nuclear draws on
     # the repressed receptor alongside this contact's own detachment.
     Access(pool=repressed).named("sumo1_ppara_ncor1_access"),
+    # Free NCOR1 is shared widely: the mask here, l07_setd5,
+    # l04_rbpj_ncor, l04_nicd1_import, l07_nr1d1, l07_thap7,
+    # l07_runx1t1, l04_abca1_ppara, l04b_skil_ncor_smad and the
+    # heterodimer contact in l05b_ppara_corepressor all spend it, so it
+    # needs one ceiling, declared with the stock.
+    Access(pool=ncor).named("available_ncor1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, marked, ncor, repressed)}

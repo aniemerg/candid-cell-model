@@ -27,11 +27,11 @@ and glycolysis, which is the next use of the product and was previously
 reachable only from the short glycan.
 
 Not represented: the cobalt dependence, since no cytosolic cobalt pool
-exists; transport of Man5GlcNAc into the lysosome, which PMC2132453 (cited
-in l02_man2c1 and not re-read here) describes as a transport intermediate
-in HepG2 cells, so the Man5 product is a dead end for now and does not
-feed the Man3 branch; and which four of the nine mannoses go, since the
-order and linkage preference are not resolved here.
+exists; which four of the nine mannoses go, since the order and
+linkage preference are not resolved here; and any route from the Man5
+product to the cytosolic Man3 branch. The Man5 product leaves instead
+through l09_man5_import, which carries it into the lysosome for the
+MAN2B1 and MAN2B2 steps (R-HSA-8853391, PMID 9008702).
 
 Both the glycan and ENGASE activity need a supply that is zero by default,
 so the default cell is unchanged. Compare Man5GlcNAc, free mannose, Man6P

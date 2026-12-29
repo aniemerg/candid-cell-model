@@ -59,7 +59,7 @@ from runs.contributions.l05_oxt import loaded
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class ProhormoneCut(Component):
@@ -125,11 +125,10 @@ parts: tuple[Component, ...] = (
     Access(pool=extended).named("l12_oxt_extended_access"),
     Access(pool=amidated).named("l12_oxt_amidated_access"),
     Access(pool=carrier).named("l12_neurophysin1_access"),
-    synthesis(precursor, 0 * U / T, source=(
-        "Optional pro-oxytocin/neurophysin cohort, off by default. No "
-        "Translation in this cell makes the prohormone and l05_oxt supplies "
-        "only a loaded granule pulse, so this file owns the precursor supply."
-    )),
+    # l12b_caprin2_oxt now translates the prohormone from the OXT message, so
+    # the zero-rate placeholder that stood in for it is removed and precursor
+    # production has one owner. A run that wants a starting cohort sets it in
+    # start below. Everything downstream of the precursor stays here.
     degradation(precursor, 0.05 / T, source=(
         "Assume a 20 T precursor lifetime, the convention for the other "
         "unsupplied cohorts here. Processed forms are protected."

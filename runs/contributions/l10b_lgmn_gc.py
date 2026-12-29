@@ -75,7 +75,7 @@ from runs.contributions.l03_tmlhe import oxygen
 from runs.contributions.l05_vdr import calcitriol
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_cubam_gc import lumen as delivered
-from runs.expression_inventory import matrix
+from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -155,12 +155,19 @@ class OneAlphaHydroxylation(Component):
 # are each spent by one component, so neither needs a policy.
 lgmn = cell.stock(lysosome, "active_lgmn", U)
 steroid = cell.stock(lysosome, "lysosomal_free_calcidiol", U)
+# R-HSA-209766 puts a translocation between the lumen and the enzyme, so the
+# cytosolic pool is declared here with the rest of this route; the transfer
+# itself lives in l09_vitamin_d_exit, which imports both stocks from here.
+cytosolic = cell.stock(cytosol, "cytosolic_free_calcidiol", U)
 peptides = cell.stock(lysosome, "gc_carrier_peptide_equivalents", U)
 cyp27b1 = cell.stock(matrix, "active_cyp27b1", U)
 parts: tuple[Component, ...] = (
     CarrierCleavage(enzyme=lgmn, complex=delivered, steroid=steroid,
                     peptides=peptides).named("l10b_lgmn_gc_cleavage"),
-    OneAlphaHydroxylation(enzyme=cyp27b1, carrier=fdx1, steroid=steroid, product=calcitriol,
+    # The hydroxylation now takes the steroid from the cytosolic pool that
+    # l09_vitamin_d_exit fills, so the lumenal pool is no longer read across
+    # two membranes at once.
+    OneAlphaHydroxylation(enzyme=cyp27b1, carrier=fdx1, steroid=cytosolic, product=calcitriol,
                           reduced=nadph, oxidized=nadp,
                           o2=oxygen).named("l10b_cyp27b1_one_alpha_hydroxylation"),
     synthesis(lgmn, 0.1 * U / T,
@@ -173,5 +180,5 @@ parts: tuple[Component, ...] = (
 # Both enzymes sit at their balanced cohorts; no freed steroid, peptide
 # or calcitriol before a delivered complex arrives.
 start: dict[Stock, Quantity] = {
-    lgmn: 1 * U, cyp27b1: 1 * U, steroid: 0 * U, peptides: 0 * U,
+    lgmn: 1 * U, cyp27b1: 1 * U, steroid: 0 * U, cytosolic: 0 * U, peptides: 0 * U,
 }

@@ -10,6 +10,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import actb_protein, cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -53,6 +54,13 @@ processing = ActinAcetylation(
 )
 parts: tuple[Component, ...] = (
     processing,
+    # Cytosolic coenzyme A is now also spent by the AASDHPPT transfer of
+    # l06b_aasdhppt_fasn, R-HSA-199202, which takes the whole
+    # 4'-phosphopantetheine arm onto the FAS ACP domain, alongside the
+    # acyl transfer reactions that exchange this pool. A pool more than one
+    # component spends needs one shared ceiling, declared with the stock.
+    # No import of that module is added here.
+    Access(pool=coa).named("cytosolic_coa_access"),
     synthesis(enzyme, 0.05 * U / T, source="Assume effective delivery sustaining 1 U NAA80."),
     degradation(enzyme, 0.05 / T, source="Borrow TTLL7 20 T lifetime for active transferase."),
 )

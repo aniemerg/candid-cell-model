@@ -9,6 +9,7 @@ route. Implemented without execution. No behavior has been exercised.
 from cellmodel import Component, Quantity, Stock, U, cycle, move, parameter, reads_amount
 from runs.contributions import l11_sar1b as exit_route
 from runs.contributions.l11_apoa4 import golgi as expanded_golgi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_rbp1 import ester
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -49,8 +50,12 @@ class ChylomicronRetinylExport(Component):
 
 # Extracellular tracer indexed under cytosol, as the l11_apoa4 exported tracer is.
 exported = cell.stock(cytosol, "exported_chylomicron_retinyl_ester", U)
+# The exported tracer is now drawn twice: LDLR uptake in
+# l08b_ldlr_remnant_retinyl and the proteoglycan capture in
+# l08b_hspg_remnant_retinyl. Its one policy belongs here.
 parts: tuple[Component, ...] = (
     ChylomicronRetinylExport(particles=expanded_golgi, ester=ester,
                              exported=exported).named("l11_cm_retinyl_ester_export"),
+    Access(pool=exported).named("exported_chylomicron_retinyl_ester_access"),
 )
 start: dict[Stock, Quantity] = {exported: 0 * U}

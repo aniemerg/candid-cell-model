@@ -15,6 +15,17 @@ early window. That review is the reason the mark is placed here as a
 label cohort rather than as a separate polymerase species. No rate
 constant is taken from it; every constant below is borrowed or assumed.
 
+Why this pool is separate from the other CAK here. l02_cdk4_release
+already holds active_free_cdk7_cyclin_h_mat1, which its own note calls
+the non-TFIIH CAK: the free CDK7:cyclin H:MAT1 trimer that activates
+CDK4 and the other cell-cycle kinases. The module here is the
+TFIIH-associated kinase module, the form that reaches the CTD in the
+initiation complex, so the two are deliberately distinct pools of the
+same three proteins and must not be summed as one abundance. If a later
+author resolves exchange between the free trimer and the TFIIH-bound
+form, that exchange is the thing to add, and these two pools become its
+two ends.
+
 Abundance. The queue supplies primary human hepatocyte copy numbers for
 the module's partners (Niu et al., PMID 35579278, estimated median of
 three: CCNH 3.65e4 copies per cell, with GTF2F1 2.01e4, GTF2F2 8.05e4 and
