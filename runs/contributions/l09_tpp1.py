@@ -10,7 +10,7 @@ from runs.contributions.l08_zinc import acid, lysosome
 from runs.contributions.l09_abcb9 import imported
 from runs.contributions.l09_ppt1 import lumen, protease
 from runs.contributions.l09_turnover import Access
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 from runs.nuclear_inventory import cell
 
 
@@ -50,7 +50,7 @@ parts: tuple[Component, ...] = (
     TripletRemoval(enzyme=enzyme, acid=acid, nine=imported, six=six, first=first,
                    other=other, terminal=protease, leucine=lumen, rest=rest),
     Access(pool=imported).named("tapl_peptide_access"),
-    synthesis(enzyme, 0.1 * U / T, source="Borrow PLBD1 mature lysosomal supply."),
+    # Supply is acid conversion of the proenzyme in l09_tpp1_glycan.
     degradation(enzyme, 0.1 / T, source="Assume same 10 T lifetime as PLBD1."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, **{s: 0 * U for s in (six, first, other, rest)}}
