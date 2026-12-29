@@ -1,13 +1,14 @@
 """Optional late-endosomal MPR vesicles entering the common TGN SNARE queue.
 
 Supply mobile vesicles and free RHOBTB3. Compare PHETA1 delivery and MPR
-arrival with ATPase activity off. Mobile + docked + stripped + returned
+arrival with ATPase activity off. Mobile + docked + stripped + tethered + returned
 counts receptor carriers, with one preloaded Rab9 retained per carrier.
 Free plus docked counts enzyme. One TIP47 unit is retained on each mobile
 or docked unit until released during stripping.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l08_ap5 import Arrival, ready, cis
+from runs.contributions.l08_ap5 import ready, cis
+from runs.contributions.l11_arl5b import membrane
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -48,6 +49,34 @@ class Rab9Capture(Component):
                              move(1, atp, adp), form(1, pi)], publish_extent=True)
 
 
+class LateFusion(Component):
+    source = (
+        "R-HSA-6814674. PMID 18195106 human MPR return requires GCC185 "
+        "and STX10/STX16/VTI1A/VAMP3. Assume ready represents compatible "
+        "target capacity and stripped vesicles carry VAMP3. Use transient "
+        "GARP availability as a permissive encounter factor without "
+        "assigning direct GARP-STX10 binding. Assume one stable GCC185 "
+        "site captured per carrier, unit capture hazard at unit pools "
+        "and AP5 pairing kinetics. Free plus held preserves GCC185."
+    )
+    mobile: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    garp: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    cis: Stock = reads_amount(U)
+    arrived: Stock = reads_amount(U)
+    capture = parameter(1 / (U * U * T), nonnegative=True)
+    pairing = parameter(2 / (U * T), nonnegative=True)
+    tether = cycle(rate=capture * mobile * free * garp,
+                   per_cycle=[move(1, mobile, held), spend(1, free)])
+    fuse = cycle(rate=pairing * held * ready,
+                 per_cycle=[move(1, held, arrived), form(1, free), move(1, ready, cis)],
+                 publish_extent=True)
+
+
+gcc185 = cell.stock(cytosol, "tgn_free_gcc185_sites", U)
+tethered = cell.stock(cytosol, "gcc185_tethered_rab9_mpr", U)
 free = cell.stock(cytosol, "tgn_free_rhobtb3", U)
 tip47 = cell.stock(cytosol, "released_tip47", U)
 mobile, docked, stripped, returned = (
@@ -56,8 +85,12 @@ mobile, docked, stripped, returned = (
 )
 route = Rab9Capture(free=free, mobile=mobile, docked=docked, stripped=stripped,
                     tip47=tip47, atp=atp_c, adp=adp_c, pi=phosphate_c)
-delivery = Arrival(mobile=stripped, ready=ready, cis=cis, arrived=returned).named("rab9_mpr_delivery")
+delivery = LateFusion(mobile=stripped, ready=ready, cis=cis, arrived=returned,
+                      garp=membrane, free=gcc185, held=tethered)
 supply = synthesis(free, 0 * U / T, source="Optional initial enzyme cohort only.")
 loss = degradation(free, 0.1 / T, source="Assume mean 10 T lifetime of free enzyme.")
 parts: tuple[Component, ...] = (route, delivery, supply, loss)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (free, tip47, mobile, docked, stripped, returned)}
+start: dict[Stock, Quantity] = {
+    free: 0 * U, tip47: 0 * U, mobile: 0 * U, docked: 0 * U, stripped: 0 * U,
+    gcc185: 1 * U, tethered: 0 * U, returned: 0 * U,
+}
