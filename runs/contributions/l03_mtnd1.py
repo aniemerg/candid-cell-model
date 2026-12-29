@@ -6,7 +6,7 @@ RHEA:29091 at assembled complex I in l10_complex_i.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
-from runs.contributions.l03_afg3l2 import active, precursor
+from runs.contributions.l03_afg3l2 import active
 from runs.contributions.l03_trmt61b import nd1_protein
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_m, adp_m
@@ -17,14 +17,13 @@ from runs.nuclear_inventory import cell
 
 class ND1Removal(Component):
     source = (
-        "Assume fast capture of exposed ND1, reduced by MRPL32 "
-        "occupancy with illustrative unit midpoint. Use dilute ND1 "
+        "Free AFG3L2 excludes explicitly bound MRPL32 and orphan "
+        "inner membrane chains. Use dilute ND1 "
         "regime and borrow AFG3L2 processing scale and minimum one "
         "ATP budget. The measured half-life ratio includes assembly "
         "protection and cannot set free substrate turnover directly."
     )
     protease: Stock = reads_amount(U)
-    competitor: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
     retired: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -32,15 +31,14 @@ class ND1Removal(Component):
     pi: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
     remove = cycle(
-        rate=activity * protease * exposed * atp / (1 * U + atp)
-             * (1 * U) / (1 * U + competitor),
+        rate=activity * protease * exposed * atp / (1 * U + atp),
         per_cycle=[move(1, exposed, retired), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
 
 
 retired = cell.stock(matrix, "degraded_nd1_equivalents", U)
-route = ND1Removal(protease=active, competitor=precursor, exposed=nd1_protein, retired=retired,
+route = ND1Removal(protease=active, exposed=nd1_protein, retired=retired,
                    atp=atp_m, adp=adp_m, pi=phosphate)
 # With equal translation compare immediate and delayed Q module supply.
 # Newly made ND1 = residual + retired + cumulative incorporations.
