@@ -9,6 +9,7 @@ sensors read the resulting stock.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
 from runs.contributions.l01_cardiac import calcium
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_eaat2 import outside
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
@@ -59,7 +60,12 @@ activation = NMDAActivation(first=one, second=two, dimer=pair, channel=er, shut=
 export = coat.Budding(cargo=er, capacity=coat.free, loaded=loaded,
                       outbound=outbound, arrived=golgi).named("grin12a_export")
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12a_delivery")
-parts: tuple[Component, ...] = (activation, export, delivery)
+parts: tuple[Component, ...] = (
+    activation, export, delivery,
+    # GluN1 is obligatory for every NMDA receptor: the GluN2A pairing here
+    # and the GluN2B pairing of l11b_glun2b_assembly both draw on it.
+    Access(pool=one).named("er_grin1_access"),
+)
 # Optional stable subunit and coagonist pulses. Vary GluN1 at fixed GluN2A.
 start: dict[Stock, Quantity] = {
     stock: 0 * U for stock in (one, two, glycine, pair, er, loaded, outbound, golgi, closed, opened)
