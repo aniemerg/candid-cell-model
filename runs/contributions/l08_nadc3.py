@@ -5,11 +5,15 @@ SLC35G1 absent. Keep apical NaDC1 and neuronal NaCT pools separate.
 Assume last citrate pKa 6.4 and clamped pH 7.4, giving a divalent
 fraction of 1/11 ignoring lower states, metals and activity corrections.
 
+MAR04938. In the renal case let the common external succinate pool
+represent interstitial fluid. Compare DIC uptake and ACLY as the
+succinate pulse increases. Count three Na per dicarboxylate.
 Compare ACLY and sodium pump demand for equal interstitial pulses
 at different available fractions. Each uptake delivers one citrate
 and three sodium. Protonation is buffered and voltage fixed inward.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l08_mct1_pair import succ_out, succinate
 from runs.contributions.l08_slc35g1 import bath, citrate_c
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
@@ -20,25 +24,38 @@ from runs.protein_turnover import degradation, synthesis
 
 class RenalCitrate(Component):
     source = (
-        "Low citrate pulse without competing dicarboxylates. Borrow "
-        "NaDC1 unit dilute coefficient and sodium midpoint 3 U, Hill "
-        "slope two. No transfer of succinate affinity to citrate."
+        "doi:10.1152/ajpcell.2000.278.5.C1019 human NaDC3 in HRPE "
+        "cells, ~20 micromolar succinate Km at assumed 1 mM/U. Assume "
+        "competitive binding with 1 U divalent citrate midpoint and "
+        "1/T turnover to preserve the dilute citrate slope. Borrow "
+        "NaDC1 sodium midpoint 3 U and Hill slope two."
     )
     active: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     cyt: Stock = reads_amount(U)
     no: Stock = reads_amount(U)
     ni: Stock = reads_amount(U)
+    so: Stock = reads_amount(U)
+    si: Stock = reads_amount(U)
+    ks = parameter(0.02 * U, within=(0.001, 1000))
+    kc = parameter(1 * U, within=(0.001, 1000))
     fraction = parameter(1 / 11, within=(0, 1))
-    efficiency = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
+    _capacity = turnover * active * no * no / (9 * U * U + no * no)
+    _ready = _capacity / (1 + fraction * bath / kc + so / ks)
+    uptake_succinate = cycle(
+        rate=_ready * so / ks,
+        per_cycle=[move(1, so, si), move(3, no, ni)], publish_extent=True,
+    )
     uptake = cycle(
-        rate=efficiency * active * fraction * bath * no * no / (9 * U * U + no * no),
+        rate=_ready * fraction * bath / kc,
         per_cycle=[move(1, bath, cyt), move(3, no, ni)], publish_extent=True,
     )
 
 
 active = cell.stock(cytosol, "basolateral_slc13a3", U)
-route = RenalCitrate(active=active, bath=bath, cyt=citrate_c, no=sodium_out, ni=sodium_in)
+route = RenalCitrate(active=active, bath=bath, cyt=citrate_c, no=sodium_out, ni=sodium_in,
+                      so=succ_out, si=succinate)
 parts: tuple[Component, ...] = (
     route, Access(pool=bath).named("interstitial_citrate_access"),
     synthesis(active, 0 * U / T, source="Optional basolateral renal delivery."),
