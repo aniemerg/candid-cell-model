@@ -190,6 +190,7 @@ pten_cohorts = {
         "mir214",  # R-HSA-8944650, PMID 18199536
         "mir22",   # R-HSA-8944538, PMID 20388916
         "mir25",   # R-HSA-8944569, PMID 20388916
+        "mir93",   # R-HSA-8944599, PMID 20388916. Distinct from l05_mir93_locus (miR-9-3).
     )
 }
 parts += tuple(cohort[-1] for cohort in pten_cohorts.values())
