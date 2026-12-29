@@ -1,0 +1,57 @@
+"""R-HSA-1912355. PMID 24803430 human NOTCH1 EGF11-13 binding
+assays support enhanced DLL1 recognition after EGF12 O-fucose
+extension. Select a Golgi receptor cohort separate from generic
+EGF repeats. One reporter site per receptor. Use opposing DLL1,
+not this cell's own ligand. Compare S2 stubs at matched pre-NOTCH1
+and different luminal UDP-GlcNAc. Retain each sugar on the exported
+ectodomain. No change to cleavage rate per engaged receptor.
+"""
+from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions import l06_mfng as mf, l11_lfng as lf, l11_rfng as rf
+from runs.contributions.l01_jag1 import JaggedContact, adam10, stub
+from runs.contributions.l03_dystroglycan import golgi_stock
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_pomgnt2 import CoreM3Step
+from runs.contributions.l11_copii import SurfaceDelivery
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+
+
+class FringeSite(CoreM3Step):
+    source = (
+        "Assume EGF12 accessible to all three Fringe enzymes and "
+        "match MFNG 1/(U² T) dilute transfer. No later galactose "
+        "addition in this selected two-form comparison."
+    )
+
+
+class DeltaContact(JaggedContact):
+    source = (
+        "Borrow Jagged encounter, release and ADAM10 cleavage scales. "
+        "Assume twofold capture increase for the extended form. "
+        "Extrapolate the direction only to intact receptor."
+    )
+
+
+plain = golgi_stock("notch1_egf12_fuc")
+marked = golgi_stock("notch1_egf12_glcnac_fuc")
+ligand = cell.stock(cytosol, "opposing_dll1", U)
+parts: tuple[Component, ...] = (
+    Access(pool=plain).named("notch1_fringe_access"),
+    Access(pool=ligand).named("opposing_dll1_access"),
+    *(FringeSite(active=enzyme, site=plain, product=marked, donor=mf.lumen,
+                 released=mf.udp).named("notch1_" + name)
+      for name, enzyme in (("mfng", mf.active), ("lfng", lf.active), ("rfng", rf.active))),
+)
+start: dict[Stock, Quantity] = {s: 0 * U for s in (plain, marked, ligand)}
+for form_name, cargo, scale in (("fuc", plain, 1), ("glcnac_fuc", marked, 2)):
+    key = "notch1_egf12_" + form_name
+    surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
+        for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
+    start.update({s: 0 * U for s in states})
+    parts += (
+        SurfaceDelivery(arrived=cargo, exposed=surface).named(key + "_delivery"),
+        DeltaContact(ligand=ligand, receptor=surface, engaged=engaged, protease=adam10,
+                     remaining=stub, exported=exported, capture=scale / (U * T)).named(key + "_capture"),
+        Access(pool=engaged).named(key + "_access"),
+    )
