@@ -7,6 +7,7 @@ one from shared ATP. Stop before phosphatidylcholine synthesis.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l06_chkb import choline, phosphocholine
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_pnpla6 import gpc
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,6 +57,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Illustrative 20 T mean lifetime."),
     synthesis(chka, 0.05 * U / T, source="Assume unit steady CHKA site abundance."),
     degradation(chka, 0.05 / T, source="Use the same synthetic lifetime as GPCPD1."),
+    # Owner policy for free CHKA, which l05_plin2_chka marks for the droplet beside its loss.
+    Access(pool=chka).named("active_chka_access"),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, chka: 1 * U, glycerol3p: 0 * U,
