@@ -2,9 +2,9 @@
 
 O60942 RHEA:67004, human capping enzyme characterization PMID 9473487.
 Represent the bifunctional full-length form only. First remove the
-terminal phosphate of a nascent RNA. Pool formation and discharge of
-the enzyme-GMP intermediate in the second reaction, releasing PPi and
-adding GMP in the inverted linkage used by RNMT. R-HSA-77077 links
+terminal phosphate of a nascent RNA. R-HSA-77081 and PMID 9512541
+support a covalent enzyme-GMP intermediate. Release PPi on enzyme
+charging. Transfer the retained GMP to RNA before dissociation. R-HSA-77077 links
 capping enzyme, Pol II CTD, SPT5 and nascent RNA. Reserve one paused
 Pol II as a DSIF-associated slot for each supplied eligible RNA, with
 DNA and CTD phosphorylation implicit. Assume RNGTT remains occupied
@@ -17,7 +17,7 @@ Pol II inventories. Only unbound RNGTT turns over.
 At equal triphosphate RNA and GTP input compare 0.1 and 1 U RNGTT.
 Track diphosphate accumulation, substrate for RNMT and GTP available
 to cyclase. Free plus bound RNA and guanylation extent
-counts initial RNA. One Pi per first step and PPi per second.
+counts initial RNA. One Pi per triphosphatase event and PPi per charged enzyme.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_rnmt import precursor
@@ -40,6 +40,7 @@ class CapPreparation(Component):
     initial: Stock = reads_amount(U)
     triphosphate: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
     held_cap: Stock = reads_amount(U)
     guanylated: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -57,9 +58,17 @@ class CapPreparation(Component):
         rate=removal * initial,
         per_cycle=[move(1, initial, diphosphate), form(1, pi)], publish_extent=True,
     )
-    cap = cycle(
+    charge = cycle(
         rate=transfer * diphosphate * donor,
-        per_cycle=[move(1, diphosphate, held_cap), spend(1, donor), form(1, ppi)],
+        per_cycle=[move(1, diphosphate, charged), spend(1, donor), form(1, ppi)],
+        publish_extent=True,
+    )
+    # One RNA end already held per charged enzyme. Assume a 1 T
+    # intracomplex transfer delay independent of additional free GTP.
+    discharge = parameter(1 / T, nonnegative=True)
+    cap = cycle(
+        rate=discharge * charged,
+        per_cycle=[move(1, charged, held_cap)],
         publish_extent=True,
     )
     # R-HSA-77085, PMID 9512541. The GMP stays on the RNA. Only
@@ -73,16 +82,17 @@ class CapPreparation(Component):
     )
 
 
+charged = cell.stock(nucleus, "rngtt_gmp_pol_ii_diphosphate_rna", U)
 held_cap = cell.stock(nucleus, "rngtt_pol_ii_gpppa", U)
 initial = cell.stock(nucleus, "rngtt_pol_ii_spt5_triphosphate_rna", U)
 active = cell.stock(nucleus, "active_rngtt", U)
 triphosphate = cell.stock(nucleus, "triphosphate_first_a_rna", U)
 diphosphate = cell.stock(nucleus, "diphosphate_first_a_rna", U)
 route = CapPreparation(enzyme=active, paused=pol.paused, initial=initial, triphosphate=triphosphate, diphosphate=diphosphate,
-                       held_cap=held_cap, guanylated=precursor, donor=gtp, pi=phosphate_c, ppi=ppi)
+                       charged=charged, held_cap=held_cap, guanylated=precursor, donor=gtp, pi=phosphate_c, ppi=ppi)
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("rngtt_access"),
     synthesis(active, 0.1 * U / T, source="Effective production and entry of active nuclear RNGTT."),
     degradation(active, 0.1 / T, source="Borrow RNMT 10 T mean lifetime."),
 )
-start: dict[Stock, Quantity] = {held_cap: 0 * U, initial: 0 * U, active: 1 * U, triphosphate: 0 * U, diphosphate: 0 * U}
+start: dict[Stock, Quantity] = {charged: 0 * U, held_cap: 0 * U, initial: 0 * U, active: 1 * U, triphosphate: 0 * U, diphosphate: 0 * U}
