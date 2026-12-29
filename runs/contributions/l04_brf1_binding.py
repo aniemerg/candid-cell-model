@@ -7,11 +7,11 @@ Which RNA-binding protein predominates is context dependent. Assume
 an exposed FOS element on the supplied TOX3-induced cohort. Suppress
 new starts while retained, but allow prior starts to finish. Capture
 and dissociation borrow the uncalibrated MAP1B cap-partner scales.
-Pool maturation and export into a 1 T delay, without declaring other
+Pool remaining export steps into a 1 T delay, without declaring other
 FOS expression or endogenous factor selectivity.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
-from runs.contributions import l04_brf1_decay as decay, l04_tox3 as fos, l05_cap as cap, translation
+from runs.contributions import l04_brf1_decay as decay, l04_fos_cpsf3 as fos, l05_cap as cap, translation
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -36,7 +36,7 @@ engaged = cell.stock(cytosol, "fos_ribosomes", U)
 protein = cell.stock(cytosol, "new_fos_protein", U)
 binding = AREBinding(cap=message, partner=decay.free, occupied=decay.bound)
 parts: tuple[Component, ...] = (
-    AREExport(nuclear=fos.rna, cytosolic=message, bound=decay.bound), binding,
+    AREExport(nuclear=fos.ready, cytosolic=message, bound=decay.bound), binding,
     translation.Translation(
         message=message, free=translation.free, engaged=engaged, product=protein,
     ).named("fos_translation"),
