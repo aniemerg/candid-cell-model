@@ -16,6 +16,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l09_arf import charged, free, released
 from runs.contributions.l10_pias1 import pias1
+from runs.contributions.l10_senp import senp2
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -24,7 +25,7 @@ class Satb1Binding(BAF45Binding):
 
 
 class Satb1Conjugation(Component):
-    source = "Borrow PIAS1 1/T at unit charged UBC9 after capture and NR5A2 0.5/T effective editing."
+    source = "Borrow PIAS1 1/T at unit charged UBC9 after capture and assume 0.5/T editing at 0.5 U SENP2."
     available: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     reservoir: Stock = reads_amount(U)
@@ -33,11 +34,12 @@ class Satb1Conjugation(Component):
     spent: Stock = reads_amount(U)
     sumo: Stock = reads_amount(U)
     k = parameter(1 / (U * T), nonnegative=True)
-    off = parameter(0.5 / T, nonnegative=True)
+    protease: Stock = reads_amount(U)
+    off = parameter(1 / (U * T), nonnegative=True)
     tag = cycle(rate=k * bound * loaded,
                 per_cycle=[move(1, bound, reservoir), form(1, ligase), move(1, loaded, spent)],
                 publish_extent=True)
-    edit = cycle(rate=off * reservoir, per_cycle=[move(1, reservoir, available), form(1, sumo)])
+    edit = cycle(rate=off * protease * reservoir, per_cycle=[move(1, reservoir, available), form(1, sumo)])
 
 
 available = cell.stock(nucleus, "hypophosphorylated_satb1", U)
@@ -46,7 +48,7 @@ reserve = cell.stock(nucleus, "pml_sumo1_satb1", U)
 parts: tuple[Component, ...] = (
     Satb1Binding(scaffold=pias1, partner=available, assembled=bound),
     Satb1Conjugation(available=available, bound=bound, reservoir=reserve, ligase=pias1,
-                     loaded=charged, spent=free, sumo=released),
+                     loaded=charged, spent=free, sumo=released, protease=senp2),
     RemodelerAccess(pool=pias1).named("pias1_access"),
     RemodelerAccess(pool=bound).named("pias1_satb1_access"),
 )
