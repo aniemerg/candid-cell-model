@@ -12,6 +12,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_ampk import active as ampk
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l05_dtd1 import amp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
@@ -46,20 +48,37 @@ class EnergyActivation(Component):
         "at unit active AMPK and ATP, matching Beclin priming. "
         "Assume phosphatase excess, 10 T mean persistence."
     )
+    # R-HSA-5672011. Use one exchangeable AMP per docked AMPK.
+    # Approximate rapid AMP capture during encounter, with ATP and
+    # ADP competition on the illustrative l10_ampk 0.5 U scale.
+    # At unit AMP, no competing nucleotide and unit regulator,
+    # docking takes 1 T on average. Assume a 2 T abort time.
+    signal: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     regulator: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(1.5 / (U * T), nonnegative=True)
+    abort = parameter(0.5 / T, nonnegative=True)
+    activity = parameter(1 / (U * T), nonnegative=True)
     reset = parameter(0.1 / T, nonnegative=True)
-    activate = cycle(rate=activity * regulator * resting * atp,
-                     per_cycle=[spend(1, resting), spend(1, atp), form(1, active), form(1, adp)])
+    associate = cycle(
+        rate=capture * regulator * resting * signal / (signal + atp + adp + 0.5 * U),
+        per_cycle=[spend(1, regulator), spend(1, resting), spend(1, signal), form(1, docked)],
+    )
+    dissociate = cycle(rate=abort * docked,
+                       per_cycle=[spend(1, docked), form(1, regulator), form(1, signal), form(1, resting)])
+    activate = cycle(rate=activity * docked * atp,
+                     per_cycle=[spend(1, docked), spend(1, atp), form(1, active),
+                                form(1, adp), form(1, regulator), form(1, signal)])
     relax = cycle(rate=reset * active,
                   per_cycle=[spend(1, active), form(1, resting), form(1, pi)])
 
 
+docked = cell.stock(cytosol, "pampk_amp_ulk1_complex", U)
 resting = cell.stock(cytosol, "resting_ulk1_atg13_fip200_atg101", U)
 kinase = cell.stock(cytosol, "active_ulk1_atg13_fip200_atg101", U)
 site = cell.stock(cytosol, "unprimed_beclin_atg14_sites", U)
@@ -69,10 +88,11 @@ initiation = Initiation(kinase=kinase, site=site, primed=primed,
                         atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     initiation,
-    EnergyActivation(regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    Access(pool=docked).named("ampk_ulk1_access"),
+    EnergyActivation(signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(resting, 0.1 * U / T, source="Assume 0.1 U per T assembly. NEDD4L now owns loss."),
 )
 # Supply site, lipid and client together for the scarcity cohort. Preclustered
 # cargo bypasses initiation. Site plus primed plus recruited stays fixed as cargo moves
 # through clustered, closed and lysosome-delivered states.
-start: dict[Stock, Quantity] = {resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
+start: dict[Stock, Quantity] = {docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
