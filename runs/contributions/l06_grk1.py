@@ -64,6 +64,8 @@ parts: tuple[Component, ...] = (
               arrestin=arrestin, held=held, trimer=rod.trimer, active=rod.active, gtp=rod.gtp, gdp=rod.gdp),
     Access(pool=rod.trimer).named("rod_transducin_access"),
     Access(pool=rod.excited).named("rod_meta_access"),
+    # Free arrestin is also drawn by self-association in l05_sag. One policy, owned here.
+    Access(pool=arrestin).named("rod_arrestin_access"),
     *(rule for i, s in enumerate((one, two, three)) for rule in (
         Access(pool=s).named(f"rod_p{i+1}_access"),
         PigmentDecay(marked=s, inactive=retired[i]).named(f"rod_p{i+1}_decay"),
