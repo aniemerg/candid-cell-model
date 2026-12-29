@@ -41,12 +41,16 @@ class MatrixFormylLigase(Component):
 
 
 active = cell.stock(matrix, "active_mthfd1l", U)
+# Mathieson PMID 29449567 Data 2 row 2819, nondividing primary
+# hepatocytes. Mean half-life 87.4685 h. Assume 10 min/T locally
+# as for CPT2 and approximate competent protein by total turnover.
+loss = 0.693147 / (87.4685 * 6 * T)
 parts: tuple[Component, ...] = (
     MatrixFormylLigase(enzyme=active, empty=thf, loaded=formyl, free=carbon,
                        atp=atp_m, adp=adp_m, pi=phosphate),
     Access(pool=carbon).named("matrix_formate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced unit matrix import."),
-    degradation(active, 0.1 / T, source="Borrow 10 T mean MTHFD2L lifetime."),
+    synthesis(active, loss * (1 * U), source="Assume balanced unit matrix import."),
+    degradation(active, loss, source="Hepatocyte MTHFD1L half-life proxy above."),
 )
 # Net release regenerates one THF for SHMT2 per ATP and competes
 # with MTFMT for formyl groups. Follow PDF export less formate return.
