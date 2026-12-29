@@ -47,6 +47,7 @@ base = cell.stock(cytosol, "thymine", U)
 sugar = cell.stock(cytosol, "deoxyribose_1_phosphate", U)
 reaction = ThymidineExchange(enzyme=active, nucleoside=inside, pi=phosphate_c, base=base, sugar=sugar)
 parts: tuple[Component, ...] = (
+    Access(pool=inside).named("cytosolic_thymidine_access"),
     reaction,
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),

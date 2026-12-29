@@ -7,12 +7,17 @@ Mg available. Each six-carbon citrate yields a two-carbon acetyl unit
 for acetylation or lipid synthesis and a four-carbon oxaloacetate.
 Cytosolic MDH1 (EC 1.1.1.37) can replace the malate exchanged by
 SLC25A1 but requires NADH for each return. Protons are buffered.
+P40925 RHEA:21432. Adopt the same pH 7, 38 C transformed equilibrium
+as MDH2 (PMC11461317, I = 0.25 M, 1 mM Mg). Assume equal activity
+scales within this compartment and count net flux only, preserving
+both the four-carbon pool and NAD plus NADH before other demands.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_naa80 import coa, donor
 from runs.contributions.l03_slc25a1 import citrate_c, malate_c
 from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l08_glut1 import downhill
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -23,9 +28,9 @@ from runs.protein_turnover import degradation, synthesis
 class CitrateCleavage(Component):
     source = (
         "Assume independent 1 U half-saturation for ATP and free CoA "
-        "and 1/T ACLY turnover. Model the reductive MDH1 pulse at low "
-        "oxaloacetate and appreciable NADH, borrowing l03_mdh2 reverse "
-        "coefficient. Omit oxidation of returning malate during this pulse."
+        "and 1/T ACLY turnover. Model reversible dilute MDH1, borrowing "
+        "l03_mdh2 reduction coefficient. Normalize each substrate pair "
+        "by one U for the net rate comparison."
     )
     lyase: Stock = reads_amount(U)
     reductase: Stock = reads_amount(U)
@@ -48,8 +53,16 @@ class CitrateCleavage(Component):
                    move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
+    equilibrium = parameter(0.000029, nonnegative=True)
+    _reduction = keto * reduced / (1 * U)
+    _oxidation = equilibrium * malate * oxidized / (1 * U)
+    oxidize = cycle(
+        rate=activity * reductase * (1 * U) * downhill.of(_oxidation, _reduction),
+        per_cycle=[move(1, malate, keto), move(1, oxidized, reduced)],
+        publish_extent=True,
+    )
     reduce = cycle(
-        rate=activity * reductase * keto * reduced,
+        rate=activity * reductase * (1 * U) * downhill.of(_reduction, _oxidation),
         per_cycle=[move(1, keto, malate), move(1, reduced, oxidized)],
         publish_extent=True,
     )
