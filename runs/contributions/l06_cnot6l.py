@@ -31,3 +31,10 @@ parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("cnot6l_decay"),
 )
 start: dict[Stock, Quantity] = {message: 0 * U, inactive: 0 * U, held: 0 * U}
+
+# R-HSA-8948583, PMID 22000013. Reuse the VAPA miR-17 cohort.
+# One effective footprint excludes simultaneous occupation. Follow
+# relief of the other CNOT6L binding demands as this guide increases.
+held17 = cell.stock(cytosol, "cnot6l_ago2_mir17_tnrc6c", U)
+start[held17] = 0 * U
+parts += (CnotCapture(loaded=competition.ready17, target=message, held=held17).named("cnot6l_mir17"),)
