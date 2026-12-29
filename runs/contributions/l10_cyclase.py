@@ -41,6 +41,13 @@ class GTPPartition(Component):
     limit = parameter(3 / T, nonnegative=True)
     donors = share(donor, capacity=limit * donor, grant=proportional)
     factors = share(waiting, capacity=limit * waiting, grant=proportional)
+    # The displaced GDP this module declares is spent by many components as
+    # well, among them the elongation factor reloads (l06_eef1b, l05_eefsec,
+    # l07_eef1akmt2), the RHOT2 rebind (l03_rhot2_gtp), pyruvate kinase
+    # (l10_pkm) and the NME4 GDP arm (l10_nme4_gdp). It had no allocation
+    # policy; give it the one it needs here, where it is declared, on the same
+    # proportional ceiling as the donor above.
+    returned = share(displaced, capacity=limit * displaced, grant=proportional)
     cyclize = cycle(
         rate=activity * cyclase * donor / (1 + inhibition * ppi),
         per_cycle=[spend(1, donor), form(1, cyclic), form(1, ppi)],
