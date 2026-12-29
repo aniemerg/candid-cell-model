@@ -56,6 +56,8 @@ parts: tuple[Component, ...] = (
     AdhesionExchange(kinase=pair, ends=interface, unmarked=gef, marked=marked, resting=mobile,
                      switched=active, atp=atp_c, adp=adp_c, donor=gtp, released=gdp),
     Access(pool=kinase).named("map4k4_access"),
+    # MAP4K4 here and HAX1 in l12b_hax1_eb2 both draw on free EB2.
+    Access(pool=eb2).named("mapre2_dimer_access"),
     Access(pool=gef).named("unmarked_iqsec1_access"),
     synthesis(kinase, 0 * U / T, source="Optional adhesion MAP4K4 input."),
     degradation(kinase, 0.1 / T, source="Borrow free IQSEC1 lifetime of 10 T."),
