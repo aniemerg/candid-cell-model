@@ -63,9 +63,6 @@ reaction = Hydration(enzyme=enzyme, cyt=gas, bicarbonate=bicarbonate)
 # proportional 2/T ceiling used for the gas above.
 parts: tuple[Component, ...] = (
     exchange, reaction, Access(pool=bicarbonate).named("cytosolic_bicarbonate_access"),
-    # CA2 is now also taken into the band 3 metabolon of
-    # l08_slc4a1_metabolon alongside its own retirement.
-    Access(pool=enzyme).named("active_ca2_access"),
     synthesis(enzyme, 0 * U / T, source="Pulse of mature CA2 only unless supply is specified."),
     degradation(enzyme, 0.05 / T, source="Synthetic 20 T lifetime exceeds gas exchange time."),
     synthesis(channel, 0 * U / T, source="Optional preassembled vesicular channel pulse."),
