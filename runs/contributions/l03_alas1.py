@@ -2,7 +2,7 @@
 liver-like setting. Reuse the ALAS2 route from matrix ALA onward.
 PMC3143606 supports heme-dependent LONP1 turnover of mature ALAS1
 in human liver cells. Use newly made matrix heme b as a proxy for
-accessible heme. Downstream steps between PBG and PPIX remain open.
+accessible heme. PBG connects to PPIX via l10_urod, l03_cpox and l03_ppox.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
