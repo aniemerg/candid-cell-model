@@ -8,8 +8,8 @@ assumption. Distinguish this counterion from the CMP released by
 FKTN and FKRP. No luminal CDP regeneration in this pulse.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional,
-    reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter,
+    reads_amount, spend,
 )
 from runs.contributions.l12_sgpl1 import ctp
 from runs.contributions.l05_dtd1 import ppi
@@ -27,7 +27,7 @@ class RibitolSupply(Component):
         "Match earlier 1/T delivery at 1 U of each carrier and 2 U CDP. "
         "Assume equal carrier efficiencies and low SLC35A1 occupancy "
         "by CMP-Neu5Ac. Carrier competition unresolved at saturation. "
-        "Assume proportional access with headgroup activation up to 2 U/T."
+        "Use the cytosolic CTP allocation of 2 pools per T in l03_slc25a36."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -39,8 +39,6 @@ class RibitolSupply(Component):
     a4: Stock = reads_amount(U)
     counter: Stock = reads_amount(U)
     returned: Stock = reads_amount(U)
-    capacity = parameter(2 * U / T, nonnegative=True)
-    allocation = share(donor, capacity=capacity, grant=proportional)
     efficiency = parameter(1 / (U * U * T), nonnegative=True)
     uptake = parameter(0.25 / (U * U * T), nonnegative=True)
     activate = cycle(rate=efficiency * enzyme * substrate * donor,
