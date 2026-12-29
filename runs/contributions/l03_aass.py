@@ -13,6 +13,7 @@ from cellmodel import (
 )
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_exchange import atp_m
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
@@ -24,7 +25,7 @@ from runs.protein_turnover import degradation, synthesis
 class SaccharopinePath(Component):
     source = (
         "Q9UDR5. Assume one turnover/T at reductase saturation and comparable "
-        "dehydrogenase activity at unit pools. Allocate lysine and ketoacid "
+        "dehydrogenase activity at unit pools. Allocate lysine and NADPH "
         "proportionally with synthetic 2/T availability as for matrix CoA."
     )
     enzyme: Stock = reads_amount(U)
@@ -41,7 +42,7 @@ class SaccharopinePath(Component):
     oxidation = parameter(1 / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     lys_access = share(lys, capacity=limit * lys, grant=proportional)
-    keto_access = share(keto, capacity=limit * keto, grant=proportional)
+    donor_access = share(donor, capacity=limit * donor, grant=proportional)
     condense = cycle(
         rate=turnover * enzyme * lys / (lys + 15 * U) * keto / (keto + 10 * U)
         * donor / (donor + 0.8 * U),
@@ -77,8 +78,6 @@ class LysCharging(Component):
 
 active = cell.stock(matrix, "active_aass", U)
 lysine = cell.stock(matrix, "lysine", U)
-nadph = cell.stock(matrix, "nadph", U)
-nadp = cell.stock(matrix, "nadp_plus", U)
 saccharopine = cell.stock(matrix, "saccharopine", U)
 allysine = cell.stock(matrix, "allysine", U)
 kars = cell.stock(matrix, "active_kars1", U)
@@ -99,6 +98,6 @@ parts: tuple[Component, ...] = (
 # Supply lysine with an IDH3 isocitrate pulse to compare both destinations.
 # Only newly made products are counted. The reference has no added lysine.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, lysine: 0 * U, nadph: 1 * U, nadp: 0 * U, saccharopine: 0 * U,
+    active: 1 * U, lysine: 0 * U, saccharopine: 0 * U,
     allysine: 0 * U, kars: 1 * U, free: 1 * U, charged: 0 * U,
 }
