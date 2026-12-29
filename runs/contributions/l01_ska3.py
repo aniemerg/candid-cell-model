@@ -6,6 +6,7 @@ Ska chain per hexamer and one engaged KMN per occupied site.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_knl import attached
 from runs.contributions.l06_ireb2 import pair, atp_c, adp_c
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -51,5 +52,11 @@ chain, marked, partners, trimer, hexamer, occupied = states = tuple(
 parts: tuple[Component, ...] = (
     SkaRecruitment(kinase=pair, atp=atp_c, adp=adp_c, chain=chain, marked=marked, partners=partners,
                    trimer=trimer, hexamer=hexamer, site=attached, occupied=occupied),
+    # The hexamer pool gained a second consumer: l02b_ska_aurora takes
+    # dockable hexamers into an Aurora-marked state (PMID 22371557).
+    # The finite proportional ceiling is declared once, here in the
+    # owner's file, so KMN docking and Aurora marking share the pool
+    # instead of drawing on it independently.
+    Access(pool=hexamer).named("l01_ska3_hexamer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
