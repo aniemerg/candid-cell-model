@@ -58,18 +58,26 @@ route = MixedProcessing(enzyme=active, precursor=homo.precursor, product=homo.ma
 # 60.973 h nondividing hepatocyte SPG7 half-lives as a proxy for
 # mixed particle loss, borrowing l03_afg3l2 local 10 min/T mapping.
 loss = 0.693147 / (59.1715 * 6 * T)
-# Rest point. 0.5 U particles lose 9.762e-4 U/T. With free AFG3L2
-# at 0.0273 U free SPG7 rests at 0.0357 U. Supply is three per
-# particle plus the free loss: 2.9285e-3 + 1.7871e-3 = 4.7156e-3 U/T.
+# R-HSA-9838612 AFG3L2:SPG7 heterohexamer with zinc (Reactome release
+# 99). Niu PMID 35579278 EV2 Tab3, primary human hepatocytes: SPG7
+# 6.91e4 copies per cell (row 10172), AFG3L2 7.09e5 (row 10373). At
+# three of each per mixed particle, all SPG7 gives at most 2.3e4
+# particles and leaves AFG3L2 for 1.07e5 homohexamers, a ratio of
+# 0.22. That is an upper bound on mixed particles, since some SPG7
+# may be free. Rest the mixed cohort at 0.2 U per 1 U homohexamers,
+# replacing an assumed 0.5 U. Copies are still not mapped to U.
+# Rest point. 0.2 U particles lose 3.905e-4 U/T. With free AFG3L2
+# at 0.0273 U free SPG7 rests at 0.0143 U. Supply is three per
+# particle plus the free loss: 1.1714e-3 + 7.148e-4 = 1.8862e-3 U/T.
 # Replaces a direct particle supply. No Translation makes SPG7.
 parts: tuple[Component, ...] = (
     route, Access(pool=homo.precursor).named("pre_mrpl32_access"),
     MixedAssembly(partner=homo.subunit, subunit=spg7, hexamer=active).named("l03_spg7_mixed_assembly"),
     Access(pool=spg7).named("free_mature_spg7_access"),
-    synthesis(spg7, 0.0047156 * U / T, source="Balance 0.5 U mixed particles."),
+    synthesis(spg7, 0.0018862 * U / T, source="Balance 0.2 U mixed particles."),
     degradation(spg7, 0.05 / T, source="Assumed 20 T mean life of an unassembled subunit."),
     degradation(active, loss, source="Hepatocyte SPG7 proxy above."),
 )
 # Hold pre-L32 fixed. Sum both processing extents for released leaders.
 # Raise SPG7 supply and compare homohexamers and MRPL32 maturation.
-start: dict[Stock, Quantity] = {active: 0.5 * U, spg7: 0.0357 * U}
+start: dict[Stock, Quantity] = {active: 0.2 * U, spg7: 0.0143 * U}
