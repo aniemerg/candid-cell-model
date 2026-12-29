@@ -7,10 +7,8 @@ as CLOCK. Occupancy alone spends no histone donor. Hold one of each
 coactivator per productive footprint, counting each site just once.
 
 Feed the exposed nuclear CRY1 pool of l09_fbxl3 after rapid import.
-AMPK priming competes with CRY1 binding to free CLOCK-BMAL1, reducing
+AMPK priming competes with CRY1 binding to acetylated CLOCK-BMAL1, reducing
 the amount available for feedback. PMID 25228643 supports CRY blockade.
-Assume a soluble complex unable to engage new targets as a coarse
-approximation of blockade. No duplicate turnover of this CRY1 cohort.
 """
 from cellmodel import Component, Quantity, Stock, U, external, flow
 from runs import accessibility as ac
@@ -40,7 +38,7 @@ class Cry1Block(BAF45Binding):
 
 
 site = cell.stock(nucleus, "cry1_promoter", U)
-blocked = cell.stock(nucleus, "cry1_blocked_clock_bmal1", U)
+blocked = cell.stock(nucleus, "cry1_blocked_clock_bmal1_k538ac", U)
 message = cell.stock(cytosol, "cry1_mrna", U)
 inactive = cell.stock(cytosol, "inactive_cry1_mrna", U)
 engaged = cell.stock(cytosol, "cry1_ribosomes", U)
@@ -49,8 +47,8 @@ start: dict[Stock, Quantity] = {
 }
 
 
-def arm(name: str, factor: Stock) -> tuple[Component, ...]:
-    docked = cell.stock(nucleus, name + "_docked", U)
+def arm(name: str, factor: Stock, docked: Stock) -> tuple[Component, ...]:
+    # Retain the promoter-specific dimer handle for acetylation.
     active = cell.stock(nucleus, name + "_kmt2a_crebbp", U)
     start.update({docked: 0 * U, active: 0 * U})
     return (
@@ -63,11 +61,12 @@ def arm(name: str, factor: Stock) -> tuple[Component, ...]:
     )
 
 
+clock_docked = cell.stock(nucleus, "cry1_clock_docked", U)
+npas_docked = cell.stock(nucleus, "cry1_npas2_docked", U)
 parts: tuple[Component, ...] = (
-    *arm("cry1_clock", db.clock_bmal1), *arm("cry1_npas2", pair),
+    *arm("cry1_clock", db.clock_bmal1, clock_docked), *arm("cry1_npas2", pair, npas_docked),
     RemodelerAccess(pool=site).named("cry1_promoter_access"),
     tr.MessageDecay(message=message, inactive=inactive).named("cry1_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=client).named("translate_cry1"),
-    Cry1Block(scaffold=db.clock_bmal1, partner=client, assembled=blocked),
     RemodelerAccess(pool=client).named("exposed_cry1_access"),
 )
