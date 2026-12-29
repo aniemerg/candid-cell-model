@@ -5,7 +5,7 @@ Model ERI1 entry into the SLBP-bound stem, then TUT7 extension and
 LSM1-7-assisted clearance. This resolves one intermediate, not a
 required order for every tail. Assume four UMP per tail, retained
 in inactive RNA. Compare SLIP1 capture, ALDH2 decapping and 5.8S
-processing. Count ERI1 and SLBP in both intermediates and LSM in
+processing. Count ERI1 and SLBP in all three intermediates and LSM in
 the last. Rapid SLBP return as in H2AProcessing. Borrow 1 T unit
 encounters, with 0.25/T return on the H2A lifetime scale."""
 
