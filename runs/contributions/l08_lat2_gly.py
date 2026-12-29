@@ -1,12 +1,12 @@
-"""Human-GEM 2.2.0 MAR05459 and MAR05462. Retain reversible
+"""Human-GEM 2.2.0 MAR05459, MAR05462 and MAR05466. Retain reversible
 1:1 exchange but select LAT2/CD98hc from PMC8670485 because
 glycine is poorly transported by LAT1. PMID 10391916 LAT2 oocyte
-kinetics place tryptophan and glutamine in the higher affinity group
+kinetics place tryptophan, leucine and glutamine in the higher affinity group
 and glycine in the lower. Use 100 and 250 µM as illustrative group
 values at 100 µM/U, borrowing the LAT2 leucine convention.
 
 At matched SNAT1 input vary bath tryptophan and follow QARS1,
-WARS1 and GART substrate. Every glycine moved exchanges one amino
+WARS1, GART and leucine-limited cargo completion. Every glycine moved exchanges one amino
 acid in the opposite direction. No explicit Na coupling. Use the
 original fixed surface cohort in a short pulse.
 """
@@ -15,7 +15,7 @@ from runs.contributions.l03_grin1 import glycine as gly_o
 from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l05_snat1 import glutamine, outside
 from runs.contributions.l06_wars1 import trp
-from runs.contributions.l11_lat2 import carrier
+from runs.contributions.l11_lat2 import carrier, leucine, outside_leu
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -23,8 +23,8 @@ from runs.nuclear_inventory import cell
 class GlycineExchange(Component):
     source = (
         "Assume equal volumes, symmetric occupancy and 1/T limit "
-        "for glycine exchanges. Neglect competition from leucine "
-        "and alanine in a dilute background."
+        "for glycine exchanges. The original alanine/leucine pair "
+        "uses its own dilute approximation."
     )
     active: Stock = reads_amount(U)
     gi: Stock = reads_amount(U)
@@ -33,10 +33,14 @@ class GlycineExchange(Component):
     qo: Stock = reads_amount(U)
     wi: Stock = reads_amount(U)
     wo: Stock = reads_amount(U)
+    li: Stock = reads_amount(U)
+    lo: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _internal = 1 * U + qi + wi + 0.4 * gi
-    _external = 1 * U + qo + wo + 0.4 * go
+    _internal = 1 * U + qi + wi + li + 0.4 * gi
+    _external = 1 * U + qo + wo + lo + 0.4 * go
     _rate = 0.4 * turnover * active / _internal / _external
+    entry_l = cycle(rate=_rate * lo * gi, per_cycle=[move(1, lo, li), move(1, gi, go)], publish_extent=True)
+    exit_l = cycle(rate=_rate * li * go, per_cycle=[move(1, li, lo), move(1, go, gi)], publish_extent=True)
     entry_q = cycle(rate=_rate * qo * gi, per_cycle=[move(1, qo, qi), move(1, gi, go)], publish_extent=True)
     exit_q = cycle(rate=_rate * qi * go, per_cycle=[move(1, qi, qo), move(1, go, gi)], publish_extent=True)
     entry_w = cycle(rate=_rate * wo * gi, per_cycle=[move(1, wo, wi), move(1, gi, go)], publish_extent=True)
@@ -45,6 +49,6 @@ class GlycineExchange(Component):
 
 trp_o = cell.stock(cytosol, "tryptophan_outside", U)
 route = GlycineExchange(active=carrier, gi=glycine, go=gly_o, qi=glutamine, qo=outside,
-                        wi=trp, wo=trp_o)
+                        wi=trp, wo=trp_o, li=leucine, lo=outside_leu)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {trp_o: 0 * U}
