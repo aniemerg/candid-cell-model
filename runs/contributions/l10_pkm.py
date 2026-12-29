@@ -1,10 +1,14 @@
 """Human-GEM MAR04421. At matched ENO1 supply and dADP from RNR,
 more PKM1 can feed RRM1 feedback without NDP kinase ATP expenditure.
 Count one pyruvate per transfer to either nucleotide and conserve
-each adenylate family separately. Use an optional muscle cohort,
+each adenylate family separately. MAR06627 adds dTDP competition
+with NME4 and ATP-dependent NDPK. At low PEP, dTTP and pyruvate
+can instead restore dTDP, competing with ASMTL for dTTP. Use an optional muscle cohort,
 distinct from the existing PKLR activity in l10_pyruvate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l01_dctd import dtdp, dttp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l02_rrm1 import datp
 from runs.contributions.l05_txnrd1 import dadp
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -20,7 +24,11 @@ class MusclePepTransfer(Component):
         "information, Sigma) and PKM1 ADP preference (Israelsen and "
         "Vander Heiden, Semin Cell Dev Biol 2015). Assume tenfold "
         "weaker dADP binding, common 1 U ADP and PEP scales and 1/T "
-        "per competent site. Buffer Mg, K and protons."
+        "per competent site. Buffer Mg, K and protons. "
+        "EMT 43 (2008) 455-459 supports dTDP transfer in vitro. "
+        "Borrow reverse direction from rabbit muscle ATP reaction "
+        "(PMID 164465). Assume same dNDP weights and 0.001 reverse "
+        "weight for strong forward bias, unmeasured for human dTTP."
     )
     sites: Stock = reads_amount(U)
     pep: Stock = reads_amount(U)
@@ -29,21 +37,29 @@ class MusclePepTransfer(Component):
     atp: Stock = reads_amount(U)
     dadp: Stock = reads_amount(U)
     datp: Stock = reads_amount(U)
+    dtdp: Stock = reads_amount(U)
+    dttp: Stock = reads_amount(U)
     maximum = parameter(1 / T, nonnegative=True)
     relative = parameter(0.1, nonnegative=True)
-    _capacity = maximum * sites * pep / (1 * U + pep)
-    _rate = _capacity / (1 * U + adp + relative * dadp)
+    reverse = parameter(0.001, nonnegative=True)
+    _binding = adp + relative * (dadp + dtdp + reverse * dttp)
+    _common = maximum * sites / (1 * U + pep + reverse * pyruvate) / (1 * U + _binding)
+    _rate = _common * pep
     ribo = cycle(rate=_rate * adp, per_cycle=[move(1, pep, pyruvate), move(1, adp, atp)],
                  publish_extent=True)
     deoxy = cycle(rate=_rate * relative * dadp,
                   per_cycle=[move(1, pep, pyruvate), move(1, dadp, datp)], publish_extent=True)
+    thymidine = cycle(rate=_rate * relative * dtdp,
+                      per_cycle=[move(1, pep, pyruvate), move(1, dtdp, dttp)], publish_extent=True)
+    restore = cycle(rate=_common * reverse * pyruvate * relative * dttp,
+                    per_cycle=[move(1, pyruvate, pep), move(1, dttp, dtdp)], publish_extent=True)
 
 
 active = cell.stock(cytosol, "active_pkm1_sites", U)
 route = MusclePepTransfer(sites=active, pep=pep, pyruvate=pyruvate, adp=adp_c,
-                          atp=atp_c, dadp=dadp, datp=datp)
+                          atp=atp_c, dadp=dadp, datp=datp, dtdp=dtdp, dttp=dttp)
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=dttp).named("dttp_access"),
     synthesis(active, 0 * U / T, source="Optional PKM1 tetramer site pulse."),
     degradation(active, 0.05 / T, source="Borrow muscle PGAM2 illustrative 20 T lifetime."),
 )
