@@ -34,6 +34,9 @@ class LateralPosition(Component):
     # Assume at least half of l08_ap1b delivery capacity is independent.
     residual = parameter(0.4 / T, nonnegative=True)
     gain = parameter(0.8 / (U * T), nonnegative=True)
+    # Share mobile SCRIB with DLG4-LLGL2 recruitment in l12_scribble.
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(mobile, capacity=ceiling * mobile, grant=proportional)
     localize = flow(source=mobile, target=lateral, rate=dock * mobile)
     depart = flow(source=lateral, target=mobile, rate=leave * lateral)
     assemble = share(partners, capacity=(basal + support * lateral) * partners, grant=proportional)
@@ -46,7 +49,7 @@ position = LateralPosition(
     mobile=mobile, lateral=lateral, partners=par.partners, junction=par.junction, cargo=ap.loaded,
 )
 parts: tuple[Component, ...] = (position,)
-# Optional matched pulses of mobile SCRIB, PAR3, partners and Golgi cargo
+# Preserve the initial 1 U from l12_scribble. Add PAR3, partners and Golgi cargo
 # (1 U each). Holding SCRIB mobile should delay junction and surface arrival.
-# Redistribution conserves SCRIB. Existing PAR and coat balances are unchanged.
-start: dict[Stock, Quantity] = {mobile: 0 * U, lateral: 0 * U}
+# Count mobile, lateral and DLG-associated SCRIB against l06_oscrib supply.
+start: dict[Stock, Quantity] = {mobile: 1 * U, lateral: 0 * U}
