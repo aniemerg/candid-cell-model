@@ -1,51 +1,59 @@
-"""Feed NAMPT from the shared reversible RPIA branch.
+"""ADP competes for the PRPS1 sites shared by RPIA and ribokinase.
 
-At matched ribulose input compare l02_rpel1.route.iso set to zero
-against its default. Follow NAMPT recovery and ATP use alongside
-the competing PGM2 route. Each PRPP carries one ribose and the two
-terminal phosphates of ATP until NAMPT releases diphosphate.
+Compare NAMPT recovery at fixed pentose input and variable ADP binding.
+Include bound ADP in the nucleotide total and occupied sites in the
+PRPS1 balance. Only l01_rbks owns synthesis, free-site degradation and
+the R5P + ATP to PRPP + AMP reaction. Bound sites are protected.
 """
-from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, move, parameter, reads_amount, reads_flow
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, reads_amount, reads_flow, spend
+from runs.contributions.l01_rbks import prps1
 from runs.contributions.l02_rpel1 import route
-from runs.contributions.l05_adprm import r5p
-from runs.contributions.l05_dtd1 import amp
-from runs.contributions.l10_exchange import atp_c
-from runs.contributions.l12_nampt import prpp
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import adp_c
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
 
 
-class RiboseActivation(Component):
+class RibosePartition(Component):
     source = (
-        "R03 P49247 GO:0004751. PMID 3079759 redetermined R5P/Ru5P "
+        "P49247 GO:0004751. PMID 3079759 redetermined R5P/Ru5P "
         "equilibrium ratio 1.20 under physiological conditions in a rat "
         "liver study. Borrow this isolated ratio for the existing symmetric "
-        "RPIA pair before allocation. PMC1698673 human PRPS1 supports "
-        "pyrophosphoryl transfer from MgATP. Buffer Mg and allosteric "
-        "activation, count active sites, and assume fast nuclear access "
-        "as for ATP in l12_nampt. Match its 0.5 U/T at unit stocks."
+        "RPIA pair before allocation."
     )
     reverse: Flow = reads_flow(U / T)
-    enzyme: Stock = reads_amount(U)
-    sugar: Stock = reads_amount(U)
-    donor: Stock = reads_amount(U)
-    residue: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
     ratio = parameter(1.2, within=(0.001, 1000))
     bias = control(target=reverse, replace=reverse.baseline / ratio)
-    activity = parameter(0.5 / (U * U * T), nonnegative=True)
-    transfer = cycle(rate=activity * enzyme * sugar * donor,
-                     per_cycle=[move(1, sugar, product), move(1, donor, residue)],
-                     publish_extent=True)
 
 
-prps1 = cell.stock(cytosol, "active_prps1_sites", U)
-activation = RiboseActivation(reverse=route.reverse_iso, enzyme=prps1, sugar=r5p,
-                             donor=atp_c, residue=amp, product=prpp)
+class PrpsFeedback(Component):
+    source = (
+        "P60891 RHEA:15609. PMID 7593598 Table II normal recombinant "
+        "human PRPS1 Km ATP 23 and R5P 54 micromolar are substrate values, "
+        "not ADP affinities. doi:10.1038/s41594-023-00921-z human PRPS1 "
+        "filament structures support phosphate versus ADP occupancy. "
+        "Count one inhibitory ADP per active-site equivalent. Use l01_rbks "
+        "1 U Pi midpoint for rapid protection by phosphate. Assume unit U "
+        "ADP midpoint without Pi, 1 T residence and fixed assembly state."
+    )
+    enzyme: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    inhibit = cycle(rate=binding * enzyme * adp * (1 * U) / (1 * U + pi),
+                    per_cycle=[spend(1, adp), move(1, enzyme, occupied)],
+                    publish_extent=True)
+    restore = cycle(rate=release * occupied,
+                    per_cycle=[form(1, adp), move(1, occupied, enzyme)])
+
+
+occupied = cell.stock(cytosol, "prps1_allosteric_adp", U)
+feedback = PrpsFeedback(enzyme=prps1, occupied=occupied, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
-    activation,
-    synthesis(prps1, 0.1 * U / T, source="Assume unit active site maintenance as for RPIA."),
-    degradation(prps1, 0.1 / T, source="Borrow illustrative RPIA mean lifetime of 10 T."),
+    RibosePartition(reverse=route.reverse_iso), feedback,
+    Access(pool=prps1).named("prps1_access"),
 )
-start: dict[Stock, Quantity] = {prps1: 1 * U}
+start: dict[Stock, Quantity] = {occupied: 0 * U}
