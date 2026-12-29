@@ -54,6 +54,9 @@ parts: tuple[Component, ...] = (
     Access(pool=mtpn).named("l02_available_mtpn_access"),
     MyotrophinHold(receptor=mtpn, sites=dimer, occupied=held_two).named("l02_mtpn_capza2_hold"),
     MyotrophinHold(receptor=mtpn, sites=dimer_one, occupied=held_one).named("l02_mtpn_capza1_hold"),
+    # Spontaneous escape and the CARMIL1-driven exchange of l02b_carmil1_capz
+    # both spend the held CAPZA2 complex. One policy, here with its owner.
+    Access(pool=held_two).named("l02_mtpn_capza2_held_access"),
     synthesis(mtpn, 0 * U / T, source="Conditional cytosolic myotrophin cohort. Assumed."),
     degradation(mtpn, 0.05 / T, source="Assume a 20 T free lifetime. Not measured."),
 )

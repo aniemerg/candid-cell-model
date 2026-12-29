@@ -42,6 +42,9 @@ pair = cell.stock(cytosol, "carmil1_trio", U)
 parts: tuple[Component, ...] = (
     LamellipodialTrio(first=scaffold, second=enzyme, pair=pair),
     Access(pool=enzyme).named("trio_free_access"),
+    # The TRIO scaffold and the CapZ CPI contacts of l02b_carmil1_capz now
+    # both spend lamellipodial_carmil1. One policy, here with its owner.
+    Access(pool=scaffold).named("lamellipodial_carmil1_access"),
     CorticalRacExchange(complex_pool=pair, resting=inactive, active=rac, donor=gtp, released=gdp),
 )
 start: dict[Stock, Quantity] = {scaffold: 0 * U, pair: 0 * U}
