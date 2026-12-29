@@ -1,12 +1,15 @@
 """Nucleotide-dependent CCT release links GNB1 folding to Go supply.
 
-Reactome R-HSA-6814124. Count CCT net of its resident nucleotide.
+Reactome R-HSA-6814119, R-HSA-6814121 and R-HSA-6814124. Count CCT net of its resident nucleotide.
 Assume exchange clears old ADP before loading, one productive ring
 cycle and four ATP per client based on high-affinity sites (PMID
 23041314). This is a scenario cost, with neither all-ring hydrolysis
 nor repeated attempts resolved. PMID 16717095 supports PDCL:GNB
 release before gamma association. Assume phosphorylation-competent
-PDCL already primed. Retain it until capture by GNG2 and reuse the
+PDCL already primed. PMID 25675501 resolves a beta:CCT binary
+complex as well as a ternary complex. Allow initial CCT capture
+even when other folding cohorts occupy all PDCL.
+Retain PDCL until capture by GNG2 and reuse the
 immature dimer route of l12_gng2 for lipid processing and delivery.
 """
 from cellmodel import (
@@ -31,6 +34,7 @@ class BetaOneRelease(Component):
     client: Stock = reads_amount(U)
     cage: Stock = reads_amount(U)
     helper: Stock = reads_amount(U)
+    binary: Stock = reads_amount(U)
     captured: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -39,15 +43,18 @@ class BetaOneRelease(Component):
     intermediate: Stock = reads_amount(U)
     gamma: Stock = reads_amount(U)
     paired: Stock = reads_amount(U)
-    capture = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
     binding = parameter(1 / (U * T), nonnegative=True)
     folding = parameter(0.5 / T, nonnegative=True)
     association = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     helper_access = share(helper, capacity=limit * helper, grant=proportional)
     gamma_access = share(gamma, capacity=limit * gamma, grant=proportional)
-    engage = cycle(rate=capture * client * cage * helper,
-                   per_cycle=[move(1, client, captured), spend(1, cage), spend(1, helper)])
+    engage = cycle(rate=capture * client * cage,
+                   per_cycle=[move(1, client, binary), spend(1, cage)])
+    recruit = cycle(rate=recruitment * binary * helper,
+                    per_cycle=[move(1, binary, captured), spend(1, helper)])
     load = cycle(rate=binding * captured * atp,
                  per_cycle=[move(1, captured, loaded), spend(4, atp)])
     release = cycle(rate=folding * loaded,
@@ -58,14 +65,16 @@ class BetaOneRelease(Component):
 
 
 client = cell.stock(cytosol, "nascent_gnb1", U)
+binary = cell.stock(cytosol, "gnb1_cct", U)
 captured = cell.stock(cytosol, "pdcl_gnb1_cct", U)
 loaded = cell.stock(cytosol, "pdcl_gnb1_cct_atp", U)
 intermediate = cell.stock(cytosol, "pdcl_gnb1", U)
-assembly = BetaOneRelease(client=client, cage=cct, helper=pdcl, captured=captured, loaded=loaded,
+assembly = BetaOneRelease(client=client, cage=cct, helper=pdcl, binary=binary, captured=captured, loaded=loaded,
                           atp=atp_c, adp=adp_c, pi=phosphate_c, intermediate=intermediate,
                           gamma=gamma, paired=paired)
 parts: tuple[Component, ...] = (assembly,)
 # Shift 0.1 U from folded beta into client at fixed GNG2 and compare
 # dimer insertion. Count four adenylates per loaded unit, one CCT per
-# captured or loaded unit and one PDCL in all three intermediates.
-start: dict[Stock, Quantity] = {client: 0 * U, captured: 0 * U, loaded: 0 * U, intermediate: 0 * U}
+# binary, captured or loaded unit and one PDCL in each downstream
+# intermediate until GNG2 pairing. Scarce PDCL can delay ACTB via binary.
+start: dict[Stock, Quantity] = {client: 0 * U, binary: 0 * U, captured: 0 * U, loaded: 0 * U, intermediate: 0 * U}
