@@ -103,8 +103,13 @@ partition = NmePartition(free=kinase, local=local)
 route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp,
                            ct=ctp, cd=cdp, td=dtdp, tt=dttp, gd=dgdp, gt=dgtp,
                            dcd=dcdp, dct=dctp)
+# dIDP is now contested: the NME exchange above phosphorylates it toward
+# dITP and the NUDT16 branch in l05b_nudt16_didp (R-HSA-2509793) cuts it
+# to dIMP instead. The pool therefore needs the one share policy it
+# lacked, declared here with the stock.
 parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
+    Access(pool=didp).named("didp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (local, didp)}
