@@ -23,6 +23,7 @@ class CalnexinPass(Component):
     client: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     folded: Stock = reads_amount(U)
+    diglucose: Stock = reads_amount(U)
     hydrolase: Stock = reads_amount(U)
     sugar: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
@@ -31,22 +32,29 @@ class CalnexinPass(Component):
     activity = parameter(1 / (U * T), nonnegative=True)
     engage = cycle(rate=binding * free * client, per_cycle=[spend(1, free), move(1, client, bound)])
     depart = cycle(rate=release * bound, per_cycle=[form(1, free), move(1, bound, folded)])
-    trim = cycle(rate=activity * hydrolase * folded,
+    # Reactome R-HSA-9932352 and R-HSA-9932913. PMC3316936 synthetic
+    # glycan studies support both cuts. Assume equal 1 U affinities,
+    # sharing a single active site with 1/T limiting turnover.
+    _available = activity * hydrolase * (1 * U) / (1 * U + diglucose + folded)
+    expose = cycle(rate=_available * diglucose,
+                   per_cycle=[move(1, diglucose, client), form(1, sugar)], publish_extent=True)
+    trim = cycle(rate=_available * folded,
                  per_cycle=[move(1, folded, product), form(1, sugar)], publish_extent=True)
 
 
-canx, glycosylated, bound, folded, enzyme = (
+canx, mono, bound, folded, enzyme = (
     cell.stock(cytosol, "er_" + name, U) for name in (
         "free_canx", "glc1man9_cdh1", "canx_cdh1", "folded_glc1man9_cdh1", "active_ganab_prkcsh",
     )
 )
+glycosylated = cell.stock(cytosol, "er_glc2man9_cdh1", U)
 parts: tuple[Component, ...] = (
-    CalnexinPass(free=canx, client=glycosylated, bound=bound, folded=folded,
-                 hydrolase=enzyme, sugar=glucose, product=bare),
+    CalnexinPass(free=canx, client=mono, bound=bound, folded=folded,
+                 diglucose=glycosylated, hydrolase=enzyme, sugar=glucose, product=bare),
     synthesis(enzyme, 0.1 * U / T, source="Assume assembly maintaining 1 U glucosidase II."),
     degradation(enzyme, 0.1 / T, source="Borrow ADPGK illustrative 10 T residence."),
 )
 # Closed reusable lectin cohort during the pulse.
 start: dict[Stock, Quantity] = {
-    canx: 1 * U, glycosylated: 0 * U, bound: 0 * U, folded: 0 * U, enzyme: 1 * U,
+    glycosylated: 0 * U, canx: 1 * U, mono: 0 * U, bound: 0 * U, folded: 0 * U, enzyme: 1 * U,
 }
