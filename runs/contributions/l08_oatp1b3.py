@@ -1,0 +1,48 @@
+"""MAR01875. Suga et al., PMC5218478 Table 1, human OATP1B3
+in HEK293, CA apparent uptake Km 42.2 µM. Use 1 µM/U as in
+l08_oatp1b1. PMID 17412826 supports bidirectional transport and
+found no GSH requirement for taurocholate. Omit obligatory GSH
+movement here. Retain GEM one bicarbonate counterion as a hypothesis
+supported qualitatively by CHO OATP studies (PMID 19129463).
+
+Compare BSEP delivery and UGT2A2 use at equal initial sinusoidal
+cholate with and without this hepatic cohort. Each net CA entering
+leaves one fewer in plasma and adds one bicarbonate outside.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l08_oatp1b1 import ca_in, cholate, bicarbonate, outside
+from runs.contributions.l09_turnover import Access
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class SinusoidalExchange(Component):
+    source = (
+        "Assume equal volumes and symmetric affinities. Borrow 1/T "
+        "turnover and 1 U bicarbonate midpoint from OATP1B1. "
+        "No mapping from whole-cell Vmax to carrier count."
+    )
+    active: Stock = reads_amount(U)
+    bi: Stock = reads_amount(U)
+    bo: Stock = reads_amount(U)
+    ci: Stock = reads_amount(U)
+    co: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    half = parameter(42.2 * U, within=(0.001, 1000))
+    base = parameter(1 * U, within=(0.001, 1000))
+    _capacity = turnover * active / (1 + ci / half + bi / base) / (1 + co / half + bo / base)
+    uptake = cycle(rate=_capacity * (co / half) * (bi / base),
+                   per_cycle=[move(1, co, ci), move(1, bi, bo)], publish_extent=True)
+    release = cycle(rate=_capacity * (ci / half) * (bo / base),
+                    per_cycle=[move(1, ci, co), move(1, bo, bi)], publish_extent=True)
+
+
+surface = cell.stock(cytosol, "surface_oatp1b3", U)
+parts: tuple[Component, ...] = (
+    SinusoidalExchange(active=surface, bi=bicarbonate, bo=outside, ci=cholate, co=ca_in),
+    Access(pool=ca_in).named("sinusoidal_cholate_access"),
+    synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),
+    degradation(surface, 0.05 / T, source="Assume 20 T residence at the sinusoidal face."),
+)
+start: dict[Stock, Quantity] = {surface: 0 * U}
