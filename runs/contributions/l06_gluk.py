@@ -1,4 +1,4 @@
-"""An optional receptor cohort with sustained glutamate exposure.
+"""An optional receptor cohort with shared glutamate exposure.
 
 Supply 1 U of each subunit and 1 U external glutamate. Compare lower
 GluK4 supply or slower delivery at equal ligand. Follow open occupancy
@@ -8,6 +8,7 @@ does not give voltage, total current or a neuronal firing prediction.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l10_nak import sodium_in, sodium_out
+from runs.contributions.l11_eaat2 import outside as glutamate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -39,7 +40,7 @@ class KainateAssembly(Component):
 class KainateOpening(Component):
     source = (
         "CPX-8634 Description, glutamate-gated cation channel. Treat "
-        "external glutamate as buffered. Fold fast binding and desensitization "
+        "external glutamate as a nondepleted signal for this channel. Fold fast binding and desensitization "
         "into effective reversible occupancy, half open at 1 U ligand. "
         "Assume relaxation faster than delivery and 0.3 U Na/T per "
         "open unit at 3 U external Na, comparable to SNAT1 uptake."
@@ -58,7 +59,6 @@ class KainateOpening(Component):
 
 
 k1, k2, k3, k4 = (cell.stock(cytosol, f"gluk{i}", U) for i in range(1, 5))
-glutamate = cell.stock(cytosol, "glutamate_outside", U)
 assembled = cell.stock(cytosol, "gluk1234_assembled", U)
 closed = cell.stock(cytosol, "gluk1234_closed", U)
 opened = cell.stock(cytosol, "gluk1234_open", U)
@@ -68,5 +68,5 @@ channel = KainateOpening(
 )
 parts: tuple[Component, ...] = (assembly, channel)
 start: dict[Stock, Quantity] = {
-    stock: 0 * U for stock in (k1, k2, k3, k4, glutamate, assembled, closed, opened)
+    stock: 0 * U for stock in (k1, k2, k3, k4, assembled, closed, opened)
 }
