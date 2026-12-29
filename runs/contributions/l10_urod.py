@@ -1,8 +1,8 @@
 """Cytosolic type III porphyrinogen formation from endogenous ALAD output.
 
 Reactome R-HSA-189406, R-HSA-189488 and R-HSA-189425. Follow four
-PBG per tetrapyrrole with HMBS cofactor retained. Restrict to efficient
-UROS capture of hydroxymethylbilane without spontaneous type I diversion.
+PBG per tetrapyrrole with HMBS cofactor retained. UROS capture competes
+for hydroxymethylbilane with spontaneous type I diversion in l05_uros.
 PMID 6822570 human erythrocyte UROD supports sequential removal of four
 carboxyl groups. Collapse to completed turnovers of active dimer, excluding
 partial intermediates. Stop before mitochondrial uptake. Coproporphyrinogen
@@ -43,7 +43,10 @@ class PorphyrinogenAssembly(Component):
         per_cycle=[spend(4, monomer), form(1, linear), form(4, ammonia)],
         publish_extent=True,
     )
-    close_ring = flow(source=linear, target=ring, rate=ring_rate * cyclase * linear)
+    # P10746, PMID 18004775 human hydroxymethylbilane Km 0.15 µM
+    # motivates saturation only. Assume 1 U midpoint at the old dilute rate.
+    close_ring = flow(source=linear, target=ring,
+                      rate=ring_rate * cyclase * linear * (1 * U) / (1 * U + linear))
     release = cycle(
         rate=completion * decarboxylase * ring,
         per_cycle=[move(1, ring, product), form(4, co2)],
