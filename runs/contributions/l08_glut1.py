@@ -68,6 +68,10 @@ golgi_transit = ConstitutiveGlucose(
 loss = degradation(carrier, 0.1 / T, source="Assume 10 T residence as for SGLT1.")
 parts: tuple[Component, ...] = (
     route, loss, transit, golgi_transit,
+    # The surface cohort is drawn by the retirement above and by the
+    # cytosolic ATP occupancy of l08b_glut1_atp at the same time, so its
+    # one allocation policy belongs here with the declaration.
+    Access(pool=carrier).named("surface_glut1_access"),
     Access(pool=golgi_glucose).named("golgi_free_glucose_access"),
     Access(pool=lumen).named("er_free_glucose_access"),
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
