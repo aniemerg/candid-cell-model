@@ -36,6 +36,10 @@ occupied = cell.stock(cytosol, "pitx2_hur_ccnd1", U)
 engaged = cell.stock(cytosol, "pitx2_ccnd1_ribosomes", U)
 parts: tuple[Component, ...] = (
     Access(pool=cyclin.message).named("ccnd1_message_access"),
+    # PITX2 is drawn by the capture below and by the loss that came
+    # with its AP-2:CITED2 source in l07_pitx2_ap2_cited2, so its one
+    # sharing policy sits here with the owner of the stock.
+    Access(pool=free).named("unmodified_pitx2_access"),
     CyclinProtection(available=free, hur=myc.hur, message=cyclin.message, occupied=occupied),
     tr.Translation(message=occupied, free=tr.free, engaged=engaged,
                    product=cyclin.product).named("protected_ccnd1_translation"),
