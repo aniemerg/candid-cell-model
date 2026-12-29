@@ -11,6 +11,7 @@ leaving HDL particle and cholesterol totals unchanged by capture.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l02_nrxn2 import TransContact
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_scarb1 import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,5 +27,9 @@ class ApoCompetition(TransContact):
 
 outside = cell.stock(cytosol, "external_lipid_free_apoc3", U)
 held = cell.stock(cytosol, "surface_scarb1_apoc3", U)
-parts: tuple[Component, ...] = (ApoCompetition(receptor=free, sites=outside, occupied=held),)
+# SR-BI site blocking here and the HDL reservoir in l08_hdl_apoc both draw lipid-free apoC-III.
+parts: tuple[Component, ...] = (
+    ApoCompetition(receptor=free, sites=outside, occupied=held),
+    Access(pool=outside).named("external_apoc3_access"),
+)
 start: dict[Stock, Quantity] = {outside: 0 * U, held: 0 * U}
