@@ -1,27 +1,47 @@
 """SC02 illustrative turnover and recruitment in one nucleus.
 
-Sources are R03 text packets. All rates, initial reader amounts and shared
-access are invented. Activities lump enzyme supply and cofactors. Only sites
-and readers are counted here, with no methyl donor or ubiquitin balance.
+Rates, amounts and shared access are illustrative. Count KDM6A explicitly.
+Other activities still lump catalyst supply and cofactors. Methyl donors
+and ubiquitin remain outside this inventory.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.nuclear_inventory import cell, h2a, h2aub, marked, nucleus, unmarked
+from runs.protein_turnover import degradation, synthesis
+
+
+# One reference unit of catalytically available nuclear protein is a scale
+# convention. Keep this denominator fixed when varying the initial amount.
+KDM6A_REFERENCE = 1 * U
 
 
 class KDM6A(Component):
-    """Collapse loss of the methyl signal to one return to the available pool.
+    """Track the pooled signal on methylated sites.
 
-    The two-state methylation rule hides intermediate degrees and assumes
-    completion to unmarked. KDM6A acting on me3 or me2 removes one methyl
-    group at a time. The packet does not establish the final me1 step.
+    Hong et al. 2007, Fig. 1D-F (doi:10.1073/pnas.0707292104) found dose
+    dependence on core histones and different activity on peptide substrates.
+    Assume a linear enzyme response at fixed cofactors and unsaturated sites.
+    The reference 0.3/T is inherited from SC02. No conversion of purified
+    peptide kinetics to nuclear U/T is justified here.
+
+    Berry et al. (2017, PMC5409831, Fig. 1) resolve individual methyl
+    states. Here a return to available pools the intervening steps and
+    represents net signal loss. Catalytic event counts remain unresolved.
     """
 
-    source = "O15550 GO:0071558, EXP rows 39231–39234. Effective H3K27 signal loss."
+    source = (
+        "O15550 GO:0071558 and BRENDA EC 1.14.11.68 (human O15550). "
+        "Hong et al. doi:10.1073/pnas.0707292104, purified UTX and core histones. "
+        "Per-reference activity and its linear scaling are illustrative."
+    )
+    active: Stock = reads_amount(U)
     methyl: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
     activity = parameter(0.3 / T, nonnegative=True)
-    erase = flow(source=methyl, target=available, rate=activity * methyl, publish_total=True)
+    erase = flow(
+        source=methyl, target=available,
+        rate=activity * (active / KDM6A_REFERENCE) * methyl, publish_total=True,
+    )
 
 
 class CDYL2(Component):
@@ -77,9 +97,22 @@ class PRDUB(Component):
 
 cdyl2_free = cell.stock(nucleus, "cdyl2_free", U)
 cdyl2_bound = cell.stock(nucleus, "cdyl2_bound", U)
-start: dict[Stock, Quantity] = {cdyl2_free: 1 * U, cdyl2_bound: 0 * U}
-eraser = KDM6A(methyl=marked, available=unmarked)
+kdm6a = cell.stock(nucleus, "active_kdm6a", U)
+# Choose one nominal enzyme lifetime per four-T observation window so a
+# synthesis pause is visible. Match supply to loss only at the reference.
+kdm6a_supply = synthesis(
+    kdm6a, 0.25 * U / T,
+    source="Assumed supply of active nuclear KDM6A, including translation, folding and import.",
+)
+kdm6a_loss = degradation(
+    kdm6a, 0.25 / T,
+    source="Assumed first-order degradation. The modeled 4 T lifetime is not a measurement.",
+)
+start: dict[Stock, Quantity] = {
+    cdyl2_free: 1 * U, cdyl2_bound: 0 * U, kdm6a: KDM6A_REFERENCE,
+}
+eraser = KDM6A(active=kdm6a, methyl=marked, available=unmarked)
 reader = CDYL2(methyl=marked, free=cdyl2_free, recruited=cdyl2_bound)
 prc1 = PRC1(methyl=marked, available=h2a, modified=h2aub)
 prdub = PRDUB(modified=h2aub, available=h2a)
-parts: tuple[Component, ...] = (eraser, reader, prc1, prdub)
+parts: tuple[Component, ...] = (kdm6a_supply, kdm6a_loss, eraser, reader, prc1, prdub)
