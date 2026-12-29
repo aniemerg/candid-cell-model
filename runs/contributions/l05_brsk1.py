@@ -11,6 +11,7 @@ Follow IFT74 capture and polymer. Only alpha/beta dimers enter polymer.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l06_ift74 import polymer, soluble
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,5 +54,12 @@ transfer = SadBTransfer(kinase=active, free=gamma, recruited=localized, atp=atp_
 capture = AdditionalCapture(templates=localized, dimers=soluble, polymer=polymer)
 supply = synthesis(active, 0 * U / T, source="No cycling-specific arrival unless supplied.")
 loss = degradation(active, 0.1 / T, source="Assume kinase lifetime 10 T, longer than recruitment.")
-parts: tuple[Component, ...] = (transfer, capture, supply, loss)
+# The recruitable gamma-tubulin pool has several drawers and had no
+# policy: the transfer here, the centrosomal rings of l12_nedd1 and
+# l12_nedd1_plk, and the spindle rings of l12b_fam29a_nedd1 all take
+# from it, so the missing policy is added here with the declaration.
+parts: tuple[Component, ...] = (
+    transfer, capture, supply, loss,
+    Access(pool=gamma).named("recruitable_gamma_tubulin_access"),
+)
 start: dict[Stock, Quantity] = {active: 0 * U, gamma: 1 * U, localized: 0 * U}
