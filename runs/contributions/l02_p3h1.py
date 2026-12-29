@@ -38,6 +38,7 @@ class TypeOne3Hydroxylation(Component):
     enzyme: Stock = reads_amount(U)
     nascent: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    post: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -47,6 +48,8 @@ class TypeOne3Hydroxylation(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
     catalytic = parameter(0.5 / (U * U * T), nonnegative=True)
+    # R-HSA-8948226. Assume 0.5 T bound residence after oxidation.
+    dissociation = parameter(2 / T, nonnegative=True)
     folding = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     free_access = share(enzyme, capacity=limit * enzyme, grant=proportional)
@@ -56,8 +59,10 @@ class TypeOne3Hydroxylation(Component):
                  per_cycle=[move(1, nascent, held), spend(1, enzyme)])
     release = cycle(rate=off * held, per_cycle=[move(1, held, nascent), form(1, enzyme)])
     hydroxylate = cycle(rate=catalytic * held * donor * oxygen,
-                        per_cycle=[move(1, held, modified), form(1, enzyme), spend(1, oxygen),
+                        per_cycle=[move(1, held, post), spend(1, oxygen),
                                    move(1, donor, acid), form(1, gas)], publish_extent=True)
+    separate = cycle(rate=dissociation * post,
+                     per_cycle=[move(1, post, modified), form(1, enzyme)], publish_extent=True)
     bypass = flow(source=nascent, target=mature, rate=folding * nascent)
     complete = flow(source=modified, target=mature, rate=folding * modified, publish_total=True)
 
@@ -65,8 +70,9 @@ class TypeOne3Hydroxylation(Component):
 active = cell.stock(cytosol, "er_p3h1_crtap_ppib", U)
 early = cell.stock(cytosol, "procollagen_i_p3h1_accessible", U)
 held = cell.stock(cytosol, "procollagen_i_4hyp_p3h1_crtap_ppib", U)
+post = cell.stock(cytosol, "procollagen_i_3_4hyp_p3h1_crtap_ppib", U)
 modified = cell.stock(cytosol, "procollagen_i_3hydroxyproline", U)
-route = TypeOne3Hydroxylation(enzyme=active, nascent=early, held=held, modified=modified,
+route = TypeOne3Hydroxylation(enzyme=active, nascent=early, held=held, post=post, modified=modified,
                               mature=helical_lys, donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
 parts: tuple[Component, ...] = (
     route,
@@ -74,6 +80,6 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T lifetime while free."),
 )
 # Compare LH1 and FKBP10 arrival at fixed P4HA precursor and varying
-# P3H1. Include held in both enzyme and chain totals. Completion via
+# P3H1. Count held and post in both enzyme and chain totals. Completion via
 # both hydroxylations uses two oxygen and two 2-oxoglutarate per set.
-start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, held: 0 * U, modified: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, held: 0 * U, post: 0 * U, modified: 0 * U}
