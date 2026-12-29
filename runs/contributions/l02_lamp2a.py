@@ -3,7 +3,7 @@
 R-HSA-9626276 and PMID 18644871 (isolated rat lysosomes, GAPDH uptake
 and receptor assembly). Use lumenal HSP90 only, distinct from cytosolic
 R2TP. Count one docking monomer per functional receptor set, absorbing
-other multimer subunits and delivery Hsc70 into capture and translocation rates.
+other multimer subunits into capture and translocation rates.
 No molecular copy number inferred for the translocon. Only a small
 assumed accessible fraction of GAPDH is presented during induced CMA.
 Basal GAPDH loss remains with l10_gapdh. Stop at lumenal delivery.
@@ -23,10 +23,12 @@ from runs.contributions.l10_nak import phosphate_c
 
 class LampTransition(Component):
     source = (
-        "Assume binding at 0.05/(U T) to match basal loss at 1 U docking "
-        "sites. Allow one transition per T at 1 U lumenal chaperone. "
+        "R-HSA-9615721. Assume presentation at 0.05/T at 0.25 U HSPA8, "
+        "matching basal loss, and 1 T docking at 1 U sites. Allow one transition per T at 1 U lumenal chaperone. "
         "Premature HSP90 dissociation permits retry before uptake."
     )
+    carrier: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
@@ -34,15 +36,29 @@ class LampTransition(Component):
     stable: Stock = reads_amount(U)
     empty: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
-    capture = parameter(0.05 / (U * T), nonnegative=True)
+    # Set to 0.2/(U T) under induced CMA. Zero disables the optional
+    # presentation input when no accessible GAPDH cohort is specified.
+    presentation = parameter(0 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
     stabilize = parameter(1 / (U * T), nonnegative=True)
     dissociate = parameter(0.5 / T, nonnegative=True)
     transport = parameter(1 / T, nonnegative=True)
     limit = parameter(1 / T, nonnegative=True)
     access = share(donor, capacity=limit * donor, grant=proportional)
+    recognize = cycle(
+        rate=presentation * donor * carrier,
+        per_cycle=[move(1, donor, client), spend(1, carrier)],
+        publish_extent=True,
+    )
+    disengage = cycle(
+        rate=escape * client,
+        per_cycle=[move(1, client, donor), form(1, carrier)],
+        publish_extent=True,
+    )
     dock = cycle(
-        rate=capture * donor * receptor,
-        per_cycle=[move(1, receptor, docked), spend(1, donor)],
+        rate=capture * client * receptor,
+        per_cycle=[move(1, receptor, docked), spend(1, client), form(1, carrier)],
         publish_extent=True,
     )
     assemble = cycle(
@@ -93,6 +109,7 @@ class LampDisassembly(Component):
     )
 
 
+presented = cell.stock(cytosol, "hspa8_gapdh", U)
 hspa8 = cell.stock(cytosol, "recruitable_hspa8_cma", U)
 empty = cell.stock(lysosome, "empty_lamp2a_multimer_sets", U)
 engaged = cell.stock(lysosome, "lamp2a_multimer_hspa8", U)
@@ -102,7 +119,8 @@ hsp90 = cell.stock(lysosome, "lumenal_hsp90_sets", U)
 stable = cell.stock(lysosome, "lamp2a_gapdh_hsp90", U)
 cargo = cell.stock(lysosome, "lumenal_gapdh", U)
 parts: tuple[Component, ...] = (
-    LampTransition(donor=gapdh, receptor=receptor, docked=docked, chaperone=hsp90,
+    LampTransition(donor=gapdh, carrier=hspa8, client=presented,
+                    receptor=receptor, docked=docked, chaperone=hsp90,
                    stable=stable, empty=empty, delivered=cargo),
     LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, monomer=receptor,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
@@ -111,6 +129,6 @@ parts: tuple[Component, ...] = (
 )
 # Supply available docking sets for induced CMA. Finite chaperone cohort.
 start: dict[Stock, Quantity] = {
-    empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
+    presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
     receptor: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
 }
