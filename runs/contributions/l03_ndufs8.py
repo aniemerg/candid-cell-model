@@ -4,7 +4,9 @@ NDUFS8 in the Q module. Count NDUFS7 with its separate N2
 cluster in the complementary set.
 """
 
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_p5cs import motor, atp_m, adp_m, phosphate
+from runs.contributions.l06_fdxr import reduced, oxidized
 from runs.contributions.l01_niaufx import LateCluster, machinery, small
 from runs.contributions.l03_ndufs2 import module
 from runs.contributions.l03_ndufv1 import ComplementarySet
@@ -33,11 +35,43 @@ apo, partial, holo, rest = (
         "apo_ndufs8", "single_cluster_ndufs8", "loaded_ndufs8", "q_module_without_ndufs8",
     )
 )
-class TerminalLoading(LateCluster):
+class TerminalLoading(Component):
     source = (
-        "O75251, PMC8577454. One terminal N2 [4Fe-4S] center "
-        "per NDUFS7. Same pooled two-cluster cost and 1 T "
-        "reference wait as for either site of NDUFS8."
+        "MAR20184. Count each small cluster as ready for "
+        "HSCB/HSPA9 handoff. Charge one ATP per handoff onto "
+        "a GLRX5 carrier pair with GSH ligands implicit. Pool "
+        "ISCA1:ISCA2 and IBA57 as the existing late machinery. "
+        "PMC7456137 reconstituted human aconitase maturation "
+        "with these factors. Assume the same reductive coupling "
+        "for NDUFS7 N2 (O75251, PMC8577454), with rapid delivery "
+        "from late machinery. Gate on available apo client to select a dedicated "
+        "pulse. Rate one handoff/T at unit inputs, "
+        "then use l06_fdxr fusion coefficient with loaded donors."
+    )
+    machinery: Stock = reads_amount(U)
+    small: Stock = reads_amount(U)
+    motor: Stock = reads_amount(U)
+    helper: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    recycled: Stock = reads_amount(U)
+    apo: Stock = reads_amount(U)
+    holo: Stock = reads_amount(U)
+    bind = parameter(1 / (U * U * U * U * T), nonnegative=True)
+    fusion = parameter(0.125 / (U * U * U * U * T), nonnegative=True)
+    handoff = cycle(
+        rate=bind * motor * helper * small * free * atp * (2 * apo / (1 * U + apo)),
+        per_cycle=[move(1, free, loaded), spend(1, small), move(1, atp, adp), form(1, pi)],
+        publish_extent=True,
+    )
+    load = cycle(
+        rate=fusion * machinery * loaded * loaded * donor * apo,
+        per_cycle=[move(2, loaded, free), move(2, donor, recycled), move(1, apo, holo)],
+        publish_extent=True,
     )
 
 
@@ -50,11 +84,20 @@ class TerminalAssembly(ComplementarySet):
     )
 
 
+# Closed helper and carrier cohorts alongside apo7. Exclude
+# GLRX5 already committed to BOLA3. One carrier pair holds
+# one small cluster. Residual loaded carrier still counts one
+# ATP spent. Completed N2 costs two ATP and two FDX2 electrons.
+hscb = cell.stock(matrix, "active_hscb", U)
+carrier = cell.stock(matrix, "glrx5_pair_n2", U)
+occupied = cell.stock(matrix, "glrx5_pair_n2_loaded", U)
 apo7 = cell.stock(matrix, "apo_ndufs7", U)
 loaded7 = cell.stock(matrix, "n2_loaded_ndufs7", U)
 pair = cell.stock(matrix, "ndufs2_ndufs3_pair", U)
 parts: tuple[Component, ...] = (
-    TerminalLoading(machinery=machinery, small=small, apo=apo7, holo=loaded7),
+    TerminalLoading(machinery=machinery, small=small, motor=motor, helper=hscb,
+                    free=carrier, loaded=occupied, atp=atp_m, adp=adp_m, pi=phosphate,
+                    donor=reduced, recycled=oxidized, apo=apo7, holo=loaded7),
     TerminalAssembly(loaded=loaded7, partners=pair, complete=rest),
     RelayLoading(machinery=machinery, small=small, apo=apo, holo=partial).named("ndufs8_first"),
     RelayLoading(machinery=machinery, small=small, apo=partial, holo=holo).named("ndufs8_second"),
@@ -69,3 +112,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (apo, partial, holo, rest, apo7, loaded7, pair)
 }
+# Supply an oxidized FDX2 cohort to compare ACO2 and N2 demand.
+start.update({hscb: 1 * U, carrier: 2 * U, occupied: 0 * U})
