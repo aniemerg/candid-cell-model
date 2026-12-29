@@ -9,6 +9,7 @@ This tests a possible coupling and does not infer axon trajectory.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -69,7 +70,8 @@ active = cell.stock(cytosol, "plexin_active_mical1", U)
 oxidized = cell.stock(cytosol, "mical_oxidized_actb", U)
 assembly = SemaphorinRecruitment(ligand=ligand, nrp2=nrp2, plexin=plexin, site=site, free=free, active=active)
 turnover = ActinOxidation(enzyme=active, polymer=filament, modified=oxidized, donor=nadph, spent=nadp)
-parts: tuple[Component, ...] = (assembly, turnover)
+# Owner policy for surface NRP2, which the PLXNA3 SEMA3F route (l06_plxna3) also takes.
+parts: tuple[Component, ...] = (assembly, turnover, Access(pool=nrp2).named("surface_nrp2_access"))
 start: dict[Stock, Quantity] = {
     ligand: 0 * U, nrp2: 0 * U, plexin: 0 * U, site: 0 * U,
     free: 0.5 * U, active: 0 * U, oxidized: 0 * U,
