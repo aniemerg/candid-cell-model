@@ -37,8 +37,14 @@ active = cell.stock(matrix, "active_hoga1", U)
 hog = cell.stock(matrix, "hydroxyoxoglutarate", U)
 glyoxylate = cell.stock(matrix, "glyoxylate", U)
 cleavage = HOGCleavage(enzyme=active, hog=hog, pyruvate=substrate, glyoxylate=glyoxylate)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady delivery of active HOGA1 sites.")
-loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T lifetime from FAHD1.")
+# RH-35639. Measured: non-dividing primary human hepatocyte HOGA1
+# half-lives 183.044 and 233.55 h (Mathieson et al., PMID 29449567, row
+# 7059, gene-level). Mean on a 10 min per T clock, replacing a borrowed
+# 20 T lifetime from FAHD1. It pools sites across oligomers, as this
+# module's own counting does.
+retirement = 0.693147 / (208.297 * 6 * T)
+supply = synthesis(active, retirement * (1 * U), source="Assume steady delivery of active HOGA1 sites.")
+loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 7059.")
 parts: tuple[Component, ...] = (cleavage, supply, loss)
 # Synthetic pulse at the assumed half-saturation scale.
 start: dict[Stock, Quantity] = {active: 1 * U, hog: 0.1 * U, glyoxylate: 0 * U}
