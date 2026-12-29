@@ -16,14 +16,13 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l03_orc1 import active, inside, matrix_orn, ornithine
 from runs.contributions.l03_rars2 import arginine as arg_m
 from runs.contributions.l06_arg1 import arginine as arg_c
-from runs.contributions.l09_turnover import Access
 
 
 class OrcOneArg(Component):
     source = (
         "Reserve citrulline occupancy first as in l03_orc1, then let "
         "remaining sites compete symmetrically in both directions. "
-        "Assume matched 1/T turnover and 2/T shared matrix Arg access."
+        "Assume matched 1/T turnover and l08_orc2_arg matrix Arg access."
     )
     carrier: Stock = reads_amount(U)
     cit: Stock = reads_amount(U)
@@ -44,5 +43,5 @@ class OrcOneArg(Component):
 
 
 route = OrcOneArg(carrier=active, cit=inside, oc=ornithine, om=matrix_orn, ac=arg_c, am=arg_m)
-parts: tuple[Component, ...] = (route, Access(pool=arg_m).named("matrix_arginine_access"))
+parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {}
