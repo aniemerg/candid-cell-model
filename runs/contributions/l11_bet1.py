@@ -75,7 +75,9 @@ class SharedDraw(Component):
     access = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+# Unpairing here and tethered fusion in l11_copi_cis_tether both draw on complete sets.
 parts: tuple[Component, ...] = (assembly, arrival,
-    SharedDraw(pool=q).named("cytosol_early_secretory_q_set_shared_draw"))
+    SharedDraw(pool=q).named("cytosol_early_secretory_q_set_shared_draw"),
+    SharedDraw(pool=complete).named("cytosol_bet1_complete_sets_shared_draw"))
 # Synthetic synchronized assembly from one equivalent of each partner.
 start: dict[Stock, Quantity] = {free: 1 * U, partners: 1 * U, q: 0 * U, sec22b: 1 * U, complete: 0 * U}

@@ -7,6 +7,7 @@ per zinc from curated reaction as a coupling assumption.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l03_letm1 import LetmExchange
 from runs.contributions.l08_zinc import mobile
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -32,6 +33,8 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional competent carrier pulse."),
     degradation(active, 0.1 / T, source="Borrow LETM1 lifetime 10 T."),
+    # l03_mpp_zinc reloads apo PMPCA:PMPCB from the same matrix zinc.
+    Access(pool=inside).named("matrix_exchangeable_zinc_access"),
 )
 # Compare METAP1 zinc delivery after a matrix input at zero vs unit
 # carrier. Each net zinc released accounts for two buffered H inward.

@@ -2,7 +2,7 @@
 
 At matched early PI from Sac2 or myotubularin action compare PI
 recycled to the surface with PI3P kept for SARA, KIF16B and PIKfyve
-across kinase supply, free MTM1 and PI-loaded PITPNA. Each PI3P costs
+across kinase supply, MTM1 holding and PI-loaded PITPNA. Each PI3P costs
 one early PI and one ATP. Count the kinase once in soluble plus docked.
 Implemented without execution. No behavior here has been exercised.
 """
@@ -10,7 +10,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l01_pitpna import bound_pi
 from runs.contributions.l08_mcc import early
 from runs.contributions.l10_exchange import atp_c, adp_c
-from runs.contributions.l10_mtm1 import active as mtm1
 from runs.contributions.l11_inpp4a import product
 from runs.contributions.l11_inpp5f import cleared
 from runs.expression_inventory import cytosol
@@ -25,12 +24,12 @@ class RabDocking(Component):
         "cells): the PtdIns-specific kinase is complexed with p150. "
         "PMID 17651088 (measured, human cells): hVPS15/hVPS34 forms "
         "mutually exclusive complexes with Rab5, Rab7 or MTM1 through "
-        "the p150 WD40 domain. Read l08_mcc Rab5-positive membrane and "
-        "free MTM1 without consuming either. Assume competitive "
-        "occupancy with equal 1 U midpoints, 1/T arrival at saturating "
-        "Rab5, 2 T residence, loss only while soluble and 2/T access "
-        "to the soluble pool. The MTM1-held and Rab7-held complexes "
-        "are not stocks here, and the late unit stays in l06_hunk. "
+        "the p150 WD40 domain. Read l08_mcc Rab5-positive membrane "
+        "without consuming it. Assume a 1 U Rab5 midpoint, 1/T arrival "
+        "at saturating Rab5, 2 T residence, loss only while soluble "
+        "and 2/T access to the soluble pool. MTM1 competes by holding "
+        "soluble kinase in l11_mtm1_hold. The Rab7-held complex is not "
+        "a stock here, and the late unit stays in l06_hunk. "
         "BECN1 and UVRAG are not resolved. PIK3C2A keeps its pit and "
         "TGN cohorts and reaches early PI3P through INPP4A. Its copies "
         "and half-life (PMID 35579278 row 2027, PMID 29449567 row 3426) "
@@ -40,12 +39,11 @@ class RabDocking(Component):
     soluble: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     rab: Stock = reads_amount(U)
-    rival: Stock = reads_amount(U)
     arrival = parameter(1 / T, nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(soluble, capacity=ceiling * soluble, grant=proportional)
-    bind = cycle(rate=arrival * soluble * rab / (1 * U + rab + rival),
+    bind = cycle(rate=arrival * soluble * rab / (1 * U + rab),
                  per_cycle=[move(1, soluble, docked)], publish_extent=True)
     leave = cycle(rate=release * docked, per_cycle=[move(1, docked, soluble)])
 
@@ -81,7 +79,7 @@ class EarlyPiThreeKinase(Component):
 soluble = cell.stock(cytosol, "recruitable_pik3c3_pik3r4", U)
 docked = cell.stock(cytosol, "rab5_bound_pik3c3_pik3r4", U)
 parts: tuple[Component, ...] = (
-    RabDocking(soluble=soluble, docked=docked, rab=early, rival=mtm1).named("l11_pik3c3_rab5_docking"),
+    RabDocking(soluble=soluble, docked=docked, rab=early).named("l11_pik3c3_rab5_docking"),
     EarlyPiThreeKinase(enzyme=docked, lipid=cleared, product=product, presenter=bound_pi,
                        atp=atp_c, adp=adp_c).named("l11_pik3c3_early_pi3p"),
     synthesis(soluble, 0.05 * U / T, source="Assume a sustained unit recruitable cohort, as for l10_mtm1."),

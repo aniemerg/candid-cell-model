@@ -20,6 +20,7 @@ from cellmodel import (
 )
 from runs.contributions import l05_txnrd1 as redox
 from runs.contributions.l05_dtd1 import l_tyr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -86,12 +87,22 @@ spr = PterinReduction(
 hydroxylation = PhenylalanineHydroxylation(
     enzyme=pah, phenylalanine=phe, bh4=bh4, tyrosine=l_tyr, carbinolamine=carbinolamine,
 )
-parts: tuple[Component, ...] = (spr, hydroxylation, *(
-    process for protein in (dimer, pah) for process in (
-        synthesis(protein, 0.05 * U / T, source="Synthetic assembled supply balancing 0.5 U."),
-        degradation(protein, 0.1 / T, source="Borrow the illustrative TXNRD1 lifetime of 10 T."),
-    )
-))
+# SPR turnover. PMID 29449567 Data 2 row 7463 gives 290.101 and 249.216 h
+# in nondividing primary human hepatocytes, gene-level match, measured in
+# another sample. Borrow the 10 min/T convention of l03_cpt2_reverse. This
+# replaces the earlier illustrative 10 T lifetime. PMID 35579278 EV2 Tab3
+# row 4157 estimates 5.75e5 SPR copies per hepatocyte. No copies per U
+# mapping is adopted, so the 0.5 U dimer scale stays synthetic.
+spr_loss = 0.693147 / (269.6585 * 6 * T)
+parts: tuple[Component, ...] = (
+    spr, hydroxylation,
+    synthesis(dimer, spr_loss * (0.5 * U), source="Balance 0.5 U active dimer against the loss above."),
+    degradation(dimer, spr_loss, source="Hepatocyte half-life proxy above. Free dimer only."),
+    # l10_spr_nas also draws free dimer into an inhibited state.
+    Access(pool=dimer).named("active_spr_dimer_access"),
+    synthesis(pah, 0.05 * U / T, source="Synthetic assembled supply balancing 0.5 U."),
+    degradation(pah, 0.1 / T, source="Borrow the illustrative TXNRD1 lifetime of 10 T."),
+)
 start: dict[Stock, Quantity] = {
     dimer: 0.5 * U, pah: 0.5 * U, precursor: 0 * U, intermediate: 0 * U,
     bh4: 0 * U, carbinolamine: 0 * U, phe: 1 * U,

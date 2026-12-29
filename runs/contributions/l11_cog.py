@@ -86,7 +86,9 @@ capture = CogCapture(mobile=mobile, sites=cog, held=held)
 fusion = GolgiFusion(held=held, sites=cog, delivered=delivered, ready=ready, cis=cis)
 reuse = SnareReuse(nsf=nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c)
 # Retrograde capture, golgin bridges and l11_copi_cis_tether all draw on free sites.
-parts: tuple[Component, ...] = (capture, fusion, reuse, Access(pool=cog).named("free_cog_sites_access"))
+# Retrograde fusion, reservations and tethered anterograde carriers all draw on ready sets.
+parts: tuple[Component, ...] = (capture, fusion, reuse, Access(pool=cog).named("free_cog_sites_access"),
+                                Access(pool=ready).named("golgi_ready_snare_sets_access"))
 start: dict[Stock, Quantity] = {
     mobile: 1 * U, cog: 0.5 * U, held: 0 * U, delivered: 0 * U,
     ready: 0.25 * U, cis: 0 * U, nsf: 1 * U,

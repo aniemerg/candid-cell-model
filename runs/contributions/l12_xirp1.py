@@ -35,6 +35,8 @@ parts: tuple[Component, ...] = (
     XinAssociation(receptor=free, sites=beta, occupied=linked),
     Access(pool=free).named("xirp1_free_access"),
     Access(pool=linked).named("xirp1_linked_access"),
+    # Loosening here and filamin C capture (l01b_xirp1_flnc) both draw on doubly attached Xin.
+    Access(pool=two).named("xirp1_actc1_pair_access"),
     XinCoverage(mobile=free, polymer=mature, single=one, reinforced=two).named("xirp1_basal"),
     EnhancedCoverage(mobile=linked, polymer=mature, single=linked_one, reinforced=linked_two,
                      capture=2 / (U * T)),
