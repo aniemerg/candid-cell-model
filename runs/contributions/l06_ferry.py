@@ -27,7 +27,8 @@ class FerryLocalization(Component):
     active: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(early, capacity=ceiling * early, grant=proportional)
-    rab_access = share(inactive, capacity=ceiling * inactive, grant=proportional)    capture = parameter(1 / (U * U * T), nonnegative=True)
+    rab_access = share(inactive, capacity=ceiling * inactive, grant=proportional)
+    capture = parameter(1 / (U * U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     bind = cycle(rate=capture * early * complexed * message,
                  per_cycle=[move(1, early, localized), spend(1, complexed), spend(1, message)])
