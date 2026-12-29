@@ -34,7 +34,7 @@ kinase = cell.stock(nucleus, "free_cdk11a", U)
 activator = cell.stock(nucleus, "free_sap30bp", U)
 partners = (("ccnl2", cyclin), ("cdk11a", kinase), ("sap30bp", activator))
 parts: tuple[Component, ...] = (
-    CyclinLAssembly(cyclin=cyclin, kinase=kinase, activator=activator, complexed=active),
+    CyclinLAssembly(cyclin=cyclin, kinase=kinase, activator=activator, complexed=active).named("cyclin_l2_assembly"),
     *(part for name, stock in partners for part in (
         Access(pool=stock).named(name + "_assembly_access"),
         synthesis(stock, 0 * U / T, source="Optional free nuclear subunit pulse."),
