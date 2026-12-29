@@ -59,6 +59,9 @@ parts: tuple[Component, ...] = (
     SaposinRelease(protease=protease, precursor=precursor, intermediate=intermediate,
                    a=a, b=b, c=c, d=d, rest=rest, dimer=dimer),
     Access(pool=lumen).named("lysosomal_gm1_access"),
+    # One policy for the saposin B dimer, taken by GM1 presentation below
+    # and by GM3 presentation to NEU1 (l06_sapb_gm3).
+    Access(pool=dimer).named("saposin_b_dimer_access"),
     SapBPresentation(lipid=lumen, carrier=dimer, bound=bound, enzyme=glb1, residual=gm2, galactose=sugar),
     synthesis(protease, 0.1 * U / T, source="Assume steady unit lysosomal CTSD delivery."),
     degradation(protease, 0.1 / T, source="Assume lysosomal 10 T mean lifetime as for AGA."),
