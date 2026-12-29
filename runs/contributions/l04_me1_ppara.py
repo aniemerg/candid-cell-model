@@ -14,7 +14,8 @@ from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
 from runs.contributions import l04_nrf_me1 as me, transcription as tx
 from runs.contributions.l04_mnt import MNTTemplate
-from runs.contributions.l07_cpt1a import CptSite, CptPartner
+from runs.contributions.l04_fabp1_ppara import Coactivation
+from runs.contributions.l07_cpt1a import CptSite
 from runs.contributions.l07_ncoa1 import free
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_ppara import receptor
@@ -27,7 +28,7 @@ parts: tuple[Component, ...] = (
     # Match hepatic FATP1 unit encounters and 2 T dwell.
     CptSite(free=receptor, vacant=me.site, bound=primed, opened=ac.opened, closed=ac.closed).named("me1_ppara"),
     Access(pool=primed).named("me1_ppara_access"),
-    CptPartner(available=free, complex_site=primed, recruited=productive).named("me1_ncoa1"),
+    Coactivation(reader=free, free=primed, bound=productive).named("me1_ncoa1"),
     MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=productive, message=me.message).named("me1_ppara_output"),
 )
