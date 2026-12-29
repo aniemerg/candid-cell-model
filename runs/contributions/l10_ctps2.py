@@ -71,7 +71,7 @@ class CytidineSynthesis(Component):
         per_cycle=[move(1, uridine, cytidine), spend(1, nitrogen), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
-    synthesize = cycle(rate=_other * (relative_ic * U) / (relative_ic * U + cytidine),
+    synthesize = cycle(rate=_other * (relative_ic * (1 * U)) / (relative_ic * (1 * U) + cytidine),
                        per_cycle=[move(1, uridine, cytidine), move(1, donor, acid),
                                   move(1, atp, adp), form(1, pi)], publish_extent=True)
     convert = cycle(rate=_rate * (1 * U) / (1 * U + cytidine),

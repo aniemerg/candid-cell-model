@@ -55,7 +55,7 @@ gcnt3 = golgi_stock("active_gcnt3")
 core3 = golgi_stock("o_glycan_core3")
 core4 = golgi_stock("o_glycan_core4")
 route = MucinBranch(synthase=b3gnt6, brancher=gcnt3, site=initiated, core1=core1,
-                    core2=core2, core3=core3,
+                    core2=core2, core3=core3, core4=core4,
                     donor=lumen, udp=udp)
 parts: tuple[Component, ...] = (
     route,

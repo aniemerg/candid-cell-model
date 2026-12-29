@@ -12,7 +12,6 @@ supplying guanosine to CNT2. One phosphate released per nucleoside.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_plpp3 import phosphate
-from runs.contributions.l08_cnt2 import bath as guanosine
 from runs.contributions.l09_ada2 import adenosine, outside as inosine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -69,6 +68,8 @@ class EctoNucleotidase(Component):
     pyrimidine = cycle(rate=0.494 * _rate * _t, per_cycle=[move(1, dtmp, dt), form(1, pi)], publish_extent=True)
 
 
+# Declared here, with its 0 U start, so that this file and l08_cnt2 do not import each other.
+guanosine = cell.stock(cytosol, "outside_guanosine", U)
 active = cell.stock(cytosol, "surface_nt5e_sites", U)
 amp = cell.stock(cytosol, "amp_outside", U)
 dtmp = cell.stock(cytosol, "dtmp_outside", U)
@@ -89,5 +90,5 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.001 * U / T, source="Assume surface delivery sustaining 0.01 U sites."),
     degradation(active, 0.1 / T, source="Assume 10 T surface lifetime including shedding."),
 )
-start: dict[Stock, Quantity] = {active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
+start: dict[Stock, Quantity] = {guanosine: 0 * U, active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
 start.update({fad: 0 * U, fmn: 0 * U, cmp: 0 * U, cytidine: 0 * U, gmp: 0 * U})
