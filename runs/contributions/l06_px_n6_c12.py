@@ -8,8 +8,9 @@ esters, two NADH, one peroxide and NADP+. Buffer water and protons.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_c26 import StraightChainHydration, dbp, dh, hyd, px
 from runs.contributions.l06_px_n6 import two
-from runs.contributions.l06_px_c12_to_c8 import c8
-from runs.contributions.l10_decr2_n6 import polyene_turn
+from runs.contributions.l06_px_c12_to_c8 import c10_steps
+from runs.contributions.l10_decr2_n6 import TransThreeShift, red
+from runs.contributions.l06_dca12 import DiacidOxidation
 from runs.nuclear_inventory import cell
 
 
@@ -29,11 +30,14 @@ class ShiftedCleavage(Component):
                   per_cycle=[move(1, oxo, product), move(1, free, fragment)], publish_extent=True)
 
 
-alcohol, ketone, c10, diene, three, enoyl, hydroxy, keto = states = tuple(
+class C10Oxidation(DiacidOxidation):
+    source = "Use dilute l10_decr2_n6 ACOX1 rate for the single 4Z chain."
+
+
+alcohol, ketone, c10, diene, three = states = tuple(
     cell.stock(px.peroxisome, name, U) for name in (
         "hydroxy_3r_cis_6_c12_coa", "oxo_3_cis_6_c12_coa", "cis_4_decenoyl_coa",
-        "trans_2_cis_4_c10_coa", "trans_3_decenoyl_coa", "trans_2_dec_enoyl_from_n6_coa",
-        "hydroxy_3r_c10_from_n6_coa", "oxo_3_c10_from_n6_coa",
+        "trans_2_cis_4_c10_coa", "trans_3_decenoyl_coa",
     )
 )
 parts: tuple[Component, ...] = (
@@ -41,6 +45,10 @@ parts: tuple[Component, ...] = (
                            enoyl=two, hydroxy=alcohol, keto=ketone, nad=dbp.nad,
                            nadh=dbp.nadh).named("px_c12_n6_middle"),
     ShiftedCleavage(enzyme=px.acaa1, oxo=ketone, free=px.coa, product=c10, fragment=px.acetyl),
-    *polyene_turn("px_c10_n6", c10, c8, diene, three, enoyl, hydroxy, keto),
+    C10Oxidation(intact=px.acox1, mature=px.processed, ester=c10, enoyl=diene,
+                 gas=px.oxygen, oxidant=px.peroxide),
+    red.DieneReduction(enzyme=red.decr2, diene=diene, donor=red.nadph, spent=red.nadp,
+                       intermediate=three).named("px_c10_n6_reduce"),
+    TransThreeShift(cis=three, enzyme=red.isomerase, common=c10_steps[0]).named("px_c10_n6_shift"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
