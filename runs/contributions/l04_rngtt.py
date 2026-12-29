@@ -11,7 +11,7 @@ DNA and CTD phosphorylation implicit. Assume RNGTT remains occupied
 through both reactions. Release back to the paused state for P-TEFb
 or termination. The RNA tracks cap chemistry only, without crediting
 an additional transcription completion. Rapid nucleotide exchange,
-buffered water and metals. Count both bound stages in RNA, RNGTT and
+buffered water and metals. Count all bound stages in RNA, RNGTT and
 Pol II inventories. Only unbound RNGTT turns over.
 
 At equal triphosphate RNA and GTP input compare 0.1 and 1 U RNGTT.
@@ -40,6 +40,7 @@ class CapPreparation(Component):
     initial: Stock = reads_amount(U)
     triphosphate: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
+    held_cap: Stock = reads_amount(U)
     guanylated: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
@@ -58,21 +59,30 @@ class CapPreparation(Component):
     )
     cap = cycle(
         rate=transfer * diphosphate * donor,
-        per_cycle=[move(1, diphosphate, guanylated), spend(1, donor), form(1, ppi),
-                   form(1, enzyme), form(1, paused)],
+        per_cycle=[move(1, diphosphate, held_cap), spend(1, donor), form(1, ppi)],
+        publish_extent=True,
+    )
+    # R-HSA-77085, PMID 9512541. The GMP stays on the RNA. Only
+    # after dissociation can RNMT or DXO encounter the cap. Assume
+    # a 0.5 T release delay, shorter than unit-substrate transfer.
+    dissociation = parameter(2 / T, nonnegative=True)
+    release = cycle(
+        rate=dissociation * held_cap,
+        per_cycle=[move(1, held_cap, guanylated), form(1, enzyme), form(1, paused)],
         publish_extent=True,
     )
 
 
+held_cap = cell.stock(nucleus, "rngtt_pol_ii_gpppa", U)
 initial = cell.stock(nucleus, "rngtt_pol_ii_spt5_triphosphate_rna", U)
 active = cell.stock(nucleus, "active_rngtt", U)
 triphosphate = cell.stock(nucleus, "triphosphate_first_a_rna", U)
 diphosphate = cell.stock(nucleus, "diphosphate_first_a_rna", U)
 route = CapPreparation(enzyme=active, paused=pol.paused, initial=initial, triphosphate=triphosphate, diphosphate=diphosphate,
-                       guanylated=precursor, donor=gtp, pi=phosphate_c, ppi=ppi)
+                       held_cap=held_cap, guanylated=precursor, donor=gtp, pi=phosphate_c, ppi=ppi)
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("rngtt_access"),
     synthesis(active, 0.1 * U / T, source="Effective production and entry of active nuclear RNGTT."),
     degradation(active, 0.1 / T, source="Borrow RNMT 10 T mean lifetime."),
 )
-start: dict[Stock, Quantity] = {initial: 0 * U, active: 1 * U, triphosphate: 0 * U, diphosphate: 0 * U}
+start: dict[Stock, Quantity] = {held_cap: 0 * U, initial: 0 * U, active: 1 * U, triphosphate: 0 * U, diphosphate: 0 * U}
