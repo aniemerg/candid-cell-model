@@ -73,6 +73,8 @@ assembly = Assembly(ring=ring2, partners=loaded, reader=rybp, active=active).nam
 writer = Writer(enzyme=active, available=h2a, modified=h2aub).named("write_bcor")
 parts: tuple[Component, ...] = (
     coupling, loading, assembly, writer, Access(pool=bridge).named("bcor_bridge_access"),
+    # Free PCGF1 has a second draw from the BCORL1 heterodimer in l09_prc2627. One policy, here.
+    Access(pool=pcgf1).named("l09b_available_pcgf1_access"),
     # The loaded bridge is drawn by SKP1 release and by the four PCGF1 assemblies.
     Access(pool=loaded).named("l09b_pcgf1_bcor_kdm2b_skp1_access"),
 )
