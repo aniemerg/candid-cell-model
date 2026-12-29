@@ -14,11 +14,11 @@ from runs.contributions.l03_p5cs import nadp, nadph
 # sensitivity scale, preserving the assumed unit mass-action ratio.
 # ADP enhancement follows the corresponding isoenzyme. At higher
 # occupancy competitive cofactor binding would need resolution.
-class PhosphateCofactorExchange(amination(0.125 / (U * U * T), 1, neural=True)):
+class PhosphateCofactorExchange(amination(0.125 / (U * U * T), 1, include_oxidation=True)):
     source = "GLUD1. Reuse reversible amination with NADP and NADPH. Buffer H+ and water."
 
 
-class NeuralPhosphateExchange(amination(0.0125 / (U * U * T), 19, neural=True)):
+class NeuralPhosphateExchange(amination(0.0125 / (U * U * T), 19, include_oxidation=True)):
     source = "GLUD2. Borrow the GLUD1 cofactor ratio and the 5% GLUD2 basal fraction."
 
 
