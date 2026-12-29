@@ -9,10 +9,10 @@ from runs.nuclear_inventory import cell
 
 
 class TetramerAccess(Component):
-    source = "Assume proportional sharing above a synthetic joint exit ceiling."
+    source = "Share a fixed synthetic processing capacity. Only requests scale with stock."
     assembled: Stock = reads_amount(U)
-    ceiling = parameter(1 / T, nonnegative=True)
-    sharing = share(assembled, capacity=ceiling * assembled, grant=proportional)
+    ceiling = parameter(1 * U / T, nonnegative=True)
+    sharing = share(assembled, capacity=ceiling, grant=proportional)
 
 
 class Dissociation(Component):

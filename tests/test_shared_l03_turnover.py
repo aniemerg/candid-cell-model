@@ -32,3 +32,15 @@ def test_only_dissociation_resupplies_assembly() -> None:
             assert retired == pytest.approx(4 * amount(result, turnover.clearance.remove.extent, t))
             assert free == pytest.approx(4 * (released - amount(result, made, t)))
             assert free + retired + 4 * amount(result, d.tetramer, t) == pytest.approx(4)
+
+
+def test_empty_matrix_can_receive_translated_subunits() -> None:
+    from runs.expression_inventory import aldh2_mrna
+
+    pulse = sc.expanded.changing({aldh2_mrna: 1 * U}, label="Message into empty matrix")
+    result = pulse.execute(until=1 * T)
+    assert result.status == "settled", result.status
+    delivered = amount(result, d.transport.deliver.total, 1)
+    assembled = amount(result, d.tetramer, 1)
+    assert assembled > 0
+    assert delivered == pytest.approx(amount(result, d.subunit, 1) + 4 * assembled)
