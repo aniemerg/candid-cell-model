@@ -1,0 +1,69 @@
+"""P34949 GO:0004476 and GO:0009298. Feed GMDS and dolichol loading.
+
+doi:10.1111/febs.17230 Fig 1 gives MPI, PMM2 and GMPPB order.
+PMC2676341 human fibroblast measurements motivate competing routes
+for Man6P and caution against treating input as steady-state accumulation.
+Compare MPI availability after F6P versus Man6P input. MPI reversibility
+allows the latter to supply glycolysis at the expense of GDP-mannose.
+"""
+
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
+    reads_amount, share, spend,
+)
+from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l10_cyclase import gtp
+from runs.contributions.l10_fbp2 import f6p
+from runs.contributions.l12_gmds import mannose
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class MannoseEntry(Component):
+    source = (
+        "Assume zinc-loaded MPI, primed PMM2 and active GMPPB machinery. "
+        "Use dilute first-order substrate dependence and illustrative "
+        "unity equilibrium ratios for isomerization and phosphomutation. "
+        "Match the GMDS 1/T reference at unit enzymes and GTP. Restrict "
+        "activation to an early pulse with little PPi back reaction."
+    )
+    mpi: Stock = reads_amount(U)
+    pmm: Stock = reads_amount(U)
+    activator: Stock = reads_amount(U)
+    fructose: Stock = reads_amount(U)
+    six: Stock = reads_amount(U)
+    one: Stock = reads_amount(U)
+    nucleotide: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    diphosphate: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    branch = share(six, capacity=ceiling * six, grant=proportional)
+    partition = share(one, capacity=ceiling * one, grant=proportional)
+    isomerize = parameter(1 / (U * T), nonnegative=True)
+    shift = parameter(1 / (U * T), nonnegative=True)
+    activate = parameter(1 / (U * U * T), nonnegative=True)
+    supply = flow(source=fructose, target=six, rate=isomerize * mpi * fructose)
+    return_flux = flow(source=six, target=fructose, rate=isomerize * mpi * six)
+    prime = flow(source=six, target=one, rate=shift * pmm * six)
+    reverse = flow(source=one, target=six, rate=shift * pmm * one)
+    charge = cycle(rate=activate * activator * one * nucleotide,
+                   per_cycle=[spend(1, one), spend(1, nucleotide), form(1, donor), form(1, diphosphate)],
+                   publish_extent=True)
+
+
+six = cell.stock(cytosol, "mannose_6_phosphate", U)
+one = cell.stock(cytosol, "mannose_1_phosphate", U)
+mpi = cell.stock(cytosol, "active_mpi", U)
+pmm = cell.stock(cytosol, "active_pmm2", U)
+activator = cell.stock(cytosol, "active_gmppb_complex", U)
+route = MannoseEntry(mpi=mpi, pmm=pmm, activator=activator, fructose=f6p, six=six, one=one,
+                     nucleotide=gtp, donor=mannose, diphosphate=ppi)
+parts: tuple[Component, ...] = (route,) + tuple(
+    part for enzyme in (mpi, pmm, activator) for part in (
+        synthesis(enzyme, 0.05 * U / T, source="Assume unit supply at GMDS replacement rate."),
+        degradation(enzyme, 0.05 / T, source="Borrow 20 T active lifetime from GMDS."),
+    )
+)
+# Net F6P diversion equals change in both mannose phosphates plus charge extent.
+start: dict[Stock, Quantity] = {six: 0 * U, one: 0 * U, mpi: 1 * U, pmm: 1 * U, activator: 1 * U}
