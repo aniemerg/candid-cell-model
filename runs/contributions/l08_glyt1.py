@@ -18,28 +18,34 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class GlyTOneB(Component):
-    source = (
-        "Borrow GlyT2 ion scales of 1 U and saturated turnover of "
-        "1/T with two Na occupancies. Assume a short inward gradient "
-        "and permissive voltage, excluding reversal and leak."
-    )
-    carrier: Stock = reads_amount(U)
-    bath: Stock = reads_amount(U)
-    inside: Stock = reads_amount(U)
-    no: Stock = reads_amount(U)
-    ni: Stock = reads_amount(U)
-    co: Stock = reads_amount(U)
-    ci: Stock = reads_amount(U)
-    km = parameter(4.5 * U, within=(0.001, 1000))
-    turnover = parameter(1 / T, nonnegative=True)
-    _na = no / (no + 1 * U)
-    _ions = _na * _na * co / (co + 1 * U)
-    uptake = cycle(rate=turnover * carrier * _ions * bath / (bath + km),
-                   per_cycle=[move(1, bath, inside), move(2, no, ni), move(1, co, ci)],
-                   publish_extent=True)
+def amino_acid_uptake(half: Quantity):
+    """Two-Na, one-Cl neutral amino acid uptake with a substrate-specific Km."""
+    class TwoSodiumUptake(Component):
+        source = (
+            "Borrow GlyT2 ion scales of 1 U and saturated turnover of "
+            "1/T with two Na occupancies. Assume a short inward gradient "
+            "and permissive voltage, excluding reversal and leak."
+        )
+        carrier: Stock = reads_amount(U)
+        bath: Stock = reads_amount(U)
+        inside: Stock = reads_amount(U)
+        no: Stock = reads_amount(U)
+        ni: Stock = reads_amount(U)
+        co: Stock = reads_amount(U)
+        ci: Stock = reads_amount(U)
+        km = parameter(half, within=(0.001, 1000))
+        turnover = parameter(1 / T, nonnegative=True)
+        _na = no / (no + 1 * U)
+        _ions = _na * _na * co / (co + 1 * U)
+        uptake = cycle(rate=turnover * carrier * _ions * bath / (bath + km),
+                       per_cycle=[move(1, bath, inside), move(2, no, ni), move(1, co, ci)],
+                       publish_extent=True)
 
 
+    return TwoSodiumUptake
+
+
+GlyTOneB = amino_acid_uptake(4.5 * U)
 carrier = cell.stock(cytosol, "surface_glyt1b", U)
 route = GlyTOneB(carrier=carrier, bath=outside, inside=glycine, no=sodium_out, ni=sodium_in,
                  co=chloride_out, ci=chloride_in)
