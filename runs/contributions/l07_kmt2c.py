@@ -10,7 +10,7 @@ Compare 0 and 0.5 U free KMT2C at fixed KMT2B. One assembled KMT2C
 withholds one WRAD from KMT2A and from exchange to KMT2B. K4me1
 can accumulate even as delivery to K4me2 readers falls. Each transfer
 costs one SAM and releases SAH. Count freed KMT2A against the sum of
-both alternative assemblies. Original WRAD supply remains unchanged.
+all alternative assemblies. Original WRAD supply remains unchanged.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac, protein_turnover as pt
