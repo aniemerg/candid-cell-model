@@ -6,7 +6,8 @@ in both cytosolic receptor and ATM totals.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l08_pex5 import pex5
+from runs.contributions.l08_pex5 import pex5, available
+from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -15,7 +16,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class AtmBinding(Component):
     source = (
-        "Assume one competent cytosolic ATM equivalent per PEX5. "
+        "Assume one competent cytosolic ATM dimer per PEX5. "
         "Borrow PTS1 unit-input encounter and 2 T reversible residence. "
         "Binding alone does not consume ATP or modify the receptor."
     )
@@ -30,13 +31,40 @@ class AtmBinding(Component):
                     per_cycle=[form(1, kinase), move(1, bound, receptor)])
 
 
+class PeroxisomalMark(Component):
+    source = (
+        "R-HSA-9664862. Assume a preactivated dimer per PEX5 "
+        "in this conditional pulse. Borrow l08_pts1 1/(U T) "
+        "docking and transfer at 1/T per unit ATP. Retain the "
+        "dimer and import site with pS141-PEX5, excluding normal "
+        "receptor recycling while the complex remains occupied."
+    )
+    incoming: Stock = reads_amount(U)
+    vacant: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    arrival = parameter(1 / (U * T), nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    dock = cycle(rate=arrival * incoming * vacant,
+                 per_cycle=[move(1, incoming, docked), spend(1, vacant)])
+    mark = cycle(rate=transfer * docked * atp,
+                 per_cycle=[move(1, docked, marked), move(1, atp, adp)], publish_extent=True)
+
+
+docked = cell.stock(cytosol, "peroxisomal_atm_dimer_pex5", U)
+marked = cell.stock(cytosol, "peroxisomal_atm_dimer_pS141_pex5", U)
 atm = cell.stock(cytosol, "pex5_accessible_atm", U)
 bound = cell.stock(cytosol, "atm_pex5", U)
 parts: tuple[Component, ...] = (
     AtmBinding(kinase=atm, receptor=pex5, bound=bound),
+    PeroxisomalMark(incoming=bound, vacant=available, docked=docked, marked=marked,
+                    atp=atp_c, adp=adp_c),
+    Access(pool=bound).named("atm_pex5_access"),
     Access(pool=pex5).named("free_pex5_access"),
     Access(pool=atm).named("cytosolic_atm_access"),
     synthesis(atm, 0 * U / T, source="Conditional pulse of PEX5-binding ATM."),
     degradation(atm, 0.1 / T, source="Assume 10 T idle lifetime, bound ATM protected."),
 )
-start: dict[Stock, Quantity] = {atm: 0 * U, bound: 0 * U}
+start: dict[Stock, Quantity] = {docked: 0 * U, marked: 0 * U, atm: 0 * U, bound: 0 * U}
