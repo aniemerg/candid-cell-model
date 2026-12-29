@@ -5,6 +5,7 @@ PMIDs 10329687 and 20980265 motivate two Na per substrate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l06_hlcs_acc2 import biotin
 from runs.contributions.l08_smvt import carrier, sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -40,9 +41,9 @@ class BiotinSalvage(Component):
     )
 
 
-active, conjugate, lysine, outside, biotin = (
+active, conjugate, lysine, outside = (
     cell.stock(cytosol, name, U) for name in (
-        "outside_active_btd", "outside_biocytin", "outside_lysine", "outside_biotin", "biotin",
+        "outside_active_btd", "outside_biocytin", "outside_lysine", "outside_biotin",
     )
 )
 route = BiotinSalvage(hydrolase=active, conjugate=conjugate, lysine=lysine,
@@ -53,4 +54,4 @@ parts: tuple[Component, ...] = (
 )
 # At equal SMVT and biocytin compare Na/K pump input as BTD varies.
 # One lysine remains outside per liberated vitamin. No direct matrix entry.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (active, conjugate, lysine, outside, biotin)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (active, conjugate, lysine, outside)}
