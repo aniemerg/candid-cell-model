@@ -38,6 +38,8 @@ parts: tuple[Component, ...] = (
     GkRecruitment(available=free, substrate=retained, protected=bound),
     RapTwoReset(gap=bound, loaded=loaded, reset=reset, pi=phosphate_c),
     Access(pool=free).named("sipa1l1_access"),
+    # PDZ-GEF1 (l06_rap2a) and RASGEF1A (l08_rasgef1a) both draw RAP2A-GDP.
+    Access(pool=reset).named("rap2a_gdp_access"),
     synthesis(free, 0 * U / T, source="Optional postsynaptic SPAR supply."),
     degradation(free, 0.1 / T, source="Assume free GAP lifetime 10 T."),
 )
