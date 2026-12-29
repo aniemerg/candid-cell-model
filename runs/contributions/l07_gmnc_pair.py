@@ -17,7 +17,7 @@ partners in assemblies, with turnover only of free GMNC chains.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, spend
 from runs.contributions import l07_gmnc as g
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import degradation
 
 
 class GmncDimer(g.MulticilinPairing):
@@ -37,7 +37,6 @@ parts: tuple[Component, ...] = (
     GmncDimer(chain=chain, pair=g.dimer),
     GmncGeminin(scaffold=chain, partner=g.gmnn, assembled=mixed, release=0.25 / T),
     g.RemodelerAccess(pool=chain).named("gmnc_chain_access"),
-    synthesis(chain, 0 * U / T, source="Optional nuclear GMNC pulse in a multiciliated precursor."),
     degradation(chain, 0.1 / T, source="Borrow 10 T mean free nuclear protein lifetime."),
 )
 start: dict[Stock, Quantity] = {chain: 0 * U, mixed: 0 * U}
