@@ -13,13 +13,13 @@ and each commitment consumes one charged package. Tag recycling
 is outside the shared proteasome service.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l09_btrc import ScfAssembly, core, donor, PerRecognition
+from runs.contributions.l09_btrc import donor, PerRecognition
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_turnover import Access, Process, free
 from runs.contributions.l12_actn2 import dimer
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l12_fbxl22 import ligase as active
 
 
 class ActininPair(Component):
@@ -37,22 +37,19 @@ class ActininTag(PerRecognition):
     )
 
 
-chain, receptor, active, held, tagged, busy, products = states = tuple(
+chain, held, tagged, busy, products = states = tuple(
     cell.stock(cytosol, name, U) for name in (
-        "free_actn2_chain", "free_fbxl22", "active_scf_fbxl22", "scf_fbxl22_actn2",
+        "free_actn2_chain", "scf_fbxl22_actn2",
         "tagged_actn2", "proteasome_actn2", "actn2_peptide_equivalents",
     )
 )
 parts: tuple[Component, ...] = (
     ActininPair(chain=chain, dimer=dimer),
-    ScfAssembly(core=core, receptor=receptor, active=active).named("assemble_fbxl22"),
     ActininTag(ligase=active, client=chain, bound=held, package=donor, tagged=tagged),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_actn2"),
     Process(bound=busy, free=free, products=products).named("process_actn2"),
     Access(pool=chain).named("actn2_pairing_access"),
     Access(pool=active).named("fbxl22_active_access"),
     Access(pool=held).named("fbxl22_actn2_access"),
-    synthesis(receptor, 0 * U / T, source="Optional cardiac FBXL22 pulse."),
-    degradation(active, 0.1 / T, source="Match 10 T idle SCF lifetime as for FBXL19."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
