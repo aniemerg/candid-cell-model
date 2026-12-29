@@ -37,7 +37,9 @@ route = OxoadipateCycle(
 parts: tuple[Component, ...] = (
     route,
     Access(pool=oxidized).named("ogdh_dlst_idle_access"),
-    *(part for enzyme in (e1, oxidized, e3) for part in (
+    # DLD has one supply and one loss, in l03_dld. l03_kgd4 docks free
+    # DLD onto this cohort through the KGD4 adaptor and returns it.
+    *(part for enzyme in (e1, oxidized) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Assume mature matrix import including DLST lipoylation."),
         degradation(enzyme, 0.05 / T, source="Borrow 20 T OADH lifetime. Protect engaged DLST arms."),
     )),
