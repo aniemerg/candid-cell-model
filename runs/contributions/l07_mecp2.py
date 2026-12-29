@@ -50,5 +50,8 @@ template = BdnfTemplate(
 )
 parts: tuple[Component, ...] = (
     target, other, template, RemodelerAccess(pool=mecp2).named("mecp2_access"),
+    # Release and corepressor capture (l04_mecp2_ncor) both draw occupied sites.
+    RemodelerAccess(pool=repressed).named("bdnf_mecp2_access"),
+    RemodelerAccess(pool=occupied).named("other_cpg_mecp2_access"),
     tr.MessageDecay(message=message, inactive=inactive).named("bdnf_decay"),
 )
