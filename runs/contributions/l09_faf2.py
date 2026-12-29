@@ -57,6 +57,8 @@ parts: tuple[Component, ...] = (
                  released=released, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=held).named("ubac2_faf2_access"),
     Access(pool=bound).named("faf2_insig1_access"),
+    # l09_gp78_vcp extracts tagged INSIG1 beside FAF2 docking. One policy, published here.
+    Access(pool=tagged).named("er_tagged_insig1_access"),
     Delivery(extracted=released, available=free, occupied=busy).named("deliver_insig1"),
     Process(bound=busy, free=free, products=products).named("process_insig1"),
     synthesis(gp78, 0 * U / T, source="Optional active ER ligase pulse."),
