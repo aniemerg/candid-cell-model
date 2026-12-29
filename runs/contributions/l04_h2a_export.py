@@ -27,8 +27,6 @@ class LateStemLoop(Component):
     primed: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     capped: Stock = reads_amount(U)
-    slbp: Stock = reads_amount(U)
-    template: Stock = reads_amount(U)
     capture = parameter(1 / (U * U * T), nonnegative=True)
     encounter = parameter(1 / (U * T), nonnegative=True)
     load = cycle(
@@ -41,6 +39,15 @@ class LateStemLoop(Component):
         rate=encounter * pore * factor,
         per_cycle=[spend(1, pore), spend(1, factor), form(1, pair), form(1, scaffold), form(1, capped)],
     )
+
+
+class LateLicense(Component):
+    source = "Assume 1 T at 1 U SLBP as in nuclear capture."
+    capped: Stock = reads_amount(U)
+    factor: Stock = reads_amount(U)
+    slbp: Stock = reads_amount(U)
+    template: Stock = reads_amount(U)
+    encounter = parameter(1 / (U * T), nonnegative=True)
     license = cycle(
         rate=encounter * capped * slbp,
         per_cycle=[spend(1, capped), spend(1, slbp), form(1, template), form(1, factor)],
@@ -54,6 +61,7 @@ parts: tuple[Component, ...] = (
     Access(pool=h.bare).named("cleaved_h2a_access"),
     LateStemLoop(incoming=h.bare, scaffold=linker.trex.free, pair=h.tap.pair,
                  docked=docked, pore=pore, resident=h.resident, primed=h.primed,
-                 factor=linker.factor, capped=capped, slbp=h.slbp, template=h.template),
+                 factor=linker.factor, capped=capped).named("h2a_aly_export"),
+    LateLicense(factor=linker.factor, capped=capped, slbp=h.slbp, template=h.template),
 )
 start: dict[Stock, Quantity] = {docked: 0 * U, pore: 0 * U, capped: 0 * U}
