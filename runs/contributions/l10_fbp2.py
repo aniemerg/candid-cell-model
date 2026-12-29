@@ -12,7 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
-from runs.contributions.l06_aars1 import amp
+from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
