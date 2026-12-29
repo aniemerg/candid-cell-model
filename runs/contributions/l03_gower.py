@@ -9,6 +9,7 @@ already committed to other enzymes. Oxygen binding is outside this model.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -64,7 +65,12 @@ hbe1 = tr.Translation(message=epsilon_message, free=tr.free, engaged=epsilon_eng
                       product=epsilon).named("translate_hbe1")
 pairing = GlobinPair(zeta=zeta, partner=epsilon, heme=heme, dimer=dimer).named("gower1_pair")
 assembly = GowerAssembly(dimer=dimer, tetramer=tetramer)
-parts: tuple[Component, ...] = (hbz, hbe1, pairing, assembly)
+parts: tuple[Component, ...] = (
+    hbz, hbe1, pairing, assembly,
+    # Globin assembly here, the b5 maturation of l03_cyb5a and the other
+    # readers of this pool draw on it; FLVCR1-2 in l03_flvcr1 fills it.
+    Access(pool=heme).named("l03b_available_heme_b_access"),
+)
 # No erythroid tracer until supplied. Count 2 hemes per dimer and 4 per tetramer.
 start: dict[Stock, Quantity] = {
     zeta_message: 0 * U, epsilon_message: 0 * U, zeta_engaged: 0 * U, epsilon_engaged: 0 * U,
