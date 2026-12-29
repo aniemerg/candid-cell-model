@@ -8,6 +8,8 @@ Keep this pulse distinct from the effective ferritin recovery pathway.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_cog as g
+from runs.contributions import l09_reformation as lys
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -41,16 +43,21 @@ class AutophagicDelivery(Component):
         "Itakura et al. PMID 23217709, STX17 recruitment to completed "
         "autophagosomes and interaction with SNAP29 and VAMP8. Only closed "
         "carriers use route-specific SNARE sets. Borrow the illustrative "
-        "Golgi pairing scale. Count arrival before lysosomal hydrolysis."
+        "Golgi pairing scale at 1 U free lysosomal capacity. One shared "
+        "slot per delivery as in ferritin recovery. Count arrival before "
+        "hydrolysis and return capacity only via l09_reformation."
     )
     closed: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
     cis: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
-    pairing = parameter(2 / (U * T), nonnegative=True)
+    available: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    pairing = parameter(2 / (U * U * T), nonnegative=True)
     fuse = cycle(
-        rate=pairing * closed * ready,
-        per_cycle=[spend(1, closed), spend(1, ready), form(1, delivered), form(1, cis)],
+        rate=pairing * closed * ready * available,
+        per_cycle=[spend(1, closed), spend(1, ready), spend(1, available),
+                   form(1, delivered), form(1, cis), form(1, spent)],
         publish_extent=True,
     )
 
@@ -66,9 +73,11 @@ cis = cell.stock(cytosol, "autophagosome_cis_snares", U)
 supply = synthesis(active, 0.1 * U / T, source="Assume assembly replaces loss at 1 U.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slower than patch closure.")
 expansion = Expansion(catalyst=active, cargo=cargo, charged=charged, lipid=lipid, closed=closed)
-fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered)
+fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered,
+                            available=lys.ready, spent=lys.spent)
+access = Access(pool=lys.ready).named("lysosome_fusion_access")
 reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).named("autophagy_nsf")
-parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse)
+parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse, access)
 # Synthetic one-patch supplies, no pulse by default and limited fusion sets.
 start: dict[Stock, Quantity] = {
     active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
