@@ -5,7 +5,6 @@ protein mass to active sites in U. No exit of free stearate assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l03_acot7 import LongAcylHydrolysis
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_stearoyl import c18
 from runs.contributions.l09_turnover import Access
@@ -14,19 +13,10 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class StearateRelease(LongAcylHydrolysis):
-    source = (
-        "Borrow ACOT7 unit midpoint and maximal 1/T per site "
-        "for matrix C18. Buffer water and H+. Do not transfer "
-        "the trans-C18:1 Km to saturated C18."
-    )
-
-
 active = cell.stock(matrix, "active_acot2", U)
 acid = cell.stock(matrix, "stearate", U)
-route = StearateRelease(enzyme=active, ester=c18, acid=acid, free=coa)
 parts: tuple[Component, ...] = (
-    route, Access(pool=c18).named("matrix_stearoyl_coa_access"),
+    Access(pool=c18).named("matrix_stearoyl_coa_access"),
     synthesis(active, 0 * U / T, source="Follow optional imported ACOT2 sites."),
     degradation(active, 0.05 / T, source="Borrow ACOT7 20 T lifetime."),
 )
