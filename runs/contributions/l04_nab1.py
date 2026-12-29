@@ -10,7 +10,9 @@ Borrow the MNT reporter scale of 0.01 U background locus weight and a
 1/T initial masking hazard at one U NAB1. Use a 2 T mean lifetime for
 the repressed state. Both protein cohorts are closed over the short run.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+)
 from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, transcription as tx
 from runs.nuclear_inventory import cell, nucleus
@@ -33,6 +35,17 @@ class EGRMask(Component):
     )
 
 
+class Nab1Access(Component):
+    source = (
+        "The reporter mask and the EGR1 gene mask (l04_egr1_auto) both draw "
+        "competent NAB1. Proportional grants under two pool turnovers per T, "
+        "illustrative. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 class EP300Reporter(mnt.MNTTemplate):
     source = "PMC5417816. Use exposed EGR1 as the weight of a conditional promoter reporter."
 
@@ -46,5 +59,5 @@ reporter = EP300Reporter(
     productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
     available=exposed, message=rna,
 )
-parts: tuple[Component, ...] = (occupancy, reporter)
+parts: tuple[Component, ...] = (occupancy, reporter, Nab1Access(pool=nab1).named("competent_nab1_access"))
 start: dict[Stock, Quantity] = {nab1: 1 * U, exposed: 0.01 * U, masked: 0 * U, rna: 0 * U}
