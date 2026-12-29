@@ -8,6 +8,7 @@ cytosol-indexed, following the existing surface lipid convention.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_orp6 import pm_ps
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -54,5 +55,9 @@ transport = AminophospholipidFlip(
 )
 supply = synthesis(active, 0.1 * U / T, source="Assume balanced surface insertion of mature complexes.")
 loss = degradation(active, 0.1 / T, source="Borrow 10 T lifetime of the sodium pump.")
-parts: tuple[Component, ...] = (transport, supply, loss)
+# One policy for the outer PE leaflet, spent by the flippase here and by
+# surface sPLA2 hydrolysis (l06_spla2_pe).
+parts: tuple[Component, ...] = (
+    transport, supply, loss, Access(pool=outer_pe).named("outer_pe_access"),
+)
 start: dict[Stock, Quantity] = {active: 1 * U, outer_pe: 0 * U, inner_pe: 0 * U, outer_ps: 0 * U}
