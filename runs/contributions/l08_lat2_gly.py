@@ -1,30 +1,50 @@
-"""Human-GEM 2.2.0 MAR05459, retain the 1:1 equation but
-select LAT2/CD98hc (Q9UHI5/P08195) based on human selectivity
-data PMC8670485. Glycine and glutamine are poor substrates for
-the proposed LAT1. Assume the two LAT2 substrates can counterflow
-directly as in PMID 11847106 obligatory system L exchange.
+"""Human-GEM 2.2.0 MAR05459 and MAR05462. Retain reversible
+1:1 exchange but select LAT2/CD98hc from PMC8670485 because
+glycine is poorly transported by LAT1. PMID 10391916 LAT2 oocyte
+kinetics place tryptophan and glutamine in the higher affinity group
+and glycine in the lower. Use 100 and 250 µM as illustrative group
+values at 100 µM/U, borrowing the LAT2 leucine convention.
 
-At matched SNAT1 input vary extracellular glycine and compare QARS1
-charging and GART substrate. Each glycine entering costs one free
-glutamine. No sodium movement or consumption of the carrier.
+At matched SNAT1 input vary bath tryptophan and follow QARS1,
+WARS1 and GART substrate. Every glycine moved exchanges one amino
+acid in the opposite direction. No explicit Na coupling. Use the
+original fixed surface cohort in a short pulse.
 """
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_grin1 import glycine as gly_o
 from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l05_snat1 import glutamine, outside
-from runs.contributions.l11_lat2 import NeutralExchange, carrier
+from runs.contributions.l06_wars1 import trp
+from runs.contributions.l11_lat2 import carrier
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
 
 
-class GlycineGlutamine(NeutralExchange):
+class GlycineExchange(Component):
     source = (
-        "Use the LAT2 leucine ports for glycine and alanine ports "
-        "for glutamine. Borrow the 0.5/(U² T) low occupancy coefficient "
-        "and equal volumes. Neglect competition with leucine exchange "
-        "in this dilute limit. The original surface cohort owns supply."
+        "Assume equal volumes, symmetric occupancy and 1/T limit "
+        "for glycine exchanges. Neglect competition from leucine "
+        "and alanine in a dilute background."
     )
+    active: Stock = reads_amount(U)
+    gi: Stock = reads_amount(U)
+    go: Stock = reads_amount(U)
+    qi: Stock = reads_amount(U)
+    qo: Stock = reads_amount(U)
+    wi: Stock = reads_amount(U)
+    wo: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    _internal = 1 * U + qi + wi + 0.4 * gi
+    _external = 1 * U + qo + wo + 0.4 * go
+    _rate = 0.4 * turnover * active / _internal / _external
+    entry_q = cycle(rate=_rate * qo * gi, per_cycle=[move(1, qo, qi), move(1, gi, go)], publish_extent=True)
+    exit_q = cycle(rate=_rate * qi * go, per_cycle=[move(1, qi, qo), move(1, go, gi)], publish_extent=True)
+    entry_w = cycle(rate=_rate * wo * gi, per_cycle=[move(1, wo, wi), move(1, gi, go)], publish_extent=True)
+    exit_w = cycle(rate=_rate * wi * go, per_cycle=[move(1, wi, wo), move(1, go, gi)], publish_extent=True)
 
 
-route = GlycineGlutamine(carrier=carrier, leu_in=glycine, leu_out=gly_o,
-                         ala_in=glutamine, ala_out=outside)
+trp_o = cell.stock(cytosol, "tryptophan_outside", U)
+route = GlycineExchange(active=carrier, gi=glycine, go=gly_o, qi=glutamine, qo=outside,
+                        wi=trp, wo=trp_o)
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {}
+start: dict[Stock, Quantity] = {trp_o: 0 * U}
