@@ -39,6 +39,9 @@ message, inactive, engaged = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=pair).named("mafb_jun_access"),
+    # Enhancer elements are now drawn on by two demands: occupancy here and
+    # PRC2 re-silencing in l04b_hoxb3_chromatin. Share them proportionally.
+    Access(pool=site).named("hoxb3_enhancer_access"),
     CapPartner(cap=mafb, partner=jun, occupied=pair, association=1 / (U * T)).named("mafb_jun_pair"),
     Hoxb3Binding(pair=pair, factor=egr2, site=site, bound=bound),
     Hoxb3Template(productive=b2.reporter.ac.productive, actb=b2.reporter.tx.actb_available,
