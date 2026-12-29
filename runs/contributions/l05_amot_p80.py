@@ -11,6 +11,7 @@ changes reflect temporary retention, with no migration readout.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_cdh11_alpha import beta_site
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -29,5 +30,9 @@ class P80Retention(Component):
 
 free = cell.stock(cytosol, "mobile_amot_p80", U)
 held = cell.stock(cytosol, "cdh11_p120_ctnnb1_amot_p80", U)
-parts: tuple[Component, ...] = (P80Retention(mobile=free, tail=beta_site, retained=held),)
+parts: tuple[Component, ...] = (
+    P80Retention(mobile=free, tail=beta_site, retained=held),
+    # Owner policy: the CDH11 tail here and ARHGAP17 docking (l06_arhgap17) both take mobile AMOT.
+    Access(pool=free).named("mobile_amot_p80_access"),
+)
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
