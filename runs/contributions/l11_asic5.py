@@ -6,6 +6,7 @@ Na. Include both sodium pools. DCA gates without net consumption.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l09_mrgprx4 import dca
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -36,6 +37,10 @@ class BileSensitivePassage(Component):
 channel = cell.stock(cytosol, "apical_asic5_channels", U)
 parts: tuple[Component, ...] = (
     BileSensitivePassage(channel=channel, bile=dca, inside=sodium_in, outside=sodium_out),
+    # The free channel pool is now spent by the retirement below and by
+    # the stomatin contact of l08_asic5_stomatin, so the two draws need
+    # one published split, declared here with the stock.
+    Access(pool=channel).named("apical_asic5_channel_access"),
     synthesis(channel, 0 * U / T, source="Optional preassembled channel pulse."),
     degradation(channel, 0.1 / T, source="Borrow illustrative 10 T membrane lifetime from ATP11B."),
 )
