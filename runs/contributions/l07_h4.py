@@ -31,6 +31,7 @@ from runs.nuclear_inventory import cell, nucleus
 class H4Writers(Component):
     source = "Q92993, CPX-722 and CPX-718. Low-occupancy mass action with protons buffered."
     local: Stock = reads_amount(U)
+    msl: Stock = reads_amount(U)
     kat5: Stock = reads_amount(U)
     hbo1: Stock = reads_amount(U)
     jade1: Stock = reads_amount(U)
@@ -45,7 +46,9 @@ class H4Writers(Component):
     activity = parameter(0.3 / (U * T), nonnegative=True)
     k12_activity = parameter(0.3 / (U * T), nonnegative=True)
     jade1_activity = parameter(0.15 / (U * T), nonnegative=True)
-    _k16_rate = activity * kat5 * (local / (1 * U)) * substrate * (donor / (4 * U))
+    # PMID 16227571. Borrow KAT5 rate at unit local signal for intact MSL.
+    msl_activity = parameter(0.3 / (U * T), nonnegative=True)
+    _k16_rate = (activity * kat5 * (local / (1 * U)) + msl_activity * msl) * substrate * (donor / (4 * U))
     _k12_rate = (k12_activity * hbo1 + jade1_activity * jade1) * k12 * (donor / (4 * U))
     _k5_rate = jade1_activity * jade1 * k5 * (donor / (4 * U))
     # Let K5 compete with SMYD3. Only granted K5 writes spend donor.
@@ -60,6 +63,7 @@ class H4Writers(Component):
     )
 
 
+assembled_msl = cell.stock(nucleus, "msl1_msl2_msl3_kat8", U)
 h4k16_free = cell.stock(nucleus, "h4k16_free", U)
 h4k16_ac = cell.stock(nucleus, "h4k16_ac", U)
 h4k12_free = cell.stock(nucleus, "h4k12_free", U)
@@ -72,12 +76,12 @@ h4k5_ac = cell.stock(nucleus, "h4k5_ac", U)
 acetyl_coa = cell.stock(nucleus, "h4_acetyl_coa", U)
 coa = cell.stock(nucleus, "h4_released_coa", U)
 start: dict[Stock, Quantity] = {
-    jade1_hbo1: 0 * U, h4k5_free: 4 * U, h4k5_ac: 0 * U,
+    assembled_msl: 0 * U, jade1_hbo1: 0 * U, h4k5_free: 4 * U, h4k5_ac: 0 * U,
     h4k16_free: 4 * U, h4k16_ac: 0 * U, h4k12_free: 4 * U, h4k12_ac: 0 * U,
     kat5: 1 * U, hbo1: 1 * U, acetyl_coa: 4 * U, coa: 0 * U,
 }
 writer = H4Writers(
-    jade1=jade1_hbo1, k5=h4k5_free, k5ac=h4k5_ac,
+    msl=assembled_msl, jade1=jade1_hbo1, k5=h4k5_free, k5ac=h4k5_ac,
     local=nua4_local, substrate=h4k16_free, product=h4k16_ac, kat5=kat5, hbo1=hbo1,
     k12=h4k12_free, k12ac=h4k12_ac, donor=acetyl_coa, coa=coa,
 )
