@@ -44,7 +44,7 @@ starting amount is introduced beyond the empty complex: both inputs come
 from pools that already have one declaration, one starting amount and one
 access policy in their owners' files (free MNT through the proportional
 turnover_access share inside MNTRepression, MLX-gamma through the
-mlx_gamma_access policy in l04_mlx). Phosphorylation, glucose-dependent
+mlx_gamma_partner_access policy in l03_mlxip). Phosphorylation, glucose-dependent
 MondoA/ChREBP nuclear entry and any MNT-specific corepressor are not
 represented; abundance alone drives the exchange here.
 

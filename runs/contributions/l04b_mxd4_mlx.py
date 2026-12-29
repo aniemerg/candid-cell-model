@@ -45,10 +45,12 @@ other free factors rather than a copy number. MAX-containing MXD4 complexes
 (CPX-7601) are deliberately not added: MAX has no access policy of its own
 in l04_mnt, and a second spender there would need that repair first.
 
-Repair made with this change: available_mlx_gamma already had two spenders,
-the ChREBP pairing in l04_mlx and the MLXIP pairing of l03_mlxip, with no
-share policy. This file adds a third, so the proportional Access policy for
-that pool is added once, in its owner l04_mlx.
+Pool policy: available_mlx_gamma already carries one proportional access
+policy, the mlx_gamma_partner_access of l03_mlxip, so this file adds a
+third spender and no second policy. That policy sits outside l04_mlx, which
+declares the pool; leaving it where it is keeps one policy per stock, and
+moving it to the declaring file is a tidy-up for whoever touches l03_mlxip
+next.
 
 Illustrative, not a prediction, and untested: no run has exercised it.
 Compare MXD4 supply present and stopped at matched free MLXIPL for

@@ -32,10 +32,10 @@ mlx, chrebp, dimer = (
 parts: tuple[Component, ...] = (
     # Match MNT:MAX unit capture and 2 T residence.
     CapPartner(cap=mlx, partner=chrebp, occupied=dimer, association=1 / (U * T)).named("mlx_chrebp"),
-    # Three components now spend available_mlx_gamma: this pairing, the
-    # MLXIP pairing of l03_mlxip and the MXD4 pairing of l04b_mxd4_mlx. One
-    # proportional access policy for the pool, here with its declaration.
-    Access(pool=mlx).named("mlx_gamma_access"),
+    # available_mlx_gamma is spent by this pairing, by the MLXIP pairing of
+    # l03_mlxip and by the MXD4 and MNT pairings of l04b_mxd4_mlx and
+    # l04b_mnt_mlx. Its one proportional access policy is the
+    # mlx_gamma_partner_access of l03_mlxip; none is added here.
     Access(pool=dimer).named("mlx_dimer_access"),
     Access(pool=locus.factor).named("mlx_tandem_access"),
     TandemAllotment(dimer=dimer, unit=locus.factor),
