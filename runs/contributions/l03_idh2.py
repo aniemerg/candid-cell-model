@@ -11,7 +11,8 @@ IDH3 makes NADH while IDH2 returns NADPH for P5CS and FDXR.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l10_idh3 import isocitrate, alpha_ketoglutarate, co2
-from runs.expression_inventory import matrix
+from runs.expression_inventory import cytosol, matrix
+from runs.contributions.l03_tfam_import import matrix_delivery
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -54,6 +55,22 @@ class MatrixNadpIsocitrate(Component):
     )
 
 
+class Idh2Pair(Component):
+    source = (
+        "R-HSA-450984 human IDH2 homodimer. Assume rapid folding "
+        "after matrix processing and stable assembly through catalysis. "
+        "Borrow 1 T chain depletion time at 1 U from MCU pairing."
+    )
+    chain: Stock = reads_amount(U)
+    dimer: Stock = reads_amount(U)
+    binding = parameter(0.5 / (U * T), nonnegative=True)
+    assemble = cycle(rate=binding * chain * chain,
+                     per_cycle=[spend(2, chain), form(1, dimer)], publish_extent=True)
+
+
+precursor = cell.stock(cytosol, "pre_idh2", U)
+chain = cell.stock(matrix, "free_idh2", U)
+delivery, initial = matrix_delivery("idh2", precursor, chain)
 active = cell.stock(matrix, "active_idh2_dimer", U)
 reaction = MatrixNadpIsocitrate(dimer=active, substrate=isocitrate, acceptor=nadp,
                                 product=alpha_ketoglutarate, reduced=nadph, gas=co2)
@@ -63,8 +80,10 @@ reaction = MatrixNadpIsocitrate(dimer=active, substrate=isocitrate, acceptor=nad
 # half-lives 92.974 and 102.01 h. Borrow for dimers at 10 min/T.
 loss = 0.693147 / (97.492 * 6 * T)
 parts: tuple[Component, ...] = (
-    reaction,
-    synthesis(active, loss * (1 * U), source="Balance 1 U imported and assembled dimer."),
+    *delivery, Idh2Pair(chain=chain, dimer=active), reaction,
+    synthesis(precursor, loss * (2 * U), source="Supply two precursors per basal dimer loss."),
     degradation(active, loss, source="Whole hepatocyte proxy above."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U}
+# Compare NADPH supply at matched isocitrate with other PAM cargo.
+# Count chains en route plus free plus twice active and retired dimers.
+start: dict[Stock, Quantity] = {**initial, precursor: 0 * U, chain: 0 * U, active: 1 * U}
