@@ -18,6 +18,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l10_aldob import f1p, tag1p
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -60,6 +61,8 @@ reaction = FructoseEntry(enzyme=active, sugar=fructose, product=f1p, donor=atp_c
 # Start with one illustrative pulse slightly above half saturation.
 parts: tuple[Component, ...] = (
     reaction,
+    # KHK here and the GLUT2 exit of l08_glut2 both draw this pool.
+    Access(pool=fructose).named("cytosolic_fructose_access"),
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )

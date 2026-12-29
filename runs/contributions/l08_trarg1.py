@@ -11,6 +11,7 @@ or loss of this labeled cohort during redistribution.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions import l11_exocyst as ex
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -68,7 +69,14 @@ delivery = ex.Exocyst(mobile=mobile, free=ex.free, bound=held, membrane=surface,
                       ready=ex.ready, cis=ex.cis).named("glut4_delivery")
 reuse = Glut4Reuse(regulator=trarg1, surface=surface, internal=internal, mobile=mobile, ready=ex.ready)
 transport = Glut4Transport(transporter=surface, outside=outside, inside=glucose)
-parts: tuple[Component, ...] = (supply, loss, delivery, reuse, transport)
+parts: tuple[Component, ...] = (
+    supply, loss, delivery, reuse, transport,
+    # Both hexose pools declared here are drawn by several carriers --
+    # GLUT4 transport, the GLUT1 routes of l08_glut1 and the GLUT2 exit
+    # of l08_glut2 -- and by the kinases, with no published split.
+    Access(pool=glucose).named("cytosolic_glucose_access"),
+    Access(pool=outside).named("outside_glucose_access"),
+)
 # Add e.g. 0.5 U mobile with 1 U each outside glucose and TRARG1. Count
 # mobile + held + surface + internal once, and held in total exocyst.
 start: dict[Stock, Quantity] = {
