@@ -14,7 +14,13 @@ MAR05077. Select SLC36A1, retaining the proton omitted by the
 reconstruction. PMID 7932648 human Caco-2 uptake supports proton
 drive for L-alanine. Apply the PAT1 one-proton assumption to it.
 At equal alanine input compare AARS1 and LAT2 delivery as exterior
-protons vary. Include all three PAT1 extents in the proton balance.
+protons vary. Include all three alanine extents plus net proline in the proton balance.
+
+MAR05087. PMC1134881 Fig 7 reports PAT1 proline efflux in
+oocytes, including efflux without external amino acids. Restrict
+to the basal mode, omitting glycine trans-stimulation. Use a
+one-proton symport in either direction. Compare EPRS1 substrate
+as bath proline changes. Net loss from cytosol equals bath gain.
 
 Compare CARNS1 capture and ABAT delivery as exterior acid varies.
 Use the common extracellular beta-alanine handle. Omit serum
@@ -24,6 +30,7 @@ with one beta-alanine without changing totals across the two sides.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_cndp1 import beta as bath
 from runs.contributions.l08_asc1_ser import d_in, d_out
+from runs.contributions.l08_prot import bath as pro_out, free
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_lat2 import alanine, outside_ala
 from runs.contributions.l10_mct1 import h_in, h_out
@@ -48,13 +55,27 @@ class BetaAlanineEntry(Component):
     do: Stock = reads_amount(U)
     li: Stock = reads_amount(U)
     lo: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    po: Stock = reads_amount(U)
     # Match assumed 5 mM beta-alanine scale at Asc-1's 20 µM/U.
     d_half = parameter(250 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(50 * U, within=(0.001, 1000))
     # Assume minimal stereoselectivity between alpha-alanine forms.
-    _available = turnover * active * donor / (1 * U + donor) / (
-        1 + external / half + (do + lo) / d_half
+    # Assume proline shares beta-alanine's 5 mM scale. Symmetric
+    # proton-dependent substrate weights at 1 U reference acid.
+    _base = turnover * active / (
+        1 * U + donor * (1 + (external + po) / half + (do + lo) / d_half)
+        + acceptor * pi / half
+    )
+    _available = _base * donor
+    pro_release = cycle(
+        rate=_base * acceptor * pi / half,
+        per_cycle=[move(1, pi, po), move(1, acceptor, donor)], publish_extent=True,
+    )
+    pro_entry = cycle(
+        rate=_available * po / half,
+        per_cycle=[move(1, po, pi), move(1, donor, acceptor)], publish_extent=True,
     )
     import_l = cycle(
         rate=_available * lo / d_half,
@@ -72,7 +93,7 @@ class BetaAlanineEntry(Component):
 
 carrier = cell.stock(cytosol, "apical_pat1", U)
 route = BetaAlanineEntry(active=carrier, external=bath, internal=beta, donor=h_out, acceptor=h_in,
-                        di=d_in, do=d_out, li=alanine, lo=outside_ala)
+                        di=d_in, do=d_out, li=alanine, lo=outside_ala, pi=free, po=pro_out)
 parts: tuple[Component, ...] = (
     route, Access(pool=d_out).named("external_d_alanine_access"),
     synthesis(carrier, 0 * U / T, source="Optional brush-border pulse."),
