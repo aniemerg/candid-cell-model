@@ -1,0 +1,71 @@
+"""R-HSA-77615, PMID 17369310. GABRA3 is a substrate for both ADAR
+classes. Use only a supplied neuronal RNA cohort and its ADAR2 branch,
+without extrapolating a tissue editing fraction. Assume a single eligible
+adenosine per supplied RNA. Buffer water and protons, rapidly exchange
+released ammonia with cytosol. Assume zinc and cofactors already bound.
+
+Count both outcomes through common NXF1-NXT1 commitment, one receptor
+pair per loaded message. Only the accessible edited subset is represented
+here (see ENDOV, PMID 23912683). No RNA susceptibility is inferred for
+the original unedited cohort. Compare equal incoming pulses with 0.1
+and 1 U active ADAR2 for ENDOV fragment production at fixed ATP.
+Count one downstream fragment per lost edited message including its
+XRN1 clearance. Translation products remain generic, with no channel model.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions import l04_endov as nuclease, l04_nxf1 as tap
+from runs.contributions.l12_upb1 import ammonium
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
+
+
+class HostDeamination(Component):
+    source = "Assume 1 T editing at unit active enzyme to compete with loading, 2/T joint access."
+    enzyme: Stock = reads_amount(U)
+    incoming: Stock = reads_amount(U)
+    edited: Stock = reads_amount(U)
+    nitrogen: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(incoming, capacity=ceiling * incoming, grant=proportional)
+    convert = cycle(
+        rate=activity * enzyme * incoming,
+        per_cycle=[spend(1, incoming), form(1, edited), form(1, nitrogen)],
+        publish_extent=True,
+    )
+
+
+class HostDelivery(Component):
+    source = "Borrow 1 T capture at unit pair and 1 T combined export from TAP. Assume equal access."
+    nuclear: Stock = reads_amount(U)
+    receptor: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    message: Stock = reads_amount(U)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    transit = parameter(1 / T, nonnegative=True)
+    bind = cycle(rate=capture * nuclear * receptor,
+                 per_cycle=[spend(1, nuclear), spend(1, receptor), form(1, loaded)])
+    release = cycle(rate=transit * loaded,
+                    per_cycle=[spend(1, loaded), form(1, message), form(1, receptor)])
+
+
+active = cell.stock(nucleus, "active_adarb1", U)
+incoming = cell.stock(nucleus, "gabra3_eligible", U)
+edited = cell.stock(nucleus, "gabra3_inosine", U)
+original_pair = cell.stock(nucleus, "tap_gabra3_original", U)
+edited_pair = cell.stock(nucleus, "tap_gabra3_edited", U)
+original = cell.stock(cytosol, "gabra3_original", U)
+parts: tuple[Component, ...] = (
+    HostDeamination(enzyme=active, incoming=incoming, edited=edited, nitrogen=ammonium),
+    HostDelivery(nuclear=incoming, receptor=tap.pair, loaded=original_pair,
+                 message=original).named("gabra3_original_delivery"),
+    HostDelivery(nuclear=edited, receptor=tap.pair, loaded=edited_pair,
+                 message=nuclease.message).named("gabra3_edited_delivery"),
+    synthesis(active, 0 * U / T, source="Conditional neuronal pulse only."),
+    degradation(active, 0.1 / T, source="Borrow 10 T ENDOV scale."),
+)
+start: dict[Stock, Quantity] = {
+    active: 0 * U, incoming: 0 * U, edited: 0 * U, original: 0 * U,
+    original_pair: 0 * U, edited_pair: 0 * U,
+}
