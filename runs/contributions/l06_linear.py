@@ -7,6 +7,7 @@ Committed ribosomes finish on the existing l05_cap translation route.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l05_cap as cap
 from runs.contributions.l05_eif4a import active
+from runs.contributions.l05_eif3e import assembled as eif3
 from runs.contributions.l05_exchange import ready, spent
 from runs.contributions.l05_cdh1_translation import eif5, factor
 from runs.contributions.l05_processome import spare
@@ -24,8 +25,12 @@ class LinearInitiation(Component):
         "Reactome 99 R-HSA-157849: eIF4G-eIF3 contact recruits 43S to "
         "eIF4F/B/H-loaded linear message. Use MAP1B as illustrative capped "
         "template without asserting its conformation. Pool 43S assembly "
-        "with recruitment, release matching 60S, buffer eIF3 and "
-        "initiator tRNA. Read helicase during scanning. "
+        "with recruitment, release matching 60S, buffer only "
+        "initiator tRNA. CPX-6036, R-HSA-72555 and PMID 17322308: "
+        "one complete eIF3 allotment per scanning or recognized message, "
+        "including required partners without assigning EIF3G copy number. "
+        "Return eIF3 on commitment like CDC25C. Match prior recruitment "
+        "at 1 U assembled eIF3. Read helicase during scanning. "
         "Count matched B/H allotments over a closed pulse. Assume one "
         "start/T at unit inputs and 3/T cap access. Reactome 99 "
         "R-HSA-72621: assume eIF4A assistance without assigning a "
@@ -48,6 +53,7 @@ class LinearInitiation(Component):
     accessory: Stock = reads_amount(U)
     eif1: Stock = reads_amount(U)
     eif1a: Stock = reads_amount(U)
+    scaffold: Stock = reads_amount(U)
     helicase: Stock = reads_amount(U)
     initiator: Stock = reads_amount(U)
     discharged: Stock = reads_amount(U)
@@ -66,18 +72,20 @@ class LinearInitiation(Component):
     engaged: Stock = reads_amount(U)
     access_rate = parameter(3 / T, nonnegative=True)
     cap_access = share(template, capacity=access_rate * template, grant=proportional)
-    recruitment = parameter(1 / (U * U * U * U * U * T), nonnegative=True)
+    recruitment = parameter(1 / (U * U * U * U * U * U * T), nonnegative=True)
     commitment = parameter(1 / (U * T), nonnegative=True)
-    recruit = cycle(rate=recruitment * template * ribosome * accessory * initiator * eif1 * eif1a,
+    recruit = cycle(rate=recruitment * template * ribosome * accessory * initiator * eif1 * eif1a * scaffold,
                     per_cycle=[move(1, ribosome, occupied), spend(1, template),
-                               spend(1, accessory), spend(1, initiator), spend(1, eif1), spend(1, eif1a), form(1, large)])
+                               spend(1, accessory), spend(1, initiator), spend(1, eif1), spend(1, eif1a),
+                               spend(1, scaffold), form(1, large)])
     scanning_rate = parameter(1 / (U * U * T), nonnegative=True)
     scan = cycle(rate=scanning_rate * occupied * helicase * atp,
                  per_cycle=[move(1, occupied, recognized), move(1, atp, adp), form(1, pi)],
                  publish_extent=True)
     recognize = cycle(rate=commitment * recognized * eif5,
                       per_cycle=[move(1, recognized, small), form(1, discharged), form(1, pi),
-                                 form(1, template), form(1, accessory), form(1, eif1)], publish_extent=True)
+                                 form(1, template), form(1, accessory), form(1, scaffold),
+                                 form(1, eif1)], publish_extent=True)
     joining = parameter(2 / (U * U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     join = cycle(rate=joining * small * large * factor * gtp,
@@ -101,7 +109,7 @@ scanning = cell.stock(cytosol, "map1b_linear_scanning", U)
 recognized = cell.stock(cytosol, "map1b_linear_48s", U)
 small = cell.stock(cytosol, "linear_post_recognition_40s", U)
 joined = cell.stock(cytosol, "linear_joined_eif5b_80s", U)
-initiation = LinearInitiation(eif1=eif1, eif1a=eif1a, template=cap.licensed, ribosome=free, accessory=accessory,
+initiation = LinearInitiation(scaffold=eif3, eif1=eif1, eif1a=eif1a, template=cap.licensed, ribosome=free, accessory=accessory,
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=cap.engaged, recognized=recognized,
                               small=small, large=spare, eif5=eif5, factor=factor,
