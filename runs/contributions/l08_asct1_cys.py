@@ -12,10 +12,17 @@ a proxy, not a measure of net substrate transfer. Compare AARS1
 substrate as this free cytosolic isomer varies. No automatic
 access to matrix PRODH2 or conversion of the cis isomer.
 
+MAR05639. Choose ASCT1 rather than SLC1A5 given the latter's
+cysteine specificity issue (PII S0014579315009357). Compare SHMT1
+access at fixed extracellular serine and varying reduced cysteine.
+Account for each cytosolic Cys lost in the outside pool or LAT2
+return. Assume equal entry efficiencies for serine and alanine
+in the dilute external substrate limit.
+
 Take the existing alanine/serine rates first and allocate their
 unoccupied fraction on the respective serine face to competing substrates.
 With these assumptions each orientation remains bounded by the
-original low-alanine rate at saturating serine. Use the shared
+original low-load rate at saturating serine. Use the shared
 carrier insertion and loss, not total liver protein abundance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
@@ -49,8 +56,13 @@ class AsctCysteine(Component):
     half = parameter(0.077 * U, within=(0.001, 1000))
     efficiency = parameter(0.1 / (U * U * T), nonnegative=True)
     _drive = efficiency * carrier * no
-    _in = _drive * ao / (1 + ci / half + hi / kh) * (0.077 * U) / (si + 0.077 * U)
+    _entry = _drive / (1 + ci / half + hi / kh) * (0.077 * U) / (si + 0.077 * U)
+    _in = _entry * ao
     _out = _drive * ai / (1 + co / half + ho / kh) * (0.077 * U) / (so + 0.077 * U)
+    take_serine = cycle(
+        rate=_entry * so * ci / half,
+        per_cycle=[move(1, so, si), move(1, ci, co), move(1, no, ni)], publish_extent=True,
+    )
     export_hyp = cycle(
         rate=_in * hi / kh,
         per_cycle=[move(1, ao, ai), move(1, hi, ho), move(1, no, ni)], publish_extent=True,
