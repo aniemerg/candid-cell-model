@@ -20,11 +20,14 @@ parts: tuple[Component, ...] = ()
 
 
 @function(units_of="weight")
-def with_per1(weight: Quantity, productive: Quantity, actb: Quantity,
-              aldh2: Quantity, protein: Quantity, half: Quantity,
-              vacant: Quantity, blocked: Quantity) -> Quantity:
+def per1_weight(weight: Quantity, productive: Quantity, actb: Quantity,
+              aldh2: Quantity, protein: Quantity, half: Quantity) -> Quantity:
     maximum = productive * (0.125 * U / (actb + aldh2 + 1 * U))
     occupancy = protein * protein / (protein * protein + half * half)
+    return (weight + (maximum - weight) * occupancy) / 3
+
+
+@function(units_of="weight")
+def per2_weight(weight: Quantity, vacant: Quantity, blocked: Quantity) -> Quantity:
     total = vacant + blocked
-    per2_loss = weight * (blocked / total) / 3 if total.value else 0 * U
-    return weight * 2 / 3 - per2_loss + (maximum - weight) * occupancy / 3
+    return weight * (vacant / total) / 3 if total.value else 0 * U
