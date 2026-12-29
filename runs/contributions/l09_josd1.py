@@ -3,12 +3,15 @@
 R03 Q15040 GO:0004843. PNAS doi:10.1073/pnas.2006947118 shows
 reversal of recombinant UBE2J2 automodification in vitro. Select a
 singly ester-modified cohort on the cytosolic face of ER membranes.
-No claim about endogenous occupancy, lysine chains or active-site
-thioesters. Released UBE2J2 equivalents remain in the client balance.
+Separate the active-site thioester from the JOSD1-sensitive ester.
+No inference of endogenous occupancy or lysine-chain formation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_uba6 import ubiquitin
+from runs.contributions.l09_uba1 import enzyme as uba1, loaded
+from runs.contributions.l09_per2 import E2Exchange
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -31,15 +34,35 @@ class EsterRelease(Component):
                     publish_extent=True)
 
 
+class AutoModification(Component):
+    source = (
+        "Q8N2K1 and PMC7848729, recombinant automodification in the "
+        "presence of E1, Ub and ATP. Treat transfer to an ester as "
+        "an effective first-order rearrangement over 1 T matching "
+        "unit JOSD1 recovery, without resolving cis versus trans."
+    )
+    charged: Stock = reads_amount(U)
+    ester: Stock = reads_amount(U)
+    transfer = parameter(1 / T, nonnegative=True)
+    modify = cycle(rate=transfer * charged,
+                   per_cycle=[spend(1, charged), form(1, ester)])
+
+
+charged = cell.stock(cytosol, "er_face_ube2j2_ub_thioester", U)
 enzyme = cell.stock(cytosol, "active_josd1", U)
 ester = cell.stock(cytosol, "ube2j2_ub_ester", U)
 edited = cell.stock(cytosol, "deesterified_ube2j2", U)
 hydrolysis = EsterRelease(enzyme=enzyme, ester=ester, edited=edited, free=ubiquitin)
 parts: tuple[Component, ...] = (
     hydrolysis,
+    E2Exchange(donor=loaded, acceptor=edited, released=uba1, loaded=charged).named("charge_ube2j2"),
+    AutoModification(charged=charged, ester=ester),
+    Access(pool=edited).named("free_ube2j2_access"),
+    synthesis(edited, 0 * U / T, source="Closed ER UBE2J2 cohort supplied as ester."),
+    degradation(edited, 0.1 / T, source="Borrow 10 T idle E2 lifetime, loaded forms protected."),
     synthesis(enzyme, 0.1 * U / T, source="Illustrative supply maintaining 1 U."),
     degradation(enzyme, 0.1 / T, source="Borrow 10 T UBA6 lifetime."),
 )
-# Ester plus edited stays fixed. Each release supplies uncharged
-# ubiquitin, so UBA6 must still debit ATP before transfer to USE1.
-start: dict[Stock, Quantity] = {enzyme: 1 * U, ester: 0.25 * U, edited: 0 * U}
+# Ester + edited + charged declines only by idle loss. Released Ub
+# now competes for UBA1 reactivation as well as UBA6.
+start: dict[Stock, Quantity] = {charged: 0 * U, enzyme: 1 * U, ester: 0.25 * U, edited: 0 * U}
