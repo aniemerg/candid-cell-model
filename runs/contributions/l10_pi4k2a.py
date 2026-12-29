@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from cellmodel import move
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l11_osbp import pip
 from runs.contributions.l11_sacm1l import product as golgi_pi
@@ -42,6 +43,8 @@ active = cell.stock(cytosol, "golgi_palmitoylated_pi4k2a", U)
 reaction = ResidentPiKinase(enzyme=active, lipid=golgi_pi, marked=pip, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     reaction,
+    # The mature cohort is drawn by its loss and by l11_early_pi4k2a redistribution.
+    Access(pool=active).named("golgi_pi4k2a_access"),
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
