@@ -3,9 +3,24 @@ human core structural capacity is 48 DLAT, 12 PDHX, 12 E3 dimers
 and 48 E1 tetramers. Use one twelfth of these amounts for inventory
 only, without assigning a four-DLAT assembly intermediate or assuming
 full E1 occupancy. PDHX is structural and does not transfer acetyl.
+
+R-HSA-210342 p-lipo-PDH, R-HSA-204174. The phosphorylated complex
+keeps its lipoylated DLAT and PDHX core and the E3 that PDHX holds.
+PDK marks E1 alpha only (PMID 11486000). So the DLD recruited here
+stays with a unit through phosphorylation in l03_pdk4 and
+l03_pdha2, where it supports no pyruvate oxidation until PDP
+restores E1. The DLD reserved for new cores was a separate stock
+with no source. It is now the one free FAD-loaded DLD pool of
+l03_dld, shared with BCKDH, OGDH, glycine cleavage and oxoadipate
+units, so building PDC cores competes with them and a phosphorylated
+complex withholds its DLD from all of them. One l03_dld unit is
+taken as one E3 dimer here. That module does not resolve chains.
+Niu PMID 35579278 EV2 Tab3 row 3334: 2.34e6 DLD copies per
+hepatocyte, not mapped to U. Implemented, not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l03_dld import free as dimer
 from runs.contributions.l03_pdha2 import vacant
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -14,7 +29,7 @@ from runs.nuclear_inventory import cell
 class CoreCapacity(Component):
     source = (
         "Count imported lipoylated chains and FAD-replete DLD "
-        "homodimers reserved for PDC, separate from GCS DLD. "
+        "units drawn from the shared free pool of l03_dld. "
         "Assume one set per T at four DLAT, one PDHX and one "
         "E3 unit. E1 sites become available together on E3 "
         "reservation to ensure every new unit supports recycling."
@@ -29,10 +44,8 @@ class CoreCapacity(Component):
                      publish_extent=True)
 
 
-dlat, pdhx, dimer = (
-    cell.stock(matrix, name, U) for name in (
-        "unassembled_lipoyl_dlat", "unassembled_lipoyl_pdhx", "available_pdc_dld_dimer",
-    )
+dlat, pdhx = (
+    cell.stock(matrix, name, U) for name in ("unassembled_lipoyl_dlat", "unassembled_lipoyl_pdhx")
 )
 parts: tuple[Component, ...] = (
     CoreCapacity(e2=dlat, anchor=pdhx, dimer=dimer, sites=vacant),
@@ -43,4 +56,4 @@ parts: tuple[Component, ...] = (
 # sites through phosphorylation and catalytic states before turnover.
 # Ignore loss during short pulse relative to 154 and 161 h total
 # PDHX half-lives in hepatocytes (PMID 29449567 row 3312).
-start: dict[Stock, Quantity] = {s: 0 * U for s in (dlat, pdhx, dimer)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (dlat, pdhx)}
