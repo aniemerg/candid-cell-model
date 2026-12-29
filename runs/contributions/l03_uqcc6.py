@@ -4,13 +4,15 @@ https://www.sciencedirect.com/science/article/pii/S221112472201021X
 places COMB protection before COMC-mediated hemylation and association
 with nuclear subunits. Pool remaining partners excluding b hemes in finite
 completion sets. Do not infer a direct complex IV reaction.
+A completed unit now enters l03_rieske_processing before it
+counts as active complex III.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l03_fech import product as heme_b
 from runs.expression_inventory import cytosol
-from runs.contributions.l10_respiration import active_iii
+from runs.contributions.l03_rieske_processing import unprocessed
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -108,7 +110,7 @@ parts: tuple[Component, ...] = (
                    product=subunit).named("translate_uqcr11"),
     tr.Translation(message=b_message, free=tr.free, engaged=b_engaged,
                    product=ub).named("translate_uqcrb"),
-    FinalSubunit(precursor=late, subunit=subunit, product=active_iii),
+    FinalSubunit(precursor=late, subunit=subunit, product=unprocessed),
 )
 # One synthetic assembly pulse alongside the pre-existing mature pool.
 # Site and completion stocks are initial cohorts without replacement.
