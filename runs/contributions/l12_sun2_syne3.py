@@ -1,5 +1,5 @@
-"""PMID 22518138 SUN2 trimer and three KASH peptides. Transfer
-that minimal geometry to SYNE3 alpha as a paralogy assumption.
+"""PMC11552096 resolves SUN2 with KASH3. Extend the minimal
+three SUN2 and three nesprin tails to intact SYNE3 alpha.
 Use the cytosolic envelope index with SUN2 in trimers and SYNE3
 in chains. Avoid requiring zinc or a second trimer for this branch.
 
