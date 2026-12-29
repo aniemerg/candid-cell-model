@@ -16,8 +16,8 @@ class CapExclusion(Component):
         "dual Thr37/46 phosphorylation. Borrow this ratio only, modeling "
         "lower accessible fraction as slower association with unchanged "
         "release. Assume each bound form excludes eIF4G from one MAP1B "
-        "cap. Borrow l05_cap 2/(U T) binding and 0.5/T release. Hold "
-        "phosphorylation states fixed over this short competition pulse."
+        "cap. Borrow l05_cap 2/(U T) binding and 0.5/T release. Keep "
+        "cap-bound states fixed. Free BP2 can be primed by mTORC1."
     )
     cap: Stock = reads_amount(U)
     plain: Stock = reads_amount(U)
