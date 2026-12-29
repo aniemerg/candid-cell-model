@@ -52,10 +52,14 @@ middle = C6Oxidation(hydratase=echs1, enzyme=hadh, enoyl=enoyl, hydroxy=hydroxy,
 # The inherited C8 and C6 argument names denote substrate and shortened product.
 split = C6Thiolysis(enzyme=acaa2, c8=keto, free=coa, c6=butyryl, c2=acetyl_coa)
 last = C4Entry(active=active, donor=butyryl, enoyl=crotonyl, oxidized=oxidized, radical=radical)
+# Measured: non-dividing primary human hepatocyte ACADS half-lives 167.051
+# and 225.256 h (Mathieson et al., PMID 29449567, row 46, gene-level).
+# Mean on a 10 min per T clock, replacing the borrowed 10 T HADH lifetime.
+loss = 0.693147 / (196.1535 * 6 * T)
 parts: tuple[Component, ...] = (
     entry, middle, split, last,
-    synthesis(active, 0.1 * U / T, source="Assume balanced import and assembly at unit active sites."),
-    degradation(active, 0.1 / T, source="Borrow HADH lifetime of 10 T without mapping hours."),
+    synthesis(active, loss * (1 * U), source="Assume balanced import and assembly at unit active sites."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 46."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U, butyryl: 0 * U,
