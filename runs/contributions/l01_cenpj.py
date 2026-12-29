@@ -45,6 +45,10 @@ bound = cell.stock(cytosol, "cenpj_wall_captured_dimer", U)
 parts: tuple[Component, ...] = (
     CpapCapture(first=precursor, second=soluble, pair=bound),
     Access(pool=bound).named("cenpj_bound_access"),
+    # CPAP capture here and the CEP120 contact in l12b_cep120 both claim this
+    # precursor, which carried no allocation policy. Add the one policy here,
+    # in the owner's file, at the usual two uses per T.
+    Access(pool=precursor).named("cenpj_precursor_access"),
     CpapCompletion(complexed=bound, mature=wall, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {precursor: 0 * U, bound: 0 * U}
