@@ -51,6 +51,10 @@ parts: tuple[Component, ...] = (
     AbcgOne(subunit=single, pump=pump, lipid=inside, source_pool=surface, exposed=exposed,
             acceptor=hdl, product=cargo, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=exposed).named("abcg1_exposed_access"),
+    # The monomer now pairs two ways: homodimer here and the ABCG1:ABCG4
+    # heterodimer in l08_abcg4_abcg1_dimer (PMID 27228027). The owner
+    # publishes the one allocation both draw on.
+    Access(pool=single).named("available_abcg1_access"),
     synthesis(single, 0 * U / T, source="Optional membrane-competent monomer pulse."),
     degradation(pump, 0.05 / T, source="Assume ABCG4 20 T residence for the assembled dimer."),
 )
