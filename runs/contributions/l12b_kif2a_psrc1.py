@@ -24,6 +24,7 @@ and set no U here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_kif2a import active, adp_c, atp_c, phosphate_c, polymer, soluble
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -68,8 +69,13 @@ class SpindleRecruitment(Component):
 recruiter = cell.stock(cytosol, "spindle_psrc1", U)
 pair = cell.stock(cytosol, "spindle_psrc1_kif2a", U)
 # Free KIF2A, polymer and ATP keep the policies their modules publish.
-# PSRC1 and the pair are drawn by this component alone.
+# The pair is drawn by this component alone. The PSRC1 pool gained a
+# second consumer: l02b_asb7_psrc1 tags free PSRC1 for CRL5-ASB7
+# degradation (PMID 27697924), so it gets the one finite proportional
+# ceiling of its owner here, and motor recruitment and degradation share
+# it instead of drawing on it independently.
 parts: tuple[Component, ...] = (
+    Access(pool=recruiter).named("l12b_spindle_psrc1_access"),
     SpindleRecruitment(recruiter=recruiter, motor=active, pair=pair, lattice=polymer,
                        dimer=soluble, atp=atp_c, adp=adp_c,
                        pi=phosphate_c).named("l12b_psrc1_kif2a_spindle"),
