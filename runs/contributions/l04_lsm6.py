@@ -8,7 +8,10 @@ bookkeeping step reserves LSM4 without positing a physical tetramer.
 Compare matched LSM2:3 and LSM5:7 with and without LSM6 for U6 supply
 and decay-ring formation. Each trimer, set or ring carries one LSM6.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions import l04_lsm2 as rings
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
@@ -28,6 +31,17 @@ class LsmPartnerSet(Component):
 
 fourth, sixth, pair, trimer = (cell.stock(cytosol, name, U) for name in
                                 ("available_lsm4", "available_lsm6", "lsm5_lsm7", "lsm6_lsm5_lsm7"))
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     # Same 1 T unit capture and 2 T mean residence as the partner LSM2:3.
     CapPartner(cap=pair, partner=sixth, occupied=trimer, association=1 / (U * T)).named("lsm657_join"),
@@ -47,5 +61,9 @@ seventh = cell.stock(cytosol, "available_lsm7", U)
 parts += (
     CapPartner(cap=fifth, partner=seventh, occupied=pair,
                association=1 / (U * T)).named("lsm57_join"),
+)
+parts += (
+    SharedDraw(pool=fifth).named("cytosol_available_lsm5_shared_draw"),
+    SharedDraw(pool=seventh).named("cytosol_available_lsm7_shared_draw"),
 )
 start.update({fifth: 0 * U, seventh: 0 * U})

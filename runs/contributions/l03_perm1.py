@@ -45,6 +45,7 @@ parts: tuple[Component, ...] = (
                     message=message, precursor=precursor, imported=perm1),
     degradation(perm1, 0.05 / T, source="Borrow ESRRA free lifetime of 20 T."),
     SharedDraw(pool=bound).named("nucleus_perm1_erralpha_pgc1a_shared_draw"),
+    SharedDraw(pool=precursor).named("cytosol_perm1_precursor_shared_draw"),
 )
 # At matched PGC-1alpha vary available loci. Compare PDK4 input
 # and PDC phosphorylation at fixed active plus inhibited E1.

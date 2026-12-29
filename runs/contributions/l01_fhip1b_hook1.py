@@ -5,7 +5,10 @@ Compare KIF1C capture and FHIP1A assembly at fixed Rab5 cargo.
 Keep the adaptor intact over repeated trips. Both forms retain one
 FTS, one FHIP1B and one HOOK1 dimer. Loaded adds a cargo and motor pair.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share,
+)
 from runs.contributions import l09_aktip as assembly
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -42,10 +45,22 @@ class EarlyEndosomeArrival(Component):
 hook = next(s for s in assembly.start if s.key.endswith(".available_hook1_dimer"))
 active = cell.stock(cytosol, "fts_fhip1b_hook1", U)
 loaded = cell.stock(cytosol, "fts_fhip1b_hook1_motor_cargo", U)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     assembly.HookCommitment(core=pair, adaptor=hook, active=active).named("hook1_fhip1b_commitment"),
     EarlyEndosomeLoading(cargo=cargo, adaptor=active, motor=dynein, scaffold=dynactin, occupied=loaded),
     EarlyEndosomeArrival(occupied=loaded, adaptor=active, motor=dynein, scaffold=dynactin,
                          target=arrived, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    SharedDraw(pool=hook).named("cytosol_available_hook1_dimer_shared_draw"),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, loaded: 0 * U}

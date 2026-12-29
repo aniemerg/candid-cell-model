@@ -35,10 +35,22 @@ class FKRPAssembly(Component):
 
 monomer = golgi_stock("fkrp_subunit")
 route = FKRPAssembly(monomer=monomer, pair=fkrp)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     synthesis(monomer, 0 * U / T, source="Optional supply beyond preassembled linker."),
     degradation(monomer, 0.05 / T, source="Assume free subunit lifetime of 20 T as for linker."),
+    SharedDraw(pool=monomer).named("cytosol_golgi_fkrp_subunit_shared_draw"),
 )
 # Compare recruitment and CMP output with 2 U monomer vs 1 U pair
 # at fixed FKTN, RXYLT1 and acceptor. Count two subunits per pair
