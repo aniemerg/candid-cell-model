@@ -65,12 +65,15 @@ aldehyde = cell.stock(matrix, "methylmalonate_semialdehyde", U)
 first = HIBOxidation(enzyme=hibadh, substrate=hib, oxidized=nad, reduced=nadh, aldehyde=aldehyde)
 second = SemialdehydeAcylation(enzyme=active, aldehyde=aldehyde, oxidized=nad, reduced=nadh,
                                free=coa, acyl=propionyl, carbon=bicarbonate)
+# PMID 29449567 Data 2 row 186. Mean nondividing hepatocyte
+# half-life as a matrix proxy, assuming 10 min per T.
+loss = 0.693147 / (335.33 * 6 * T)
 parts: tuple[Component, ...] = (
     first, second,
     synthesis(hibadh, 0.05 * U / T, source="Assume balanced HIBADH maturation at 1 U."),
     degradation(hibadh, 0.05 / T, source="Illustrative 20 T lifetime."),
-    synthesis(active, 0.05 * U / T, source="Assume balanced ALDH6A1 maturation at 1 U."),
-    degradation(active, 0.05 / T, source="Illustrative 20 T lifetime."),
+    synthesis(active, loss * (1 * U), source="Assume balanced ALDH6A1 maturation at 1 U."),
+    degradation(active, loss, source="Hepatocyte ALDH6A1 proxy above."),
 )
 # Track only semialdehyde generated from the upstream pulse.
 start: dict[Stock, Quantity] = {hibadh: 1 * U, active: 1 * U, aldehyde: 0 * U}

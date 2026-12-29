@@ -12,7 +12,7 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-def amination(basal_rate, enhancement, neural=False):
+def amination(basal_rate, enhancement, include_oxidation=False):
     class ReductiveAmination(Component):
         source = (
             "Borrow forward ADP activation for both directions to "
@@ -34,14 +34,14 @@ def amination(basal_rate, enhancement, neural=False):
         recover = cycle(rate=_rate * keto * reduced * nitrogen / (1 * U),
                         per_cycle=[move(1, keto, amino), move(1, reduced, oxidized), spend(1, nitrogen)],
                         publish_extent=True)
-        if neural:
+        if include_oxidation:
             oxidize = cycle(rate=_rate * amino * oxidized,
                             per_cycle=[move(1, amino, keto), move(1, oxidized, reduced), form(1, nitrogen)],
                             publish_extent=True)
     return ReductiveAmination
 
 
-class NeuralGlutamateOxidation(amination(0.025 / (U * U * T), 19, neural=True)):
+class NeuralGlutamateOxidation(amination(0.025 / (U * U * T), 19, include_oxidation=True)):
     source = (
         "Apply 5% basal fraction to both NAD-linked directions "
         "with matched GLUD1 maximum 0.5/(U² T) and ADP midpoint "
