@@ -12,6 +12,7 @@ talin approximation of nondepleting actin contacts over this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_krit1 import tail
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,5 +48,7 @@ tns3, tns4, linked, capped = (
 )
 parts: tuple[Component, ...] = (
     TensinContact(mobile=tail, actin=filament, long=tns3, short=tns4, linked=linked, capped=capped),
+    # One policy for mobile TNS3. l12_dlc1_tns3 also draws on it.
+    Access(pool=tns3).named("mobile_tns3_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (tns3, tns4, linked, capped)}
