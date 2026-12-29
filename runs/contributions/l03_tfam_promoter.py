@@ -7,7 +7,6 @@ occupancy are assumptions for this branch, excluding basal expression.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, move, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l03_gabp import dimer
-from runs.contributions.l03_tfam import free
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -18,7 +17,7 @@ class TfamPromoter(Component):
     source = (
         "Borrow TFB1M unit encounter, residence, message supply and "
         "import scales. Pool transcription, processing and export. "
-        "Assume available polymerase and import machinery."
+        "Assume available polymerase. Import in l03_tfam_import."
     )
     nrf1: Stock = reads_amount(U)
     prc: Stock = reads_amount(U)
@@ -26,8 +25,6 @@ class TfamPromoter(Component):
     promoter: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     message: Stock = reads_amount(U)
-    precursor: Stock = reads_amount(U)
-    protein: Stock = reads_amount(U)
     k = parameter(1 / (U * U * U * T), nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
     bind = cycle(rate=k * nrf1 * prc * gabp * promoter,
@@ -38,7 +35,6 @@ class TfamPromoter(Component):
                     publish_extent=True)
     transcribe = flow(source=external("implicit_nucleotides"), target=message,
                       rate=turnover * bound, publish_total=True)
-    deliver = flow(source=precursor, target=protein, rate=turnover * precursor, publish_total=True)
 
 
 nrf1, prc, promoter, bound = (
@@ -51,7 +47,7 @@ message, inactive, engaged, precursor = (
 )
 parts: tuple[Component, ...] = (
     TfamPromoter(nrf1=nrf1, prc=prc, gabp=dimer, promoter=promoter, bound=bound,
-                 message=message, precursor=precursor, protein=free),
+                 message=message),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_tfam"),
     tr.MessageDecay(message=message, inactive=inactive).named("tfam_decay"),
     Access(pool=dimer).named("gabp_dimer_access"),
