@@ -263,6 +263,8 @@ parts: tuple[Component, ...] = (
     writer, output, output2, output3, output4, MaterialAccess(precursor=material),
     Tetramerization(chain=chain, tetramer=active).named("l03b_trmt61b_tetramer_assembly"),
     Access(pool=chain).named("l03b_free_trmt61b_chain_access"),
+    # Methylation here and ribosome priming in l03_co1_arrest.
+    Access(pool=co1).named("poly_a_mt_co1_access"),
     synthesis(chain, 0.2111803 * U / T, source="Balance 1 U tetramers and free chain loss."),
     degradation(chain, 0.05 / T, source="Assumed 20 T mean life of an unassembled chain."),
     degradation(active, 0.05 / T, source="Borrow METTL8 mean life of 20 T."),

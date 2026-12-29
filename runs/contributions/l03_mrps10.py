@@ -89,7 +89,9 @@ class SharedDraw(Component):
 
 
 parts: tuple[Component, ...] = (supply, uptake, assembly, synthesis,
-    SharedDraw(pool=peptide).named("mitochondrial_matrix_mitochondrial_translation_products_shared_draw"))
+    SharedDraw(pool=peptide).named("mitochondrial_matrix_mitochondrial_translation_products_shared_draw"),
+    # mtIF3 capture in l03_mtif3 and COX1 priming in l03_co1_arrest.
+    SharedDraw(pool=small).named("mitochondrial_small_subunit_shared_draw"))
 # One scaffold unit awaits a message pulse. Track only newly made material.
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, imported: 0 * U,
