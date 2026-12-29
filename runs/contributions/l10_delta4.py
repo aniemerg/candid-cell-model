@@ -39,6 +39,8 @@ direct = DirectDHA(sites=er.fads2, substrate=dpa, product=dha, donor=er.nadh,
                    spent=er.nad, oxidant=er.oxygen, rate=0 / (U * U * U * T))
 parts: tuple[Component, ...] = (
     direct, Access(pool=dpa).named("n3_dpa_coa_access"),
+    # AGPAT3 here and AGPAT4 in l10_agpat4_dha both spend this DHA-CoA.
+    Access(pool=dha).named("cytosolic_dha_coa_access"),
     DHAIncorporation(active=active, donor=dha, acceptor=lpa, product=pa, released=er.coa),
     synthesis(active, 0 * U / T, source="Optional differentiated cohort."),
     degradation(active, 0.05 / T, source="Borrow GPAT3 20 T lifetime."),
