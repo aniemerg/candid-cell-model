@@ -21,12 +21,19 @@ Only the pair occupies the adipocyte ELOVL3 promoter cohort of
 l10_pparg, replacing the earlier monomer rebinding. Each active or
 SUMO1-marked promoter equivalent therefore holds one RXRalpha.
 
-What limits. With unit RXRalpha and a promoter-scale receptor pulse,
-PPARgamma2 is limiting and most of it is paired. Lower RXRalpha
-supply towards that scale and RXRalpha limits instead: unpaired
-receptor accumulates, FBXO9 recognition takes a larger share and
-ELOVL3 promoter reentry falls. Sum free + paired + active + marked
-for RXRalpha, apart from its own supply and loss.
+One RXRalpha pool. l10_fxr_p160 declared the same free RXRalpha in
+the same hour. That file is now the single owner of the stock, its
+0.01 U standing amount, supply, loss and sharing policy. This file
+only imports it, so liganded FXR assembly at NR0B2 and PPARgamma2
+pairing draw one pool and each sees the other's use.
+
+What limits. At the 0.01 U standing pool and unit-scale contact
+values RXRalpha is the limiting partner: only a small share of
+mobile PPARgamma2 is paired, the rest stays exposed to FBXO9, and
+ELOVL3 promoter reentry is slow. Raising RXRalpha supply, or
+withdrawing FXR demand, pairs more receptor. A large PPARgamma2
+pulse in turn lowers the RXRalpha left for FXR. Sum free + paired +
+active + marked + FXR-held for RXRalpha, apart from supply and loss.
 
 Assumed. Rates are in U and T without a conversion to copies or
 seconds. FBXO9 access to paired receptor is unknown and set aside,
@@ -38,10 +45,10 @@ draw on this pool yet. No tested behavior is claimed.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_fbxo9 import mobile, vacant
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_fxr_p160 import rxra
 from runs.contributions.l10_pparg import active
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
 
 
 class ReceptorPairing(Component):
@@ -74,23 +81,12 @@ class PairedOccupancy(InhibitorBinding):
     )
 
 
-rxra = cell.stock(nucleus, "free_rxra", U)
 dimer = cell.stock(nucleus, "pparg2_rxra", U)
 parts: tuple[Component, ...] = (
     ReceptorPairing(receptor=mobile, partner=rxra, paired=dimer).named("l04_pparg2_rxra_pairing"),
     PairedOccupancy(inhibitor=dimer, partner=vacant, bound=active).named("l04_pparg2_rxra_promoter"),
-    # One policy per stock, here for the two pools this file owns. Pairing
-    # and loss draw free RXRalpha. Separation and occupancy draw the pair.
-    Access(pool=rxra).named("l04_free_rxra_access"),
+    # Separation and occupancy both draw the pair, owned here. Free
+    # RXRalpha keeps its one policy, supply and loss in l10_fxr_p160.
     Access(pool=dimer).named("l04_pparg2_rxra_access"),
-    synthesis(rxra, 0.1 * U / T, source=(
-        "Assumed supply of nuclear RXRalpha, lumping translation, folding "
-        "and import. Holds 1 U against the loss below. Not a measurement."
-    )),
-    degradation(rxra, 0.1 / T, source=(
-        "Assume a 10 T lifetime for unpaired RXRalpha, as for other free "
-        "nuclear factors here. Paired and promoter-bound RXRalpha are "
-        "exempt, a simplification. No human half-life was in the tables."
-    )),
 )
-start: dict[Stock, Quantity] = {rxra: 1 * U, dimer: 0 * U}
+start: dict[Stock, Quantity] = {dimer: 0 * U}

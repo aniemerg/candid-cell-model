@@ -42,6 +42,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T USP15 lifetime."),
     Tagging(ligase=mobile, donor=donor, client=client, tagged=marked).named("mdm2_tag_mdm4"),
     Access(pool=marked).named("tagged_mdm4_access"),
+    # l05_fam193a binds mobile MDM4, a second draw beside direct tagging.
+    Access(pool=client).named("mobile_mdm4_access"),
     MdmEditing(enzyme=active, ub2=tagged, ub4=marked, mdm2=mobile, mdm4=client, tags=released),
     Delivery(extracted=marked, available=free, occupied=busy).named("deliver_mdm4"),
     Process(bound=busy, free=free, products=peptides).named("process_mdm4"),

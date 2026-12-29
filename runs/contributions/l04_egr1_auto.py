@@ -5,8 +5,9 @@ NAB2 binds the EGR1 gene, in NGF-stimulated transcription. Svaren et
 al. 1996 (Mol Cell Biol 16:3545, PMID 8668170): NAB2 is a corepressor
 of EGR1 (NGFI-A) and is itself induced by stimulation. Kumbrink et
 al. 2010 (J Cell Biochem, PMID 20506119): EGR proteins activate NAB2,
-a negative feedback loop. The other event references (PMID 16136673,
-PMID 16574654) were not read. No rate or occupancy is taken.
+a negative feedback loop. The other event references concern NAB in
+myelination (PMID 16136673) and NAB2 contact with CHD4 (PMID
+16574654), used in l04_id2_egr2. No rate or occupancy is taken.
 
 Already present. EGR1 nuclear message arrived only as a supplied
 pulse (l04_adarb2) before ADAR3 hold, TAP export and translation

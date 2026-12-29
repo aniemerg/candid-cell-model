@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_jag1 import surface
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l04_hoxd3 import protein, reporter, tr, export
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, SurfaceDelivery, free as coat
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -45,5 +46,8 @@ parts: tuple[Component, ...] = (
     Budding(cargo=er, capacity=coat, loaded=loaded, outbound=outbound, arrived=golgi).named("jag1_budding"),
     SurfaceDelivery(arrived=golgi, exposed=local).named("local_jag1_delivery"),
     JaggedOccupancy(first=local, second=surface, pair=held).named("jag1_cis"),
+    # Local JAG1 has a second draw from the trans contact with opposing
+    # NOTCH2 in l09_jag1_notch2_trans, so its one policy is published here.
+    Access(pool=local).named("local_jag1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, nuclear, tap, *states)}
