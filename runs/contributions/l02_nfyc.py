@@ -37,6 +37,8 @@ parts: tuple[Component, ...] = (
     DirectImport(receptor=target, cargo=a, bound=loaded_a, ran=ran_gtp,
                  delivered=single, returning=complexed).named("kpnb1_nfya"),
     NFYAssembly(core=pair, partner=single, bound=trimer, off=0.1 / T).named("nfy_trimer"),
+    # Several promoters and trimer dissociation draw on one nuclear pool. The owner divides it.
+    Access(pool=trimer).named("nfy_trimer_access"),
     synthesis(c, 0 * U / T, source="Optional newly translated NF-YC pulse."),
     degradation(c, 0.1 / T, source="Borrow IPO11 cargo 10 T unassembled lifetime."),
 )
