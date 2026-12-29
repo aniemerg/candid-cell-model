@@ -10,6 +10,7 @@ initial proton reserve. For each two chlorides accumulated, return
 one proton to cytosol. Include NHE6 and NHE9 in both proton totals.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_slc6a14 import chloride_in
 from runs.contributions.l09_clcn7 import ChlorideAccumulation
 from runs.contributions.l10_mct1 import h_in
@@ -33,6 +34,8 @@ route = EarlyChlorideExchange(carrier=active, cyt=chloride_in, lumen=chloride,
                               proton=protons, returned=h_in)
 parts: tuple[Component, ...] = (
     route,
+    # NEDD4L tagging in l09_clcn5_nedd4l draws on the same sites as the loss here.
+    Access(pool=active).named("l08_clcn5_sites_access"),
     synthesis(active, 0 * U / T, source="Optional renal pulse. Hepatocyte total copies lack site mapping."),
     degradation(active, 0.1 / T, source="Borrow NHE6 mean residence of 10 T."),
 )
