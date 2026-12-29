@@ -56,7 +56,7 @@ class CatalaseResponse(Component):
     turnover = parameter(1 / T, nonnegative=True)
     transcribe = flow(
         source=external("implicit_nucleotides"), target=message,
-        rate=ac.elongation.turnover * productive * (fraction * U) / (actb + aldh2 + 1 * U)
+        rate=ac.elongation.turnover * productive * (fraction * (1 * U)) / (actb + aldh2 + 1 * U)
         * nuclear / (nuclear + 0.5 * U), publish_total=True,
     )
     lose = flow(source=message, target=external("rna_fragments"), rate=turnover * message)
@@ -68,7 +68,7 @@ ywhaz = cell.stock(nucleus, "available_ywhaz", U)
 bound = cell.stock(cytosol, "exported_foxo3_ywhaz", U)
 message = cell.stock(nucleus, "inducible_cat_rna", U)
 shuttle = FoxoShuttle(nuclear=foxo3, carrier=ywhaz, bound=bound)
-cat_supply, = (part for part in cat.parts if isinstance(part, Synthesis) and part.protein is cat.tetramer)
+cat_supply, = (part for part in cat.parts if isinstance(part, Synthesis) and part.protein.key == cat.tetramer.key)
 response = CatalaseResponse(
     nuclear=foxo3, productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
     message=message, supply=cat_supply.produce,
