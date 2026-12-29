@@ -61,6 +61,10 @@ parts: tuple[Component, ...] = (
     # ATP10D, ABCA1, ABCB4, the scramblases and secreted PLA2. It carried
     # no allocation policy, so those simultaneous draws were unbounded.
     Access(pool=outer).named("outer_pc_access"),
+    # The inner leaflet is spent by every outward instance: ABCA1 in
+    # l09_abca1, its PLTP-occupied form in l08_pltp_abca1 and its
+    # PKA-marked form in l08b_abca1_pka. It had no policy either.
+    Access(pool=inner).named("inner_pc_access"),
 )
 # Track a synthetic external PC pulse and only newly supplied pumps.
 start: dict[Stock, Quantity] = {
