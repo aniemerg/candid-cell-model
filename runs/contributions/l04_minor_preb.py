@@ -20,6 +20,14 @@ rapid adenylate exchange. Count A and pre-B in both U11 and U12 totals.
 At matched precursor compare 0.01 and 0.1 U recognition capacity and
 follow entry into pre-B. Split a 1 T recruitment delay equally at unit
 ATP and 0.1 U of each particle type. Split 1 T equally between pre-B and B.
+
+Q15696. PMID 21041408 and doi:10.1038/ncomms7042 support ZRSR2
+in early U12-type recognition. Assume one factor per committed RNA
+through B, with release at activation as for the U11/U12 allotment.
+Normalize capture at 0.1 U factor to preserve the reference delay.
+Compare 0.01 and 0.1 U available ZRSR2 for tri-particle demand and
+minor ligation. Count A, pre-B and B toward total ZRSR2. No effect
+on major substrates inferred here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, proportional, reads_amount, share, spend
 from runs import accessibility as ac
@@ -47,6 +55,7 @@ class MinorRecruitment(Component):
     source = "CPX-26506. One recognition unit committed per precursor until activation."
     precursor: Stock = reads_amount(U)
     recognition: Stock = reads_amount(U)
+    factor: Stock = reads_amount(U)
     early: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -64,8 +73,8 @@ class MinorRecruitment(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(tri, capacity=ceiling * tri, grant=proportional)
     recognize = cycle(
-        rate=encounter * precursor * recognition * atp,
-        per_cycle=[spend(1, precursor), spend(1, recognition), spend(1, atp),
+        rate=encounter * precursor * recognition * atp * factor / (0.1 * U),
+        per_cycle=[spend(1, precursor), spend(1, factor), spend(1, recognition), spend(1, atp),
                    form(1, early), form(1, adp), form(1, phosphate)], publish_extent=True,
     )
     recruit = cycle(rate=docking * early * tri,
@@ -73,13 +82,14 @@ class MinorRecruitment(Component):
     form_b = flow(source=assembled, target=b, rate=progression * assembled, publish_total=True)
     activate = cycle(
         rate=activation * b,
-        per_cycle=[spend(1, b), form(1, recognition), form(1, activated), form(1, pair), form(1, u5)],
+        per_cycle=[spend(1, b), form(1, factor), form(1, recognition), form(1, activated), form(1, pair), form(1, u5)],
         publish_extent=True,
     )
 
 
 precursor = cell.stock(nucleus, "minor_precursor", U)
 recognition = cell.stock(nucleus, "minor_u11_u12_capacity", U)
+zrsr2 = cell.stock(nucleus, "available_zrsr2", U)
 early = cell.stock(nucleus, "minor_a_complex", U)
 pre_b = cell.stock(nucleus, "minor_pre_b_rna", U)
 b = cell.stock(nucleus, "minor_b_complex", U)
@@ -88,9 +98,9 @@ supply = BackgroundRNA(
     productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available, precursor=precursor,
 )
 assembly = MinorRecruitment(
-    early=early, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
+    factor=zrsr2, early=early, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
     pair=minor.pair, u5=u5, b=b,
     precursor=precursor, recognition=recognition, tri=minor.tri, assembled=pre_b, activated=activated,
 )
 parts: tuple[Component, ...] = (supply, assembly)
-start: dict[Stock, Quantity] = {precursor: 0 * U, recognition: 0.1 * U, early: 0 * U, pre_b: 0 * U, b: 0 * U, activated: 0 * U}
+start: dict[Stock, Quantity] = {zrsr2: 0.1 * U, precursor: 0 * U, recognition: 0.1 * U, early: 0 * U, pre_b: 0 * U, b: 0 * U, activated: 0 * U}
