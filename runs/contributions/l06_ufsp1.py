@@ -1,7 +1,8 @@
 """Q6NVU6 UFSP1. Mature the UFM1 precursor and reopen autoinhibited UFC1.
 
-PMID 35525273 (Millrine et al. 2022, human HEK293 knockouts and purified
-proteins) and PMID 35926457 (Liang et al. 2022): the active human UFSP1
+PMID 35926457 (Millrine et al. 2022, Cell Rep; human knockout cells and
+purified proteins) and PMID 35525273 (Liang et al. 2022, J Biol Chem):
+the active human UFSP1
 is a longer cytosolic protein made from an upstream near-cognate start.
 It cleaves the C-terminal Ser-Cys from pro-UFM1 and removes UFM1 from
 UFC1 Lys122, a modification that accumulates and dampens UFMylation in
@@ -30,7 +31,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class PrecursorProcessing(Component):
     source = (
-        "PMID 35525273: UFSP1 or UFSP2 alone sustains mature UFM1, loss of "
+        "PMID 35926457: UFSP1 or UFSP2 alone sustains mature UFM1, loss of "
         "both abolishes it. No turnover number is converted to U and T. "
         "Assumed: unsaturated precursor, linear in each enzyme, 1/(U T) for "
         "soluble UFSP1 as for l06_ufsp2 cleavage, and one quarter of that "
@@ -52,9 +53,10 @@ class PrecursorProcessing(Component):
 
 class E2Autoinhibition(Component):
     source = (
-        "PMID 35525273: UFC1 carries UFM1 on Lys122 in UFSP1-deficient "
-        "cells and UFSP1 removes it. The paper identifies the form and its "
-        "removal, not the transfer route or a rate. Assumed: the isopeptide "
+        "PMID 35926457: UFSP1 cleaves a potential autoinhibitory UFM1 "
+        "modification on UFC1. Lys122 as its site is recalled from the "
+        "paper, not from the abstract. The paper identifies the form and "
+        "its removal, not the transfer route or a rate. Assumed: the isopeptide "
         "arises from the UFC1 thioester at 0.05/T, slow against the 1 T "
         "ligase step, and the locked E2 neither charges nor transfers. "
         "Removal at 1/(U T) returns one free UFC1 and one free UFM1 and "
@@ -97,7 +99,7 @@ parts: tuple[Component, ...] = (
         source=(
             "Assumed supply of the active long form at 1 U, as for UFSP2. "
             "Absorbs inefficient initiation at the near-cognate codon "
-            "(PMID 35926457)."
+            "(PMID 35525273)."
         ),
     ),
     degradation(ufsp1, 0.1 / T, source="Borrow the 10 T lifetime used for UFC1 and UFSP2."),
