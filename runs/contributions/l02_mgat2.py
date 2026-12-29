@@ -8,6 +8,8 @@ water and pH permissive. See R-HSA-975814 for both hydrolases.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l02_man2a import MedialMannosidase, MedialAccess, alternate, bound, other
+from runs.contributions.l02_man1b1 import golgi_sugar as mannose
+from runs.contributions.l02_mgat1 import primed as five
 from runs.contributions.l02_fut8 import g0
 from runs.contributions.l02_mgat4b import GnTIVb
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
@@ -23,9 +25,7 @@ class GnTII(GnTIVb):
     )
 
 
-five = golgi_stock("glcnac_man5_glcnac2")
 three = golgi_stock("glcnac_man3_glcnac2")
-mannose = golgi_stock("mannose")
 hydrolase = golgi_stock("active_man2a1")
 active = golgi_stock("active_mgat2")
 parts: tuple[Component, ...] = (
@@ -41,5 +41,5 @@ parts: tuple[Component, ...] = (
 # Compare a 1 U MGAT1 product pulse against withheld input for FUT8
 # and branching. Two free mannoses per new three or downstream G0.
 start: dict[Stock, Quantity] = {
-    five: 0 * U, three: 0 * U, mannose: 0 * U, hydrolase: 1 * U, active: 1 * U,
+    three: 0 * U, hydrolase: 1 * U, active: 1 * U,
 }
