@@ -6,7 +6,8 @@ residual processing without SLBP. R-HSA-77585 and PMID 16714279
 (human ZFP100 binding to Lsm11 and histone reporter processing)
 support bridging U7 to the occupied stem-loop. Lump ZFP100 association
 with U7 into recruitment. Each recruited particle temporarily leaves
-the pool available for H4 cleavage and returns intact with ZFP100. R-HSA-159046/159050 motivate one TAP pair per cargo
+the pool available for H4 cleavage and returns intact with ZFP100.
+R-HSA-159046/159050 motivate one TAP pair per cargo
 with ALY and cap exchange buffered. Short pulse with closed SLBP pool.
 Assume rapid nuclear return after message inactivation. An H2A input
 can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
@@ -17,7 +18,7 @@ from runs.contributions import l04_cpsf6 as cpsf, l04_nxf1 as tap, l12_lsm11 as 
 from runs.contributions import translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation
+from runs.protein_turnover import degradation, synthesis
 
 
 class H2AProcessing(Component):
@@ -31,6 +32,7 @@ class H2AProcessing(Component):
     particle: Stock = reads_amount(U)
     bridge: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
+    additional: Stock = reads_amount(U)
     nuclease: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
@@ -43,6 +45,12 @@ class H2AProcessing(Component):
     # at unit U7 since each recruited complex already carries one U7.
     docking = parameter(1 / (U * U * T), nonnegative=True)
     cleavage = parameter(1 / (U * T), nonnegative=True)
+    # PMID 30507380 proposes S-phase histone pre-mRNA cleavage by
+    # MBLAC1. Human U7 structures (PMID 32029631) support CPSF73.
+    # Optional effective contribution on the same presented H2A RNA,
+    # without inferring stable U7 membership or a second cleavage.
+    # Borrow the CPSF73 per-unit rate, buffering metal and water.
+    alternate = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
     transit = parameter(1 / T, nonnegative=True)
     loss = parameter(0.25 / T, nonnegative=True)
@@ -54,7 +62,7 @@ class H2AProcessing(Component):
         publish_extent=True,
     )
     process = cycle(
-        rate=cleavage * nuclease * recruited,
+        rate=(cleavage * nuclease + alternate * additional) * recruited,
         per_cycle=[spend(1, recruited), form(1, mature), form(1, fragment),
                    form(1, particle), form(1, bridge)],
     )
@@ -67,6 +75,7 @@ class H2AProcessing(Component):
                     per_cycle=[spend(1, template), form(1, inactive), form(1, factor)])
 
 
+mblac1 = cell.stock(nucleus, "active_mblac1", U)
 bridge = cell.stock(nucleus, "free_znf473", U)
 recruited = cell.stock(nucleus, "u7_znf473_slbp_h2a", U)
 slbp = cell.stock(nucleus, "free_slbp", U)
@@ -82,14 +91,16 @@ protein = cell.stock(cytosol, "new_soluble_canonical_h2a", U)
 parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
                   bridge=bridge, recruited=recruited,
-                  nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
+                  additional=mblac1, nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
                   loaded=loaded, template=template, inactive=inactive),
     tr.Translation(message=template, free=tr.free, engaged=engaged,
                    product=protein).named("translate_canonical_h2a"),
+    synthesis(mblac1, 0 * U / T, source="Optional nuclear pulse during S phase only."),
+    degradation(mblac1, 0.1 / T, source="Borrow 10 T active CPSF73 lifetime."),
     degradation(protein, 0.1 / T, source="Borrow soluble H4 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
-    bridge: 1 * U, recruited: 0 * U,
+    mblac1: 0 * U, bridge: 1 * U, recruited: 0 * U,
     slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
     loaded: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
 }
