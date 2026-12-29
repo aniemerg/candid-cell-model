@@ -3,7 +3,7 @@
 Compare hydrolysis on and off with 1 U supplied N-acetyl-L-alanine,
 0.25 U free tRNA-Ala and no initial free alanine. Follow the shared
 l06_aars1.charging.charge extent. LAT2 and ASCT1 can also use the
-released alanine. Each hydrolysis releases a matching acetate.
+released alanine. Net acetate release equals hydrolysis minus condensation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -17,17 +17,26 @@ class AlanineSalvage(Component):
     source = (
         "Q03154 rows 366852 (IDA, aminoacylase) and 366878 (TAS, cytosol). "
         "NCBI Gene 95 describes the active zinc-binding homodimer. "
-        "Mayo AACYL-1 urinary N-acetylalanine accumulation in human "
-        "ACY1 deficiency motivates substrate choice only. Assume buffered "
+        "Adapt Human-GEM 2.2.0 MAR04199 (CC BY 4.0), PMID 9518469: "
+        "human enzyme hydrolyzes acetylalanine. Reverse direction follows "
+        "the model, without inferring a physiological flux. Assume buffered "
         "water, rapid product removal from the active site and low "
         "occupancy. At 0.25 U active dimer assume fractional hydrolysis "
-        "0.5/T, comparable to the illustrative LAT2 exchange timescale."
+        "0.5/T, comparable to the illustrative LAT2 exchange timescale. "
+        "Assume reverse flux 1 percent of forward at unit substrate and "
+        "unit products to represent a hydrolytic bias. No measured Keq."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     alanine: Stock = reads_amount(U)
     acetate: Stock = reads_amount(U)
     activity = parameter(2 / (U * T), nonnegative=True)
+    reverse = parameter(0.02 / (U * U * T), nonnegative=True)
+    condense = cycle(
+        rate=reverse * enzyme * acetate * alanine,
+        per_cycle=[spend(1, acetate), spend(1, alanine), form(1, substrate)],
+        publish_extent=True,
+    )
     hydrolyze = cycle(
         rate=activity * enzyme * substrate,
         per_cycle=[spend(1, substrate), form(1, alanine), form(1, acetate)],
