@@ -7,6 +7,7 @@ each light dimer. Keep the ciliary light-chain allotments separate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l12_dync1h1 import partners
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -41,5 +42,7 @@ chain, tctex, paired, roadblock, lc8 = states = tuple(
 parts: tuple[Component, ...] = (
     IntermediateChainSet(chain=chain, tctex=tctex, paired=paired,
                          roadblock=roadblock, lc8=lc8, complete=partners),
+    # l01_rab6b_dynlrb1 takes the same dimers onto Rab6B carriers.
+    Access(pool=roadblock).named("dynein1_roadblock_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
