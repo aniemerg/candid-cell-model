@@ -7,9 +7,8 @@ disassembly. AKT1 joins only the HSP90-bound dimer. Active AKT1 is the
 scarce partner in the pulse and is the one expected to run short.
 Both complexes keep making NO. Each scaffolded complex holds one coupled
 NOS3 dimer with its two BH4 and one HSP90 dimer. The ternary complex
-adds one AKT1. Ser1177 phosphorylation (R-HSA-202111) is not included.
-The ternary complex is its substrate form. Implemented and parse-checked
-only. Not run.
+adds one AKT1. Ser1177 phosphorylation of the ternary complex is in
+l10_nos3_s1177. Implemented and parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l11_nos1 as nos
