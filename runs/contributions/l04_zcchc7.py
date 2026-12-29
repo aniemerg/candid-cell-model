@@ -7,13 +7,13 @@ spacer fragment to each A1 cleavage. Count this coproduct using the
 same sole pre-A1 exit, leaving intact rRNA on its established path.
 The data do not warrant a competing sink for intact 47S.
 
-Represent the first adenylate addition as a minimal one-ATP debit,
-followed by recovery of that adenylate as AMP. Additional tailing and
-helicase work remain unresolved. Use rapidly exchanging cytosolic
-nucleotides. Pool RRP6 activity with associated exosome machinery.
-Assume nonlimiting RRP6 for recruitment but retain explicit dependence
-on RRP6 for clearance. Unit enzyme, adaptor and donor give 1/T hazards
-comparable to A1 cleavage, with tenfold slower enzyme renewal.
+R-HSA-9935824 specifies an oligoadenylated spacer. Use two added
+AMP residues as a minimal illustrative oligomer, with rapid extension
+after initiation and buffered helicase work. Return both as AMP at
+digestion. Assume rapid nucleotide exchange with cytosol. Borrow NEXT
+exosome encounter and residence (1 T each at unit enzyme). Count one
+protected RRP6 per docked spacer, unavailable to NEXT. The adaptor
+and writer are assumed to exchange rapidly after tailing.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
 from runs.contributions import l05_dtd1 as products, l05_processome as ss, l10_exchange as energy
@@ -26,6 +26,7 @@ class SpacerTurnover(Component):
     pre: Stock = reads_amount(U)
     spacer: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     cleared: Stock = reads_amount(U)
     adaptor: Stock = reads_amount(U)
     writer: Stock = reads_amount(U)
@@ -34,19 +35,24 @@ class SpacerTurnover(Component):
     amp: Stock = reads_amount(U)
     ppi: Stock = reads_amount(U)
     tagging = parameter(1 / (U * U * U * T), nonnegative=True)
-    turnover = parameter(1 / (U * T), nonnegative=True)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
     excised = flow(
         source=external("implicit_pre_rrna_spacers"), target=spacer,
         rate=ss.processing.cleavage * pre, publish_total=True,
     )
     tail = cycle(
         rate=tagging * adaptor * writer * spacer * atp,
-        per_cycle=[spend(1, spacer), spend(1, atp), form(1, tagged), form(1, ppi)],
+        per_cycle=[spend(1, spacer), spend(2, atp), form(1, tagged), form(2, ppi)],
         publish_extent=True,
     )
+    dock = cycle(
+        rate=binding * nuclease * tagged,
+        per_cycle=[spend(1, tagged), spend(1, nuclease), form(1, docked)],
+    )
     digest = cycle(
-        rate=turnover * nuclease * tagged,
-        per_cycle=[spend(1, tagged), form(1, cleared), form(1, amp)], publish_extent=True,
+        rate=turnover * docked,
+        per_cycle=[spend(1, docked), form(1, nuclease), form(1, cleared), form(2, amp)], publish_extent=True,
     )
 
 
@@ -55,9 +61,10 @@ papd5 = cell.stock(nucleus, "active_papd5", U)
 rrp6 = cell.stock(nucleus, "active_rrp6_exosome", U)
 spacer = cell.stock(nucleus, "excised_5ets", U)
 tagged = cell.stock(nucleus, "adenylated_5ets", U)
+docked = cell.stock(nucleus, "rrp6_oligoadenylated_5ets", U)
 cleared = cell.stock(nucleus, "digested_5ets_equivalents", U)
 processing = SpacerTurnover(
-    pre=ss.pre, spacer=spacer, tagged=tagged, cleared=cleared, adaptor=adaptor, writer=papd5,
+    pre=ss.pre, spacer=spacer, tagged=tagged, docked=docked, cleared=cleared, adaptor=adaptor, writer=papd5,
     nuclease=rrp6, atp=energy.atp_c, amp=products.amp, ppi=products.ppi,
 )
 parts: tuple[Component, ...] = (
@@ -69,5 +76,5 @@ parts: tuple[Component, ...] = (
 )
 # Stable adaptor cohort. Track only newly excised material.
 start: dict[Stock, Quantity] = {
-    adaptor: 1 * U, papd5: 1 * U, rrp6: 1 * U, spacer: 0 * U, tagged: 0 * U, cleared: 0 * U,
+    adaptor: 1 * U, papd5: 1 * U, rrp6: 1 * U, spacer: 0 * U, tagged: 0 * U, docked: 0 * U, cleared: 0 * U,
 }
