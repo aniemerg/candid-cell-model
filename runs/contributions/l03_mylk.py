@@ -35,6 +35,19 @@ class LightChainKinase(Component):
 
 
 class SmoothMotor(Component):
+    """Retired placeholder, kept for reference and no longer composed.
+
+    This stood in for the smooth actomyosin ATPase while no module owned
+    that cycle, and its own note says what it absorbed: it buffered actin,
+    so a phospho-RLC dimer spent ATP without ever touching a filament.
+    runs.contributions.l12_myh11_crossbridge now owns the process, attaches
+    the same `active` dimer to the shared ACTB filament cohort, withholds
+    and returns the subunit, and spends one ATP per detachment. Composing
+    both would count the same hydrolysis twice, so this one is out of
+    `parts` below. The class is left here so the substitution is visible
+    and so the buffered form stays available as a limiting case.
+    """
+
     source = "Buffer actin and water. Assume one ATP per head per T at unit ATP."
     active: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -52,13 +65,17 @@ enzyme = cell.stock(cytosol, "competent_smooth_mylk", U)
 resting = cell.stock(cytosol, "unmodified_smooth_myosin_dimer", U)
 active = cell.stock(cytosol, "smooth_myosin_one_p_rlc", U)
 kinase = LightChainKinase(enzyme=enzyme, ca=calcium, resting=resting, active=active, atp=atp_c, adp=adp_c)
+# Built but not composed: the ATPase it stood for is owned by
+# runs.contributions.l12_myh11_crossbridge, which runs it on real actin.
 motor = SmoothMotor(active=active, atp=atp_c, adp=adp_c, phosphate=phosphate_c)
 parts: tuple[Component, ...] = (
-    kinase, motor,
+    kinase,
     synthesis(enzyme, 0.05 * U / T, source="Match turnover at unit MYLK."),
     degradation(enzyme, 0.05 / T, source="Assume kinase renewal over 20 T."),
 )
 # At 1 U resting dimer compare equal ATP and Ca pulses with kinase
-# present or absent. Resting + active is fixed. ADP formed equals
-# new active dimers plus phosphate released by the motor.
+# present or absent. Resting + active is fixed, except that attached
+# cross-bridges in l12_myh11_crossbridge hold part of `active`, so count
+# that state in the dimer total. ADP formed here equals new active dimers;
+# the phosphate of the working cycle is now released by that module.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, resting: 0 * U, active: 0 * U}
