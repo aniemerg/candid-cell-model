@@ -34,11 +34,11 @@ class RioExport(Component):
     # Each loaded particle retains one copy through translation.
     us10: Stock = reads_amount(U)
     incorporation = parameter(5 / U, nonnegative=True)
-    competition = share(us10, capacity=4 / T * us10, grant=proportional)
     precursor: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     exported: Stock = reads_amount(U)
     ceiling = parameter(4 / T, nonnegative=True)
+    competition = share(us10, capacity=ceiling * us10, grant=proportional)
     allocation = share(precursor, capacity=ceiling * precursor, grant=proportional)
     reuse = share(factor, capacity=ceiling * factor, grant=proportional)
     association = parameter(2 / (U * T), nonnegative=True)
