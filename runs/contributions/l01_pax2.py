@@ -15,6 +15,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proport
 from runs import accessibility as ac
 from runs.contributions import l10_vipr1 as vip, transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_zgpat import ZipCapture
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -61,6 +62,8 @@ message, inactive, engaged, precursor, surface, avp, bound = (
 )
 parts: tuple[Component, ...] = (
     PaxRecruitment(factor=pax, partner=ptip, available=promoter, occupied=occupied),
+    # l01_tle4_pax2 holds the same free PAX2 on a TLE4 tetramer.
+    RemodelerAccess(pool=pax).named("free_pax2_access"),
     ReceptorOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                    available=occupied, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("avpr2_decay"),
