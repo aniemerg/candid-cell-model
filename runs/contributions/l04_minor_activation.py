@@ -10,15 +10,22 @@ nor the packet measures the fraction that proceeds to exon ligation.
 Reuse the active nuclear DHX16 inventory and its existing supply and loss.
 As for major priming, assume rapid nuclear exchange with cytosolic ATP,
 one effective ATP per productive transition and unit-pool priming on a
-1 T scale. Omit phosphate and later remodeling costs. Count one generic
-U12 intron per transcript, pooling both chemical steps and intervening
-rearrangements in a 1 T mean delay within the competent complex. Each RNA
+1 T scale. Q92620 and human minor C/C* structures in Bai et al.
+doi:10.15302/vita.2026.06.0042 support PRP16 (DHX38) on minor C.
+Separate branching from ATP-dependent rearrangement before ligation.
+Borrow one ATP per productive rearrangement and the 1 T delay at
+unit ATP and DHX38 from l12_dhx38. Compare 0.1 and 1 U shared
+DHX38, counting branched RNA before joined product enters WMM.
+Assume 0.5 T each for branching and ligation. Count one U12 intron.
+Each RNA
 equivalent becomes one joined exon product and separately one intron
 equivalent. The two counters do not represent equal nucleotide masses.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_minor_preb as minor, l04_priming as major, l10_exchange as energy
+from runs.contributions.l12_dhx38 import dhx38
+from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -29,29 +36,44 @@ class MinorActivation(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
+    helicase: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    branched: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
     joined: Stock = reads_amount(U)
     intron: Stock = reads_amount(U)
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
-    completion = parameter(1 / T, nonnegative=True)
+    branching = parameter(2 / T, nonnegative=True)
+    exchange = parameter(1 / (U * U * T), nonnegative=True)
+    completion = parameter(2 / T, nonnegative=True)
     prime = cycle(
         rate=remodeling * enzyme * activated * atp,
-        per_cycle=[spend(1, activated), spend(1, atp), form(1, adp), form(1, competent)],
+        per_cycle=[spend(1, activated), spend(1, atp), form(1, adp), form(1, competent), form(1, phosphate)],
         publish_extent=True,
     )
+    branch = flow(source=competent, target=branched, rate=branching * competent)
+    remodel = cycle(
+        rate=exchange * helicase * branched * atp,
+        per_cycle=[spend(1, branched), spend(1, atp), form(1, ready),
+                   form(1, adp), form(1, phosphate)], publish_extent=True,
+    )
     excise = cycle(
-        rate=completion * competent,
-        per_cycle=[spend(1, competent), form(1, joined), form(1, intron)],
+        rate=completion * ready,
+        per_cycle=[spend(1, ready), form(1, joined), form(1, intron)],
         publish_extent=True,
     )
 
 
 competent = cell.stock(nucleus, "minor_primed_rna", U)
+branched = cell.stock(nucleus, "minor_c_branched_rna", U)
+ready = cell.stock(nucleus, "minor_c_star_rna", U)
 joined = cell.stock(nucleus, "minor_joined_rna", U)
 intron = cell.stock(nucleus, "minor_intron_lariat", U)
 activation = MinorActivation(
     activated=minor.activated, enzyme=major.dhx16, atp=energy.atp_c, adp=energy.adp_c,
+    helicase=dhx38, phosphate=phosphate_c, branched=branched, ready=ready,
     competent=competent, joined=joined, intron=intron,
 )
 parts: tuple[Component, ...] = (activation,)
 # No prior products in the tracked background cohort.
-start: dict[Stock, Quantity] = {competent: 0 * U, joined: 0 * U, intron: 0 * U}
+start: dict[Stock, Quantity] = {competent: 0 * U, branched: 0 * U, ready: 0 * U, joined: 0 * U, intron: 0 * U}
