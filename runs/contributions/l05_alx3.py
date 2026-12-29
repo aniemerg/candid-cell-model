@@ -20,18 +20,28 @@ class AlxBinding(m.PmelBinding):
 class MitfExpression(Component):
     source = (
         "Borrow PMEL 1 T RNA export and 0.001 U gene footprint. "
-        "Lump nuclear import and pairing into 1/T monomer depletion at 1 U."
+        "R-HSA-9857375 PMID 7958932. Assume 1 T monomer import, "
+        "1/T pairing hazard at unit nuclear chain and 4 T free dimer "
+        "residence. Only the homodimer enters PMEL binding. Compare "
+        "MARK3 access and promoter occupancy across import rates."
     )
     transcript: Stock = reads_amount(U)
     message: Stock = reads_amount(U)
     chain: Stock = reads_amount(U)
+    nuclear: Stock = reads_amount(U)
     dimer: Stock = reads_amount(U)
     transit = parameter(1 / T, nonnegative=True)
+    entry = parameter(1 / T, nonnegative=True)
+    off = parameter(0.25 / T, nonnegative=True)
     pairing = parameter(0.5 / (U * T), nonnegative=True)
     export = flow(source=transcript, target=message, rate=transit * transcript)
-    assemble = cycle(rate=pairing * chain * chain, per_cycle=[spend(2, chain), form(1, dimer)], publish_extent=True)
+    arrive = flow(source=chain, target=nuclear, rate=entry * chain, publish_total=True)
+    assemble = cycle(rate=pairing * nuclear * nuclear,
+                     per_cycle=[spend(2, nuclear), form(1, dimer)], publish_extent=True)
+    split = cycle(rate=off * dimer, per_cycle=[spend(1, dimer), form(2, nuclear)])
 
 
+nuclear = cell.stock(nucleus, "mitf_m_monomer", U)
 factor, available, bound, rna = (cell.stock(nucleus, name, U) for name in (
     "free_alx3", "mitf_m_permissive_promoter", "mitf_m_alx3_promoter", "mitf_m_rna",
 ))
@@ -45,8 +55,8 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Match free MITF lifetime."),
     m.PmelOutput(bound=available, opened=m.ac.opened, closed=m.ac.closed, productive=m.ac.productive,
                  actb=m.tx.actb_available, aldh2=m.tx.aldh2_available, rna=rna).named("mitf_m_output"),
-    MitfExpression(transcript=rna, message=message, chain=chain, dimer=m.free),
+    MitfExpression(transcript=rna, message=message, chain=chain, nuclear=nuclear, dimer=m.free),
     m.tr.MessageDecay(message=message, inactive=inactive).named("mitf_m_decay"),
     m.tr.Translation(message=message, free=m.tr.free, engaged=engaged, product=chain).named("translate_mitf_m"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, available, bound, rna, message, inactive, engaged, chain)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (nuclear, factor, available, bound, rna, message, inactive, engaged, chain)}

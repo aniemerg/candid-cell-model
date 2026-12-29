@@ -7,7 +7,7 @@ before the chain returns to dimerization. No isoform preference inferred.
 
 At equal translation compare MITF-M nuclear dimer formation and FOXO3
 access to YWHAZ across MARK3 supply. Count one chain in each of the
-two marked states and two per imported dimer. Count ATP to ADP once
+two marked states and two per nuclear dimer. Count ATP to ADP once
 per marking and return one phosphate on hydrolysis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
