@@ -28,6 +28,14 @@ turnover across these acids. Count the external C20:4 pulse and
 PLA2G4A release into the same free pool. Compare ALOX12 access
 and LPC reacylation as oleate rises.
 
+MAR02272. JCI article 193099, ref 21, lysosomal phospholipid
+catabolism supplies cytosolic fatty acids. Resolve a conditional
+post-lipolysis C18:4 n-3 pulse with effective free acid passage
+and ER activation. Extrapolate linoleate scales to this PUFA.
+No evidence assumed for direct SLC27A5 lysosomal translocation.
+Compare ELOVL5 extension at fixed FADS2 input with varying lysosomal
+acid. Count C18:4 across both free pools, ester and elongated products.
+
 At matched bath pulse compare LPC acylation and UCP4 ligand as
 FATP4 increases. Sum oleate on both sides plus oleoyl-CoA, adding
 LIPE and SCD5 input and accounting for downstream consumption.
@@ -38,12 +46,13 @@ from runs.contributions.l01_fads1 import acyl as arachidonoyl
 from runs.contributions.l11_alox12 import acid as arachidonate
 from runs.contributions.l01_lipe import oleate
 from runs.contributions.l03_linoleate_cpt import acid as linoleate, acyl as lin_coa
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_scd5 import coa, oleoyl
 from runs.contributions.l05_pnpla2 import acyl_c, palmitate
 from runs.contributions.l08_fabp1 import apo
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l08_zinc import lysosome
+from runs.contributions.l10_stearidonoyl import sda
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -98,6 +107,9 @@ class OleateTrapping(Component):
     # Assume equal 1 U acid midpoints and retain the ACSL1 dilute
     # coefficient. ATP and free CoA remain in the low-load regime.
     half = parameter(1 * U, within=(0.001, 1000))
+    lumen: Stock = reads_amount(U)
+    sda: Stock = reads_amount(U)
+    sda_coa: Stock = reads_amount(U)
     lin: Stock = reads_amount(U)
     lin_ext: Stock = reads_amount(U)
     lin_coa: Stock = reads_amount(U)
@@ -105,7 +117,14 @@ class OleateTrapping(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     inward = flow(source=bath, target=acid, rate=passage * bath, publish_total=True)
     outward = flow(source=acid, target=bath, rate=passage * acid, publish_total=True)
-    _capacity = activity * ligase * free * donor * half / (half + acid + palm + local + aa_i)
+    _capacity = activity * ligase * free * donor * half / (half + acid + palm + local + aa_i + lin + sda)
+    mobilize = flow(source=lumen, target=sda, rate=passage * lumen, publish_total=True)
+    return_acid = flow(source=sda, target=lumen, rate=passage * sda, publish_total=True)
+    trap_sda = cycle(
+        rate=_capacity * sda,
+        per_cycle=[move(1, free, sda_coa), spend(1, sda), move(1, donor, released), form(1, phosphate)],
+        publish_extent=True,
+    )
     aa_in = flow(source=aa_o, target=aa_i, rate=passage * aa_o, publish_total=True)
     aa_out = flow(source=aa_i, target=aa_o, rate=passage * aa_i, publish_total=True)
     trap_aa = cycle(
@@ -144,15 +163,20 @@ active = cell.stock(cytosol, "er_fatp4", U)
 aa_out = cell.stock(cytosol, "outside_arachidonate", U)
 outside = cell.stock(cytosol, "outside_oleate", U)
 lin_out = cell.stock(cytosol, "outside_linoleate", U)
+lumen = cell.stock(lysosome, "stearidonic_acid", U)
+free_sda = cell.stock(cytosol, "stearidonic_acid", U)
 route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester=oleoyl,
                        donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c, local=local,
+                       lin=linoleate, lin_ext=lin_out, lin_coa=lin_coa,
+                       lumen=lumen, sda=free_sda, sda_coa=sda,
                        aa_o=aa_out, aa_i=arachidonate, aa_coa=arachidonoyl)
 # PMID 29449567 Data 2 row 4415, 55.11 and 55.325 h total protein
 # in nondividing hepatocytes. Borrow the local 10 min/T convention
 # of l03_cpt2_reverse for the mature ER cohort only.
 loss = 0.693147 / (55.2175 * 6 * T)
 parts: tuple[Component, ...] = (
-    route, Access(pool=linoleate).named("cytosolic_linoleate_access"),
+    route, Access(pool=free_sda).named("cytosolic_stearidonate_access"),
+    Access(pool=linoleate).named("cytosolic_linoleate_access"),
     OleateDelivery(free=oleate, local=local, empty=apo, one=one, two=two),
     Access(pool=arachidonate).named("cytosolic_arachidonate_access"),
     Access(pool=apo).named("free_fabp1_access"),
@@ -162,4 +186,5 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0 * U / T, source="Optional pulse of pre-existing ER FATP4."),
     degradation(active, loss, source="Hepatocyte proxy as above."),
 )
-start: dict[Stock, Quantity] = {aa_out: 0 * U, one: 0 * U, two: 0 * U, local: 0 * U, active: 0 * U, outside: 0 * U, lin_out: 0 * U}
+start: dict[Stock, Quantity] = {lumen: 0 * U, free_sda: 0 * U,
+                                aa_out: 0 * U, one: 0 * U, two: 0 * U, local: 0 * U, active: 0 * U, outside: 0 * U, lin_out: 0 * U}
