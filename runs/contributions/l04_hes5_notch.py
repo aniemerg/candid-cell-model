@@ -100,6 +100,9 @@ parts: tuple[Component, ...] = (
     # Pairing and loss both draw free chains, owned here. The ternary and
     # the dimer pool keep their policies in l05_notch3 and l04_hes5.
     RemodelerAccess(pool=chain).named("l04_free_hes5_chain_access"),
+    # The paired site is drawn by the NICD1 loading above and by the
+    # NOTCH2 loading in l07_hes5_nicd2, so its one policy sits here.
+    RemodelerAccess(pool=vacant).named("l04_hes5_paired_site_access"),
 )
 start: dict[Stock, Quantity] = {
     vacant: 0.001 * U, loaded: 0 * U, chain: 0 * U, message: 0 * U, inactive: 0 * U, busy: 0 * U,

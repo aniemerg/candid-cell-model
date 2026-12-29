@@ -29,6 +29,7 @@ Both inputs are absent by default.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_cep250 import exposed, tether
 from runs.contributions.l01_ska2 import SkaPairing
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -45,7 +46,12 @@ class PlatformDocking(SkaPairing):
 
 
 soluble = cell.stock(cytosol, "soluble_cep250", U)
+# Soluble C-NAP1 now has a third draw beside direct docking and its own
+# loss: l02b_pcm1_cep250 loads it onto a pericentriolar PCM1 satellite
+# (PMID 15659651). It gets the one finite proportional ceiling of its
+# owner, so the two delivery routes and loss share it.
 parts: tuple[Component, ...] = (
+    Access(pool=soluble).named("l02_soluble_cep250_access"),
     PlatformDocking(first=exposed, second=soluble, pair=tether,
                     off=0.05 / T).named("l02_cep135_cep250_docking"),
     synthesis(soluble, 0 * U / T, source="Conditional soluble C-NAP1 cohort. Assumed."),

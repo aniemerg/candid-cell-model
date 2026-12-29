@@ -93,6 +93,9 @@ parts: tuple[Component, ...] = (
     short, medium,
     Dimerization(chain=chain, dimer=hadh).named("l03b_hadh_dimer_assembly"),
     Access(pool=chain).named("l03b_free_hadh_chain_access"),
+    # HADH oxidation here and the ECHS1 dehydration of l03_echs1_reverse
+    # both draw on the C4 hydroxyacyl pool.
+    Access(pool=c4).named("l03b_hydroxybutyryl_coa_access"),
     synthesis(chain, 0.00298824 * U / T, source="Balance 1 U dimers and free chain loss."),
     degradation(chain, 0.1 / T, source="Assumed 10 T mean life of an unpaired chain."),
     degradation(hadh, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1942."),

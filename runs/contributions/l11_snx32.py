@@ -46,6 +46,8 @@ free, pair, selected = states = tuple(cell.stock(cytosol, name, U) for name in (
     "free_snx32", "snx4_snx32", "snx4_snx32_tfrc_apo"))
 parts: tuple[Component, ...] = (
     Access(pool=pair).named("snx32_pair_access"),
+    # SNX4 here and SNX2 in l11_snx2_snx32 both pair with free SNX32.
+    Access(pool=free).named("free_snx32_access"),
     Access(pool=selected).named("snx32_tfrc_access"),
     NexinPair(first=four, second=free, pair=pair).named("snx4_snx32_assembly"),
     NexinPair(first=pair, second=returning1, pair=selected).named("snx32_tfrc_selection"),
