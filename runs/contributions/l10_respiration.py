@@ -14,6 +14,7 @@ chosen for turnover on the order of one T at the initial pool scale.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -100,7 +101,6 @@ row = cell.stock(matrix, "atp_synthase_dimer_pair", U)
 
 complex_iii = ComplexIII(active=active_iii, qh2=ubiquinol, q=ubiquinone,
                          oxidized=oxidized_c, reduced=reduced_c, drive=gradient)
-from runs.contributions.l09_turnover import Access
 
 assembly = CristaAssembly(monomer=active_v, dimer=dimer, row=row)
 synthase = ATPSynthase(active=active_v, dimer=dimer, row=row, drive=gradient, phosphate=phosphate,
