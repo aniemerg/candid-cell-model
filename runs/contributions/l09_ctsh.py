@@ -42,6 +42,8 @@ parts: tuple[Component, ...] = (
     Aminopeptidase(enzyme=enzyme, acid=acid, nine=imported, three=first,
                    eight=residual, two=dipeptide, leucine=lumen).named("ctsh_leucine"),
     Access(pool=first).named("tpp1_first_triplet_access"),
+    # Cystatin F in l09_cst7 binds the mature enzyme beside the loss here.
+    Access(pool=enzyme).named("mature_ctsh_access"),
     synthesis(enzyme, 0.1 * U / T, source="Assume equal mature enzyme supply to TPP1."),
     degradation(enzyme, 0.1 / T, source="Borrow TPP1 10 T lifetime."),
 )
