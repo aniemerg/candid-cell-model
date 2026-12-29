@@ -14,6 +14,7 @@ from runs.contributions.l11_eaat2 import outside
 from runs.contributions.l11_pkd1l3 import bath
 from runs.contributions.l12_prrt1 import AmpaReturn, free
 from runs.expression_inventory import cytosol
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -51,7 +52,10 @@ channel = GluA1(surface=surface, ligand=outside, ca_in=calcium, ca_out=bath,
                 na_in=sodium_in, na_out=sodium_out, prrt1=free)
 recycling = AmpaReturn(exposed=surface, internal=internal, occupied=occupied,
                        free=free).named("glua1_return")
-parts: tuple[Component, ...] = (channel, recycling)
+# Surface GluA1 is drawn by PRRT1-independent retrieval in l12_prrt1 and
+# by the ARC-driven internalisation of l04b_arc_endocytosis, so its one
+# policy sits here with the declaration.
+parts: tuple[Component, ...] = (channel, recycling, Access(pool=surface).named("gria1_surface_access"))
 # Closed pulse of preassembled channels. With equal external glutamate,
 # vary EAAT2 and compare calcium supplied to SERCA. Conserve the sum
 # of three tetramer pools and free PRRT1 plus both bound cohorts.
