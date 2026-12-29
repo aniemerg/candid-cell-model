@@ -19,6 +19,13 @@ human complex. The E1 capture step now reads matrix calcium from
 l03_uniporter, so MCU uptake raises 2-oxoglutarate use, succinyl-CoA
 and NADH here. At zero matrix calcium the rate is as before.
 E3 comes through the KGD4 adaptor in l03_kgd4.
+
+R-HSA-69995 lipo-DLST trimer. The E2o core is a cube of eight
+trimers and each succinyltransferase site lies between neighbouring
+chains of one trimer, as in other 2-oxo acid dehydrogenase E2 cores
+(Reactome cites PMIDs 2188967 and 9727038). A lone lipoylated chain
+has an arm but no transferase site. New arms therefore reach the
+OGDH cohort three at a time from one pool of free lipoylated chains.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -64,6 +71,31 @@ class CalciumSensitiveCycle(OxoadipateCycle):
     )
 
 
+class CoreTrimerAssembly(Component):
+    source = (
+        "Three lipoylated DLST chains per trimer, three arms per extent. "
+        "Collapse the two encounters into one step second order in free "
+        "chains. Assume 1/(U T) joining and no release of chains from "
+        "the core; neither is measured. Trimer packing into the 24-mer "
+        "is taken as fast and is not resolved."
+    )
+    chain: Stock = reads_amount(U)
+    arm: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    join = cycle(
+        rate=joining * chain * chain,
+        per_cycle=[spend(3, chain), form(3, arm)], publish_extent=True,
+    )
+
+
+chains = cell.stock(matrix, "free_lipoyl_dlst", U)
+# Measured: non-dividing primary human hepatocyte DLST half-lives 181.889
+# and 184.102 h (Mathieson et al., PMID 29449567, row 1259, gene-level).
+# Mean on this file's 10 min per T clock. It does not separate free
+# chains from core arms, so both use it.
+dlst_loss = 0.693147 / (182.9955 * 6 * T)
+# OGDH half-lives 73.339 and 74.469 h, same source, row 3184.
+ogdh_loss = 0.693147 / (73.904 * 6 * T)
 route = CalciumSensitiveCycle(
     calcium=matrix_calcium, e1=e1, e3=e3, substrate=alpha_ketoglutarate, gas=co2,
     oxidized=oxidized, acylated=acylated, reduced=reduced,
@@ -74,11 +106,26 @@ parts: tuple[Component, ...] = (
     Access(pool=oxidized).named("ogdh_dlst_idle_access"),
     # DLD has one supply and one loss, in l03_dld. l03_kgd4 docks free
     # DLD onto this cohort through the KGD4 adaptor and returns it.
-    *(part for enzyme in (e1, oxidized) for part in (
-        synthesis(enzyme, 0.05 * U / T, source="Assume mature matrix import including DLST lipoylation."),
-        degradation(enzyme, 0.05 / T, source="Borrow 20 T OADH lifetime. Protect engaged DLST arms."),
-    )),
+    synthesis(e1, ogdh_loss * (1 * U), source="Balance 1 U of imported ThDP-loaded E1 at the measured loss."),
+    degradation(e1, ogdh_loss, source="Measured hepatocyte half-life, PMID 29449567 row 3184."),
+    CoreTrimerAssembly(chain=chains, arm=oxidized).named("l03_dlst_core_trimer_assembly"),
+    Access(pool=chains).named("free_lipoyl_dlst_access"),
+    synthesis(
+        chains, dlst_loss * (1.0145 * U),
+        source=(
+            "Effective matrix import and lipoylation of new DLST chains. "
+            "Balances 1 U of idle core arms plus the 0.0145 U free pool "
+            "at the measured loss."
+        ),
+    ),
+    degradation(chains, dlst_loss, source="Measured hepatocyte half-life, PMID 29449567 row 1259."),
+    degradation(
+        oxidized, dlst_loss,
+        source="Measured hepatocyte half-life, PMID 29449567 row 1259. Protect engaged DLST arms.",
+    ),
 )
+# Free chains rest where joining 3 * 0.0145**2 equals arm loss 0.000631 U/T.
 start: dict[Stock, Quantity] = {
     e1: 1 * U, oxidized: 1 * U, acylated: 0 * U, reduced: 0 * U, e3: 1 * U,
+    chains: 0.0145 * U,
 }
