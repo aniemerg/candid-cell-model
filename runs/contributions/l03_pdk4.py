@@ -3,7 +3,7 @@
 Q16654 rows 450263 and 450265. PMID 11486000, recombinant human E1
 single-site substrates: PDK4 acts at sites 1 and 2. Track first inhibitory
 phosphorylation only, one ATP per E1 unit removed from active PDC capacity.
-UniProt P08559, P10515 and P09622 motivate pooled PDC turnover, O75390
+UniProt P08559, P10515 and P09622 support sequential PDC turnover, O75390
 the citrate synthase balance. Assume buffered water, protons and internal
 PDC cofactors. PDC and citrate synthase are stable over the pulse.
 All quantities synthetic. Unit substrate pools give fractional turnover
@@ -51,6 +51,8 @@ class PyruvateOxidation(Component):
     outside: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
+    acyl_arm: Stock = reads_amount(U)
+    dithiol: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
@@ -61,11 +63,29 @@ class PyruvateOxidation(Component):
         rate=entry * carrier * outside / (1 * U + outside) * drive / (8 * U + drive),
         per_cycle=[spend(1, outside), spend(1, drive), form(1, substrate)], publish_extent=True,
     )
-    activity = parameter(0.3 / (U * U * U * T), nonnegative=True)
+    # Human-GEM MAR06412. Count a catalytic unit with one limiting
+    # DLAT arm as in l05_sirt4, including associated E1 and DLD.
+    # PDHX recruits E3 (PMIDs 14638692, 20361979), DLAT transfers
+    # the acetyl group. No 1:1 copy ratio inferred from site counts.
+    # Allow phosphorylation and delipoylation on resting units only.
+    # Retain the former 0.3/T unit input scale for E1 and assume
+    # faster arm processing at 1/T each with unit partners.
+    activity = parameter(0.3 / (U * T), nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    reset = parameter(1 / (U * T), nonnegative=True)
+    decarboxylate = cycle(
+        rate=activity * enzyme * substrate,
+        per_cycle=[spend(1, substrate), spend(1, enzyme), form(1, acyl_arm), form(1, gas)],
+        publish_extent=True,
+    )
     convert = cycle(
-        rate=activity * enzyme * substrate * oxidized * free,
-        per_cycle=[spend(1, substrate), spend(1, oxidized), spend(1, free),
-                   form(1, acetyl), form(1, reduced), form(1, gas)],
+        rate=transfer * acyl_arm * free,
+        per_cycle=[spend(1, acyl_arm), spend(1, free), form(1, acetyl), form(1, dithiol)],
+        publish_extent=True,
+    )
+    regenerate = cycle(
+        rate=reset * dithiol * oxidized,
+        per_cycle=[spend(1, dithiol), spend(1, oxidized), form(1, enzyme), form(1, reduced)],
         publish_extent=True,
     )
 
@@ -96,7 +116,10 @@ oxaloacetate = cell.stock(matrix, "oxaloacetate", U)
 cs = cell.stock(matrix, "active_citrate_synthase", U)
 citrate = cell.stock(matrix, "citrate", U)
 inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
+acyl_arm = cell.stock(matrix, "pdc_dlat_acetyldihydrolipoyl", U)
+dithiol = cell.stock(matrix, "pdc_dlat_dihydrolipoyl", U)
 oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
+                             acyl_arm=acyl_arm, dithiol=dithiol,
                              oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
 condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,
                                 free=coa, product=citrate)
@@ -126,7 +149,10 @@ parts: tuple[Component, ...] = (
 )
 # Follow newly arrived carbon and newly phosphorylated PDC only.
 start: dict[Stock, Quantity] = {
-    perm1: 0 * U,
+    # Low CoA holds C2 on DLAT before citrate supply. Low NAD+
+    # instead holds reduced DLAT after transfer. Count both forms
+    # alongside resting, phosphorylated and delipoylated units.
+    acyl_arm: 0 * U, dithiol: 0 * U, perm1: 0 * U,
     mpc: 1 * U, substrate: 0 * U, pdk4: 1 * U, pdc: 1 * U, phosphorylated: 0 * U,
     coa: 1 * U, acetyl_coa: 0 * U, oxaloacetate: 1 * U, cs: 1 * U, citrate: 0 * U,
 }
