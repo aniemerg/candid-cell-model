@@ -1,13 +1,13 @@
-"""One peroxisome-associated cohort, indexed at the cytosolic boundary.
+"""One peroxisomal client cohort in the shared catalase compartment.
 
-Peroxisomal matrix quantities carry a peroxisomal prefix. Only exchange
+Only nucleotide exchange
 can access shared cytosolic nucleotides. R03 Q86WA8 GO:0005782 and
 519129 (IDA, Q15067 substrate). Follow a supplied protease-susceptible
 ACOX1 cohort, without assigning turnover to all active ACOX1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
-from runs.expression_inventory import cytosol
+from runs.contributions.l05_catalase import peroxisome
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
 
@@ -39,7 +39,7 @@ class PeroxisomalDemand(Component):
 
 
 active, client, fragments, atp, adp = (
-    cell.stock(cytosol, "peroxisomal_" + name, U)
+    cell.stock(peroxisome, name, U)
     for name in ("active_lonp2", "acox1_client", "acox1_fragments", "atp", "adp")
 )
 demand = PeroxisomalDemand(active=active, client=client, fragments=fragments,
