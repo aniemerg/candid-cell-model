@@ -3,13 +3,16 @@ cytoplasmic methylosome via PRMT5. WDR77 is a resident subunit.
 Model a selected methylated cohort with one transfer on each of
 two LSM11 arginines as a minimum. Additional transfers and SmE
 methylation unresolved. No universal requirement for modification.
-Supply separate cytosolic U7 RNA and LSM10/11 pairs instead of
-preassembled subcores. Vary shared methylosome at matched trimer
+Use the same exported U7 and cytosolic LSM10/11 pool as pICln.
+Each route commits a single dimer and U7 per subcore. Compare
+allocation to methylation at matched LSM11 with varying LSM10. Vary shared methylosome at matched trimer
 and SmD3-B for U7 closure, histone cleavage and U1 assembly.
 Count one enzyme equivalent per occupied pair, two SAH per release.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_prmt5 as writer, l04_snrpd3 as u7, l06_snrpf as sm
+from runs.contributions.l04_u7_picln import dimer as pair, rna
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -39,12 +42,14 @@ class HistoneSmPreparation(Component):
                      publish_extent=True)
 
 
-pair, held, marked, rna = (
+held, marked = (
     cell.stock(cytosol, key, U) for key in
-    ("lsm10_lsm11", "methylosome_lsm10_lsm11", "lsm10_methyl_lsm11", "u7_cytosolic_rna")
+    ("methylosome_lsm10_lsm11", "lsm10_methyl_lsm11")
 )
 parts: tuple[Component, ...] = (
+    Access(pool=rna).named("u7_exported_rna_access"),
     HistoneSmPreparation(pair=pair, enzyme=writer.enzyme, held=held, marked=marked,
                          sam=writer.pool.sam, sah=writer.pool.sah, efg=sm.trimer, rna=rna, subcore=u7.subcore),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (pair, held, marked, rna)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (held, marked)}
+
