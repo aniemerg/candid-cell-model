@@ -1,4 +1,4 @@
-"""Three H4 positions compete for one finite nuclear acetyl-CoA allocation.
+"""Four H4 positions compete for one finite nuclear acetyl-CoA allocation.
 
 R03 Q92993, IDA 592844 and 593049–593052 support KAT5 activity on H4K16
 and membership in NuA4. Assume the local association signal scales the
@@ -25,6 +25,7 @@ original K16 rate at starting supply. K12 gets the same nominal rate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
 from runs import protein_turnover as pt
 from runs.contributions.l07_nua4 import nua4_local
+from runs.contributions.l05_pcaf989 import h4 as k8_free, h4ac as k8_ac
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -32,6 +33,9 @@ class H4Writers(Component):
     source = "Q92993, CPX-722 and CPX-718. Low-occupancy mass action with protons buffered."
     local: Stock = reads_amount(U)
     msl: Stock = reads_amount(U)
+    nsl: Stock = reads_amount(U)
+    k8: Stock = reads_amount(U)
+    k8ac: Stock = reads_amount(U)
     kat5: Stock = reads_amount(U)
     hbo1: Stock = reads_amount(U)
     jade1: Stock = reads_amount(U)
@@ -51,9 +55,15 @@ class H4Writers(Component):
     _k16_rate = (activity * kat5 * (local / (1 * U)) + msl_activity * msl) * substrate * (donor / (4 * U))
     _k12_rate = (k12_activity * hbo1 + jade1_activity * jade1) * k12 * (donor / (4 * U))
     _k5_rate = jade1_activity * jade1 * k5 * (donor / (4 * U))
+    # PMID 20018852. Allocate one MSL-equivalent capacity equally to K5 and K8.
+    nsl_activity = parameter(0.15 / (U * T), nonnegative=True)
+    _nsl5 = nsl_activity * nsl * k5 * (donor / (4 * U))
+    _nsl8 = nsl_activity * nsl * k8 * (donor / (4 * U))
     # Let K5 compete with SMYD3. Only granted K5 writes spend donor.
     # Leave the original donor request ceiling unchanged for every input.
-    donor_access = share(donor, capacity=_k16_rate + _k12_rate + _k5_rate, grant=proportional)
+    donor_access = share(donor, capacity=_k16_rate + _k12_rate + _k5_rate + _nsl5 + _nsl8, grant=proportional)
+    nsl5 = cycle(rate=_nsl5, per_cycle=[move(1, k5, k5ac), move(1, donor, coa)], publish_extent=True)
+    nsl8 = cycle(rate=_nsl8, per_cycle=[move(1, k8, k8ac), move(1, donor, coa)], publish_extent=True)
     write_k5 = cycle(rate=_k5_rate, per_cycle=[move(1, k5, k5ac), move(1, donor, coa)],
                      publish_extent=True)
     acetylate = flow(source=substrate, target=product, rate=_k16_rate, publish_total=True)
@@ -64,6 +74,7 @@ class H4Writers(Component):
 
 
 assembled_msl = cell.stock(nucleus, "msl1_msl2_msl3_kat8", U)
+assembled_nsl = cell.stock(nucleus, "assembled_kat8_nsl", U)
 h4k16_free = cell.stock(nucleus, "h4k16_free", U)
 h4k16_ac = cell.stock(nucleus, "h4k16_ac", U)
 h4k12_free = cell.stock(nucleus, "h4k12_free", U)
@@ -76,11 +87,12 @@ h4k5_ac = cell.stock(nucleus, "h4k5_ac", U)
 acetyl_coa = cell.stock(nucleus, "h4_acetyl_coa", U)
 coa = cell.stock(nucleus, "h4_released_coa", U)
 start: dict[Stock, Quantity] = {
-    assembled_msl: 0 * U, jade1_hbo1: 0 * U, h4k5_free: 4 * U, h4k5_ac: 0 * U,
+    assembled_nsl: 0 * U, assembled_msl: 0 * U, jade1_hbo1: 0 * U, h4k5_free: 4 * U, h4k5_ac: 0 * U,
     h4k16_free: 4 * U, h4k16_ac: 0 * U, h4k12_free: 4 * U, h4k12_ac: 0 * U,
     kat5: 1 * U, hbo1: 1 * U, acetyl_coa: 4 * U, coa: 0 * U,
 }
 writer = H4Writers(
+    nsl=assembled_nsl, k8=k8_free, k8ac=k8_ac,
     msl=assembled_msl, jade1=jade1_hbo1, k5=h4k5_free, k5ac=h4k5_ac,
     local=nua4_local, substrate=h4k16_free, product=h4k16_ac, kat5=kat5, hbo1=hbo1,
     k12=h4k12_free, k12ac=h4k12_ac, donor=acetyl_coa, coa=coa,
