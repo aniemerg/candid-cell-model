@@ -1,0 +1,71 @@
+"""Resolve 28S-side spacer removal on the TEX10 cleavage route.
+
+Q5SY16. RHEA:15669 describes DNA and is not used for this RNA step.
+PMIDs 21063389 and 31288032 support human pre-rRNA processing.
+PMID 42708412 reports a 2:2 LAS1L:NOL9 module and preferential XRN2
+digestion of NOL9-phosphorylated RNA in vitro. Count NOL9 catalytic
+sites, with LAS1L already represented in the assembled rixosome.
+The active fraction is assumed available for rapid handoff. Separate
+the kinase requirement from upstream structural and transport roles.
+
+Replace direct entry from the TEX10 cleavage flux with a 5'-OH
+intermediate. Compare 0.1 and 1 U NOL9 at positive TEX10 and matched
+precursor. Track eL31/uL15 assembly. Both intermediates retain one
+large-subunit coding set. The transferred phosphate leaves with the
+first excised spacer nucleotide. Other trimmed bases and water implicit.
+"""
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter, reads_amount, reads_flow
+from runs.contributions import l05_tex10 as rix, l05_processome as ssu
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
+
+
+class Its2EndProcessing(Component):
+    source = (
+        "PMID 42708412. Preserve the TEX10 cleavage request and use "
+        "1/T processing at unit partners for each subsequent reaction. "
+        "Assume rapid adenylate exchange. Use existing precursor share."
+    )
+    direct: Flow = reads_flow(U / T)
+    substrate: Stock = reads_amount(U)
+    rixosome: Stock = reads_amount(U)
+    kinase: Stock = reads_amount(U)
+    nuclease: Stock = reads_amount(U)
+    hydroxyl: Stock = reads_amount(U)
+    phosphorylated: Stock = reads_amount(U)
+    trimmed: Stock = reads_amount(U)
+    excised: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    trimming = parameter(1 / (U * T), nonnegative=True)
+    redirect = control(target=direct, replace=0 * direct.baseline)
+    cleave = flow(source=substrate, target=hydroxyl,
+                  rate=rix.reaction.cleavage * rixosome * substrate, publish_total=True)
+    mark = cycle(rate=activity * kinase * hydroxyl * atp,
+                 per_cycle=[move(1, hydroxyl, phosphorylated), move(1, atp, adp)],
+                 publish_extent=True)
+    trim = cycle(rate=trimming * nuclease * phosphorylated,
+                 per_cycle=[move(1, phosphorylated, trimmed), form(1, excised)],
+                 publish_extent=True)
+
+
+nol9 = cell.stock(nucleus, "active_nol9_sites", U)
+xrn2 = cell.stock(nucleus, "active_xrn2", U)
+hydroxyl = cell.stock(nucleus, "its2_cleaved_5oh", U)
+phosphorylated = cell.stock(nucleus, "its2_cleaved_5p", U)
+excised = cell.stock(nucleus, "its2_first_nucleotide", U)
+route = Its2EndProcessing(direct=rix.reaction.cut, substrate=ssu.remainder, rixosome=rix.active,
+                          kinase=nol9, nuclease=xrn2, hydroxyl=hydroxyl, phosphorylated=phosphorylated,
+                          trimmed=rix.processed, excised=excised, atp=atp_c, adp=adp_c)
+parts: tuple[Component, ...] = (
+    route,
+    *(rule for enzyme in (nol9, xrn2) for rule in (
+        synthesis(enzyme, 0.1 * U / T, source="Effective nuclear supply of active sites."),
+        degradation(enzyme, 0.1 / T, source="Borrow nuclear processing factor lifetime of 10 T."),
+    )),
+)
+start: dict[Stock, Quantity] = {
+    nol9: 1 * U, xrn2: 1 * U, hydroxyl: 0 * U, phosphorylated: 0 * U, excised: 0 * U,
+}
