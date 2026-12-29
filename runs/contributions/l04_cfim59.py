@@ -1,0 +1,80 @@
+"""PMID 17024186. Human U2AF65 recruits CFIm59 and enhances
+cleavage in vitro. Test an eligible ACTB terminal exon as a
+hypothesis. Use the additional Pol II cohort in l09_xrn2_pol,
+starting before cleavage instead of after. Debit the polymerase
+from accessibility.free when supplying precursor. No overlap
+with the transcription module's messages. Count one Pol II in
+precursor and both intermediates until transfer to stalled.
+Track upstream products separately, with tailing outside the pulse.
+
+Model a homotypic CFIm59 tetramer (two CPSF7 and two NUDT21,
+as for CPSF6 in l04_cfim). Compare CPSF7 at matched dimer for
+CPSF6 assembly, free U2AF and XRN2 engagement. Buffer CstF,
+other accessory proteins and water. Return all recruited factors
+at cleavage. Each cut leaves one RNA with Pol II.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions import l04_cfim as small, l04_cpsf6 as cpa, l04_u2af as splice
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l09_xrn2_pol import stalled
+from runs.nuclear_inventory import cell, nucleus
+
+
+class TerminalExon(Component):
+    source = (
+        "Borrow 1 T association at unit inputs from CFIm assembly and "
+        "0.5/T escape from CPSF. Assume basal 1/(U T) cleavage and "
+        "twofold enhancement, matching the unit CFIm effect scale in "
+        "l04_cpsf6. Treat CPSF encounters as brief at low RNA load."
+    )
+    dimer: Stock = reads_amount(U)
+    large: Stock = reads_amount(U)
+    partial: Stock = reads_amount(U)
+    factor: Stock = reads_amount(U)
+    auxiliary: Stock = reads_amount(U)
+    enzyme: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    recognized: Stock = reads_amount(U)
+    recruited: Stock = reads_amount(U)
+    upstream: Stock = reads_amount(U)
+    downstream: Stock = reads_amount(U)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    cleavage = parameter(1 / (U * T), nonnegative=True)
+    first = cycle(rate=capture * dimer * large,
+                  per_cycle=[move(1, dimer, partial), spend(1, large)])
+    second = cycle(rate=capture * partial * large,
+                   per_cycle=[move(1, partial, factor), spend(1, large)])
+    bind = cycle(rate=capture * precursor * auxiliary,
+                 per_cycle=[move(1, precursor, recognized), spend(1, auxiliary)])
+    detach = cycle(rate=escape * recognized,
+                   per_cycle=[move(1, recognized, precursor), form(1, auxiliary)])
+    recruit = cycle(rate=capture * recognized * factor,
+                    per_cycle=[move(1, recognized, recruited), spend(1, factor)])
+    release = cycle(rate=escape * recruited,
+                    per_cycle=[move(1, recruited, recognized), form(1, factor)])
+    basal = cycle(rate=cleavage * enzyme * recognized,
+                  per_cycle=[move(1, recognized, downstream), form(1, upstream), form(1, auxiliary)],
+                  publish_extent=True)
+    enhanced = cycle(rate=2 * cleavage * enzyme * recruited,
+                     per_cycle=[move(1, recruited, downstream), form(1, upstream),
+                                form(1, auxiliary), form(1, factor)], publish_extent=True)
+
+
+large, partial, factor, precursor, recognized, recruited, upstream = states = tuple(
+    cell.stock(nucleus, key, U) for key in (
+        "available_cpsf7", "nudt21_dimer_one_cpsf7", "cpsf7_cfim",
+        "actb_terminal_pol", "actb_terminal_pol_u2af", "actb_terminal_pol_u2af_cfim59",
+        "actb_terminal_cleaved_upstream",
+    )
+)
+parts: tuple[Component, ...] = (
+    Access(pool=small.dimer).named("nudt21_dimer_access"),
+    Access(pool=large).named("cpsf7_access"),
+    Access(pool=recognized).named("terminal_actb_u2af_access"),
+    Access(pool=recruited).named("terminal_actb_cfim59_access"),
+    TerminalExon(dimer=small.dimer, large=large, partial=partial, factor=factor,
+                 auxiliary=splice.free_u2af, enzyme=cpa.complete, precursor=precursor,
+                 recognized=recognized, recruited=recruited, upstream=upstream, downstream=stalled),
+)
+start: dict[Stock, Quantity] = {s: 0 * U for s in states}
