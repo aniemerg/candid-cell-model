@@ -11,6 +11,7 @@ open or inactive channel. Each entry relocates one bath calcium.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l01_cardiac import calcium
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -41,5 +42,7 @@ ready, opened, inactive = (
     cell.stock(cytosol, "surface_cav31_" + state, U) for state in ("ready", "open", "inactive")
 )
 route = Cav31(ready=ready, opened=opened, inactive=inactive, outside=bath, inside=calcium)
-parts: tuple[Component, ...] = (route,)
+# Owner policy: l08_cachd1 also takes ready channels. The 5/T ceiling
+# leaves the 4/T opening unthrottled beside unit capture, as in l02_cav3.
+parts: tuple[Component, ...] = (route, Access(pool=ready, ceiling=5 / T).named("cav31_ready_access"))
 start: dict[Stock, Quantity] = {ready: 0 * U, opened: 0 * U, inactive: 0 * U}
