@@ -37,6 +37,8 @@ outside, busy, products = (cell.stock(cytosol, key, U) for key in (
 parts: tuple[Component, ...] = (
     Runx3Selection(free=mdm, client=client, complexed=bound, donor=nuclear_donor, tagged=tagged),
     Access(pool=bound).named("mdm2_runx3_access"),
+    # Free RUNX3 is also drawn by the NOTCH1 coactivator contacts in l07_runx3_hes1.
+    Access(pool=client).named("available_runx3_access"),
     Runx3Transit(tagged=tagged, outside=outside),
     Delivery(extracted=outside, available=free, occupied=busy).named("deliver_runx3"),
     Process(bound=busy, free=free, products=products).named("process_runx3"),
