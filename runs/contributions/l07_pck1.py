@@ -14,7 +14,7 @@ One occupied site holds a reader and one trimethyl tail. Only the
 blocked state retains NuRD. Per turnover one GTP becomes GDP and
 four substrate carbons appear as three in PEP and one in CO2.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Flow, Quantity, control, reads_flow, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
 from runs.acetylation import Deacetylation
 from runs.contributions import l07_tcf19 as h
@@ -27,8 +27,20 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
 
-class PckSupply(h.FbpSupply):
-    source = "PMID 29042441. Borrow FBP1 rapid processing and 0.0001 U insensitive promoter weight."
+class PckSupply(Component):
+    source = (
+        "PMIDs 29042441 and 11557972. Retain the FBP1 repression rule. "
+        "Assume a twofold maximum for the PGC-1alpha-dependent increment "
+        "with 1 U half response, limited to available regulated sites."
+    )
+    supply: Flow = reads_flow(U / T)
+    free: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    blocked: Stock = reads_amount(U)
+    coactivator: Stock = reads_amount(U)
+    _open = free + occupied + 0.0001 * U
+    _extra = free * coactivator / (1 * U + coactivator)
+    repress = control(target=supply, replace=supply.baseline * (_open + _extra) / (_open + blocked))
 
 
 class PepFormation(Component):
@@ -54,13 +66,14 @@ vacant, held, bound = (
     cell.stock(nucleus, "pck1_" + key, U)
     for key in ("vacant", "tcf19_k4me3", "tcf19_k4me3_nurd")
 )
+competent = cell.stock(nucleus, "hepatic_sr_unmarked_ppargc1a", U)
 active = cell.stock(cytosol, "active_cataplerotic_pck1", U)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, held, bound, active)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, held, bound, active, competent)}
 supply = pt.synthesis(active, 0 * U / T, source="Optional hepatic delivery of active PCK1.")
 parts: tuple[Component, ...] = (
     h.HepaticReader(reader=h.factor, free=vacant, mark=h.me3, occupied=held).named("pck1_reader"),
     h.HepaticContact(reader=h.assembled, free=held, bound=bound).named("pck1_nurd"),
-    PckSupply(supply=supply.produce, free=vacant, occupied=held, blocked=bound),
+    PckSupply(supply=supply.produce, free=vacant, occupied=held, blocked=bound, coactivator=competent),
     Deacetylation(catalyst=bound, substrate=acetylated, recovered=unmarked).named("pck1_nurd_erase"),
     RemodelerAccess(pool=held).named("pck1_tcf19_access"),
     RemodelerAccess(pool=oaa).named("cytosolic_oxaloacetate_access"),
