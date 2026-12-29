@@ -7,6 +7,7 @@ The low-nM affinity from purified binding does not set a rate
 in U. No replication primer function assigned to short RNAs.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l03_tfam import free
 from runs.contributions.l03_tfb1m import minor
 from runs.contributions.l03_slc25a36 import polrmt
@@ -22,7 +23,7 @@ class LightInitiation(Component):
     source = (
         "Borrow TFAM packaging slopes. Separate polymerase and factor "
         "recruitment at one T each at unit stocks. Assume "
-        "one T to escape retaining promoter TFAM, then 2 T transit "
+        "one T to disengage from promoter TFAM, then 2 T transit "
         "to MTERF1. Buffer elongation factors and nucleotide supply. "
         "Count only the Glu-ND6 segment passed during transit."
     )
@@ -33,6 +34,8 @@ class LightInitiation(Component):
     docked: Stock = reads_amount(U)
     opener: Stock = reads_amount(U)
     complexed: Stock = reads_amount(U)
+    five: Stock = reads_amount(U)
+    diphosphate: Stock = reads_amount(U)
     elongating: Stock = reads_amount(U)
     late: Stock = reads_amount(U)
     transcript: Stock = reads_amount(U)
@@ -50,8 +53,17 @@ class LightInitiation(Component):
                    per_cycle=[move(1, docked, occupied), form(1, polymerase)])
     open_lsp = cycle(rate=binding * docked * opener,
                      per_cycle=[move(1, docked, complexed), spend(1, opener)], publish_extent=True)
+    # R-HSA-9985666, PMID 40712587. Leave TFAM on DNA after
+    # disengagement. Count only initiation PPi from buffered NTPs.
+    # The initiating nucleotide retains its triphosphate. Select
+    # eight of the observed 8-9 nt range, with constant mean time
+    # per nucleotide. No extra promoter required for extension.
     start_run = cycle(rate=escape * complexed,
-                      per_cycle=[move(1, complexed, occupied), form(1, opener), form(1, elongating)])
+                      per_cycle=[move(1, complexed, occupied), form(1, five),
+                                 form(4, diphosphate)], publish_extent=True)
+    extend = cycle(rate=(5 / 3) * escape * five,
+                   per_cycle=[move(1, five, elongating), form(1, opener),
+                              form(3, diphosphate)], publish_extent=True)
     traverse = cycle(rate=transit * elongating,
                      per_cycle=[move(1, elongating, late), form(1, transcript)], publish_extent=True)
 
@@ -83,6 +95,7 @@ class TefmElongation(Component):
                      publish_extent=True)
 
 
+five = cell.stock(matrix, "polrmt_tfb2m_five_nt", U)
 docked = cell.stock(matrix, "tfam_lsp_polrmt", U)
 factor = cell.stock(matrix, "free_tefm_dimer", U)
 assisted = cell.stock(matrix, "tefm_light_elongating_polrmt", U)
@@ -94,7 +107,7 @@ site, occupied, complexed, elongating = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=docked).named("lsp_opening_access"),
-    LightInitiation(docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
+    LightInitiation(five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
                    short=short, late=approaching, transcript=primary),
@@ -113,4 +126,7 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, complexed, elongating)}
 # Compare short RNA and Glu-ND6 output across TEFM amounts.
 # Each assisted state holds one POLRMT and two TEFM chains.
-start.update({factor: 1 * U, assisted: 0 * U, short: 0 * U})
+# Slower extension retains TFB2M and POLRMT in five, reducing
+# TEFM substrates. PPA2 receives four PPi per five-base RNA and
+# three further PPi per committed eight-base RNA.
+start.update({five: 0 * U, factor: 1 * U, assisted: 0 * U, short: 0 * U})
