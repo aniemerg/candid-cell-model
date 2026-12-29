@@ -5,7 +5,7 @@ One C3 phosphate and one unphosphorylated C3 return one C6 phosphate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l10_aldob import active, glyceraldehyde, f1p
+from runs.contributions.l10_aldob import active, glyceraldehyde, f1p, tag1p
 from runs.contributions.l10_fbp2 import fbp, dhap
 
 
@@ -22,16 +22,17 @@ class FructoseCondensation(Component):
     ketone: Stock = reads_amount(U)
     aldehyde: Stock = reads_amount(U)
     mono: Stock = reads_amount(U)
+    epimer: Stock = reads_amount(U)
     bis: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     condense = cycle(
-        rate=activity * enzyme * ketone * aldehyde / (1 + (mono + bis) / (1 * U)),
+        rate=activity * enzyme * ketone * aldehyde / (1 + (mono + bis + epimer / 5) / (1 * U)),
         per_cycle=[spend(1, ketone), spend(1, aldehyde), form(1, mono)], publish_extent=True,
     )
 
 
 reverse = FructoseCondensation(
-    enzyme=active, ketone=dhap, aldehyde=glyceraldehyde, mono=f1p, bis=fbp,
+    enzyme=active, ketone=dhap, aldehyde=glyceraldehyde, mono=f1p, bis=fbp, epimer=tag1p,
 )
 parts: tuple[Component, ...] = (reverse,)
 start: dict[Stock, Quantity] = {}

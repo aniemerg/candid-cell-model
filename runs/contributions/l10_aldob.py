@@ -2,8 +2,8 @@
 
 P05062 GO:0004332 and GO:0061609, human UniProt P05062 catalytic activity
 (PMID 10970798). Only the bisphosphate route creates phosphorylated
-glyceraldehyde. Both yield one DHAP per hexose. Assume forward operation
-with product clearance outside the catalytic law. ALDOA coexpression is
+glyceraldehyde. Each yields one DHAP per hexose. Allow reversible F1P cleavage
+via l10_aldob_return and reversible tagatose 1-P cleavage here. ALDOA coexpression is
 illustrative. l10_fbp2 supplies the shared bisphosphate allocation.
 """
 
