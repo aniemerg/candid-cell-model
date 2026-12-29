@@ -1,0 +1,100 @@
+"""One GABA shunt pulse connects taurine-carrier uptake to matrix redox.
+
+P80404 352458 (TAS matrix), RHEA:23352. Every transferred amino group
+passes through the aminated enzyme before entering shared glutamate.
+GABA carbons pass to semialdehyde and then succinate. Compare ABAT and
+ALDH5A1 extents at equal GABA supply while varying matrix oxoglutarate.
+"""
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
+    reads_amount, share, spend,
+)
+from runs.contributions.l03_ears2 import glutamate
+from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l03_tmlhe import succinate
+from runs.contributions.l08_taut import inside
+from runs.contributions.l10_idh3 import alpha_ketoglutarate
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class AminoTransfer(Component):
+    source = (
+        "PMID 2631156, human hair follicle homogenate, ping-pong kinetics "
+        "with extrapolated Km 1.02 mM GABA and 0.45 mM alpha-ketoglutarate. "
+        "Borrow sequential half-reactions only. Assume a forward pulse, "
+        "PLP retained and no other amino donors. Lump matrix entry into "
+        "one transit per T without assigning a carrier."
+    )
+    cyt: Stock = reads_amount(U)
+    gaba: Stock = reads_amount(U)
+    plp: Stock = reads_amount(U)
+    pmp: Stock = reads_amount(U)
+    keto: Stock = reads_amount(U)
+    ssa: Stock = reads_amount(U)
+    glu: Stock = reads_amount(U)
+    # At 1 U each substrate, two 1 T steps give 0.5 cycles/T per site.
+    entry = parameter(1 / T, nonnegative=True)
+    first = parameter(1 / (U * T), nonnegative=True)
+    second = parameter(1 / (U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    allocation = share(plp, capacity=ceiling * plp, grant=proportional)
+    deliver = flow(source=cyt, target=gaba, rate=entry * cyt)
+    accept = cycle(
+        rate=first * plp * gaba,
+        per_cycle=[spend(1, plp), spend(1, gaba), form(1, pmp), form(1, ssa)],
+        publish_extent=True,
+    )
+    donate = cycle(
+        rate=second * pmp * keto,
+        per_cycle=[spend(1, pmp), spend(1, keto), form(1, plp), form(1, glu)],
+        publish_extent=True,
+    )
+
+
+class SemialdehydeOxidation(Component):
+    source = (
+        "PMID 656447, human brain succinate semialdehyde dehydrogenase "
+        "Km 2-3.7 micromolar aldehyde and 16-18.5 micromolar NAD+. "
+        "Assume independent saturation and borrow a fivefold affinity "
+        "scale difference. Set reference NAD half-saturation at 1 U "
+        "and maximal turnover twice ABAT's unit-input rate. Buffer water "
+        "and protons, without fitting absolute concentrations."
+    )
+    enzyme: Stock = reads_amount(U)
+    ssa: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    k_ssa = parameter(0.2 * U, within=(0.001, 1000))
+    k_nad = parameter(1 * U, within=(0.001, 1000))
+    activity = parameter(1 / T, nonnegative=True)
+    oxidize = cycle(
+        rate=activity * enzyme * ssa / (k_ssa + ssa) * oxidized / (k_nad + oxidized),
+        per_cycle=[spend(1, ssa), spend(1, oxidized), form(1, reduced), form(1, product)],
+        publish_extent=True,
+    )
+
+
+gaba = cell.stock(matrix, "gaba", U)
+plp = cell.stock(matrix, "abat_plp", U)
+pmp = cell.stock(matrix, "abat_pmp", U)
+ssa = cell.stock(matrix, "succinate_semialdehyde", U)
+aldh = cell.stock(matrix, "active_aldh5a1", U)
+transfer = AminoTransfer(
+    cyt=inside, gaba=gaba, plp=plp, pmp=pmp, keto=alpha_ketoglutarate, ssa=ssa, glu=glutamate,
+)
+oxidation = SemialdehydeOxidation(
+    enzyme=aldh, ssa=ssa, oxidized=nad, reduced=nadh, product=succinate,
+)
+# Assume slow replacement at the EARS2 scale. Only resting PLP sites retire.
+parts: tuple[Component, ...] = (
+    transfer, oxidation,
+    synthesis(plp, 0.05 * U / T, source="Assume matrix delivery of PLP-loaded sites."),
+    degradation(plp, 0.05 / T, source="Assume 20 T mean resting lifetime."),
+    synthesis(aldh, 0.05 * U / T, source="Steady delivery at a unit active pool."),
+    degradation(aldh, 0.05 / T, source="Assume 20 T mean lifetime."),
+)
+# Unit synthetic active stocks, before incoming substrate.
+start: dict[Stock, Quantity] = {gaba: 0 * U, plp: 1 * U, pmp: 0 * U, ssa: 0 * U, aldh: 1 * U}
