@@ -6,6 +6,7 @@ releasing two UDP for cytosolic recharge. l02_dolichol owns donor sharing.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l02_glycan import donor, udp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -42,6 +43,11 @@ repeats = cell.stock(cytosol, "pericellular_ha_disaccharides", U)
 extension = HyaluronanExtension(enzyme=has1, amino_sugar=donor, uronate=uronate, udp=udp, repeats=repeats)
 supply = synthesis(has1, 0.1 * U / T, source="Assume membrane delivery balancing loss at 1 U.")
 loss = degradation(has1, 0.1 / T, source="Assume effective 10 T surface lifetime.")
-parts: tuple[Component, ...] = (extension, supply, loss)
+parts: tuple[Component, ...] = (
+    extension, supply, loss,
+    # HAS1 here, HAS3 in l08_has3 and HAS2 in l08_has2 all draw this
+    # uronate pool, and it had no published split. The owner adds one.
+    Access(pool=uronate).named("udp_glucuronate_access"),
+)
 # No glucuronate pulse or newly extruded product initially. Background unresolved.
 start: dict[Stock, Quantity] = {has1: 1 * U, uronate: 0 * U, repeats: 0 * U}
