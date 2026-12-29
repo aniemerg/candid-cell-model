@@ -18,6 +18,7 @@ from runs.contributions.l06_nudt12 import released
 from runs.contributions.l06_ldh4 import nad
 from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 
 
 class GolgiNADSupply(Component):
@@ -43,7 +44,9 @@ reaction = GolgiNADSupply(
     nad=nad,
     ppi=ppi,
 )
-parts: tuple[Component, ...] = (reaction, *(
+# Active NMNAT2 is drawn by its first-order loss and by the MYCBP2-FBXO45-SKP1
+# ligase in l09_fbxo45_nmnat2. One policy, here.
+parts: tuple[Component, ...] = (reaction, Access(pool=active).named("l09b_golgi_nmnat2_access"), *(
     process for enzyme in (active,) for process in (
         synthesis(enzyme, 0.01 * U / T, source="Assume balanced supply at 0.1 U active enzyme."),
         degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
