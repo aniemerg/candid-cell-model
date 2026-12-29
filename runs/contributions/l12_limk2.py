@@ -2,7 +2,8 @@
 
 PMID 11171090 reports ROCK activation at Thr505 and Ser3 transfer
 to both cofilin and ADF, with substrate preferences differing from
-LIMK1. Start with preactivated enzyme. Treat human destrin (DSTN)
+LIMK1. Supply inactive enzyme for l12_rock2 or a separate preactivated
+pulse. Treat human destrin (DSTN)
 as the alternative ADF substrate. Limit the comparison to early
 phosphorylation without extrapolating filament activity of destrin.
 """
@@ -12,7 +13,6 @@ from runs.contributions.l01_tesk1 import cofilin, marked
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
 
 
 class KinasePartition(Component):
@@ -39,6 +39,7 @@ class KinasePartition(Component):
                      per_cycle=[move(1, adf, modified), move(1, atp, adp)], publish_extent=True)
 
 
+inactive = cell.stock(cytosol, "inactive_limk2", U)
 active = cell.stock(cytosol, "limk2_pthr505", U)
 adf = cell.stock(cytosol, "unmodified_dstn", U)
 modified = cell.stock(cytosol, "dstn_pser3", U)
@@ -47,4 +48,4 @@ reaction = KinasePartition(active=active, cofilin=cofilin, marked=marked, adf=ad
 # Hold the activated cohort stable over a short pulse relative to kinase
 # turnover. Compare cofilin-dependent ACTB loss with varying total DSTN.
 parts: tuple[Component, ...] = (reaction,)
-start: dict[Stock, Quantity] = {active: 0 * U, adf: 0 * U, modified: 0 * U}
+start: dict[Stock, Quantity] = {inactive: 0 * U, active: 0 * U, adf: 0 * U, modified: 0 * U}

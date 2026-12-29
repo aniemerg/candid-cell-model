@@ -11,6 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l02_arhgap18 import signal
 from runs.contributions.l02_mypt1 import active, plain, modified, phosphate_c
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l12_limk2 import inactive as limk2, active as active2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -28,6 +29,8 @@ class ContractilePhosphorylation(Component):
     gfap_p: Stock = reads_amount(U)
     limk: Stock = reads_amount(U)
     activated: Stock = reads_amount(U)
+    limk2: Stock = reads_amount(U)
+    active2: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     rho: Stock = reads_amount(U)
     bare: Stock = reads_amount(U)
@@ -43,13 +46,19 @@ class ContractilePhosphorylation(Component):
     turnover = parameter(6 / (U * T), nonnegative=True)
     inhibition = parameter(1, within=(0, 1))
     recovery = parameter(0.25 / T, nonnegative=True)
-    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + limk + gfap + inhibition * phosphatase))
+    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + limk + limk2 + gfap + inhibition * phosphatase))
     # Reactome R-HSA-3928577. Assume the same apparent affinity as MYPT1.
     # PMID 9099667. Lump three GFAP marks into one limiting encounter.
     mark_gfap = cycle(rate=_rate * gfap,
                       per_cycle=[move(1, gfap, gfap_p), move(3, atp, adp)], publish_extent=True)
     activate = cycle(rate=_rate * limk,
                      per_cycle=[move(1, limk, activated), move(1, atp, adp)], publish_extent=True)
+    # PMID 11171090, 11018042. Transfer ROCK activity to ROCK2,
+    # sharing apparent affinity with LIMK1. One phosphate stays on
+    # Thr505 per activation. Compare DSTN and MYPT1 marking with
+    # increasing resting LIMK2 at fixed RhoA:GTP and ROCK2.
+    activate_second = cycle(rate=_rate * limk2, publish_extent=True,
+                            per_cycle=[move(1, limk2, active2), move(1, atp, adp)])
     write = cycle(rate=_rate * bare,
                   per_cycle=[move(1, bare, marked), move(1, atp, adp)], publish_extent=True)
     block = cycle(rate=_rate * inhibition * phosphatase,
@@ -64,7 +73,8 @@ limk = cell.stock(cytosol, "inactive_limk1", U)
 activated = cell.stock(cytosol, "active_limk1_pthr508", U)
 kinase = cell.stock(cytosol, "competent_rock2", U)
 inhibited = cell.stock(cytosol, "mypt1_pthr696_pp1", U)
-route = ContractilePhosphorylation(gfap=gfap, gfap_p=gfap_p, limk=limk, activated=activated, kinase=kinase, rho=signal, bare=plain, marked=modified,
+route = ContractilePhosphorylation(gfap=gfap, gfap_p=gfap_p, limk=limk, activated=activated,
+                                  limk2=limk2, active2=active2, kinase=kinase, rho=signal, bare=plain, marked=modified,
                                   phosphatase=active, inhibited=inhibited,
                                   atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
