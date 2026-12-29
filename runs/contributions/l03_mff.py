@@ -12,6 +12,7 @@ from runs.contributions.l03_prkaa2_acc2 import active as muscle
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_ampk_eef2k import AMPKInput, amp
 from runs.contributions.l05_gamma1 import active as kinase
+from runs.contributions.l10_ampk import active as beta1
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -33,6 +34,16 @@ class MuscleMffMark(AMPKInput):
         "motivates omitting direct AMP enhancement while preserving "
         "nucleotide protection in l03_prkaa2_acc2. Use the same basal "
         "slope as for gamma1 at each site."
+    )
+
+
+class BetaOneMffMark(AMPKInput):
+    source = (
+        "OPM-Q9Y478-Q9GZY8. PRKAB1 is the scaffold. Select "
+        "the shared alpha1:beta1:gamma2 cohort, assuming that "
+        "alpha1 can reach both sites with the same basal activity. "
+        "Use the AMP enhancement from l10_prkaa1. Total cellular "
+        "beta1 abundance does not identify this active fraction."
     )
 
 
@@ -60,14 +71,16 @@ plain, one, two, drp1, docked = (
     )
 )
 parts: tuple[Component, ...] = (
-    MffMark(trimer=kinase, kinase=plain, marked=one, atp=atp_c, adp=adp_c,
-            signal=amp, boost=9, activity=0.8 / (U * U * T)).named("mff_first"),
-    MffMark(trimer=kinase, kinase=one, marked=two, atp=atp_c, adp=adp_c,
-            signal=amp, boost=9).named("mff_second"),
-    MuscleMffMark(trimer=muscle, kinase=plain, marked=one, atp=atp_c, adp=adp_c,
-                  signal=amp, boost=0, activity=0.8 / (U * U * T)).named("gamma3_mff_first"),
-    MuscleMffMark(trimer=muscle, kinase=one, marked=two, atp=atp_c, adp=adp_c,
-                  signal=amp, boost=0).named("gamma3_mff_second"),
+    *(kind(trimer=pool, kinase=before, marked=after, atp=atp_c, adp=adp_c,
+           signal=amp, boost=gain, activity=slope / (U * U * T)).named(label + suffix)
+      for kind, pool, gain, label in (
+          (MffMark, kinase, 9, "mff"),
+          (MuscleMffMark, muscle, 0, "gamma3_mff"),
+          (BetaOneMffMark, beta1, 9, "beta1_gamma2_mff"),
+      )
+      for before, after, slope, suffix in (
+          (plain, one, 0.8, "_first"), (one, two, 0.4, "_second"),
+      )),
     Access(pool=plain).named("mff_unmarked_access"),
     Access(pool=one).named("mff_single_access"),
     RecruitDrp(receptor=two, soluble=drp1, bound=docked),
