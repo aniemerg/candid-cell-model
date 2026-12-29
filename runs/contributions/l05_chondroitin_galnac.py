@@ -28,11 +28,9 @@ lists, decorin and biglycan among them, are present in this cell
 (l09_dcn_mmp7, l02_ecm1) but are not resolved as chain carriers: sites
 are counted, not chains, as l01_chst7 counts them.
 
-Absorbed or unresolved: the glucuronate half of the alternation is not
-here, so the glucuronate-terminated acceptor is an optional input with
-no producer, which is the honest state of this arm until that sibling
-reaction is added; with it the two would make a cycle and the chain
-would grow. The polymerase is one complex stock, so CHSY1, CHSY3,
+Absorbed or unresolved: the glucuronate half of the alternation is in
+l05_chondroitin_glca, added after this file, so the two together make
+the elongation cycle and the acceptor's supply here is only a seed. The polymerase is one complex stock, so CHSY1, CHSY3,
 CHPF and CHPF2 are not resolved and no subunit is separately limiting.
 The linkage tetrasaccharide and chain initiation are not modeled, nor
 is chain length: a transfer adds a site, not a residue to a counted
@@ -84,8 +82,9 @@ parts: tuple[Component, ...] = (
     )),
     degradation(enzyme, 0.05 / T, source="Borrow the 20 T Golgi enzyme lifetime used there."),
     synthesis(acceptor, 0 * U / T, source=(
-        "Optional glucuronate-terminated chain ends. The alternating "
-        "glucuronate transfer that would make them is not in this cell."
+        "Optional glucuronate-terminated chain ends, now also made by "
+        "the alternating transfer of l05_chondroitin_glca, so this "
+        "supply is a seed rather than the only source."
     )),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, acceptor: 0 * U}
