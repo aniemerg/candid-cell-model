@@ -3,6 +3,13 @@ cardiac mitochondrial MCT1 and matrix LDHB, mouse functional
 evidence and human myocardial localization. Conditional cardiac
 pulse only. No partition from whole-hepatocyte MCT1 data.
 
+MAR08513. PMC2270204 reports MCT1 D-lactate Km >60 mM in
+oocytes. Use 70 U as a low-affinity scenario at 1 mM/U, assuming
+the mitochondrial cohort retains this specificity. Compare LDHD
+access after matrix HAGH delivery as L-lactate competes. Count
+D-lactate separately across both faces, with rapid outer membrane
+exchange as in l03_ldhd. Only L-lactate enters LDHB here.
+
 At fixed MPC compare PDC substrate and respiratory NADH as
 matrix LDHB varies. Transport conserves lactate across faces,
 spending one gradient unit per net entry. Oxidation converts one
@@ -11,6 +18,9 @@ No cytosolic NAD transfer. Assume low product loading and rapid
 PDC and respiratory consumption over the oxidation pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_hagh import acid as d_c
+from runs.contributions.l03_matrix_hagh import acid as d_m
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_pdk4 import gradient, nad, nadh, substrate
 from runs.contributions.l06_ldh4 import lactate
 from runs.expression_inventory import matrix
@@ -34,11 +44,19 @@ class CardiacLactate(Component):
     keto: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
+    dc: Stock = reads_amount(U)
+    dm: Stock = reads_amount(U)
+    d_half = parameter(70 * U, within=(0.001, 1000))
     turnover = parameter(2 / T, nonnegative=True)
     half = parameter(3.5 * U, within=(0.001, 1000))
     reference = parameter(8 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * U * T), nonnegative=True)
-    _scale = turnover * transporter / (half + cyt + local) / (drive + reference)
+    _weight = half / d_half
+    _scale = turnover * transporter / (half + cyt + local + _weight * (dc + dm)) / (drive + reference)
+    d_uptake = cycle(rate=_scale * _weight * dc * drive,
+                     per_cycle=[move(1, dc, dm), spend(1, drive)], publish_extent=True)
+    d_release = cycle(rate=_scale * _weight * dm * reference,
+                      per_cycle=[move(1, dm, dc), form(1, drive)], publish_extent=True)
     uptake = cycle(rate=_scale * cyt * drive,
                    per_cycle=[move(1, cyt, local), spend(1, drive)], publish_extent=True)
     release = cycle(rate=_scale * local * reference,
@@ -51,9 +69,9 @@ carrier = cell.stock(matrix, "inner_membrane_mct1", U)
 enzyme = cell.stock(matrix, "active_ldhb_tetramer", U)
 local = cell.stock(matrix, "l_lactate", U)
 route = CardiacLactate(transporter=carrier, enzyme=enzyme, cyt=lactate, local=local,
-                       drive=gradient, keto=substrate, oxidized=nad, reduced=nadh)
+                       drive=gradient, keto=substrate, oxidized=nad, reduced=nadh, dc=d_c, dm=d_m)
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=d_c).named("cytosolic_d_lactate_access"),
     *(process for pool in (carrier, enzyme) for process in (
         synthesis(pool, 0 * U / T, source="Optional mature cardiac mitochondrial pulse."),
         degradation(pool, 0.05 / T, source="Borrow illustrative organelle MCT1 residence."),
