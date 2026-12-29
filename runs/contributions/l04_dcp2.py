@@ -16,6 +16,7 @@ All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
+from runs.contributions import l04_dis3l as reverse, translation as tr, l05_dtd1 as products
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -41,13 +42,22 @@ class Exonuclease(Component):
     body: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     cut_body: Stock = reads_amount(U)
+    aldh: Stock = reads_amount(U)
+    lsm: Stock = reads_amount(U)
+    done: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
     are: Stock = reads_amount(U)
     are_done: Stock = reads_amount(U)
     cut_cleared: Stock = reads_amount(U)
     cleared: Stock = reads_amount(U)
     fragments: Stock = reads_amount(U)
     activity = parameter(0.5 / T, nonnegative=True)
-    _common = activity * enzyme / (body + fragment + cut_body + are + 1 * U)
+    _common = activity * enzyme / (body + fragment + cut_body + are + aldh + 1 * U)
+    clear_aldh = cycle(
+        rate=_common * aldh,
+        per_cycle=[spend(1, aldh), form(1, lsm), form(1, done), form(12, amp)],
+        publish_extent=True,
+    )
     digest = flow(source=body, target=cleared, rate=_common * body, publish_total=True)
     trim = flow(source=fragment, target=fragments, rate=_common * fragment, publish_total=True)
     clear_cut = flow(source=cut_body, target=cut_cleared, rate=_common * cut_body, publish_total=True)
@@ -65,7 +75,11 @@ smg6_cleared = cell.stock(cytosol, "smg6_cleared_downstream", U)
 are_body = cell.stock(cytosol, "are_decapped", U)
 are_cleared = cell.stock(cytosol, "are_cleared", U)
 decapping = Decapping(enzyme=dcp2, capped=nmd.committed, body=body, cap=cap)
-clearance = Exonuclease(are=are_body, are_done=are_cleared,
+lsm = cell.stock(cytosol, "available_lsm1_7", U)
+aldh = cell.stock(cytosol, "lsm1_7_decapped_aldh2", U)
+done = cell.stock(cytosol, "digested_aldh2_bodies", U)
+clearance = Exonuclease(aldh=aldh, lsm=lsm, done=done, amp=products.amp,
+                        are=are_body, are_done=are_cleared,
                         cut_body=smg6_body, cut_cleared=smg6_cleared,
                         enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
 parts: tuple[Component, ...] = (
@@ -80,3 +94,28 @@ start: dict[Stock, Quantity] = {
     smg6_body: 0 * U, smg6_cleared: 0 * U,
     dcp2: 1 * U, xrn1: 1 * U, body: 0 * U, cap: 0 * U, cleared: 0 * U, fragments: 0 * U,
 }
+
+
+class ALDH2Fate(Component):
+    source = (
+        "R-HSA-429845. Hold one LSM1-7 per decapped body until XRN1 "
+        "returns it. Track body hydrolysates in RNA equivalents and the "
+        "12 A tail from l04_pan2 in AMP units for both directions. "
+        "At 1 U partners borrow the 0.5/T bulk rate and DIS3L split. "
+        "Assume rapid LSM loading with DCP2."
+    )
+    inactive: Stock = reads_amount(U)
+    ring: Stock = reads_amount(U)
+    enzyme: Stock = reads_amount(U)
+    decapped: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    capture = parameter(0.5 / (U * U * T), nonnegative=True)
+    decap = cycle(
+        rate=(1 - reverse.route.fraction) * capture * inactive * enzyme * ring,
+        per_cycle=[spend(1, inactive), spend(1, ring), form(1, decapped), form(1, released)],
+    )
+
+
+parts += (ALDH2Fate(inactive=tr.aldh2_inactive, ring=lsm, enzyme=dcp2,
+                    decapped=aldh, released=cap),)
+start.update({lsm: 1 * U, aldh: 0 * U, done: 0 * U})

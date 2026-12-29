@@ -1,7 +1,7 @@
 """Resolve residual cap fate within the existing message clearance flux.
 
 R03 CPX-26632 Description and roster (ECO:0000353) place Q96C86 dimers
-after 3x27 to 5x27 digestion. l04_dis3l now supplies the short capped
+after 3' to 5' digestion. l04_dis3l now supplies the short capped
 substrates by consuming inactive messages explicitly.
 
 Track active cytosolic dimers, with supply pooling translation, assembly

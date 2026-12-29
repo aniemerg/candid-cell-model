@@ -15,7 +15,7 @@ cytosolic DcpS hydrolysis extent against digested body equivalents.
 Add both digestion extents to ordinary clearance when counting mRNA.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, proportional, reads_amount, reads_flow, share, spend
-from runs.contributions import l04_dcps as cyt, translation as tr
+from runs.contributions import l05_dtd1 as products, l04_dcps as cyt, translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -30,6 +30,7 @@ class CytoplasmicExosome(Component):
     actb: Stock = reads_amount(U)
     aldh2: Stock = reads_amount(U)
     caps: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
     bodies: Stock = reads_amount(U)
     first: Flow = reads_flow(U / T)
     second: Flow = reads_flow(U / T)
@@ -38,7 +39,8 @@ class CytoplasmicExosome(Component):
     access_a = share(actb, capacity=ceiling * actb, grant=proportional)
     access_b = share(aldh2, capacity=ceiling * aldh2, grant=proportional)
     ordinary_a = control(target=first, replace=first.baseline * (1 - fraction))
-    ordinary_b = control(target=second, replace=second.baseline * (1 - fraction))
+    # l04_dcp2 now carries the remaining ALDH2 exit through LSM1-7.
+    ordinary_b = control(target=second, replace=0 * second.baseline)
     _availability = fraction * enzyme / (1 * U + actb + aldh2)
     digest_a = cycle(
         rate=tr.actb_decay.clearance * actb * _availability,
@@ -46,14 +48,14 @@ class CytoplasmicExosome(Component):
     )
     digest_b = cycle(
         rate=tr.aldh2_decay.clearance * aldh2 * _availability,
-        per_cycle=[spend(1, aldh2), form(1, caps), form(1, bodies)], publish_extent=True,
+        per_cycle=[spend(1, aldh2), form(1, caps), form(1, bodies), form(12, amp)], publish_extent=True,
     )
 
 
 active = cell.stock(cytosol, "active_dis3l_exosome", U)
 bodies = cell.stock(cytosol, "dis3l_digested_bodies", U)
 route = CytoplasmicExosome(enzyme=active, actb=tr.actb_inactive, aldh2=tr.aldh2_inactive,
-                           caps=cyt.caps, bodies=bodies, first=tr.actb_decay.clear,
+                           amp=products.amp, caps=cyt.caps, bodies=bodies, first=tr.actb_decay.clear,
                            second=tr.aldh2_decay.clear)
 parts: tuple[Component, ...] = (
     route,
