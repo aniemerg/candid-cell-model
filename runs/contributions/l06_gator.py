@@ -21,6 +21,22 @@ class RagSwitch(Component):
         "sensor fraction to scale GAP activity via implicit GATOR2. Other "
         "nutrients permissive, Rag partners and nucleotide exchange pooled."
     )
+    # Lead decision, 29 December 2026, recorded rather than applied.
+    # l06b_sesn_gator2 resolved this lumped leucine term into a real
+    # sestrin-GATOR2 sensor and showed that the dependence now exists
+    # twice: the 0.2 U/(leucine + 0.2 U) factor below and the resolved
+    # relay, which reaches Rag loading through the l08_castor1 gate, both
+    # say low leucine inhibits mTORC1 and their magnitudes add. That
+    # module states the exact replacement, a control on turn_off that
+    # divides this factor out and substitutes the resolved GATOR2 term,
+    # with the l08_castor1 gate on reload retired at the same time. It is
+    # left unapplied here for the reason it gives: the two forms disagree
+    # at t=0, where leucine is zero and this factor is 1 while all GATOR2
+    # is free, so the swap moves the default of the Rag and mTORC1 hub
+    # that GATOR1, DEPDC5, KICSTOR, SLC38A9, the RagC arm and mTORC1
+    # recruitment all sit downstream of. Nothing in this run is executed,
+    # so the swap cannot be checked here; make it in a run that can
+    # exercise the hub, and retire the reload gate in the same change.
     leucine: Stock = reads_amount(U)
     gap: Stock = reads_amount(U)
     gtp: Stock = reads_amount(U)
