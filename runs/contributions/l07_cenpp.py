@@ -3,8 +3,8 @@
 PMC3445539, human cell imaging and loading measurements, support
 CENP-P/O heterodimers and stepwise kinetochore assembly during S phase.
 Capture the pair on an available CCAN contact and require one each
-of Q, U and R for mature occupancy. Treat their arrival as concerted
-for bookkeeping. No soluble pentamer assumed. Restrict this route to
+of Q, U and R for mature occupancy. Resolve the Q/U pair before R
+as a kinetic assumption. No soluble pentamer assumed. Restrict this route to
 newly exposed scaffolds, separate from mitotic subunit capture.
 
 Reassign assembled input to nuclear components during the intervening
@@ -27,15 +27,13 @@ class PoContact(BAF45Binding):
 
 class PoMaturation(Component):
     source = "Assume stable commitment in 1 T at unit partners. Borrow CENP-M exposure timing."
-    bound: Stock = reads_amount(U)
-    q: Stock = reads_amount(U)
-    u: Stock = reads_amount(U)
+    tetramer: Stock = reads_amount(U)
     r: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
-    k = parameter(1 / (U * U * U * T), nonnegative=True)
-    complete = cycle(rate=k * bound * q * u * r * (1 - renewal.mitotic),
-                     per_cycle=[move(1, bound, mature), spend(1, q), spend(1, u), spend(1, r)])
+    k = parameter(1 / (U * T), nonnegative=True)
+    complete = cycle(rate=k * tetramer * r * (1 - renewal.mitotic),
+                     per_cycle=[move(1, tetramer, mature), spend(1, r)])
     present = flow(source=mature, target=exposed,
                    rate=renewal.exposure * renewal.mitotic * mature, publish_total=True)
 
@@ -44,11 +42,12 @@ p, o, pair, site, bound, q, u, r, mature = states = tuple(cell.stock(nucleus, ke
     "free_cenpp", "free_cenpo", "cenp_po", "ccan_po_site", "ccan_po", "free_cenpq",
     "free_cenpu", "free_cenpr", "ccan_opqur",
 ))
+tetramer = cell.stock(nucleus, "ccan_opqu", U)
 parts: tuple[Component, ...] = (
     PoContact(scaffold=p, partner=o, assembled=pair).named("cenp_po_pair"),
     PoContact(scaffold=site, partner=pair, assembled=bound).named("cenp_po_anchor"),
-    PoMaturation(bound=bound, q=q, u=u, r=r, mature=mature, exposed=assembled),
+    PoMaturation(tetramer=tetramer, r=r, mature=mature, exposed=assembled),
     RemodelerAccess(pool=pair).named("cenp_po_pair_access"),
     RemodelerAccess(pool=bound).named("cenp_po_anchor_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*states, tetramer)}
