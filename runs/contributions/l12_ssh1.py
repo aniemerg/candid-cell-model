@@ -1,4 +1,4 @@
-"""Q15569. Close the cofilin-1 Ser3 cycle downstream of l01_tesk1.
+"""Q8WYL5. Close the cofilin-1 Ser3 cycle downstream of l01_tesk1.
 
 PMC2172350 reports approximately tenfold stimulation of full-length
 SSH1L cofilin phosphatase activity in vitro by F-actin. Borrow the

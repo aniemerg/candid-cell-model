@@ -4,8 +4,8 @@ PMID 11171090 reports ROCK activation at Thr505 and Ser3 transfer
 to both cofilin and ADF, with substrate preferences differing from
 LIMK1. Supply inactive enzyme for l12_rock2 or a separate preactivated
 pulse. Treat human destrin (DSTN)
-as the alternative ADF substrate. Limit the comparison to early
-phosphorylation without extrapolating filament activity of destrin.
+as the alternative ADF substrate. Resolve early
+phosphorylation here and recovery in l12_dstn.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
@@ -20,8 +20,8 @@ class KinasePartition(Component):
         "Assume equal occupancy weights and a common 1 U half-scale "
         "at permissive Mg. Select 2/T catalytic turnover at unit ATP "
         "to match TESK1 at unit cofilin without ADF. Use existing "
-        "LIMK1 cofilin allocation and SSH1L cofilin recovery. Leave "
-        "ADF recovery outside the pulse. Protons buffered."
+        "LIMK1 cofilin allocation and SSH1L cofilin recovery. See "
+        "l12_dstn for ADF recovery. Protons buffered."
     )
     active: Stock = reads_amount(U)
     cofilin: Stock = reads_amount(U)
