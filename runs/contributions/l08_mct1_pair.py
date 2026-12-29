@@ -17,11 +17,20 @@ Lactate from LDH can instead bring in formate. Use the l10_mct1
 1 U lactate occupancy scale, allowing only paired trips on capacity
 remaining after unpaired lactate requests.
 
+MAR20193 and PMID 32946811 (exercising muscle) motivate release
+of monoprotonated succinate with a second coupled proton. Assume
+a proton availability of 1 U gives a 1/41 monoanion fraction,
+roughly pH 7.2 vs pKa2 5.6. This is a proxy in a buffered cell.
+Assume 1 U midpoint for that form. Compare matrix succinate delivery
+by DIC and bath succinate at fixed BBOX1 input as acid rises.
+Restrict to the outward pulse with a dilute bath.
+
 Use existing MCT1 amounts and lifetime. Whole hepatocyte copies
 do not specify the fraction in an active surface complex.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l10_mct1 as mct
+from runs.contributions.l03_bbox1 import succinate
 from runs.contributions.l05_lss import formate
 from runs.contributions.l06_acy1 import acetate
 from runs.contributions.l07_aacs import acetoacetate
@@ -51,6 +60,10 @@ class PairedTrips(Component):
     ko: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     po: Stock = reads_amount(U)
+    si: Stock = reads_amount(U)
+    so: Stock = reads_amount(U)
+    proton_half = parameter(40 * U, within=(0.001, 1000))
+    ks = parameter(1 * U, within=(0.001, 1000))
     kp = parameter(0.7 * U, within=(0.001, 1000))
     kk = parameter(5 * U, within=(0.001, 1000))
     pair_rate = parameter(1 / T, nonnegative=True)
@@ -58,9 +71,12 @@ class PairedTrips(Component):
     kf = parameter(10 * U, within=(0.001, 1000))
     _free = (1 * U + hi + ho) / (1 * U + hi + ho + (hi * li + ho * lo) / (1 * U))
     _ready = pair_rate * active * _free * hi / (hi + 1 * U) * ho / (ho + 1 * U)
-    _in = 1 + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
+    _mono = si / ks * hi / (hi + proton_half)
+    _in = 1 + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
     _out = 1 + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
+    release = cycle(rate=2 * pair_rate * active * _free * hi / (hi + 1 * U) * _mono / _in,
+                    per_cycle=[move(1, si, so), move(2, hi, ho)], publish_extent=True)
     lactate_for_formate = cycle(rate=_scale * li / (1 * U) * fo / kf,
                                 per_cycle=[move(1, li, lo), move(1, fo, fi)], publish_extent=True)
     formate_for_lactate = cycle(rate=_scale * fi / kf * lo / (1 * U),
@@ -83,14 +99,16 @@ class PairedTrips(Component):
                            per_cycle=[move(1, ao, ai), move(1, fi, fo)], publish_extent=True)
 
 
+succ_out = cell.stock(cytosol, "succinate_outside", U)
 ac_out = cell.stock(cytosol, "acetate_outside", U)
 form_out = cell.stock(cytosol, "formate_outside", U)
 ket_out = cell.stock(cytosol, "acetoacetate_outside", U)
 route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_in, ho=mct.h_out,
                     ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out,
-                    pi=pyruvate, po=pyr_out)
+                    pi=pyruvate, po=pyr_out, si=succinate, so=succ_out)
 parts: tuple[Component, ...] = (
-    route, Access(pool=ac_out).named("external_acetate_access"),
+    route, Access(pool=succinate).named("cytosolic_succinate_access"),
+    Access(pool=ac_out).named("external_acetate_access"),
     Access(pool=form_out).named("external_formate_access"),
 )
-start: dict[Stock, Quantity] = {ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
+start: dict[Stock, Quantity] = {succ_out: 0 * U, ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
