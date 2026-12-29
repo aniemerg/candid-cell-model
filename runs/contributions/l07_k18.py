@@ -1,7 +1,8 @@
 """H3K18 acetylation gives a second signal to the existing YEATS4 pool.
 
 Q92793 IDA 587114 and mouse fibroblast work PMID 21131905 motivate
-CREBBP-dependent K18 writing. Count four K18 positions on the same four
+CREBBP-dependent K18 writing. Reserve 0.25 U for the disjoint K18/K23 cohort
+in l09_uhrf1. The remaining 3.75 U belong to the same four
 H3 equivalents. Compare 0.5 U of additional acetyl-CoA assigned to K18
 with the default no additional allocation. K27 retains its buffered
 allocation and SMAD-bound CREBBP is unavailable to both routes.
@@ -53,7 +54,7 @@ k18 = cell.stock(nucleus, "h3k18_free", U)
 k18ac = cell.stock(nucleus, "h3k18_ac", U)
 donor = cell.stock(nucleus, "k18_acetyl_coa", U)
 coa = cell.stock(nucleus, "k18_released_coa", U)
-start: dict[Stock, Quantity] = {k18: 4 * U, k18ac: 0 * U, donor: 0 * U, coa: 0 * U}
+start: dict[Stock, Quantity] = {k18: 3.75 * U, k18ac: 0 * U, donor: 0 * U, coa: 0 * U}
 writer = K18Writing(enzyme=ac.crebbp, acceptor=k18, marked=k18ac, donor=donor, coa=coa)
 reader = K18Recognition(
     signal=k18ac, free=ac.yeats4_free, docks=ac.free_ac_docks, bound=ac.yeats4_bound,
