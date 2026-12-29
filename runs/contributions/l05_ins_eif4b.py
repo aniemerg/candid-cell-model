@@ -15,10 +15,9 @@ including CLK2 intermediates. Two ATP per completion of AKT activation
 and one more per newly available eIF4B. No phosphate consumed from PIP3.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l04_brf1_akt import active as akt
 from runs.contributions.l04_clk2 import inactive
-from runs.contributions.l04_meis3 import precursor
 from runs.contributions.l06_linear import accessory
 from runs.contributions.l06_s6k2 import reserve
 from runs.contributions.l06_tek import pip3
@@ -30,12 +29,11 @@ from runs.protein_turnover import degradation, synthesis
 
 class InitiationSignal(Component):
     source = (
-        "Assume 1 T PDPK1 folding from MEIS3-responsive output. Rapid "
-        "membrane recruitment with negligible PIP3 depletion, half "
+        "Rapid membrane "
+        "recruitment with negligible PIP3 depletion, half "
         "occupancy at 0.5 U. Match S6K2 rate at unit kinase and ATP, "
         "and allow two reserve pools/T for both kinases together."
     )
-    new: Stock = reads_amount(U)
     pdpk: Stock = reads_amount(U)
     mtor: Stock = reads_amount(U)
     signal: Stock = reads_amount(U)
@@ -46,14 +44,12 @@ class InitiationSignal(Component):
     available: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
-    maturation = parameter(1 / T, nonnegative=True)
     prime = parameter(1 / (U * U * T), nonnegative=True)
     activate = parameter(1 / (U * U * T), nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(client, capacity=ceiling * client, grant=proportional)
     _recruited = signal / (0.5 * U + signal)
-    fold = flow(source=new, target=pdpk, rate=maturation * new)
     ser473 = cycle(rate=prime * mtor * bare * _recruited * atp,
                    per_cycle=[move(1, bare, primed), move(1, atp, adp)], publish_extent=True)
     thr308 = cycle(rate=activate * pdpk * primed * _recruited * atp,
@@ -65,7 +61,13 @@ class InitiationSignal(Component):
 pdpk = cell.stock(cytosol, "active_pdpk1", U)
 mtorc2 = cell.stock(cytosol, "active_mtorc2", U)
 primed = cell.stock(cytosol, "akt1_s473", U)
-route = InitiationSignal(new=precursor, pdpk=pdpk, mtor=mtorc2, signal=pip3,
+# The unconditional 1 T folding of the MEIS3 precursor that used to sit
+# in this component is replaced by the Ser241 activation-loop
+# phosphorylation of l10b_pdpk1_s241 (R-HSA-9860796, PMID 16780920),
+# which costs one ATP and is gated on PIP3 and the flow context. That
+# module imports the active kinase declared here and nothing is
+# imported back, so the one owner of that step now lives there.
+route = InitiationSignal(pdpk=pdpk, mtor=mtorc2, signal=pip3,
                          bare=inactive, primed=primed, kinase=akt, client=reserve,
                          available=accessory, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
