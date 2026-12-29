@@ -4,6 +4,7 @@ exchange through pores as in l10_nuclear_dtymk. Count dIDP + dITP
 + dIMP and ATP + ADP separately. Each hydrolysis releases one PPi.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l01_dctd import dtdp, dttp
 from runs.contributions.l02_glycan import kinase
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -55,8 +56,10 @@ class NuclearNmeExchange(Component):
     idp: Stock = reads_amount(U)
     ct: Stock = reads_amount(U)
     cd: Stock = reads_amount(U)
+    td: Stock = reads_amount(U)
+    tt: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _rate = turnover * sites / (1 * U + atp + adp + it + idp + ct + cd) / (1 * U)
+    _rate = turnover * sites / (1 * U + atp + adp + it + idp + ct + cd + td + tt) / (1 * U)
     charge_i = cycle(rate=_rate * atp * idp,
                      per_cycle=[move(1, atp, adp), move(1, idp, it)], publish_extent=True)
     return_i = cycle(rate=_rate * adp * it,
@@ -65,12 +68,19 @@ class NuclearNmeExchange(Component):
                      per_cycle=[move(1, atp, adp), move(1, cd, ct)], publish_extent=True)
     return_c = cycle(rate=_rate * adp * ct,
                      per_cycle=[move(1, adp, atp), move(1, ct, cd)], publish_extent=True)
+    # MAR07887 RHEA:27685. At equal DTYMK input compare dTTP available
+    # to RRM1 with and without CDP occupancy. Preserve dTDP + dTTP.
+    charge_t = cycle(rate=_rate * atp * td,
+                     per_cycle=[move(1, atp, adp), move(1, td, tt)], publish_extent=True)
+    return_t = cycle(rate=_rate * adp * tt,
+                     per_cycle=[move(1, adp, atp), move(1, tt, td)], publish_extent=True)
 
 
 local = cell.stock(nucleus, "active_nme_ndpk", U)
 dimp, didp, ditp = (cell.stock(cytosol, name, U) for name in ("dimp", "didp", "ditp"))
 partition = NmePartition(free=kinase, local=local)
-route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp, ct=ctp, cd=cdp)
+route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp,
+                           ct=ctp, cd=cdp, td=dtdp, tt=dttp)
 parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
