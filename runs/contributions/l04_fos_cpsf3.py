@@ -4,8 +4,9 @@ R-HSA-9970141 models core CPA recruitment to a capped A complex.
 Pool prior capping and early spliceosome assembly into formation
 of a CBC and U2-bearing precursor. Use one assembled CPSF unit,
 one CPSF6-containing CFIm and one CstF hexamer per CPA. Other splice
-factors are buffered. Fold splice completion, CBC exchange and
-recycling into cleavage. Include each reserved factor in its total.
+factors are buffered. Resolve post-tail recycling per R-HSA-9970428.
+Pool subsequent splice completion and CBC dissociation into export
+competence. Assume rapid core ubiquitin reset and PP1 exchange. Include each reserved factor in its total.
 
 R-HSA-9970193. Human RBBP6 data (PMC4201286) support efficient
 processing of AU-rich FOS RNA. Depletion increased distal usage
@@ -44,6 +45,12 @@ class DistalCleavage(Component):
     atp: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
+    primer: Stock = reads_amount(U)
+    coated: Stock = reads_amount(U)
+    tailed: Stock = reads_amount(U)
+    pabpn1: Stock = reads_amount(U)
+    ppi: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
     cleaved: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     recognition = parameter(1 / (U * U * T), nonnegative=True)
@@ -71,8 +78,24 @@ class DistalCleavage(Component):
     )
     cut = cycle(
         rate=activity * assembled,
-        per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, complex_pool),
-                   form(1, factor), form(1, pap), form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
+        per_cycle=[move(1, assembled, cleaved), form(1, fragment)], publish_extent=True,
+    )
+    # Bound PAPOLA is already included in every post-cleavage unit.
+    # Borrow the 10 + 240 residue tail from l04_cpsf6. Assume 1 T per
+    # stage at unit ATP or PABPN1 and one PABPN1 complement per tail.
+    addition = parameter(1 / (U * T), nonnegative=True)
+    recycling = parameter(1 / T, nonnegative=True)
+    prime = cycle(rate=addition * cleaved * atp,
+                  per_cycle=[move(1, cleaved, primer), spend(10, atp), form(10, ppi)])
+    coat = cycle(rate=association * primer * pabpn1,
+                 per_cycle=[move(1, primer, coated), spend(1, pabpn1)])
+    extend = cycle(rate=addition * coated * atp,
+                   per_cycle=[move(1, coated, tailed), spend(240, atp), form(240, ppi)])
+    release = cycle(
+        rate=recycling * tailed,
+        per_cycle=[move(1, tailed, ready), form(1, complex_pool), form(1, factor),
+                   form(1, pap), form(1, cfii), form(1, cbc), form(1, u2), form(1, pabpn1)],
+        publish_extent=True,
     )
 
 
@@ -83,18 +106,19 @@ assembled = cell.stock(nucleus, "fos_core_cpa_a_complex", U)
 cleaved = cell.stock(nucleus, "fos_distal_cut", U)
 fragment = cell.stock(nucleus, "fos_downstream_fragment", U)
 primer = cell.stock(nucleus, "fos_distal_a10", U)
+coated = cell.stock(nucleus, "fos_distal_a10_pabpn1", U)
+tailed = cell.stock(nucleus, "fos_distal_a250_cpa", U)
 ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
     Access(pool=assembled).named("fos_complete_cpa_access"),
     Access(pool=processing.papola).named("free_papola_access"),
     DistalCleavage(pap=processing.papola, atp=energy.atp_c, complex_pool=core, factor=rbbp6, precursor=locus.rna,
                    cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, assembled=assembled,
-                   cfii=dimer, cleaved=cleaved, fragment=fragment),
-    processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,
-                                    ready=ready, binder=paxt.pabpn1, atp=energy.atp_c,
-                                    ppi=products.ppi).named("fos_papola"),
+                   cfii=dimer, cleaved=cleaved, fragment=fragment, primer=primer, coated=coated,
+                   tailed=tailed, pabpn1=paxt.pabpn1, ppi=products.ppi, ready=ready),
+    Access(pool=paxt.pabpn1).named("free_pabpn1_access"),
 )
 start: dict[Stock, Quantity] = {
     partial: 0 * U, rbbp6: 1 * U, early: 0 * U, assembled: 0 * U, cleaved: 0 * U,
-    fragment: 0 * U, primer: 0 * U, ready: 0 * U,
+    coated: 0 * U, tailed: 0 * U, fragment: 0 * U, primer: 0 * U, ready: 0 * U,
 }
