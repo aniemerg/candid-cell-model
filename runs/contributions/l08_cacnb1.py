@@ -10,7 +10,7 @@ inactivation and gains one processed pair at completion. Track bath
 Ca uptake separately from store Ca release. Stable channel proteins
 during the pulse. No cardiac activation inferred.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend
 from runs.contributions import l03_cav11 as muscle
 from runs.contributions.l01_cacnb2 import auxiliary
 from runs.contributions.l09_turnover import Access
@@ -40,6 +40,32 @@ class SkeletalCore(Component):
                    per_cycle=[move(1, delivered, complete), spend(1, auxiliary)], publish_extent=True)
 
 
+class DeltaOneSensor(Component):
+    source = (
+        "Assume fourfold faster sensor movement than pore opening. Use "
+        "l03_cav11 for all recruited RyR1 release and termination. RyR1 activation is independent "
+        "of Ca influx. The implicit voltage clamp supports inward current."
+    )
+    shut: Stock = reads_amount(U)
+    triggered: Stock = reads_amount(U)
+    conducting: Stock = reads_amount(U)
+    inactive: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    releasing: Stock = reads_amount(U)
+    outside: Stock = reads_amount(U)
+    inside: Stock = reads_amount(U)
+    sensing = parameter(2 / T, nonnegative=True)
+    opening = parameter(0.5 / T, nonnegative=True)
+    closure = parameter(1 / T, nonnegative=True)
+    entry = parameter(0.5 / (U * T), nonnegative=True)
+    coupling = parameter(2 / (U * T), nonnegative=True)
+    sense = flow(source=shut, target=triggered, rate=sensing * shut)
+    activate = flow(source=triggered, target=conducting, rate=opening * triggered)
+    close = flow(source=conducting, target=inactive, rate=closure * conducting)
+    influx = flow(source=outside, target=inside, rate=entry * conducting * outside, publish_total=True)
+    recruit = flow(source=available, target=releasing, rate=coupling * (triggered + conducting) * available)
+
+
 core, loaded, outbound, golgi, complete, shut, triggered, opened, inactive = states = tuple(
     cell.stock(cytosol, "cav11_d1_" + name, U) for name in (
         "core", "loaded", "outbound", "golgi", "complete", "shut", "triggered", "open", "inactive",
@@ -54,10 +80,10 @@ parts: tuple[Component, ...] = (
     muscle.coat.Budding(cargo=core, capacity=muscle.coat.free, loaded=loaded,
                         outbound=outbound, arrived=golgi).named("cav11_d1_export"),
     muscle.coat.SurfaceDelivery(arrived=complete, exposed=shut).named("cav11_d1_delivery"),
-    muscle.SkeletalActivation(
+    DeltaOneSensor(
         shut=shut, triggered=triggered, conducting=opened, inactive=inactive,
-        available=muscle.ready, releasing=muscle.releasing, spent=muscle.spent,
-        outside=muscle.bath, inside=muscle.calcium, store=muscle.stored,
+        available=muscle.ready, releasing=muscle.releasing,
+        outside=muscle.bath, inside=muscle.calcium,
     ).named("cav11_d1_activation"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
