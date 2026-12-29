@@ -5,6 +5,13 @@ electroneutral cation pair, omitting the proposed extra proton.
 Unlike ornithine/citrulline exchange neither substrate is neutral.
 Use the existing ORC2 carrier and distinguish it from SLC25A29.
 
+MAR06321 allows lysine exit with an empty external amino acid site.
+PMID 10417335 shows lysine/proton exchange in rat liver carrier.
+Assume this mode for human ORC2 based on the unidirectional
+transport in PMID 12807890. Each lysine passing to KARS1 without
+an amino acid partner costs one gradient equivalent otherwise
+available for ATP synthesis. Use the short inward proton drive only.
+
 MAR06305 pairs inward citrulline and proton with outward lysine.
 Compare ASS1 access as matrix lysine rises. Each citrulline
 diverted to the matrix frees one cytosolic lysine.
@@ -52,8 +59,9 @@ class ArginineEntry(Component):
     drive: Stock = reads_amount(U)
     cc: Stock = reads_amount(U)
     cm: Stock = reads_amount(U)
-    # Assume saturating
-    # proton permission at 1 U of the common gradient.
+    # Assume half-maximal proton dependence at 1 U of common gradient.
+    # Illustrative slow mode, one tenth of loaded countertransport.
+    proton_mode = parameter(0.1, within=(0, 1))
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.4 * U, within=(0.001, 1000))
     _available = carrier * (0.4 * U) / (0.4 * U + orn)
@@ -67,6 +75,8 @@ class ArginineEntry(Component):
     _inner = half + _arg * am + _lys * lm + om
     _base = turnover * _available / _outer / _inner
     _rate = _base * _lys
+    lys_exit = cycle(rate=_rate * proton_mode * half * lm * drive / (1 * U + drive),
+                     per_cycle=[move(1, lm, lc), spend(1, drive)], publish_extent=True)
     cit_in = cycle(rate=_rate * _cit * cc * lm * drive / (1 * U + drive),
                    per_cycle=[move(1, cc, cm), move(1, lm, lc), spend(1, drive)],
                    publish_extent=True)
