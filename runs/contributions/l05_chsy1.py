@@ -14,6 +14,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l01_galnt1 import donor as galnac
 from runs.contributions.l01_has1 import uronate
 from runs.contributions.l03_dystroglycan import udp
 
@@ -43,7 +44,6 @@ class ChondroitinPolymerase(Component):
 active = cell.stock(cytosol, "golgi_chsy1_chpf", U)
 gal_end = cell.stock(cytosol, "golgi_cs_galnac_ends", U)
 acid_end = cell.stock(cytosol, "golgi_cs_glca_ends", U)
-galnac = cell.stock(cytosol, "golgi_udp_galnac", U)
 reaction = ChondroitinPolymerase(
     active=active,
     gal_end=gal_end,
@@ -62,5 +62,4 @@ start: dict[Stock, Quantity] = {
     active: 1 * U,
     gal_end: 1 * U,
     acid_end: 0 * U,
-    galnac: 1 * U,
 }
