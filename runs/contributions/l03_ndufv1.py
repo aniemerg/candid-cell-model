@@ -6,6 +6,7 @@ pulse route, leaving existing background complex supply intact.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_ndufs2 import rest
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -35,5 +36,11 @@ allocate = ComplementarySet(loaded=loaded, partners=partners, complete=rest)
 # Avoid transferring them to free V1 or repeating assembled loss.
 # With Q/ND1 available, compare 0 vs 1 U loaded V1 per partner.
 # Each extra set sequesters one V1 through eventual core retirement.
-parts: tuple[Component, ...] = (allocate,)
+# The unaided join here and the NDUFAF2 route in l02_ndufaf2 both draw
+# on loaded V1 and on the waiting sets.
+parts: tuple[Component, ...] = (
+    allocate,
+    Access(pool=loaded).named("loaded_ndufv1_access"),
+    Access(pool=partners).named("sets_before_ndufv1_access"),
+)
 start: dict[Stock, Quantity] = {loaded: 0 * U, partners: 0 * U}
