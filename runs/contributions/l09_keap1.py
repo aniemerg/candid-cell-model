@@ -54,6 +54,10 @@ engage = Engagement(ligase=ligase, factor=factor, single=single, double=double,
                     package=donor, tagged=tagged)
 parts: tuple[Component, ...] = (
     engage, p.Access(pool=ligase).named("keap1_access"), p.Access(pool=single).named("keap1_open_access"),
+    # KEAP1 engagement here, the CACUL1 pause, the p300 acetylation of
+    # l07_chd6 and the ATF4 dimer of l04_atf4_nfe2l2 all draw the free
+    # factor, so its one policy sits here with the owner.
+    p.Access(pool=factor).named("available_nfe2l2_access"),
     degradation(ligase, 0.1 / T, source="Assume 10 T free lifetime as for FEM1A."),
     Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_nfe2l2"),
     p.Process(bound=occupied, free=p.free, products=products).named("process_nfe2l2"),
