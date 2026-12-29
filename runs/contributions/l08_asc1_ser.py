@@ -14,6 +14,13 @@ MAR08734 adds D-serine. At fixed inside D-serine from SRR compare
 GluD2 opening with and without bath glycine. One D-serine appears
 outside per glycine entering, before racemization or elimination.
 
+MAR05091. Asc-1 substrate specificity (Fukasawa and Nakauchi
+et al., 2000) includes L-threonine. Select 10 µM in the reported
+small neutral substrate range of roughly 5–20 µM, giving 0.5 U
+at the alanine reference scale. Compare SNAT2 and TARS1 under
+different glycine gradients. Each incoming threonine releases
+a glycine without sodium expenditure by this route.
+
 Reserve the nominal glycine/alanine occupancy of l11_asc1 first.
 Apply the same remainder to both orientations here. This kinetic
 priority is illustrative. Use its heterodimer supply and loss.
@@ -21,6 +28,7 @@ priority is illustrative. Use its heterodimer supply and loss.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_asct1 import serine, outside as ser_out
+from runs.contributions.l06_snat2 import thr, outside as thr_out
 from runs.contributions.l08_grid2 import outside as ds_out
 from runs.contributions.l10_srr import d_serine
 from runs.contributions.l09_turnover import Access
@@ -52,6 +60,9 @@ class AscSerine(Component):
     do: Stock = reads_amount(U)
     ri: Stock = reads_amount(U)
     ro: Stock = reads_amount(U)
+    ti: Stock = reads_amount(U)
+    to: Stock = reads_amount(U)
+    thr_half = parameter(0.5 * U, within=(0.001, 1000))
     # Fukasawa et al. (2000), heterologous Asc-1 D-serine Km ~50 µM.
     # Proxy for both faces at 1 mM/U as for SRR. These ligand-specific
     # response scales describe occupancy, not absolute cell volumes.
@@ -65,9 +76,15 @@ class AscSerine(Component):
     _ai = ai / (0.458 * U)
     _ao = ao / (0.458 * U)
     _used = (_gi * _ao + _go * _ai) / (1 + _gi + _ai) / (1 + _go + _ao)
-    _scale = turnover * active * (1 - _used) / (1 + _gi + si / half + di / d_half + ri / ds_half) / (
-        1 + _go + so / half + do / d_half + ro / ds_half
+    _scale = turnover * active * (1 - _used) / (
+        1 + _gi + si / half + di / d_half + ri / ds_half + ti / thr_half
+    ) / (
+        1 + _go + so / half + do / d_half + ro / ds_half + to / thr_half
     )
+    import_thr = cycle(rate=_scale * _gi * to / thr_half,
+                       per_cycle=[move(1, gi, go), move(1, to, ti)], publish_extent=True)
+    export_thr = cycle(rate=_scale * _go * ti / thr_half,
+                       per_cycle=[move(1, go, gi), move(1, ti, to)], publish_extent=True)
     import_ds = cycle(rate=_scale * _gi * ro / ds_half,
                       per_cycle=[move(1, gi, go), move(1, ro, ri)], publish_extent=True)
     export_ds = cycle(rate=_scale * _go * ri / ds_half,
@@ -83,6 +100,9 @@ class AscSerine(Component):
 
 
 route = AscSerine(active=carrier, gi=glycine, go=outside, ai=alanine, ao=outside_ala, si=serine, so=ser_out,
-                  di=d_in, do=d_out, ri=d_serine, ro=ds_out)
-parts: tuple[Component, ...] = (route, Access(pool=ser_out).named("outside_serine_access"))
+                  di=d_in, do=d_out, ri=d_serine, ro=ds_out, ti=thr, to=thr_out)
+parts: tuple[Component, ...] = (
+    route, Access(pool=ser_out).named("outside_serine_access"),
+    Access(pool=thr_out).named("outside_threonine_access"),
+)
 start: dict[Stock, Quantity] = {d_in: 0 * U, d_out: 0 * U}
