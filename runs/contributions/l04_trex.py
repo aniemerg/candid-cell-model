@@ -11,13 +11,13 @@ Assign one available complex per RNA until pore delivery and immediate
 passage, pooling downstream export and return. At unit availability the
 assumed capture and delivery delays of 0.5 T each preserve the prior mean
 1 T transit without competition. The 2/T access ceiling models finite
-cargo throughput. Changing the available cohort also changes the time
-left for WMM to act on unbound RNA. No physical calibration is implied.
+cargo throughput. Upstream cleavage ends the interval
+available for WMM to act. No physical calibration is implied.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
-from runs.contributions import l04_minor_activation as minor, l04_wmm as wmm
+from runs.contributions import l04_cpsf6 as processing, l04_wmm as wmm
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -52,10 +52,10 @@ free = cell.stock(nucleus, "available_trex2", U)
 plain_bound = cell.stock(nucleus, "trex2_minor_plain", U)
 marked_bound = cell.stock(nucleus, "trex2_minor_m6a", U)
 plain = PoreDelivery(
-    available=free, mature=minor.joined, carried=plain_bound, exported=wmm.plain,
+    available=free, mature=processing.plain_ready, carried=plain_bound, exported=wmm.plain,
 ).named("trex2_plain")
 marked = PoreDelivery(
-    available=free, mature=wmm.tagged, carried=marked_bound, exported=wmm.marked,
+    available=free, mature=processing.marked_ready, carried=marked_bound, exported=wmm.marked,
 ).named("trex2_marked")
 parts: tuple[Component, ...] = (TrexAccess(available=free), plain, marked)
 start: dict[Stock, Quantity] = {free: 1 * U, plain_bound: 0 * U, marked_bound: 0 * U}
