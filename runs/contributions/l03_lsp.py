@@ -33,6 +33,7 @@ class LightInitiation(Component):
     polymerase: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     opener: Stock = reads_amount(U)
+    closed: Stock = reads_amount(U)
     complexed: Stock = reads_amount(U)
     five: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
@@ -51,8 +52,16 @@ class LightInitiation(Component):
                     per_cycle=[move(1, occupied, docked), spend(1, polymerase)], publish_extent=True)
     unbind = cycle(rate=release * docked,
                    per_cycle=[move(1, docked, occupied), form(1, polymerase)])
-    open_lsp = cycle(rate=binding * docked * opener,
-                     per_cycle=[move(1, docked, complexed), spend(1, opener)], publish_extent=True)
+    # R-HSA-9986213, PMIDs 29149603 and 27903899. Distinguish
+    # engagement from DNA opening. Assume the same off rate as
+    # POLRMT and one T for melting. No separate ATPase debit.
+    melt = parameter(1 / T, nonnegative=True)
+    capture = cycle(rate=binding * docked * opener,
+                    per_cycle=[move(1, docked, closed), spend(1, opener)], publish_extent=True)
+    reject = cycle(rate=release * closed,
+                   per_cycle=[move(1, closed, docked), form(1, opener)])
+    open_lsp = cycle(rate=melt * closed,
+                     per_cycle=[move(1, closed, complexed)], publish_extent=True)
     # R-HSA-9985666, PMID 40712587. Leave TFAM on DNA after
     # disengagement. Count only initiation PPi from buffered NTPs.
     # The initiating nucleotide retains its triphosphate. Select
@@ -112,6 +121,7 @@ class TefmElongation(Component):
 contact = cell.stock(matrix, "tefm_polrmt_at_mterf1", U)
 beyond = cell.stock(matrix, "tefm_antisense_rrna_polrmt", U)
 five = cell.stock(matrix, "polrmt_tfb2m_five_nt", U)
+closed = cell.stock(matrix, "tfam_lsp_polrmt_tfb2m_closed", U)
 docked = cell.stock(matrix, "tfam_lsp_polrmt", U)
 factor = cell.stock(matrix, "free_tefm_dimer", U)
 assisted = cell.stock(matrix, "tefm_light_elongating_polrmt", U)
@@ -123,7 +133,8 @@ site, occupied, complexed, elongating = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=docked).named("lsp_opening_access"),
-    LightInitiation(five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
+    Access(pool=closed).named("tfb2m_opening_access"),
+    LightInitiation(closed=closed, five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
                    short=short, contact=contact, clear=vacant, barrier=roadblock,
@@ -138,10 +149,12 @@ parts: tuple[Component, ...] = (
     Access(pool=polrmt).named("polrmt_initiation_access"),
 )
 # Compare Glu processing and available polymerase as TFAM varies.
-# Site total includes occupied, docked and complexed, each protecting
+# Site total includes occupied, docked, closed and complexed, each protecting
 # one TFAM. Limiting TFB2M can now withhold POLRMT from MRPL12
 # without making the Glu-ND6 transcript.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, complexed, elongating)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, closed, complexed, elongating)}
+# Closed and open complexes plus the five-base intermediate each
+# withhold one TFB2M from the minor 12S methylation route.
 # Compare short RNA and Glu-ND6 output across TEFM amounts.
 # Each assisted state holds one POLRMT and two TEFM chains.
 # Slower extension retains TFB2M and POLRMT in five, reducing
