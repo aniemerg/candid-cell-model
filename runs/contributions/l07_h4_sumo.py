@@ -15,21 +15,23 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l07_cbx4_sumo import HDACCapture, hdac
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l09_arf import charged, free, released
+from runs.contributions.l10_senp import senp2
 from runs.nuclear_inventory import cell, nucleus
 
 
 class H4Conjugation(Component):
-    source = "Assume direct transfer at 1/T at unit loaded E2 and ARF 0.5/T pooled editing."
+    source = "Assume direct transfer at 1/T at unit loaded E2 and 0.5/T editing at reference SENP2."
     substrate: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     sumo: Stock = reads_amount(U)
     k = parameter(1 / (U * T), nonnegative=True)
-    off = parameter(0.5 / T, nonnegative=True)
+    protease: Stock = reads_amount(U)
+    off = parameter(1 / (U * T), nonnegative=True)
     tag = cycle(rate=k * loaded * substrate,
                 per_cycle=[move(1, substrate, tagged), move(1, loaded, spent)], publish_extent=True)
-    edit = cycle(rate=off * tagged, per_cycle=[move(1, tagged, substrate), form(1, sumo)])
+    edit = cycle(rate=off * protease * tagged, per_cycle=[move(1, tagged, substrate), form(1, sumo)])
 
 
 class H4Capture(HDACCapture):
@@ -40,7 +42,7 @@ site = cell.stock(nucleus, "h4_sumo_acceptor", U)
 tagged = cell.stock(nucleus, "sumo1_h4", U)
 bound = cell.stock(nucleus, "sumo1_h4_hdac1", U)
 parts: tuple[Component, ...] = (
-    H4Conjugation(substrate=site, tagged=tagged, loaded=charged, spent=free, sumo=released),
+    H4Conjugation(substrate=site, tagged=tagged, loaded=charged, spent=free, sumo=released, protease=senp2),
     H4Capture(scaffold=tagged, partner=hdac, assembled=bound),
     RemodelerAccess(pool=tagged).named("sumo_h4_access"),
 )
