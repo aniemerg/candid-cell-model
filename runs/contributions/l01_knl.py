@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dynactin import dynactin
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -82,7 +83,10 @@ loading = CoronaLoading(sites=sites, scaffold=dynactin, loaded=corona)
 capture = KinetochoreCapture(
     scaffold=dynactin, loaded=corona, knl=knl, assembled=kmn, attached=attached, bypass=bypass,
 )
-parts: tuple[Component, ...] = (loading, capture)
+# l01_rzz docks RZZ on bare sites beside corona loading.
+parts: tuple[Component, ...] = (
+    loading, capture, Access(pool=sites).named("mis12_ndc80_sites_access"),
+)
 # Synthetic unit KNL1 capacity available when sites are supplied.
 start: dict[Stock, Quantity] = {
     sites: 0 * U, knl: 1 * U, corona: 0 * U, kmn: 0 * U, attached: 0 * U, bypass: 0 * U,
