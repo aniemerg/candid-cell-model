@@ -50,6 +50,8 @@ parts: tuple[Component, ...] = (
     HEBInhibition(scaffold=inhibitor, partner=heb, assembled=held),
     RemodelerAccess(pool=inhibitor).named("id2_access"),
     RemodelerAccess(pool=rp58).named("rp58_access"),
+    # RP58 and EGR2 (l04_id2_egr2) both draw the vacant promoter.
+    RemodelerAccess(pool=vacant).named("id2_promoter_access"),
     synthesis(rp58, 0 * U / T, source="Optional nuclear RP58 input during myogenesis."),
     degradation(rp58, 0.1 / T, source="Borrow free MyoD lifetime of 10 T."),
     degradation(inhibitor, 0.1 / T, source="Match HEB free lifetime of 10 T."),
