@@ -114,6 +114,8 @@ parts: tuple[Component, ...] = (
     writer, AxinCommitment(ligase=ligase, client=poly, bound=docked, donor=donor, tagged=tagged),
     # Free RNF146 is now drawn by docking and by its first-order loss.
     Access(pool=ligase).named("l09b_rnf146_access"),
+    # Active TNKS has a second draw from self-marking in l09_rnf146_tnks. One policy, here.
+    Access(pool=tnks).named("l09b_active_tnks_access"),
     Delivery(extracted=tagged, available=free, occupied=occupied).named("deliver_axin"),
     # l09_usp34_par_axin strips the RNF146 tag beside proteasome delivery. One policy, here.
     Access(pool=tagged).named("tagged_axin_di_adpr_access"),
