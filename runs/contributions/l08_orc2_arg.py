@@ -12,6 +12,11 @@ transport in PMID 12807890. Each lysine passing to KARS1 without
 an amino acid partner costs one gradient equivalent otherwise
 available for ATP synthesis. Use the short inward proton drive only.
 
+MAR06315. Histidine is modeled as neutral in the existing
+ORC2 pulse. Pair its movement with the same proton equivalent
+as citrulline so the two cancel on this branch. Compare HARS2
+charging as cytosolic citrulline rises at fixed free histidine.
+One histidine returning to cytosol releases one citrulline to OTC.
 MAR06311 adds citrulline entry against arginine and its return.
 Include the inverse lysine limb of MAR06305. Use one proton
 equivalent moving with neutral citrulline, as in ORC1, to balance
@@ -77,11 +82,15 @@ class ArginineEntry(Component):
     _hist = half / (1.28 * U)
     _cit = half / (8.1 * U)
     _outer = half + _arg * ac + _hist * hc + _lys * lc + _cit * cc
-    _inner = half + _arg * am + _lys * lm + om + _cit * cm
+    _inner = half + _arg * am + _lys * lm + om + _cit * cm + _hist * hm
     _base = turnover * _available / _outer / _inner
     _rate = _base * _lys
     lys_exit = cycle(rate=_rate * proton_mode * half * lm * drive / (1 * U + drive),
                      per_cycle=[move(1, lm, lc), spend(1, drive)], publish_extent=True)
+    his_cit_in = cycle(rate=_base * _cit * cc * _hist * hm,
+                       per_cycle=[move(1, cc, cm), move(1, hm, hc)], publish_extent=True)
+    his_cit_out = cycle(rate=_base * _cit * cm * _hist * hc,
+                        per_cycle=[move(1, cm, cc), move(1, hc, hm)], publish_extent=True)
     _cit_in = _base * _cit * cc * drive / (1 * U + drive)
     _cit_out = _base * _cit * cm * (1 * U) / (1 * U + drive)
     arg_cit_in = cycle(rate=_cit_in * _arg * am,
@@ -113,5 +122,6 @@ class ArginineEntry(Component):
 route = ArginineEntry(carrier=active, orn=outside, om=inside, ac=arg_c, am=arg_m, lc=lys_c, lm=lysine,
                       hc=his, hm=his_m, drive=gradient, cc=citrulline, cm=cit_m)
 parts: tuple[Component, ...] = (route, Access(pool=citrulline).named("cytosolic_citrulline_access"),
+                               Access(pool=his_m).named("matrix_histidine_access"),
                                Access(pool=arg_m).named("matrix_free_arg_access"))
 start: dict[Stock, Quantity] = {}
