@@ -2,8 +2,8 @@
 
 CPX-9021 roster and Complex properties: one common set represents two
 copies each of the 13 shared subunits, completed by two PSMA7 or two
-PSMA8. No hybrid or postassembly exchange. Assume maturation and 19S
-availability for both cohorts. The pre-existing nuclear pool stays intact.
+PSMA8. No hybrid or postassembly exchange. Share 19S cap supply
+with standard cytosolic cores. The pre-existing nuclear pool stays intact.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -11,14 +11,14 @@ from runs.contributions import l09_spop as n, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.nuclear_inventory import cell, nucleus
 from runs.expression_inventory import cytosol
-from runs.contributions.l09_psmg3 import available, support, pomp, fragments
+from runs.contributions.l09_psmg3 import available, support, pomp, fragments, cap, psmd5, psmd10, paaf1
 from runs.protein_turnover import degradation
 
 
 # R-HSA-9908764. Count one matched pair of outer rings plus
 # reserved beta kits. Assume rapid access of assembly inputs to
 # the cytosolic chaperones and immediate nuclear delivery on
-# maturation. The nuclear index of the input kits labels their
+# capping. The nuclear index of the input kits labels their
 # destination. Apply the same assumption to both variants.
 class CoreCompletion(Component):
     source = (
@@ -72,6 +72,27 @@ class CoreCompletion(Component):
     )
 
 
+class NuclearCapping(Component):
+    source = (
+        "R-HSA-9908800, PMID 35377789. Assume one 19S cap sufficient "
+        "per new core, matched 1/(U T) association for both variants "
+        "as in l09_psmg3. Omit any intrinsic PSMA8 advantage. Return "
+        "one S5b, p28 and Rpn14 with each engagement."
+    )
+    core: Stock = reads_amount(U)
+    cap: Stock = reads_amount(U)
+    slots: Stock = reads_amount(U)
+    s5b: Stock = reads_amount(U)
+    p28: Stock = reads_amount(U)
+    rpn14: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    engage = cycle(rate=association * cap * core,
+                   per_cycle=[spend(1, cap), spend(1, core), form(1, slots),
+                              form(1, s5b), form(1, p28), form(1, rpn14)], publish_extent=True)
+
+
+ordinary_core = cell.stock(cytosol, "uncapped_reserved_psma7_core", U)
+alternate_core = cell.stock(cytosol, "uncapped_reserved_psma8_core", U)
 common = cell.stock(nucleus, "shared_26_subunit_sets", U)
 standard = cell.stock(nucleus, "assembly_ready_psma7", U)
 variant = cell.stock(nucleus, "assembly_ready_psma8", U)
@@ -86,11 +107,11 @@ variant_inner = cell.stock(cytosol, "paired_psma8_inner_rings", U)
 constitutive = CoreCompletion(
     factor=pomp, fragments=fragments, inner=standard_inner, half=standard_half,
     pac12=support, pac34=available, rings=ordinary,
-    common=common, alpha=standard, assembled=n.nuclear_slots,
+    common=common, alpha=standard, assembled=ordinary_core,
 ).named("constitutive_20s")
 specialized = CoreCompletion(factor=pomp, fragments=fragments, inner=variant_inner, half=variant_half,
                              pac12=support, pac34=available, rings=alternate,
-                             common=common, alpha=variant, assembled=free).named("spermatoproteasome")
+                             common=common, alpha=variant, assembled=alternate_core).named("spermatoproteasome")
 # PMID 35377789 found preferential 19S binding and higher peptide
 # activities in vitro. Keep encounter and processing parameters separate
 # but initially matched: no measured advantage for whole tagged DAXX.
@@ -99,14 +120,19 @@ delivery = Delivery(extracted=n.tagged, available=free, occupied=occupied).named
 processing = p.Process(bound=occupied, free=free, products=n.products).named("process_s20s_daxx")
 parts: tuple[Component, ...] = (
     constitutive, specialized, delivery, processing,
+    p.Access(pool=cap).named("shared_19s_access"),
+    *(NuclearCapping(core=c, slots=s, cap=cap, s5b=psmd5, p28=psmd10, rpn14=paaf1).named(label)
+      for c, s, label in ((ordinary_core, n.nuclear_slots, "cap_reserved_psma7"),
+                          (alternate_core, free, "cap_reserved_psma8"))),
     p.Access(pool=common).named("common_20s_access"),
     p.Access(pool=n.tagged).named("daxx_core_access"),
     p.Access(pool=free).named("s20s_free_access"),
     degradation(free, 0.01 / T, source="Assume slow 100 T idle lifetime, occupied cores protected."),
 )
 # Supply common sets with either or both alpha pulses. Trace each route via
-# finish.extent. Free plus occupied plus retired equals specialized completion.
+# finish.extent. Uncapped plus free plus occupied plus retired equals specialized completion.
 start: dict[Stock, Quantity] = {
+    ordinary_core: 0 * U, alternate_core: 0 * U,
     standard_half: 0 * U, variant_half: 0 * U,
     ordinary: 0 * U, alternate: 0 * U, standard_inner: 0 * U, variant_inner: 0 * U,
     common: 0 * U, standard: 0 * U, variant: 0 * U, free: 0 * U, occupied: 0 * U,
