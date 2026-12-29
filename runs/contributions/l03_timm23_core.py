@@ -9,10 +9,14 @@ TM conduction role for any individual chain.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions import translation as tr
+from runs.contributions.l03_timm23_import import inserted as timm23
+from runs.contributions.l03_tom_transit import TomTransit, free as tom
+from runs.protein_turnover import degradation
 from runs.contributions.l03_p5cs import slots
 from runs.contributions.l03_timm23_sort import free as sorting
 from runs.contributions.l09_turnover import Access
-from runs.expression_inventory import matrix
+from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 
 
@@ -47,13 +51,37 @@ class Allocation(Component):
                      publish_extent=True)
 
 
-timm23, timm17b, timm50, core, lateral, pam = (
+timm17b, timm50, core, lateral, pam = (
     cell.stock(matrix, name, U) for name in (
-        "inserted_timm23", "inserted_timm17b", "inserted_timm50", "unallocated_tim23_core",
+        "inserted_timm17b", "inserted_timm50", "unallocated_tim23_core",
         "timm21_romo1_sort_set", "timm44_pam16_dnajc19_set",
     )
 )
+class ReceptorSorting(TomTransit):
+    source = (
+        "Q3ZCQ8 mitochondrial receptor only. Assume lateral insertion "
+        "by pre-existing SORT at permissive potential and rapid "
+        "processing. Use COX4I1 capture and exit rates. No inferred "
+        "phosphatase reaction or nuclear isoform contribution."
+    )
+
+
+message, engaged, precursor, outer = (
+    cell.stock(cytosol, "timm50_" + name, U) for name in ("mrna", "ribosomes", "precursor", "tom_bound")
+)
+ims = cell.stock(matrix, "ims_pre_timm50", U)
+inner = cell.stock(matrix, "sort_bound_timm50", U)
+# PMID 29449567 row 4881. Approximate unassembled loss with
+# nondividing hepatocyte total half-life at illustrative 10 min/T.
+loss = 0.693147 / (95.4135 * 6 * T)
 parts: tuple[Component, ...] = (
+    tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_timm50"),
+    TomTransit(pore=tom, cargo=precursor, engaged=outer, delivered=ims).named("timm50_passage"),
+    ReceptorSorting(pore=sorting, cargo=ims, engaged=inner, delivered=timm50),
+    Access(pool=sorting).named("timm23_free_sort_access"),
+    Access(pool=timm23).named("inserted_timm23_access"),
+    Access(pool=timm50).named("inserted_timm50_access"),
+    degradation(timm50, loss, source="Mean of 91.979 and 98.848 h as free TIMM50 proxy."),
     CoreAssembly(channel=timm23, partner=timm17b, receptor=timm50, core=core),
     Access(pool=core).named("tim23_core_access"),
     Allocation(core=core, set_available=lateral, competent=sorting).named("tim23_sort_allocation"),
@@ -63,4 +91,5 @@ parts: tuple[Component, ...] = (
 # with ATP5F1B import. Count one core per newly allocated slot
 # even while cargo-bound. PMID 35579278 row 2145 total protein
 # cannot identify the preinserted unassembled fraction.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (timm23, timm17b, timm50, core, lateral, pam)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (timm17b, timm50, core, lateral, pam)}
+start.update({s: 0 * U for s in (message, engaged, precursor, outer, ims, inner)})
