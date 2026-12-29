@@ -6,6 +6,7 @@ C841-unmarked input is assumed already complete at helix 45.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_nsun4 import unmarked
 from runs.expression_inventory import matrix
@@ -44,15 +45,30 @@ steps = tuple(
                   product=target).named(f"tfb1m_transfer_{i+1}")
     for i, target in enumerate((*particles[1:], unmarked))
 )
+# Q9H5Q4 RHEA:58728. PMID 17031457 reports weaker human TFB2M
+# rRNA methyltransferase activity. Test a single transfer on unmarked
+# helix 45 as a conditional substrate assignment only. No assumed
+# in vivo rescue. Count only enzyme available outside POLRMT initiation.
+# Compare equal donor and TFB1M with and without one U of that pool.
+# A 10-fold slower illustrative rate encodes the reported rank only.
+minor = cell.stock(matrix, "tfb2m_available_for_12s", U)
+alternate = HelixTransfer(
+    enzyme=minor, donor=sam, spent=sah, current=particles[0],
+    other1=particles[1], other2=particles[2], other3=particles[3],
+    product=particles[1], turnover=0.1 / T,
+).named("tfb2m_first_transfer")
 # PMID 29449567 Data 2 row 4838. Borrow nondividing human hepatocyte
 # protein half-life (mean 24.686 and 25.16 h) for active fraction,
 # with local 10 min/T time scale.
 loss = 0.693147 / (24.923 * 6 * T)
 parts: tuple[Component, ...] = (
-    *steps,
+    *steps, alternate,
+    Access(pool=particles[0]).named("helix45_first_transfer_access"),
+    synthesis(minor, 0 * U / T, source="Optional pool without replacement."),
+    degradation(minor, 0.05 / T, source="Assume NSUN4-like 20 T lifetime."),
     synthesis(active, loss * (1 * U), source="Balance unit active TFB1M delivery."),
     degradation(active, loss, source="Hepatocyte half-life proxy above."),
 )
 # Pulse class zero. Compare NSUN4 input at fixed SAM with less TFB1M.
 # SAH formed here equals retained methyls plus four per completed RNA.
-start: dict[Stock, Quantity] = {active: 1 * U, **{p: 0 * U for p in particles}}
+start: dict[Stock, Quantity] = {active: 1 * U, minor: 0 * U, **{p: 0 * U for p in particles}}
