@@ -1,0 +1,64 @@
+"""P11182 GO:0043754 and GO:0006552. Human UniProt P11182
+describes a lipoylated E2 core working with E1 and E3. Track active
+BCKDH complexes as units, with DBT transferring the branched acyl
+group to CoA. Pool decarboxylation and lipoyl recycling in the same
+cycle. Six carbons enter as ketoisocaproate, five leave as isovaleryl
+cargo and one as CO2. NAD+ is reduced during E3 recycling.
+
+Assume rapid mitochondrial uptake coupled to oxidation, so the complex
+competes with reverse BCAT1 for cytosolic ketoacid. No independent
+matrix ketoacid reserve. At unit cofactors and enzyme match the
+illustrative 0.5/T reverse transamination scale."""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+from cellmodel import proportional, share
+from runs.contributions.l10_bcat1 import kic
+from runs.contributions.l03_pdk4 import coa
+from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l10_idh3 import co2
+
+
+class BranchedChainOxidation(Component):
+    source = __doc__
+    active: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    kic: Stock = reads_amount(U)
+    coa: Stock = reads_amount(U)
+    nad: Stock = reads_amount(U)
+    nadh: Stock = reads_amount(U)
+    co2: Stock = reads_amount(U)
+    turnover = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(kic, capacity=ceiling * kic, grant=proportional)
+    oxidize = cycle(
+        rate=turnover * active * kic * coa * nad,
+        per_cycle=[spend(1, kic), spend(1, coa), spend(1, nad),
+                   form(1, product), form(1, co2), form(1, nadh)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(matrix, "active_bckdh", U)
+product = cell.stock(matrix, "isovaleryl_coa", U)
+reaction = BranchedChainOxidation(
+    active=active,
+    product=product,
+    kic=kic,
+    coa=coa,
+    nad=nad,
+    nadh=nadh,
+    co2=co2,
+)
+parts: tuple[Component, ...] = (reaction, *(
+    process for enzyme in (active,) for process in (
+        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
+        degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
+    )
+))
+start: dict[Stock, Quantity] = {
+    active: 1 * U,
+    product: 0 * U,
+}
