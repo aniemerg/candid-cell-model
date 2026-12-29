@@ -34,6 +34,8 @@ other = cell.stock(nucleus, "other_nfi_sets", U)
 vacant = cell.stock(nucleus, "hey1_available", U)
 bound = cell.stock(nucleus, "hey1_nfix", U)
 alternative = cell.stock(nucleus, "hey1_other_nfi", U)
+# l04_hey1_kdr exports this pool for HEY1 translation. Read the published
+# transcription total, not this amount, for cumulative HEY1 output.
 rna = cell.stock(nucleus, "hey1_rna", U)
 parts: tuple[Component, ...] = (
     HEYAccess(vacant=vacant),
