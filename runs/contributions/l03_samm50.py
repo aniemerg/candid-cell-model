@@ -17,13 +17,18 @@ class BarrelInsertion(Component):
     source = (
         "Assume 1 T for capture at unit SAM, insertion and assembly "
         "at unit partner sets, matching TOM transit. A set contains "
-        "all remaining partners per protomer. Ignore oligomer pairing."
+        "all core partners apart from TOMM40 and TOMM20. Ignore oligomer pairing."
     )
     sam: Stock = reads_amount(U)
     client: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     barrel: Stock = reads_amount(U)
     partners: Stock = reads_amount(U)
+    # Q15388 PMID 40080546. Human PINK1 complexes show TOM20
+    # contacts. Count one membrane receptor per newly available
+    # PINK1 site. Treat all shared entry sites as receptor-equipped
+    # for this pulse, leaving dynamic exchange unresolved.
+    receptor: Stock = reads_amount(U)
     pores: Stock = reads_amount(U)
     binding = parameter(1 / (U * T), nonnegative=True)
     insertion = parameter(1 / T, nonnegative=True)
@@ -31,8 +36,9 @@ class BarrelInsertion(Component):
                     per_cycle=[spend(1, sam), move(1, client, bound)])
     insert = cycle(rate=insertion * bound,
                    per_cycle=[form(1, sam), move(1, bound, barrel)], publish_extent=True)
-    finish = cycle(rate=binding * barrel * partners,
-                   per_cycle=[move(1, barrel, pores), spend(1, partners)], publish_extent=True)
+    completion = parameter(1 / (U * U * T), nonnegative=True)
+    finish = cycle(rate=completion * barrel * partners * receptor,
+                   per_cycle=[move(1, barrel, pores), spend(1, partners), spend(1, receptor)], publish_extent=True)
 
 
 active, incoming, bound, inserted, rest = (
@@ -44,11 +50,18 @@ active, incoming, bound, inserted, rest = (
 # Mathieson PMID 29449567 Data 2 row 2840. Borrow MTX1 mean
 # nondividing hepatocyte half-life for available sites at 10 min/T.
 loss = 0.693147 / (121.225 * 6 * T)
+tomm20 = cell.stock(cytosol, "membrane_tomm20_unpaired", U)
 parts: tuple[Component, ...] = (
-    BarrelInsertion(sam=active, client=incoming, bound=bound, barrel=inserted, partners=rest, pores=free),
+    BarrelInsertion(sam=active, client=incoming, bound=bound, barrel=inserted, partners=rest, receptor=tomm20, pores=free),
     Access(pool=active).named("samm50_access"),
     synthesis(active, loss * (1 * U), source="Balance one assumed U of free sites."),
     degradation(active, loss, source="MTX1 proxy. Bound sites protected."),
 )
 # Only completed barrels add to the PINK1 free + occupied site sum.
 start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0 * U, bound: 0 * U, inserted: 0 * U, rest: 0 * U}
+# Hold inserted barrel and partner inputs fixed, vary TOMM20 and
+# compare captured PINK1 with TOMM40 precursor passage. Sum free
+# receptor and completion extent for the new receptor cohort.
+# The standing pool already carries TOMM20. Total hepatocyte copies
+# (Niu PMID 35579278) cannot specify unpaired receptor.
+start[tomm20] = 1 * U
