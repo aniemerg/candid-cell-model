@@ -19,6 +19,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l04_cpsf6 as processing, l04_paxt as paxt, l04_tox3 as locus
 from runs.contributions import l04_u2af as splice, l09_srrt as cap
 from runs.contributions import l05_dtd1 as products, l10_exchange as energy
+from runs.contributions.l04_cfiim import dimer
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -29,6 +30,7 @@ class DistalCleavage(Component):
         "RBBP6 and 1 T cleavage at that amount."
     )
     enzyme: Stock = reads_amount(U)
+    cfii: Stock = reads_amount(U)
     cfim: Stock = reads_amount(U)
     cbc: Stock = reads_amount(U)
     u2: Stock = reads_amount(U)
@@ -39,21 +41,22 @@ class DistalCleavage(Component):
     cleaved: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     recognition = parameter(1 / (U * U * T), nonnegative=True)
-    binding = parameter(1 / (U * U * T), nonnegative=True)
+    # Effective core assembly at 0.1 U CF II and unit other factors.
+    binding = parameter(10 / (U * U * U * T), nonnegative=True)
     activity = parameter(2 / T, nonnegative=True)
     recognize = cycle(
         rate=recognition * precursor * cbc * u2,
         per_cycle=[move(1, precursor, early), spend(1, cbc), spend(1, u2)],
     )
     recruit = cycle(
-        rate=binding * early * enzyme * cfim,
-        per_cycle=[move(1, early, assembled), spend(1, enzyme), spend(1, cfim)],
+        rate=binding * early * enzyme * cfim * cfii,
+        per_cycle=[move(1, early, assembled), spend(1, enzyme), spend(1, cfim), spend(1, cfii)],
         publish_extent=True,
     )
     cut = cycle(
         rate=activity * assembled * factor / (factor + 1 * U),
         per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, enzyme),
-                   form(1, cfim), form(1, cbc), form(1, u2)], publish_extent=True,
+                   form(1, cfim), form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
     )
 
 
@@ -67,7 +70,7 @@ ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
     DistalCleavage(enzyme=processing.enzyme, factor=rbbp6, precursor=locus.rna,
                    cbc=cap.free, u2=splice.free_u2, early=early, assembled=assembled,
-                   cfim=processing.cfim, cleaved=cleaved, fragment=fragment),
+                   cfii=dimer, cfim=processing.cfim, cleaved=cleaved, fragment=fragment),
     processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,
                                     ready=ready, binder=paxt.pabpn1, atp=energy.atp_c,
                                     ppi=products.ppi).named("fos_papola"),
