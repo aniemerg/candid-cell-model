@@ -20,7 +20,7 @@ Assume comparable encounter rates for both paths and a 1 T mean docking
 delay like the following cleavage. Both share the precursor allocation
 from l06_utp20. At zero early capture the original direct path remains.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l05_processome as ssu, l07_sl1 as pol
 from runs.protein_turnover import synthesis, degradation
 from runs.nuclear_inventory import cell, nucleus
@@ -39,7 +39,18 @@ class SpacerCapture(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     allocation = share(available, capacity=ceiling * available, grant=proportional)
     association = parameter(2 / (U * T), nonnegative=True)
-    docking = parameter(1 / T, nonnegative=True)
+    # Q14690, PMID 14624448. Human PDCD11 associates with
+    # nucleolar U3 and supports early processing. Resolve one
+    # transient allotment on the pooled A0 path, with subsequent
+    # requirements buffered. The explicit UTP3 branch retains its
+    # own processing complement. Divide the 1 T delay equally
+    # between binding at 1 U and handoff. Count held RNA in both
+    # coding region totals and the SSU set balance. At limiting
+    # free PDCD11 compare the fraction reaching UTP3 instead.
+    pdcd11: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    recruitment = parameter(2 / (U * T), nonnegative=True)
+    docking = parameter(2 / T, nonnegative=True)
     capture = cycle(
         rate=association * precursor * available,
         per_cycle=[spend(1, precursor), spend(1, available), form(1, intermediate)],
@@ -51,18 +62,22 @@ class SpacerCapture(Component):
     excise = cycle(rate=cleavage * intermediate * helicase,
                    per_cycle=[spend(1, intermediate), form(1, processed),
                               form(1, upstream), form(1, distal)], publish_extent=True)
-    deliver = flow(
-        source=processed, target=assembled, rate=docking * processed, publish_total=True,
-    )
+    reserve = cycle(rate=recruitment * processed * pdcd11,
+                    per_cycle=[spend(1, processed), spend(1, pdcd11), form(1, held)])
+    deliver = cycle(rate=docking * held,
+                    per_cycle=[spend(1, held), form(1, assembled), form(1, pdcd11)],
+                    publish_extent=True)
 
 
+pdcd11 = cell.stock(nucleus, "available_pdcd11", U)
+held = cell.stock(nucleus, "pdcd11_utpa_45s", U)
 mtr4 = cell.stock(nucleus, "available_nucleolar_mtr4", U)
 processed = cell.stock(nucleus, "utpa_bound_45s", U)
 upstream = cell.stock(nucleus, "early_5ets_fragment_sets", U)
 distal = cell.stock(nucleus, "site02_3ets_fragment", U)
 captured = cell.stock(nucleus, "utpa_spacer_capture", U)
 capture = SpacerCapture(
-    helicase=mtr4, processed=processed, upstream=upstream, distal=distal,
+    pdcd11=pdcd11, held=held, helicase=mtr4, processed=processed, upstream=upstream, distal=distal,
     precursor=pol.pre_rrna, available=ssu.available, intermediate=captured, assembled=ssu.pre,
 )
 parts: tuple[Component, ...] = (
@@ -71,3 +86,5 @@ parts: tuple[Component, ...] = (
     degradation(mtr4, 0.1 / T, source="Borrow 10 T NEXT lifetime."),
 )
 start: dict[Stock, Quantity] = {captured: 0 * U, mtr4: 1 * U, processed: 0 * U, upstream: 0 * U, distal: 0 * U}
+
+start.update({pdcd11: 1 * U, held: 0 * U})
