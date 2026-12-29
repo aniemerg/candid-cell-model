@@ -3,11 +3,17 @@
 Q9NVE7 GO:0016791 EXP 716138, NOT GO:0004594 IMP 716136. Human cell
 and biochemical evidence doi:10.1038/s41586-022-04984-8 supports
 4'-phosphopantetheine hydrolysis. This is downstream of, and chemically
-distinct from, the phosphopantothenate in l06_pank2. Supply the later
-intermediate explicitly. Human COASY (PMID 11923312, UniProt Q6GS23)
-provides both forward activities. Assume a cytosol-accessible fraction
+distinct from, the phosphopantothenate in l06_pank2. PPCDC now
+supplies the later intermediate. Human COASY (PMID 11923312, Q13057)
+provides both forward activities in cytosol (PMID 40925986). Assume
 and free intermediate exchange with the candidate l12_dcakd route.
 The first ATP contributes its adenylate to CoA and releases PPi.
+
+MAR04727. UniProt Q13057 lists ATP Km 145 and 34.4 and acceptor
+Km 7.6 and 16.7 for PPAT and DPCK respectively in mM. Absolute
+scale uncertain. Borrow only within-substrate ratios, setting the
+smaller midpoint in each pair to 1 U. Preserve the previous dilute
+slopes. ATP depletion can then affect the two steps differently.
 """
 
 from cellmodel import (
@@ -25,8 +31,8 @@ from runs.protein_turnover import degradation, synthesis
 
 class CoaBranch(Component):
     source = (
-        "Assume independent COASY domains, matched 1 T processing at unit "
-        "inputs and two pools/T access. Forward window, buffered water."
+        "Assume independent COASY domains with matched low-load slopes "
+        "and two pools/T access. Forward window, buffered water."
     )
     phosphatase: Stock = reads_amount(U)
     synthase: Stock = reads_amount(U)
@@ -50,12 +56,14 @@ class CoaBranch(Component):
         publish_extent=True,
     )
     adenylate = cycle(
-        rate=transfer * synthase * donor * atp,
+        rate=transfer * synthase * donor * atp
+        / (1 + donor / (1 * U)) / (1 + atp / ((145 / 34.4) * U)),
         per_cycle=[spend(1, donor), spend(1, atp), form(1, intermediate), form(1, ppi)],
         publish_extent=True,
     )
     phosphorylate = cycle(
-        rate=kinase * synthase * intermediate * atp,
+        rate=kinase * synthase * intermediate * atp
+        / (1 + intermediate / ((16.7 / 7.6) * U)) / (1 + atp / (1 * U)),
         per_cycle=[spend(1, intermediate), spend(1, atp), form(1, product), form(1, adp)],
         publish_extent=True,
     )
@@ -74,5 +82,5 @@ parts: tuple[Component, ...] = (
         degradation(enzyme, 0.1 / T, source="Match DCAKD 10 T lifetime."),
     )),
 )
-# Optional substrate pulse. Count pantetheine plus adenylation extent against intake.
+# Include free pantetheine and phosphopantetheine plus cumulative adenylation.
 start: dict[Stock, Quantity] = {pank4: 1 * U, coasy: 1 * U, substrate: 0 * U, pantetheine: 0 * U}
