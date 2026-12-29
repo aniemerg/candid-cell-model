@@ -1,7 +1,7 @@
 """Compare proCTSC ERGIC arrival and GBF1 recruitment at fixed
 LMAN1 with competing TRAPPC14 tethering. Each contact holds one
 proCTSC-LMAN1, one coat slot, one TRAPPII and one Rab1B. Only
-the first holds GDP. Released cargo retains LMAN1 until ERGIC.
+the first holds GDP. Loaded retains one GTP until coat release. Released cargo retains LMAN1 until ERGIC.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_lman_ctsc import loaded, outbound
@@ -19,14 +19,16 @@ class CoatExchange(Component):
         "Select LMAN1 proCTSC as a compatible loaded cohort. Allow "
         "basal uncoating before capture. Assume 1/(U² T) ternary "
         "encounter and 0.5/T escape. Borrow Rab1B unit exchange scales "
-        "and lump uncoating with GTP capture, making active Rab1B "
-        "available at the early Golgi. Existing transport owns transit."
+        "for R-HSA-5694409 PMID 19656848. Retain GTP-loaded Rab1B "
+        "and TRAPPII on SEC23 until coat release at the bulk COPII "
+        "1.6/T rate. Existing transport owns transit."
     )
     coat: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     empty: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     capacity: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
@@ -41,17 +43,22 @@ class CoatExchange(Component):
     abort = cycle(rate=escape * bound,
                   per_cycle=[move(1, bound, coat), form(1, enzyme), form(1, resting)])
     strip = cycle(rate=unload * bound, per_cycle=[move(1, bound, empty), form(1, displaced)])
-    depart = cycle(rate=reload * empty * donor,
-                   per_cycle=[move(1, empty, cargo), spend(1, donor), form(1, active),
+    release = parameter(1.6 / T, nonnegative=True)
+    exchange = cycle(rate=reload * empty * donor,
+                     per_cycle=[move(1, empty, loaded), spend(1, donor)], publish_extent=True)
+    depart = cycle(rate=release * loaded,
+                   per_cycle=[move(1, loaded, cargo), form(1, active),
                               form(1, enzyme), form(1, capacity)], publish_extent=True)
 
 
 bound = cell.stock(cytosol, "copii_lman1_proctsc_trappii_rab1b_gdp", U)
 empty = cell.stock(cytosol, "copii_lman1_proctsc_trappii_empty_rab1b", U)
+charged = cell.stock(cytosol, "copii_lman1_proctsc_trappii_rab1b_gtp", U)
 parts: tuple[Component, ...] = (
     CoatExchange(coat=loaded, enzyme=gef, resting=inactive, bound=bound, empty=empty,
-                 active=rab, capacity=free, cargo=outbound, donor=gtp, displaced=gdp),
+                 loaded=charged, active=rab, capacity=free, cargo=outbound, donor=gtp, displaced=gdp),
     Access(pool=loaded).named("copii_proctsc_access"),
     Access(pool=bound).named("copii_trappii_access"),
 )
-start: dict[Stock, Quantity] = {bound: 0 * U, empty: 0 * U}
+start: dict[Stock, Quantity] = {bound: 0 * U, empty: 0 * U, charged: 0 * U}
+
