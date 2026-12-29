@@ -1,4 +1,4 @@
-"""O00763 RHEA:11308, PMID 16854592. Recombinant enzyme apparent
+"""MAR20112 O00763 RHEA:11308, PMID 16854592. Recombinant enzyme apparent
 Km 120 micromolar ATP and 58 micromolar acetyl-CoA. PMID 10677481
 supports mitochondrial association near CPT1. Treat active ACC2 as
 biotin-loaded, citrate-permissive sites facing the cytosol. Separate
@@ -27,6 +27,7 @@ class SurfaceACC2(Component):
         "first escape to bulk only. Buffer protons."
     )
     enzyme: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
     acetyl: Stock = reads_amount(U)
     carbon: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -36,19 +37,25 @@ class SurfaceACC2(Component):
     free: Stock = reads_amount(U)
     inhibited: Stock = reads_amount(U)
     bulk: Stock = reads_amount(U)
-    ka = parameter(1.2 * U, nonnegative=True)
-    kc = parameter(0.58 * U, nonnegative=True)
-    turnover = parameter(1 / T, nonnegative=True)
+    # Two equal saturated waits. Double each half-step constant
+    # to recover the apparent Km when all other inputs saturate.
+    ka = parameter(2.4 * U, within=(0.001, 1000))
+    kc = parameter(1.16 * U, within=(0.001, 1000))
+    turnover = parameter(2 / T, nonnegative=True)
     binding = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     mixing = parameter(1 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(local, capacity=limit * local, grant=proportional)
     carboxylate = cycle(
-        rate=turnover * enzyme * acetyl / (kc + acetyl) * atp / (ka + atp)
-             * carbon / (1 * U + carbon),
-        per_cycle=[spend(1, acetyl), spend(1, carbon), spend(1, atp),
-                   form(1, local), form(1, adp), form(1, pi)],
+        rate=turnover * enzyme * atp / (ka + atp) * carbon / (2 * U + carbon),
+        per_cycle=[spend(1, enzyme), spend(1, carbon), spend(1, atp),
+                   form(1, charged), form(1, adp), form(1, pi)],
+        publish_extent=True,
+    )
+    transfer = cycle(
+        rate=turnover * charged * acetyl / (kc + acetyl),
+        per_cycle=[spend(1, charged), spend(1, acetyl), form(1, local), form(1, enzyme)],
         publish_extent=True,
     )
     bind = cycle(rate=binding * free * local,
@@ -59,15 +66,20 @@ class SurfaceACC2(Component):
 
 
 active = cell.stock(cytosol, "outer_surface_active_acc2", U)
+loaded = cell.stock(cytosol, "outer_surface_acc2_carboxybiotin", U)
 local = cell.stock(cytosol, "nascent_acc2_malonyl_coa", U)
 bound = cell.stock(cytosol, "cpt1_malonyl_coa", U)
-route = SurfaceACC2(enzyme=active, acetyl=donor, carbon=bicarbonate, atp=atp_c, adp=adp_c,
+route = SurfaceACC2(enzyme=active, charged=loaded, acetyl=donor, carbon=bicarbonate, atp=atp_c, adp=adp_c,
                     pi=phosphate_c, local=local, free=cpt1, inhibited=bound, bulk=malonyl)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Conditional outer-membrane ACC2 supply."),
-    degradation(active, 0.05 / T, source="Assume 20 T active residence."),
+    # Mathieson PMID 29449567 row 6563 human hepatocytes,
+    # 39.699 and 46.026 h. Use mean as resting proxy at 10 min/T.
+    # Assume AMPK and loss access only between complete cycles.
+    degradation(active, 0.693147 / (42.8625 * 6 * T), source="Hepatocyte ACC2 proxy."),
 )
-# At unit ACC2 vary mixing. CPT1 free + bound stays fixed. Local +
+# Low acetyl-CoA can retain one bicarbonate carbon per loaded
+# site after ATP use, delaying CPT1 suppression. Local +
 # bound + cumulative dispersion counts all malonyl-CoA produced here.
-start: dict[Stock, Quantity] = {active: 0 * U, local: 0 * U, bound: 0 * U}
+start: dict[Stock, Quantity] = {loaded: 0 * U, active: 0 * U, local: 0 * U, bound: 0 * U}
