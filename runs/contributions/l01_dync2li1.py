@@ -10,7 +10,14 @@ Replace l01_dync2i1.rest with separate inputs. Vary DYNC2LI1 at
 fixed DYNC2H1 and compare available LC8 and retrograde IFT-A return.
 Each arm counts one of each chain. Count two arms per assembled
 set, downstream scaffold and active or retired motor. No new motor
-ATPase or cargo supply.
+ATPase or cargo supply. Include cumulative free heavy-chain loss
+and any resupply in the heavy-chain balance.
+
+Taylor et al. doi:10.1038/ncomms8092 Fig 3a found substantially less
+DYNC2H1 in human fibroblasts with reduced DYNC2LI1. Test protection
+upon arm assembly as an explanation. The abundance data do not
+measure degradation kinetics. Compare assembled sets with free loss
+enabled and disabled at the same light-chain input.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l01_dync2i1 import rest
@@ -18,6 +25,7 @@ from runs.contributions.l02_nrxn2 import TransContact
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class HeavyChainContact(TransContact):
@@ -41,6 +49,9 @@ heavy, light, arm, other = (cell.stock(cytosol, label, U) for label in (
     "v8_available_dync2h1", "v8_available_dync2li1", "v8_dync2h1_dync2li1", "v8_dync2i2_dynlrb2_pair",
 ))
 parts: tuple[Component, ...] = (
+    Access(pool=heavy).named("dync2h1_contact_or_loss"),
+    synthesis(heavy, 0 * U / T, source="Optional mature heavy-chain supply beyond the pulse."),
+    degradation(heavy, 0.25 / T, source="Assume unpaired lifetime 4 T as for free IFT27."),
     HeavyChainContact(receptor=heavy, sites=light, occupied=arm),
     Access(pool=arm).named("dynein2_motor_arm_access"),
     MotorArmAssembly(arm=arm, other=other, joined=rest),
