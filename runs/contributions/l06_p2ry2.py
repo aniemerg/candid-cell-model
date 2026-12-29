@@ -5,6 +5,7 @@ Follow additional PIP2 use into equal IP3 and DAG formation and DGKA demand.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l05_bdkrb2 as b
 from runs.contributions.l01_mchr2 import bound as mch
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -45,6 +46,9 @@ utp = cell.stock(cytosol, "outside_utp", U)
 free = cell.stock(cytosol, "surface_p2ry2", U)
 bound = cell.stock(cytosol, "utp_p2ry2", U)
 parts: tuple[Component, ...] = (
+    # UTP here and ATP in l10b_p2ry2_atp both engage this receptor, so the
+    # free pool is split here, in its owner's file.
+    Access(pool=free).named("surface_p2ry2_access"),
     UridineResponse(receptor=free, ligand=utp, engaged=bound, kinins=b.occupied,
                     melanin_concentrating=mch, plc=b.plc, lipid=b.pip2, dag=b.dag, ip3=b.ip3),
 )
