@@ -5,12 +5,12 @@ together (mammalian import assays, PMID 24865970).
 
 Recruitment temporarily takes one delivered PEX26, PEX1/6 unit and
 ZFAND6 away from the free pools. The three limit parallel PEX5
-extraction. After release the shared USP9X step pools both isoforms.
+extraction. After release USP9X recovers the long isoform separately.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_pex19 import delivered
-from runs.contributions.l08_pex5 import available, conjugate, motor, zfand6
+from runs.contributions.l08_pex5 import available, motor, zfand6
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -53,15 +53,16 @@ class PtsTwoRecovery(Component):
     recycle = flow(source=pending, target=free, rate=release * pending, publish_total=True)
 
 
+long_conjugate = cell.stock(cytosol, "pts2_ub_pex5l", U)
 site, engaged, pending, pex7 = (
     cell.stock(cytosol, name, U) for name in
     ("ub_pex5l_pex7_on_site", "pex7_extraction_complex", "pex7_awaiting_export", "pex7")
 )
 route = PtsTwoRecovery(site=site, anchor=delivered, motor=motor, adaptor=zfand6, engaged=engaged,
-                       vacated=available, ub_pex5=conjugate, pending=pending, free=pex7,
+                       vacated=available, ub_pex5=long_conjugate, pending=pending, free=pex7,
                        atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (route,)
 # Site pulse optional. Count PEX7 in site, engaged, pending and free.
 start: dict[Stock, Quantity] = {
-    site: 0 * U, engaged: 0 * U, pending: 0 * U, pex7: 0 * U,
+    long_conjugate: 0 * U, site: 0 * U, engaged: 0 * U, pending: 0 * U, pex7: 0 * U,
 }
