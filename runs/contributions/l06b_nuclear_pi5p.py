@@ -87,7 +87,6 @@ Implemented and parse-checked only. Not exercised in a run.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_pip4p1 import EndosomalFourRemoval
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_pip4k2a import EndosomalAlphaTransfer
 from runs.nuclear_inventory import cell, nucleus
@@ -119,17 +118,24 @@ class NuclearFourTransfer(EndosomalAlphaTransfer):
 bis = cell.stock(nucleus, "nuclear_pi45p2", U)
 five = cell.stock(nucleus, "nuclear_pi5p", U)
 phosphatase = cell.stock(nucleus, "nuclear_active_pip4p1", U)
-kinase = cell.stock(nucleus, "nuclear_active_pip4k2b", U)
+kinase = cell.stock(nucleus, "nuclear_free_pip4k2b", U)
 parts: tuple[Component, ...] = (
     NuclearFourRemoval(enzyme=phosphatase, substrate=bis, product=five,
                        pi=phosphate_c).named("l06b_tmem55b_nuclear_removal"),
-    NuclearFourTransfer(enzyme=kinase, substrate=five, product=bis, atp=atp_c,
-                        adp=adp_c).named("l06b_pip4k2b_nuclear_transfer"),
+    # The transfer itself moved to l06b_nuclear_pip4k2_dimers when
+    # R-HSA-6811522 was taken up: that event's catalyst is a PIP4K2 dimer,
+    # and PMID 20583997 is specifically about the nuclear alpha-beta pair,
+    # so the pool here is the free beta subunit and that module assembles
+    # it, owns the dimers and carries the transfer. The NuclearFourTransfer
+    # class stays here and is imported there, so the equation has one
+    # definition. Nothing here imports that module.
     # Policies for the two lipid pools this module declares. PI5P carries
     # one from the start so a nuclear reader can spend it without adding a
     # second; see the note on ING2 above.
     Access(pool=bis).named("l06b_nuclear_pi45p2_access"),
     Access(pool=five).named("l06b_nuclear_pi5p_access"),
+    # Free beta feeds both nuclear dimer assemblies and its own loss.
+    Access(pool=kinase).named("l06b_nuclear_free_pip4k2b_access"),
     synthesis(phosphatase, 0 * U / T, source=(
         "PMID 17940011: the documented role is stress-induced, so supply "
         "a competent nuclear pulse rather than a constitutive cohort, as "
@@ -137,8 +143,9 @@ parts: tuple[Component, ...] = (
     )),
     degradation(phosphatase, 0.05 / T, source="Borrow the 20 T lifetime of l09_pip4p1."),
     synthesis(kinase, 0.05 * U / T, source=(
-        "Assume a constitutive nuclear kinase balanced at 1 U, so the "
-        "phosphatase is the variable in the comparison."
+        "Assume a constitutive nuclear beta subunit balanced at 1 U, so "
+        "the phosphatase and the alpha subunit are the variables in the "
+        "comparison."
     )),
     degradation(kinase, 0.05 / T, source="Borrow the 20 T lifetime of l11_pip4k2b."),
 )
