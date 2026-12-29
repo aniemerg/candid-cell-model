@@ -1,7 +1,7 @@
-"""MAR02615. Supply a finite ER-accessible Tetrac fraction in
+"""MAR02615 and MAR02619. Supply finite ER-accessible Tetrac and Triac fractions in
 the optional hepatic UGT1A1 cohort. Compare bilirubin diglucuronide
 formation and UDP recycling at matched SLC35D1 input. Each conjugate
-retains four iodines and consumes one glucuronate. No T4 conversion
+retains its three or four iodines and consumes one glucuronate. No T4 conversion
 or subsequent export assumed.
 """
 
@@ -22,20 +22,31 @@ class TetracConjugation(Component):
     active: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
+    triiodo: Stock = reads_amount(U)
+    tri_product: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     pigment: Stock = reads_amount(U)
     ester: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _available = turnover * active * donor / (1 * U + donor)
-    transfer = cycle(rate=_available * substrate / (1 * U + substrate + 5 * (pigment + ester)),
+    # PMC3887458 also reports Triac acyl glucuronidation. Assume
+    # equal kinetics for the two trace acceptors sharing these sites.
+    _rate = _available / (1 * U + substrate + triiodo + 5 * (pigment + ester))
+    tri_transfer = cycle(rate=_rate * triiodo,
+                         per_cycle=[move(1, triiodo, tri_product), move(1, donor, spent)],
+                         publish_extent=True)
+    transfer = cycle(rate=_rate * substrate,
                      per_cycle=[move(1, substrate, product), move(1, donor, spent)], publish_extent=True)
 
 
 tetrac = cell.stock(cytosol, "er_tetraiodothyroacetate", U)
 glucuronide = cell.stock(cytosol, "er_tetrac_acyl_glucuronide", U)
+triac = cell.stock(cytosol, "er_triiodothyroacetate", U)
+tri_ester = cell.stock(cytosol, "er_triac_acyl_glucuronide", U)
 parts: tuple[Component, ...] = (
     TetracConjugation(active=enzyme, substrate=tetrac, product=glucuronide, donor=lumen,
+                      triiodo=triac, tri_product=tri_ester,
                       spent=udp, pigment=er, ester=mono),
 )
-start: dict[Stock, Quantity] = {tetrac: 0 * U, glucuronide: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (tetrac, glucuronide, triac, tri_ester)}
