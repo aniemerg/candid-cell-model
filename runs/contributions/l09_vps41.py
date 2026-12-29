@@ -1,7 +1,7 @@
 """P49754. doi:10.1038/ncomms2360 supports VPS41 and VAMP7
 in TGN to late endosome LAMP transport. Select LAMP2A as a
 conditional LAMP2 cargo. Assume exchange between endosomal VAMP7
-and the carrier pool. Keep this VPS41 cohort separate from HOPS.
+and the carrier pool. Free VPS41 may join HOPS via l09_vps16.
 Compare lysosomal GAPDH delivery and BLOC-3 cargo arrival at fixed
 VAMP7 and variable VPS41. Count each arriving LAMP2A unit using
 the docking-set convention of l02_lamp2a.
