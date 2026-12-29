@@ -92,6 +92,8 @@ parts: tuple[Component, ...] = (
     # Guide loss and capture draw loaded AGO2. Capture and basal decay
     # draw the message. Release and the cut draw the held message.
     # Free AGO2 and TNRC6C keep their policies in l05_ago2 and l06_mir34bc.
+    # AGO2 loading here and AGO3 loading in l04_ago3_exact both draw the guide.
+    Access(pool=guide).named("l04_mir196_guide_access"),
     Access(pool=loaded).named("l04_mir196_loaded_access"),
     Access(pool=message).named("l04_hoxb8_message_access"),
     Access(pool=held).named("l04_hoxb8_held_access"),

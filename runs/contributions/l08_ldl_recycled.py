@@ -21,9 +21,10 @@ coated pits.
 Free recycled receptor and outside LDL form a surface pair that
 either parts again or enters. Entry reads the same DAB2 pit
 adaptor as the empty receptor in l08_ldlr and runs at twice its
-hazard. Acid release is lumped into entry as in l02_galnt11: the
-particle joins endosomal native LDL and the receptor joins the
-recycling pool that Commander returns.
+hazard. The pair arrives in the endosome still joined. Its release
+there (R-HSA-171106) is in l08_ldl_release, which sends the
+particle to endosomal native LDL and the receptor to the recycling
+pool that Commander returns.
 
 Limiting partner: free surface LDLR, which PCSK9 diversion, MYLIP,
 remnants, the lipase bridge, TMEM97 and LRP6 also draw, and behind
@@ -33,8 +34,9 @@ lysosomal routes, and occupied receptor is out of reach of PCSK9
 at the surface. At fixed outside LDL vary Commander or PCSK9 and
 compare delivered particles.
 
-Counts: receptor is free + this pair + recycling beside its other
-states. A particle is outside, on this pair or delivered.
+Counts: receptor is free + surface pair + endosomal pair +
+recycling beside its other states. A particle is outside, on either
+pair or delivered.
 
 Measured: 1:1 binding, reuse and faster removal with LDL. The ratio
 of 2 is ln 4 over ln 2 from the two 15 min fractions. Borrowed: the
@@ -45,9 +47,9 @@ no minutes to T mapping and sets nothing. Hepatocyte APOB copies
 (PMID 35579278 EV2 Tab3 row 3100, 3.3e5) do not measure outside
 particles. Implemented without execution, illustrative U,T scale.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l02_galnt11 import delivered, ldl
-from runs.contributions.l08_ldlr import internal, surface
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l02_galnt11 import ldl
+from runs.contributions.l08_ldlr import surface
 from runs.contributions.l11_dab2 import pit
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -67,8 +69,7 @@ class RecycledReceptorLoad(Component):
     ligand: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     adaptor: Stock = reads_amount(U)
-    recycling: Stock = reads_amount(U)
-    particle: Stock = reads_amount(U)
+    endosomal: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     uptake = parameter(1 / T, nonnegative=True)
@@ -78,14 +79,16 @@ class RecycledReceptorLoad(Component):
                  per_cycle=[move(1, receptor, bound), spend(1, ligand)])
     unbind = cycle(rate=release * bound,
                    per_cycle=[move(1, bound, receptor), form(1, ligand)])
-    enter = cycle(rate=occupied_gain * uptake * bound * (1 + pit_scale * adaptor) / 2,
-                  per_cycle=[move(1, bound, recycling), form(1, particle)],
-                  publish_extent=True)
+    enter = flow(source=bound, target=endosomal,
+                 rate=occupied_gain * uptake * bound * (1 + pit_scale * adaptor) / 2,
+                 publish_total=True)
 
 
 bound = cell.stock(cytosol, "recycled_surface_ldlr_ldl", U)
+# Receptor and particle still joined after entry. l08_ldl_release drains it.
+inside = cell.stock(cytosol, "endosomal_recycled_ldlr_ldl", U)
 parts: tuple[Component, ...] = (
     RecycledReceptorLoad(receptor=surface, ligand=ldl, bound=bound, adaptor=pit,
-                         recycling=internal, particle=delivered).named("l08b_recycled_ldlr_ldl"),
+                         endosomal=inside).named("l08b_recycled_ldlr_ldl"),
 )
-start: dict[Stock, Quantity] = {bound: 0 * U}
+start: dict[Stock, Quantity] = {bound: 0 * U, inside: 0 * U}
