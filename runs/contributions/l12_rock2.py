@@ -24,6 +24,8 @@ class ContractilePhosphorylation(Component):
         "complete inhibition as a limiting case. Assume retained PP1 "
         "during a 4 T recovery delay with implicit phosphatase."
     )
+    gfap: Stock = reads_amount(U)
+    gfap_p: Stock = reads_amount(U)
     limk: Stock = reads_amount(U)
     activated: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
@@ -41,8 +43,11 @@ class ContractilePhosphorylation(Component):
     turnover = parameter(6 / (U * T), nonnegative=True)
     inhibition = parameter(1, within=(0, 1))
     recovery = parameter(0.25 / T, nonnegative=True)
-    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + limk + inhibition * phosphatase))
+    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + limk + gfap + inhibition * phosphatase))
     # Reactome R-HSA-3928577. Assume the same apparent affinity as MYPT1.
+    # PMID 9099667. Lump three GFAP marks into one limiting encounter.
+    mark_gfap = cycle(rate=_rate * gfap,
+                      per_cycle=[move(1, gfap, gfap_p), move(3, atp, adp)], publish_extent=True)
     activate = cycle(rate=_rate * limk,
                      per_cycle=[move(1, limk, activated), move(1, atp, adp)], publish_extent=True)
     write = cycle(rate=_rate * bare,
@@ -53,11 +58,13 @@ class ContractilePhosphorylation(Component):
                     per_cycle=[move(1, inhibited, phosphatase), form(1, pi)])
 
 
+gfap = cell.stock(cytosol, "assembly_ready_gfap", U)
+gfap_p = cell.stock(cytosol, "rock_triphospho_gfap", U)
 limk = cell.stock(cytosol, "inactive_limk1", U)
 activated = cell.stock(cytosol, "active_limk1_pthr508", U)
 kinase = cell.stock(cytosol, "competent_rock2", U)
 inhibited = cell.stock(cytosol, "mypt1_pthr696_pp1", U)
-route = ContractilePhosphorylation(limk=limk, activated=activated, kinase=kinase, rho=signal, bare=plain, marked=modified,
+route = ContractilePhosphorylation(gfap=gfap, gfap_p=gfap_p, limk=limk, activated=activated, kinase=kinase, rho=signal, bare=plain, marked=modified,
                                   phosphatase=active, inhibited=inhibited,
                                   atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
@@ -66,4 +73,4 @@ parts: tuple[Component, ...] = (
     degradation(kinase, 0.05 / T, source="Borrow cortical MRCK beta turnover scale."),
 )
 # Count inhibited as one PP1 and one MYPT1. Light chain total remains fixed.
-start: dict[Stock, Quantity] = {kinase: 0 * U, inhibited: 0 * U, limk: 0 * U, activated: 0 * U}
+start: dict[Stock, Quantity] = {gfap: 0 * U, gfap_p: 0 * U, kinase: 0 * U, inhibited: 0 * U, limk: 0 * U, activated: 0 * U}
