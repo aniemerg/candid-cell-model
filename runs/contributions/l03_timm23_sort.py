@@ -75,7 +75,7 @@ class OxidaseModules(Component):
     source = (
         "Human modular complex IV assembly, Cell Reports 2017 "
         "S2211124717300992. Assume an extra finite set of imported "
-        "partners including COX5A, excluding CO2 copper. "
+        "partners including COX5A, excluding COX6C and CO2 copper. "
         "Reserve one newly made copy of each mitochondrial subunit. "
         "Assume 1 T per step at unit inputs like COX4 sorting and "
         "allow two competing insertion exits per T. Only downstream "
@@ -159,8 +159,9 @@ cox20, cox18, protected, exposed, copper, competent = (
 # Include this intermediate once in each COX18, COX20 and CO2
 # balance. At low insertase compare exposure before copper use.
 passing = cell.stock(matrix, "cox18_cox20_translocating_co2", U)
+cua_loaded = cell.stock(matrix, "mt_co2_cua_before_cox6c", U)
 maturation = Co2Maturation(translocating=passing, client=co2, chaperone=cox20, insertase=cox18, bound=protected,
-                           exposed=exposed, copper=copper, competent=competent)
+                           exposed=exposed, copper=copper, competent=cua_loaded)
 
 
 class Co3Module(Component):
@@ -209,5 +210,5 @@ start: dict[Stock, Quantity] = {
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
     cox20: 1 * U, cox18: 1 * U, passing: 0 * U, protected: 0 * U, exposed: 0 * U,
-    copper: 2 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U,
+    copper: 2 * U, cua_loaded: 0 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U,
 }
