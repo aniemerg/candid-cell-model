@@ -8,6 +8,7 @@ branch separate and omit water and proton exchange.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_yrdc import thr
 from runs.contributions.l06_asct1 import serine
+from runs.contributions.l06_cth import ketoacid as ketobutyrate
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.contributions.l12_upb1 import ammonium
@@ -43,7 +44,6 @@ class HepaticDeamination(Component):
 
 
 sds = cell.stock(cytosol, "active_sds_plp_sites", U)
-ketobutyrate = cell.stock(cytosol, "two_oxobutanoate", U)
 reaction = HepaticDeamination(enzyme=sds, ser=serine, thr=thr, c3=pyruvate,
                               c4=ketobutyrate, nitrogen=ammonium)
 parts: tuple[Component, ...] = (
@@ -51,4 +51,4 @@ parts: tuple[Component, ...] = (
     synthesis(sds, 0 * U / T, source="Supply a hepatic cohort only in the matched comparison."),
     degradation(sds, 0.02 / T, source="Borrow SDSL mean lifetime of 50 T."),
 )
-start: dict[Stock, Quantity] = {sds: 0 * U, ketobutyrate: 0 * U}
+start: dict[Stock, Quantity] = {sds: 0 * U}
