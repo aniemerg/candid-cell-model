@@ -1,5 +1,5 @@
 """R-HSA-5620921. Compare periciliary arrival and pigment with or without
-FIP3 at fixed Golgi opsin. Add sorted, carrier, primed and budded to the existing cargo
+FIP3 at fixed Golgi opsin. Add sorted, carrier, primed, captured and budded to the cargo
 balance. The original direct delivery remains an unresolved bypass.
 """
 from cellmodel import (
@@ -60,7 +60,9 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (asap, sorted_pool, fip, rab, 
 class RodBudding(Component):
     source = (
         "R-HSA-5623525, PMID 25673879. Recruit RAB3IP to the Rab11A "
-        "carrier, then lump local Rab8A nucleotide exchange and budding. "
+        "carrier. R-HSA-5623519 and PMID 22983554 support Rab8 capture. "
+        "Assume GDP-Rab8A docks reversibly before nucleotide exchange "
+        "and budding, with the same encounter and escape as RAB3IP. "
         "Retain GEF and GTP-Rab8A until arrival. Reuse shared Rab8A "
         "and its free-state hydrolysis. Distinguish TGN RAB3IP from the "
         "basal body pool. Borrow l08_rabin8 exchange and l11_copii transit. "
@@ -69,6 +71,7 @@ class RodBudding(Component):
     platform: Stock = reads_amount(U)
     gef: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
+    captured: Stock = reads_amount(U)
     vesicle: Stock = reads_amount(U)
     off: Stock = reads_amount(U)
     on: Stock = reads_amount(U)
@@ -80,18 +83,23 @@ class RodBudding(Component):
     delivered: Stock = reads_amount(U)
     docking = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
-    exchange = parameter(1 / (U * U * T), nonnegative=True)
+    exchange = parameter(1 / (U * T), nonnegative=True)
     transit = parameter(0.5 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     gef_access = share(gef, capacity=ceiling * gef, grant=proportional)
     rab_access = share(off, capacity=ceiling * off, grant=proportional)
     ready_access = share(ready, capacity=ceiling * ready, grant=proportional)
+    captured_access = share(captured, capacity=ceiling * captured, grant=proportional)
     recruit = cycle(rate=docking * platform * gef,
                     per_cycle=[move(1, platform, ready), spend(1, gef)])
     leave = cycle(rate=release * ready,
                   per_cycle=[move(1, ready, platform), form(1, gef)])
-    bud = cycle(rate=exchange * ready * off * donor,
-                per_cycle=[move(1, ready, vesicle), spend(1, off), move(1, donor, displaced)],
+    capture = cycle(rate=docking * ready * off,
+                    per_cycle=[move(1, ready, captured), spend(1, off)], publish_extent=True)
+    escape = cycle(rate=release * captured,
+                   per_cycle=[move(1, captured, ready), form(1, off)])
+    bud = cycle(rate=exchange * captured * donor,
+                per_cycle=[move(1, captured, vesicle), move(1, donor, displaced)],
                 publish_extent=True)
     arrive = cycle(rate=transit * vesicle,
                    per_cycle=[move(1, vesicle, delivered), form(1, scaffold), form(1, fip),
@@ -102,12 +110,13 @@ class RodBudding(Component):
 # Compare PKD2 delivery at fixed GDP-Rab8A with and without TGN GEF.
 gef = cell.stock(cytosol, "tgn_active_rab3ip", U)
 primed = cell.stock(cytosol, "opsin_carrier_rab3ip", U)
+captured = cell.stock(cytosol, "opsin_carrier_rab3ip_rab8a_gdp", U)
 budded = cell.stock(cytosol, "opsin_vesicle_rab3ip_rab8a_gtp", U)
 parts: tuple[Component, ...] = sorting_parts + (
-    RodBudding(platform=carrier, gef=gef, ready=primed, vesicle=budded,
+    RodBudding(platform=carrier, gef=gef, ready=primed, captured=captured, vesicle=budded,
                off=resting, on=active, donor=gtp, displaced=gdp, scaffold=asap,
                fip=fip, rab=rab, delivered=inner),
     synthesis(gef, 0 * U / T, source="Optional rod pulse without sustained TGN delivery."),
     degradation(gef, 0.1 / T, source="Borrow basal RAB3IP 10 T lifetime for free GEF."),
 )
-start.update({gef: 0 * U, primed: 0 * U, budded: 0 * U})
+start.update({gef: 0 * U, primed: 0 * U, captured: 0 * U, budded: 0 * U})
