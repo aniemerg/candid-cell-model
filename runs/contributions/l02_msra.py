@@ -53,7 +53,7 @@ choice = RepairChoice(enzyme=msra, damaged=damaged, repaired=repaired, donor=txn
 processing = p.Process(bound=bound, free=p.free, products=products).named("process_calmodulin")
 parts: tuple[Component, ...] = (
     choice, processing, p.Access(pool=damaged).named("calmodulin_fates"),
-    p.Access(pool=txn.reduced).named("thioredoxin_clients"),
+    # l05_catalase allocates the shared reduced thioredoxin pool.
     synthesis(msra, 0.1 * U / T, source="Assumed arrival maintains 1 U cytosolic MSRA."),
     degradation(msra, 0.1 / T, source="Use the 10 T lifetime of the TXNRD1 scenario."),
 )
