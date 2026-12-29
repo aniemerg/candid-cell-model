@@ -19,32 +19,37 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
+class MobileVitronectin(Component):
+    source = "Share three free pools per T across all extracellular collagen families."
+    mobile: Stock = reads_amount(U)
+    limit = parameter(3 / T, nonnegative=True)
+    access = share(mobile, capacity=limit * mobile, grant=proportional)
+
+
 class VitronectinDeposition(Component):
     source = __doc__
     mobile: Stock = reads_amount(U)
     sites: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
-    fourth: Stock = reads_amount(U)
-    sixth: Stock = reads_amount(U)
-    held_i: Stock = reads_amount(U)
-    held_iv: Stock = reads_amount(U)
-    held_vi: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    third: Stock = reads_amount(U)
+    held_first: Stock = reads_amount(U)
+    held_second: Stock = reads_amount(U)
+    held_third: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
-    limit = parameter(3 / T, nonnegative=True)
-    access = share(mobile, capacity=limit * mobile, grant=proportional)
-    bind_i = cycle(rate=capture * mobile * first,
-                   per_cycle=[move(1, mobile, sites), move(1, first, held_i)], publish_extent=True)
-    bind_iv = cycle(rate=capture * mobile * fourth,
-                    per_cycle=[move(1, mobile, sites), move(1, fourth, held_iv)], publish_extent=True)
-    bind_vi = cycle(rate=capture * mobile * sixth,
-                    per_cycle=[move(1, mobile, sites), move(1, sixth, held_vi)], publish_extent=True)
+    bind_first = cycle(rate=capture * mobile * first,
+                   per_cycle=[move(1, mobile, sites), move(1, first, held_first)], publish_extent=True)
+    bind_second = cycle(rate=capture * mobile * second,
+                    per_cycle=[move(1, mobile, sites), move(1, second, held_second)], publish_extent=True)
+    bind_third = cycle(rate=capture * mobile * third,
+                    per_cycle=[move(1, mobile, sites), move(1, third, held_third)], publish_extent=True)
 
 
-mobile, held_i, held_iv, held_vi = states = tuple(
+mobile, held_first, held_second, held_third = states = tuple(
     cell.stock(cytosol, "extracellular_vtn_" + label, U)
     for label in ("mobile", "retained_i", "retained_iv", "retained_vi")
 )
-route = VitronectinDeposition(mobile=mobile, sites=vtn, first=collagen, fourth=iv, sixth=vi,
-                              held_i=held_i, held_iv=held_iv, held_vi=held_vi)
-parts: tuple[Component, ...] = (route,)
+route = VitronectinDeposition(mobile=mobile, sites=vtn, first=collagen, second=iv, third=vi,
+                              held_first=held_first, held_second=held_second, held_third=held_third)
+parts: tuple[Component, ...] = (MobileVitronectin(mobile=mobile), route)
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
