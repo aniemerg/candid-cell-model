@@ -131,3 +131,22 @@ guide21, loaded21, ready21, bound21, route21 = guide_cohort(
     "mir21", "mir21_guide", pten_message, "pten", PtenOccupancy,
 )
 parts += (route21,)
+
+
+class PtenCapture(PseudogeneCapture):
+    source = (
+        "Reactome 99 R-HSA-8944632, PMID 20388916 and 22000013. "
+        "Reuse loaded miR-106 without a second AGO2 charge. At fixed "
+        "PTEN vary VAPA and follow miR-106 versus miR-21 occupancy. "
+        "Borrow equal unit-input capture and 1 T residence. Treat only "
+        "the first complex per message and omit any inferred slicing."
+    )
+
+
+pten106 = cell.stock(cytosol, "pten_ago2_mir106_tnrc6c", U)
+start[pten106] = 0 * U
+parts += (
+    PtenCapture(loaded=ready, target=pten_message, held=pten106).named("pten_mir106"),
+    Access(pool=pten_message).named("pten_message_access"),
+    Access(pool=ready).named("mir106_risc_access"),
+)
