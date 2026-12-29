@@ -20,7 +20,7 @@ class CogReservation(Component):
         "R-HSA-6811433 PMID 18086915 COG4 interaction with Syntaxin5a "
         "supports SNARE stabilization. Assume STX5 binding can coexist "
         "with Rab6A on COG6. Reserve one compatible STX5, GOSR1, "
-        "palmitoylated YKT6 and BET1L capacity set before carrier "
+        "doubly prenylated YKT6 and BET1L capacity set before carrier "
         "arrival, without requiring direct contact with every chain. "
         "R-HSA-8847635 separate trans pairing on vesicle capture "
         "from subsequent cis conversion at membrane merger. Borrow "
