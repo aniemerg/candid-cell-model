@@ -39,7 +39,8 @@ class OxtrTraffic(Component):
     recycling = parameter(0.475 / T, nonnegative=True)
     activation = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    allocation = share(off, capacity=ceiling * off, grant=proportional)
+    # Dissociation and endocytosis compete for the same occupied receptors.
+    allocation = share(bound, capacity=ceiling * bound, grant=proportional)
     bind = cycle(rate=association * ligand * free,
                  per_cycle=[spend(1, ligand), move(1, free, bound)])
     unbind = cycle(rate=release * bound,
