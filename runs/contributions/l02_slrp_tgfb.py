@@ -44,6 +44,8 @@ for isoform in ("tgfb2", "tgfb3"):
         cell.stock(cytosol, "matrix_" + isoform + "_" + state, U)
         for state in ("mature_dimer", "bgn", "dcn")
     )
+    if isoform == "tgfb3":
+        tgfb3 = ligand
     parts += (MatrixGrowthFactor(ligand=ligand, biglycan=bgn, decorin=dcn,
                                  first=first, second=second).named("slrp_" + isoform),)
     start.update({s: 0 * U for s in states})
