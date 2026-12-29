@@ -2,7 +2,7 @@
 At fixed KDSR input compare C16 acylation and sphinganine
 recovery as the C20:1 donor varies. One CoA is released by
 CERS4, one free acid by ACER3. DEGS2 retains the acyl chain
-and uses one O2 and NADH per oxidation.
+and uses one O2 and two ferrous b5 per oxidation.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l06_acer3_n9 as n9, l06_acer3_phyto as branch
@@ -26,7 +26,7 @@ parts: tuple[Component, ...] = (
     n9.GondoateRelease(enzyme=n9.er.active, substrate=dihydro, sphingoid=n9.er.base,
                        acyl=n9.acid).named("er_c20_1_dihydro_release"),
     MonoenePartition(enzyme=branch.deg.active, substrate=dihydro, conventional=n9.ceramide,
-                     phyto=phyto, donor=branch.nadh, spent=branch.nad, gas=branch.oxygen),
+                     phyto=phyto, donor=branch.reduced, spent=branch.oxidized, gas=branch.oxygen),
     Access(pool=dihydro).named("er_c20_1_dihydro_access"),
 )
 start: dict[Stock, Quantity] = {dihydro: 0 * U, phyto: 0 * U}
