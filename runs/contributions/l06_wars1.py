@@ -1,9 +1,9 @@
 """Optional upstream Trp requirement on the existing Q-sensitive cohort.
 
-For a pulse move ribosomes from translation.free to waiting and provide
+For a pulse move ribosomes from translation.free to waiting and provide loaded eEF1A1 and
 tryptophan. Follow l06_queuine.product and l10_exchange.pump hydrolysis
 with and without active WARS1 supply. Count a single incorporated Trp per
-advance, conserve charged + empty tRNA and include released AMP in the
+advance, conserve charged + ternary + empty tRNA and include released AMP in the
 adenylate balance. No Trp dependence assigned to untracked peptides.
 """
 
@@ -39,24 +39,6 @@ class TrpCharging(Component):
     )
 
 
-class TrpDelivery(Component):
-    source = (
-        "P23381 GO:0006436. Assume one charged tRNA is delivered before "
-        "the tracked His/Asn step, with elongation factors and GTP for "
-        "this earlier step implicit. Charged tRNA is reusable after transfer."
-    )
-    waiting: Stock = reads_amount(U)
-    decoded: Stock = reads_amount(U)
-    charged: Stock = reads_amount(U)
-    empty: Stock = reads_amount(U)
-    delivery = parameter(2 / (U * T), nonnegative=True)
-    advance = cycle(
-        rate=delivery * charged * waiting,
-        per_cycle=[spend(1, charged), spend(1, waiting), form(1, empty), form(1, decoded)],
-        publish_extent=True,
-    )
-
-
 enzyme = cell.stock(cytosol, "active_wars1", U)
 trp = cell.stock(cytosol, "tryptophan", U)
 empty = cell.stock(cytosol, "empty_trna_trp", U)
@@ -66,8 +48,7 @@ supply = synthesis(enzyme, 0.025 * U / T, source="Lump WARS1 production and cofa
 loss = degradation(enzyme, 0.05 / T, source="Illustrative slow loss balanced initially.")
 ligase = TrpCharging(enzyme=enzyme, trp=trp, empty=empty, charged=charged,
                      atp=energy.atp_c, amp=amp, ppi=ppi)
-delivery = TrpDelivery(waiting=waiting, decoded=q.engaged, charged=charged, empty=empty)
-parts: tuple[Component, ...] = (supply, loss, ligase, delivery)
+parts: tuple[Component, ...] = (supply, loss, ligase)
 # Synthetic rates allow turnover on the T scale at unit inputs. No added
 # amino acid or pre-engaged ribosomes by default. The charge extent tracks provenance.
 start: dict[Stock, Quantity] = {
