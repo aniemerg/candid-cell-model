@@ -39,7 +39,6 @@ class DirectSelection(Component):
     pi: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     exits = share(captured, capacity=limit * captured, grant=proportional)
-    area = share(membrane, capacity=limit * membrane, grant=proportional)
     binding = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     release = parameter(1 / (U * U * T), nonnegative=True)
@@ -52,10 +51,18 @@ class DirectSelection(Component):
                               form(1, pi)], publish_extent=True)
 
 
+class BudAccess(Component):
+    source = "Share bud-ready membrane among unloaded and cargo-bearing departures at 2 pools/T."
+    membrane: Stock = reads_amount(U)
+    limit = parameter(2 / T, nonnegative=True)
+    area = share(membrane, capacity=limit * membrane, grant=proportional)
+
+ 
 surface, captured, internal = (
     cell.stock(cytosol, name, U) for name in ("surface_kiaa0319", "kiaa0319_ap2_neck", "internal_kiaa0319")
 )
 parts: tuple[Component, ...] = (
+    BudAccess(membrane=bud),
     DirectSelection(surface=surface, pit=neck, captured=captured, internal=internal, membrane=bud,
                     patch=coated, epsin=membrane, coat=lattice, adaptor=amph, team=dynamin,
                     donor=gtp, released=gdp, pi=phosphate_c),
