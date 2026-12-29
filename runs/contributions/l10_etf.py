@@ -83,6 +83,11 @@ access = QuinoneAccess(available=ubiquinone)
 # in l03_sirt3_mcad. One policy, here with the stock.
 parts: tuple[Component, ...] = (
     access, acceptor, reductase, Access(pool=mcad).named("active_mcad_access"),
+    # Every acyl-CoA dehydrogenase and matrix flavin dehydrogenase in this
+    # cell reduces this pool: MCAD here, IVD, ACADS, ACAD8, ACADSB, the odd
+    # chains, D2HGDH and the C5 alternatives of l03_pentanoyl_alternatives.
+    # One published split for all of them, at the usual two pools per T.
+    Access(pool=oxidized).named("l03b_oxidized_etf_access"),
 )
 # Start with fully oxidized ETF and no product in the tracked C8 cohort.
 start: dict[Stock, Quantity] = {
