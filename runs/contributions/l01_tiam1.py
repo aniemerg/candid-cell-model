@@ -6,6 +6,7 @@ l12_kalrn hydrolysis. No second reset or extra membrane Rac supply.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l06_tek import pip3
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l11_armus import rac
 from runs.contributions.l12_kalrn import inactive
@@ -53,6 +54,11 @@ enhanced = cell.stock(cytosol, "pip3_tiam1", U)
 parts: tuple[Component, ...] = (
     TiamRecruitment(free=free, two=pip2, three=pip3, basal=basal, enhanced=enhanced,
                     resting=inactive, active=rac, donor=gtp, released=gdp),
+    # The PIP2-docked cohort gained a second consumer: l01b_pard3_tiam1
+    # captures it into a PAR3 complex that cannot load Rac1. The ceiling is
+    # declared once here in the owner's file so release and that capture
+    # share the pool.
+    Access(pool=basal).named("pip2_tiam1_access"),
     synthesis(free, 0 * U / T, source="Optional TIAM1 supply."),
     degradation(free, 0.1 / T, source="Borrow Kalirin 10 T lifetime."),
 )
