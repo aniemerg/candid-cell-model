@@ -9,6 +9,7 @@ Compare F2,6BP and ATP consumption at matched total PFKFB2.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import l09_pfkfb2 as basal
 from runs.contributions.l05_ampk_eef2k import AMPKInput, active, amp, alpha2, gamma3
+from runs.contributions.l05_gamma1 import active as gamma1
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +38,11 @@ parts: tuple[Component, ...] = (
     Access(pool=basal.active).named("pfkfb2_basal_access"),
     HeartPfkMark(trimer=active, kinase=basal.active, marked=marked,
                  atp=basal.atp_c, adp=basal.adp_c, signal=amp, boost=9),
+    # OPM-P54619-O60825. Gamma1 senses AMP on the LKB1-primed
+    # alpha2-beta2-gamma1 trimer. Borrow the gamma1 allosteric
+    # gain from eEF2K at the same basal rate as gamma3.
+    HeartPfkMark(trimer=gamma1, kinase=basal.active, marked=marked,
+                 atp=basal.atp_c, adp=basal.adp_c, signal=amp, boost=9).named("pfkfb2_a2b2g1"),
     # PMID 26542978 Fig 7. Little direct AMP activation for gamma3
     # at 5 mM ATP. Hold basal activity fixed for the alpha comparison.
     # Both catalytic variants spend the same unmodified site once.
