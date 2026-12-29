@@ -2,7 +2,17 @@
 Only the free template can initiate. Capture by either loaded AGO2
 cohort leaves earlier commitments intact. Borrow the cellular translation
 and basal decay scales (1/T completion and 0.25/T shortening). Count one
-ER-targeted nascent chain per completion. Assume efficient targeting.
+ER-targeted nascent chain per completion. Assume efficient targeting
+for the unresolved fraction only. For the resolved fraction count
+an 80S and one CDH1 in exposed, captured, targeted and inserting.
+PMID 24979680 preprolactin experiments support SRP capture before
+Sec61. Extrapolate to the signal-bearing CDH1 precursor, borrowing
+l06_srp68 capture and l06_srpsec61 transfer rates. Each handoff
+returns both partners, with two GTP hydrolyzed. Keep amino acids
+buffered as in the original CDH1 cohort. At fixed positive SRP,
+receptor and Sec61 supply compare proapelin entry and SPC delivery.
+Set resolved to one for fully explicit targeting. Default zero since
+the explicit channel, receptor and SRP pools begin empty.
 Signal cleavage and glycan processing precede CANX, CK2 and catenin
 capture in the downstream route (precursor context PMID 22375065). Limit
 combined precursor capture to two encounters per T as for beta-catenin.
@@ -34,6 +44,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.protein_turnover import synthesis, degradation
 from runs.contributions import translation as tr
 from runs.contributions.l05_mir10b import message, inactive
+from runs.contributions import l06_srp68 as srp, l06_srpemc as sr
+from runs.contributions.l06_srpsec61 import site
 from runs.contributions.l06_cdh1_spc import nascent
 from runs.contributions.l06_procdh1 import precursor
 from runs.expression_inventory import cytosol
@@ -65,6 +77,15 @@ class CadherinInitiation(Component):
     engaged: Stock = reads_amount(U)
     gdp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    exposed: Stock = reads_amount(U)
+    captured: Stock = reads_amount(U)
+    targeted: Stock = reads_amount(U)
+    inserting: Stock = reads_amount(U)
+    particle: Stock = reads_amount(U)
+    receptor: Stock = reads_amount(U)
+    idle_srp: Stock = reads_amount(U)
+    idle_receptor: Stock = reads_amount(U)
+    channel: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     recognition = parameter(1 / (U * T), nonnegative=True)
     loading = parameter(1 / (U * U * T), nonnegative=True)
@@ -89,7 +110,23 @@ class CadherinInitiation(Component):
                       per_cycle=[spend(1, joined), form(1, post), form(1, pi)], publish_extent=True)
     release = cycle(rate=departure * post,
                     per_cycle=[spend(1, post), form(1, factor), form(1, engaged), form(1, gdp)])
-    complete = cycle(rate=turnover * engaged,
+    resolved = parameter(0, within=(0, 1))
+    selection = share(engaged, capacity=ceiling * engaged, grant=proportional)
+    bind_srp = parameter(4 / (U * T), nonnegative=True)
+    handoff = parameter(1 / (U * T), nonnegative=True)
+    expose = cycle(rate=turnover * resolved * engaged,
+                   per_cycle=[spend(1, engaged), form(1, exposed)])
+    capture = cycle(rate=bind_srp * exposed * particle,
+                    per_cycle=[spend(1, exposed), spend(1, particle), form(1, captured)])
+    target = cycle(rate=handoff * captured * receptor,
+                   per_cycle=[spend(1, captured), spend(1, receptor), form(1, targeted)])
+    insert = cycle(rate=handoff * targeted * channel,
+                   per_cycle=[spend(1, targeted), spend(1, channel), form(1, inserting),
+                              form(1, idle_srp), form(1, idle_receptor), form(2, gdp), form(2, pi)])
+    deliver = cycle(rate=turnover * inserting,
+                    per_cycle=[spend(1, inserting), form(1, free), form(1, channel),
+                               form(1, product)], publish_extent=True)
+    complete = cycle(rate=turnover * (1 - resolved) * engaged,
                      per_cycle=[spend(1, engaged), form(1, free), form(1, product)],
                      publish_extent=True)
 
@@ -102,12 +139,19 @@ docked = cell.stock(cytosol, "cdh1_48s_eif5b_gtp", U)
 post = cell.stock(cytosol, "cdh1_80s_eif5b_gdp", U)
 joined = cell.stock(cytosol, "cdh1_80s_eif5b_gtp", U)
 engaged = cell.stock(cytosol, "cdh1_ribosomes", U)
+exposed, captured, targeted, inserting = (
+    cell.stock(cytosol, name, U) for name in
+    ("cdh1_exposed_80s", "cdh1_srp_80s", "cdh1_srp_receptor_80s", "cdh1_sec61_80s")
+)
 parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("cdh1_decay"),
     CadherinInitiation(template=message, free=tr.free, small=small, large=spare,
                        ready=ready, spent=spent, scanning=scanning, eif5=eif5,
                        docked=docked, post=post,
                        factor=factor, nucleotide=gtp, joined=joined, engaged=engaged,
+                       exposed=exposed, captured=captured, targeted=targeted, inserting=inserting,
+                       particle=srp.primed, receptor=sr.primed, channel=site,
+                       idle_srp=srp.available, idle_receptor=sr.receptor,
                        gdp=gdp, pi=phosphate_c, product=nascent).named("cdh1_translation"),
     synthesis(eif5, 0.1 * U / T, source="Balance 1 U active eIF5."),
     degradation(eif5, 0.1 / T, source="Same illustrative lifetime as eIF5B."),
@@ -116,6 +160,7 @@ parts: tuple[Component, ...] = (
     CadherinAccess(precursor=precursor),
 )
 start: dict[Stock, Quantity] = {
+    exposed: 0 * U, captured: 0 * U, targeted: 0 * U, inserting: 0 * U,
     engaged: 0 * U, small: 0 * U, joined: 0 * U, factor: 1 * U,
     scanning: 0 * U, docked: 0 * U, post: 0 * U, eif5: 1 * U,
 }
