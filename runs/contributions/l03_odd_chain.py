@@ -43,6 +43,8 @@ for size, label in (
         cell.stock(matrix, f"{group}_c{size}_coa", U)
         for group in ("trans_2_enoyl", "hydroxy_3s", "oxo_3")
     )
+    if size == 17:
+        c17_enoyl = enoyl
     start.update({s: 0 * U for s in (chains[size], enoyl, hydroxy, keto)})
     long_chain = size >= 13
     entry = vlcad if long_chain else acadsb if size == 5 else ref.mcad
