@@ -10,6 +10,7 @@ Hold any supplied RPL10 template stable for the short comparison."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
+from runs.protein_turnover import degradation
 from runs.nuclear_inventory import cell
 from cellmodel import share, proportional
 from runs.contributions import translation as tr, l08_lsg1 as lsg

@@ -10,6 +10,7 @@ on docking. Retain one 28S/5.8S set through both intermediates."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
+from runs.protein_turnover import degradation
 from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
