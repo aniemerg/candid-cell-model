@@ -9,12 +9,35 @@ Both draw IMP from IMPDH1 and produce inosine available to PNP or ENT1.
 MAR04010. Compare AMPD1 and adenosine kinase flux as AMP competes
 for the same NT5C1A sites. Each hydrolysis conserves one purine and
 returns one Pi. Rephosphorylation by ADK costs one ATP per AMP.
+
+R-HSA-109387 states the substrate as (2'-deoxy)purine nucleoside
+5'-monophosphate, so the deoxy form belongs at this site and is added
+here as a third competing substrate. PMID 11133996 assayed recombinant
+human cN-I on AMP and IMP; no dAMP Km is in the supplied record, so the
+dAMP site scale is borrowed from AMP (18.7 U at the l10_nt5c2 100 uM/U
+mapping) and not measured. Borrowing the ribo value is the conservative
+choice here: it neither invents a preference for the deoxy substrate nor
+excludes it. dIMP is left out because l10_itpa owns that pool for a
+different step and no cN-I measurement covers it.
+
+Cytosolic dAMP comes from l10_ak1 and cytosolic deoxyadenosine is the
+l10_ada1 pool, so this branch competes for dAMP with dNT-1 in
+l10_nt5c_dc and with dAMP rephosphorylation, and the deoxyadenosine it
+releases is what ADA1 then deaminates or deoxycytidine kinase
+rephosphorylates. The pool keeps the ceiling already published for it in
+l10_ak5; none is added here. With ADP low the whole site is quiet, so
+the deoxy branch is as energy-state conditional as the other two.
+
+The deoxy branch is implemented and parse-checked only, not exercised in
+a run.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l08_ent1 import cyt
 from runs.contributions.l09_ada2 import inside
+from runs.contributions.l10_ada1 import da
+from runs.contributions.l10_ak1 import damp
 from runs.contributions.l10_exchange import adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_impdh1 import imp
@@ -38,11 +61,17 @@ class MuscleNucleotidase(Component):
     product: Stock = reads_amount(U)
     adenylate: Stock = reads_amount(U)
     adenosine: Stock = reads_amount(U)
+    deoxyadenylate: Stock = reads_amount(U)
+    deoxyadenosine: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _imp = substrate / (121.1 * U)
     _amp = adenylate / (18.7 * U)
-    _available = turnover * enzyme * signal / (1 * U + signal) / (1 + _imp + _amp)
+    # Borrowed from AMP: R-HSA-109387 includes the 2'-deoxy substrate but
+    # PMID 11133996 reports no dAMP Km. All three share one site, so the
+    # deoxy term enters the same denominator rather than adding capacity.
+    _damp = deoxyadenylate / (18.7 * U)
+    _available = turnover * enzyme * signal / (1 * U + signal) / (1 + _imp + _amp + _damp)
     release = cycle(
         rate=_available * _amp,
         per_cycle=[move(1, adenylate, adenosine), form(1, pi)],
@@ -53,11 +82,17 @@ class MuscleNucleotidase(Component):
         per_cycle=[move(1, substrate, product), form(1, pi)],
         publish_extent=True,
     )
+    # One purine conserved and one Pi returned, as in the other two arms.
+    release_deoxy = cycle(
+        rate=_available * _damp,
+        per_cycle=[move(1, deoxyadenylate, deoxyadenosine), form(1, pi)],
+        publish_extent=True,
+    )
 
 
 active = cell.stock(cytosol, "active_nt5c1a", U)
 reaction = MuscleNucleotidase(
-    adenylate=amp, adenosine=cyt,
+    adenylate=amp, adenosine=cyt, deoxyadenylate=damp, deoxyadenosine=da,
     enzyme=active, signal=adp_c, substrate=imp, product=inside, pi=phosphate_c,
 )
 parts: tuple[Component, ...] = (
