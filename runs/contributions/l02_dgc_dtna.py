@@ -11,6 +11,7 @@ Each complex holds one DAG1 pair, laminin, dystrophin and DTNA.
 Only the final state holds syntrophin. Use finite muscle protein pulses.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_dystrophin import anchored
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -41,5 +42,7 @@ dtna, snta, scaffold, assembled = states = tuple(
     )
 )
 route = DystrobrevinRecruitment(anchor=anchored, dtna=dtna, snta=snta, scaffold=scaffold, assembled=assembled)
-parts: tuple[Component, ...] = (route,)
+# l01_dmd_snta1 and l02_sntg2_dtna also draw on the vacant-site
+# complex, so the pool is allocated between them.
+parts: tuple[Component, ...] = (route, Access(pool=scaffold).named("dgc_dtna_site_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
