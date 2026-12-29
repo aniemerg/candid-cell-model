@@ -4,7 +4,7 @@ as competent for membrane access after release. No claim of exclusive
 substrate specificity or constitutive activation.
 
 Use one cargo per receptor with the same provisional Ran cycle as
-XPO4. Track one Ran phosphate per export and one additional phosphate
+XPO4 by analogy. Track one Ran phosphate per completed GAP reset and one additional phosphate
 per RhoA reset. The GDP remains on RhoA. DIAPH1 reads remaining RhoA-GTP.
 """
 
@@ -13,6 +13,7 @@ from runs.contributions import l05_xpot as x
 from runs.contributions.l02_arhgap18 import signal
 from runs.contributions.l05_ggtase import membrane
 from runs.contributions.l08_nup98 import resident, primed
+from runs.contributions.l08_ranbp1 import bp, pair
 from runs.contributions.l08_xpo4 import RanCargoExport
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -40,8 +41,8 @@ loaded = cell.stock(nucleus, "xpo7_ran_gtp_arhgap1", U)
 arrived = cell.stock(cytosol, "arrived_xpo7_ran_gtp_arhgap1", U)
 gap = cell.stock(cytosol, "active_arhgap1", U)
 export = RanCargoExport(cargo=cargo, receptor=receptor, ran=x.ran_gtp, loaded=loaded,
-                        pore=resident, primed=primed, arrived=arrived, gap=x.gap,
-                        gdp=x.ran_gdp, pi=x.phosphate_c, delivered=gap).named("xpo7_export")
+                        pore=resident, primed=primed, arrived=arrived, bp=bp, pair=pair,
+                        delivered=gap).named("xpo7_export")
 route = ExportedGap(enzyme=gap, active=signal, resting=membrane, pi=x.phosphate_c)
 parts: tuple[Component, ...] = (
     export, route, Access(pool=signal).named("rhoa_gtp_access"),
