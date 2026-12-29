@@ -23,5 +23,7 @@ parts: tuple[Component, ...] = (
     CapPartner(cap=rint1, partner=zw10, occupied=tether.pair,
                association=1 / (U * T)).named("er_rint1_zw10_pair"),
     Access(pool=tether.pair).named("er_rint1_zw10_access"),
+    # l01_rzz also draws free ZW10, into mitotic RZZ.
+    Access(pool=zw10).named("free_zw10_access"),
 )
 start: dict[Stock, Quantity] = {zw10: 0 * U, rint1: 0 * U}
