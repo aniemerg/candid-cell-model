@@ -47,6 +47,8 @@ receptor = cell.stock(cytosol, "surface_dscam", U)
 occupied = cell.stock(cytosol, "dscam_ntn1", U)
 parts: tuple[Component, ...] = (
     Access(pool=resting).named("resting_pak1_access"),
+    # Ligand release here and UNC5C pairing in l12b_dscam_unc5c both draw on it.
+    Access(pool=occupied).named("dscam_ntn1_access"),
     NetrinRelay(ligand=ligand, receptor=receptor, occupied=occupied,
                 resting=resting, competent=pak, atp=atp_c, adp=adp_c),
 )
