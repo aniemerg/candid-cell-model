@@ -50,13 +50,14 @@ released = cell.stock(cytosol, "vcp_extracted_clients", U)
 occupied = cell.stock(cytosol, "proteasome_vcp_clients", U)
 products = cell.stock(cytosol, "vcp_client_peptide_equivalents", U)
 
-supply = synthesis(motor, 0.1 * U / T, source="Assume steady replacement at 1 U, assembly implicit.")
+hexamer = cell.stock(cytosol, "unloaded_vcp_hexamer", U)
+supply = synthesis(hexamer, 0.1 * U / T, source="Supply VCP hexamers before adaptor recruitment.")
 loss = degradation(motor, 0.1 / T, source="Assume motor lifetime 10 T, slow relative to extraction.")
 extraction = Extraction(motor=motor, attached=attached, released=released, atp=atp_c, adp=adp_c)
 delivery = er.Delivery(extracted=released, available=p.free, occupied=occupied).named("vcp_delivery")
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_vcp_clients")
 parts: tuple[Component, ...] = (supply, loss, extraction, delivery, processing)
-# Synthetic steady motor abundance. No added pulse in the reference cell.
+# Synthetic initial motor abundance. No added pulse in the reference cell.
 start: dict[Stock, Quantity] = {
-    motor: 1 * U, attached: 0 * U, released: 0 * U, occupied: 0 * U, products: 0 * U,
+    hexamer: 0.5 * U, motor: 1 * U, attached: 0 * U, released: 0 * U, occupied: 0 * U, products: 0 * U,
 }
