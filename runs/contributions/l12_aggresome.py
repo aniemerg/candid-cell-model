@@ -23,15 +23,16 @@ from runs.nuclear_inventory import cell
 class AggregateReturn(Component):
     source = (
         "Assume one motor complex and dynactin per mobile patch. Use "
-        "rapid track occupancy with half-effect at 1 U polymer and "
-        "negligible track sequestration. Borrow l11_dynactin pooled "
-        "ATP trip cost and 1 T transit at unit ATP. Assume 1 T unload "
+        "Reactome R-HSA-9646390 and PMID 12024216 support HDAC6 "
+        "association with microtubules. Hold one lattice dimer equivalent "
+        "per patch through unloading. Borrow l11_dynactin ATP trip cost and 1 T transit at unit ATP. Assume 1 T unload "
         "delay and the p62 encounter scale of mitochondrial patches."
     )
     cargo: Stock = reads_amount(U)
     motor: Stock = reads_amount(U)
     scaffold: Stock = reads_amount(U)
     track: Stock = reads_amount(U)
+    waiting: Stock = reads_amount(U)
     moving: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
@@ -42,32 +43,38 @@ class AggregateReturn(Component):
     pi: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(adapter, capacity=ceiling * adapter, grant=proportional)
+    # Synthetic 1 T boarding at unit available lattice. Bound positions
+    # cannot shrink or recruit COPI during this trip.
+    lattice_access = share(track, capacity=ceiling * track, grant=proportional)
+    boarding = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * U * T), nonnegative=True)
     travel = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     target = parameter(1 / (U * T), nonnegative=True)
     bind = cycle(rate=capture * motor * scaffold * cargo,
-                 per_cycle=[move(1, cargo, moving), spend(1, motor), spend(1, scaffold)])
-    deliver = cycle(rate=travel * moving * atp * track / (track + 1 * U),
+                 per_cycle=[move(1, cargo, waiting), spend(1, motor), spend(1, scaffold)])
+    board = cycle(rate=boarding * waiting * track,
+                  per_cycle=[move(1, waiting, moving), spend(1, track)], publish_extent=True)
+    deliver = cycle(rate=travel * moving * atp,
                     per_cycle=[move(1, moving, docked), move(1, atp, adp), form(1, pi)])
     unload = cycle(rate=release * docked, publish_extent=True,
-                   per_cycle=[move(1, docked, released), form(1, motor), form(1, scaffold)])
+                   per_cycle=[move(1, docked, released), form(1, motor), form(1, scaffold), form(1, track)])
     recruit = cycle(rate=target * released * adapter,
                     per_cycle=[move(1, released, cluster), spend(1, adapter)])
 
 
-cargo, moving, docked, released, cluster, closed, delivered = (
+cargo, waiting, moving, docked, released, cluster, closed, delivered = (
     cell.stock(cytosol, stage + "_hdac6_ub_aggregate", U)
-    for stage in ("free", "dynein", "mtoc_dynein", "vimentin", "sqstm1", "closed", "lysosomal")
+    for stage in ("free", "dynein", "on_track_dynein", "mtoc_dynein", "vimentin", "sqstm1", "closed", "lysosomal")
 )
 route = AggregateReturn(cargo=cargo, motor=dynein, scaffold=dynactin, track=polymer,
-                        moving=moving, docked=docked, released=released, adapter=receptor,
+                        waiting=waiting, moving=moving, docked=docked, released=released, adapter=receptor,
                         cluster=cluster, atp=atp_c, adp=adp_c, pi=phosphate_c)
 closure = ph.Expansion(catalyst=ph.active, cargo=cluster, charged=ph.charged, lipid=ph.lipid,
                        closed=closed).named("aggregate_expansion")
 fusion = ph.AutophagicDelivery(closed=closed, ready=ph.ready, cis=ph.cis, delivered=delivered,
                                outer=ph.outer, available=lys.ready, spent=lys.spent).named("aggregate_fusion")
 parts: tuple[Component, ...] = (route, closure, fusion)
-# Moving and docked retain one motor set each. Compare BICD2 transport at
-# different release rates. All seven stages retain one aggregate equivalent.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (cargo, moving, docked, released, cluster, closed, delivered)}
+# Waiting, moving and docked retain one motor set each. Compare BICD2 transport at
+# different release rates. All eight stages retain one aggregate equivalent.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (cargo, waiting, moving, docked, released, cluster, closed, delivered)}
