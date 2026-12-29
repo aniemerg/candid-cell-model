@@ -4,7 +4,7 @@ Q9BT73 IDA 651634 and IPI 651631 support proteasome and PAC4 contacts.
 Human cryo-EM (doi:10.1038/s41467-024-52513-0) resolves PAC3/PAC4
 on the alpha ring and dissociation during beta recruitment. Count each
 ring kit as seven complementary subunits, separate from the added nuclear
-germ-cell kits in l09_s20s. PAC1/PAC2 and POMP are assumed available.
+germ-cell kits in l09_s20s. PAC1/PAC2 are assumed available.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -73,6 +73,14 @@ class RingBiogenesis(Component):
     alpha: Stock = reads_amount(U)
     beta: Stock = reads_amount(U)
     ring: Stock = reads_amount(U)
+    # R-HSA-9908069, PMID 38600324. One POMP per alpha ring
+    # before beta recruitment, retained in each half-particle.
+    # Human cryo-EM PMID 39792683 supports destruction upon
+    # maturation. Return PAC3:PAC4 but never recycle intact POMP.
+    pomp: Stock = reads_amount(U)
+    licensed: Stock = reads_amount(U)
+    fragments: Stock = reads_amount(U)
+    capture = parameter(1 / (U * T), nonnegative=True)
     half: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
     recruitment = parameter(1 / (U * T), nonnegative=True)
@@ -82,13 +90,17 @@ class RingBiogenesis(Component):
         rate=recruitment * seed * alpha,
         per_cycle=[spend(1, seed), spend(1, alpha), form(1, ring)],
     )
+    load_pomp = cycle(
+        rate=capture * ring * pomp,
+        per_cycle=[spend(1, ring), spend(1, pomp), form(1, licensed)],
+    )
     extend = cycle(
-        rate=completion * ring * beta,
-        per_cycle=[spend(1, ring), spend(1, beta), form(1, chaperone), form(1, half)],
+        rate=completion * licensed * beta,
+        per_cycle=[spend(1, licensed), spend(1, beta), form(1, chaperone), form(1, half)],
     )
     join = cycle(
         rate=pairing * half * half,
-        per_cycle=[spend(2, half), form(1, ready)],
+        per_cycle=[spend(2, half), form(1, ready), form(2, fragments)],
         publish_extent=True,
     )
 
@@ -103,8 +115,15 @@ half = cell.stock(cytosol, "half_proteasomes", U)
 psma5 = cell.stock(cytosol, "free_psma5", U)
 remainder = cell.stock(cytosol, "alpha_kit_except_psma5", U)
 seed = cell.stock(cytosol, "psmg3_psmg4_psma5", U)
-assembly = RingBiogenesis(chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=free)
+pomp = cell.stock(cytosol, "available_pomp", U)
+licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
+fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
+assembly = RingBiogenesis(pomp=pomp, licensed=licensed, fragments=fragments,
+                          chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=free)
 parts: tuple[Component, ...] = (
+    synthesis(pomp, 0.05 * U / T, source="Match one POMP per new PAC pair at basal supply."),
+    degradation(pomp, 0.1 / T, source="Borrow 10 T free PAC lifetime, protect assembled POMP."),
+    Access(pool=pomp).named("pomp_access"),
     AlphaNucleation(kit=alpha, remainder=remainder, psma5=psma5, pair=available, seed=seed),
     Access(pool=seed).named("pac_psma5_access"),
     Access(pool=psma5).named("free_psma5_access"),
@@ -122,7 +141,8 @@ parts: tuple[Component, ...] = (
 # Add equal alpha and beta kits for a production pulse. Each join adds
 # one slot to free plus occupied capacity and accounts for two of each kit.
 start: dict[Stock, Quantity] = {
-    # For either subunit, free + available + seed + ring changes only by turnover.
+    # For either subunit, free + available + seed + ring + licensed changes only by turnover.
+    pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
     available: 0.5 * U, alpha: 0 * U, beta: 0 * U, ring: 0 * U, half: 0 * U,
