@@ -2,9 +2,9 @@
 
 PMID 22416140 apparent Km 3.1 micromolar NADP+ and 6 micromolar
 isocitrate. Retain their ratio using a common synthetic 1 U isocitrate
-midpoint, without fitting absolute matrix concentrations. Compare
-oxidative pulses, with bicarbonate fixation and reductive carboxylation
-outside this approximation. ACO2 supplies shared D-threo-isocitrate.
+midpoint, without fitting absolute matrix concentrations. Human-GEM
+MAR03958 permits reverse transfer using dissolved CO2. ACO2 supplies
+shared D-threo-isocitrate.
 IDH3 makes NADH while IDH2 returns NADPH for P5CS and FDXR.
 """
 
@@ -18,7 +18,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class MatrixNadpIsocitrate(Component):
     source = (
-        "Assume buffered divalent metal and independent occupancy. "
+        "Assume buffered divalent metal and alternative occupancy. "
         "Use 1/T maximal turnover per active dimer for 0.25 U/T at "
         "unit enzyme and both midpoints, matching the GLUD1 scale."
     )
@@ -30,19 +30,41 @@ class MatrixNadpIsocitrate(Component):
     gas: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     midpoint = parameter((3.1 / 6) * U, within=(0.001, 1000))
+    # Use a common denominator to avoid spending the whole dimer
+    # capacity twice. Preserve the forward law at absent products.
+    # Unit reverse midpoints and a fourfold lower maximum are
+    # illustrative, without a measured matrix equilibrium constant.
+    reverse_turnover = parameter(0.25 / T, nonnegative=True)
+    _i = substrate / (1 * U)
+    _n = acceptor / midpoint
+    _k = product / (1 * U)
+    _h = reduced / (1 * U)
+    _c = gas / (1 * U)
+    _available = dimer / (1 + _i + _n + _i * _n + _k + _h + _c
+                          + _k * _h + _k * _c + _h * _c + _k * _h * _c)
     convert = cycle(
-        rate=turnover * dimer * substrate / (1 * U + substrate) * acceptor / (midpoint + acceptor),
+        rate=turnover * _available * _i * _n,
         per_cycle=[spend(1, substrate), spend(1, acceptor), form(1, product),
                    form(1, reduced), form(1, gas)], publish_extent=True,
+    )
+    fix = cycle(
+        rate=reverse_turnover * _available * _k * _h * _c,
+        per_cycle=[spend(1, product), spend(1, reduced), spend(1, gas),
+                   form(1, substrate), form(1, acceptor)], publish_extent=True,
     )
 
 
 active = cell.stock(matrix, "active_idh2_dimer", U)
 reaction = MatrixNadpIsocitrate(dimer=active, substrate=isocitrate, acceptor=nadp,
                                 product=alpha_ketoglutarate, reduced=nadph, gas=co2)
+# Each reverse event consumes C5 + C1 and one reducing equivalent,
+# returning C6 for IDH3 or exchange while competing with P5CS for NADPH.
+# Mathieson PMID 29449567 Data 2 row 2128 nondividing hepatocyte
+# half-lives 92.974 and 102.01 h. Borrow for dimers at 10 min/T.
+loss = 0.693147 / (97.492 * 6 * T)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.05 * U / T, source="Balance 1 U imported and assembled dimer."),
-    degradation(active, 0.05 / T, source="Borrow GLUD1 lifetime of 20 T."),
+    synthesis(active, loss * (1 * U), source="Balance 1 U imported and assembled dimer."),
+    degradation(active, loss, source="Whole hepatocyte proxy above."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
