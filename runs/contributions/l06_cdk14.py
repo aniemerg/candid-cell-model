@@ -61,6 +61,11 @@ parts: tuple[Component, ...] = (
                double=double, axin=axin, retained=retained, atp=atp_c, adp=adp_c),
     # Dissociation here and self-marking of cyclin Y in l09_ccny_degron both draw on the pair.
     Access(pool=active).named("ccny_cdk14_access"),
+    # Mobile AXIN is spent here, by the AMER1 recruitment of l06_amer1 and by
+    # the destruction complex of l12_apc_axin, and held by l09_axin1, so the
+    # owner's file carries its one sharing policy. Supply of the pool is owned
+    # by l09_axin1_expression (R-HSA-5251555).
+    Access(pool=axin).named("mobile_axin_access"),
     synthesis(free, 0 * U / T, source="Conditional G2/M pulse only."),
     synthesis(ck1, 0.1 * U / T, source="Assume unit membrane CK1 steady pool."),
     *(degradation(s, 0.1 / T, source="Borrow CDK16 10 T free lifetime.") for s in (free, ck1)),
