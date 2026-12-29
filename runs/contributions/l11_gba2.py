@@ -46,6 +46,9 @@ route = GlycosideHydrolysis(enzyme=enzyme, lipid=golgi, cer=ceramide,
                            conjugate=conjugate, acid=acid, sugar=glucose)
 parts: tuple[Component, ...] = (
     route, GltpAccess(pool=golgi).named("golgi_glccer_access"),
+    # The ER cohort in l08b_gltp_er_face draws the same conditional
+    # conjugate, so one policy sits here with its declaration.
+    GltpAccess(pool=conjugate).named("glucosyl_lithocholate_access"),
     synthesis(enzyme, 0.02 * U / T, source="Assume recruitment balancing loss at 1 U."),
     degradation(enzyme, 0.02 / T, source="Borrow GLTP 50 T effective lifetime."),
 )
