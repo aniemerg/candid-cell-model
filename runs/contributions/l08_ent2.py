@@ -18,9 +18,15 @@ MAR04848. Use the same nucleobase proxy for hypoxanthine
 (PMC3173155). Compare SLC23A3 sodium demand and XDH access
 at fixed external pulse with varying inosine. Each ENT2 trip
 retains the purine without moving sodium.
+
+MAR04882. Include uracil (PMID 12006583) using the common
+1 mM nucleobase midpoint. Compare UPP1 salvage and DPYD reduction
+after an outer uracil pulse with changing hypoxanthine. Track the
+pyrimidine independently of purines across both compartments.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs.contributions.l01_upp2 import uracil
 from runs.contributions.l08_enbt1 import guanine, outside as guanine_out
 from runs.contributions.l09_ada2 import inside, outside, base
 from runs.contributions.l08_slc23a3 import outside as hyp_out
@@ -41,6 +47,8 @@ class Ent2(Component):
     carrier: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     cyt: Stock = reads_amount(U)
+    uo: Stock = reads_amount(U)
+    ui: Stock = reads_amount(U)
     ho: Stock = reads_amount(U)
     hi: Stock = reads_amount(U)
     ao: Stock = reads_amount(U)
@@ -52,8 +60,10 @@ class Ent2(Component):
     kg = parameter(1 * U, within=(0.001, 1000))
     km = parameter(0.05 * U, within=(0.001, 1000))
     turnover = parameter(0.05 / T, nonnegative=True)
-    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi + ao + ai + ho + hi) / kg)
+    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi + ao + ai + ho + hi + uo + ui) / kg)
     hazard = _available / km
+    uracil_in = flow(source=uo, target=ui, rate=_available * uo / kg, publish_total=True)
+    uracil_out = flow(source=ui, target=uo, rate=_available * ui / kg, publish_total=True)
     hyp_in = flow(source=ho, target=hi, rate=_available * ho / kg, publish_total=True)
     hyp_out = flow(source=hi, target=ho, rate=_available * hi / kg, publish_total=True)
     recover = flow(source=ao, target=ai, rate=_available * ao / kg, publish_total=True)
@@ -66,8 +76,10 @@ class Ent2(Component):
 
 carrier = cell.stock(cytosol, "surface_ent2", U)
 adenine_out = cell.stock(cytosol, "external_adenine", U)
+uracil_out = cell.stock(cytosol, "external_uracil", U)
 transport = Ent2(carrier=carrier, bath=outside, cyt=inside, go=guanine_out, gi=guanine,
-                 ai=adenine, ao=adenine_out, hi=base, ho=hyp_out)
+                 ai=adenine, ao=adenine_out, hi=base, ho=hyp_out,
+                 ui=uracil, uo=uracil_out)
 supply = synthesis(carrier, 0 * U / T, source="Optional pulse independent of ENT1.")
 loss = degradation(carrier, 0.05 / T, source="Borrow ENT1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (
@@ -75,4 +87,4 @@ parts: tuple[Component, ...] = (
     Access(pool=guanine_out).named("external_guanine_access"),
     transport, supply, loss, Access(pool=outside).named("external_inosine_access"),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, adenine_out: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U, adenine_out: 0 * U, uracil_out: 0 * U}
