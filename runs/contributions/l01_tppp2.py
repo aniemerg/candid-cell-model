@@ -10,6 +10,7 @@ each complex in dimer and p18 inventories with no nucleotide exchange.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l02_nrxn2 import TransContact
 from runs.contributions.l06_ift74 import soluble
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -26,6 +27,7 @@ free = cell.stock(cytosol, "free_tppp2", U)
 complexed = cell.stock(cytosol, "tppp2_soluble_tubulin", U)
 parts: tuple[Component, ...] = (
     P18Capture(receptor=free, sites=soluble, occupied=complexed, dissociation=2 / T),
+    Access(pool=free).named("tppp2_access"),
     synthesis(free, 0 * U / T, source="Use an optional initial p18 pulse."),
     degradation(free, 0.05 / T, source="Assumed 20 T free lifetime, bound protected."),
 )
