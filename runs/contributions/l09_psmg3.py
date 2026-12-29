@@ -35,6 +35,31 @@ class PairChaperones(Component):
                     per_cycle=[spend(1, pair), form(1, pac3), form(1, pac4)])
 
 
+class AlphaNucleation(Component):
+    source = (
+        "R-HSA-9908034, Satoh et al. PMID 31067643. Represent strongest "
+        "PAC3:PAC4 contact PSMA5 explicitly. Unpack each supplied kit "
+        "into one PSMA5 and one set of six other monomers at 2/T as "
+        "input bookkeeping. Assume binding 2/T at unit partner and "
+        "escape 0.2/T. Other six incorporated together downstream."
+    )
+    kit: Stock = reads_amount(U)
+    remainder: Stock = reads_amount(U)
+    psma5: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    seed: Stock = reads_amount(U)
+    supply = parameter(2 / T, nonnegative=True)
+    association = parameter(2 / (U * T), nonnegative=True)
+    dissociation = parameter(0.2 / T, nonnegative=True)
+    unpack = cycle(rate=supply * kit,
+                   per_cycle=[spend(1, kit), form(1, psma5), form(1, remainder)])
+    bind = cycle(rate=association * psma5 * pair,
+                 per_cycle=[spend(1, psma5), spend(1, pair), form(1, seed)],
+                 publish_extent=True)
+    release = cycle(rate=dissociation * seed,
+                    per_cycle=[spend(1, seed), form(1, psma5), form(1, pair)])
+
+
 class RingBiogenesis(Component):
     source = (
         "Q9BT73 GO:0080129. Count assembled PAC3:PAC4, "
@@ -44,6 +69,7 @@ class RingBiogenesis(Component):
         "after maturation. Ignore retirement of mature cores in this pulse."
     )
     chaperone: Stock = reads_amount(U)
+    seed: Stock = reads_amount(U)
     alpha: Stock = reads_amount(U)
     beta: Stock = reads_amount(U)
     ring: Stock = reads_amount(U)
@@ -53,8 +79,8 @@ class RingBiogenesis(Component):
     completion = parameter(1 / (U * T), nonnegative=True)
     pairing = parameter(0.5 / (U * T), nonnegative=True)
     build = cycle(
-        rate=recruitment * chaperone * alpha,
-        per_cycle=[spend(1, chaperone), spend(1, alpha), form(1, ring)],
+        rate=recruitment * seed * alpha,
+        per_cycle=[spend(1, seed), spend(1, alpha), form(1, ring)],
     )
     extend = cycle(
         rate=completion * ring * beta,
@@ -74,8 +100,16 @@ alpha = cell.stock(cytosol, "standard_alpha_ring_kits", U)
 beta = cell.stock(cytosol, "standard_beta_ring_kits", U)
 ring = cell.stock(cytosol, "pac3_bound_alpha_ring", U)
 half = cell.stock(cytosol, "half_proteasomes", U)
-assembly = RingBiogenesis(chaperone=available, alpha=alpha, beta=beta, ring=ring, half=half, ready=free)
+psma5 = cell.stock(cytosol, "free_psma5", U)
+remainder = cell.stock(cytosol, "alpha_kit_except_psma5", U)
+seed = cell.stock(cytosol, "psmg3_psmg4_psma5", U)
+assembly = RingBiogenesis(chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=free)
 parts: tuple[Component, ...] = (
+    AlphaNucleation(kit=alpha, remainder=remainder, psma5=psma5, pair=available, seed=seed),
+    Access(pool=seed).named("pac_psma5_access"),
+    Access(pool=psma5).named("free_psma5_access"),
+    synthesis(psma5, 0 * U / T, source="Optional independent input beyond kit pulses."),
+    degradation(psma5, 0.1 / T, source="Borrow free PAC3 lifetime for unbound subunit."),
     assembly, Access(pool=available).named("pac3_access"),
     PairChaperones(pac3=pac3, pac4=pac4, pair=available),
     Access(pool=pac3).named("free_pac3_access"),
@@ -88,7 +122,8 @@ parts: tuple[Component, ...] = (
 # Add equal alpha and beta kits for a production pulse. Each join adds
 # one slot to free plus occupied capacity and accounts for two of each kit.
 start: dict[Stock, Quantity] = {
-    # For either subunit, free + available + ring changes only by turnover.
+    # For either subunit, free + available + seed + ring changes only by turnover.
+    psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
     available: 0.5 * U, alpha: 0 * U, beta: 0 * U, ring: 0 * U, half: 0 * U,
 }
