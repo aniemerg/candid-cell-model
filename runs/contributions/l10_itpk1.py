@@ -11,6 +11,7 @@ protons and negligible reverse phosphate transfer in this pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l03_ippk import active as ippk
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nudt4 import ip6
 from runs.contributions.l12_itpkb import ip4
@@ -35,7 +36,10 @@ class InositolPhosphorylation(Component):
     adp: Stock = reads_amount(U)
     position_one = parameter(1 / (U * U * T), nonnegative=True)
     position_six = parameter(0 / (U * U * T), nonnegative=True)
-    position_two = parameter(1 / (U * U * T), nonnegative=True)
+    # MAR06576. Same IPPK sites as l03_ippk. Use its 0.43 µM
+    # midpoint at 1 µM/U for defined IP5 with little competing
+    # unresolved IP5. Supply and retirement belong to l03_ippk.
+    position_two = parameter(1 / (U * T), nonnegative=True)
     add_one = cycle(
         rate=position_one * first * four * atp,
         per_cycle=[spend(1, four), spend(1, atp), form(1, five), form(1, adp)],
@@ -47,24 +51,21 @@ class InositolPhosphorylation(Component):
         publish_extent=True,
     )
     add_two = cycle(
-        rate=position_two * second * five * atp,
+        rate=position_two * second * five * atp / (0.43 * U + five),
         per_cycle=[spend(1, five), spend(1, atp), form(1, six), form(1, adp)],
         publish_extent=True,
     )
 
 
 itpk1 = cell.stock(cytosol, "active_itpk1", U)
-ippk = cell.stock(cytosol, "active_ippk", U)
 four = cell.stock(cytosol, "inositol_3456_tetrakisphosphate", U)
 five = cell.stock(cytosol, "inositol_13456_pentakisphosphate", U)
 reaction = InositolPhosphorylation(first=itpk1, second=ippk, four=four, alternate=ip4,
                                    five=five, six=ip6, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     reaction,
-    *(part for enzyme in (itpk1, ippk) for part in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply."),
-        degradation(enzyme, 0.1 / T, source="Match ITPKB lifetime of 10 T."),
-    )),
+    synthesis(itpk1, 0.1 * U / T, source="Assume balanced supply."),
+    degradation(itpk1, 0.1 / T, source="Match ITPKB lifetime of 10 T."),
 )
 # Small synthetic precursor cohort for downstream IP6K2.
-start: dict[Stock, Quantity] = {itpk1: 1 * U, ippk: 1 * U, four: 0.1 * U, five: 0 * U}
+start: dict[Stock, Quantity] = {itpk1: 1 * U, four: 0.1 * U, five: 0 * U}
