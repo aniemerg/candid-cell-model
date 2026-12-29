@@ -35,11 +35,16 @@ class EnvelopeClosure(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
+    # Patch recruitment has its own constant, equal to association, so
+    # the CHMP4B-resolved route of l05_chmp4b can replace this lumped
+    # step alone. Set it to zero for that comparison, as severing is
+    # zeroed for the resolved IST1 step of l12_ist1_spast.
+    recruitment = parameter(1 / (U * T), nonnegative=True)
     severing = parameter(1 / (U * U * T), nonnegative=True)
     turnover = parameter(1 / (U * U * T), nonnegative=True)
     initiate = cycle(rate=association * opening * chmp7,
                      per_cycle=[move(1, opening, ring), spend(1, chmp7)])
-    recruit = cycle(rate=association * ring * patch,
+    recruit = cycle(rate=recruitment * ring * patch,
                     per_cycle=[move(1, ring, occupied), spend(1, patch)])
     cut = cycle(rate=severing * occupied * motor * atp,
                 per_cycle=[move(1, occupied, cleared), form(2, ends), move(1, atp, adp), form(1, pi)])
