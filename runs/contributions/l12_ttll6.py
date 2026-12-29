@@ -2,13 +2,14 @@
 Microtubule structural and kinetic work shows stimulation of TTLL6
 by neighboring beta-tail glutamylation. Resolve the first extension
 of a primed alpha site. Approximate neighborhood by random mixing
-of the fixed 0.25 U cohorts. Assume even a single beta Glu contributes.
+of the fixed 0.25 U cohorts. Assume equal contributions by mono- and di-Glu beta sites.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_ttll7 import marked as beta, glutamate
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l12_agbl1 import diglu
 from runs.contributions.l12_ttll1 import marked as alpha
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -25,6 +26,7 @@ class AlphaExtension(Component):
     enzyme: Stock = reads_amount(U)
     primer: Stock = reads_amount(U)
     neighbor: Stock = reads_amount(U)
+    longer: Stock = reads_amount(U)
     extended: Stock = reads_amount(U)
     glu: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -34,14 +36,14 @@ class AlphaExtension(Component):
     access = share(primer, capacity=limit * primer, grant=proportional)
     gain = parameter(4 / U, nonnegative=True)
     activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
-    extend = cycle(rate=activity * enzyme * primer * glu * atp * (1 + gain * neighbor),
+    extend = cycle(rate=activity * enzyme * primer * glu * atp * (1 + gain * (neighbor + longer)),
                    per_cycle=[move(1, primer, extended), spend(1, glu), move(1, atp, adp), form(1, pi)],
                    publish_extent=True)
 
 
 enzyme = cell.stock(cytosol, "active_ttll6", U)
 extended = cell.stock(cytosol, "alpha_tubulin_branch_diglu", U)
-reaction = AlphaExtension(enzyme=enzyme, primer=alpha, neighbor=beta, extended=extended,
+reaction = AlphaExtension(enzyme=enzyme, primer=alpha, neighbor=beta, longer=diglu, extended=extended,
                           glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     reaction,
