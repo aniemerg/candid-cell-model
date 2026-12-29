@@ -7,6 +7,7 @@ Include G protein bound nucleotide in the guanine balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l09_mrgprx4 import resting, active, signal
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -67,5 +68,7 @@ parts: tuple[Component, ...] = (
     PeptideBinding(receptor=free, ligand=gastrin, occupied=g, internal=gi).named("gastrin_binding"),
     PeptideBinding(receptor=free, ligand=cck, occupied=c, internal=ci).named("cck_binding"),
     PeptideExchange(receptor=free, gastrin=g, cck=c, inactive=resting, engaged=active, donor=gtp, displaced=gdp).named("cckbr_peptideexchange"),
+    # Outside CCK is also taken by the CCK1 receptor in l05_cck. One policy, owned here.
+    Access(pool=cck).named("l01_outside_cck_access"),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, gastrin: 0 * U, cck: 0 * U, g: 0 * U, c: 0 * U, gi: 0 * U, ci: 0 * U}
