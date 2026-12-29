@@ -8,10 +8,10 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l05_cap as cap, translation as tr
 from runs.contributions.l05_eif4a import active
 from runs.contributions.l05_exchange import ready, spent
-from runs.contributions.l06_linear import LinearInitiation, accessory, eif1, eif1a, eif3
+from runs.contributions.l06_linear import LinearInitiation, accessory, eif1, eif1a, eif3, spent_factor
 from runs.contributions.l05_cdh1_translation import eif5, factor
 from runs.contributions.l05_processome import spare
-from runs.contributions.l10_cyclase import gtp, gdp
+from runs.contributions.l10_cyclase import gtp
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -69,7 +69,7 @@ initiation = ClosedInitiation(scaffold=eif3, eif1=eif1, eif1a=eif1a, template=lo
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=engaged, recognized=recognized,
                               small=small, large=spare, eif5=eif5, factor=factor,
-                              gtp=gtp, gdp=gdp, joined=joined,
+                              gtp=gtp, spent_factor=spent_factor, joined=joined,
                               atp=atp_c, adp=adp_c, pi=phosphate_c)
 # Only the completion leg is used. A scanning complex is required for each start.
 completion = ChainCompletion(free=tr.free, engaged=engaged, product=precursor)

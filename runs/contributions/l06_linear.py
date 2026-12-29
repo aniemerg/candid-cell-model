@@ -65,7 +65,7 @@ class LinearInitiation(Component):
     factor: Stock = reads_amount(U)
     joined: Stock = reads_amount(U)
     gtp: Stock = reads_amount(U)
-    gdp: Stock = reads_amount(U)
+    spent_factor: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
@@ -91,8 +91,24 @@ class LinearInitiation(Component):
     join = cycle(rate=joining * small * large * factor * gtp,
                  per_cycle=[move(1, small, joined), spend(1, large), spend(1, factor), spend(1, gtp)])
     start_chain = cycle(rate=release * joined,
-                        per_cycle=[move(1, joined, engaged), form(1, factor), form(1, eif1a),
-                                   form(1, gdp), form(1, pi)], publish_extent=True)
+                        per_cycle=[move(1, joined, engaged), form(1, spent_factor), form(1, eif1a),
+                                   form(1, pi)], publish_extent=True)
+
+
+class Eif5bRecycling(Component):
+    source = (
+        "Reactome 99 R-HSA-72502 and R-HSA-72706, PMID 10659855. "
+        "One GDP remains on eIF5B after release from 80S. This is distinct "
+        "from the CDH1-bound post state. Assume 0.5 T for GDP release, "
+        "then allow free eIF5B to compete for CDH1 and both other starts. "
+        "At fixed GTP compare recruitment delays and free GDP recovery."
+    )
+    complex_: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    nucleotide: Stock = reads_amount(U)
+    release = parameter(2 / T, nonnegative=True)
+    reset = cycle(rate=release * complex_,
+                  per_cycle=[move(1, complex_, available), form(1, nucleotide)], publish_extent=True)
 
 
 class Eif1Access(Component):
@@ -102,6 +118,7 @@ class Eif1Access(Component):
     access = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+spent_factor = cell.stock(cytosol, "released_eif5b_gdp", U)
 eif1 = cell.stock(cytosol, "free_eif1", U)
 eif1a = cell.stock(cytosol, "free_eif1ax", U)
 accessory = cell.stock(cytosol, "eif4b_eif4h_allotments", U)
@@ -113,14 +130,15 @@ initiation = LinearInitiation(scaffold=eif3, eif1=eif1, eif1a=eif1a, template=ca
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=cap.engaged, recognized=recognized,
                               small=small, large=spare, eif5=eif5, factor=factor,
-                              gtp=gtp, gdp=gdp, joined=joined,
+                              gtp=gtp, spent_factor=spent_factor, joined=joined,
                               atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     initiation, Eif1Access(pool=eif1),
+    Eif5bRecycling(complex_=spent_factor, available=factor, nucleotide=gdp),
     Eif1Access(pool=eif1a).named("eif1ax_access"),
     synthesis(eif1a, 0.05 * U / T, source="Borrow idle scale of 1 U from eIF1."),
     degradation(eif1a, 0.05 / T, source="Borrow illustrative 20 T lifetime for free factor."),
     synthesis(eif1, 0.05 * U / T, source="Assume idle abundance of 1 U."),
     degradation(eif1, 0.05 / T, source="Assume free eIF1 lifetime 20 T."),
 )
-start: dict[Stock, Quantity] = {eif1a: 1 * U, eif1: 1 * U, accessory: 0 * U, scanning: 0 * U, recognized: 0 * U, small: 0 * U, joined: 0 * U}
+start: dict[Stock, Quantity] = {spent_factor: 0 * U, eif1a: 1 * U, eif1: 1 * U, accessory: 0 * U, scanning: 0 * U, recognized: 0 * U, small: 0 * U, joined: 0 * U}
