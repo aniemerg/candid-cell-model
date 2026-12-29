@@ -4,6 +4,7 @@ loading. Count retained guide and scaffold once per occupied transcript.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_ago2 import ago2
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -43,5 +44,30 @@ guide, scaffold, loaded, ready, message, bound = (
 )
 route = VapaOccupancy(guide=guide, ago=ago2, scaffold=scaffold, loaded=loaded,
                       ready=ready, message=message, bound=bound)
-parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (guide, scaffold, loaded, ready, message, bound)}
+
+
+class Mir17Occupancy(VapaOccupancy):
+    source = (
+        "Reactome 99 R-HSA-8948582, PMID 22000013. Use the same "
+        "AGO2 and TNRC6C representatives as miR-106. Compare mutually "
+        "exclusive occupancy of one effective VAPA footprint, assuming "
+        "equal binding rates without claiming equal affinities. Each "
+        "additional bound message reduces available VAPA and temporarily "
+        "retains a TNRC6C that could otherwise enter the miR-106 route."
+    )
+
+
+guide17, loaded17, ready17, bound17 = (
+    cell.stock(cytosol, name, U) for name in (
+        "mir17_guide", "ago2_mir17", "ago2_mir17_tnrc6c", "vapa_ago2_mir17_tnrc6c",
+    )
+)
+route17 = Mir17Occupancy(guide=guide17, ago=ago2, scaffold=scaffold, loaded=loaded17,
+                         ready=ready17, message=message, bound=bound17)
+parts: tuple[Component, ...] = (
+    route, route17, Access(pool=message).named("vapa_message_access"),
+    Access(pool=scaffold).named("tnrc6c_access"),
+)
+start: dict[Stock, Quantity] = {
+    s: 0 * U for s in (guide, scaffold, loaded, ready, message, bound, guide17, loaded17, ready17, bound17)
+}
