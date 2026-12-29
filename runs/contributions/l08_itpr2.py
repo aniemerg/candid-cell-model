@@ -12,7 +12,7 @@ protein turnover over the assembly pulse. Hepatocyte half-lives in
 hours cannot set a loss coefficient per T.
 """
 
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, U, flow, parameter
 from runs.contributions.l05_itpr1 import Ip3Release, calcium, ip3, stored
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -24,12 +24,17 @@ class TypeTwoRelease(Ip3Release):
         "Assume permissive calcium, negligible ligand depletion and "
         "independent binding to four required sites. Omit mixed tetramers."
     )
+    midpoint = parameter(0.166 * U, within=(0.001, 1000))
+    occupancy = Ip3Release.ligand / (Ip3Release.ligand + midpoint)
+    _pair = occupancy * occupancy
+    gate = flow(source=Ip3Release.closed, target=Ip3Release.opened,
+                rate=Ip3Release.activation * Ip3Release.closed * _pair * _pair)
 
 
 single = cell.stock(cytosol, "reticular_itpr2_subunits", U)
 closed = cell.stock(cytosol, "itpr2_closed_tetramers", U)
 opened = cell.stock(cytosol, "itpr2_open_tetramers", U)
 channel = TypeTwoRelease(single=single, closed=closed, opened=opened,
-                         ligand=ip3, store=stored, cytoplasm=calcium, midpoint=0.166 * U)
+                         ligand=ip3, store=stored, cytoplasm=calcium)
 parts: tuple[Component, ...] = (channel,)
 start: dict[Stock, Quantity] = {single: 0 * U, closed: 0 * U, opened: 0 * U}

@@ -17,19 +17,25 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class BulkPde4a(Component):
-    source = (
-        "Use the 2 µM assay as reference. Borrow PDE4C illustrative "
-        "1/T saturated site turnover, with water, metals and proton "
-        "buffering implicit. Assume a uniformly accessible cytosolic pool."
-    )
-    enzyme: Stock = reads_amount(U)
-    substrate: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
-    turnover = parameter(1 / T, nonnegative=True)
-    km = parameter(2 * U, within=(0.001, 1000))
-    hydrolyze = cycle(rate=turnover * enzyme * substrate / (km + substrate),
-                      per_cycle=[move(1, substrate, product)], publish_extent=True)
+def hydrolysis_type(affinity: Quantity):
+    class BulkPde4a(Component):
+        source = (
+            "Use the 2 µM assay as reference. Borrow PDE4C illustrative "
+            "1/T saturated site turnover, with water, metals and proton "
+            "buffering implicit. Assume a uniformly accessible cytosolic pool."
+        )
+        enzyme: Stock = reads_amount(U)
+        substrate: Stock = reads_amount(U)
+        product: Stock = reads_amount(U)
+        turnover = parameter(1 / T, nonnegative=True)
+        km = parameter(affinity, within=(0.001, 1000))
+        hydrolyze = cycle(rate=turnover * enzyme * substrate / (km + substrate),
+                          per_cycle=[move(1, substrate, product)], publish_extent=True)
+
+    return BulkPde4a
+
+
+BulkPde4a = hydrolysis_type(2 * U)
 
 
 active = cell.stock(cytosol, "active_pde4a_sites", U)

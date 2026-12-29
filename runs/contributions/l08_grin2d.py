@@ -11,7 +11,7 @@ and two in every tetramer from ER to surface. Short stable subunit
 pulse without new synthesis or loss. No mixed 2A/2D tetramers.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter
 from runs.contributions import l03_grin1 as shared
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -25,6 +25,11 @@ class GluN2D(shared.NMDAActivation):
         "equal open-channel transfer at matched bath calcium, and "
         "shared GluN1 access capped at 2/T for both assembly routes."
     )
+    opening = parameter((0.02 / 0.98) / T, nonnegative=True)
+    _closed = shared.NMDAActivation.shut
+    _occupied = shared.NMDAActivation._both
+    gate = flow(source=_closed, target=shared.NMDAActivation.conducting,
+                rate=opening * _closed * _occupied * _occupied)
 
 
 two = cell.stock(cytosol, "er_grin2d", U)
@@ -34,7 +39,7 @@ pair, er, loaded, outbound, golgi, closed, opened = (
 )
 activation = GluN2D(first=shared.one, second=two, dimer=pair, channel=er, shut=closed,
                     conducting=opened, glutamate=shared.outside, glycine=shared.glycine,
-                    external=shared.bath, internal=shared.calcium, opening=(0.02 / 0.98) / T)
+                    external=shared.bath, internal=shared.calcium)
 export = shared.coat.Budding(cargo=er, capacity=shared.coat.free, loaded=loaded,
                              outbound=outbound, arrived=golgi).named("grin12d_export")
 delivery = shared.coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12d_delivery")
