@@ -10,6 +10,7 @@ identity and assumes the same effective PDK4 and PDP2 regulation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_pdk1 import active as pdhk1
 from runs.contributions.l03_pdk4 import atp_m, adp_m, pdk4, substrate, co2, intermediate
 from runs.contributions.l03_pdpr import pdp1, complex_pool, mg, regulation, calcium_response, matrix_calcium
 from runs.contributions.l03_pdp2 import pdp2, phosphate
@@ -39,8 +40,8 @@ class GermCellE1Assembly(Component):
 
 class FirstPDH2Turn(Component):
     source = (
-        "OPM-Q9P0J1-P29803. PMID 16436377 recombinant human "
-        "PDH2 shows lower PDK4 and PDP1/2 activities. Select "
+        "OPM-Q15118-P29803 and OPM-Q9P0J1-P29803. PMID 16436377 recombinant human "
+        "PDH2 shows lower PDHK1, PDK4 and PDP1/2 activities. Select "
         "site 1 only, assume half the PDH1 rates, and preserve "
         "the existing Mg, Ca and PDPR response for direct PDP1 "
         "hydrolysis. Use the same 0.3/(U T) E1 rate as PDH1. "
@@ -48,6 +49,7 @@ class FirstPDH2Turn(Component):
     )
     ready: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
+    first: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
@@ -60,11 +62,17 @@ class FirstPDH2Turn(Component):
     pyruvate: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
+    pdk1_rate = parameter(0.05 / (U * U * T), nonnegative=True)
     mark = parameter(0.05 / (U * U * T), nonnegative=True)
     recover = parameter(0.3465 / (U * T), nonnegative=True)
     entry = parameter(0.3 / (U * T), nonnegative=True)
     _pdp1 = (free * magnesium / (magnesium + regulation.k_free)
              + bound * magnesium / (magnesium + regulation.k_bound))
+    # Use basal matrix PDHK1. Do not infer the effect of its
+    # Thr338 mark on the testis substrate. At fixed PDK4 vary
+    # PDHK1 and count one ADP per new inhibitory phosphate.
+    via_pdk1 = cycle(rate=pdk1_rate * first * ready * atp,
+                     per_cycle=[move(1, ready, marked), move(1, atp, adp)], publish_extent=True)
     inhibit = cycle(rate=mark * kinase * ready * atp,
                     per_cycle=[move(1, ready, marked), move(1, atp, adp)], publish_extent=True)
     restore = cycle(rate=recover * calcium_response(calcium) * _pdp1 * marked,
@@ -84,7 +92,7 @@ vacant = cell.stock(matrix, "pdc_vacant_e1_sites", U)
 assembly = GermCellE1Assembly(alpha=alpha, beta=beta, vacant=vacant, active=ready)
 parts: tuple[Component, ...] = (
     assembly,
-    FirstPDH2Turn(ready=ready, marked=marked, kinase=pdk4, free=pdp1, bound=complex_pool,
+    FirstPDH2Turn(ready=ready, marked=marked, first=pdhk1, kinase=pdk4, free=pdp1, bound=complex_pool,
                   other=pdp2, magnesium=mg, calcium=matrix_calcium, atp=atp_m, adp=adp_m,
                   pi=phosphate, pyruvate=substrate, occupied=intermediate, gas=co2),
     Access(pool=ready).named("pdha2_first_turn_access"),
