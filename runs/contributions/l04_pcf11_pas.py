@@ -6,7 +6,7 @@ Assume protection applies at this site when occupied by U1. Treat
 a PCF11:CLP1 dimer as the effective PCF11 input to premature CPA.
 Count a CPSF3-containing core acting catalytically with CF II. One
 premature upstream and one downstream piece per cut. R-HSA-9970429
-motivates release after tailing. Count one core and one CF II in
+motivates release after tailing. Count one core, RBBP6 and CF II in
 premature, primed and tailed. Assume short-lived accessory contacts
 before priming, rapid ubiquitin reset and permissive PP1 and A complex.
 
@@ -48,24 +48,26 @@ class IntronicChoice(Component):
     ppi: Stock = reads_amount(U)
     downstream: Stock = reads_amount(U)
     message: Stock = reads_amount(U)
-    cleavage = parameter(10 / (U * U * T), nonnegative=True)
+    # R-HSA-9970191. Rapid CLP1 ATP occupancy as at the proximal
+    # site. Assume unit RBBP6 and ATP for the reference hazard.
+    cleavage = parameter(20 / (U * U * U * T), nonnegative=True)
     completion = parameter(1 / T, nonnegative=True)
     capture = cycle(rate=early.actb.capture * nascent * u1,
                     per_cycle=[move(1, nascent, protected), spend(1, u1)])
     detach = cycle(rate=early.actb.exchange * protected,
                    per_cycle=[move(1, protected, nascent), form(1, u1)])
     truncate = cycle(
-        rate=cleavage * nascent * core * dimer,
+        rate=cleavage * nascent * core * dimer * rbbp6 * atp / (atp + 1 * U),
         per_cycle=[move(1, nascent, premature), form(1, downstream),
-                   spend(1, core), spend(1, dimer)], publish_extent=True,
+                   spend(1, core), spend(1, dimer), spend(1, rbbp6)], publish_extent=True,
     )
     # As for FOS, assume 1 T per step at unit partners. Account
-    # for PAPOLA and RBBP6 residence from primer synthesis onward.
-    initiation = parameter(1 / (U * U * U * T), nonnegative=True)
+    # for PAPOLA residence from primer synthesis onward.
+    initiation = parameter(1 / (U * U * T), nonnegative=True)
     extension = parameter(1 / (U * U * T), nonnegative=True)
     recycling = parameter(1 / T, nonnegative=True)
-    prime = cycle(rate=initiation * pap * rbbp6 * premature * atp,
-                  per_cycle=[move(1, premature, primed), spend(1, pap), spend(1, rbbp6),
+    prime = cycle(rate=initiation * pap * premature * atp,
+                  per_cycle=[move(1, premature, primed), spend(1, pap),
                              spend(10, atp), form(10, ppi)])
     extend = cycle(rate=extension * binder * primed * atp,
                    per_cycle=[move(1, primed, tailed), spend(1, binder), spend(240, atp), form(240, ppi)])
