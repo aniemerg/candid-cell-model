@@ -21,8 +21,11 @@ class ValineOxidation(Component):
         "P11182 transfer and P09622 reoxidation. Assume TPP and "
         "FAD retained, buffered protons. Match DBT net 2 T cycle at "
         "unit substrates with four equal half T mean waits. Restrict "
-        "BCKDK, competitor and loss access to resting complexes."
+        "BCKDK, competitor and loss access to resting complexes. "
+        "E3 reoxidation is linear in docked DLD and keeps its earlier "
+        "rate at 1 U docked. The catalyst is read and retained."
     )
+    reductase: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     keto: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
@@ -36,7 +39,7 @@ class ValineOxidation(Component):
     acylation = parameter(2 / T, nonnegative=True)
     e1 = parameter(2 / (U * T), nonnegative=True)
     e2 = parameter(2 / (U * T), nonnegative=True)
-    e3 = parameter(2 / (U * T), nonnegative=True)
+    e3 = parameter(2 / (U * U * T), nonnegative=True)
     capture = cycle(
         rate=e1 * resting * keto,
         per_cycle=[move(1, resting, intermediate), spend(1, keto), form(1, gas)], publish_extent=True,
@@ -58,7 +61,7 @@ class ValineOxidation(Component):
         per_cycle=[move(1, dithiol, acyl), move(1, thioester, free)], publish_extent=True,
     )
     recycle = cycle(
-        rate=e3 * dithiol * oxidized,
+        rate=e3 * reductase * dithiol * oxidized,
         per_cycle=[move(1, dithiol, resting), move(1, oxidized, reduced)], publish_extent=True,
     )
 
@@ -67,11 +70,14 @@ adduct = cell.stock(matrix, "bckdh_hydroxyisobutyl_thdp", U)
 kiv = cell.stock(matrix, "ketoisovalerate", U)
 acyl = cell.stock(matrix, "bckdh_isobutyryl_dihydrolipoyl", U)
 spent = cell.stock(matrix, "bckdh_dihydrolipoyl", U)
-route = ValineOxidation(intermediate=adduct, resting=active, keto=kiv, gas=co2, acyl=acyl, free=coa,
+# CPX-2216 DLD on the DBT core. l03_dld docks it from the free pool.
+dld = cell.stock(matrix, "bckdh_docked_dld", U)
+route = ValineOxidation(reductase=dld, intermediate=adduct, resting=active, keto=kiv, gas=co2,
+                        acyl=acyl, free=coa,
                         thioester=isobutyryl, dithiol=spent, oxidized=nad, reduced=nadh)
 # PMID 29449567 Data 2 row 495 human hepatocyte BCKDHA
 # half-lives 124.84 and 145.99 h pool states. Retain l05_dbt loss.
 # At equal KIV vary CoA. CO2 made equals E1 adduct plus acyl-arm inventory plus
 # net transfer (transfer less reload). NAD shortage holds dithiol.
 parts: tuple[Component, ...] = (route, Access(pool=spent).named("reduced_dbt_access"))
-start: dict[Stock, Quantity] = {adduct: 0 * U, kiv: 0 * U, acyl: 0 * U, spent: 0 * U}
+start: dict[Stock, Quantity] = {adduct: 0 * U, kiv: 0 * U, acyl: 0 * U, spent: 0 * U, dld: 1 * U}
