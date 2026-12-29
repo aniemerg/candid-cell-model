@@ -1,0 +1,81 @@
+"""An early type I procollagen cohort shares ER glycosylation with type IV.
+
+Q02809 RHEA:16569, PMC4072593 supports LH1 action at helical type I
+collagen lysines. Follow a representative accessible lysine per
+trimer-equivalent before helix completion. Reuse the COLGALT1 and
+LH3 enzyme pools for subsequent transfers, then merge all states
+into FKBP65-assisted maturation. The helical site is distinct from
+the later LOX telopeptide substrate. No requirement for modification
+to permit secretion.
+"""
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share,
+)
+from runs.contributions.l02_colgalt1 import active as colgalt1
+from runs.contributions.l02_fkbp10 import immature
+from runs.contributions.l02_plod3 import Plod3Hydroxylation, active as lh3
+from runs.contributions.l02_uggt2 import donor as glucose, udp
+from runs.contributions.l03_bbox1 import gas, keto, succinate
+from runs.contributions.l05_ugt8 import donor as galactose
+from runs.contributions.l10_maoa import oxygen
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class HelicalHydroxylation(Plod3Hydroxylation):
+    source = (
+        "Q02809. Assume iron-loaded LH1 and rapid oxygen and keto acid "
+        "exchange. Borrow LH3 1 U half-response and 0.5/T unit hazard "
+        "to compare ER demands without assuming measured affinities."
+    )
+
+
+class TypeOneSugars(Component):
+    source = (
+        "doi:10.1038/s41467-025-57768-9. Use l02_colgalt1 donor "
+        "responses and 2 T mean escape at both steps. Share UDP-Gal "
+        "and UDP-Glc through existing Golgi-independent ER allocations."
+    )
+    first: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    hyl: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    gal: Stock = reads_amount(U)
+    glc: Stock = reads_amount(U)
+    udp: Stock = reads_amount(U)
+    half = parameter((18.7 / 20) * U, within=(0.001, 1000))
+    galactosylation = parameter(1 / (U * T), nonnegative=True)
+    glucosylation = parameter(0.5 / (U * U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    site_access = share(hyl, capacity=limit * hyl, grant=proportional)
+    gal_access = share(intermediate, capacity=limit * intermediate, grant=proportional)
+    initiate = cycle(rate=galactosylation * first * hyl * gal / (half + gal),
+                     per_cycle=[move(1, hyl, intermediate), move(1, gal, udp)], publish_extent=True)
+    complete = cycle(rate=glucosylation * second * intermediate * glc,
+                     per_cycle=[move(1, intermediate, ready), move(1, glc, udp)], publish_extent=True)
+    skip = flow(source=hyl, target=ready, rate=escape * hyl)
+    skip_second = flow(source=intermediate, target=ready, rate=escape * intermediate)
+
+
+active = cell.stock(cytosol, "er_active_plod1", U)
+early = cell.stock(cytosol, "procollagen_i_helical_lys", U)
+hyl = cell.stock(cytosol, "procollagen_i_helical_hyl", U)
+intermediate = cell.stock(cytosol, "procollagen_i_helical_gal_hyl", U)
+route = HelicalHydroxylation(enzyme=active, substrate=early, ready=immature, hyl=hyl,
+                            donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
+sugars = TypeOneSugars(first=colgalt1, second=lh3, hyl=hyl, intermediate=intermediate,
+                       ready=immature, gal=galactose, glc=glucose, udp=udp)
+# PMID 29449567 Data 2 row 6634 primary hepatocyte half-lives 21.593
+# and 19.393 h are gene-level and lack a mapping to T for this cohort.
+parts: tuple[Component, ...] = (
+    route, sugars,
+    synthesis(active, 0.05 * U / T, source="Assume balanced ER maturation at 1 U."),
+    degradation(active, 0.05 / T, source="Match LH3 illustrative 20 T lifetime."),
+)
+# Replace immature input with early chains. Vary LH1 and compare COPII
+# capture and ER GalCer formation. Include early, hyl and intermediate
+# in the chain balance and one UDP per sugar added.
+start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
