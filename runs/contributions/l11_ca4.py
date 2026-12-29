@@ -8,7 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l02_slc4a7 import outside
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class CarbonHydration(Component):
@@ -34,7 +34,10 @@ class CarbonHydration(Component):
 enzyme = cell.stock(cytosol, "surface_gpi_ca4", U)
 gas = cell.stock(cytosol, "co2_outside", U)
 route = CarbonHydration(enzyme=enzyme, gas=gas, base=outside)
-supply = synthesis(enzyme, 0 * U / T, source="Optional pulse of surface zinc-loaded enzyme.")
+# The zinc-loaded enzyme the event names is now produced by secretory
+# metalation in l08b_ca4_zinc, which supplies apo chains and draws Golgi
+# zinc. The optional zero-rate synthesis that stood here is removed so the
+# holo stock keeps one producer; pulse the apo chains there instead.
 loss = degradation(enzyme, 0.1 / T, source="Borrow NBCn1 surface lifetime of 10 T.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (route, loss)
 start: dict[Stock, Quantity] = {enzyme: 0 * U, gas: 0 * U}
