@@ -64,5 +64,7 @@ parts: tuple[Component, ...] = (
     CentrosomalEnd(scaffold=docked, partner=polymer, assembled=anchored,
                    release=0.25 / T).named("l01_pcnt_disc1_end_retention"),
     Access(pool=docked).named("l01_pcnt_disc1_access"),
+    # l02_ift54_disc1 holds the same free DISC1 on the lattice.
+    Access(pool=disc1).named("cytoplasmic_free_disc1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
