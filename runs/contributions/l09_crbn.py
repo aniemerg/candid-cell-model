@@ -54,7 +54,7 @@ parts: tuple[Component, ...] = (
     assemble_a, assemble_b, tag_a, tag_b, delivery, processing,
     *(p.Access(pool=s).named("access_" + s.key.replace(".", "_")) for s in (*partners, client)),
     *(synthesis(s, 0.1 * U / T, source="Assume delivery of 10% of initial supply per T.")
-      for s in partners),
+      for s in (cul4a, ddb1, crbn)),  # CUL4B now supplied via l09_dcun1d4.
     *(degradation(s, 0.1 / T, source="Assume assembled lifetime 10 T as for CRL3.") for s in (a, b)),
 )
 # Equal arms competing for limiting DDB1 and CRBN. Optional MEIS2 pulse.
