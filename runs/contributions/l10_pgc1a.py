@@ -13,6 +13,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions import l07_sirt1 as s
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_ampk import active
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.nuclear_inventory import cell, nucleus
 
@@ -52,5 +53,10 @@ erase = CoactivatorDeacetylation(
     enzyme=s.sirt1, modified=primed, available=product, cofactor=s.nad,
     released=s.nicotinamide, acetyl_product=s.acetyl_adpr,
 )
-parts: tuple[Component, ...] = (priming, erase)
+# Many routes spend the active coactivator: the NRF1, GABPA, PERM1,
+# TFAM, TFB1M, TFB2M, SIRT3, CPT1A and ACOX1 promoters, the ERRalpha
+# locus and, with this change, the RUNX2 distal promoter of
+# l04_runx2_esrra. Its one allocation policy belongs here, with the
+# declaration and start.
+parts: tuple[Component, ...] = (priming, erase, Access(pool=product).named("deacetyl_ppargc1a_2p_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (acetyl, primed, product)}
