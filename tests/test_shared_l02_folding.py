@@ -7,7 +7,7 @@ from tests.test_shared_cell import amount, settled
 
 
 def test_chaperones_delay_growth_and_return_actin():
-    plan = sc.expanded.changing({ex.actb_mrna: 1 * U}, label="ACTB cohort").with_parameters(
+    plan = sc.expanded.changing({tr.actb_engaged: 1 * U, tr.free: 0 * U}, label="Committed ACTB").with_parameters(
         {ac.pausing.loading: 0 / T}, label="No further loading",
     )
     handled = settled(plan)

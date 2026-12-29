@@ -64,8 +64,8 @@ handling = ActinHandling(
     monomer=actb_protein, translating=actb_engaged, carrier=pfd, loaded=on_pfd,
     acceptor=cct, folding=on_cct,
 )
-monomer_access = PoolAccess(available=actb_protein).named("actb_access")
+# l01_arp.BranchGrowth already allocates the shared monomer pool.
 cct_access = PoolAccess(available=cct).named("cct_access")
-parts: tuple[Component, ...] = (handling, monomer_access, cct_access)
+parts: tuple[Component, ...] = (handling, cct_access)
 # Start the tracked cohort empty, with both capacity pools fully available.
 start: dict[Stock, Quantity] = {pfd: 0.5 * U, cct: 0.4 * U, on_pfd: 0 * U, on_cct: 0 * U}
