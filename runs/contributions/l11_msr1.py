@@ -2,12 +2,15 @@
 
 Count one intact cholesteryl oleate tracer per particle and one effective
 MSR1 binding unit per captured particle. Track outside, bound, lysosomal
-ester and sterol plus cumulative ER delivery. Other lipid and apoprotein
-components are outside the tracer balance. No sustained lipid loading.
+ester and sterol plus cumulative export. NPC2 and NPC1 hand freed sterol
+to the late endosome limiting membrane pool of l11_stard3, and STARD3 or
+ORP1L contacts (l09_orp1l_egress) carry it to the ER. Other lipid and
+apoprotein components are outside the tracer balance. No sustained lipid
+loading.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
-from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l08_zinc import lysosome
+from runs.contributions.l11_stard3 import late
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -40,20 +43,21 @@ class LysosomalSalvage(Component):
         "PMID 18312718 human macrophage lipoprotein ester hydrolysis. "
         "UniProt P38571 LIPA. Assume buffered water and acidic lumen, "
         "one free sterol and oleate per ester. Assume NPC2/NPC1 transfer "
-        "capacity and onward transport supply the shared ER pool. At "
-        "unit enzyme match 2 T uptake delay for hydrolysis and export."
+        "capacity supplies the limiting membrane, with ER delivery left "
+        "to contacts (PMID 28564600). At unit enzyme match 2 T uptake "
+        "delay for hydrolysis and export."
     )
     lipase: Stock = reads_amount(U)
     ester: Stock = reads_amount(U)
     sterol: Stock = reads_amount(U)
     oleate: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
-    er: Stock = reads_amount(U)
+    limiting: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * T), nonnegative=True)
     transfer = parameter(0.5 / (U * T), nonnegative=True)
     cleave = cycle(rate=activity * lipase * ester,
                    per_cycle=[move(1, ester, sterol), form(1, oleate)])
-    export = flow(source=sterol, target=er, rate=transfer * carrier * sterol, publish_total=True)
+    export = flow(source=sterol, target=limiting, rate=transfer * carrier * sterol, publish_total=True)
 
 
 particle, receptor, bound = (
@@ -65,7 +69,7 @@ lipa, ester, sterol, oleate, carrier = (
 )
 capture = Scavenging(particle=particle, receptor=receptor, bound=bound, ester=ester)
 salvage = LysosomalSalvage(lipase=lipa, ester=ester, sterol=sterol,
-                           oleate=oleate, carrier=carrier, er=cholesterol)
+                           oleate=oleate, carrier=carrier, limiting=late)
 parts: tuple[Component, ...] = (
     capture, salvage,
     *(part for protein in (lipa, carrier) for part in (
