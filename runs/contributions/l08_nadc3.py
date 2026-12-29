@@ -19,11 +19,23 @@ sodium-dependent currents for both enantiomers. Use identical
 illustrative scales pending calibration. Keep D2HGDH in the
 matrix separate. Track each enantiomer in its own two free pools.
 Vary this external pulse and compare succinate uptake and DIC flux.
+MAR04443. Use PXMP2 for reversible free adipate passage,
+borrowing the small-solute, zero-potential limit of l08_pxmp2_ketone
+(PMID 19352492). In the renal pulse include interstitial entry via
+NaDC3. doi:10.1007/s00424-008-0489-2 Table 1 reports apparent
+adipate Km 0.04 mM from human NaDC3 currents. Assume three Na
+and the succinate capacity. Compare peroxisomal ACOT product
+retained with varying bath input and compare succinate entry.
+Count C6 in adipoyl-CoA, local acid, cytosol and bath.
+
 Compare ACLY and sodium pump demand for equal interstitial pulses
 at different available fractions. Each uptake delivers one citrate
 and three sodium. Protonation is buffered and voltage fixed inward.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l06_adipoyl import acid as perox_adipate
+from runs.contributions.l08_pxmp2 import pore
+from runs.contributions.l08_pxmp2_ketone import KetonePore
 from runs.contributions.l08_mct1_pair import succ_out, succinate
 from runs.contributions.l08_slc35g1 import bath, citrate_c
 from runs.contributions.l09_turnover import Access
@@ -52,6 +64,9 @@ class RenalCitrate(Component):
     li: Stock = reads_amount(U)
     ro: Stock = reads_amount(U)
     ri: Stock = reads_amount(U)
+    ao: Stock = reads_amount(U)
+    ai: Stock = reads_amount(U)
+    ka = parameter(0.04 * U, within=(0.001, 1000))
     kr = parameter(0.1 * U, within=(0.001, 1000))
     kl = parameter(0.1 * U, within=(0.001, 1000))
     ks = parameter(0.02 * U, within=(0.001, 1000))
@@ -59,7 +74,11 @@ class RenalCitrate(Component):
     fraction = parameter(1 / 11, within=(0, 1))
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * active * no * no / (9 * U * U + no * no)
-    _ready = _capacity / (1 + fraction * bath / kc + so / ks + lo / kl + ro / kr)
+    _ready = _capacity / (1 + fraction * bath / kc + so / ks + lo / kl + ro / kr + ao / ka)
+    take_adipate = cycle(
+        rate=_ready * ao / ka,
+        per_cycle=[move(1, ao, ai), move(3, no, ni)], publish_extent=True,
+    )
     uptake_d2hg = cycle(
         rate=_ready * ro / kr,
         per_cycle=[move(1, ro, ri), move(3, no, ni)], publish_extent=True,
@@ -79,15 +98,20 @@ class RenalCitrate(Component):
 
 
 active = cell.stock(cytosol, "basolateral_slc13a3", U)
+adipate = cell.stock(cytosol, "adipate", U)
+adipate_out = cell.stock(cytosol, "outside_adipate", U)
 d2hg = cell.stock(cytosol, "d_2_hydroxyglutarate", U)
 d2hg_out = cell.stock(cytosol, "outside_d_2_hydroxyglutarate", U)
 l2hg = cell.stock(cytosol, "l_2_hydroxyglutarate", U)
 l2hg_out = cell.stock(cytosol, "outside_l_2_hydroxyglutarate", U)
 route = RenalCitrate(active=active, bath=bath, cyt=citrate_c, no=sodium_out, ni=sodium_in,
-                      so=succ_out, si=succinate, lo=l2hg_out, li=l2hg, ro=d2hg_out, ri=d2hg)
+                      so=succ_out, si=succinate, lo=l2hg_out, li=l2hg, ro=d2hg_out, ri=d2hg,
+                      ao=adipate_out, ai=adipate)
 parts: tuple[Component, ...] = (
+    KetonePore(channel=pore, local=perox_adipate, cyt=adipate).named("pxmp2_adipate"),
     route, Access(pool=bath).named("interstitial_citrate_access"),
     synthesis(active, 0 * U / T, source="Optional basolateral renal delivery."),
     degradation(active, 0.1 / T, source="Borrow NaDC1 10 T lifetime."),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (active, l2hg, l2hg_out, d2hg, d2hg_out)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (active, l2hg, l2hg_out, d2hg, d2hg_out,
+                                                            adipate, adipate_out)}

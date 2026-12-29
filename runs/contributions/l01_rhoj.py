@@ -11,7 +11,7 @@ from runs.contributions.l03_bbox1 import acyl_c
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_glul import active
 from runs.contributions.l10_nak import phosphate_c
-from runs.contributions.l11_arhgef7 import AdhesionExchange, gef, inactive, empty, rac, gtp, gdp
+from runs.contributions.l11_arhgef7 import AdhesionExchange, gef, inactive, rac, gtp, gdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -49,6 +49,7 @@ class GitPosition(SkaPairing):
               "l11_arhgef7 with the same 1 U half-recruitment.")
 
 
+empty = cell.stock(cytosol, "rhoj_recruited_pix_apo_rac1", U)
 client, local, switched, git, position = (
     cell.stock(cytosol, name, U) for name in
     ("rhoj_gdp", "palmitoyl_rhoj_gdp", "palmitoyl_rhoj_gtp", "available_git1", "git1_palm_rhoj_gtp")
@@ -61,4 +62,4 @@ parts: tuple[Component, ...] = (
     AdhesionExchange(adhesion=position, available=gef, resting=inactive, empty=empty,
                      active=rac, donor=gtp, released=gdp).named("rhoj_beta_pix"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (client, local, switched, git, position)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (client, local, switched, git, position, empty)}
