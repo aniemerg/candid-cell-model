@@ -10,6 +10,7 @@ Assume water buffered, phosphate released to cytosol and no acyl selectivity.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l05_orp6 import pm_pi4p
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -37,7 +38,6 @@ class MembraneHydrolysis(Component):
 
 
 active = cell.stock(cytosol, "surface_synj2", U)
-pip2 = cell.stock(cytosol, "pm_pip2", U)
 reaction = MembraneHydrolysis(enzyme=active, bis=pip2, mono=pm_pi4p, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     reaction,
@@ -45,4 +45,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume mean active lifetime 10 T."),
 )
 # Defined surface pulse distinct from ciliary lipid. Follow ORP6 exchange.
-start: dict[Stock, Quantity] = {active: 1 * U, pip2: 1 * U}
+start: dict[Stock, Quantity] = {active: 1 * U}
