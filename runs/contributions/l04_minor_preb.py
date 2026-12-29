@@ -87,9 +87,20 @@ class MinorRecruitment(Component):
         per_cycle=[spend(1, precursor), spend(1, factor), spend(1, recognition), spend(1, atp),
                    form(1, early), form(1, adp), form(1, phosphate)], publish_extent=True,
     )
-    recruit = cycle(rate=docking * early * tri,
-                    per_cycle=[spend(1, early), spend(1, tri), form(1, assembled)], publish_extent=True)
-    form_b = flow(source=assembled, target=b, rate=progression * assembled, publish_total=True)
+    # PMID 38484052, human pre-B, PDB 8Y6O. Resolve one DIM2
+    # and one CENATAC per recruited minor tri-particle. This is
+    # nuclear CENATAC outside the mitotic l05_cenatac pool. Lump
+    # docking and protein binding together and assume both return
+    # on pre-B exit. Normalize at recognition-scale 0.1 U each.
+    # Count pre-B in both totals. At matched U5 vary TXNL4B for
+    # A backlog, uncommitted tri-particle recycling and B entry.
+    dim2: Stock = reads_amount(U)
+    cenatac: Stock = reads_amount(U)
+    recruit = cycle(rate=docking * early * tri * dim2 * cenatac / (0.01 * U * U),
+                    per_cycle=[spend(1, early), spend(1, tri), spend(1, dim2), spend(1, cenatac), form(1, assembled)], publish_extent=True)
+    form_b = cycle(rate=progression * assembled,
+                   per_cycle=[spend(1, assembled), form(1, b), form(1, dim2), form(1, cenatac)],
+                   publish_extent=True)
     stabilize = cycle(rate=stabilization * b * scnm1,
                       per_cycle=[spend(1, b), spend(1, scnm1), form(1, stabilized)])
     activate = cycle(
@@ -111,7 +122,9 @@ supply = BackgroundRNA(
 )
 scnm1 = cell.stock(nucleus, "available_scnm1", U)
 stabilized = cell.stock(nucleus, "minor_scnm1_sf3b", U)
-assembly = MinorRecruitment(
+dim2 = cell.stock(nucleus, "free_txnl4b", U)
+cenatac = cell.stock(nucleus, "minor_cenatac", U)
+assembly = MinorRecruitment(dim2=dim2, cenatac=cenatac,
     scnm1=scnm1, stabilized=stabilized,
     factor=zrsr2, early=early, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
     pair=minor.pair, u5=u5, b=b,
@@ -120,3 +133,5 @@ assembly = MinorRecruitment(
 parts: tuple[Component, ...] = (supply, assembly)
 start: dict[Stock, Quantity] = {scnm1: 0.1 * U, stabilized: 0 * U, zrsr2: 0.1 * U, precursor: 0 * U, recognition: 0.1 * U, early: 0 * U, pre_b: 0 * U, b: 0 * U, activated: 0 * U}
 
+
+start.update({dim2: 0.1 * U, cenatac: 0.1 * U})
