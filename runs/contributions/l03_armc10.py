@@ -6,7 +6,7 @@ of DRP1 cycling. Its kinetic link to pS45 is a hypothesis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_mff import MffMark, kinase, docked, amp
-from runs.contributions.l03_mff import MuscleMffMark, muscle
+from runs.contributions.l03_mff import MuscleMffMark, muscle, beta1
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -44,6 +44,11 @@ parts: tuple[Component, ...] = (
     # through active trimer abundance without direct AMP boost.
     MuscleMffMark(trimer=muscle, kinase=plain, marked=marked,
                   atp=atp_c, adp=adp_c).named("muscle_armc10_s45"),
+    # OPM-Q9Y478-Q8N2F6. Assume alpha1 in active beta1:gamma2
+    # trimers can also transfer to S45. Keep the same AMP gain
+    # as for beta1-dependent MFF and share a single free site.
+    MffMark(trimer=beta1, kinase=plain, marked=marked, signal=amp,
+            atp=atp_c, adp=adp_c).named("beta1_armc10_s45"),
     Access(pool=plain).named("armc10_site_access"),
     DivisionGtpase(enzyme=docked, permissive=marked, donor=gtp, spent=gdp, pi=phosphate_c),
 )
