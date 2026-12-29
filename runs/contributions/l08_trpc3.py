@@ -12,6 +12,7 @@ move from their respective bath and have no fixed coupling ratio.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l01_trpc15 import TrpcPulse, sodium_out, sodium_in, bath, calcium
 from runs.contributions.l05_bdkrb2 import dag
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -34,5 +35,7 @@ closed = cell.stock(cytosol, "surface_trpc3_closed", U)
 opened = cell.stock(cytosol, "surface_trpc3_open", U)
 route = Trpc3Pulse(closed=closed, conducting=opened, signal=dag, na_bath=sodium_out,
                    ca_bath=bath, na=sodium_in, ca=calcium)
-parts: tuple[Component, ...] = (route,)
+# Closed channels are drawn by gating here and by the surface loss added
+# with their MeCP2-dependent supply in l07_mecp2_trpc3.
+parts: tuple[Component, ...] = (route, Access(pool=closed).named("surface_trpc3_closed_access"))
 start: dict[Stock, Quantity] = {closed: 0 * U, opened: 0 * U}
