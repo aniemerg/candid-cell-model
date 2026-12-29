@@ -8,14 +8,37 @@ These are illustrative conversions, not a calibration of the common cell.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import synthesis, degradation
+from runs.contributions.l09_turnover import Access
 
 
+class TgtAssembly(Component):
+    source = (
+        "Q9H974, PMIDs 20354154 and 34241577. QTRT2 supplies the "
+        "noncatalytic RNA contact in a 1:1 human heterodimer. Pool "
+        "cytosolic and cytosol-facing sites. Assume stable pairing at "
+        "2/(U T), giving 0.005 U/T at 0.05 U each, balanced with "
+        "loss of 0.1 U complex at the QNG1 turnover scale. No free "
+        "QTRT1 activity. The local kinetic mapping is for exchange only."
+    )
+    catalytic: Stock = reads_amount(U)
+    adaptor: Stock = reads_amount(U)
+    active: Stock = reads_amount(U)
+    pairing = parameter(2 / (U * T), nonnegative=True)
+    assemble = cycle(rate=pairing * catalytic * adaptor,
+                     per_cycle=[spend(1, catalytic), spend(1, adaptor), form(1, active)],
+                     publish_extent=True)
+
+
+ /^ready = cell/i
+qtrt1 = cell.stock(cytosol, "free_qtrt1", U)
+qtrt2 = cell.stock(cytosol, "free_qtrt2", U)
 class BaseExchange(Component):
     source = (
         "R03 CPX-6662 Identifiers and Description, one active QTRT1-QTRTD1 "
-        "heterodimer, G34 exchange in cytoplasmic His/Asn tRNAs. Pool the "
-        "cytosol-facing enzyme at fixed abundance over this short pulse, "
-        "absorbing assembly, metal loading and balanced protein turnover. "
+        "heterodimer, G34 exchange in cytoplasmic His/Asn tRNAs. Retain the "
+        "cytosol-facing heterodimer through each exchange. "
+        "Assume metal loading upon assembly. "
         "PMC3124622 human TGT queuine kinetics table, purified enzyme at "
         "saturating tRNA, Km 0.26 micromolar, kcat 0.0082/s. Borrow the "
         "0.34 micromolar tyrosyl tRNA Km summarized in PMC4425180 as a "
@@ -67,9 +90,18 @@ engaged = cell.stock(cytosol, "q_sensitive_engaged", U)
 product = cell.stock(cytosol, "q_sensitive_product", U)
 tgt_exchange = BaseExchange(enzyme=tgt, base=queuine, substrate=g34, modified=q34, displaced=guanine)
 decoding = Decoding(engaged=engaged, unmodified=g34, modified=q34, ready=ready)
-parts: tuple[Component, ...] = (tgt_exchange, decoding)
+parts: tuple[Component, ...] = (
+    tgt_exchange, decoding, TgtAssembly(catalytic=qtrt1, adaptor=qtrt2, active=tgt),
+    degradation(tgt, 0.05 / T, source="Borrow QNG1 loss. Retire both chains together."),
+    *(part for subunit in (qtrt1, qtrt2) for part in (
+        Access(pool=subunit).named(subunit.key.replace(".", "_") + "_assembly_access"),
+        synthesis(subunit, 0.0075 * U / T, source="Balance assembly plus 0.0025 U/T idle loss."),
+        degradation(subunit, 0.05 / T, source="Assume same loss rate as assembled TGT."),
+    )),
+)
 # Synthetic pulse, initially all G34. No extra ribosomes in the reference run.
 start: dict[Stock, Quantity] = {
+    qtrt1: 0.05 * U, qtrt2: 0.05 * U,
     tgt: 0.1 * U, queuine: 0.5 * U, guanine: 0 * U, g34: 1 * U, q34: 0 * U,
     engaged: 0 * U, ready: 0 * U, product: 0 * U,
 }
