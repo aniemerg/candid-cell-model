@@ -21,7 +21,6 @@ from cellmodel import (
 )
 from runs.contributions.l06_dhx37 import utp14a
 from runs.contributions.l07_kmt2a import sam, sah
-from runs.contributions.l09_turnover import Access
 from runs import protein_turnover as pt
 from runs.contributions import l05_processome as ssu
 from runs.nuclear_inventory import cell, nucleus

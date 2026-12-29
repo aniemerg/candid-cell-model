@@ -16,6 +16,7 @@ leucine withdrawal per charged product.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions import l05_tsen as tsen, l07_rtcb as rtcb
 from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l05_archease import ActivatedLigation, loaded
 from runs.contributions.l06_pat1 import ProlineCharging
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l10_exchange import atp_c
@@ -65,8 +66,8 @@ empty = cell.stock(cytosol, "free_trna_leu", U)
 charged = cell.stock(cytosol, "charged_trna_leu", U)
 processing = LeucineProcessing(enzyme=active, cutter=tsen.active, bare=bare, c34=c34, both=both,
                               donor=sam, spent=sah, pairs=pairs, intron=intron)
-ligation = rtcb.ExonLigation(enzyme=rtcb.active, pairs=pairs, joined=joined, exported=empty,
-                            donor=rtcb.gtp, spent=rtcb.gmp, ppi=ppi).named("leu_rtcb")
+ligation = ActivatedLigation(enzyme=rtcb.active, loaded=loaded, pairs=pairs, joined=joined,
+                             exported=empty, spent=rtcb.gmp).named("leu_rtcb")
 charging = LeucineCharging(ligase=lars, free=leucine, empty=empty, charged=charged,
                            atp=atp_c, released=amp, phosphate=ppi)
 parts: tuple[Component, ...] = (
