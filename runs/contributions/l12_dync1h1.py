@@ -13,6 +13,7 @@ stable during assembly. Hepatocyte copies and hours do not determine
 free subunit U or this brief interval in T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dynactin import dynein
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -50,5 +51,9 @@ heavy, lic, half, partners = states = tuple(
 )
 parts: tuple[Component, ...] = (
     MotorAssembly(heavy=heavy, lic=lic, half=half, partners=partners, motor=dynein),
+    # One policy each for heavy chain and accessory sets. l12_dync1li2
+    # draws on both for the LIC2 motor cohort.
+    Access(pool=heavy).named("folded_dync1h1_access"),
+    Access(pool=partners).named("dynein1_accessory_set_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
