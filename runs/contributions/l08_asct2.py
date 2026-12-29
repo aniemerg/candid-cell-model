@@ -8,12 +8,20 @@ alone does not resolve net flux. Restrict to the inward Na pulse.
 Vary TEAD1 at fixed extracellular alanine and SNAT1 input. Follow
 AARS1 charging, QARS1 substrate and Na pump demand. Count three
 translated chains per assembled, trafficking, surface and retired
-unit. Each uptake releases one cytosolic glutamine into the bath.
+unit. Alanine uptake releases one glutamine.
+
+MAR05619 adds external glutamine against internal serine, using
+the substrate scope in doi:10.1177/24725552211030288. Borrow the
+0.077 U ASCT1 serine scale for the inner face. Compare SHMT1
+supply across glutamine pulses. Count one exported serine per
+glutamine entering by this route, with both routes drawing on the
+same trimer sites. Ignore other exchange pairings.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
 from runs.contributions.l04_tead1 import precursor
 from runs.contributions.l05_snat1 import glutamine, outside
+from runs.contributions.l06_asct1 import serine, outside as ser_out
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_lat2 import alanine, outside_ala
 from runs.expression_inventory import cytosol
@@ -35,6 +43,8 @@ class AsctTwo(Component):
     ao: Stock = reads_amount(U)
     qi: Stock = reads_amount(U)
     qo: Stock = reads_amount(U)
+    si: Stock = reads_amount(U)
+    so: Stock = reads_amount(U)
     ni: Stock = reads_amount(U)
     no: Stock = reads_amount(U)
     maturation = parameter(1 / T, nonnegative=True)
@@ -42,8 +52,17 @@ class AsctTwo(Component):
     trimerize = cycle(rate=maturation * chain / 3,
                       per_cycle=[spend(3, chain), form(1, assembled)], publish_extent=True)
     _active = 3 * surface * no / (3 * U + no)
+    _ao = ao / (1 * U)
+    _qi = qi / (0.3 * U)
+    _qo = qo / (0.3 * U)
+    _si = si / (0.077 * U)
+    _capacity = turnover * _active / (1 + _ao + _qo) / (1 + _si + _qi)
+    take_glutamine = cycle(
+        rate=_capacity * _qo * _si,
+        per_cycle=[move(1, qo, qi), move(1, si, so), move(1, no, ni)], publish_extent=True,
+    )
     take_alanine = cycle(
-        rate=turnover * _active * ao / (1 * U + ao) * qi / (0.3 * U + qi),
+        rate=_capacity * _ao * _qi,
         per_cycle=[move(1, ao, ai), move(1, qi, qo), move(1, no, ni)], publish_extent=True,
     )
 
@@ -53,7 +72,7 @@ er, loaded, outbound, golgi, surface = (
     for stage in ("er", "loaded", "outbound", "golgi", "surface")
 )
 route = AsctTwo(chain=precursor, assembled=er, surface=surface, ai=alanine, ao=outside_ala,
-                qi=glutamine, qo=outside, ni=sodium_in, no=sodium_out)
+                qi=glutamine, qo=outside, ni=sodium_in, no=sodium_out, si=serine, so=ser_out)
 parts: tuple[Component, ...] = (
     route,
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
