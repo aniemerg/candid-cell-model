@@ -9,7 +9,8 @@ PKN2 is a hypothesis. No PKN2 substrate phosphorylation inferred.
 Compare ETS2 tagging, Dia1 output and GDP-RhoA turnover at fixed
 CDK10 assembly with and without export. Count one cyclin per kinase,
 two ATP phosphates on competent PKN2 and one prenylated GTP-RhoA
-in the complex. Hydrolysis requires prior release.
+in the complex. Hydrolysis requires prior release. l10_pkn2_akt also
+draws unmarked PKN2, for PDPK1 marking of Thr816.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l02_arhgap18 import signal
@@ -54,6 +55,7 @@ parts: tuple[Component, ...] = (
                   atp=atp_c, adp=adp_c).named("pkn2_cdk10_basaltransfer"),
     PknRetention(receptor=marked, sites=signal, occupied=held),
     Access(pool=active).named("cdk10_export_access"),
+    Access(pool=substrate).named("pkn2_unmarked_access"),
     degradation(local, 0.1 / T, source="Match nuclear CDK10 complex 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
