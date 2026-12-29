@@ -15,7 +15,7 @@ loaded pool that has a followed target. While paired, the complex
 inactivates the CDC6 message (l04_cdc6) with twice the unpaired
 coefficient, the cytosolic recruitment role. The unpaired term of
 l05_ago2 is unchanged and absorbs carrier-independent targets. The
-pair is the cargo for nuclear import (R-HSA-5578744), not done here.
+pair is the cargo for nuclear import (R-HSA-5578744, l04_ipo8_import).
 
 What changes. Supplying the miR-26 cohort now splits loaded AGO2
 between a free and an IPO8-paired state. More IPO8 raises the paired
@@ -76,5 +76,7 @@ parts: tuple[Component, ...] = (
     # Pairing and loss both draw free IPO8, owned here. Loaded AGO2 and
     # the CDC6 message keep their policies in l06_vapa and l05_ago2.
     Access(pool=ipo8).named("l04_free_ipo8_access"),
+    # Release here and nuclear passage (l04_ipo8_import) both draw the pair.
+    Access(pool=pair).named("l04_ipo8_ago2_mir26_access"),
 )
 start: dict[Stock, Quantity] = {ipo8: 1 * U, pair: 0 * U}
