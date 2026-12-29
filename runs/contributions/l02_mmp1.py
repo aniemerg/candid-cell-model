@@ -13,7 +13,7 @@ from cellmodel import (
 from runs.contributions.l01_pcolce2 import collagen
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class CollagenaseBudget(Component):
@@ -63,7 +63,6 @@ route = InterstitialCollagenase(enzyme=active, substrate=collagen, bound=bound, 
                                once=once, twice=twice, long=long, short=short)
 parts: tuple[Component, ...] = (
     CollagenaseBudget(available=active), route,
-    synthesis(active, 0 * U / T, source="Conditional processed enzyme pulse only."),
     degradation(active, 0.05 / T, source="Borrow extracellular BMP1 free lifetime."),
 )
 # At matched intact collagen vary active MMP1 and compare LOX extent
