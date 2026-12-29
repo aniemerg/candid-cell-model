@@ -1,7 +1,7 @@
 """Let ESCRT-II compete for the optional endosomal pulse before retrieval.
 
 Assume that this particular pulse is ubiquitin-tagged and accessible to
-both routes. Include committed cargo in the l11_vps26b five-state balance.
+both routes. Include selected, committed and delivered cargo in the l11_vps26b five-state balance.
 Commitment means sequestration toward degradation, not proteolysis.
 """
 
@@ -36,9 +36,9 @@ class EscrtAssembly(Component):
 
 class EndosomalCommitment(Component):
     source = (
-        "Q9BRG1 row 648201 (NAS). Pool downstream ESCRT-III recruitment "
-        "and sequestration into a single transfer with rapid scaffold reuse. "
-        "ESCRT-I recognition and ATP demand are implicit. At 0.25 U complex "
+        "Q9BRG1 row 648201 (NAS). Select cargo with rapid scaffold reuse. "
+        "ESCRT-III processing follows in l11_vps4a. "
+        "ESCRT-I recognition is implicit. At 0.25 U complex "
         "match the initial 0.25/T VPS26B capture hazard. Its existing access "
         "policy allocates the pulse between all three competing destinations."
     )
@@ -52,9 +52,10 @@ class EndosomalCommitment(Component):
 vps25 = cell.stock(cytosol, "free_vps25", U)
 core = cell.stock(cytosol, "vps22_vps36_core", U)
 assembled = cell.stock(cytosol, "assembled_escrt_ii", U)
+selected = cell.stock(cytosol, "escrt_selected_endosomal_cargo", U)
 committed = cell.stock(cytosol, "escrt_committed_endosomal_cargo", U)
 assembly = EscrtAssembly(arms=vps25, core=core, complex_pool=assembled)
-sorting = EndosomalCommitment(scaffold=assembled, cargo=eligible, committed=committed)
+sorting = EndosomalCommitment(scaffold=assembled, cargo=eligible, committed=selected)
 parts: tuple[Component, ...] = (assembly, sorting)
 # At most 0.25 U complexes from this VPS25 supply despite twice as many cores.
-start: dict[Stock, Quantity] = {vps25: 0.5 * U, core: 0.5 * U, assembled: 0 * U, committed: 0 * U}
+start: dict[Stock, Quantity] = {vps25: 0.5 * U, core: 0.5 * U, assembled: 0 * U, selected: 0 * U, committed: 0 * U}
