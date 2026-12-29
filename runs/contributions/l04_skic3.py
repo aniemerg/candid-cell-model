@@ -1,8 +1,8 @@
 """Q6PGP7, PMCID PMC8860381. Adopt the SKI2:SKI3:SKI8 1:1:2
-architecture (also PMC2144600) for an optional human assembly pulse.
+architecture (also PMC2144600) for human complex CPX-2736.
 Represent SKIC3 as scaffold with two WDR61 units. Assume scaffold-first
 assembly and stable incorporation. Free SKIC2 here is an assembly
-precursor. Existing l04_dis3l owns basal SKI delivery, retirement and
+precursor. Existing l04_dis3l owns assembled SKI retirement and
 productive ATP turnover. No duplicate RNA or ATP flux.
 
 Compare 0 and 1 U extra SKIC3 with 1 U SKIC2 and 2 U SKIC8 for
@@ -12,6 +12,8 @@ when accounting for supplemental assembly extent.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l04_dis3l import ski
+from runs.contributions.l09_turnover import Access
+from runs.protein_turnover import degradation, synthesis
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -40,3 +42,14 @@ parts: tuple[Component, ...] = (
     SkiAssembly(helicase=skic2, scaffold=skic3, wd=skic8, intermediate=scaffold, assembled=ski),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (skic2, skic3, skic8, scaffold)}
+
+# Preserve the former 0.1 U/T delivery ceiling in subunit equivalents
+# before unassembled loss. Existing SKI is retained at time zero.
+# Compare limiting SKIC8 with matched other supplies for basal DIS3L
+# assistance versus SKI7 recruitment. No extra turnover of bound subunits.
+for subunit, copies in ((skic2, 1), (skic3, 1), (skic8, 2)):
+    parts += (
+        Access(pool=subunit).named("ski_access_" + subunit.key.replace(".", "_")),
+        synthesis(subunit, copies * 0.1 * U / T, source="Scale old complex input by CPX-2736 copy number."),
+        degradation(subunit, 0.1 / T, source="Assume free lifetime equals assembled SKI lifetime of 10 T."),
+    )

@@ -107,7 +107,6 @@ route = CytoplasmicExosome(fragment=upstream, pieces=pieces,
                            second=tr.aldh2_decay.clear)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(ski, 0.1 * U / T, source="Effective assembled SKI supply at unit reference."),
     degradation(ski, 0.1 / T, source="Borrow DIS3L lifetime of 10 T."),
     synthesis(active, 0.1 * U / T, source="Effective cytosolic exosome assembly for 1 U reference."),
     degradation(active, 0.1 / T, source="Borrow nuclear exosome 10 T turnover."),
