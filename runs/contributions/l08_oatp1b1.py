@@ -79,12 +79,19 @@ ratio and assume other substrates see both modes equally.
 Compare bilirubin recapture as external sulfate ester varies.
 Track intact ester on both sides and one bicarbonate per uptake.
 
+MAR06135. IJMS 2023 24 9926 Table 4 (refs 65–66), human
+OATP1B1 DHEAS Km 22 µM at assumed 100 µM/U. Use the same
+1/T saturated scale on both modes. Compare ER STS cleavage with
+changing bilirubin conjugate entry at fixed OATP2B1. Track intact
+sulfate ester and liberated sulfate. One bicarbonate exits per trip.
+
 At fixed bath pigment compare CAD substrate as transporter varies.
 Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
 space in this conditional comparison. No claim of red-cell uptake.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l08_oatp2b1 import outside as dheas_out, dheas
 from runs.contributions.l08_oatp5a1 import external as e1s_out, internal as e1s
 from runs.contributions.l08_mrp2_pigment import blood, cyt, available, plasma
 from runs.contributions.l05_ca24g import cholate
@@ -107,6 +114,9 @@ class PigmentCapture(Component):
     mono_out: Stock = reads_amount(U)
     mono_in: Stock = reads_amount(U)
     bmg_half = parameter(0.10 * U, within=(0.001, 1000))
+    precursor: Stock = reads_amount(U)
+    captured: Stock = reads_amount(U)
+    steroid_half = parameter(0.22 * U, within=(0.001, 1000))
     hormone: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
     tight = parameter(0.0022 * U, within=(0.0001, 1000))
@@ -146,7 +156,7 @@ class PigmentCapture(Component):
     half = parameter(0.22 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _load = (
-        1 + mono_out / bmg_half + plasma / bdg_half + external / half + bath / salt_half + gly_bath / gly_half
+        1 + precursor / steroid_half + mono_out / bmg_half + plasma / bdg_half + external / half + bath / salt_half + gly_bath / gly_half
         + tca_bath / tca_half
         + tcdca_bath / tcdca_half
         + gcdca_bath / gcdca_half
@@ -156,6 +166,10 @@ class PigmentCapture(Component):
     _high = _supply * (25 / 323) / (_load + hormone / tight)
     _low = _supply * (298 / 323) / (_load + hormone / weak)
     _capacity = _high + _low
+    steroid_entry = cycle(
+        rate=_capacity * precursor / steroid_half,
+        per_cycle=[move(1, precursor, captured), move(1, bi, bo)], publish_extent=True,
+    )
     hormone_entry = cycle(
         rate=_high * hormone / tight + _low * hormone / weak,
         per_cycle=[move(1, hormone, delivered), move(1, bi, bo)], publish_extent=True,
@@ -297,6 +311,7 @@ bile = cell.stock(cytosol, "canalicular_tudca", U)
 bsep = cell.stock(cytosol, "canalicular_abcb11", U)
 surface = cell.stock(cytosol, "sinusoidal_slco1b1", U)
 route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside,
+                      precursor=dheas_out, captured=dheas,
                       hormone=e1s_out, delivered=e1s,
                       plasma=blood, conjugate=cyt, mono_out=plasma, mono_in=available,
                       bath=sinusoid, acid=tudca, gly_bath=gly_in, gly_acid=gudca,
@@ -307,6 +322,7 @@ route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bic
                       ga_bath=gca_in, ga_acid=gca, ca_bath=ca_in, ca_acid=cholate)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=dheas_out).named("external_dheas_access"),
     Access(pool=cholate).named("cytosolic_cholate_access"),
     BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c,
                    gly=gudca, gly_bile=gly_out,
