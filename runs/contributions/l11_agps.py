@@ -17,9 +17,9 @@ from runs.protein_turnover import synthesis, degradation
 class SynthaseImport(ThiolaseImport):
     source = (
         "R-HSA-9033514 O00116. Use ACAA1 PTS2 handoff order, unit "
-        "encounters and 1 T release. Assume mature FAD-loaded enzyme "
-        "after rapid processing, one active chain equivalent per "
-        "import. PMID 35579278 EV2 Tab3 row 1972 hepatocyte AGPS "
+        "encounters and 1 T release. Deliver one imported pro-AGPS "
+        "for TYSND1 processing per R-HSA-9033506. Assume rapid FAD "
+        "loading by completion of maturation. PMID 35579278 EV2 Tab3 row 1972 hepatocyte AGPS "
         "520000 copies/cell does not fix active matrix U."
     )
 
@@ -58,6 +58,7 @@ precursor, loaded, competent, docked = (
         "agps_precursor", "pex7_agps", "pex5l_pex7_agps", "agps_pex5l_pex7_on_site",
     )
 )
+imported = cell.stock(peroxisome, "imported_pro_agps", U)
 active, ester, alcohol, ether, acid = (
     cell.stock(peroxisome, name, U) for name in (
         "active_agps", "palmitoyl_dhap", "hexadecanol", "hexadecyl_dhap", "palmitate",
@@ -65,7 +66,7 @@ active, ester, alcohol, ether, acid = (
 )
 parts: tuple[Component, ...] = (
     SynthaseImport(precursor=precursor, receptor=pex7, loaded=loaded, long=pex5l,
-                   competent=competent, docked=docked, vacant=available, occupied=occupied, mature=active),
+                   competent=competent, docked=docked, vacant=available, occupied=occupied, mature=imported),
     EtherBranch(receptor=pex7, coreceptor=pex5l, enzyme=active, ester=ester, outer=ketone,
                 alcohol=alcohol, ether=ether, acid=acid),
     synthesis(precursor, 0 * U / T, source="Optional cytosolic AGPS precursor pulse."),
@@ -75,5 +76,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (precursor, loaded, competent, docked, active, ester, alcohol, ether, acid)
+    s: 0 * U for s in (precursor, loaded, competent, docked, imported, active, ester, alcohol, ether, acid)
 }
