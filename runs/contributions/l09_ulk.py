@@ -12,7 +12,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import synthesis
 
 
 class Initiation(Component):
@@ -43,8 +43,7 @@ initiation = Initiation(kinase=kinase, site=site, primed=primed,
                         atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     initiation,
-    synthesis(kinase, 0.1 * U / T, source="Assume assembly maintaining 1 U active under scarcity."),
-    degradation(kinase, 0.1 / T, source="Borrow the 10 T lifetime of LC3 closure machinery."),
+    synthesis(kinase, 0.1 * U / T, source="Assume 0.1 U per T assembly. NEDD4L now owns loss."),
 )
 # Supply site, lipid and client together for the scarcity cohort. Preclustered
 # cargo bypasses initiation. Site plus primed plus recruited stays fixed as cargo moves

@@ -61,7 +61,7 @@ incorporated = cell.stock(cytosol, "loaded_membrane_pi3p", U)
 patch = Patch(scaffold=u.kinase, primed=u.primed, recruited=recruited, site=u.site,
               pi=pi, pi3p=pi3p, incorporated=incorporated, client=u.client, clustered=cargo,
               atp=atp_c, adp=adp_c)
-# Only free scaffold undergoes basal loss. The finite preassembled site
+# Only free scaffold enters the NEDD4L route. The finite preassembled site
 # cohort has no replenishment during the pulse. PI + PI3P + incorporated
 # stays fixed when comparing association rates at equal initial lipid.
 parts: tuple[Component, ...] = (p.Access(pool=u.kinase).named("ulk_access"), patch)
