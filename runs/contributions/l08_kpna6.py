@@ -18,7 +18,7 @@ class KeapImport(Component):
     source = (
         "Resolve adapter binding before receptor recruitment. Assume "
         "1 T at unit partners for binding and passage as for KPNA1. "
-        "Assume negligible losses and no adapter return in this pulse."
+        "Assume negligible losses and adapter return only via CSE1L."
     )
     adapter: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
