@@ -4,7 +4,7 @@ arrival from C11orf54 across NADH inputs. Each reverse turnover
 retains all six carbons and exchanges one NADH for one NAD+.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
-from runs.contributions.l08_cryl1 import cryl1, gulonate, keto, nad, nadh, phosphate_c, route
+from runs.contributions.l08_cryl1 import dimer, gulonate, keto, nad, nadh, phosphate_c, route
 from runs.contributions.l09_turnover import Access
 
 
@@ -29,7 +29,11 @@ class GulonateReduction(Component):
                    publish_extent=True)
 
 
-reverse = GulonateReduction(enzyme=cryl1, substrate=keto, product=gulonate, donor=nadh,
+# The enzyme here follows the forward direction: when R-HSA-5661290 was wired,
+# l08_cryl1 resolved the CRYL1 homodimer its own event names as the catalyst
+# and moved the oxidation onto it, so the reduction reads the dimer too. One
+# enzyme cannot be a monomer in one direction and a dimer in the other.
+reverse = GulonateReduction(enzyme=dimer, substrate=keto, product=gulonate, donor=nadh,
                             acceptor=nad, phosphate=phosphate_c)
 parts: tuple[Component, ...] = (reverse, Access(pool=keto).named("cytosolic_ketogulonate_access"))
 start: dict[Stock, Quantity] = {}
