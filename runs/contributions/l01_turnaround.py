@@ -7,6 +7,7 @@ instead of motor, together with distal IFT-A. No extra motor synthesis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l08_dynein2 import cilium, motor
+from runs.nuclear_inventory import cell
 
 
 class TipTurnaround(Component):

@@ -11,6 +11,8 @@ used as a CMP counterexchange rate.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs import accessibility as ac
+from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol, matrix

@@ -67,6 +67,22 @@ class StructuredLeader(Component):
                      publish_extent=True)
 
 
+class Completion(Component):
+    # translation.Translation's completion step alone. Its loading rate is a
+    # parameter of that class and cannot be set to zero through a port, and
+    # initiation on this message is StructuredLeader's scanning step.
+    source = tr.Translation.source + " Completion only; StructuredLeader initiates."
+    engaged: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    complete = cycle(
+        rate=turnover * engaged,
+        per_cycle=[spend(1, engaged), form(1, free), form(1, product)],
+        publish_extent=True,
+    )
+
+
 active = cell.stock(cytosol, "active_dhx29", U)
 message = cell.stock(cytosol, "cdc25c_mrna", U)
 inactive = cell.stock(cytosol, "inactive_cdc25c_mrna", U)
@@ -85,8 +101,7 @@ parts: tuple[Component, ...] = (
                      spent=spent, scanning=scanning, engaged=engaged,
                      atp=atp_c, adp=adp_c, pi=phosphate_c),
     tr.MessageDecay(message=message, inactive=inactive).named("cdc25c_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=engaged, product=product,
-                   loading=0 / (U * T)).named("cdc25c_completion"),
+    Completion(engaged=engaged, free=tr.free, product=product).named("cdc25c_completion"),
     synthesis(active, 0.1 * U / T, source="Assume steady 1 U DHX29."),
     degradation(active, 0.1 / T, source="Borrow eIF5 mean lifetime of 10 T."),
     degradation(product, 0.1 / T, source="Assume 10 T turnover before activation."),
