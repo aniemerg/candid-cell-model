@@ -66,7 +66,6 @@ activation = AcetateActivation(sirt=sirt, inactive=inactive, active=active, dono
                                coa=coa, acetyl=acetyl_coa, atp=atp_m, amp=amp, ppi=ppi)
 parts: tuple[Component, ...] = (
     activation,
-    synthesis(sirt, 0.1 * U / T, source="Balance unit mature SIRT3 import."),
     synthesis(active, 0.05 * U / T, source="Assume basal arrival of functional ACSS1 at 1 U."),
     degradation(sirt, 0.1 / T, source="Borrow SIRT4 mean lifetime of 10 T."),
     degradation(inactive, 0.05 / T, source="Assume GLUD1 lifetime for both ACSS1 forms."),
