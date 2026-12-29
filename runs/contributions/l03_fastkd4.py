@@ -59,10 +59,18 @@ protection = Nd6Protection(factor=factor, free=free, bound=bound, nuclease=enzym
 supply = ND3Supply(factor=factor, particle=unmarked, occupied=occupied, free=free,
                    bound=bound, ssu=small, lsu=mature_large, precursor=material,
                    subunit=subunit, partners=partners, awaiting_nd6=missing)
+# Q969Z0. TBRG4 is FASTKD4. Mathieson et al PMID 29449567
+# Data 2 row 4803, two nondividing primary human hepatocyte
+# half-lives (h). Use their arithmetic mean as a free-form proxy
+# only. At a local illustrative 10 min/T there are 6 T per h.
+# Bound sites remain protected and can delay effective retirement.
+# The total 128000 copies per hepatocyte (PMID 35579278 EV2
+# Tab3 row 7923) cannot specify the free fraction in U.
+loss = 0.693147 / (((47.024 + 42.613) / 2) * 6 * T)
 parts: tuple[Component, ...] = (
     protection, supply,
-    synthesis(factor, 0.05 * U / T, source="Balance unit matrix FASTKD4 supply."),
-    degradation(factor, 0.05 / T, source="Borrow FASTK free mean lifetime 20 T."),
+    synthesis(factor, loss * (1 * U), source="Balance unit matrix FASTKD4 supply."),
+    degradation(factor, loss, source="Total TBRG4 half-life proxy for unbound form."),
 )
 # At equal ND3 input vary 12S and compare fragments. Free message +
 # bound + fragments counts all RNA. Only intact copies drive synthesis.
@@ -70,3 +78,7 @@ start: dict[Stock, Quantity] = {
     factor: 1 * U, occupied: 0 * U, free: 0 * U, bound: 0 * U,
     fragments: 0 * U, subunit: 0 * U, partners: 0 * U,
 }
+# At equal initial factors compare transient withdrawal of synthesis
+# over 20 T against the former 0.05/T loss assumption. Occupied
+# plus bound plus free factor changes only by supply minus loss.
+# Measure the effect on intact ND3 template and ND6 partner demand.
