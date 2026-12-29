@@ -28,6 +28,9 @@ class KarsSwitch(Component):
         "that free phosphorylated enzyme cannot also produce Ap4A."
     )
     enzyme: Stock = reads_amount(U)
+    scaffold: Stock = reads_amount(U)
+    associated: Stock = reads_amount(U)
+    phosphorylated: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -41,14 +44,21 @@ class KarsSwitch(Component):
     signal: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
-    switching = parameter(0 / (U * U * T), nonnegative=True)
+    switching = parameter(0.1 / (U * U * T), nonnegative=True)
     binding = parameter(1 / (U * T), nonnegative=True)
     off = parameter(1 / T, nonnegative=True)
     turnover = parameter(2 / (U * U * T), nonnegative=True)
-    mark = cycle(rate=switching * enzyme * kinase * atp / 2,
-                 per_cycle=[move(2, atp, adp), spend(2, enzyme), form(1, mobile)])
-    # R-HSA-9825783 PMID 23159739. AIMP2 disengagement is pooled
-    # with phosphorylation. No specific import receptor is assigned.
+    # R-HSA-9825759. One AIMP2 dimer-binding position on an assembled
+    # MSC. Other aaRS locations stay implicit and their catalytic pools
+    # are unaffected. Treat the two active chain equivalents as paired.
+    # At matched KARS1 vary scaffold seats and follow tRNA charging.
+    recruit = cycle(rate=binding * scaffold * enzyme / 2,
+                    per_cycle=[move(1, scaffold, associated), spend(2, enzyme)])
+    mark = cycle(rate=switching * associated * kinase * atp,
+                 per_cycle=[move(2, atp, adp), move(1, associated, phosphorylated)], publish_extent=True)
+    depart = cycle(rate=off * phosphorylated,
+                   per_cycle=[move(1, phosphorylated, mobile), form(1, scaffold)])
+    # R-HSA-9825783 PMID 23159739. No specific import receptor assigned.
     # Borrow RPL5 1 T transit. Count two chains in each cytosolic and
     # nuclear dimer. Vary transit at fixed phosphorylation and follow
     # nuclear docking versus released cytosolic dimers.
@@ -75,13 +85,24 @@ class KarsSwitch(Component):
 dimer, docked, signal, product = (cell.stock(nucleus, name, U) for name in (
     "kars1_p207_dimer", "kars1_p207_mitf_hint1", "ap4a", "ap4a_hint1",
 ))
+scaffold, associated, phosphorylated = (cell.stock(cytosol, name, U) for name in (
+    "aimp2_msc_kars1_seats", "msc_kars1_dimer", "msc_kars1_p207_dimer",
+))
 mobile = cell.stock(cytosol, "released_kars1_p207_dimer", U)
 intermediate = cell.stock(nucleus, "mitf_hint1_kars1_lys_amp", U)
-route = KarsSwitch(mobile=mobile, intermediate=intermediate, enzyme=lys.active, kinase=erk, atp=lys.atp_c, adp=adp_c, dimer=dimer,
+route = KarsSwitch(scaffold=scaffold, associated=associated, phosphorylated=phosphorylated,
+                   mobile=mobile, intermediate=intermediate, enzyme=lys.active, kinase=erk, atp=lys.atp_c, adp=adp_c, dimer=dimer,
                    pair=hint.plain, docked=docked, lysine=lys.lys_c, ppi=lys.ppi, signal=signal,
                    product=product, released=hint.mitf.free)
 parts: tuple[Component, ...] = (
+    # Two active chains per MSC dimer until the switch. Match the
+    # existing per-chain coefficient and protect associated protein.
+    *(lys.CytosolicCharging(enzyme=associated, lys=lys.lys_c, free=carrier, charged=charged,
+                           atp=lys.atp_c, amp_out=lys.amp, ppi_out=lys.ppi,
+                           activity=0.2 / (U * U * U * T)).named(label)
+      for carrier, charged, label in ((lys.t6a, lys.early, "msc_kars_t6a"),
+                                      (lys.modified, lys.late, "msc_kars_ms2t6a"))),
     route, Access(pool=lys.active).named("kars1_switch_access"),
     Access(pool=hint.plain).named("mitf_hint1_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (mobile, dimer, docked, signal, product, intermediate)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (scaffold, associated, phosphorylated, mobile, dimer, docked, signal, product, intermediate)}
