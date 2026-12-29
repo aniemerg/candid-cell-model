@@ -15,8 +15,9 @@ class BetaEightRecognition(MatrixContact):
     source = __doc__
 
 
+receptor = cell.stock(cytosol, "surface_itgav_itgb8", U)
 held = cell.stock(cytosol, "vtn_itgav_itgb8", U)
 parts: tuple[Component, ...] = (
     BetaEightRecognition(receptor=receptor, matrix=vtn, bound=held),
 )
-start: dict[Stock, Quantity] = {held: 0 * U}
+start: dict[Stock, Quantity] = {receptor: 0 * U, held: 0 * U}
