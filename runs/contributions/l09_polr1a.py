@@ -55,7 +55,8 @@ stalled = cell.stock(nucleus, "stalled_pol_i", U)
 retired = cell.stock(nucleus, "retired_pol_i", U)
 donor = cell.stock(nucleus, "polr1a_ubiquitin_donor_packages", U)
 tagged = cell.stock(nucleus, "tagged_polr1a", U)
-supply = synthesis(active, 0.1 * U / T, source="Assume steady replacement at 1 U assembled SCF.")
+fbxl14 = cell.stock(nucleus, "free_fbxl14", U)
+supply = synthesis(fbxl14, 0.1 * U / T, source="Original assembly supply now enters before SCF recruitment.")
 loss = degradation(active, 0.1 / T, source="Synthetic 10 T lifetime, longer than one stall.")
 stress = PolymeraseStress(elongating=productive, stalled=stalled, retired=retired)
 tagging = PolITagging(ligase=active, stalled=stalled, donor=donor, tagged=tagged)
@@ -66,5 +67,5 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic donor stock for one initial cohort of Pol I, no previous stalls.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, stalled: 0 * U, retired: 0 * U, donor: 1 * U, tagged: 0 * U,
+    fbxl14: 0.5 * U, active: 1 * U, stalled: 0 * U, retired: 0 * U, donor: 1 * U, tagged: 0 * U,
 }
