@@ -19,9 +19,17 @@ one CPSF with two FIP1 copies (l04_fip1l1), assuming one productive
 interface. Compare available FIP1 at matched CPSF30 and scaffold
 for terminal cleavage versus FOS core assembly. Include docked in
 Pol II, U2AF, CFIm59 and CPSF totals.
+
+PMID 35177536 and R-HSA-9770564. Require one CLP1:PCF11
+for both cleavage routes. Assume Pol II-associated recruitment
+coincident with terminal recognition. Count recognized, recruited
+and docked in the dimer total until cleavage or abort. At fixed
+FOS precursor vary PCF11 and follow ACTB tailing and XRN2 entry.
+CLP1 is retained without attributing kinase activity to this step.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_cfim as small, l04_cpsf6 as cpa, l04_u2af as splice
+from runs.contributions.l04_cfiim import dimer as cfii
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_xrn2_pol import stalled
 from runs.nuclear_inventory import cell, nucleus
@@ -55,16 +63,19 @@ class TerminalExon(Component):
                   per_cycle=[move(1, dimer, partial), spend(1, large)])
     second = cycle(rate=capture * partial * large,
                    per_cycle=[move(1, partial, factor), spend(1, large)])
-    bind = cycle(rate=capture * precursor * auxiliary,
-                 per_cycle=[move(1, precursor, recognized), spend(1, auxiliary)])
+    # Preserve 1 T recognition at unit U2AF and 0.1 U CF II as in FOS.
+    termination: Stock = reads_amount(U)
+    recruitment = parameter(10 / (U * U * T), nonnegative=True)
+    bind = cycle(rate=recruitment * precursor * auxiliary * termination,
+                 per_cycle=[move(1, precursor, recognized), spend(1, auxiliary), spend(1, termination)])
     detach = cycle(rate=escape * recognized,
-                   per_cycle=[move(1, recognized, precursor), form(1, auxiliary)])
+                   per_cycle=[move(1, recognized, precursor), form(1, auxiliary), form(1, termination)])
     recruit = cycle(rate=capture * recognized * factor,
                     per_cycle=[move(1, recognized, recruited), spend(1, factor)])
     release = cycle(rate=escape * recruited,
                     per_cycle=[move(1, recruited, recognized), form(1, factor)])
     basal = cycle(rate=cleavage * enzyme * recognized,
-                  per_cycle=[move(1, recognized, downstream), form(1, upstream), form(1, auxiliary)],
+                  per_cycle=[move(1, recognized, downstream), form(1, upstream), form(1, auxiliary), form(1, termination)],
                   publish_extent=True)
     contact = parameter(4.5 / (U * T), nonnegative=True)
     cutting = parameter(4 / T, nonnegative=True)
@@ -74,7 +85,7 @@ class TerminalExon(Component):
                       per_cycle=[move(1, docked, recruited), form(1, enzyme)])
     enhanced = cycle(rate=cutting * docked,
                      per_cycle=[move(1, docked, downstream), form(1, upstream), form(1, enzyme),
-                                form(1, auxiliary), form(1, factor)], publish_extent=True)
+                                form(1, auxiliary), form(1, factor), form(1, termination)], publish_extent=True)
 
 
 large, partial, factor, precursor, recognized, recruited, docked, upstream = states = tuple(
@@ -90,9 +101,10 @@ parts: tuple[Component, ...] = (
     Access(pool=recognized).named("terminal_actb_u2af_access"),
     Access(pool=recruited).named("terminal_actb_cfim59_access"),
     Access(pool=docked, ceiling=5 / T).named("terminal_actb_fip1_access"),
-    TerminalExon(docked=docked, dimer=small.dimer, large=large, partial=partial, factor=factor,
+    TerminalExon(termination=cfii, docked=docked, dimer=small.dimer, large=large, partial=partial, factor=factor,
                  auxiliary=splice.free_u2af, enzyme=cpa.complete, precursor=precursor,
                  recognized=recognized, recruited=recruited, upstream=upstream, downstream=stalled),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
 
