@@ -6,6 +6,11 @@ At fixed dCTP compare matrix POLG substrate and TPK1 demand with
 and without initial matrix UTP. Each net import returns one UTP
 to the accessible cytosolic pool, separate from glycan reserves.
 
+MAR20160 adds the same study's UTP versus TTP pair. Compare
+POLG dCTP supply as dTTP takes a share of the finite matrix
+UTP pulse. Net UTP return equals net dCTP entry plus net dTTP
+entry through the UTP pair, before cytosolic UTP consumption.
+
 Compare mitochondrial RNA extension at fixed SLC25A36 supply and
 varied NME4 output. One dTTP entering removes one matrix CTP. Sum
 dTTP across both sides, accounting for cytosolic kinase fluxes.
@@ -44,6 +49,8 @@ class ThymidineExchange(Component):
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
     _rate = turnover * carrier / (half + tc + cc + dc + uc) / (half + tm + cm + dm + um)
+    dt_in = cycle(rate=_rate * tc * um, per_cycle=[move(1, tc, tm), move(1, um, uc)], publish_extent=True)
+    dt_out = cycle(rate=_rate * tm * uc, per_cycle=[move(1, tm, tc), move(1, uc, um)], publish_extent=True)
     dc_in = cycle(rate=_rate * dc * um, per_cycle=[move(1, dc, dm), move(1, um, uc)], publish_extent=True)
     dc_out = cycle(rate=_rate * dm * uc, per_cycle=[move(1, dm, dc), move(1, uc, um)], publish_extent=True)
     enter = cycle(rate=_rate * tc * cm, per_cycle=[move(1, tc, tm), move(1, cm, cc)], publish_extent=True)
