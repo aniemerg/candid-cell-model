@@ -34,7 +34,6 @@ cyclin, active, bare, marked = (cell.stock(cytosol, label, U) for label in (
 ))
 parts: tuple[Component, ...] = (
     Access(pool=cyclin).named("ccnb2_access"),
-    synthesis(cyclin, 0 * U / T, source="Optional localized B2 supply."),
     degradation(cyclin, 0.05 / T, source="Assume 20 T unpaired lifetime before mitotic exit."),
     GolgiCyclin(receptor=cyclin, sites=cdk, occupied=active),
     GolgiTailMark(kinase=active, free=bare, marked=marked, atp=atp_c, adp=adp_c),

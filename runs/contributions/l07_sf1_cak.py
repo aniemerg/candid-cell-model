@@ -56,7 +56,6 @@ parts: tuple[Component, ...] = (
                    opened=ac.opened, closed=ac.closed).named("inha_s203p_binding"),
     PhosphoReporter(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                      bound=bound, rna=sf.rna),
-    RemodelerAccess(pool=sf.bound).named("inha_sf1_access"),
     RemodelerAccess(pool=cak).named("free_cak_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (core, holo, marked, bound)}

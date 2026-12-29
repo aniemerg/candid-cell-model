@@ -64,10 +64,9 @@ transit = ConstitutiveGlucose(carrier=er, outside=lumen, inside=glucose).named("
 golgi_transit = ConstitutiveGlucose(
     carrier=golgi, outside=golgi_glucose, inside=glucose,
 ).named("golgi_glut1_exchange")
-supply = synthesis(er, 0 * U / T, source="Optional delivery of folded ER GLUT1.")
 loss = degradation(carrier, 0.1 / T, source="Assume 10 T residence as for SGLT1.")
 parts: tuple[Component, ...] = (
-    route, supply, loss, transit, golgi_transit,
+    route, loss, transit, golgi_transit,
     Access(pool=golgi_glucose).named("golgi_free_glucose_access"),
     Access(pool=lumen).named("er_free_glucose_access"),
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,

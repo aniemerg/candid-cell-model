@@ -43,8 +43,6 @@ class SharedDraw(Component):
 parts: tuple[Component, ...] = (
     MuscleInduction(factor=receptor, coactivator=product, locus=locus, bound=bound,
                     message=message, precursor=precursor, imported=perm1),
-    tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_perm1"),
-    tr.MessageDecay(message=message, inactive=inactive).named("perm1_decay"),
     degradation(perm1, 0.05 / T, source="Borrow ESRRA free lifetime of 20 T."),
     SharedDraw(pool=bound).named("nucleus_perm1_erralpha_pgc1a_shared_draw"),
 )

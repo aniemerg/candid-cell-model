@@ -69,7 +69,7 @@ open_sites, with_ul1, with_rnp = (
 parts: tuple[Component, ...] = (
     FiveSDelivery(first=rrs1, second=rpf2, pair=pair, cargo=rnp, loaded=loaded),
     Access(pool=loaded).named("rrs1_loaded_access"),
-    *(rule for s, label in ((rrs1, "rrs1"), (rpf2, "rpf2")) for rule in (
+    *(rule for s, label in ((rrs1, "ul1_rrs1"), (rpf2, "rpf2")) for rule in (
         Access(pool=s).named(label + "_access"),
         synthesis(s, 0 * U / T, source="Optional nuclear delivery to the uL1 cohort."),
         degradation(s, 0.1 / T, source="Match unassembled uL1 lifetime."),

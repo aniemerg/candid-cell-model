@@ -44,7 +44,6 @@ for gene, cohort in (("col1a1", first), ("col1a2", second)):
     attached = cell.stock(cytosol, "rrbp1_" + gene, U)
     engaged = cell.stock(cytosol, "sec61_80s_" + gene, U)
     parts += (
-        Access(pool=cohort[1]).named(gene + "_message_access"),
         CollagenAnchor(receptor=rrbp1, template=cohort[1], attached=attached).named(gene + "_anchor"),
         CollagenTransit(template=attached, channel=site, ribosome=free, complex_=engaged,
                         lumen=cohort[4], initiation=2 / (U * U * T)).named(gene + "_transit"),

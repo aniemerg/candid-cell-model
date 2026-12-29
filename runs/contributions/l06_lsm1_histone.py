@@ -52,7 +52,6 @@ class HistoneTailDecay(Component):
 tailed = cell.stock(cytosol, "oligouridylated_slbp_h2a", U)
 occupied = cell.stock(cytosol, "lsm1_7_oligouridylated_slbp_h2a", U)
 parts: tuple[Component, ...] = (
-    Access(pool=lsm).named("lsm1_ring_access"),
     HistoneTailDecay(template=h.template, engaged=h.engaged, enzyme=active, donor=utp,
                      released=ppi, tailed=tailed, ring=lsm, occupied=occupied,
                      inactive=h.inactive, factor=h.slbp, residue=ump),

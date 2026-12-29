@@ -79,7 +79,6 @@ route = PterinEntry(
 )
 parts: tuple[Component, ...] = (
     route,
-    synthesis(gch1, 0 * U / T, source="Optional cohort of active GCH1."),
     synthesis(pts, 0.05 * U / T, source="Assume steady 0.5 U as for SPR."),
     *(degradation(e, 0.1 / T, source="Borrow SPR active lifetime of 10 T.") for e in (gch1, pts)),
 )

@@ -54,8 +54,8 @@ parts: tuple[Component, ...] = (
     ElonginExchange(pair=module, partner=core, complexed=ligase).named("spsb3_cul5"),
     MarkAndCapture(kinase=kinase, client=factor, ligase=ligase, atp=atp_c, adp=adp_c,
                    bound=bound, donor=nuclear_donor, tagged=tagged).named("spsb3_capture"),
-    Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_snai1"),
-    Process(bound=busy, free=nuclear_slots, products=products).named("process_snai1"),
+    Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("spsb3_deliver_snai1"),
+    Process(bound=busy, free=nuclear_slots, products=products).named("spsb3_process_snai1"),
     *(Access(pool=s).named("spsb3_" + label + "_access")
       for s, label in ((adaptor, "free"), (module, "bc"), (ligase, "assembled"))),
     synthesis(adaptor, 0 * U / T, source="Optional nuclear SPSB3 pulse."),

@@ -45,7 +45,6 @@ marked = cell.stock(cytosol, "gata2_ps401", U)
 factor = cell.stock(nucleus, "available_gata2", U)
 bound = cell.stock(nucleus, "gata2_cebpa_p42", U)
 parts: tuple[Component, ...] = (
-    synthesis(plain, 0 * U / T, source="Optional preadipocyte GATA2 pulse."),
     *(degradation(s, 0.1 / T, source="Borrow p42 10 T lifetime.") for s in (plain, marked, factor)),
     RemodelerAccess(pool=plain).named("gata2_cyt_access"),
     RemodelerAccess(pool=factor).named("gata2_nuclear_access"),

@@ -45,7 +45,6 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (fourth, sixth, pair, trimer)}
 fifth = cell.stock(cytosol, "available_lsm5", U)
 seventh = cell.stock(cytosol, "available_lsm7", U)
 parts += (
-    Access(pool=pair).named("lsm57_access"),
     CapPartner(cap=fifth, partner=seventh, occupied=pair,
                association=1 / (U * T)).named("lsm57_join"),
 )

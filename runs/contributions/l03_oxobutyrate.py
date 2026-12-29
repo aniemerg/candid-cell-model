@@ -45,7 +45,6 @@ class C4Decarboxylation(MatrixLeucineOxidation):
 adduct = cell.stock(matrix, "bckdh_1_hydroxypropyl_thdp", U)
 parts: tuple[Component, ...] = (
     C4Exchange(carrier=mpc, outer=ketoacid, inner=keto, pyr_c=pyruvate, pyr_m=substrate),
-    Access(pool=keto).named("matrix_oxobutanoate_access"),
     C4Decarboxylation(active=active, product=propionyl, keto=keto,
                       coa=coa, gas=co2, arm=arm, adduct=adduct, dithiol=spent),
 )

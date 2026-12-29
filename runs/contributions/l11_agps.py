@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l05_catalase import peroxisome
 from runs.contributions.l08_pts2 import ThiolaseImport, pex7, pex5l, available, occupied
 from runs.contributions.l10_dhrs7b import ketone
+from runs.contributions.l06_c24_to_c14 import acids
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -59,9 +60,10 @@ precursor, loaded, competent, docked = (
     )
 )
 imported = cell.stock(peroxisome, "imported_pro_agps", U)
-active, ester, alcohol, ether, acid = (
+acid = acids[16]
+active, ester, alcohol, ether = (
     cell.stock(peroxisome, name, U) for name in (
-        "active_agps", "palmitoyl_dhap", "hexadecanol", "hexadecyl_dhap", "palmitate",
+        "active_agps", "palmitoyl_dhap", "hexadecanol", "hexadecyl_dhap",
     )
 )
 parts: tuple[Component, ...] = (
@@ -76,5 +78,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (precursor, loaded, competent, docked, imported, active, ester, alcohol, ether, acid)
+    s: 0 * U for s in (precursor, loaded, competent, docked, imported, active, ester, alcohol, ether)
 }

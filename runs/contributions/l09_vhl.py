@@ -49,7 +49,7 @@ parts: tuple[Component, ...] = (
                   committed=committed, recycled=bound, exported=exported),
     synthesis(core, 0 * U / T, source="Optional activated nuclear CUL2-RBX1 pulse."),
     degradation(core, 0.1 / T, source="Borrow 10 T assembled CRL lifetime."),
-    Delivery(extracted=exported, available=free, occupied=busy).named("deliver_hif2a"),
-    Process(bound=busy, free=free, products=retired).named("process_hif2a"),
+    Delivery(extracted=exported, available=free, occupied=busy).named("vhl_deliver_hif2a"),
+    Process(bound=busy, free=free, products=retired).named("vhl_process_hif2a"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (core, committed, exported, busy, retired)}

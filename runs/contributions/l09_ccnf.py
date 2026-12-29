@@ -40,7 +40,7 @@ parts: tuple[Component, ...] = (
         Usp21Capture(inhibitor=enzyme, partner=substrate, bound=held).named("usp33_bind_" + key),
         Usp21Hydrolysis(occupied=held, enzyme=enzyme, site=product, returned=packages).named("usp33_edit_" + key),
     )),
-    Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_cp110"),
-    Process(bound=busy, free=free, products=products).named("process_cp110"),
+    Delivery(extracted=tagged, available=free, occupied=busy).named("ccnf_deliver_cp110"),
+    Process(bound=busy, free=free, products=products).named("ccnf_process_cp110"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

@@ -2,6 +2,10 @@
 instead of supplying the intact module. At fixed UTP6 compare UTP18
 availability and follow PWP2 incorporation, TBL3 capture and pre-40S
 output. Count one of each in the pair and all downstream UTP-B sets.
+
+Set aside from the shared cell (the leading underscore keeps the loader from reading it):
+l05_utp6 already declares the same capture of UTP6 by UTP18 on the same three stocks,
+with the same access, supply and loss. Loading both would run the reaction twice.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l05_cap import CapPartner
@@ -24,7 +28,6 @@ class Utp18Assembly(CapPartner):
 
 parts: tuple[Component, ...] = (
     Utp18Assembly(cap=utp6, partner=utp18, occupied=module, association=1 / (U * T)),
-    Access(pool=module).named("utp6_utp18_access"),
     *(rule for stock, name in ((utp6, "utp6"), (utp18, "utp18")) for rule in (
         Access(pool=stock).named(name + "_access"),
         synthesis(stock, 0 * U / T, source="Optional nuclear delivery to UTP-B."),
