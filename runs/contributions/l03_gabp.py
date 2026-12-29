@@ -12,7 +12,7 @@ from runs.contributions.l03_tfb1m import active as tfb1m
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class NuclearRespiratoryFactor(Component):
@@ -60,7 +60,6 @@ parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("tfb1m_decay"),
     *(p for subunit, name in ((alpha, "gabpa"), (beta, "gabpb1l")) for p in (
         Access(pool=subunit).named(name + "_access"),
-        synthesis(subunit, 0 * U / T, source="Optional nuclear pulse."),
         degradation(subunit, 0.1 / T, source="Assume 10 T free lifetime."),
     )),
 )
