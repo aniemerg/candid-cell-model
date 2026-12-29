@@ -14,12 +14,24 @@ alternatives or partners. Measured:
 Neither abstract gives an element position, an occupancy, a fold
 change or a rate for the human promoter.
 
-Betaglycan had no transcript source. l06_tgfbr3 carries the TGFBR3
-message through SEC61 entry and COPII export to the Golgi, with let-7a
-holding it, and l04_tgfbr3_mir23 adds the miR-23b and miR-27b capture;
-all of that ran on a supplied message cohort. This element gives it a
-source, so the guides now compete with transcription rather than only
-with each other.
+What the evidence actually is, which is less than the event name.
+l07_tgfbr3_sp1 read the same Lopez-Casillas paper for its own element
+and recorded that the sites it reports, SP1, Smad3, Smad4, muscle
+regulatory factors such as MyoD, MEF2 and a retinoic acid receptor,
+were found by sequence inspection: the MyoD site is putative. What is
+measured there is that promoter reporter activity, betaglycan message
+and betaglycan protein all rise as myoblasts convert to myotubes, and
+PMID 37222488 adds the same direction in zebrafish somites. This
+element therefore rests on a putative site plus a measured induction
+during myogenesis, not on a demonstrated MyoD occupancy, and should be
+replaced if a direct measurement appears.
+
+A second element, not the first source. l07_tgfbr3_sp1 already gives
+the TGFBR3 message its source from the Sp1 site of the same promoter,
+and l06_tgfbr3 carries that message through SEC61 and COPII to the
+Golgi against let-7a, with miR-23b and miR-27b added in
+l04_tgfbr3_mir23. This arm adds the myogenic input to the same
+transcript, so two elements and three guides now act on it.
 
 Reused stocks, nothing new. The activator is the competent MyoD dimer
 of l05_mir206, which MyoD and HEB form in l12_myod1, which the miR-206
@@ -36,7 +48,8 @@ message.
 What changes, and what limits. The dimer limits: it exists only where
 MyoD and HEB are both supplied, and ID4 competes for that HEB in
 l04_id4_egr2, so an ID4 pulse now lowers betaglycan as well as the
-other E-box genes. Each E-box occupied is one dimer withheld from the
+other E-box genes. Beside it the Sp1 arm keeps its own share, so
+withdrawing the dimer does not silence the gene. Each E-box occupied is one dimer withheld from the
 miR-206 promoter, so miR-206 and betaglycan compete for it, and CDK4
 holding the dimer lowers both. Downstream, more message means more
 chains through SEC61 and COPII and more betaglycan at the Golgi, while
@@ -47,7 +60,8 @@ Assumed. One dimer per E-box, the open-dependent 1/(U T) encounter and
 2 T residence used for other promoters, and the l04_mnt completion
 share: the regulation is measured in mouse and zebrafish promoters,
 these values are not measured anywhere. The human promoter is taken to
-behave as the murine one, which is the transfer this module makes.
+behave as the murine one, and the E-box is taken to be the putative
+MyoD site of that promoter: both are transfers this module makes.
 MYF5, MYF6 and MYOG, the listed alternatives, have no pools, and the
 retinoic acid arm of PMID 12399463 is not represented: both unknown
 here, not zero. Implemented without a run.
@@ -63,8 +77,9 @@ from runs.nuclear_inventory import cell, nucleus
 
 class MyodEbox(PromoterBinding):
     source = (
-        "R-HSA-9860169; PMID 12399463: the betaglycan promoter is "
-        "modulated by MyoD. One competent dimer per E-box. Borrow the "
+        "R-HSA-9860169; PMID 12399463 reports a putative MyoD site in the "
+        "betaglycan promoter, found by sequence inspection, with measured "
+        "induction during myogenesis. One competent dimer per E-box. Borrow the "
         "open-dependent 1/(U T) encounter and 2 T residence used for "
         "other promoters. No measured affinity."
     )
