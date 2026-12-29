@@ -11,10 +11,11 @@ R-HSA-159046/159050 motivate one TAP pair per cargo
 with ALY and cap exchange buffered. Short pulse with closed SLBP pool.
 Assume rapid nuclear return after message inactivation. An H2A input
 can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
-in each bound precursor, recruited, mature, loaded and translatable message.
+in each bound precursor, recruited, mature, loaded, docked and translatable message.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_cpsf6 as cpsf, l04_nxf1 as tap, l12_lsm11 as u7
+from runs.contributions.l08_nup98 import resident, primed
 from runs.contributions import translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -38,6 +39,9 @@ class H2AProcessing(Component):
     fragment: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    resident: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     template: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
@@ -52,7 +56,14 @@ class H2AProcessing(Component):
     # Borrow the CPSF73 per-unit rate, buffering metal and water.
     alternate = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
-    transit = parameter(1 / T, nonnegative=True)
+    # R-HSA-77587. Model only the SLBP-positive subset. TAP-dependent
+    # pore docking need not require SLBP on other histone templates.
+    # Use resident plus primed NUP98 as a pore capacity signal like
+    # l04_nxf1. Split the former 1 T transit equally at 1 U pores.
+    # Compare 0.1 vs 1 U resident at matched H2A input. Include docked
+    # in both TAP and SLBP totals before release into translation.
+    npc_capture = parameter(2 / (U * T), nonnegative=True)
+    transit = parameter(2 / T, nonnegative=True)
     loss = parameter(0.25 / T, nonnegative=True)
     bind = cycle(rate=association * factor * precursor,
                  per_cycle=[spend(1, factor), spend(1, precursor), form(1, bound)])
@@ -68,8 +79,10 @@ class H2AProcessing(Component):
     )
     load = cycle(rate=capture * mature * receptor,
                  per_cycle=[spend(1, mature), spend(1, receptor), form(1, loaded)])
-    export = cycle(rate=transit * loaded,
-                   per_cycle=[spend(1, loaded), form(1, receptor), form(1, template)],
+    dock = flow(source=loaded, target=docked, rate=npc_capture * loaded * (resident + primed),
+                publish_total=True)
+    export = cycle(rate=transit * docked,
+                   per_cycle=[spend(1, docked), form(1, receptor), form(1, template)],
                    publish_extent=True)
     silence = cycle(rate=loss * template,
                     per_cycle=[spend(1, template), form(1, inactive), form(1, factor)])
@@ -84,6 +97,7 @@ bound = cell.stock(nucleus, "slbp_h2a_pre_mrna", U)
 mature = cell.stock(nucleus, "slbp_h2a_mature", U)
 fragment = cell.stock(nucleus, "h2a_downstream_fragment", U)
 loaded = cell.stock(nucleus, "tap_slbp_h2a", U)
+docked = cell.stock(nucleus, "npc_tap_slbp_h2a", U)
 template = cell.stock(cytosol, "slbp_h2a_message", U)
 inactive = cell.stock(cytosol, "h2a_inactive_message", U)
 engaged = cell.stock(cytosol, "canonical_h2a_ribosomes", U)
@@ -92,6 +106,7 @@ parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
                   bridge=bridge, recruited=recruited,
                   additional=mblac1, nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
+                  resident=resident, primed=primed, docked=docked,
                   loaded=loaded, template=template, inactive=inactive),
     tr.Translation(message=template, free=tr.free, engaged=engaged,
                    product=protein).named("translate_canonical_h2a"),
@@ -102,5 +117,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     mblac1: 0 * U, bridge: 1 * U, recruited: 0 * U,
     slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
-    loaded: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
+    loaded: 0 * U, docked: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
 }
