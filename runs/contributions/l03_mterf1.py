@@ -2,6 +2,11 @@
 regulation at the MTERF1 promoter. PMID 23562081 mouse evidence
 for limiting light-strand transcription into antisense rRNA.
 Transfer direction only. Do not infer activation of rRNA synthesis.
+PMID 15087485 (rat protein, and natural human protein) finds DNA
+binding unchanged by phosphorylation while only the phosphorylated
+form terminates. Import therefore delivers an unmarked factor. Both
+forms compete for the same site. Only the marked one stops POLRMT.
+l03_mterf1_phospho converts between them.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, move, parameter, reads_amount, spend
@@ -43,11 +48,16 @@ class LightTermination(Component):
         "distortion into binding. Preserve 1 U midpoint with "
         "unit association and one T residence. Assume one T "
         "encounter at unit total sites, termination on occupied "
-        "sites only and 4 T additional travel on bypass. NTPs buffered."
+        "sites only and 4 T additional travel on bypass. NTPs buffered. "
+        "Unphosphorylated factor binds and leaves with the same slopes "
+        "and is passed like a vacant site (PMID 15087485, direction "
+        "measured, equal slopes and complete loss of stopping assumed)."
     )
     factor: Stock = reads_amount(U)
+    unmarked: Stock = reads_amount(U)
     vacant: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
+    silent: Stock = reads_amount(U)
     approaching: Stock = reads_amount(U)
     downstream: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
@@ -58,11 +68,15 @@ class LightTermination(Component):
                  per_cycle=[move(1, vacant, occupied), spend(1, factor)])
     leave = cycle(rate=dissociation * occupied,
                   per_cycle=[move(1, occupied, vacant), form(1, factor)])
+    bind_unmarked = cycle(rate=association * unmarked * vacant,
+                          per_cycle=[move(1, vacant, silent), spend(1, unmarked)])
+    leave_unmarked = cycle(rate=dissociation * silent,
+                           per_cycle=[move(1, silent, vacant), form(1, unmarked)])
     recovery = parameter(0.25 / T, nonnegative=True)
     stop = flow(source=approaching, target=available,
                 rate=encounter * approaching * occupied, publish_total=True)
     bypass = flow(source=approaching, target=downstream,
-                  rate=encounter * approaching * vacant, publish_total=True)
+                  rate=encounter * approaching * (vacant + silent), publish_total=True)
     finish = flow(source=downstream, target=available, rate=recovery * downstream)
 
 
@@ -76,16 +90,23 @@ active, approaching, downstream = (
 )
 vacant = cell.stock(matrix, "available_mterf1_site", U)
 occupied = cell.stock(matrix, "dna_bound_mterf1", U)
+# active_mterf1 and dna_bound_mterf1 are the phosphorylated, terminating
+# forms. These two are the same chain without its phosphates.
+unmarked = cell.stock(matrix, "unphosphorylated_mterf1", U)
+silent = cell.stock(matrix, "dna_bound_unphosphorylated_mterf1", U)
 parts: tuple[Component, ...] = (
     TerminationExpression(factor=dimer, locus=locus, bound=bound, message=message,
-                          precursor=precursor, active=active),
+                          precursor=precursor, active=unmarked),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_mterf1"),
     tr.MessageDecay(message=message, inactive=inactive).named("mterf1_decay"),
     degradation(active, 0.05 / T, source="Borrow POLRMT 20 T lifetime."),
     Access(pool=active).named("free_mterf1_access"),
-    LightTermination(factor=active, vacant=vacant, occupied=occupied,
+    degradation(unmarked, 0.05 / T, source="Assume the loss of the phosphorylated free factor."),
+    Access(pool=unmarked).named("free_unphosphorylated_mterf1_access"),
+    LightTermination(factor=active, unmarked=unmarked, vacant=vacant, occupied=occupied, silent=silent,
                      approaching=approaching, downstream=downstream, available=polrmt),
     Access(pool=approaching).named("mterf1_passage_access"),
+    Access(pool=vacant).named("vacant_mterf1_site_access"),
 )
 # Shift a fraction of initial POLRMT into approaching. Released
 # polymerase returns to matrix CTP use. Count both engaged states.
@@ -94,4 +115,4 @@ start: dict[Stock, Quantity] = {
 }
 # One illustrative accessible site cohort. Each occupied site
 # retains a factor across encounters. Released POLRMT can initiate again.
-start.update({vacant: 1 * U, occupied: 0 * U})
+start.update({vacant: 1 * U, occupied: 0 * U, unmarked: 0 * U, silent: 0 * U})
