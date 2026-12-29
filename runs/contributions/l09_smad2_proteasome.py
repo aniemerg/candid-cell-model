@@ -9,7 +9,7 @@ monoubiquitination of Smad3, so net SMAD2 loss is conditional.
 
 Represent that conflict by form. The singly tagged SMAD2 made in
 l09_smurf2_smad2 is not degraded here. Only a chain extended again by
-cytosolic SMURF2 is delivered. PMID 10611969 (purified 26S proteasome,
+cytosolic SMURF2 is delivered. PMID 10619848 (purified 26S proteasome,
 Lys48 chains) gives four ubiquitins as the minimum efficient signal.
 That number is borrowed. No rate was measured for SMAD2.
 
@@ -32,7 +32,7 @@ from runs.nuclear_inventory import cell
 
 class ChainExtension(Component):
     source = (
-        "PMID 11158580 and 10611969. Assume SMURF2 revisits the "
+        "PMID 11158580 and 10619848. Assume SMURF2 revisits the "
         "tagged client and adds three more ubiquitins from charged "
         "UBE2D, giving four in all. Pool the three HECT rounds in "
         "one event limited by the first, at an assumed 1/(U² T) "
