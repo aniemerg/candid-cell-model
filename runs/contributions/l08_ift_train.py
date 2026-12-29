@@ -12,8 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
     share, spend,
 )
-from runs.contributions.l01_turnaround import arriving
-from runs.contributions.l08_dynein2 import tip
+from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l08_kif3 import motor
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l11_cplane import slots
@@ -35,7 +34,6 @@ class DyneinBearingTrain(Component):
     b: Stock = reads_amount(U)
     train: Stock = reads_amount(U)
     distal: Stock = reads_amount(U)
-    delivered: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     assembly = parameter(1 / (U * U * U * T), nonnegative=True)
@@ -48,15 +46,15 @@ class DyneinBearingTrain(Component):
     )
     arrive = cycle(
         rate=trip * train * atp,
-        per_cycle=[spend(1, train), form(1, kinesin), form(1, b), form(1, distal),
-                   form(1, delivered), move(1, atp, adp)], publish_extent=True,
+        per_cycle=[move(1, train, distal), move(1, atp, adp)], publish_extent=True,
     )
 
 
 passenger = cell.stock(cytosol, "basal_inhibited_dynein2v7", U)
 train = cell.stock(cytosol, "assembled_anterograde_dynein_train", U)
+distal = cell.stock(cilium, "intact_distal_anterograde_train", U)
 traffic = DyneinBearingTrain(passenger=passenger, kinesin=motor, a=localized, b=slots,
-                             train=train, distal=tip, delivered=arriving, atp=atp_c, adp=adp_c)
+                             train=train, distal=distal, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (traffic,)
 # Supply this passenger instead of seeding l01_turnaround.arriving.
-start: dict[Stock, Quantity] = {passenger: 0 * U, train: 0 * U}
+start: dict[Stock, Quantity] = {passenger: 0 * U, train: 0 * U, distal: 0 * U}
