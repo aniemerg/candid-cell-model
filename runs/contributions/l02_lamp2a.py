@@ -31,6 +31,7 @@ class LampTransition(Component):
     client: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
+    ternary: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     chaperone: Stock = reads_amount(U)
     stable: Stock = reads_amount(U)
@@ -41,6 +42,9 @@ class LampTransition(Component):
     presentation = parameter(0 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-9622840. Assume delivery HSPA8 leaves after 0.5 T on
+    # average, faster than stabilization. Nucleotide exchange implicit.
+    off_rate = parameter(2 / T, nonnegative=True)
     stabilize = parameter(1 / (U * T), nonnegative=True)
     dissociate = parameter(0.5 / T, nonnegative=True)
     transport = parameter(1 / T, nonnegative=True)
@@ -58,7 +62,12 @@ class LampTransition(Component):
     )
     dock = cycle(
         rate=capture * client * receptor,
-        per_cycle=[move(1, receptor, docked), spend(1, client), form(1, carrier)],
+        per_cycle=[move(1, receptor, ternary), spend(1, client)],
+        publish_extent=True,
+    )
+    handoff = cycle(
+        rate=off_rate * ternary,
+        per_cycle=[move(1, ternary, docked), form(1, carrier)],
         publish_extent=True,
     )
     assemble = cycle(
@@ -114,21 +123,22 @@ hspa8 = cell.stock(cytosol, "recruitable_hspa8_cma", U)
 empty = cell.stock(lysosome, "empty_lamp2a_multimer_sets", U)
 engaged = cell.stock(lysosome, "lamp2a_multimer_hspa8", U)
 receptor = cell.stock(lysosome, "lamp2a_docking_sets", U)
+ternary = cell.stock(lysosome, "lamp2a_gapdh_hspa8", U)
 docked = cell.stock(lysosome, "lamp2a_gapdh", U)
 hsp90 = cell.stock(lysosome, "lumenal_hsp90_sets", U)
 stable = cell.stock(lysosome, "lamp2a_gapdh_hsp90", U)
 cargo = cell.stock(lysosome, "lumenal_gapdh", U)
 parts: tuple[Component, ...] = (
     LampTransition(donor=gapdh, carrier=hspa8, client=presented,
-                    receptor=receptor, docked=docked, chaperone=hsp90,
+                    receptor=receptor, ternary=ternary, docked=docked, chaperone=hsp90,
                    stable=stable, empty=empty, delivered=cargo),
     LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, monomer=receptor,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(hspa8, 0.0125 * U / T, source="Assume balance at 0.25 U free."),
     degradation(hspa8, 0.05 / T, source="Borrow GAPDH 20 T lifetime for free HSPA8."),
 )
-# Supply available docking sets for induced CMA. Finite chaperone cohort.
+# Match available docking sets to the free HSPA8 cohort. Finite chaperone cohort.
 start: dict[Stock, Quantity] = {
     presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
-    receptor: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
+    receptor: 0.25 * U, ternary: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
 }
