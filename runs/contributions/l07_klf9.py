@@ -15,7 +15,7 @@ from runs import accessibility as ac
 from runs.contributions import l04_zeb2 as cdh, transcription as tx
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class Klf9Boxes(Component):
@@ -56,7 +56,6 @@ parts: tuple[Component, ...] = (
               aldh2=tx.aldh2_available, message=cdh.rna),
     RemodelerAccess(pool=factor).named("klf9_access"),
     RemodelerAccess(pool=single).named("cdh1_single_klf9_access"),
-    synthesis(factor, 0 * U / T, source="Optional epithelial pulse."),
     degradation(factor, 0.1 / T, source="Borrow KLF4 free lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, single: 0 * U, double: 0 * U}
