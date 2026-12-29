@@ -37,23 +37,31 @@ class Idi1Binding(FasnSterol):
     )
 
 
-site = cell.stock(nucleus, "idi1_promoter", U)
-message = cell.stock(cytosol, "idi1_induced_mrna", U)
-inactive = cell.stock(cytosol, "idi1_inactive_mrna", U)
-supply, = (p for p in target.parts if isinstance(p, pt.Synthesis) and p.protein is target.active)
-parts: tuple[Component, ...] = (
-    RemodelerAccess(pool=site).named("l07_idi1_promoter_access"),
-    tr.MessageDecay(message=message, inactive=inactive).named("l07_idi1_induced_decay"),
-    SterolSupply(supply=supply.produce, message=message).named("l07_idi1_induction"),
-)
-# Match the DHCR7 template scale used for the other sterol-responsive enzymes.
-start: dict[Stock, Quantity] = {site: 0.001 * U, message: 0 * U, inactive: 0 * U}
-for label, factor in (("srebp1", first), ("srebp2", second)):
-    occupied = cell.stock(nucleus, "idi1_" + label + "_nfy_sp1", U)
-    start[occupied] = 0 * U
-    parts += (
-        Idi1Binding(factor=factor, y=trimer, sp=sp1, vacant=site,
-                    occupied=occupied).named("l07_idi1_" + label + "_contact"),
-        MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                    available=occupied, message=message).named("l07_idi1_" + label + "_output"),
+def trifactor_response(gene, processes, enzyme):
+    """One template taking NF-Y, Sp1 and a dimer of either SREBP type, on an existing supply."""
+    supply, = (p for p in processes if isinstance(p, pt.Synthesis) and p.protein is enzyme)
+    site = cell.stock(nucleus, gene + "_promoter", U)
+    message = cell.stock(cytosol, gene + "_induced_mrna", U)
+    inactive = cell.stock(cytosol, gene + "_inactive_mrna", U)
+    made: tuple[Component, ...] = (
+        RemodelerAccess(pool=site).named("l07_" + gene + "_promoter_access"),
+        tr.MessageDecay(message=message, inactive=inactive).named("l07_" + gene + "_induced_decay"),
+        SterolSupply(supply=supply.produce, message=message).named("l07_" + gene + "_induction"),
     )
+    # Match the DHCR7 template scale used for the other sterol-responsive enzymes.
+    amounts: dict[Stock, Quantity] = {site: 0.001 * U, message: 0 * U, inactive: 0 * U}
+    for label, factor in (("srebp1", first), ("srebp2", second)):
+        occupied = cell.stock(nucleus, gene + "_" + label + "_nfy_sp1", U)
+        amounts[occupied] = 0 * U
+        made += (
+            Idi1Binding(factor=factor, y=trimer, sp=sp1, vacant=site,
+                        occupied=occupied).named("l07_" + gene + "_" + label + "_contact"),
+            MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+                        available=occupied, message=message).named("l07_" + gene + "_" + label + "_output"),
+        )
+    return made, amounts
+
+
+parts: tuple[Component, ...]
+start: dict[Stock, Quantity]
+parts, start = trifactor_response("idi1", target.parts, target.active)
