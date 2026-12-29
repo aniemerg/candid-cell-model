@@ -11,6 +11,8 @@ Each completion releases two N fragments and restores that BMP1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_pcolce2 import bmp1
+from runs.contributions.l12_col11 import v as a2
+from cellmodel import proportional, share
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -27,6 +29,9 @@ class TypeVProcessing(Component):
     held: Stock = reads_amount(U)
     cut: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
+    # Compete with the V/XI hybrid at an assumed two COL5A2 pools per T.
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(second, capacity=limit * second, grant=proportional)
     association = parameter(0.25 / (U * U * T), nonnegative=True)
     delivery = parameter(0.5 / T, nonnegative=True)
     encounter = parameter(1 / (U * T), nonnegative=True)
@@ -40,9 +45,9 @@ class TypeVProcessing(Component):
                     per_cycle=[move(1, held, cut), form(1, protease), form(2, fragment)], publish_extent=True)
 
 
-a1, a2, folded, loaded, outbound, golgi, secreted, held, cut, fragment = states = tuple(
+a1, folded, loaded, outbound, golgi, secreted, held, cut, fragment = states = tuple(
     cell.stock(cytosol, "procollagen_v_" + label, U)
-    for label in ("er_alpha1", "er_alpha2", "er_trimer", "loaded", "outbound", "golgi",
+    for label in ("er_alpha1", "er_trimer", "loaded", "outbound", "golgi",
                   "secreted", "bmp1_bound", "n_processed", "alpha1_n_fragment")
 )
 parts: tuple[Component, ...] = (
