@@ -8,21 +8,16 @@ equivalents without fixing their ratio. Buffer protons.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l03_ears2 import glutamate
+from runs.contributions.l05_aldh4a1 import p5c as semialdehyde
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l10_respiration import phosphate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
-
-class MatrixGlutamateAccess(Component):
-    source = "Assume proportional allocation up to one available pool per T as for matrix ATP."
-    available: Stock = reads_amount(U)
-    ceiling = parameter(1 / T, nonnegative=True)
-    allocate = share(available, capacity=ceiling * available, grant=proportional)
 
 
 class P5CSSynthesis(Component):
@@ -49,17 +44,15 @@ class P5CSSynthesis(Component):
 
 
 active = cell.stock(matrix, "active_aldh18a1", U)
-semialdehyde = cell.stock(matrix, "glutamate_semialdehyde_p5c", U)
 nadph = cell.stock(matrix, "nadph", U)
 nadp = cell.stock(matrix, "nadp", U)
-access = MatrixGlutamateAccess(available=glutamate)
 p5cs = P5CSSynthesis(active=active, amino=glutamate, product=semialdehyde,
                      atp=atp_m, adp=adp_m, pi=phosphate, reduced=nadph, oxidized=nadp)
 supply = synthesis(active, 0.05 * U / T, source="Assume balanced P5CS maturation at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow versus charging.")
-parts: tuple[Component, ...] = (access, p5cs, supply, loss)
+parts: tuple[Component, ...] = (p5cs, supply, loss)
 # One reducing equivalent per 1 U glutamate pulse. Compare EARS2 direct
 # charging at fixed input with and without P5CS catalytic activity.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, semialdehyde: 0 * U, nadph: 1 * U, nadp: 0 * U,
+    active: 1 * U, nadph: 1 * U, nadp: 0 * U,
 }
