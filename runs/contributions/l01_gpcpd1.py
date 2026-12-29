@@ -6,6 +6,8 @@ one from shared ATP. Stop before phosphatidylcholine synthesis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l06_chkb import choline, phosphocholine
+from runs.contributions.l12_pnpla6 import gpc
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -42,10 +44,8 @@ class CholineRecovery(Component):
 
 active = cell.stock(cytosol, "active_gpcpd1", U)
 chka = cell.stock(cytosol, "active_chka", U)
-gpc = cell.stock(cytosol, "glycerophosphocholine", U)
-choline = cell.stock(cytosol, "choline", U)
 glycerol3p = cell.stock(cytosol, "glycerol_3_phosphate", U)
-phosphocholine = cell.stock(cytosol, "phosphocholine", U)
+# l03_slc25a48 shares free choline across mitochondrial import and both kinases.
 route = CholineRecovery(
     hydrolase=active, kinase=chka, substrate=gpc, choline=choline, glycerol=glycerol3p,
     product=phosphocholine, atp=atp_c, adp=adp_c,
@@ -58,5 +58,5 @@ parts: tuple[Component, ...] = (
     degradation(chka, 0.05 / T, source="Use the same synthetic lifetime as GPCPD1."),
 )
 start: dict[Stock, Quantity] = {
-    active: 1 * U, chka: 1 * U, gpc: 0 * U, choline: 0 * U, glycerol3p: 0 * U, phosphocholine: 0 * U,
+    active: 1 * U, chka: 1 * U, glycerol3p: 0 * U,
 }
