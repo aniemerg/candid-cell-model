@@ -14,6 +14,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions import translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l10_respiration import phosphate
@@ -77,6 +78,9 @@ reaction = KidneyGlutaminase(enzyme=active, substrate=glutamine, activator=phosp
 parts: tuple[Component, ...] = (
     production, entry, reaction,
     degradation(active, 0.05 / T, source="Borrow GLUD1 lifetime of 20 T."),
+    # Loss above and the SIRT5-reversible succinylation in l03b_sirt5_gls
+    # both draw on the matrix sites, so the owner carries one policy.
+    Access(pool=active).named("gls_kga_sites_access"),
 )
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, active: 0 * U, glutamine: 0 * U,
