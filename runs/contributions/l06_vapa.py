@@ -179,26 +179,20 @@ parts += (capture19b, Access(pool=ready19b).named("mir19b_risc_access"))
 pten20, capture20 = pten_capture("mir20", ready20)
 parts += (capture20,)
 
-# Reactome 99 R-HSA-8944684, PMIDs 22374676 and 23856247.
-# Compare available PTEN and guide-20 partition at equal TNRC6C with
-# and without miR-205. Binding only, using the miR-21 pulse kinetics.
-guide205, loaded205, ready205, bound205, route205 = guide_cohort(
-    "mir205", "mir205_guide", pten_message, "pten", PtenOccupancy,
-)
-parts += (route205,)
-
-# Reactome 99 R-HSA-8944650, PMID 18199536. Assume the same first-site
-# approximation as miR-21. Count miR-214 across unloaded, AGO2-loaded,
-# TNRC6C-bound and PTEN-held states, including competition with miR-205.
-guide214, loaded214, ready214, bound214, route214 = guide_cohort(
-    "mir214", "mir214_guide", pten_message, "pten", PtenOccupancy,
-)
-parts += (route214,)
-
-# Reactome 99 R-HSA-8944538, PMID 20388916. At matched PTEN and
-# loaded miR-17 vary available miR-22. Both use the same first-site
-# access ceiling. Reuse the illustrative miR-21 unit encounter rates.
-guide22, loaded22, ready22, bound22, route22 = guide_cohort(
-    "mir22", "mir22_guide", pten_message, "pten", PtenOccupancy,
-)
-parts += (route22,)
+# Reactome 99. These additional guides have only the PTEN target in
+# this module. Compare guide-20 allocation across its three substrates
+# as PTEN becomes occupied by another guide. Assume equal unit-input
+# encounter and 1 T residence as for miR-21. No expression hierarchy.
+pten_cohorts = {
+    name: guide_cohort(name, name + "_guide", pten_message, "pten", PtenOccupancy)
+    for name in (
+        "mir205",  # R-HSA-8944684, PMIDs 22374676 and 23856247
+        "mir214",  # R-HSA-8944650, PMID 18199536
+        "mir22",   # R-HSA-8944538, PMID 20388916
+        "mir25",   # R-HSA-8944569, PMID 20388916
+    )
+}
+parts += tuple(cohort[-1] for cohort in pten_cohorts.values())
+guide205, loaded205, ready205, bound205, route205 = pten_cohorts["mir205"]
+guide214, loaded214, ready214, bound214, route214 = pten_cohorts["mir214"]
+guide22, loaded22, ready22, bound22, route22 = pten_cohorts["mir22"]
