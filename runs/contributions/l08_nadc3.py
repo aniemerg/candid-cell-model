@@ -8,6 +8,12 @@ fraction of 1/11 ignoring lower states, metals and activity corrections.
 MAR04938. In the renal case let the common external succinate pool
 represent interstitial fluid. Compare DIC uptake and ACLY as the
 succinate pulse increases. Count three Na per dicarboxylate.
+MAR20209 and RHEA:71968 add S-2-hydroxyglutarate uptake.
+PMID 18365245, human NaDC3 currents in oocytes, supports glutarate
+derivative transport. Assume a fivefold higher midpoint than succinate
+for a sensitivity comparison. Keep the cytosolic product separate
+from matrix L2HGDH substrate pending a defined mitochondrial route.
+Vary this external pulse and compare succinate uptake and DIC flux.
 Compare ACLY and sodium pump demand for equal interstitial pulses
 at different available fractions. Each uptake delivers one citrate
 and three sodium. Protonation is buffered and voltage fixed inward.
@@ -37,12 +43,19 @@ class RenalCitrate(Component):
     ni: Stock = reads_amount(U)
     so: Stock = reads_amount(U)
     si: Stock = reads_amount(U)
+    lo: Stock = reads_amount(U)
+    li: Stock = reads_amount(U)
+    kl = parameter(0.1 * U, within=(0.001, 1000))
     ks = parameter(0.02 * U, within=(0.001, 1000))
     kc = parameter(1 * U, within=(0.001, 1000))
     fraction = parameter(1 / 11, within=(0, 1))
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * active * no * no / (9 * U * U + no * no)
-    _ready = _capacity / (1 + fraction * bath / kc + so / ks)
+    _ready = _capacity / (1 + fraction * bath / kc + so / ks + lo / kl)
+    uptake_l2hg = cycle(
+        rate=_ready * lo / kl,
+        per_cycle=[move(1, lo, li), move(3, no, ni)], publish_extent=True,
+    )
     uptake_succinate = cycle(
         rate=_ready * so / ks,
         per_cycle=[move(1, so, si), move(3, no, ni)], publish_extent=True,
@@ -54,11 +67,13 @@ class RenalCitrate(Component):
 
 
 active = cell.stock(cytosol, "basolateral_slc13a3", U)
+l2hg = cell.stock(cytosol, "l_2_hydroxyglutarate", U)
+l2hg_out = cell.stock(cytosol, "outside_l_2_hydroxyglutarate", U)
 route = RenalCitrate(active=active, bath=bath, cyt=citrate_c, no=sodium_out, ni=sodium_in,
-                      so=succ_out, si=succinate)
+                      so=succ_out, si=succinate, lo=l2hg_out, li=l2hg)
 parts: tuple[Component, ...] = (
     route, Access(pool=bath).named("interstitial_citrate_access"),
     synthesis(active, 0 * U / T, source="Optional basolateral renal delivery."),
     degradation(active, 0.1 / T, source="Borrow NaDC1 10 T lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, l2hg: 0 * U, l2hg_out: 0 * U}
