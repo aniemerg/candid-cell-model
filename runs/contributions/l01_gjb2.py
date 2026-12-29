@@ -8,6 +8,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_gjc1 import neighbor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_adrb1 import camp
 from runs.contributions import l11_exocyst as ex
 from runs.expression_inventory import cytosol
@@ -48,6 +49,9 @@ incoming, mobile, held, surface, opposing, paired = (
     for stage in ("ergic", "mobile", "tethered", "surface", "neighbor", "paired")
 )
 parts: tuple[Component, ...] = (
+    # The Cx26 homomer here and the mixed Cx26:Cx32 connexon of
+    # l11b_mixed_connexon_junction both dock against the apposed hexamer cohort.
+    Access(pool=opposing).named("neighbor_gjb2_hexamer_access"),
     Connexin26Transfer(incoming=incoming, mobile=mobile, local=surface, opposing=opposing,
                        junction=paired, inside=camp, outside=neighbor),
     ex.Exocyst(mobile=mobile, free=ex.free, bound=held, membrane=surface,
