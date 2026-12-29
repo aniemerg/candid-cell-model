@@ -6,7 +6,7 @@ Treat accessible 12S as a competing RNA by hypothesis. Assign no
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_fastk import Nd6Protection, missing
-from runs.contributions.l03_matrix_decay import enzyme
+from runs.contributions.l03_matrix_decay import enzyme, adp_m, phosphate
 from runs.contributions.l03_mrps10 import material, small
 from runs.contributions.l03_nsun4 import unmarked
 from runs.contributions.l06_mterf4 import mature_large
@@ -54,8 +54,31 @@ factor, occupied, free, bound, fragments, subunit, partners = (
         "lost_nd3_message_equivalents", "new_mt_nd3_subunit", "complex_i_sets_awaiting_nd3_nd6",
     )
 )
+class Nd3Loss(Component):
+    source = (
+        "Q53R41 PMIDs 28238724 and 28335001. FASTKD1 and FASTKD4 "
+        "have opposite effects on MT-ND3. Model a FASTKD1-dependent "
+        "increase in exposure to matrix phosphorolysis for the free "
+        "template only. No direct nuclease assignment. At unit Pi "
+        "and enzyme keep 0.05/T with 1 U FASTKD1, half without it."
+    )
+    regulator: Stock = reads_amount(U)
+    nuclease: Stock = reads_amount(U)
+    template: Stock = reads_amount(U)
+    retired: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    k = parameter(0.1 / (U * T), nonnegative=True)
+    _exposure = 0.5 + regulator / (1 * U + regulator)
+    digest = cycle(rate=k * nuclease * template * _exposure * pi / (1 * U + pi),
+                   per_cycle=[spend(1, template), form(1, retired), spend(1, pi), form(1, adp)],
+                   publish_extent=True)
+
+
+regulator = cell.stock(matrix, "matrix_fastkd1", U)
+# Disable the former lumped sink. Retain capture, release and shares.
 protection = Nd6Protection(factor=factor, free=free, bound=bound, nuclease=enzyme,
-                           fragments=fragments).named("fastkd4_nd3_protection")
+                           fragments=fragments, decay=0 / (U * T)).named("fastkd4_nd3_protection")
 supply = ND3Supply(factor=factor, particle=unmarked, occupied=occupied, free=free,
                    bound=bound, ssu=small, lsu=mature_large, precursor=material,
                    subunit=subunit, partners=partners, awaiting_nd6=missing)
@@ -69,6 +92,10 @@ supply = ND3Supply(factor=factor, particle=unmarked, occupied=occupied, free=fre
 loss = 0.693147 / (((47.024 + 42.613) / 2) * 6 * T)
 parts: tuple[Component, ...] = (
     protection, supply,
+    Nd3Loss(regulator=regulator, nuclease=enzyme, template=free, retired=fragments,
+            pi=phosphate, adp=adp_m),
+    synthesis(regulator, 0.05 * U / T, source="Assume balanced unit FASTKD1 delivery."),
+    degradation(regulator, 0.05 / T, source="Borrow FASTKD3 effective lifetime."),
     synthesis(factor, loss * (1 * U), source="Balance unit matrix FASTKD4 supply."),
     degradation(factor, loss, source="Total TBRG4 half-life proxy for unbound form."),
 )
@@ -82,3 +109,7 @@ start: dict[Stock, Quantity] = {
 # over 20 T against the former 0.05/T loss assumption. Occupied
 # plus bound plus free factor changes only by supply minus loss.
 # Measure the effect on intact ND3 template and ND6 partner demand.
+# At fixed regulator compare loss under 12S competition. Only
+# the free template releases a terminal ADP, withholding that
+# RNA from further ND3 synthesis and complex I recruitment.
+start[regulator] = 1 * U
