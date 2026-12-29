@@ -3,8 +3,9 @@ two cycles with retained n-9 geometry and explicit HADHA/B intermediates.
 PMID 10832093 supports VLCAD for double bonds remote from the thioester.
 PMID 11580910 human fibroblasts retain the first two passages in VLCAD
 deficiency. MAR03226, PMID 24158852 supports ACAD9 contribution to
-oleate shortening in human fibroblasts with low VLCAD. Select
-C18 entry only. Relative contributions in intact cells unknown.
+oleate shortening in human fibroblasts with low VLCAD. MAR03230. The C14:1 acylcarnitine
+readout motivates including C16 as well, without proving
+the enzyme partition at each step. Relative contributions in intact cells unknown.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -67,6 +68,8 @@ for size, position, donor, shorter in ((18, 9, acyl, c16), (16, 7, c16, c14)):
     )
     if size == 18:
         c18_enoyl = enoyl
+    else:
+        c16_enoyl = enoyl
     start.update({enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U})
     parts += (
         OleateEntry(active=vlcad, donor=donor, enoyl=enoyl, oxidized=ref.oxidized,
@@ -87,6 +90,11 @@ loss = 0.693147 / (85.3775 * 6 * T)
 parts += (
     AcadNineEntry(active=acad9, donor=acyl, enoyl=c18_enoyl, oxidized=ref.oxidized,
                   radical=ref.radical),
+    # At fixed C18 entry vary the second ACAD9 coefficient.
+    # One more ETF pair is required before HADHA receives C16.
+    AcadNineEntry(active=acad9, donor=c16, enoyl=c16_enoyl, oxidized=ref.oxidized,
+                  radical=ref.radical).named("acad9_cis7_c16"),
+    Access(pool=c16).named("matrix_cis7_c16_access"),
     AcadNineCapture(holo=acad9, partner=ecsit, complexed=bound, released=fad),
     Access(pool=acad9).named("free_acad9_access"),
     synthesis(acad9, loss * (0.1 * U), source="Count supplied sites inclusive of FAD."),
