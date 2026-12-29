@@ -11,6 +11,7 @@ mitochondrial uptake all belong in the calcium balance.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l01_cardiac import calcium
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_serca import stored
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
@@ -58,7 +59,8 @@ pulse = DyadPulse(
     conducting=conducting, inactive=inactive, outside=bath, inside=calcium,
     reservoir=stored, ready=ready, open_ryr=open_ryr, refractory=refractory,
 )
-parts: tuple[Component, ...] = (pulse,)
+# Closure here and STAC2 capture in l08_stac2 both draw on conducting channels.
+parts: tuple[Component, ...] = (pulse, Access(pool=conducting).named("cav12_open_access"))
 # Supply conducting and preload the existing stored pool for the cardiac
 # scenario. The generic cell has no applied depolarization.
 start: dict[Stock, Quantity] = {
