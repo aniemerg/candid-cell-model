@@ -1,0 +1,65 @@
+"""Can free ribose supply PRPP to NAMPT despite ATP competition?
+
+Compare NAMPT extent during a matched nicotinamide pulse with and
+without free ribose. Track pentose through R5P and its competing
+mutase and isomerase routes, PRPP and NMN. Each ribose activated to
+PRPP consumes two ATP, returning one ADP and one AMP.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l05_adprm import r5p
+from runs.contributions.l05_dtd1 import amp
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l12_nampt import prpp
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class PentoseActivation(Component):
+    source = (
+        "Q9H477 rows 683537 and 683561. PMID 17585908 recombinant human "
+        "RBKS requires inorganic phosphate, treated as nonconsumed. "
+        "PRPS1 EC 2.7.6.1 supplies PRPP assuming rapid nuclear exchange. "
+        "Use illustrative common phosphate half-response 1 U and dilute "
+        "1/T rates per site at unit ATP and sugar with saturating Pi. "
+        "Buffer Mg and protons and omit nucleotide feedback."
+    )
+    kinase: Stock = reads_amount(U)
+    synthetase: Stock = reads_amount(U)
+    sugar: Stock = reads_amount(U)
+    pentose: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
+    half = parameter(1 * U)
+    phosphorylation = parameter(1 / (U * U * T), nonnegative=True)
+    activation = parameter(1 / (U * U * T), nonnegative=True)
+    _available = atp * pi / (half + pi)
+    capture = cycle(
+        rate=phosphorylation * kinase * sugar * _available,
+        per_cycle=[move(1, sugar, pentose), move(1, atp, adp)], publish_extent=True,
+    )
+    activate = cycle(
+        rate=activation * synthetase * pentose * _available,
+        per_cycle=[move(1, pentose, product), move(1, atp, amp)], publish_extent=True,
+    )
+
+
+rbks = cell.stock(cytosol, "active_rbks", U)
+prps1 = cell.stock(cytosol, "active_prps1", U)
+ribose = cell.stock(cytosol, "free_d_ribose", U)
+route = PentoseActivation(
+    kinase=rbks, synthetase=prps1, sugar=ribose, pentose=r5p, product=prpp,
+    pi=phosphate_c, atp=atp_c, adp=adp_c, amp=amp,
+)
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(rbks, 0.05 * U / T, source="Assume steady unit RBKS."),
+    degradation(rbks, 0.05 / T, source="Illustrative 20 T lifetime."),
+    synthesis(prps1, 0.05 * U / T, source="Assume steady unit PRPS1 sites."),
+    degradation(prps1, 0.05 / T, source="Borrow RBKS lifetime."),
+)
+start: dict[Stock, Quantity] = {rbks: 1 * U, prps1: 1 * U, ribose: 0 * U}

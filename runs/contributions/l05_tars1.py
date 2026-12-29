@@ -1,0 +1,49 @@
+"""P26639 RHEA:24624, human TARS1 (PMID 25824639).
+Use one ATP per threonine activation, buffered zinc, Mg and H+.
+Assume dilute charging at the EPRS1 scale of 1/T with unit inputs.
+YRDC and hepatic SDS draw from the same amino acid supply.
+
+Carry bound GTP through eEF1A delivery as for histidine (R-HSA-156908).
+Supply only a cognate Thr-limited 80S cohort diverted from existing
+capacity. Each advance returns a free tRNA and accounts for one
+threonine in the chain before eEF2 translocation.
+"""
+from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l05_yrdc import thr
+from runs.contributions.l06_pat1 import ProlineCharging
+from runs.contributions.l05_his_delivery import HistidineDelivery
+from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l02_eef1a1 import loaded
+from runs.contributions.l06_eef1b import inactive
+from runs.contributions.l06_queuine import ready
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l10_exchange import atp_c
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class ThrCharging(ProlineCharging):
+    source = __doc__
+
+
+class ThrDelivery(HistidineDelivery):
+    source = __doc__
+
+
+active = cell.stock(cytosol, "active_tars1", U)
+free = cell.stock(cytosol, "free_trna_thr", U)
+charged = cell.stock(cytosol, "charged_trna_thr", U)
+bound = cell.stock(cytosol, "eef1a1_gtp_thr_trna", U)
+waiting = cell.stock(cytosol, "threonine_waiting_80s", U)
+parts: tuple[Component, ...] = (
+    ThrCharging(ligase=active, free=thr, empty=free, charged=charged,
+                atp=atp_c, released=amp, phosphate=ppi),
+    ThrDelivery(bound=bound, waiting=waiting, free=free, charged=charged,
+                loaded=loaded, inactive=inactive, ready=ready, phosphate=phosphate_c),
+    synthesis(active, 0.025 * U / T, source="Assume 0.5 U steady active TARS1 sites."),
+    degradation(active, 0.05 / T, source="Borrow EPRS1 20 T lifetime."),
+)
+start: dict[Stock, Quantity] = {
+    active: 0.5 * U, free: 1 * U, charged: 0 * U, bound: 0 * U, waiting: 0 * U,
+}

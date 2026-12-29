@@ -1,0 +1,31 @@
+"""Q9NYH9 and PMID 34516797. Human UTP-B includes UTP6 and
+UTP18. Borrow yeast modular assembly from doi:10.1038/s41598-017-03034-y
+as in l06_pwp2. One UTP6 and one UTP18 per paired module. At
+fixed PWP2-WDR36 vary UTP6 in place of preformed input. Follow
+TBL3 incorporation and competition for the common MPP10 trimer.
+Track both proteins from paired module through recycled SSU sets.
+"""
+from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l06_pwp2 import module
+from runs.contributions.l09_turnover import Access
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
+
+
+class Utp6Capture(CapPartner):
+    source = "Use cap port for UTP6. Borrow PWP2 pairing of 1/(U T) and 2 T residence."
+
+
+utp6 = cell.stock(nucleus, "free_utp6", U)
+utp18 = cell.stock(nucleus, "free_utp18", U)
+parts: tuple[Component, ...] = (
+    Utp6Capture(cap=utp6, partner=utp18, occupied=module, association=1 / (U * T)),
+    Access(pool=module).named("utp6_utp18_access"),
+    *(rule for s, name in ((utp6, "utp6"), (utp18, "utp18")) for rule in (
+        Access(pool=s).named(name + "_access"),
+        synthesis(s, 0 * U / T, source="Optional nuclear partner delivery."),
+        degradation(s, 0.1 / T, source="Borrow free PWP2 lifetime."),
+    )),
+)
+start: dict[Stock, Quantity] = {utp6: 0 * U, utp18: 0 * U}

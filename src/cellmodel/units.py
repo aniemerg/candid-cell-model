@@ -121,6 +121,12 @@ class Quantity:
             return NotImplemented
         return Quantity(self.value / _exact(other), self.unit)
 
+    def __rtruediv__(self, other: Number) -> Quantity:
+        """A number over a quantity, as in ``1 / (14 * U * T)``."""
+        if isinstance(other, bool) or not isinstance(other, (int, float, Fraction)):
+            return NotImplemented
+        return Quantity(_exact(other) / self.value, Unit() / self.unit)
+
     def __neg__(self) -> Quantity:
         return Quantity(-self.value, self.unit)
 

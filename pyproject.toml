@@ -1,7 +1,7 @@
 [project]
 name = "cellmodel"
 version = "0.2.0"
-description = "A first implementation of the framework in Writing a Cell Model, third edition. Declarations, checks and an engine that advances time."
+description = "A model of the human cell, and the notation and engine it is written in."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

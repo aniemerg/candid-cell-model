@@ -1,0 +1,40 @@
+"""An optional DIPP3alpha pulse competes with PPIP5K2.
+
+At fixed IP6K delivery compare 1,5-IP8 and XPR1 export across NUDT10
+amounts. Each hydrolysis releases one phosphate and leaves the inositol
+core available for ATP-dependent regeneration.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l10_nudt4 import ip6, ip7
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class DippThreeAlpha(Component):
+    source = (
+        "Q8NFP7 PMID 12105228 human DIPP3alpha, 5-PP-InsP5 Km "
+        "0.088 micromolar at pH 7.2 and 37 C. Use l12_ip6k2 scale "
+        "0.1 micromolar/U. Keep 1.3 micromolar (PMID 12121577) as "
+        "a separate 13 U sensitivity case. Borrow DIPP2 turnover "
+        "0.05/T under buffered metal and water. Omit other substrates."
+    )
+    enzyme: Stock = reads_amount(U)
+    seven: Stock = reads_amount(U)
+    six: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    km = parameter(0.88 * U, within=(0.001, 1000))
+    turnover = parameter(0.05 / T, nonnegative=True)
+    hydrolyze = cycle(rate=turnover * enzyme * seven / (km + seven),
+                      per_cycle=[move(1, seven, six), form(1, pi)], publish_extent=True)
+
+
+active = cell.stock(cytosol, "active_nudt10", U)
+reaction = DippThreeAlpha(enzyme=active, seven=ip7, six=ip6, pi=phosphate_c)
+parts: tuple[Component, ...] = (
+    reaction,
+    synthesis(active, 0 * U / T, source="Optional expression given tissue-biased abundance."),
+    degradation(active, 0.05 / T, source="Assume mean active lifetime of 20 T."),
+)
+start: dict[Stock, Quantity] = {active: 0 * U}

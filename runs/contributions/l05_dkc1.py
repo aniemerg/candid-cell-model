@@ -1,0 +1,51 @@
+"""O60832, PMID 15044956. Human H/ACA core formation with NOP10
+bridging dyskerin and NHP2. Count sets for one guide as in l06_naf1,
+without assuming one copy per RNA. Assume capture protects the paired
+intermediate from orphan loss until the trimer enters existing core
+turnover. At fixed NOP10 compare NHP2 supply, intermediate accumulation
+and SNORA13-dependent U1248 modification. Count each protein through
+free core, escort, pre-RNP and active guide, including retired amounts.
+
+PMID 35579278 EV2 Tab3 primary hepatocyte estimates (200k DKC1 and
+148k NHP2 copies/cell) include other guide complexes and do not set
+the free ratio. Use equal unit availability for a matched baseline.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l06_naf1 import core
+from runs.contributions.l09_turnover import Access
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
+
+
+class CoreAssembly(Component):
+    source = (
+        "Borrow 1 T second encounter at unit NHP2. Choose pairing "
+        "to replace the former 0.11 U/T intact core supply."
+    )
+    dkc1: Stock = reads_amount(U)
+    nop10: Stock = reads_amount(U)
+    nhp2: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    core: Stock = reads_amount(U)
+    pairing = parameter(0.11 / (U * T), nonnegative=True)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    join = cycle(rate=pairing * dkc1 * nop10,
+                 per_cycle=[move(1, dkc1, pair), spend(1, nop10)])
+    complete = cycle(rate=binding * pair * nhp2,
+                     per_cycle=[move(1, pair, core), spend(1, nhp2)], publish_extent=True)
+
+
+dkc1, nop10, nhp2, pair = (
+    cell.stock(nucleus, name, U) for name in
+    ("free_dkc1", "free_nop10", "free_nhp2", "dkc1_nop10")
+)
+parts: tuple[Component, ...] = (
+    CoreAssembly(dkc1=dkc1, nop10=nop10, nhp2=nhp2, pair=pair, core=core).named("dkc1_coreassembly"),
+    *(part for name, subunit in (("dkc1", dkc1), ("nop10", nop10), ("nhp2", nhp2))
+      for part in (
+          Access(pool=subunit).named(name + "_assembly_access"),
+          synthesis(subunit, 0.31 * U / T, source="Balance capture plus free loss at 1 U."),
+          degradation(subunit, 0.2 / T, source="Assume twice the assembled core loss rate."),
+      )),
+)
+start: dict[Stock, Quantity] = {dkc1: 1 * U, nop10: 1 * U, nhp2: 1 * U, pair: 0.11 * U}

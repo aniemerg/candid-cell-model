@@ -1,0 +1,91 @@
+"""Partition some productive Pol I into PTRF-assisted termination.
+
+Q6NZI2 GO:0006363 IDA 487931. Mouse and yeast paused-complex release
+assays (PMID 10589839) motivate an explicit terminal complex. Assume
+one quarter of the pooled productive inventory is accessible at any time,
+TTF-I implicit. Both routes return the same polymerase and one precursor
+per completion. This optional nuclear cohort excludes caveolar protein.
+Use 1/T encounter at unit available amounts and 0.5 T bound residence,
+shorter than the 2 T mean lumped basal completion time. Neither fraction
+nor timing was measured. Conserve the supplied release factor over 4 T.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions import l07_sl1 as pol
+from runs.contributions import l10_exchange as energy, l10_nak as ions
+from runs.contributions.l09_turnover import Access
+from runs.protein_turnover import degradation, synthesis
+from runs.nuclear_inventory import cell, nucleus
+
+
+class TerminalRelease(Component):
+    source = "Q6NZI2. Only polymerase diverted from basal completion can enter assisted release."
+    factor: Stock = reads_amount(U)
+    productive: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    accessible = parameter(0.25, within=(0, 1))
+    encounter = parameter(1 / (U * T), nonnegative=True)
+    clearance = parameter(2 / T, nonnegative=True)
+    # l09_polr1a owns the allocation across all productive Pol I exits.
+    dock = cycle(
+        rate=encounter * factor * accessible * productive,
+        per_cycle=[spend(1, productive), spend(1, factor), form(1, bound)],
+    )
+    finish = cycle(
+        rate=clearance * bound,
+        per_cycle=[spend(1, bound), form(1, free), form(1, factor), form(1, precursor)],
+        publish_extent=True,
+    )
+
+
+factor = cell.stock(nucleus, "available_ptrf", U)
+bound = cell.stock(nucleus, "ptrf_terminal_pol_i", U)
+extended = cell.stock(nucleus, "extended_47s_from_ptrf", U)
+release = TerminalRelease(
+    factor=factor, productive=pol.productive, bound=bound, free=pol.pol1_free, precursor=extended,
+)
+# Free nuclear PTRF is drawn by this channel and by the TTF1-paused
+# complex in l06_ttf1, which holds one PTRF per docked complex, so its
+# one policy is published here with the declaration.
+parts: tuple[Component, ...] = (release, Access(pool=factor).named("nuclear_ptrf_access"))
+# No added nuclear pulse by default. Endogenous partition is unknown.
+start: dict[Stock, Quantity] = {factor: 0 * U, bound: 0 * U}
+
+
+class NucleolarEndFormation(Component):
+    source = (
+        "PMID 25825154. Human DDX27 depletion enriches extended 47S "
+        "independently of PeBoW. Resolve end formation on the PTRF cohort "
+        "for bookkeeping, without inferring a specific PTRF interaction. "
+        "Assume extended transcripts can mature through ATP-driven remodeling "
+        "with nuclease buffered. Q96GQ7 RHEA:13065 supports ATPase chemistry, "
+        "not the coupling ratio. Assume one ATP minimum per completed end "
+        "and 1 T at unit partners as for A1 cleavage. Rapid nucleotide exchange."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    extension: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    process = cycle(
+        rate=activity * enzyme * substrate * atp,
+        per_cycle=[spend(1, substrate), spend(1, atp), form(1, precursor),
+                   form(1, extension), form(1, adp), form(1, phosphate)],
+        publish_extent=True,
+    )
+
+
+ddx27 = cell.stock(nucleus, "active_ddx27", U)
+extension = cell.stock(nucleus, "excised_47s_extension", U)
+parts += (
+    NucleolarEndFormation(enzyme=ddx27, substrate=extended, precursor=pol.pre_rrna,
+                          extension=extension, atp=energy.atp_c, adp=energy.adp_c,
+                          phosphate=ions.phosphate_c),
+    synthesis(ddx27, 0.1 * U / T, source="Assume balanced nucleolar delivery."),
+    degradation(ddx27, 0.1 / T, source="Borrow 10 T DDX55 lifetime."),
+)
+start.update({ddx27: 1 * U, extended: 0 * U, extension: 0 * U})

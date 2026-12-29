@@ -133,6 +133,7 @@ class Resolver(Protocol):
     def fact(self, ref: FactRef) -> str: ...
     def subject(self, ref: Subject) -> str: ...
     def parameter(self, ref: Parameter) -> str: ...
+    def parameter_value(self, ref: Parameter) -> Quantity: ...
     def name(self, ref: HasKey) -> str: ...
 
 
@@ -147,6 +148,9 @@ class Direct:
 
     def parameter(self, ref: Parameter) -> str:
         return ref.key
+
+    def parameter_value(self, ref: Parameter) -> Quantity:
+        return ref.value
 
     def name(self, ref: HasKey) -> str:
         return ref.key
@@ -728,16 +732,16 @@ class Parameter(Amount):
 
     def _value(self, snapshot: Snapshot, resolve: Resolver) -> Quantity | None:
         value = snapshot.get(resolve.parameter(self))
-        return value if isinstance(value, Quantity) else self.value
+        return value if isinstance(value, Quantity) else resolve.parameter_value(self)
 
     def _code(self, resolve: Resolver, emit: Emitter) -> str:
-        return emit.parameter(resolve.parameter(self), self.value)
+        return emit.parameter(resolve.parameter(self), resolve.parameter_value(self))
 
     def _diff(self, resolve: Resolver, emit: Emitter) -> tuple[str, Partials]:
-        return emit.parameter(resolve.parameter(self), self.value), {}
+        return self._code(resolve, emit), {}
 
     def _linear(self, resolve: Resolver, emit: Emitter) -> Straight:
-        return emit.parameter(resolve.parameter(self), self.value), {}
+        return self._code(resolve, emit), {}
 
 
 def _amount(value: Amount | Quantity | int, unit: Unit) -> Amount:

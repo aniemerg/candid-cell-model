@@ -378,6 +378,10 @@ class Engine:
             }
         )
         self.pooled = self._pooled()
+        self._group_reads: dict[int, frozenset[str]] = {}
+        self._related: dict[str, frozenset[str]] = {}
+        """For a rate, itself, the stocks it draws on and everyone it is pooled with."""
+        """What each group of pooled claimants reads, by the identity of its member set."""
         self.depends = {key: self._depends(key) for key in self.effects}
         self.event_sets = {e.key: tuple(a.fact for a in e.sets) for e in self.events}
         self.tracked = self._tracked()
@@ -418,19 +422,38 @@ class Engine:
 
     def _pooled(self) -> dict[str, tuple[frozenset[str], frozenset[str]]]:
         """For each claimant, everyone its grant can depend on through shared stocks, and those policies."""
+        # Claimants of one shared stock belong together, and so on from stock to stock.
+        # Each group is found once and its two sets are shared by every member, so a cell
+        # in which most rates meet through a few common stocks stays within reach.
+        leader: dict[str, str] = {}
+
+        def lead(key: str) -> str:
+            root = key
+            while leader.get(root, root) != root:
+                root = leader[root]
+            while leader.get(key, key) != root:
+                leader[key], key = root, leader[key]
+            return root
+
+        for stock, claimants in self.claimants.items():
+            if stock in self.shares and claimants:
+                first = lead(claimants[0])
+                for other in claimants[1:]:
+                    leader[lead(other)] = first
+        members: dict[str, set[str]] = {}
+        policies: dict[str, set[str]] = {}
+        for stock, claimants in self.claimants.items():
+            if stock in self.shares and claimants:
+                root = lead(claimants[0])
+                members.setdefault(root, set()).update(claimants)
+                policies.setdefault(root, set()).update(self.shares[stock])
+        groups = {
+            root: (frozenset(group), frozenset(policies[root])) for root, group in members.items()
+        }
         found: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
         for key in self.governed:
-            members, policies, frontier = {key}, set[str](), [key]
-            while frontier:
-                current = frontier.pop()
-                for stock, claimants in self.claimants.items():
-                    if current in claimants and stock in self.shares:
-                        policies.update(self.shares[stock])
-                        for other in claimants:
-                            if other not in members:
-                                members.add(other)
-                                frontier.append(other)
-            found[key] = (frozenset(members), frozenset(policies))
+            root = lead(key)
+            found[key] = groups[root] if root in groups else (frozenset({key}), frozenset())
         return found
 
     def _depends(self, key: str, snapshot: Values | None = None) -> frozenset[str]:
@@ -448,6 +471,9 @@ class Engine:
             return frozenset(self.laws[key].reads)
         found: set[str] = set()
         members, policies = self.pooled[key]
+        if snapshot is None and id(members) in self._group_reads:
+            # With no state to judge by, every member of a group reads the same facts.
+            return self._group_reads[id(members)]
         for member in members:
             controls = self.controls.get(member, [])
             for control in controls:
@@ -461,6 +487,9 @@ class Engine:
             found.update(reads(self.governed[member].rate))
         for policy in policies:
             found.update(reads(self.model.shares()[policy].capacity))
+        if snapshot is None:
+            self._group_reads[id(members)] = frozenset(found)
+            return self._group_reads[id(members)]
         return frozenset(found)
 
     def _decides(self, key: str, snapshot: Values) -> frozenset[str]:
@@ -1269,13 +1298,24 @@ class Engine:
             through_balances.update(self.balances[key].reads)
         through_balances -= set(self.recovered)
         varying: set[str] = set()
+        # Every member of one group of pooled claimants reads the same facts in one state.
+        read_by_group: dict[int, frozenset[str]] = {}
+
+        def reads_now(key: str) -> frozenset[str]:
+            if key in self.laws:
+                return self._depends(key, snapshot)
+            group = id(self.pooled[key][0])
+            if group not in read_by_group:
+                read_by_group[group] = self._depends(key, snapshot)
+            return read_by_group[group]
+
         grew = True
         while grew:
             grew = False
             for key in self.depends:
                 if key in varying or key in mode.retired:
                     continue
-                expanded = set(self._depends(key, snapshot))
+                expanded = set(reads_now(key))
                 if expanded.intersection(self.recovered):
                     expanded |= through_balances
                 if expanded & moving:
@@ -1298,9 +1338,13 @@ class Engine:
             r for r in reads if snapshot is not None and r in self.recovered and r not in snapshot
         )
         # A finding about anyone this rate shares a stock with, or about the stock, explains it.
-        related = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
-        if source in self.pooled:
-            related.update(self.pooled[source][0])
+        related = self._related.get(source)
+        if related is None:
+            # Worked out once for each rate: a run that loses many amounts asks again and again.
+            found = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
+            if source in self.pooled:
+                found.update(self.pooled[source][0])
+            related = self._related[source] = frozenset(found)
         asked = [f for f in branch.findings if related.intersection(f.where)]
         if asked:
             why, needs = f"{asked[0].question} {asked[0].because}", asked[0].needed
@@ -2222,6 +2266,18 @@ class Engine:
         if not unsure and not (branch.coarse and held):
             return frozenset()
         tainted: set[str] = set()
+        # Every member of one group of pooled claimants is decided by the same facts.
+        unsure_group: dict[int, bool] = {}
+
+        def decided_unsurely(key: str) -> bool:
+            group = id(self.pooled[key][0]) if key in self.pooled and key not in self.laws else None
+            if group is None or group not in unsure_group:
+                found = bool(self._through(self._decides(key, entered.snapshot), entered.mode) & unsure)
+                if group is None:
+                    return found
+                unsure_group[group] = found
+            return unsure_group[group]
+
         for key, changes in self.effects.items():
             rate = entered.rates.get(key)
             if rate is None:
@@ -2230,7 +2286,7 @@ class Engine:
                 # A rate held over a numerical step is the method's, not the description's,
                 # even when it is held at zero: the amount it would have moved is wrong too.
                 tainted.update(target for target, _ in changes)
-            elif self._through(self._decides(key, entered.snapshot), entered.mode) & unsure:
+            elif decided_unsurely(key):
                 # This holds for a rate of zero as well: a switch that reads an
                 # approximate value may be on the wrong side.
                 tainted.update(target for target, _ in changes)
@@ -2273,13 +2329,33 @@ class Engine:
         def state(offset: Fraction) -> Values:
             return self.snapshot(_shifted(start, slope, offset), mode)
 
-        base, one, two = state(Fraction(0)), state(eps), state(2 * eps)
+        probes: tuple[Values, Values, Values] | None = None
         unsure = set(branch.approx) | tainted
         roots: list[tuple[Fraction, str, bool]] = []
         for tracked in self._margins(branch, mode):
+            # A raw stock on a constant-slope stretch is already an exact
+            # line. Its floor is the stock itself. Use its slope directly,
+            # avoiding three whole-cell snapshots just to recover that line.
+            key = tracked.owner
+            if tracked.floor and key not in self.recovered:
+                if key not in moving or key in integrated:
+                    continue
+                amount = start.get(key)
+                if not isinstance(amount, Quantity):
+                    continue
+                sure = branch.now_exact and key not in unsure
+                if not sure:
+                    self._uncertain(branch, key)
+                rise = slope[key]
+                if (amount.value > 0 and rise < 0) or (amount.value < 0 and rise > 0):
+                    roots.append((-amount.value / rise, key, sure))
+                continue
             reads = self._through(tracked.margin.reads, mode)
             if reads & integrated or not reads & moving:
                 continue
+            if probes is None:
+                probes = state(Fraction(0)), state(eps), state(2 * eps)
+            base, one, two = probes
             value = tracked.margin.value
             assert value is not None
             g0, g1, g2 = value(base), value(one), value(two)

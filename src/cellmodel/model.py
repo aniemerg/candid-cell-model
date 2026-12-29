@@ -22,6 +22,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from enum import Enum
 from fractions import Fraction
+from functools import wraps
 from typing import TYPE_CHECKING, Protocol, overload
 
 from cellmodel import linear
@@ -200,6 +201,25 @@ def _show(value: object) -> str:
     return str(value) if not isinstance(value, Nothing) else "nothing"
 
 
+def _once[M, V](method: Callable[[M], V]) -> Callable[[M], V]:
+    """Work out a view of a model's contributions once and keep it with the model.
+
+    The contributions never change, so neither does the view. A cell of ten
+    thousand contributions asks for these views inside its loops. A caller
+    reads what it is given and does not change it.
+    """
+    name = method.__name__
+
+    @wraps(method)
+    def kept(self: M) -> V:
+        views: dict[str, V] = vars(self).setdefault("_views", {})
+        if name not in views:
+            views[name] = method(self)
+        return views[name]
+
+    return kept
+
+
 @dataclass(frozen=True)
 class Model:
     """Contributions side by side, with any rules they agreed jointly."""
@@ -215,9 +235,11 @@ class Model:
                 return c
         raise KeyError(name)
 
+    @_once
     def subjects(self) -> dict[str, SubjectDecl]:
         return {s.key: s for c in self.contributions for s in c.subjects}
 
+    @_once
     def facts(self) -> dict[str, FactDecl]:
         found: dict[str, FactDecl] = {}
         for c in self.contributions:
@@ -225,48 +247,63 @@ class Model:
                 found.setdefault(f.key, f)
         return found
 
+    @_once
     def events(self) -> dict[str, EventDecl]:
         return {e.key: e for c in self.contributions for e in c.events}
 
+    @_once
     def flows(self) -> dict[str, FlowDecl]:
         return {f.key: f for c in self.contributions for f in c.flows}
 
+    @_once
     def parameters(self) -> dict[str, ParameterDecl]:
         return {p.key: p for c in self.contributions for p in c.parameters}
 
+    @_once
     def supplies(self) -> tuple[SupplyDecl, ...]:
         return tuple(s for c in self.contributions for s in c.supplies)
 
+    @_once
     def records(self) -> frozenset[str]:
         return frozenset(r for c in self.contributions for r in c.records)
 
+    @_once
     def open_questions(self) -> tuple[OpenDecl, ...]:
         return tuple(o for c in self.contributions for o in c.opens)
 
+    @_once
     def signals(self) -> dict[str, SignalDecl]:
         return {s.fact: s for c in self.contributions for s in c.signals}
 
+    @_once
     def controls(self) -> dict[str, ControlDecl]:
         return {k.key: k for c in self.contributions for k in c.controls}
 
+    @_once
     def shares(self) -> dict[str, ShareDecl]:
         return {s.key: s for c in self.contributions for s in c.shares}
 
+    @_once
     def extents(self) -> dict[str, ExtentDecl]:
         return {e.key: e for c in self.contributions for e in c.extents}
 
+    @_once
     def relations(self) -> dict[str, RelationDecl]:
         return {r.key: r for c in self.contributions for r in c.relations}
 
+    @_once
     def objectives(self) -> dict[str, ObjectiveDecl]:
         return {o.key: o for c in self.contributions for o in c.objectives}
 
+    @_once
     def derives(self) -> dict[str, DeriveDecl]:
         return {d.key: d for c in self.contributions for d in c.derives}
 
+    @_once
     def boundaries(self) -> dict[str, BoundaryDecl]:
         return {b.key: b for c in self.contributions for b in c.boundaries}
 
+    @_once
     def claims(self) -> tuple[Claim, ...]:
         return tuple(k for c in self.contributions for k in c.claims)
 
@@ -343,6 +380,7 @@ class Model:
 
     # ----- who reads and who changes -----------------------------------
 
+    @_once
     def reads(self) -> tuple[Read, ...]:
         found: list[Read] = []
         for e in self.events().values():
@@ -363,22 +401,40 @@ class Model:
             found += [Read(d.owner, d.key, f, "derive") for f in d.reads]
         return tuple(found)
 
+    @_once
+    def _changers(self) -> dict[str, tuple[str, ...]]:
+        """For each fact, every declaration that can change it."""
+        found: dict[str, list[str]] = {}
+        for e in self.events().values():
+            for fact in {a.fact for a in e.sets}:
+                found.setdefault(fact, []).append(e.key)
+        for f in self.flows().values():
+            for fact in {f.source, f.target}:
+                found.setdefault(fact, []).append(f.key)
+        for x in self.extents().values():
+            for fact in {c.fact for c in x.changes}:
+                found.setdefault(fact, []).append(x.key)
+        for r in self.relations().values():
+            if r.of is not None:
+                found.setdefault(r.of, []).append(r.key)
+        for fact in self.signals():
+            found.setdefault(fact, []).append(fact)
+        return {fact: tuple(sorted(keys)) for fact, keys in found.items()}
+
     def changed_by(self, fact: str) -> tuple[str, ...]:
         """Every declaration that can change ``fact``."""
-        events = [e.key for e in self.events().values() if any(a.fact == fact for a in e.sets)]
-        flows = [f.key for f in self.flows().values() if fact in (f.source, f.target)]
-        extents = [
-            x.key for x in self.extents().values() if any(c.fact == fact for c in x.changes)
-        ]
-        laws = [r.key for r in self.relations().values() if r.of == fact]
-        signals = [fact] if fact in self.signals() else []
-        return tuple(sorted(events + flows + extents + laws + signals))
+        return self._changers().get(fact, ())
+
+    @_once
+    def _supplied(self) -> frozenset[str]:
+        return frozenset(s.fact for s in self.supplies())
 
     def coverage(self, fact: str) -> Coverage:
-        if any(s.fact == fact for s in self.supplies()):
+        if fact in self._supplied():
             return Coverage.ENDPOINT
         return Coverage.TRAJECTORY
 
+    @_once
     def dependencies(self) -> tuple[Dependency, ...]:
         facts = self.facts()
         return tuple(
@@ -657,19 +713,25 @@ class Model:
                 net[key] = total
         return net
 
+    @_once
     def _governed(self) -> dict[str, FlowDecl | ExtentDecl]:
         """Everything with a rate: each flow and each cycle."""
         return {**self.flows(), **self.extents()}
 
+    @_once
+    def _drawers(self) -> dict[str, tuple[str, ...]]:
+        """For each stock, every flow and extent that draws material from it."""
+        found: dict[str, list[str]] = {}
+        for f in self.flows().values():
+            found.setdefault(f.source, []).append(f.key)
+        for x in self.extents().values():
+            for stock in {c.fact for c in x.changes if c.per_unit < 0}:
+                found.setdefault(stock, []).append(x.key)
+        return {stock: tuple(sorted(keys)) for stock, keys in found.items()}
+
     def claimants(self, stock: str) -> tuple[str, ...]:
         """Every flow and extent that draws material from ``stock``."""
-        flows = [f.key for f in self.flows().values() if f.source == stock]
-        extents = [
-            x.key
-            for x in self.extents().values()
-            if any(c.fact == stock and c.per_unit < 0 for c in x.changes)
-        ]
-        return tuple(sorted(flows + extents))
+        return self._drawers().get(stock, ())
 
     def _check_sharing(self) -> list[Diagnostic]:
         found: list[Diagnostic] = []
@@ -922,8 +984,11 @@ class Model:
 def compose(*parts: Part, rules: Iterable[JointRule] = ()) -> Model:
     """Put contributions side by side. The order given has no meaning."""
     contributions = [_contribution(p) for p in parts]
-    names = [c.name for c in contributions]
-    repeated = sorted({n for n in names if names.count(n) > 1})
+    seen: set[str] = set()
+    again: set[str] = set()
+    for c in contributions:
+        (again if c.name in seen else seen).add(c.name)
+    repeated = sorted(again)
     if repeated:
         raise CompositionError(f"Two contributions share a name: {', '.join(repeated)}.")
     ordered = tuple(sorted((c.normalized() for c in contributions), key=lambda c: c.name))

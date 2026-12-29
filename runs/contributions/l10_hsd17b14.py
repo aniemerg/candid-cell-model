@@ -1,0 +1,49 @@
+"""NAD-dependent free L-fucose oxidation, separate from GDP-fucose.
+
+Q9BPX1 GO:0047834 IDA 645447 and GO:0005829 IDA 645451. PMCID
+PMC11293516, recombinant human and rabbit enzyme with product analysis
+by MS and NMR, identifies L-fucose and L-fucono-1,5-lactone. Stop at
+initial lactone before rearrangement or hydrolysis. Buffer protons.
+Follow competition with GAPDH for NAD+ and LDH4 use of generated NADH.
+"""
+
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
+)
+from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l09_fuca1 import cyt as fucose
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class FucoseOxidation(Component):
+    source = (
+        "Forward pulse with finite free sugar. Assume low NAD+ dependence "
+        "and half saturation at half the pulse, giving 0.5 U/T at unit sugar "
+        "at unit enzyme and NAD+. No absolute assay rates transferred."
+    )
+    enzyme: Stock = reads_amount(U)
+    sugar: Stock = reads_amount(U)
+    lactone: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    half = parameter(0.5 * U, within=(0.001, 1000))
+    activity = parameter(0.75 / (U * T), nonnegative=True)
+    oxidize = cycle(
+        rate=activity * enzyme * oxidized * sugar / (half + sugar),
+        per_cycle=[spend(1, sugar), spend(1, oxidized), form(1, lactone), form(1, reduced)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(cytosol, "active_hsd17b14", U)
+lactone = cell.stock(cytosol, "l_fucono_1_5_lactone", U)
+reaction = FucoseOxidation(enzyme=active, sugar=fucose, lactone=lactone, oxidized=nad, reduced=nadh)
+# FUOM carries the synthetic free sugar pulse. FUCA1 owns the shared beta substrate.
+parts: tuple[Component, ...] = (
+    reaction,
+    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U, lactone: 0 * U}

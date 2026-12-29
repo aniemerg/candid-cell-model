@@ -255,8 +255,9 @@ def parameter(
 ) -> Parameter:
     """A setting fixed for a run. The run may override it.
 
-    A bare number is a dimensionless factor. ``within`` states the range in
-    which the value is valid.
+    A component constructor may supply its own default by this setting's
+    name. A bare number is dimensionless. ``within`` applies to every default
+    and to explicit run overrides.
     """
     quantity = value if isinstance(value, Quantity) else Quantity(exact(value), Unit())
     made = Parameter(None, quantity, nonnegative=nonnegative)
@@ -266,6 +267,22 @@ def parameter(
             raise ValueError(f"{quantity} is outside the valid range {low} through {high}.")
         made.within = (low, high)
     return made
+
+
+def _instance_default(key: str, declaration: Parameter, given: object) -> Quantity:
+    if isinstance(given, Quantity):
+        quantity = given
+    elif isinstance(given, (int, float, Fraction)) and not isinstance(given, bool):
+        quantity = Quantity(exact(given), Unit())
+    else:
+        raise WiringError(f"{key} needs a quantity or dimensionless number.")
+    if quantity.unit != declaration.unit:
+        raise UnitError(f"{key} is in {declaration.unit}. The supplied value is in {quantity.unit}.")
+    if declaration.within is not None:
+        low, high = declaration.within
+        if not low <= quantity <= high:
+            raise ValueError(f"{key} must be between {low} and {high}. Got {quantity}.")
+    return quantity
 
 
 class Record:
@@ -671,7 +688,7 @@ class _Bound:
     def __init__(self) -> None:
         self.facts: dict[int, str] = {}
         self.subjects: dict[int, str] = {}
-        self.parameters: dict[int, str] = {}
+        self.parameters: dict[int, Parameter] = {}
         self.names: dict[int, str] = {}
 
     def name(self, ref: HasKey) -> str:
@@ -684,7 +701,10 @@ class _Bound:
         return self.subjects.get(id(ref)) or ref.key
 
     def parameter(self, ref: Parameter) -> str:
-        return self.parameters.get(id(ref)) or ref.key
+        return self.parameters.get(id(ref), ref).key
+
+    def parameter_value(self, ref: Parameter) -> Quantity:
+        return self.parameters.get(id(ref), ref).value
 
 
 _DECLARATIONS = (Subject, FactRef, Parameter, Event, Flow, Supply, Terms, OpenQuestion, _Keyed)
@@ -716,8 +736,8 @@ class Component:
         ports = {n for n, v in declared.items() if isinstance(v, _Role) or getattr(v, "port", False)}
         if missing := sorted(ports - wiring.keys()):
             raise WiringError(f"{self._name} was not given {', '.join(missing)}.")
-        if extra := sorted(wiring.keys() - ports):
-            raise WiringError(f"{self._name} has no port named {', '.join(extra)}.")
+        if extra := sorted(n for n in wiring.keys() - ports if not isinstance(declared.get(n), Parameter)):
+            raise WiringError(f"{self._name} has no port or parameter named {', '.join(extra)}.")
         for name in sorted(ports):
             self._wire(name, declared[name], wiring[name])
         for name, value in declared.items():
@@ -726,7 +746,7 @@ class Component:
                 parent = self._resolve.subject(value.part_of)
                 if not isinstance(given, Subject) or given.part_of is None or given.part_of.key != parent:
                     raise WiringError(f"{self._name}.{name} must be a part of {parent}.")
-        self._bind_own(declared)
+        self._bind_own(declared, wiring)
 
     def named(self, name: str) -> Self:
         """Give this instance its own name, for a model with two of the same class."""
@@ -772,7 +792,7 @@ class Component:
             self._resolve.facts[id(port)] = given.key
         setattr(self, name, given)
 
-    def _bind_own(self, declared: dict[str, object]) -> None:
+    def _bind_own(self, declared: dict[str, object], wiring: dict[str, object] | None = None) -> None:
         for name, value in declared.items():
             key = f"{self._name}.{name}"
             if getattr(value, "port", False) or isinstance(value, _Role):
@@ -811,10 +831,14 @@ class Component:
                     )
                 setattr(self, name, bound)
             elif isinstance(value, Parameter):
-                self._resolve.parameters[id(value)] = key
-                bound = Parameter(key, value.value, nonnegative=value.nonnegative)
-                bound.within = value.within
-                setattr(self, name, bound)
+                # Renaming changes the key while retaining the instance's default.
+                default = self._resolve.parameter_value(value)
+                if wiring is not None and name in wiring:
+                    default = _instance_default(key, value, wiring[name])
+                setting = Parameter(key, default, nonnegative=value.nonnegative)
+                setting.within = value.within
+                self._resolve.parameters[id(value)] = setting
+                setattr(self, name, setting)
             elif isinstance(value, (Event, Flow)):
                 self._resolve.names[id(value)] = key
                 handle = copy.copy(value)
@@ -994,7 +1018,7 @@ class Component:
             elif isinstance(value, Parameter):
                 low, high = value.within or (None, None)
                 parameters.append(
-                    ParameterDecl(me, name, value.value, value.nonnegative, low, high)
+                    ParameterDecl(me, name, resolve.parameter_value(value), value.nonnegative, low, high)
                 )
             elif isinstance(value, Event):
                 events.append(
