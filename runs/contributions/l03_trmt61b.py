@@ -33,16 +33,18 @@ class CompetitiveMethylation(Component):
     modified: Stock = reads_amount(U)
     co2: Stock = reads_amount(U)
     co2_marked: Stock = reads_amount(U)
+    nd4l: Stock = reads_amount(U)
+    nd4l_marked: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     limit = parameter(4 / T, nonnegative=True)
     access = share(donor, capacity=limit * donor, grant=proportional)
     mark_leu = cycle(
-        rate=turnover * enzyme * donor / (1 * U + donor) * trna / (1 * U + trna + rrna + co1 + co2),
+        rate=turnover * enzyme * donor / (1 * U + donor) * trna / (1 * U + trna + rrna + co1 + co2 + nd4l),
         per_cycle=[spend(1, trna), spend(1, donor), form(1, marked), form(1, product)],
         publish_extent=True,
     )
     mark_lsu = cycle(
-        rate=turnover * enzyme * donor / (1 * U + donor) * rrna / (1 * U + trna + rrna + co1 + co2),
+        rate=turnover * enzyme * donor / (1 * U + donor) * rrna / (1 * U + trna + rrna + co1 + co2 + nd4l),
         per_cycle=[spend(1, rrna), spend(1, donor), form(1, particle), form(1, product)],
         publish_extent=True,
     )
@@ -50,7 +52,7 @@ class CompetitiveMethylation(Component):
 
     # Reactome R-HSA-9937508, human matrix poly(A)-MT-CO1 A1472.
     mark_co1 = cycle(
-        rate=turnover * enzyme * donor / (1 * U + donor) * co1 / (1 * U + trna + rrna + co1 + co2),
+        rate=turnover * enzyme * donor / (1 * U + donor) * co1 / (1 * U + trna + rrna + co1 + co2 + nd4l),
         per_cycle=[spend(1, co1), spend(1, donor), form(1, modified), form(1, product)],
         publish_extent=True,
     )
@@ -58,17 +60,26 @@ class CompetitiveMethylation(Component):
 
     # Reactome R-HSA-9937521, polyadenylated human MT-CO2.
     mark_co2 = cycle(
-        rate=turnover * enzyme * donor / (1 * U + donor) * co2 / (1 * U + trna + rrna + co1 + co2),
+        rate=turnover * enzyme * donor / (1 * U + donor) * co2 / (1 * U + trna + rrna + co1 + co2 + nd4l),
         per_cycle=[spend(1, co2), spend(1, donor), form(1, co2_marked), form(1, product)],
         publish_extent=True,
     )
 
 
-class CoxOutput(Component):
+    # R-HSA-9937535. Count ND4L on its polyadenylated bicistronic
+    # message. Leave downstream ND4 initiation unspecified.
+    mark_nd4l = cycle(
+        rate=turnover * enzyme * donor / (1 * U + donor) * nd4l / (1 * U + trna + rrna + co1 + co2 + nd4l),
+        per_cycle=[spend(1, nd4l), spend(1, donor), form(1, nd4l_marked), form(1, product)],
+        publish_extent=True,
+    )
+
+
+class TemplateOutput(Component):
     source = (
         "Li et al., Mol Cell 68, 993-1005 (2017), human mitochondrial "
         "coding-region m1A and translational repression. Assume half "
-        "completion efficiency for A1472 or A185, not a measured effect. "
+        "completion efficiency for A1472, A185 or A252, not a measured effect. "
         "Borrow MRPS10 output per material unit with 1 U of each subunit "
         "and template. Assume rapid subunit reuse, insertion and buffered "
         "energy. The extra template cohort shares finite peptide material "
@@ -94,7 +105,7 @@ active, trna, marked, rrna, co1, modified, protein = (
      "poly_a_mt_co1", "poly_a_mt_co1_m1a1472", "new_mt_co1_subunit")
 )
 class MaterialAccess(Component):
-    source = "Share the finite MRPS10 peptide budget across all three outputs."
+    source = "Share the finite MRPS10 peptide budget across all template outputs."
     precursor: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(precursor, capacity=ceiling * precursor, grant=proportional)
@@ -103,22 +114,29 @@ class MaterialAccess(Component):
 co2 = cell.stock(matrix, "poly_a_mt_co2", U)
 co2_marked = cell.stock(matrix, "poly_a_mt_co2_m1a185", U)
 protein2 = cell.stock(matrix, "new_mt_co2_subunit", U)
+nd4l = cell.stock(matrix, "poly_a_mt_nd4l_nd4", U)
+nd4l_marked = cell.stock(matrix, "poly_a_mt_nd4l_nd4_m1a252", U)
+protein3 = cell.stock(matrix, "new_mt_nd4l_subunit", U)
 writer = CompetitiveMethylation(
     enzyme=active, donor=sam, product=sah, trna=trna, marked=marked,
-    rrna=rrna, particle=immature, co2=co2, co2_marked=co2_marked, co1=co1, modified=modified,
+    rrna=rrna, particle=immature, nd4l=nd4l, nd4l_marked=nd4l_marked,
+     co2=co2, co2_marked=co2_marked, co1=co1, modified=modified,
 )
-output = CoxOutput(ssu=small, lsu=mature_large, unmarked=co1, modified=modified,
+output = TemplateOutput(ssu=small, lsu=mature_large, unmarked=co1, modified=modified,
                    precursor=material, product=protein).named("translate_mt_co1")
-output2 = CoxOutput(ssu=small, lsu=mature_large, unmarked=co2, modified=co2_marked,
+output2 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=co2, modified=co2_marked,
                     precursor=material, product=protein2).named("translate_mt_co2")
+output3 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=nd4l, modified=nd4l_marked,
+                         precursor=material, product=protein3).named("translate_mt_nd4l")
 parts: tuple[Component, ...] = (
-    writer, output, output2, MaterialAccess(precursor=material),
+    writer, output, output2, output3, MaterialAccess(precursor=material),
     synthesis(active, 0.05 * U / T, source="Balance unit competent oligomer delivery."),
     degradation(active, 0.05 / T, source="Borrow METTL8 mean life of 20 T."),
 )
-# Template sum stays fixed. The four methylation extents sum to SAH made here.
+# Template sum stays fixed. The five methylation extents sum to SAH made here.
 start: dict[Stock, Quantity] = {
     active: 1 * U, trna: 0 * U, marked: 0 * U, rrna: 0 * U,
     co1: 0 * U, modified: 0 * U, protein: 0 * U,
     co2: 0 * U, co2_marked: 0 * U, protein2: 0 * U,
+    nd4l: 0 * U, nd4l_marked: 0 * U, protein3: 0 * U,
 }
