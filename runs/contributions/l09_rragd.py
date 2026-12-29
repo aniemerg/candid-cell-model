@@ -4,8 +4,8 @@ Q9NQL2 RHEA:19669. PMID 24095279 supports the obligate A/B–C/D
 pairing and FLCN-FNIP GAP action on the C/D partner. Track a separate
 lysosomal A/B–D pulse with inert A/B nucleotide, outside the fixed
 A/B–C recruitment population in l11_rragc. Compare RagC-GDP and
-mTORC1 recruitment as D occupies GAP. This isolates competition
-without estimating additional recruitment by D-containing pairs.
+mTORC1 recruitment as D occupies GAP. This isolates competition for
+GAP. Recruitment by D-containing pairs is in l09_ragulator_ragbd.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -46,7 +46,11 @@ bound = cell.stock(cytosol, "flcn_fnip_rag_ab_d_gtp", U)
 resting = cell.stock(cytosol, "lysosomal_rag_ab_d_gdp", U)
 route = RagDExchange(gap=gap, loaded=loaded, bound=bound, resting=resting,
                      donor=gtp, displaced=gdp, pi=phosphate_c)
-parts: tuple[Component, ...] = (route, Access(pool=gap).named("flcn_fnip_access"))
+parts: tuple[Component, ...] = (
+    route, Access(pool=gap).named("flcn_fnip_access"),
+    # Reload here and Ragulator docking in l09_ragulator_ragbd both draw on it.
+    Access(pool=resting).named("l09_rag_ab_d_gdp_access"),
+)
 # Closed heterodimer cohort as for C. Bound holds one GAP and GTP.
 # Supply loaded or resting dimers with their own bound nucleotide.
 start: dict[Stock, Quantity] = {loaded: 0 * U, bound: 0 * U, resting: 0 * U}
