@@ -41,6 +41,9 @@ lumen = cell.stock(lysosome, "membrane_ga1", U)
 ga2 = cell.stock(lysosome, "membrane_ga2", U)
 parts: tuple[Component, ...] = (
     Access(pool=ga1).named("golgi_ga1_access"),
+    # One policy for lysosomal GA1, cut directly below and also taken by
+    # GM2A presentation (l06_gm2a_ga1).
+    Access(pool=lumen).named("lysosomal_ga1_access"),
     AsialoEntry(golgi=ga1, surface=surface, lumen=lumen),
     TerminalGalactose(enzyme=glb1, substrate=lumen, residual=ga2, galactose=sugar).named("glb1_ga1"),
     NeutralGalNAcCut(enzyme=dimer, substrate=ga2, residual=laccer, galactose=released),
