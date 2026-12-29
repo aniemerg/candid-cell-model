@@ -17,7 +17,7 @@ throughput. No inference about silencing competence of the duplex.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l04_dicer as dicer
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class NuclearLet7(Component):
@@ -60,7 +60,6 @@ partition = NuclearLet7(primary=dicer.primary, retained=retained, lin28b=lin28b,
                         processor=processor, precursor=dicer.precursor, flanks=flanks)
 parts: tuple[Component, ...] = (
     partition,
-    synthesis(processor, 0.1 * U / T, source="Effective production and assembly of active Microprocessor."),
     degradation(processor, 0.1 / T, source="Borrow illustrative 10 T Dicer renewal time."),
 )
 # No added nuclear LIN28B cohort in the default context.
