@@ -172,3 +172,9 @@ parts += (capture19, Access(pool=ready19).named("mir19a_risc_access"))
 # finite guide supply. Count both complexes in AGO2 totals.
 pten19b, capture19b = pten_capture("mir19b", ready19b)
 parts += (capture19b, Access(pool=ready19b).named("mir19b_risc_access"))
+
+# R-HSA-8945709, PMIDs 20577206 and 22000013. One guide must now
+# be counted across three different transcripts. Reuse the miR-20
+# access limit above, including dissociation of free RISC.
+pten20, capture20 = pten_capture("mir20", ready20)
+parts += (capture20,)
