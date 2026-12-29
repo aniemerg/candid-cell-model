@@ -38,10 +38,16 @@ route = v1.OuterPore(channel=active, bulk=v1.chloride_in, local=v1.local).named(
 original = v1.parts[0]
 block = TubulinBlock(tubulin=soluble, in1=original.enter, out1=original.leave,
                      in3=route.enter, out3=route.leave)
+# Measured: non-dividing primary human hepatocyte VDAC3 half-lives 165.179
+# and 165.18 h (Mathieson et al., PMID 29449567, row 5318, gene-level).
+# Mean on a 10 min per T clock, replacing the borrowed 20 T lifetime.
+loss = 0.693147 / (165.1795 * 6 * T)
 parts: tuple[Component, ...] = (
     route, block, Access(pool=v1.local).named("ims_chloride_access"),
-    synthesis(active, 0.025 * U / T, source="Assume half-unit competent pore supply balance."),
-    degradation(active, 0.05 / T, source="Borrow VDAC1 lifetime of 20 T."),
+    # Open pores are drawn by basal loss and by Parkin in l03_vdac3_prkn.
+    Access(pool=active).named("open_vdac3_access"),
+    synthesis(active, loss * (0.5 * U), source="Assume half-unit competent pore supply balance."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 5318."),
 )
 # At equal total pore amounts compare transient local chloride after
 # tubulin release. Both channels preserve bulk plus local chloride.
