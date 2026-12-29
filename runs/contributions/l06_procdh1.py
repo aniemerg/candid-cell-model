@@ -14,7 +14,7 @@ class PrecursorLoading(Component):
         "Reactome R-HSA-9933194, Curtis et al 2008 human pro-CDH1 "
         "association and A431 mutually exclusive catenin binding. Assume "
         "equivalent JUP access in ER, one phosphorylated glycosylated tail "
-        "per U. Assume 1/(U T) capture, 2/T beta access, 2 T effective "
+        "per U. Assume 1/(U T) capture, 2/T beta access, COPII "
         "ER exit to Golgi. Free JUP "
         "eligible for nuclear entry on same 1 T scale as CTNNB1."
     )
@@ -23,20 +23,15 @@ class PrecursorLoading(Component):
     gamma: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
     second: Stock = reads_amount(U)
-    delivered: Stock = reads_amount(U)
-    alternative: Stock = reads_amount(U)
     nuclear: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    transit = parameter(0.5 / T, nonnegative=True)
     entry = parameter(1 / T, nonnegative=True)
     access = share(beta, capacity=ceiling * beta, grant=proportional)
     load_beta = cycle(rate=capture * beta * precursor,
                       per_cycle=[spend(1, beta), move(1, precursor, first)])
     load_gamma = cycle(rate=capture * gamma * precursor,
                        per_cycle=[spend(1, gamma), move(1, precursor, second)])
-    arrive = flow(source=first, target=delivered, rate=transit * first, publish_total=True)
-    arrive_gamma = flow(source=second, target=alternative, rate=transit * second)
     enter = flow(source=gamma, target=nuclear, rate=entry * gamma)
 
 
@@ -49,7 +44,7 @@ golgi_beta = cell.stock(cytosol, "golgi_cdh1_ctnnb1", U)
 golgi_gamma = cell.stock(cytosol, "golgi_cdh1_jup", U)
 parts: tuple[Component, ...] = (
     PrecursorLoading(precursor=precursor, beta=surface.beta, gamma=gamma,
-                     first=first, second=second, delivered=golgi_beta,
-                     alternative=golgi_gamma, nuclear=jup),
+                     first=first, second=second,
+                     nuclear=jup),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gamma, first, second, alternative, golgi_beta, golgi_gamma)}
