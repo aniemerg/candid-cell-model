@@ -40,8 +40,8 @@ class CatalyticPriming(Component):
     # first ATP transfer. Compare free pools at fixed major input.
     # CPX-26451, PMID 39068178. One CDC40 (PRP17) joins the
     # PRP2-AQR particle. Buffer other incoming NTC partners. Assume
-    # continuous occupancy to DHX8 release. Count one CDC40 in each
-    # stage from late through P, including the DHX8 complex. Compare
+    # continuous occupancy to DHX15 disassembly. Count one CDC40 in each
+    # stage from late through ILS, including the DHX8 complex. Compare
     # 0.1 and 1 U free CDC40 for B-act-II accumulation and SLU7 use.
     prp17: Stock = reads_amount(U)
     # CPX-26454, PMID 39068178. Resolve one SYF2 plus four PRPF19

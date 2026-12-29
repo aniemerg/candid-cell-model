@@ -14,7 +14,6 @@ in SLU7, junction, intron and DHX8 totals. Only free helicase turns
 over. Compare 0.1 and 1 U ATP at fixed P input for ILS supply.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, proportional, reads_amount, reads_flow, share, spend
-from runs.contributions.l04_priming import cdc40
 from runs.contributions import l10_exchange as energy, l10_nak as ions, l12_dhx38 as prior
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -53,9 +52,6 @@ class JunctionRelease(Component):
     ligated: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
-    # PMID 28502770 resolves PRP17 at human C*. Return the reserved
-    # unit at mRNA release as a lumped late recycling approximation.
-    prp17: Stock = reads_amount(U)
     junction: Stock = reads_amount(U)
     lariat: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -70,7 +66,7 @@ class JunctionRelease(Component):
     release = cycle(
         rate=activity * held * atp,
         per_cycle=[spend(1, held), form(1, enzyme), spend(1, atp), form(1, junction),
-                   form(1, lariat), form(1, prp17), form(1, factor), form(1, adp), form(1, phosphate)],
+                   form(1, lariat), form(1, factor), form(1, adp), form(1, phosphate)],
         publish_extent=True,
     )
 
@@ -83,7 +79,7 @@ ils = cell.stock(nucleus, "major_ils_opportunities", U)
 parts: tuple[Component, ...] = (
     SecondStepCapture(direct=prior.processing.ligate, competent=prior.second,
                       factor=slu7, product=prior.ligated),
-    JunctionRelease(prp17=cdc40, enzyme=active, factor=slu7, held=held, ligated=prior.ligated, junction=released, lariat=ils,
+    JunctionRelease(enzyme=active, factor=slu7, held=held, ligated=prior.ligated, junction=released, lariat=ils,
                     atp=energy.atp_c, adp=energy.adp_c, phosphate=ions.phosphate_c),
     synthesis(active, 0.1 * U / T, source="Assume DHX38-like nuclear delivery."),
     degradation(active, 0.1 / T, source="Borrow 10 T DHX38 lifetime."),

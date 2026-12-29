@@ -1,6 +1,6 @@
 """CPX-26479 and doi:10.1038/s41422-019-0143-x. The resolved
 P cohort contains PRKRIP1, SLU7, CDC40 and already docked DHX8.
-Return all four at exon release, including PRKRIP1 as part of a
+Retain CDC40 on the lariat and return the other three at exon release, including PRKRIP1 as part of a
 matched allotment. Earlier recycling of other set members unresolved.
 Bypass the late DHX8 capture route for this cohort. EJC availability
 and U5/U6 recycling remain handled by their existing owners.
@@ -22,7 +22,6 @@ class CompletePRelease(Component):
     enzyme: Stock = reads_amount(U)
     late: Stock = reads_amount(U)
     slu7: Stock = reads_amount(U)
-    prp17: Stock = reads_amount(U)
     junction: Stock = reads_amount(U)
     lariat: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -32,13 +31,13 @@ class CompletePRelease(Component):
     exit_p = cycle(
         rate=activity * assembled * atp,
         per_cycle=[spend(1, assembled), form(1, enzyme), form(1, late), form(1, slu7),
-                   form(1, prp17), form(1, junction), form(1, lariat), move(1, atp, adp), form(1, pi)],
+                   form(1, junction), form(1, lariat), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
 
 
 route = CompletePRelease(assembled=star.ligated, enzyme=release.active, late=docking.partners,
-                         slu7=release.slu7, prp17=release.cdc40, junction=release.released,
+                         slu7=release.slu7, junction=release.released,
                          lariat=release.ils, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {}
