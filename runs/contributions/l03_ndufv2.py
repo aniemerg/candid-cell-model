@@ -7,6 +7,7 @@ NADH oxidation or direct quinone reduction by this subunit.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_niaufx import small
 from runs.contributions.l03_ndufv1 import ComplementarySet, partners
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -41,5 +42,9 @@ assemble = V2Allocation(loaded=holo, partners=rest, complete=partners)
 # 92.711 and 84.34 h (Data 2 row 2974) do not isolate apo turnover.
 # With MOCS1 maturation enabled vary apo V2 at fixed cluster supply.
 # Each loaded or incorporated V2 retains two Fe and two S.
-parts: tuple[Component, ...] = (insert, assemble)
+# New sets here and N-module replacement in l03_n_module_salvage both
+# draw on loaded V2.
+parts: tuple[Component, ...] = (
+    insert, assemble, Access(pool=holo).named("loaded_ndufv2_access"),
+)
 start: dict[Stock, Quantity] = {apo: 0 * U, holo: 0 * U, rest: 0 * U}

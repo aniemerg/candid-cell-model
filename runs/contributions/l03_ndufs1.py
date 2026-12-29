@@ -8,6 +8,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_niaufx import LateCluster, machinery, small
 from runs.contributions.l03_ndufv1 import ComplementarySet
 from runs.contributions.l03_ndufv2 import N1aInsertion, rest
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -47,6 +48,8 @@ parts: tuple[Component, ...] = (
     LargeCenter(machinery=machinery, small=small, apo=first, holo=second).named("s1_second"),
     LargeCenter(machinery=machinery, small=small, apo=second, holo=loaded).named("s1_third"),
     S1Allocation(loaded=loaded, partners=other, complete=rest),
+    # New sets here and N-module replacement in l03_n_module_salvage.
+    Access(pool=loaded).named("loaded_ndufs1_access"),
 )
 # Closed pulse as for NDUFV2. PMID 29449567 Data 2 row 2965
 # human hepatocyte half-lives 90.105 and 87.219 h pool all forms.
