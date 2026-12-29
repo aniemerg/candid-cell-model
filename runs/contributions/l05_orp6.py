@@ -29,6 +29,10 @@ class ContactExchange(Component):
     encounter = parameter(1 / (U * U * T), nonnegative=True)
     catalysis = parameter(2 / (U * T), nonnegative=True)
     ceiling = parameter(4 / T, nonnegative=True)
+    # ORP6 and ORP8 draw on the same two leaflets in either direction.
+    er_ps_access = share(er_ps, capacity=ceiling * er_ps, grant=proportional)
+    pm_ps_access = share(pm_ps, capacity=ceiling * pm_ps, grant=proportional)
+    pm_pi4p_access = share(pm_pi4p, capacity=ceiling * pm_pi4p, grant=proportional)
     access = share(er_pi4p, capacity=ceiling * er_pi4p, grant=proportional)
     deliver = cycle(
         rate=encounter * carrier * er_ps * pm_pi4p,
