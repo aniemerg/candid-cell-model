@@ -18,7 +18,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class SharedSubunitSupply(Component):
     source = (
-        "Assume unit encounter and 2 T mean uncommitted set lifetime. "
+        "Assume unit encounter. Compare 0.5/T release to stable sets. "
         "Allow recycling until canonical PFD or PAQ incorporation. "
         "l02_paq allocates the shared sets."
     )
@@ -26,7 +26,7 @@ class SharedSubunitSupply(Component):
     six: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
     assembly = parameter(1 / (U * T), nonnegative=True)
-    release = parameter(0.5 / T, nonnegative=True)
+    release = parameter(0 / T, nonnegative=True)
     allocate = cycle(rate=assembly * two * six,
                      per_cycle=[spend(1, two), spend(1, six), form(1, available)], publish_extent=True)
     recycle = cycle(rate=release * available,
