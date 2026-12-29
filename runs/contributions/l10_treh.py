@@ -9,6 +9,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l08_trarg1 import outside
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -35,6 +36,8 @@ trehalose = cell.stock(cytosol, "trehalose_outside", U)
 reaction = Trehalase(surface=active, sugar=trehalose, glucose=outside)
 parts: tuple[Component, ...] = (
     reaction,
+    # Hydrolysis here and GLUT8 uptake in l09_glut8_trehalose both spend this pulse.
+    Access(pool=trehalose).named("trehalose_outside_access"),
     synthesis(active, 0 * U / T, source="Optional active pulse without replenishment."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
