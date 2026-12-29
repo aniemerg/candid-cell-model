@@ -53,10 +53,17 @@ cleaved_marked = golgi_stock("notch1_egf12_glcnac_fuc_s1_heterodimer")
 # capture is kept at the GlcNAc-form scale, an assumption beside that module.
 galactosylated = golgi_stock("notch1_egf12_gal_glcnac_fuc")
 cleaved_galactosylated = golgi_stock("notch1_egf12_gal_glcnac_fuc_s1_heterodimer")
+# ST3GAL3 in l11_notch_sialic caps the galactose. Same assumed DLL1 capture scale.
+sialylated = golgi_stock("notch1_egf12_sia_gal_glcnac_fuc")
+cleaved_sialylated = golgi_stock("notch1_egf12_sia_gal_glcnac_fuc_s1_heterodimer")
+# Furin and ST3GAL3 both draw on the galactose-extended form.
+parts += (Access(pool=galactosylated).named("notch1_gal_glcnac_fuc_access"),)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (
-    plain, marked, ligand, cleaved_plain, cleaved_marked, galactosylated, cleaved_galactosylated)}
+    plain, marked, ligand, cleaved_plain, cleaved_marked, galactosylated, cleaved_galactosylated,
+    sialylated, cleaved_sialylated)}
 for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2),
-                                ("gal_glcnac_fuc", cleaved_galactosylated, 2)):
+                                ("gal_glcnac_fuc", cleaved_galactosylated, 2),
+                                ("sia_gal_glcnac_fuc", cleaved_sialylated, 2)):
     key = "notch1_egf12_" + form_name
     surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
         for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
