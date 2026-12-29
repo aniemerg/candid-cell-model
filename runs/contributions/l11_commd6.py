@@ -30,11 +30,11 @@ class RingPreparation(Component):
 
 class RingContact(SkaPairing):
     source = (
-        "Q86VX2 PDB 8ESD human COMMD7:9 and COMMD5:10 heterodimers "
+        "Q86VX2 Q9GZQ3 PDB 8ESD human COMMD7:9 and COMMD5:10 heterodimers "
         "within a tetramer. Test reversible dimerization before tetramer "
         "assembly. Assume 1/(U T) association as for CCC closure and "
         "2 T free interface lifetime. Count a single 7 and 9 through "
-        "tetramer, partner set and completed Commander. Compare kit "
+        "tetramer, partner set and completed Commander. Likewise count one 5 and 10. Compare kit "
         "delivery with COMMD9 limiting at fixed COMMD6."
     )
 
@@ -55,9 +55,9 @@ two, three, pair23, four, eight, pair48, scaffold, staged = second = tuple(
         "commd4_8", "available_ccdc22_ccdc93", "commd2_3_ccdc22_ccdc93",
     )
 )
-seven, nine, pair79, pair510, tetramer, other = inputs = tuple(
+five, ten, seven, nine, pair79, pair510, tetramer, other = inputs = tuple(
     cell.stock(cytosol, name, U) for name in (
-        "free_commd7", "free_commd9", "commd7_9", "commd5_10",
+        "free_commd5", "free_commd10", "free_commd7", "free_commd9", "commd7_9", "commd5_10",
         "commd7_9_5_10", "commd2_3_4_8_ccdc22_ccdc93_sets",
     )
 )
@@ -70,6 +70,8 @@ parts: tuple[Component, ...] = (
     SecondArm(first=staged, second=pair48, pair=other).named("commd4_8_stage"),
     *(Access(pool=s).named("commd_arm_access_" + label) for s, label in (
         (pair23, "23"), (pair48, "48"), (staged, "staged"), (other, "assembled"))),
+    RingContact(first=five, second=ten, pair=pair510).named("commd5_10_pair"),
+    Access(pool=pair510).named("commd5_10_access"),
     RingContact(first=seven, second=nine, pair=pair79).named("commd7_9_pair"),
     RingContact(first=pair79, second=pair510, pair=tetramer).named("commd7_9_5_10_join"),
     Access(pool=pair79).named("commd7_9_access"),
@@ -78,5 +80,6 @@ parts: tuple[Component, ...] = (
     RingPreparation(subunit=six, remainder=remainder, assembled=kit),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*inputs, *second, six, remainder)}
+
 
 
