@@ -17,6 +17,12 @@ to BSEP substrate under changing sodium drive. Each TCDCA entry
 here consumes one sinusoidal TCDCA and two outside Na, unlike
 OATP1B1-mediated uptake.
 
+MAR01867. Use GCDCA Km 10.9 µM from the same NTCP column.
+Compare bicarbonate loss and sodium pump demand for equal
+sinusoidal GCDCA as OATP1B1 competes. Only sodium-linked GCDCA
+entry debits two Na per delivery. Count secreted conjugate in
+the corresponding canalicular sink.
+
 For an optional hepatocyte pulse vary basolateral NTCP at fixed
 OATP1B1, BSEP and ABCA8. Compare canalicular secretion, bicarbonate
 return and Na pump demand. Track taurocholate independently in
@@ -26,6 +32,7 @@ per NTCP event. No direct ATP debit assigned to symport.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_oatp1b1 import gca, gca_in, tca, tca_in
 from runs.contributions.l08_oatp1b1 import tcdca, tcdca_in
+from runs.contributions.l08_oatp1b1 import gcdca, gcdca_in
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
@@ -49,16 +56,24 @@ class HepaticBileSymport(Component):
     tcdca_i: Stock = reads_amount(U)
     tcdca_o: Stock = reads_amount(U)
     tcdca_half = parameter(8.12 * U, within=(0.001, 1000))
+    gcdca_i: Stock = reads_amount(U)
+    gcdca_o: Stock = reads_amount(U)
+    gcdca_half = parameter(10.9 * U, within=(0.001, 1000))
     gly_half = parameter(15.8 * U, within=(0.001, 1000))
     half = parameter(19.8 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * carrier * no * no / (9 * U * U + no * no) / (
         1 + to / half
-        + tcdca_o / tcdca_half + go / gly_half
+        + tcdca_o / tcdca_half
+        + gcdca_o / gcdca_half + go / gly_half
     )
     tcdca_uptake = cycle(
         rate=_capacity * tcdca_o / tcdca_half,
         per_cycle=[move(1, tcdca_o, tcdca_i), move(2, no, ni)], publish_extent=True,
+    )
+    gcdca_uptake = cycle(
+        rate=_capacity * gcdca_o / gcdca_half,
+        per_cycle=[move(1, gcdca_o, gcdca_i), move(2, no, ni)], publish_extent=True,
     )
     gly_uptake = cycle(rate=_capacity * go / gly_half,
                        per_cycle=[move(1, go, gi), move(2, no, ni)], publish_extent=True)
@@ -70,7 +85,9 @@ active = cell.stock(cytosol, "sinusoidal_slc10a1_sites", U)
 parts: tuple[Component, ...] = (
     HepaticBileSymport(carrier=active, ni=sodium_in, no=sodium_out, ti=tca, to=tca_in,
                        tcdca_o=tcdca_in, tcdca_i=tcdca,
+                       gcdca_o=gcdca_in, gcdca_i=gcdca,
                        go=gca_in, gi=gca),
+    Access(pool=gcdca_in).named("sinusoidal_gcdca_access"),
     Access(pool=tcdca_in).named("sinusoidal_tcdca_access"),
     Access(pool=gca_in).named("sinusoidal_glycocholate_access"),
     Access(pool=tca_in).named("sinusoidal_taurocholate_access"),
