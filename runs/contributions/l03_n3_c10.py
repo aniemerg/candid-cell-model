@@ -25,6 +25,8 @@ for size, donor, shorter in ((10, c10, c8), (8, c8, cis)):
         cell.stock(matrix, f"{prefix}_cis_{size - 3}_c{size}_coa", U)
         for prefix in ("trans_2", "hydroxy_3s", "oxo_3")
     )
+    if size == 10:
+        c10_diene = enoyl
     start.update({enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U})
     parts += (
         ref.C6Entry(active=ref.mcad, donor=donor, enoyl=enoyl, oxidized=ref.oxidized,
