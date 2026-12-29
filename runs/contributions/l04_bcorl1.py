@@ -30,6 +30,8 @@ free, bound, held = states = tuple(cell.stock(nucleus, k, U) for k in (
 parts: tuple[Component, ...] = (
     BcorlOccupancy(free=free, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     Access(pool=bound).named("cdh1_bcorl1_access"),
+    # Free BCORL1 has a second draw from PRC1.1 assembly in l09_prc2627. One policy, here.
+    Access(pool=free).named("l09b_available_bcorl1_access"),
     CtBPContact(reader=ctbp1, free=bound, bound=held).named("cdh1_bcorl1_retention"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

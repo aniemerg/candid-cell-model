@@ -64,6 +64,8 @@ nsd2 = cell.stock(nucleus, "active_nsd2", U)
 start: dict[Stock, Quantity] = {me0: 0 * U, released: 0 * U, long_form: 1 * U, nsd2: 1 * U}
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=k36.me1).named("h3k36_me1_access"),
+    # Long KDM2B is drawn by its first-order loss and by SKP1 pairing in l09_prc2627. One policy, here.
+    RemodelerAccess(pool=long_form).named("l09b_long_kdm2b_access"),
     KDM2BLoss(enzyme=long_form, di=k36.me2, mono=k36.me1, zero=me0, keto=carbon.keto, oxygen=oxygen,
               succinate=carbon.succinate, gas=carbon.gas, released=released),
 )
