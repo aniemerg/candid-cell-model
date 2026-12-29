@@ -22,8 +22,10 @@ cytosolic pool that l07_slc41a1 declares and that its Na+/Mg2+ exchanger
 spends on export, and one Mg2+ is held per loaded enzyme until it
 dissociates. So the bound amount is counted in the magnesium balance and
 is unavailable to the exchanger while held, and conversely a cell exporting
-magnesium leaves less for the enzyme. The pool had no allocation policy
-for more than one demand, so one is added in its owner.
+magnesium leaves less for the enzyme. That pool is also drawn on by the
+SLC25A24 Mg-ATP import of l03_slc25a24, and it keeps the single
+`cytosolic_magnesium_access` policy that module declares for it; no second
+policy is added.
 
 What the assembly does, and what another component sees. Only the loaded
 enzyme catalyses: the GolgiNADSupply reaction of l05_nmnat2 now reads the
