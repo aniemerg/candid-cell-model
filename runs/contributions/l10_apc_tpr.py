@@ -30,6 +30,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l01_gravin import free as plk1
 from runs.contributions.l06_ireb2 import pair as cdk1
 from runs.contributions.l09_anapc1 import primed
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -57,9 +58,11 @@ class TprPhosphorylation(Component):
         "l09_anapc1, which this feeds. "
         "Assumed: the order, the lumping and the compartment. One effective "
         "mark stands for the whole TPR group rather than four subunits, "
-        "since neither the sites nor their order is established, and CDK1 "
-        "is placed before PLK1 because Golan et al. report joint activation "
-        "without resolving a sequence. Two ATP are spent and two phosphates "
+        "since neither the sites nor their order is established. This is the "
+        "CDK1-first order; R-HSA-174119 gives PLK1 the same free complex as "
+        "substrate, and that other order is in l10_apc_plk1, so between them "
+        "the two marks are random rather than sequential. Two ATP are spent "
+        "and two phosphates "
         "stay on the complex; no reversal is written, following l09_anapc1, "
         "which omits it for the same short post-envelope-breakdown window, "
         "so a run that needs mitotic exit needs a phosphatase added. "
@@ -89,14 +92,16 @@ class TprPhosphorylation(Component):
 
 bare = cell.stock(cytosol, "apc_c_unphosphorylated", U)
 marked = cell.stock(cytosol, "apc_c_tpr_cdk1_marked", U)
-# Each new state has one draw, the next mark, and the primed pool this fills
-# has one draw of its own, the APC1 licensing in l09_anapc1, so no allocation
-# policy is needed here. Cytosolic ATP keeps its policy in l10_exchange and the
-# kinase pool its own in l06_ireb2. One complex is counted once through every
-# state and no subunit leaves it.
+# The free complex is drawn by the CDK1 mark here and by the PLK1 mark of the
+# other order in l10_apc_plk1, so its one allocation policy lives here, where it
+# is declared. The CDK1-marked state has a single draw, and the primed pool
+# this fills has one of its own, the APC1 licensing in l09_anapc1. Cytosolic ATP
+# keeps its policy in l10_exchange and the kinase pool its own in l06_ireb2.
+# One complex is counted once through every state and no subunit leaves it.
 parts: tuple[Component, ...] = (
     TprPhosphorylation(kinase=cdk1, polo=plk1, bare=bare, marked=marked, licensed=primed,
                        atp=atp_c, adp=adp_c).named("l10_apc_tpr_phosphorylation"),
+    Access(pool=bare).named("l10_apc_c_unphosphorylated_access"),
     synthesis(bare, 0 * U / T, source=(
         "Optional cohort of assembled but unphosphorylated APC/C, starting empty. "
         "Assembly from subunits is l09_cdc27's route and that route assumes its "
