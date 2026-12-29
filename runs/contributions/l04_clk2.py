@@ -18,6 +18,7 @@ ADP and phosphate exchange and implicit water. No basal insulin input.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l04_brf1_akt import active as akt
 from runs.contributions.l09_b56a import core
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -75,6 +76,9 @@ route = B56BetaRecruitment(kinase=active, regulator=b56, akt=akt, pair=pair, pri
                            core=core, holo=holo, inactive=inactive, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
+    # l05_b56b_klhl15 returns nuclear B56 beta to the cytosol, a second
+    # draw beside capture by AKT1. Same synthetic 2/T ceiling.
+    Access(pool=b56).named("nuclear_ppp2r5b_access"),
     synthesis(active, 0 * U / T, source="Only a supplied active CLK2 pulse in this comparison."),
     degradation(active, 0.1 / T, source="Borrow AKT1 10 T active lifetime."),
 )
