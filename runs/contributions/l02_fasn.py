@@ -10,6 +10,7 @@ input is preformed, distinct from the matrix donor used by MCAT.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_naa80 import coa, donor
 from runs.contributions.l03_bbox1 import gas
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_pnpla2 import palmitate
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.expression_inventory import cytosol
@@ -46,6 +47,10 @@ route = PalmitateSynthesis(active=active, primer=donor, extender=malonyl, reduct
                           oxidized=nadp, free=coa, acid=palmitate, gas=gas)
 parts: tuple[Component, ...] = (
     route,
+    # Palmitate synthesis here, the C10 branch of l10b_olah_decanoate,
+    # the elongase of l10_elovl2 and the decarboxylase of l10_mlycd all
+    # spend this pool, so it is split here, in its owner's file.
+    Access(pool=malonyl).named("malonyl_coa_access"),
     synthesis(apo, 0.05 * U / T, source="Assume dimer supply before AASDHPPT maturation."),
     degradation(active, 0.05 / T, source="Illustrative lifetime of 20 T spanning donor pulse."),
 )
