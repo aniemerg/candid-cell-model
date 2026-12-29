@@ -29,12 +29,14 @@ class BasalRetGC(Component):
     ppi: Stock = reads_amount(U)
     association = parameter(1.5 / (U * T), nonnegative=True)
     off = parameter(1 / T, nonnegative=True)
+    # Enable the basal arm only in the retinal scenario (retinal=1).
+    retinal = parameter(0, within=(0, 1))
     turnover = parameter(0.02 / T, nonnegative=True)
     km = parameter(1.31 * U, within=(0.001, 1000))
     bind = cycle(rate=association * enzyme * inhibitor,
                  per_cycle=[move(1, enzyme, held), spend(1, inhibitor)])
     release = cycle(rate=off * held, per_cycle=[move(1, held, enzyme), form(1, inhibitor)])
-    cyclize = cycle(rate=turnover * enzyme * donor / (km + donor),
+    cyclize = cycle(rate=retinal * turnover * enzyme * donor / (km + donor),
                     per_cycle=[move(1, donor, cyclic), form(1, ppi)], publish_extent=True)
 
 
