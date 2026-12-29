@@ -4,7 +4,7 @@ One C5 skeleton enters shared alpha-ketoglutarate per ammonium released.
 GPT2 transfers the nitrogen of matrix alanine from cluster assembly to that
 skeleton and supplies C3 pyruvate to the existing oxidation route.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_niaufx import ala
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_pdk4 import substrate as pyruvate
@@ -39,16 +39,14 @@ class MatrixAlanineTransfer(Component):
         "UniProt Q8TD30 GPT2 EC 2.6.1.2. Assume PLP-loaded enzyme and "
         "net forward flux during an alanine pulse with downstream product "
         "use. Ignore reverse transfer outside this regime. At unit enzyme "
-        "and alanine choose 0.5/T comparable to l03_tmlhe, sharing twice "
-        "their summed unit demand."
+        "and alanine choose 0.5/T comparable to l03_tmlhe. Use l03_aass "
+        "for shared ketoacid allocation."
     )
     enzyme: Stock = reads_amount(U)
     keto: Stock = reads_amount(U)
     alanine: Stock = reads_amount(U)
     pyruvate: Stock = reads_amount(U)
     glutamate: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(keto, capacity=ceiling * keto, grant=proportional)
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
     transfer = cycle(
         rate=activity * enzyme * keto * alanine,
