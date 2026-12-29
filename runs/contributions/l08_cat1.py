@@ -80,6 +80,9 @@ supply = synthesis(surface, 0 * U / T, source="Optional surface pulse.")
 loss = degradation(surface, 0.1 / T, source="Borrow illustrative GLUT1 lifetime.")
 parts: tuple[Component, ...] = (
     route, supply, loss, Access(pool=lys_out).named("bath_lysine_access"),
+    # The b(0,+) exchange in l08b_rbat_cationic draws the arginine bath
+    # as well, so it needs the policy its sibling baths already have.
+    Access(pool=bath).named("bath_arginine_access"),
     Access(pool=orn_outside).named("bath_ornithine_access"),
 )
 # Uptake less efflux equals depletion of the initial bath.

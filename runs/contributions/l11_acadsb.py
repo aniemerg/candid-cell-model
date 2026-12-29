@@ -7,6 +7,7 @@ Each oxidation generates two ETF semiquinones in the existing convention.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l10_etf import oxidized, radical
 from runs.contributions.l10_hsd17b10 import echs1
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -54,5 +55,10 @@ reaction = BranchedOxidation(
 rate = 0.693147 / (397.3315 * 6 * T)
 supply = synthesis(active, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
 loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 47.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+parts: tuple[Component, ...] = (
+    reaction, supply, loss,
+    # ACADSB here, glycine conjugation in l03_methylbutyrylglycine and the
+    # ACAD8 limb of l03_acad8_methylbutyryl all draw on the C5 ester.
+    Access(pool=precursor).named("l03b_methylbutyryl_coa_access"),
+)
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}

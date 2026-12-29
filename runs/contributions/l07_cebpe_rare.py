@@ -81,6 +81,7 @@ Implemented and parsed only, not run.
 from cellmodel import Component, Quantity, Stock, T, U, external, flow, parameter, reads_amount
 from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import l04_rxra as rxr, transcription as tx, translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_aldh1a3 import acid
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -129,13 +130,15 @@ message, inactive, engaged = (cell.stock(cytosol, key, U) for key in (
 ))
 # The preassembled receptor keeps its one policy in l04_rxra, added
 # there for this second drawer, and all-trans retinoate keeps its
-# declaration in l10_aldh1a3 and is only read here. The vacant element
-# is drawn by receptor capture alone, the occupied element by receptor
-# release alone, the message by its decay and C/EBPepsilon by its loss,
-# so none of them needs a policy.
+# declaration in l10_aldh1a3 and is only read here. The occupied
+# element is drawn by receptor release alone, the message by its decay
+# and C/EBPepsilon by its loss, so none of those needs a policy. The
+# vacant element is drawn by receptor capture here and by PU.1 capture
+# in l07_cebpe_spi1, so its one policy sits here with its owner.
 parts: tuple[Component, ...] = (
     CebpeRare(free=rxr.receptor, vacant=vacant, bound=bound, opened=ac.opened,
               closed=ac.closed).named("l07_cebpe_rare_binding"),
+    Access(pool=vacant).named("l07_cebpe_promoter_access"),
     RetinoidGatedOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                         available=bound, ligand=acid, message=message).named("l07_cebpe_rare_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07_cebpe_message_decay"),

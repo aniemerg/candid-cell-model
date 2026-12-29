@@ -9,6 +9,7 @@ phosphorylated. Cytosolic UTP reserved in l02_glycan is excluded.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l03_pdk4 import pdc
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -72,6 +73,9 @@ delivery = ThiamineActivation(
 )
 parts: tuple[Component, ...] = (
     delivery,
+    # Thiamine activation here and the Miro C-terminal hydrolysis of
+    # l03_rhot2 both draw on free cytosolic UTP.
+    Access(pool=utp).named("cytosolic_free_utp_access"),
     *(synthesis(e, 0.05 * U / T, source="Assume steady delivery at 1 U active protein.")
       for e in (tpk1, carrier)),
     *(degradation(e, 0.05 / T, source="Borrow synthetic PDK4 loss rate.")
