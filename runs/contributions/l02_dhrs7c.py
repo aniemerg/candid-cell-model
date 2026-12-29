@@ -9,6 +9,7 @@ omit the enzyme pulse by default. No inferred calcium-channel response.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l08_hsd17b13 import retinal
 from runs.contributions.l11_rbp1 import retinol
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -36,7 +37,6 @@ class MyoplasmicOxidation(Component):
 
 
 active = cell.stock(cytosol, "sr_active_dhrs7c", U)
-retinal = cell.stock(cytosol, "all_trans_retinal", U)
 route = MyoplasmicOxidation(active=active, alcohol=retinol, aldehyde=retinal, oxidized=nad, reduced=nadh)
 parts: tuple[Component, ...] = (
     route,
@@ -45,4 +45,4 @@ parts: tuple[Component, ...] = (
 )
 # At fixed retinol and PC pulses compare esterification with and without
 # enzyme. Include retinal with free, RBP1-bound and esterified equivalents.
-start: dict[Stock, Quantity] = {active: 0 * U, retinal: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U}
