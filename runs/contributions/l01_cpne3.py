@@ -43,6 +43,12 @@ copine = cell.stock(cytosol, "mobile_cpne3", U)
 held = cell.stock(cytosol, "cpne3_her2_py1248", U)
 parts: tuple[Component, ...] = (
     Access(pool=marked).named("her2_py1248_access"),
+    # Mobile CPNE3 is now spent by this docking and by the calcium-dependent
+    # binding to inner-leaflet PS of l10b_cpne3_ps, R-HSA-5333678, which
+    # replaces the phospholipid occupancy assumed above with a pool that
+    # exists. Two components draw on it, so it needs one sharing policy,
+    # declared here with the stock. No import of that module is added here.
+    Access(pool=copine).named("mobile_cpne3_access"),
     CopineDock(ca=calcium, dimer=copine, site=marked, bound=held),
     DockedKinase(kinase=held, bare=free, product=marked, atp=atp_c, adp=adp_c),
 )
