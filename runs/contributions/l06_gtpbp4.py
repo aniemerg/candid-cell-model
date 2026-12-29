@@ -25,18 +25,32 @@ class JointPre60S(Component):
         "Synthetic 3/T mobilization limits share competing assembly "
         "requests proportionally. 5S and other partners are implicit."
     )
+    # P46779, PMID 23636399. Human pre-60S cryo-EM state D
+    # (doi:10.1101/2023.03.14.532478) places eL28 in nuclear assembly.
+    # Resolve one eL28 on this joint route before entry to the common
+    # pool. Relative order with eL31 and uL15 is assumed. The protein
+    # remains structural through export and 60S use.
+    el28: Stock = reads_amount(U)
+    incomplete: Stock = reads_amount(U)
     rrna: Stock = reads_amount(U)
     el31: Stock = reads_amount(U)
     ul15: Stock = reads_amount(U)
     particle: Stock = reads_amount(U)
     ceiling = parameter(3 / T, nonnegative=True)
+    el28_access = share(el28, capacity=ceiling * el28, grant=proportional)
+    capture = parameter(2 / (U * T), nonnegative=True)
+    complete = cycle(
+        rate=capture * incomplete * el28,
+        per_cycle=[spend(1, incomplete), spend(1, el28), form(1, particle)],
+        publish_extent=True,
+    )
     rna_access = share(rrna, capacity=ceiling * rrna, grant=proportional)
     el31_access = share(el31, capacity=ceiling * el31, grant=proportional)
     ul15_access = share(ul15, capacity=ceiling * ul15, grant=proportional)
     association = parameter(1 / (U * U * T), nonnegative=True)
     assemble = cycle(
         rate=association * rrna * el31 * ul15,
-        per_cycle=[spend(1, rrna), spend(1, el31), spend(1, ul15), form(1, particle)],
+        per_cycle=[spend(1, rrna), spend(1, el31), spend(1, ul15), form(1, incomplete)],
         publish_extent=True,
     )
 
@@ -77,7 +91,14 @@ class GTPBP4Recycling(Component):
 particle = cell.stock(nucleus, "joint_el31_ul15_pre60s", U)
 active = cell.stock(nucleus, "available_gtpbp4", U)
 bound = cell.stock(nucleus, "pre60s_with_gtpbp4", U)
+# Borrow RPL27A incorporation and RPS12 nuclear supply scales.
+# Hepatocyte total half-life in hours cannot determine free loss in T.
+el28 = cell.stock(nucleus, "available_rpl28", U)
+incomplete = cell.stock(nucleus, "joint_pre60s_waiting_for_rpl28", U)
+arrival = synthesis(el28, 0.0125 * U / T, source="Assume synthesis plus import for 0.25 U idle.")
+retire = degradation(el28, 0.05 / T, source="Assume 20 T unassembled lifetime.")
 assembly = JointPre60S(
+    el28=el28, incomplete=incomplete,
     rrna=ss.remainder, el31=l05_rpl31.imported, ul15=l06_rpl27a.nuclear, particle=particle,
 )
 recycling = GTPBP4Recycling(
@@ -86,5 +107,5 @@ recycling = GTPBP4Recycling(
 )
 supply = synthesis(active, 0.025 * U / T, source="Assume balanced input at 0.25 U free factor.")
 loss = degradation(active, 0.1 / T, source="Borrow the illustrative nuclear ERI1 lifetime.")
-parts: tuple[Component, ...] = (assembly, recycling, supply, loss)
-start: dict[Stock, Quantity] = {particle: 0 * U, active: 0.25 * U, bound: 0 * U}
+parts: tuple[Component, ...] = (assembly, recycling, supply, loss, arrival, retire)
+start: dict[Stock, Quantity] = {el28: 0.25 * U, incomplete: 0 * U, particle: 0 * U, active: 0.25 * U, bound: 0 * U}
