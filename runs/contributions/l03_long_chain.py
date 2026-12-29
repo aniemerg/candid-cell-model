@@ -14,7 +14,8 @@ FADH2 pool. Ignore alternative chain-length preferences.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l03_acads as ref
 from runs.contributions.l03_c10 import c10, sites
-from runs.contributions.l03_slc25a20 import acyl_m, enoyl as c16_enoyl
+from runs.contributions.l03_slc25a20 import acyl_m, vlcad, enoyl as c16_enoyl
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -22,6 +23,14 @@ from runs.protein_turnover import degradation, synthesis
 
 class LcadEntry(ref.ETFReduction):
     source = "P28330. Borrow VLCAD demand for two one-electron ETF acceptors per FAD-loaded site."
+
+
+class MyristateEntry(ref.ETFReduction):
+    source = (
+        "MAR05179. P49748 in the C14-C20 range of GeneReviews "
+        "NBK6816. Use the same 0.2/(U² T) coefficient as C16 "
+        "and the existing bound FAD and shared ETF redox pair."
+    )
 
 
 class LaurateEntry(ref.ETFReduction):
@@ -67,6 +76,11 @@ c12 = cell.stock(matrix, "dodecanoyl_coa", U)
 c14_enoyl = cell.stock(matrix, "trans_2_tetradecenoyl_coa", U)
 c12_enoyl = cell.stock(matrix, "trans_2_dodecenoyl_coa", U)
 parts: tuple[Component, ...] = (
+    # At zero conditional LCAD, VLCAD can now carry C16-derived
+    # myristoyl through HADHA/B and MCAD can accept its C12 product.
+    MyristateEntry(active=vlcad, donor=c14, enoyl=c14_enoyl,
+                   oxidized=ref.oxidized, radical=ref.radical),
+    Access(pool=c14).named("matrix_tetradecanoyl_access"),
     # With LCAD absent vary MCAD. One C12 entry competes with
     # reverse CPT2 and reduces two ETF before delivery to ECHS1.
     LaurateEntry(active=ref.mcad, donor=c12, enoyl=c12_enoyl,
