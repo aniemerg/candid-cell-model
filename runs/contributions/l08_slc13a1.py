@@ -6,6 +6,24 @@ Use three, a fixed favorable gradient and a common illustrative 10 mM/U
 external scale. Sodium occupancy is a single effective saturation term.
 Compare sodium pump demand and cytosolic PAPS formation at matched
 surface sulfate pulses with and without SLC13A1.
+
+R-HSA-174389, the APS kinase step of PAPSS1 (O43252). Its own
+substrate limits it. PMID 15065880 (recombinant human brain
+isoform): APS Km 4.2 micromolar and substrate inhibition Ki 47.9
+micromolar at saturating MgATP, best rate near 15 micromolar APS,
+MgATP Km 0.14 mM. PMID 17540769: the inhibition is uncompetitive
+and acts at micromolar APS. So when sulfate entry and activation
+outrun the kinase, APS piles up and PAPS formation falls instead of
+rising, and sulfotransferases, Golgi PAPS carriers and BPNT1 see
+less donor while PAPSS2 in l10_papss2 shares the same APS. Only
+ratios are taken: Ki over Km of 11.4 on the existing 1 U APS
+scale, and Km over the 2.5 mM MgATP that paper calls cell-like,
+0.056, read against the 1 U standing ATP. At low APS and 1 U ATP
+the step keeps its earlier first-order rate. The measured kinase
+capacity, about a quarter of the sulfurylase after correcting the
+0.12 against 0.77 micromol/min/mg for inhibition, is not applied
+because the activation law here is not saturable. The kinetic
+change is implemented without execution.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import ppi
@@ -21,10 +39,12 @@ from runs.protein_turnover import degradation, synthesis
 class SulfateRecovery(Component):
     source = (
         "Human PAPSS1 chemistry PMC1941671. Assume cytosol-accessible "
-        "enzyme and forward activation under low PPi. Ignore substrate "
-        "inhibition and buffer Mg and protons. Choose 1 T per activation "
-        "step at unit enzyme and ATP. Limit entry to 0.1 U/T per carrier "
-        "U for a small draw on the 3 U external sodium cohort."
+        "enzyme and forward activation under low PPi. Buffer Mg and "
+        "protons. Choose 1 T per activation step at unit enzyme and "
+        "ATP. APS kinase: saturable ATP and uncompetitive APS "
+        "substrate inhibition from PMID 15065880 and 17540769, 1/T "
+        "capacity per U enzyme assumed. Limit entry to 0.1 U/T per "
+        "carrier U for a small draw on the 3 U external sodium cohort."
     )
     carrier: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
@@ -41,7 +61,10 @@ class SulfateRecovery(Component):
     k_na = parameter(3 * U, within=(0.001, 1000))
     k_s = parameter(0.04 * U, within=(0.001, 1000))
     activation = parameter(1 / (U * U * T), nonnegative=True)
-    kinase = parameter(1 / (U * U * T), nonnegative=True)
+    kinase = parameter(1 / T, nonnegative=True)
+    k_atp = parameter(0.056 * U, within=(0.001, 1000))
+    k_aps = parameter(1 * U, within=(0.001, 1000))
+    k_i = parameter(11.4 * U, within=(0.001, 100000))
     enter = cycle(
         rate=transport * carrier * outside / (k_s + outside) * na_out / (k_na + na_out),
         per_cycle=[move(1, outside, inside), move(3, na_out, na_in)], publish_extent=True,
@@ -51,7 +74,8 @@ class SulfateRecovery(Component):
         per_cycle=[move(1, inside, aps), spend(1, atp), form(1, ppi)], publish_extent=True,
     )
     phosphorylate = cycle(
-        rate=kinase * enzyme * aps * atp,
+        # k_atp, k_aps and k_i stay positive, so no divisor can reach zero.
+        rate=kinase * enzyme * atp / (k_atp + atp) * aps / (k_aps + aps + aps * aps / k_i),
         per_cycle=[move(1, aps, paps), move(1, atp, adp)], publish_extent=True,
     )
 
