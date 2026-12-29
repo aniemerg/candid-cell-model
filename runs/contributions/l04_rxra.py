@@ -12,6 +12,7 @@ cofactor exchange on the same 1 T scale at unit p300.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, l04_nkx28 as sites, l07_auts2 as p, transcription as tx
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -55,5 +56,8 @@ parts: tuple[Component, ...] = (
         productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
         available=active, message=rna,
     ),
+    # The vacant response element is drawn by RAR-RXR here and by ZNF536
+    # in l06_znf536. Its one policy sits here with its owner.
+    Access(pool=vacant).named("rarb2_vacant_access"),
 )
 start: dict[Stock, Quantity] = {receptor: 0 * U, vacant: 0.001 * U, bound: 0 * U, active: 0 * U, rna: 0 * U}
