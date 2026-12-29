@@ -7,6 +7,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.l01_tfr2 import returning1, tfrc, apo
+from runs.contributions.l02_crmp2_micall1 import pair as crmp2_micall1
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -20,9 +21,12 @@ class SlowRecycling(Component):
         "one hydrolysis upon completed return, with local GAP implicit "
         "and a finite activated Rab pulse. Borrow rapid TFRC unit rate "
         "for docking and half that for slow exit. Set diversion to 1/T "
-        "for equal nominal requests, zero keeps the rapid-only scenario."
+        "for equal nominal requests, zero keeps the rapid-only scenario. "
+        "PMID 20801876: CRMP2 on MICAL-L1 restrains carriage to the ERC. "
+        "Assume diversion halves at 1 U of the l02_crmp2_micall1 pair."
     )
     sorting: Stock = reads_amount(U)
+    restraint: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     apo: Stock = reads_amount(U)
@@ -38,7 +42,9 @@ class SlowRecycling(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     sorting_access = share(sorting, capacity=ceiling * sorting, grant=proportional)
     complex_access = share(complex_pool, capacity=ceiling * complex_pool, grant=proportional)
-    divert = flow(source=sorting, target=waiting, rate=diversion * sorting)
+    half = parameter(1 * U, within=(0.001, 1000))
+    divert = flow(source=sorting, target=waiting,
+                  rate=diversion * sorting * half / (half + restraint))
     bind = cycle(rate=capture * active * effector,
                  per_cycle=[move(1, active, complex_pool), spend(1, effector)])
     leave = cycle(rate=release * complex_pool,
@@ -54,7 +60,8 @@ waiting, active, effector, bound, resting = (
     )
 )
 parts: tuple[Component, ...] = (
-    SlowRecycling(sorting=returning1, waiting=waiting, receptor=tfrc, apo=apo, active=active,
+    SlowRecycling(sorting=returning1, restraint=crmp2_micall1, waiting=waiting, receptor=tfrc,
+                  apo=apo, active=active,
                   effector=effector, complex_pool=bound, resting=resting, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (waiting, active, effector, bound, resting)}
