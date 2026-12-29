@@ -27,7 +27,7 @@ class GalactoseRotation(Component):
     enzyme: Stock = reads_amount(U)
     alpha: Stock = reads_amount(U)
     beta: Stock = reads_amount(U)
-    km = parameter(37 * U, within=(0.001 * U, 1000 * U))
+    km = parameter(37 * U, within=(0.001, 1000))
     turnover = parameter(37 / T, nonnegative=True)
     spontaneous = parameter(0.05 / T, nonnegative=True)
     ratio = parameter(2, within=(0.001, 1000))

@@ -32,8 +32,8 @@ class HepaticDeamination(Component):
     c3: Stock = reads_amount(U)
     c4: Stock = reads_amount(U)
     nitrogen: Stock = reads_amount(U)
-    ks = parameter(67.3 * U, within=(0.001 * U, 1000 * U))
-    kt = parameter(57 * U, within=(0.001 * U, 1000 * U))
+    ks = parameter(67.3 * U, within=(0.001, 1000))
+    kt = parameter(57 * U, within=(0.001, 1000))
     turnover = parameter(13.46 / T, nonnegative=True)
     _scale = turnover * enzyme / (1 + ser / ks + thr / kt)
     serine_loss = cycle(rate=_scale * ser / ks,
