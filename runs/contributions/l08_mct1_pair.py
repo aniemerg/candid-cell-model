@@ -12,6 +12,9 @@ Acetoacetate competes with formate for paired acetate transport
 and supplies AACS from a bath pulse. Use 0.7 mM from the same
 MCT1 measurements for pyruvate. Compare LDH and MPC substrate
 as extracellular acetate rises at fixed cytosolic pyruvate.
+MAR04928 and RHEA:64721 motivate unpaired pyruvate entry
+and its reverse. A vacant opposite acid site allows a single trip
+taking one proton. Compare MPC flux with SMCT1 and MCT2 absent.
 Pyruvate entry can deplete MTHFD1 substrate via formate loss.
 Lactate from LDH can instead bring in formate. Use the l10_mct1
 1 U lactate occupancy scale, allowing only paired trips on capacity
@@ -75,6 +78,11 @@ class PairedTrips(Component):
     _in = 1 + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
     _out = 1 + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
+    _single = 2 * pair_rate * active * _free / _in / _out
+    pyruvate_entry = cycle(rate=_single * ho / (ho + 1 * U) * po / kp,
+                           per_cycle=[move(1, po, pi), move(1, ho, hi)], publish_extent=True)
+    pyruvate_exit = cycle(rate=_single * hi / (hi + 1 * U) * pi / kp,
+                          per_cycle=[move(1, pi, po), move(1, hi, ho)], publish_extent=True)
     release = cycle(rate=2 * pair_rate * active * _free * hi / (hi + 1 * U) * _mono / _in,
                     per_cycle=[move(1, si, so), move(2, hi, ho)], publish_extent=True)
     lactate_for_formate = cycle(rate=_scale * li / (1 * U) * fo / kf,
