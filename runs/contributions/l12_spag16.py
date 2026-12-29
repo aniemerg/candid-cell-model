@@ -15,7 +15,7 @@ class CentralPair(Component):
     source = (
         "Assume a supplied nucleation position recruits two equal tubulin "
         "allotments. Unbridged segments can return to the cargo pool. "
-        "SPAG16 locks them in place over the pulse. Assume 0.5/T growth "
+        "SPAG16 delays loss until release in l12_spag17. Assume 0.5/T growth "
         "at unit cargo, 0.25/T disassembly as for IFT74 cytosolic shrinkage "
         "and 1/T bridging at one U of SPAG16 sets. Copy number unresolved."
     )
