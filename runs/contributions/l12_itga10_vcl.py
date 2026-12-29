@@ -2,7 +2,7 @@
 PMID 19179532, talin stretching exposes vinculin-binding sites.
 Extrapolate rod exposure to loaded human cartilage contacts after
 both type II recognition and actin-associated talin engagement.
-Omit this branch by setting association to zero for slack contacts.
+Omit this branch by setting capture to zero for slack contacts.
 
 Compare VCL available to paxillin and collagen accessible to MMP13
 with fixed alpha10beta1 and increasing type II supply. Each retained
