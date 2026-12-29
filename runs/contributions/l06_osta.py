@@ -35,6 +35,7 @@ class TransloconOST(Component):
     transfer = parameter(1 / (U * T), nonnegative=True)
     ceiling = parameter(3 / T, nonnegative=True)
     allocation = share(occupied, capacity=ceiling * occupied, grant=proportional)
+    enzyme_access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
     engage = cycle(rate=binding * chain * enzyme,
                    per_cycle=[move(1, chain, occupied), spend(1, enzyme)])
     detach = cycle(rate=release * occupied,
