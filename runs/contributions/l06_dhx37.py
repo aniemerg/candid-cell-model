@@ -14,13 +14,19 @@ from runs.protein_turnover import synthesis, degradation
 class U3Release(Component):
     source = (
         "Q8IY37 PMID 30582406 human DHX37-dependent U3 release, PMID "
-        "34516797 SSU structures. Assume permissive UTP14A, one effective "
+        "34516797 SSU structures. Assume one effective "
         "ATP per productive remodeling and rapid nuclear exchange. Return "
         "U3 within one available set. Follow l05_processome bookkeeping "
         "for remaining coding regions without assigning LSU cleavage to "
         "DHX37. Assume 1 T capture at unit enzyme, 1/T remodeling at unit "
-        "ATP and 2/T free enzyme access."
+        "ATP with UTP14A and 2/T free enzyme access."
     )
+    # PMID 30582406, direct human UTP14A interaction and ATPase
+    # stimulation. Assume recruitment after capture, retaining basal
+    # remodeling at half the stimulated rate. Ratio and order are
+    # illustrative. Primed particles withhold both factors.
+    adaptor: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
@@ -31,22 +37,35 @@ class U3Release(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
+    allocation = share(adaptor, capacity=limit * adaptor, grant=proportional)
+    routes = share(occupied, capacity=limit * occupied, grant=proportional)
     access = share(free, capacity=limit * free, grant=proportional)
     capture = parameter(1 / (U * T), nonnegative=True)
     activity = parameter(1 / (U * T), nonnegative=True)
     engage = cycle(rate=capture * free * substrate,
                    per_cycle=[spend(1, free), move(1, substrate, occupied)])
-    release = cycle(rate=activity * occupied * atp,
+    basal = parameter(0.5 / (U * T), nonnegative=True)
+    recruit = cycle(rate=capture * occupied * adaptor,
+                    per_cycle=[move(1, occupied, primed), spend(1, adaptor)])
+    stimulated = cycle(rate=activity * primed * atp,
+                       per_cycle=[move(1, primed, free), form(1, adaptor), move(1, atp, adp),
+                                  form(1, pi), form(1, sets), form(1, small), form(1, large)],
+                       publish_extent=True)
+    release = cycle(rate=basal * occupied * atp,
                     per_cycle=[move(1, occupied, free), move(1, atp, adp), form(1, pi),
                                form(1, sets), form(1, small), form(1, large)], publish_extent=True)
 
 
 active = cell.stock(nucleus, "active_dhx37", U)
 bound = cell.stock(nucleus, "dhx37_post_a1_u3", U)
+utp14a = cell.stock(nucleus, "available_utp14a", U)
+primed = cell.stock(nucleus, "utp14a_dhx37_post_a1_u3", U)
 parts: tuple[Component, ...] = (
-    U3Release(free=active, substrate=ss.post, occupied=bound, sets=ss.available, small=ss.immature,
+    U3Release(adaptor=utp14a, primed=primed, free=active, substrate=ss.post, occupied=bound, sets=ss.available, small=ss.immature,
               large=ss.remainder, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    synthesis(utp14a, 0.025 * U / T, source="Balance processome-scale nuclear supply at 0.25 U."),
+    degradation(utp14a, 0.1 / T, source="Borrow DHX37 loss. Hepatocyte hours lack T mapping."),
     synthesis(active, 0 * U / T, source="Optional DHX37 pulse as basal release is lumped."),
     degradation(active, 0.1 / T, source="Assume 10 T free residence and protected bound enzyme."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+start: dict[Stock, Quantity] = {utp14a: 0.25 * U, primed: 0 * U, active: 0 * U, bound: 0 * U}
