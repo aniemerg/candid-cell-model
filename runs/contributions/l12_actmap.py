@@ -11,6 +11,7 @@ the shared translation route already supplies mature monomer.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_naa80 import substrate
 from runs.contributions.l05_acetylmet import acetylmet
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -37,5 +38,7 @@ parts: tuple[Component, ...] = (
     ActinProcessing(enzyme=active, immature=precursor, exposed=substrate, released=acetylmet),
     synthesis(active, 0.05 * U / T, source="Assume supply maintaining 1 U ACTMAP."),
     degradation(active, 0.05 / T, source="Borrow NAA80 illustrative lifetime of 20 T."),
+    # Direct cleavage here and profilin II capture (l01b_actmap_pfn2) both draw on the precursor.
+    Access(pool=precursor).named("actb_acetylmet_precursor_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U}

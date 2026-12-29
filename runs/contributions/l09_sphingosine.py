@@ -74,6 +74,8 @@ kinase = Phosphorylation(kinase=sk1, lipid=lipid, product=s1p, atp=atp_c, adp=ad
 parts: tuple[Component, ...] = (
     supply, loss, sk1_supply, tagging, delivery, processing, kinase,
     p.Access(pool=donor).named("cytosolic_ubiquitin_package_access"),
+    # l05_sphkap holds active kinase, a second draw beside tagging.
+    p.Access(pool=sk1).named("active_sphk1_access"),
 )
 # No pulse in reference, one synthetic lipid unit accessible.
 start: dict[Stock, Quantity] = {

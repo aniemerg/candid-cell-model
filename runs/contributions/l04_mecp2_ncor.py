@@ -2,9 +2,9 @@
 
 Reactome R-HSA-8986939 (release 99, nucleoplasm): MECP2 binds the
 NCoR/SMRT complex. Lyst et al. 2013 (Nat Neurosci 16:898, PMID
-23770587): the MeCP2 NCoR/SMRT interaction domain contacts TBL1X and
+23770565): the MeCP2 NCoR/SMRT interaction domain contacts TBL1X and
 TBL1XR1, and Rett mutations there abolish the contact. Ebert et al.
-2013 (Nature 499:341, PMID 23770565): activity-dependent Thr308
+2013 (Nature 499:341, PMID 23770587): activity-dependent Thr308
 phosphorylation blocks NCoR binding and repression. Both are used
 for direction. No affinity or rate is taken from them.
 
@@ -26,8 +26,9 @@ for MeCP2-bound sites.
 
 Assumed. At BDNF the SIN3A set of l07_mecp2_sin3a docks on the same
 MeCP2-bound promoters, and one site holds one corepressor or the
-other. The competent fraction is 1. Lower it to represent Thr308
-phosphorylation, whose kinase input is not modeled. Equal contact
+other. The competent fraction is 1. Thr308 phosphorylation is
+explicit in l04_mecp2_t308, which moves bound MeCP2 out of the pools
+read here, so leave the fraction at 1 unless that route is off. Equal contact
 values at both site types. Measured context, not mapped to T or U:
 hepatocyte TBL1XR1 6.6e4 copies per cell (Niu et al. 2022, PMID
 35579278, EV2 Tab3 row 8813) and half-lives of 28 and 29 h against
@@ -41,7 +42,7 @@ from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
 class MethylCorepression(Component):
     source = (
-        "R-HSA-8986939, PMID 23770587, PMID 23770565. One corepressor "
+        "R-HSA-8986939, PMID 23770565, PMID 23770587. One corepressor "
         "unit per MeCP2-occupied site. Borrow the 1/(U T) capture and "
         "2 T residence l07_ncor2 uses for the same unit at RARB2. "
         "Held enzyme keeps the l07_pp4 H3K27 activity and is retained."

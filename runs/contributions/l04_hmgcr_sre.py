@@ -20,17 +20,23 @@ mature chains. The twofold protein ceiling is an assumption because
 reporter induction does not measure enzyme renewal.
 
 The event also sits under PPARA-dependent expression with MED1,
-NCOA1 and NCOA2 as regulators. Its one reference supports only the
-sterol route, so a PPARA input here is unknown and left out, not
-set to zero. Implemented without a run.
+NCOA1 and NCOA2 as regulators. PMID 20110263 (HepG2 ChIP-chip and
+expression profiling with GW7647) assigned an agonist-induced
+PPARalpha-binding region to HMGCR and found its expression induced.
+Add one PPARA element with free NCOA1 as the coactivator, assumed
+independent of NF-Y and SREBP occupancy. Its output joins the same
+induced message and shares the same ceiling. Borrow direction only.
+Implemented without a run.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import l10_hmgcs1 as target, transcription as tx, translation as tr
 from runs.contributions.l02_nfyc import trimer
+from runs.contributions.l04_apoa5_ppara import ppara_message
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_lss import SterolSupply
+from runs.contributions.l07_ncoa1 import free as ncoa1
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_srebp1_release import LdlrBinding, active as first
 from runs.contributions.l07_srebp2 import active as second
@@ -72,3 +78,7 @@ for label, factor in (("hmgcr_srebp1", first), ("hmgcr_srebp2", second)):
         ReductaseTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                           available=double, message=message).named("l04_" + label + "_output"),
     )
+# PMID 20110263. The PPARA element feeds the induced message declared above.
+_ppara, _amounts, _ = ppara_message("hmgcr", ncoa1, message=message)
+parts += _ppara
+start.update(_amounts)
