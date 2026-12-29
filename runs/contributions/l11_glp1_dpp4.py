@@ -2,7 +2,8 @@
 and Gs turnover as DPP4 is shed. Count free, bound and shortened
 peptide once each. Each truncation also yields one dipeptide.
 """
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, U, cycle, form, move, reads_amount
+from runs.contributions.l05_soluble_dpp4 import soluble
 from runs.contributions.l05_gip import GipTruncation, enzyme
 from runs.contributions.l05_glp1r import peptide
 from runs.expression_inventory import cytosol
@@ -23,7 +24,28 @@ class GlpTruncation(GipTruncation):
 
 short = cell.stock(cytosol, "outside_glp1_9_36_amide", U)
 fragment = cell.stock(cytosol, "outside_glp1_dipeptide", U)
+surface = GlpTruncation(short=short, fragment=fragment, ligand=peptide, enzyme=enzyme)
+
+
+class SolubleTruncation(Component):
+    source = (
+        "R-HSA-9023632 soluble DPP4(39-766). PMID 7883856 plasma "
+        "products as above. Assume equal activity per available site "
+        "in the shared extracellular volume. Use the existing soluble "
+        "ectodomain before dispersal and the same free ligand budget. "
+        "At matched initial total DPP4 vary shedding and compare both "
+        "cleavage extents with remaining intact ligand."
+    )
+    enzyme: Stock = reads_amount(U)
+    ligand: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    fragment: Stock = reads_amount(U)
+    hydrolyze = cycle(rate=surface.activity * enzyme * ligand,
+                      per_cycle=[move(1, ligand, product), form(1, fragment)], publish_extent=True)
+
+
 parts: tuple[Component, ...] = (
-    GlpTruncation(short=short, fragment=fragment, ligand=peptide, enzyme=enzyme),
+    surface, SolubleTruncation(enzyme=soluble, ligand=peptide, product=short, fragment=fragment),
 )
 start: dict[Stock, Quantity] = {short: 0 * U, fragment: 0 * U}
+
