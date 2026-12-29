@@ -56,13 +56,14 @@ class Bmal1Entry(ck2.CadherinTailTransfer):
         "R-HSA-9922990. PMID 19330005 links CK2alpha-dependent Ser90 "
         "phosphorylation to mammalian BMAL1 nuclear accumulation. Treat "
         "cytosolic CK2 as alpha competent. Borrow its 1/T unit-kinase "
-        "ceiling and 1 U ATP midpoint. Lump rapid import with transfer "
-        "and track only this productive entry route. Nuclear arntl denotes "
+        "ceiling and 1 U ATP midpoint. Keep the product cytosolic "
+        "for l07_clock_import. Nuclear arntl denotes "
         "phosphorylated monomer. Existing CLOCK pairs are already active."
     )
 
 
 nascent = cell.stock(cytosol, "new_bmal1", U)
+phospho = cell.stock(cytosol, "cytosolic_s90_bmal1", U)
 partners = cell.stock(nucleus, "rora_ppargc1a_nrip1_sets", U)
 vacant = cell.stock(nucleus, "arntl_rore", U)
 bound = cell.stock(nucleus, "arntl_rora_sets", U)
@@ -75,7 +76,7 @@ engaged = cell.stock(cytosol, "arntl_ribosomes", U)
 start: dict[Stock, Quantity] = {
     vacant: 0.001 * U, partners: 0 * U, bound: 0 * U, active: 0 * U, clock: 0 * U,
     arntl: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U,
-    nascent: 0 * U,
+    nascent: 0 * U, phospho: 0 * U,
 }
 parts: tuple[Component, ...] = (
     ROREBinding(free=partners, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
@@ -87,7 +88,7 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=nascent).named("translate_arntl"),
     # New BMAL1 can pair with either CLOCK or NPAS2.
     # Lower CK2 leaves new protein exposed to loss before pairing.
-    Bmal1Entry(kinase=ck2.active, before=nascent, after=arntl, atp=ck2.atp_c, adp=ck2.adp_c),
+    Bmal1Entry(kinase=ck2.active, before=nascent, after=phospho, atp=ck2.atp_c, adp=ck2.adp_c),
     RemodelerAccess(pool=nascent).named("nascent_bmal1_access"),
     degradation(nascent, 0.1 / T, source="Assume the same lifetime as nuclear free BMAL1."),
     RemodelerAccess(pool=arntl).named("arntl_access"),
