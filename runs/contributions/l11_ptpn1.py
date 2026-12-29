@@ -23,25 +23,30 @@ class ReceptorReset(Component):
         "from minutes to T. Buffer water and endosomal pH."
     )
     enzyme: Stock = reads_amount(U)
+    inhibited: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
     reset: Stock = reads_amount(U)
     surface: Stock = reads_amount(U)
     retained: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
+    # PMID 11579209 insulin receptor substrate. Assume half residual
+    # activity after AKT phosphorylation for this receptor only.
+    residual = parameter(0.5, within=(0, 1))
     recycling = parameter(1 / T, nonnegative=True)
-    remove = cycle(rate=activity * enzyme * marked,
+    remove = cycle(rate=activity * (enzyme + residual * inhibited) * marked,
                    per_cycle=[move(1, marked, reset), form(1, pi)], publish_extent=True)
     reuse = cycle(rate=recycling * reset,
                   per_cycle=[move(1, reset, surface), form(1, retained)], publish_extent=True)
 
 
 active = cell.stock(cytosol, "er_active_ptpn1", U)
+inhibited = cell.stock(cytosol, "er_ptpn1_ps50", U)
 reset = cell.stock(cytosol, "internalized_dephosphorylated_insr", U)
 retained = cell.stock(cytosol, "endosomal_insulin_equivalents", U)
-route = ReceptorReset(enzyme=active, marked=internal, reset=reset, surface=receptor,
+route = ReceptorReset(enzyme=active, inhibited=inhibited, marked=internal, reset=reset, surface=receptor,
                       retained=retained, pi=phosphate_c)
 supply = synthesis(active, 0 * U / T, source="Optional ER phosphatase pulse.")
 loss = degradation(active, 0.1 / T, source="Borrow PTPRF assumed 10 T lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
-start: dict[Stock, Quantity] = {active: 0 * U, reset: 0 * U, retained: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, inhibited: 0 * U, reset: 0 * U, retained: 0 * U}
