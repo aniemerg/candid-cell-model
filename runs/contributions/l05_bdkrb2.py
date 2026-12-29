@@ -15,6 +15,7 @@ and follow the shared ATP budget during DAG phosphorylation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -73,7 +74,13 @@ response = SurfacePhospholipase(
     occupied=occupied, inactive=inactive, enzyme=plc, substrate=pip2, dag=dag, ip3=ip3,
 )
 kinase = DagPhosphorylation(enzyme=dgka, dag=dag, pa=pa, atp=atp_c, adp=adp_c)
-parts: tuple[Component, ...] = (response, kinase, *(
+# The Ins(1,4,5)P3 declared here is spent by ITPKB in l12_itpkb, by the
+# minor 6-kinase branch of l10_ipmk_five, by the ITPK1 routing of
+# l10_itpk1_branch and now by nuclear entry in l08b_npc_ip3. It had no
+# allocation policy, so those simultaneous draws were unbounded; its
+# one policy belongs here, with the declaration.
+parts: tuple[Component, ...] = (response, kinase,
+    Access(pool=ip3).named("cytosolic_ins_145_p3_access"), *(
     rule for enzyme in (plc, dgka) for rule in (
         synthesis(enzyme, 0.1 * U / T, source="Assume steady delivery of active membrane enzyme."),
         degradation(enzyme, 0.1 / T, source="Synthetic 10 T mean active lifetime."),
