@@ -24,6 +24,7 @@ from runs.contributions.l04_brf1_akt import active as akt
 from runs.contributions.l05_cap import cap
 from runs.contributions.l06_gator import active as mtor
 from runs.contributions.l09_rheb import gap
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -71,5 +72,6 @@ displaced, primed, bound, marked, released = (
 )
 route = CapDerepression(akt=akt, gap=gap, displaced=displaced, mtor=mtor, cap=cap,
                         primed=primed, bound=bound, marked=marked, released=released, atp=atp_c, adp=adp_c)
-parts: tuple[Component, ...] = (route,)
+# Owner policy: lysosomal return (l06_tsc_return) and 14-3-3 capture (l06_ddit4l) both take displaced TSC.
+parts: tuple[Component, ...] = (route, Access(pool=displaced).named("phospho_tsc_off_lysosome_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (displaced, primed, bound, marked, released)}
