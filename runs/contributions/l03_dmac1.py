@@ -10,7 +10,6 @@ retained in mature complex I. ATP5SL and other required inputs are implicit.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
-from runs.contributions.l10_complex_i import partners
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -40,11 +39,12 @@ class DistalArmMaturation(Component):
 factor = cell.stock(matrix, "available_dmac1", U)
 immature = cell.stock(matrix, "complex_i_immature_distal_arm_sets", U)
 bound = cell.stock(matrix, "dmac1_occupied_sites", U)
-assembly = DistalArmMaturation(factor=factor, immature=immature, bound=bound, ready=partners)
+before_a6 = cell.stock(matrix, "dmac1_sets_before_ndufa6", U)
+assembly = DistalArmMaturation(factor=factor, immature=immature, bound=bound, ready=before_a6)
 supply = synthesis(factor, 0.05 * U / T, source="Balance loss at a 0.5 U free factor pool.")
 loss = degradation(factor, 0.1 / T, source="Borrow NDUFA8 free lifetime of 10 T.")
 parts: tuple[Component, ...] = (assembly, supply, loss)
 # Move 1 U of partners to immature for a cohort comparison, holding
 # l10_complex_i.core_supply fixed. Immature + bound + completion extent
-# is conserved. New completions still require both ACP and A8.
-start: dict[Stock, Quantity] = {factor: 0.5 * U, immature: 0 * U, bound: 0 * U}
+# is conserved. New completions still require A6, both ACP and A8.
+start: dict[Stock, Quantity] = {before_a6: 0 * U, factor: 0.5 * U, immature: 0 * U, bound: 0 * U}
