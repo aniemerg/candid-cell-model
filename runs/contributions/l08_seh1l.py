@@ -8,15 +8,15 @@ original contents. The CASTOR1 response uses 1 U GATOR2 as reference.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_castor1 import free
-from runs.contributions.l08_sec13 import sec13, y_set
+from runs.contributions.l08_sec13 import sec13
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
 class Seh1Allocation(Component):
     source = (
-        "Group WDR24, MIOS and WDR59 in a 2:4:2 supply set. Group the "
-        "other Y chains with NUP85. Use 1 T completion at stoichiometric "
+        "Count WDR24, MIOS and WDR59 in a 2:4:2 ratio. Treat "
+        "GATOR2 partners as a supply set. Use 1 T at stoichiometric "
         "free subunit levels for one assembly, collapsing partial "
         "occupancies. Borrow the SEC13 allocation timescale."
     )
@@ -38,11 +38,12 @@ class Seh1Allocation(Component):
 
 
 seh = cell.stock(cytosol, "free_seh1l", U)
-partners = cell.stock(cytosol, "nup85_y_sets_without_seh1l_sec13", U)
+nup85 = cell.stock(cytosol, "free_nup85", U)
+pair = cell.stock(cytosol, "nup85_seh1l", U)
 cages = cell.stock(cytosol, "wdr24_mios_wdr59_sets", U)
-route = Seh1Allocation(seh=seh, sec=sec13, y_partners=partners, gator_partners=cages,
-                       y=y_set, gator=free)
+route = Seh1Allocation(seh=seh, sec=sec13, y_partners=nup85, gator_partners=cages,
+                       y=pair, gator=free)
 parts: tuple[Component, ...] = (route,)
 # Vary SEH1L at fixed SEC13 and partner sets. Track Y completion and Rag
 # reloading. One cage accounts for six SEH1L even after CASTOR1 binding.
-start: dict[Stock, Quantity] = {seh: 0 * U, partners: 0 * U, cages: 0 * U}
+start: dict[Stock, Quantity] = {seh: 0 * U, nup85: 0 * U, pair: 0 * U, cages: 0 * U}
