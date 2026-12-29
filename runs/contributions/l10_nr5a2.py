@@ -43,7 +43,7 @@ class HepaticResponse(Component):
 lrh1 = cell.stock(nucleus, "accessible_nr5a2", U)
 reserve = cell.stock(nucleus, "pml_sumo1_nr5a2", U)
 supply = next(part for part in sterols.parts
-              if isinstance(part, Synthesis) and part.protein is sterols.cyp7a1)
+              if isinstance(part, Synthesis) and part.protein.key == sterols.cyp7a1.key)
 response = HepaticResponse(soluble=lrh1, reserve=reserve, ligase=pias1, donor=charged,
                            spent=free, sumo=released, delivery=supply.produce)
 parts: tuple[Component, ...] = (response,)
