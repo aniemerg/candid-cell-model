@@ -41,7 +41,7 @@ parts: tuple[Component, ...] = (
     APCLoading(dimer=dimer, kit=kit, ready=ready, coactivator=cdc20, competent=active),
     Access(pool=cdc20).named("checkpoint_cdc20_access"),
     *(synthesis(s, 0.1 * U / T, source="Replace 0.1 U/T intact supply with stoichiometric inputs.")
-      for s in (dimer, kit, cdc20)),
+      for s in (dimer, cdc20)),
 )
-# Stable free subunits and a filling delay. Retirement is on assembled APC/C.
+# The kit now arrives through l09_cdc16. Stable free subunits and a filling delay. Retirement is on assembled APC/C.
 start: dict[Stock, Quantity] = {dimer: 0 * U, kit: 0 * U, ready: 0 * U}
