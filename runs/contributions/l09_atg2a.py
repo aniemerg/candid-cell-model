@@ -18,7 +18,8 @@ from runs.protein_turnover import synthesis, degradation
 class PhagophoreTransfer(Component):
     source = (
         "Use freely exposed PI3P as a rapid recruitment signal with "
-        "permissive WIPI supply and negligible occupancy. Borrow PDZD8 "
+        "weak basal tethering and negligible occupancy. Explicit WIPI1 "
+        "tethers use the separate bound carrier pool. Borrow PDZD8 "
         "0.5 U half recruitment and symmetric 0.25/(U T) transfer for "
         "equal effective patch capacities. Assume negligible transit "
         "inventory and no ATP coupling for this lipid."
