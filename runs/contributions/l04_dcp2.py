@@ -16,7 +16,7 @@ All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
-from runs.contributions import l04_dis3l as reverse, translation as tr, l05_dtd1 as products
+from runs.contributions import l05_dtd1 as products
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -96,26 +96,4 @@ start: dict[Stock, Quantity] = {
 }
 
 
-class ALDH2Fate(Component):
-    source = (
-        "R-HSA-429845. Hold one LSM1-7 per decapped body until XRN1 "
-        "returns it. Track body hydrolysates in RNA equivalents and the "
-        "12 A tail from l04_pan2 in AMP units for both directions. "
-        "At 1 U partners borrow the 0.5/T bulk rate and DIS3L split. "
-        "Assume rapid LSM loading with DCP2."
-    )
-    inactive: Stock = reads_amount(U)
-    ring: Stock = reads_amount(U)
-    enzyme: Stock = reads_amount(U)
-    decapped: Stock = reads_amount(U)
-    released: Stock = reads_amount(U)
-    capture = parameter(0.5 / (U * U * T), nonnegative=True)
-    decap = cycle(
-        rate=(1 - reverse.route.fraction) * capture * inactive * enzyme * ring,
-        per_cycle=[spend(1, inactive), spend(1, ring), form(1, decapped), form(1, released)],
-    )
-
-
-parts += (ALDH2Fate(inactive=tr.aldh2_inactive, ring=lsm, enzyme=dcp2,
-                    decapped=aldh, released=cap),)
 start.update({lsm: 1 * U, aldh: 0 * U, done: 0 * U})
