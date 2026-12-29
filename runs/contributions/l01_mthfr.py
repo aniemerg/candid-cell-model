@@ -2,7 +2,7 @@
 
 Each reduced folate retains one carbon. The alternative transfers it into
 dTMP, leaving DHF. Include both products of folate processing alongside
-THF and methylene-THF for folate balance. No DHF recycling in this window.
+THF and methylene-THF for folate balance. l05_dhfr returns DHF to THF.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_shmt1 import methylene
