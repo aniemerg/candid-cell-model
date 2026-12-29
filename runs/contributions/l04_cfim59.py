@@ -4,7 +4,7 @@ hypothesis. Use the additional Pol II cohort in l09_xrn2_pol,
 starting before cleavage instead of after. Debit the polymerase
 from accessibility.free when supplying precursor. No overlap
 with the transcription module's messages. Count one Pol II in
-precursor and both intermediates until transfer to stalled.
+precursor and all intermediates until transfer to stalled.
 Track upstream products separately, with tailing outside the pulse.
 
 Model a homotypic CFIm59 tetramer (two CPSF7 and two NUDT21,
@@ -12,6 +12,13 @@ as for CPSF6 in l04_cfim). Compare CPSF7 at matched dimer for
 CPSF6 assembly, free U2AF and XRN2 engagement. Buffer CstF,
 other accessory proteins and water. Return all recruited factors
 at cleavage. Each cut leaves one RNA with Pol II.
+
+PMID 29276085. CFIm59 RS contacts FIP1 and hyperphosphorylation
+inhibits that contact. Treat assembled CFIm59 as competent. Reserve
+one CPSF with two FIP1 copies (l04_fip1l1), assuming one productive
+interface. Compare available FIP1 at matched CPSF30 and scaffold
+for terminal cleavage versus FOS core assembly. Include docked in
+Pol II, U2AF, CFIm59 and CPSF totals.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_cfim as small, l04_cpsf6 as cpa, l04_u2af as splice
@@ -24,8 +31,10 @@ class TerminalExon(Component):
     source = (
         "Borrow 1 T association at unit inputs from CFIm assembly and "
         "0.5/T escape from CPSF. Assume basal 1/(U T) cleavage and "
-        "twofold enhancement, matching the unit CFIm effect scale in "
-        "l04_cpsf6. Treat CPSF encounters as brief at low RNA load."
+        "brief basal CPSF encounters. Assume docking at 4.5/(U T) "
+        "and cutting at 4/T with 0.5/T escape. At unit CPSF, "
+        "mean time to cut from recruited is 0.5 T including retries "
+        "if CFIm stays, matching the earlier twofold enhancement."
     )
     dimer: Stock = reads_amount(U)
     large: Stock = reads_amount(U)
@@ -36,6 +45,7 @@ class TerminalExon(Component):
     precursor: Stock = reads_amount(U)
     recognized: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     upstream: Stock = reads_amount(U)
     downstream: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
@@ -56,16 +66,22 @@ class TerminalExon(Component):
     basal = cycle(rate=cleavage * enzyme * recognized,
                   per_cycle=[move(1, recognized, downstream), form(1, upstream), form(1, auxiliary)],
                   publish_extent=True)
-    enhanced = cycle(rate=2 * cleavage * enzyme * recruited,
-                     per_cycle=[move(1, recruited, downstream), form(1, upstream),
+    contact = parameter(4.5 / (U * T), nonnegative=True)
+    cutting = parameter(4 / T, nonnegative=True)
+    dock = cycle(rate=contact * enzyme * recruited,
+                 per_cycle=[move(1, recruited, docked), spend(1, enzyme)])
+    disengage = cycle(rate=escape * docked,
+                      per_cycle=[move(1, docked, recruited), form(1, enzyme)])
+    enhanced = cycle(rate=cutting * docked,
+                     per_cycle=[move(1, docked, downstream), form(1, upstream), form(1, enzyme),
                                 form(1, auxiliary), form(1, factor)], publish_extent=True)
 
 
-large, partial, factor, precursor, recognized, recruited, upstream = states = tuple(
+large, partial, factor, precursor, recognized, recruited, docked, upstream = states = tuple(
     cell.stock(nucleus, key, U) for key in (
         "available_cpsf7", "nudt21_dimer_one_cpsf7", "cpsf7_cfim",
         "actb_terminal_pol", "actb_terminal_pol_u2af", "actb_terminal_pol_u2af_cfim59",
-        "actb_terminal_cleaved_upstream",
+        "actb_terminal_pol_u2af_cfim59_cpsf", "actb_terminal_cleaved_upstream",
     )
 )
 parts: tuple[Component, ...] = (
@@ -73,8 +89,10 @@ parts: tuple[Component, ...] = (
     Access(pool=large).named("cpsf7_access"),
     Access(pool=recognized).named("terminal_actb_u2af_access"),
     Access(pool=recruited).named("terminal_actb_cfim59_access"),
-    TerminalExon(dimer=small.dimer, large=large, partial=partial, factor=factor,
+    Access(pool=docked, ceiling=5 / T).named("terminal_actb_fip1_access"),
+    TerminalExon(docked=docked, dimer=small.dimer, large=large, partial=partial, factor=factor,
                  auxiliary=splice.free_u2af, enzyme=cpa.complete, precursor=precursor,
                  recognized=recognized, recruited=recruited, upstream=upstream, downstream=stalled),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
