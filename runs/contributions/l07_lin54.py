@@ -26,6 +26,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation
 
 
 class ChrAssembly(BAF45Binding):
@@ -53,5 +54,10 @@ parts: tuple[Component, ...] = (
                 available=active, message=message).named("ccnb2_template"),
     tr.MessageDecay(message=message, inactive=inactive).named("ccnb2_decay"),
     tr.Translation(message=message, free=tr.free, engaged=busy, product=cyclin).named("translate_ccnb2"),
+    # Free MYBL2 gained a source with the MYBL2 gene of l04_mybl2_npm1,
+    # so it needs a loss. One owner, here with the stock.
+    degradation(myb, 0.1 / T, source=(
+        "Assume a 10 T lifetime for free MYBL2, the value other free "
+        "nuclear factors use. Promoter-bound and ZMYM2-held MYBL2 is exempt.")),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*nuclear, *cyt)}
