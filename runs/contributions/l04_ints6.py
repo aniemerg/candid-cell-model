@@ -10,7 +10,14 @@ snRNA-bound states. These units are unavailable to U1/U2
 processing or unassisted termination until dissociation.
 
 On this subpopulation account for a single CDK9 substrate phosphate
-before escape. PP2A can reverse it and recycle the paused polymerase.
+before escape. PMID 38570683 supports nascent RNA cleavage
+and Pol II release by Integrator. Resolve a fraction of resets on
+INTS12-bearing INTAC into termination. Assume equal partition and
+1 T between phosphate release and cleavage. No direct catalysis
+by INTS12. Each committed particle holds a Pol II and a whole
+INTAC. One aborted transcript equivalent counts the two cleavage
+fragments together. Compare INTS12 input at matched INTS6 for Pol II
+reuse versus pause recovery. Unprimed termination stays in l06_wdr73.
 A successful escape retains phosphate outside tracking as in the
 background productive pool. Compare 0 and 0.25 U INTS6 at matched
 Integrator for snRNA capture, productive Pol II and ACTB precursor.
@@ -60,7 +67,17 @@ class PauseOpposition(Component):
                   per_cycle=[spend(1, assembled), form(1, integrator), form(1, adaptor), form(1, core), form(1, module)])
     mark = cycle(rate=_transfer * atp / (atp + 1 * U),
                  per_cycle=[move(1, paused, primed), move(1, atp, adp)])
-    reset = cycle(rate=removal * assembled * primed,
+    committed: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    aborted: Stock = reads_amount(U)
+    fraction = parameter(0.5, within=(0, 1))
+    cutting = parameter(1 / T, nonnegative=True)
+    commit = cycle(rate=fraction * removal * assembled * primed,
+                   per_cycle=[move(1, primed, committed), spend(1, assembled), form(1, pi)])
+    terminate = cycle(rate=cutting * committed,
+                      per_cycle=[move(1, committed, free), form(1, assembled), form(1, aborted)],
+                      publish_extent=True)
+    reset = cycle(rate=(1 - fraction) * removal * assembled * primed,
                   per_cycle=[move(1, primed, paused), form(1, pi)], publish_extent=True)
     release = flow(source=primed, target=productive, rate=escape * primed)
 
@@ -68,10 +85,17 @@ class PauseOpposition(Component):
 adaptor = cell.stock(nucleus, "available_ints6", U)
 assembled = cell.stock(nucleus, "ints6_integrator_pp2a", U)
 primed = cell.stock(nucleus, "ints6_pause_cdk9_p", U)
+committed = cell.stock(nucleus, "intac_pol_ii_after_reset", U)
+aborted = cell.stock(nucleus, "intac_aborted_transcript_equivalents", U)
+from runs.contributions.l09_turnover import Access
+
 parts: tuple[Component, ...] = (
-    PauseOpposition(direct=pol.elongation.release, adaptor=adaptor, integrator=nuclease.active, core=phosphatase.core,
+    Access(pool=assembled).named("intac_pause_access"),
+    PauseOpposition(committed=committed, free=pol.free, aborted=aborted,
+                    direct=pol.elongation.release, adaptor=adaptor, integrator=nuclease.active, core=phosphatase.core,
                     assembled=assembled, module=shoulder, kinase=pol.active_t2b, paused=pol.paused, primed=primed,
                     productive=pol.productive, atp=pol.atp_c, adp=pol.adp_c, pi=pol.phosphate_c),
 )
-start: dict[Stock, Quantity] = {adaptor: 0 * U, assembled: 0 * U, primed: 0 * U}
+start: dict[Stock, Quantity] = {committed: 0 * U, aborted: 0 * U, adaptor: 0 * U, assembled: 0 * U, primed: 0 * U}
+
 
