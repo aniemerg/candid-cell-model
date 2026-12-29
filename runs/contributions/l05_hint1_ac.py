@@ -3,7 +3,13 @@ chains. PMID 32636443 supports weaker MITF association after
 acetylation in human cell lines. Transfer only that direction to the
 optional melanocyte pulse. Assume equal effective rates for successive
 transfers and resolve the two endpoint binding states. Omit intermediate
-binding, nuclear return and deacetylation during this short comparison.
+binding and nuclear return during this short comparison.
+
+R-HSA-9825772. PMID 32636443 supports SIRT1 removal. Assume each
+free dimer can step backward at the nuclear H4 rate, with buffered
+water, one NAD to nicotinamide and O-acetyl-ADP-ribose per reversal.
+Compare MITF retention and histone access at fixed HINT1 and varying
+NAD. No conversion of total hepatocyte HINT1 into nuclear dimers.
 
 At positive import compare MITF access to PMEL and cytosolic AMP
 production with limited versus abundant donor. Each nuclear dimer
@@ -12,6 +18,7 @@ to CoA transfers per fully marked pair, with marks retained on binding.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l05_mitf as mitf
+from runs.contributions import l07_sirt1 as sirt
 from runs.contributions.l07_hint1 import enzyme
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -42,7 +49,14 @@ class HintWriter(mitf.transfer.K18Writing):
     source = "Use shared K18 illustrative scale, one donor per step."
 
 
-chain = tuple(cell.stock(nucleus, "hint1_dimer_ac_" + str(i), U) for i in range(5))
+class HintReset(sirt.H4K16Turnover):
+    source = "R-HSA-9825772. Borrow 0.5/(U^2 T) per free dimer regardless of mark count."
+
+ /    HintRetention(pair=chain[0]/i
+    *(HintReset(enzyme=sirt.sirt1, modified=chain[i], available=chain[i-1], cofactor=sirt.nad,
+                released=sirt.nicotinamide, acetyl_product=sirt.acetyl_adpr).named("hint1_reset_" + str(i))
+      for i in range(1, 5)),
+    *(Access(pool=chain[i]).named("hint1_ac_access_" + str(i)) for i in range(1, 5)),chain = tuple(cell.stock(nucleus, "hint1_dimer_ac_" + str(i), U) for i in range(5))
 plain = cell.stock(nucleus, "hint1_mitf", U)
 marked = cell.stock(nucleus, "hint1_ac4_mitf", U)
 entry = HintImport(sites=enzyme, nuclear=chain[0])
