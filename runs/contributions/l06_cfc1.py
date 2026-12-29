@@ -35,5 +35,7 @@ parts: tuple[Component, ...] = (
     Access(pool=ref.ligand).named("external_nodal_access"),
     Access(pool=pair).named("cfc1_alk4_access"),
     Access(pool=assembled).named("cfc1_complex_access"),
+    # Owner policy for free CFC1, taken by ALK4 pairing here and by LEFTY in l05_lefty1_cfc1.
+    Access(pool=free).named("surface_cfc1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
