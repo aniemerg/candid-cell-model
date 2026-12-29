@@ -9,6 +9,7 @@ that active unit. ER pools follow the common cytosol ledger convention.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation
@@ -53,7 +54,12 @@ loss = degradation(enzyme, 0.1 / T, source="Assume stabilized complex lifetime o
 transferase = SecondMannoseTransfer(
     enzyme=enzyme, donor=donor, acceptor=acceptor, modified=modified, dag=dag,
 )
-parts: tuple[Component, ...] = (supply, decay, loss, transferase)
+# One policy for the ER luminal PE donor, spent by this transfer and by
+# the SAMD8 ceramide phosphoethanolamine route (l06_samd8).
+parts: tuple[Component, ...] = (
+    supply, decay, loss, transferase,
+    Access(pool=donor).named("er_luminal_diacyl_pe_access"),
+)
 # Supply a message pulse to draw on shared ribosomes and convert the
 # initial equivalent amounts of GPI precursor and ER donor.
 start: dict[Stock, Quantity] = {
