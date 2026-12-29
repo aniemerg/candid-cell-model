@@ -15,8 +15,8 @@ from runs.nuclear_inventory import cell, nucleus
 
 class CapRetention(InhibitorBinding):
     source = (
-        "Assume one available PIP30 per capped core with permissive "
-        "phosphorylation. Match PA28γ 1 T unit encounter and 2 T "
+        "Assume one available PIP30 per capped core, already carrying "
+        "the CK2 phosphates of l09_pip30_ck2. Match PA28γ 1 T unit encounter and 2 T "
         "residence. Require PIP30 release before cap dissociation."
     )
 
