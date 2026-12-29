@@ -14,6 +14,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_asap1_fip3 import asap
 from runs.contributions.l01_parva_pxn import pxn
 from runs.contributions.l07_esbaf45 import BAF45Binding
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -32,5 +33,7 @@ reps, masked, held = states = tuple(cell.stock(cytosol, name, U) for name in (
 parts: tuple[Component, ...] = (
     AsapPartition(scaffold=asap, partner=reps, assembled=masked).named("reps2_asap1"),
     AsapPartition(scaffold=asap, partner=pxn, assembled=held).named("asap1_pxn"),
+    # ASAP1 here and RalBP1 in l12b_reps2_rala both draw on free REPS2.
+    Access(pool=reps).named("available_reps2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
