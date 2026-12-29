@@ -3,7 +3,8 @@ switch. PMID 11604405 reports about tenfold lower syntaxin binding
 after PKA phosphorylation in exocytosis work including chromaffin
 cells. Select STX1A in the neuronal terminal model. Assume an
 accessible vesicle-associated CSP cohort and exclusive syntaxin
-occupancy relative to SNARE templating. HSC70 effects omitted.
+occupancy relative to SNARE templating. HSPA8 chaperoning of SNAP25
+by both free forms is in l02_dnajc5_snap25.
 
 At matched SNAP25 and VAMP2, vary active PKA and compare Munc18
 templating. Both complexes retain one syntaxin and one CSP. Each
