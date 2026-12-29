@@ -11,7 +11,7 @@ from runs.contributions.l09_dcn_mmp7 import DecorinMobilization, dcn, complexed,
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import degradation
 
 
 active = cell.stock(cytosol, "extracellular_active_mmp3", U)
@@ -25,7 +25,7 @@ parts: tuple[Component, ...] = (
     DecorinMobilization(enzyme=active, free=dcn, complexed=complexed, ligand=ligand,
                         fragments=fragments).named("dcn_mmp3"),
     Access(pool=active).named("matrix_mmp3_access"),
-    synthesis(active, 0 * U / T, source="Optional extracellular active enzyme input."),
+    # Mature input comes through l06_mmp3 autocleavage.
     degradation(active, 0.05 / T, source="Borrow MMP12 free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, held, fragments)}
