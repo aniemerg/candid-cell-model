@@ -46,6 +46,8 @@ vacant, site, adaptor, held = states = tuple(
 )
 parts: tuple[Component, ...] = (
     TcfOccupancy(inhibitor=vacant, partner=tcf, bound=site),
+    # TCF7L2 here and TCF7L1 in l04_tcf7l1_wnt draw on the same vacant sites.
+    Access(pool=vacant).named("tbl_wnt_vacant_access"),
     Access(pool=site).named("tbl_wnt_tcf_access"),
     TblRecruitment(site=site, beta=client, adaptor=adaptor, held=held),
     # The Wnt site and the ABCB4 PPARA site in l04_abcb4_ppara draw on one adaptor pool.
