@@ -12,6 +12,7 @@ nor timing was measured. Conserve the supplied release factor over 4 T.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l07_sl1 as pol
 from runs.contributions import l10_exchange as energy, l10_nak as ions
+from runs.contributions.l09_turnover import Access
 from runs.protein_turnover import degradation, synthesis
 from runs.nuclear_inventory import cell, nucleus
 
@@ -44,7 +45,10 @@ extended = cell.stock(nucleus, "extended_47s_from_ptrf", U)
 release = TerminalRelease(
     factor=factor, productive=pol.productive, bound=bound, free=pol.pol1_free, precursor=extended,
 )
-parts: tuple[Component, ...] = (release,)
+# Free nuclear PTRF is drawn by this channel and by the TTF1-paused
+# complex in l06_ttf1, which holds one PTRF per docked complex, so its
+# one policy is published here with the declaration.
+parts: tuple[Component, ...] = (release, Access(pool=factor).named("nuclear_ptrf_access"))
 # No added nuclear pulse by default. Endogenous partition is unknown.
 start: dict[Stock, Quantity] = {factor: 0 * U, bound: 0 * U}
 
