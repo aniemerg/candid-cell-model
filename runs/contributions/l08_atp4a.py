@@ -9,14 +9,16 @@ PMID 12840026 and PMC5625048 support PKA-dependent ezrin S66
 phosphorylation and pump targeting. Isolate membrane-docked ezrin
 before T567 marking. Each S66-marked unit retains one PIP2 and one
 ATP-derived phosphate. Assume permissive ACAP4 machinery. Compare
-potassium use by the Na/K pump with equal reserve and varied PKIG.
+luminal potassium use with equal reserve and varied PKIG. Separate
+canalicular contents from the basolateral NHE4 and Na/K pump bath.
+Assume an initial 2 U luminal K pulse and count only new acid.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l01_ezrin import docked
 from runs.contributions.l03_pkig import active as pka
 from runs.contributions.l08_atp12a import (
-    ApicalPotassiumPump, adp_c, atp_c, h_in, h_out, phosphate_c, potassium_in, potassium_out,
+    ApicalPotassiumPump, adp_c, atp_c, h_in, phosphate_c, potassium_in,
 )
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -51,6 +53,8 @@ surface = cell.stock(cytosol, "apical_atp4a_atp4b", U)
 marked = cell.stock(cytosol, "ezrin_pip2_pser66", U)
 targeting = GastricTargeting(kinase=pka, scaffold=docked, marked=marked, donor=atp_c,
                              spent=adp_c, reserve=reserve, surface=surface)
+h_out = cell.stock(cytosol, "gastric_lumen_secreted_protons", U)
+potassium_out = cell.stock(cytosol, "gastric_lumen_potassium", U)
 pump = ApicalPotassiumPump(sites=surface, hi=h_in, ho=h_out, ki=potassium_in, ko=potassium_out,
                            atp=atp_c, adp=adp_c, pi=phosphate_c).named("gastric_atp4a")
 parts: tuple[Component, ...] = (
@@ -59,4 +63,5 @@ parts: tuple[Component, ...] = (
     *(degradation(state, 0.1 / T, source="Borrow ATP12A turnover for both pump locations.")
       for state in (reserve, surface)),
 )
-start: dict[Stock, Quantity] = {reserve: 0 * U, surface: 0 * U, marked: 0 * U}
+start: dict[Stock, Quantity] = {reserve: 0 * U, surface: 0 * U, marked: 0 * U,
+                                h_out: 0 * U, potassium_out: 2 * U}
