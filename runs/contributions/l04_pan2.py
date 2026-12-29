@@ -24,7 +24,7 @@ from runs.contributions.l10_smg7 import pop2
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import aldh2_mrna, cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class InitialShortening(Component):
@@ -86,7 +86,6 @@ parts: tuple[Component, ...] = (
     route,
     Access(pool=pop2).named("mobile_pop2_access"),
     TailAdaptor(free=pop2, factor=btg2, bound=bound),
-    synthesis(active, 0.1 * U / T, source="Assume balanced delivery of assembled PAN2-PAN3."),
     degradation(active, 0.1 / T, source="Borrow 10 T free TENT4A lifetime."),
 )
 start: dict[Stock, Quantity] = {btg2: 0 * U, bound: 0 * U, active: 1 * U, trimmed: 0 * U}
