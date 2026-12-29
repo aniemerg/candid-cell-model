@@ -3,8 +3,8 @@
 R03 Q96EB6, GO:0046970 definition and IDA 606653 give the reaction.
 Nuclear localization is supported by IDA 606863. Access to the same H4
 cohort, mass action, rate and amounts are illustrative. Water is buffered.
-The closed NAD+ cohort starts oxidized, with products counted from this
-interval onward. This describes only the portion assigned to this reaction.
+The nuclear NAD+ cohort starts oxidized, with products counted from this
+interval onward. NAD exchanges with cytosol in l07_nad_pore and is shared with salvage.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
