@@ -1,40 +1,63 @@
-"""P42765 267312 (GO:0003988, IDA), HMDBP00031 mitochondrial
-3-ketoacyl-CoA thiolase. Select a C8 substrate from the existing
-ECHS1/HSD17B10 route. Resolve the thiolytic direction during oxidation,
-not hydrolysis. Keep the shortened C6 thioester separate from acyl-ACP.
-Two CoA moieties enter and leave each event. Citrate synthesis releases
-one of them back to the free pool.
+"""Q16836 RHEA:22432. Forward HADH oxidation before thiolysis.
+
+At pH 5 the reported acetoacetyl-CoA Km is 34.5 micromolar
+(PMID 10231530). The 24.2 micromolar NADH Km (PMID 16725361) also
+concerns a reverse substrate. Neither sets a forward rate. Select
+dilute matrix C4 and C8 (3S) thioesters, buffer protons and water.
+C8 product enters the single ACAA2 route in l09_echs1. Use its
+existing C6 output and enzyme rather than supplying another copy.
+C4 product enters ACAT1. Both branches also supply complex I.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l03_pdk4 import coa, acetyl_coa
-from runs.contributions.l10_hsd17b10 import keto
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l09_echs1 import active, shortened as hexanoyl
+from runs.contributions.l10_hsd17b10 import MediumChainOxidation, echs1, hydroxy, keto
+from runs.contributions.l10_oxct2 import acetoacetyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class MediumChainThiolysis(Component):
+class ShortChainOxidation(MediumChainOxidation):
     source = (
-        "P42765. Assume dilute substrates, one active unit turning over "
-        "0.5 U/T at unit inputs, matching the citrate synthase scale. "
-        "Compare withdrawal of this route at fixed pyruvate supply."
+        "P30084 ECHS1 hydration of crotonyl-CoA, Q16836 HADH oxidation. "
+        "Borrow C8 hydration and oxidation scales of 1/T and 0.5/T at "
+        "unit inputs. Retain both enzymes over each transfer."
+    )
+
+
+class AlternateOctanoylOxidation(Component):
+    source = (
+        "Assume the C4 turnover scale for the medium-chain substrate "
+        "and low site occupancy. Share C8 with HSD17B10 under a 2/T "
+        "ceiling, twice the joint unit-input hazard."
     )
     enzyme: Stock = reads_amount(U)
-    c8: Stock = reads_amount(U)
-    free: Stock = reads_amount(U)
-    c6: Stock = reads_amount(U)
-    c2: Stock = reads_amount(U)
+    hydroxy: Stock = reads_amount(U)
+    keto: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
-    cleave = cycle(rate=activity * enzyme * c8 * free,
-                   per_cycle=[spend(1, c8), spend(1, free), form(1, c6), form(1, c2)],
-                   publish_extent=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(hydroxy, capacity=ceiling * hydroxy, grant=proportional)
+    oxidize = cycle(
+        rate=activity * enzyme * hydroxy * oxidized,
+        per_cycle=[spend(1, hydroxy), spend(1, oxidized), form(1, keto), form(1, reduced)],
+        publish_extent=True,
+    )
 
 
-active = cell.stock(matrix, "active_acaa2", U)
-hexanoyl = cell.stock(matrix, "hexanoyl_coa", U)
-reaction = MediumChainThiolysis(enzyme=active, c8=keto, free=coa, c6=hexanoyl, c2=acetyl_coa)
-supply = synthesis(active, 0.1 * U / T, source="Assume steady matrix delivery at unit capacity.")
-loss = degradation(active, 0.1 / T, source="Borrow illustrative HSD17B10 lifetime of 10 T.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
-start: dict[Stock, Quantity] = {active: 1 * U, hexanoyl: 0 * U}
+hadh = cell.stock(matrix, "active_hadh_dimer", U)
+crotonyl = cell.stock(matrix, "crotonyl_coa", U)
+c4 = cell.stock(matrix, "hydroxybutyryl_coa_3s", U)
+short = ShortChainOxidation(hydratase=echs1, enzyme=hadh, enoyl=crotonyl,
+                            hydroxy=c4, keto=acetoacetyl, oxidized=nad, reduced=nadh)
+medium = AlternateOctanoylOxidation(enzyme=hadh, hydroxy=hydroxy, keto=keto,
+                                    oxidized=nad, reduced=nadh)
+parts: tuple[Component, ...] = (
+    short, medium,
+    synthesis(hadh, 0.1 * U / T, source="Assume balanced import and dimer assembly."),
+    degradation(hadh, 0.1 / T, source="Borrow HSD17B10 lifetime of 10 T."),
+)
+start: dict[Stock, Quantity] = {hadh: 1 * U, crotonyl: 0 * U, c4: 0 * U}
