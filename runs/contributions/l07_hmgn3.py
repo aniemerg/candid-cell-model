@@ -67,5 +67,5 @@ parts: tuple[Component, ...] = (
     NucleosomeContact(reader=a, free=free, bound=bound_a).named("hmgn3a"),
     NucleosomeContact(reader=b, free=free, bound=bound_b).named("hmgn3b"),
     RemodelerAccess(pool=free).named("hmgn_contact_access"),
-    RemodelerAccess(pool=l07_tftc.k14_free).named("k14_access"), writer,
+    writer,  # l05_brpf3 already allocates this shared K14 substrate.
 )
