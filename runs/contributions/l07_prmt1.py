@@ -30,8 +30,6 @@ class TypeITransfer(SmTransfer):
 active = cell.stock(nucleus, "active_prmt1_sites", U)
 asymmetric = cell.stock(nucleus, "h4r3_me2a", U)
 parts: tuple[Component, ...] = (
-    *(TypeITransfer(enzyme=active, donor=sam, spent=sah, substrate=x, product=y).named(name)
-      for x, y, name in ((bare, mono, "prmt1_r3_first"), (mono, asymmetric, "prmt1_r3_second"))),
     RemodelerAccess(pool=bare).named("h4r3_free_access"),
     RemodelerAccess(pool=mono).named("h4r3_mono_access"),
     synthesis(active, 0 * U / T, source="Optional nuclear PRMT1 pulse."),
