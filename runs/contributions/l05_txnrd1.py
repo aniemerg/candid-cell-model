@@ -18,6 +18,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c
 
 
@@ -61,8 +62,13 @@ dadp = cell.stock(cytosol, "dadp", U)
 restore = ThioredoxinReduction(enzyme=dimer, oxidized=oxidized, reduced=reduced,
                                nadph=nadph, nadp=nadp)
 consume = ADPReduction(enzyme=rnr, oxidized=oxidized, reduced=reduced, adp=adp_c, dadp=dadp)
+# The reduced thioredoxin declared here is spent by this ADP reduction and by
+# every other reduction that runs on it: UDP in l10_rnr_udp, GDP in
+# l05_rnr_gdp and the M1M2B form in l10_m1m2b_thioredoxin. It had no
+# allocation policy; give it the one it needs here, where it is declared.
+# The 2/T ceiling is synthetic, matching the Access default used elsewhere.
 parts: tuple[Component, ...] = (
-    restore, consume,
+    restore, consume, Access(pool=reduced).named("txn_dithiol_access"),
     synthesis(dimer, 0.05 * U / T, source="Assume balanced delivery of assembled dimer at 0.5 U."),
     degradation(dimer, 0.1 / T, source="Assume 10 T active lifetime."),
     synthesis(rnr, 0.01 * U / T, source="Assume small 0.1 U ADP-selective steady pool."),
