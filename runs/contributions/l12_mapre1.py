@@ -12,6 +12,7 @@ No polymer consumption, stepping or duplicate delivery.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l06_ift74 import polymer
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dynactin import dynein, dynactin, bicd2, active
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,5 +57,10 @@ eb1, clip, pair, loaded = (
 parts: tuple[Component, ...] = (
     TipCapture(eb1=eb1, clip=clip, lattice=polymer, pair=pair, scaffold=dynactin,
                loaded=loaded, motor=dynein, adaptor=bicd2, assembled=active),
+    # The free EB1 dimer pool is spent by CLIP-170 capture here and by
+    # l12_knstrn, l01_kif18b, l02_cep43_eb1, l01_map1b_eb, l01_gas2l2 and
+    # l12_dsn1_knstrn. It had no allocation policy; its owner carries the
+    # one policy, at the same 2/T ceiling as the pair and loaded shares.
+    Access(pool=eb1).named("mapre1_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (eb1, clip, pair, loaded)}
