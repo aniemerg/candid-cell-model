@@ -17,7 +17,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class MitoticWeeOne(NuclearWeeTwo):
     source = (
-        "P30291 RHEA:10596, PMID 7743995, R-HSA-69195. Nuclear WEE1 "
+        "P30291 RHEA:10596, PMID 7743995, R-HSA-170070. Nuclear WEE1 "
         "Tyr15 transfer. Assume WEE2 unit-rate scale and rapid ATP "
         "exchange. Retain inhibited complexes in nucleus over this pulse."
     )
