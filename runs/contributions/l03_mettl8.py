@@ -32,7 +32,13 @@ class ThrMethylation(Component):
 
 class ThrElongation(Component):
     source = (
-        "Borrow matrix RARS2 charging and elongation scales with buffered GTP. "
+        "Q9BW92 PMID 26811336 WT human mtThrRS. Activation: Thr Km "
+        "2.5 mM, kcat 5.8/s. Aminoacylation: tRNA Km 1.1 micromolar, "
+        "kcat 0.061/s. Use separate illustrative half points of 1 U, "
+        "not a common molar calibration. Borrow only the fast activation "
+        "ordering. Assume 2/T activation versus 0.5/T transfer to resolve "
+        "both stages. ATP half response assumed 1 U. Count active sites "
+        "in competent dimers, with bound enzyme protected. Buffer GTP. "
         "Hypothetical demand after the EARS2 step. Use 80 percent relative "
         "decoding without m3C32 as sensitivity assumption, no absolute block."
     )
@@ -48,17 +54,30 @@ class ThrElongation(Component):
     ribosomes: Stock = reads_amount(U)
     peptide: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    activity = parameter(0.1 / (U * U * U * T), nonnegative=True)
+    activated: Stock = reads_amount(U)
+    half_thr = parameter(1 * U, nonnegative=True)
+    half_rna = parameter(1 * U, nonnegative=True)
+    activation = parameter(2 / T, nonnegative=True)
+    activity = parameter(0.5 / T, nonnegative=True)
+    limit = parameter(3 / T, nonnegative=True)
+    free_access = share(ligase, capacity=limit * ligase, grant=proportional)
+    choice = share(activated, capacity=limit * activated, grant=proportional)
+    activate = cycle(
+        rate=activation * ligase * thr / (half_thr + thr) * atp / (1 * U + atp),
+        per_cycle=[spend(1, ligase), spend(1, thr), spend(1, atp),
+                   form(1, activated), form(1, diphosphate)],
+        publish_extent=True,
+    )
     decode = parameter(1 / (U * U * T), nonnegative=True)
     relative = parameter(0.8, nonnegative=True)
-    _charge = activity * ligase * thr * atp
+    _charge = activity * activated / (half_rna + bare + modified)
     _extend = decode * ribosomes * peptide
     load_bare = cycle(rate=_charge * bare,
-        per_cycle=[spend(1, thr), spend(1, atp), spend(1, bare), form(1, first),
-                   form(1, monophosphate), form(1, diphosphate)])
+        per_cycle=[spend(1, activated), form(1, ligase), spend(1, bare), form(1, first),
+                   form(1, monophosphate)], publish_extent=True)
     load_modified = cycle(rate=_charge * modified,
-        per_cycle=[spend(1, thr), spend(1, atp), spend(1, modified), form(1, second),
-                   form(1, monophosphate), form(1, diphosphate)])
+        per_cycle=[spend(1, activated), form(1, ligase), spend(1, modified), form(1, second),
+                   form(1, monophosphate)], publish_extent=True)
     slow = cycle(rate=_extend * first * relative,
         per_cycle=[spend(1, first), spend(1, peptide), form(1, bare), form(1, product)],
         publish_extent=True)
@@ -68,6 +87,7 @@ class ThrElongation(Component):
 
 
 active = cell.stock(matrix, "active_mettl8", U)
+activated = cell.stock(matrix, "tars2_thr_amp", U)
 tars = cell.stock(matrix, "active_tars2", U)
 sam = cell.stock(matrix, "sam", U)
 sah = cell.stock(matrix, "sah", U)
@@ -78,7 +98,7 @@ second = cell.stock(matrix, "thr_trna_thr_m3c", U)
 thr = cell.stock(matrix, "threonine", U)
 product = cell.stock(matrix, "thr_extended_peptide", U)
 writer = ThrMethylation(enzyme=active, bare=bare, modified=modified, sam=sam, sah=sah)
-extension = ThrElongation(ligase=tars, thr=thr, atp=atp_m, monophosphate=amp, diphosphate=ppi,
+extension = ThrElongation(activated=activated, ligase=tars, thr=thr, atp=atp_m, monophosphate=amp, diphosphate=ppi,
                           bare=bare, modified=modified, first=first, second=second,
                           ribosomes=small, peptide=extended, product=product)
 parts: tuple[Component, ...] = (writer, extension, *(
@@ -87,8 +107,10 @@ parts: tuple[Component, ...] = (writer, extension, *(
         degradation(enzyme, 0.05 / T, source="Borrow illustrative RARS2 20 T lifetime."),
     )
 ))
+# PPi excess over AMP in this route equals occupied TARS2 sites.
+# Vary free RNA at fixed Thr to delay enzyme recycling and extension.
 # Unit immature cohort with matched SAM. Supply a Thr pulse for charging.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, tars: 1 * U, sam: 1 * U, sah: 0 * U, bare: 1 * U, modified: 0 * U,
+    active: 1 * U, activated: 0 * U, tars: 1 * U, sam: 1 * U, sah: 0 * U, bare: 1 * U, modified: 0 * U,
     first: 0 * U, second: 0 * U, thr: 0 * U, product: 0 * U,
 }
