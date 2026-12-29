@@ -6,6 +6,7 @@ for a biosynthetic pulse. Neither choice estimates endogenous abundance.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_cargo import surface
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -65,5 +66,12 @@ outbound = cell.stock(cytosol, "golgi_bound_surface_protein", U)
 golgi = cell.stock(cytosol, "golgi_surface_protein", U)
 export = Budding(cargo=er, capacity=free, loaded=loaded, outbound=outbound, arrived=golgi)
 delivery = SurfaceDelivery(arrived=golgi, exposed=surface)
-parts: tuple[Component, ...] = (export, delivery)
+parts: tuple[Component, ...] = (
+    export, delivery,
+    # Many export routes bud against this one capacity pool (this cohort, the
+    # SEC24C/D Q-set and cargo routes, and the per-cargo Budding instances in
+    # other contributions). It carried no allocation policy, so simultaneous
+    # demands were unbounded; the owner holds the single ceiling for it.
+    Access(pool=free).named("copii_capacity_access"),
+)
 start: dict[Stock, Quantity] = {er: 0 * U, free: 1 * U, loaded: 0 * U, outbound: 0 * U, golgi: 0 * U}
