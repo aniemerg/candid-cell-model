@@ -11,7 +11,7 @@ is implicit. Allocate up to 0.001 U of background Pol II weight.
 
 Supply 1 U competent sets with 1 U free CLOCK. Compare finite p300
 with and without competing sites. The induced transcript loads common
-ribosomes. Completed BMAL1 enters the nucleus and pairs with CLOCK
+ribosomes. CK2-modified BMAL1 enters the nucleus and pairs with CLOCK
 (CPX-3229) to supply l07_clock and l04_bmal1. Assume stable heterodimer
 on the short observation window. Each dimer counts once against each
 partner, including any pre-existing active pulse.
@@ -26,6 +26,7 @@ from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
+from runs.contributions import l06_cdh1_ck2 as ck2
 
 
 class ROREBinding(PromoterBinding):
@@ -50,6 +51,18 @@ class ClockPairing(Component):
                  per_cycle=[spend(1, clock), spend(1, arntl), form(1, pair)], publish_extent=True)
 
 
+class Bmal1Entry(ck2.CadherinTailTransfer):
+    source = (
+        "R-HSA-9922990. PMID 19330005 links CK2alpha-dependent Ser90 "
+        "phosphorylation to mammalian BMAL1 nuclear accumulation. Treat "
+        "cytosolic CK2 as alpha competent. Borrow its 1/T unit-kinase "
+        "ceiling and 1 U ATP midpoint. Lump rapid import with transfer "
+        "and track only this productive entry route. Nuclear arntl denotes "
+        "phosphorylated monomer. Existing CLOCK pairs are already active."
+    )
+
+
+nascent = cell.stock(cytosol, "new_bmal1", U)
 partners = cell.stock(nucleus, "rora_ppargc1a_nrip1_sets", U)
 vacant = cell.stock(nucleus, "arntl_rore", U)
 bound = cell.stock(nucleus, "arntl_rora_sets", U)
@@ -62,6 +75,7 @@ engaged = cell.stock(cytosol, "arntl_ribosomes", U)
 start: dict[Stock, Quantity] = {
     vacant: 0.001 * U, partners: 0 * U, bound: 0 * U, active: 0 * U, clock: 0 * U,
     arntl: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U,
+    nascent: 0 * U,
 }
 parts: tuple[Component, ...] = (
     ROREBinding(free=partners, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
@@ -70,7 +84,12 @@ parts: tuple[Component, ...] = (
     ArntlOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=active, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("arntl_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=engaged, product=arntl).named("translate_arntl"),
+    tr.Translation(message=message, free=tr.free, engaged=engaged, product=nascent).named("translate_arntl"),
+    # PER2 remains the representative of the shared PER family output.
+    # Lower CK2 leaves new protein exposed to loss before pairing.
+    Bmal1Entry(kinase=ck2.active, before=nascent, after=arntl, atp=ck2.atp_c, adp=ck2.adp_c),
+    RemodelerAccess(pool=nascent).named("nascent_bmal1_access"),
+    degradation(nascent, 0.1 / T, source="Assume the same lifetime as nuclear free BMAL1."),
     RemodelerAccess(pool=arntl).named("arntl_access"),
     degradation(arntl, 0.1 / T, source="Borrow free MNT 10 T lifetime."),
     ClockPairing(clock=clock, arntl=arntl, pair=clock_bmal1),
