@@ -68,3 +68,21 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=mixed_ck2).named("mixed_ck2_access"),
     assembly, recruitment, writer,
 )
+
+
+def activating_variant(
+    accession: str, scaffold: Stock, partner: Stock, kinase_set: Stock,
+    vacant: Stock, occupied: Stock,
+) -> tuple[Component, ...]:
+    """One stable CK2-containing cohort with the same p300 access and rates."""
+    return (
+        VariantAssembly(
+            available=scaffold, partner=partner, ck2=kinase_set, variant=vacant,
+        ).named("assemble_" + accession),
+        Yaf2Recruitment(
+            available=a.p300, complex_site=vacant, recruited=occupied,
+        ).named("capture_" + accession),
+        a.Auts2Acetylation(
+            catalyst=occupied, available=unmarked, product=acetylated,
+        ).named("write_" + accession),
+    )
