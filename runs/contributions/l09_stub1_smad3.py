@@ -50,6 +50,10 @@ parts: tuple[Component, ...] = (
     ChipSmadThree(free=ligase, client=plain, complexed=held, donor=donor,
                   tagged=tagged).named("l09b_stub1_smad3"),
     Access(pool=held).named("l09b_stub1_smad3_access"),
+    # Tagged SMAD3 is now drawn by both fates in l09b_smad3_proteasome
+    # (proteasomal loss and chain removal), so its one shared policy belongs
+    # here with the declaration.
+    Access(pool=tagged).named("l09b_stub1_tagged_smad3_access"),
 )
 # Held counts one SMAD3 and one STUB1, protected from free STUB1 loss.
 # Tagged counts one SMAD3 and one package. Free SMAD3, STUB1 and
