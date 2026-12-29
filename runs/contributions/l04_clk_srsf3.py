@@ -12,6 +12,7 @@ the short pulse with no phosphatase flux assigned.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_clk1 as clk, l04_trex as cargo, l04_srsf3 as sr, l04_nxf1 as tap
 from runs.contributions.l09_turnover import Access
+from runs.protein_turnover import degradation, synthesis
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -21,6 +22,12 @@ class MethylatedExport(Component):
         "and passage. Assume rapid adaptor recycling after export "
         "and 2 T undocking time without TAP."
     )
+    # P84103 annotates CLK3 phosphorylation, PMID 9637771 for
+    # CLK3-dependent SR redistribution. Assume the same effective
+    # class and per-unit transfer as CLK1 without site identity.
+    # Compare CLK3 pulses at low CLK1 for YTHDC1 cargo capture
+    # and unoccupied SRSF3 available to Microprocessor.
+    clk3: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
@@ -39,6 +46,8 @@ class MethylatedExport(Component):
     transit = parameter(1 / T, nonnegative=True)
     mark = cycle(rate=transfer * kinase * factor * atp,
                  per_cycle=[move(1, factor, modified), move(1, atp, adp)])
+    alternate = cycle(rate=transfer * clk3 * factor * atp,
+                      per_cycle=[move(1, factor, modified), move(1, atp, adp)], publish_extent=True)
     recognize = cycle(rate=association * factor * reader * message,
                       per_cycle=[move(1, message, bound), spend(1, factor), spend(1, reader)])
     detach = cycle(rate=off * bound,
@@ -53,12 +62,16 @@ modified, reader, bound, loaded = (
     cell.stock(nucleus, key, U) for key in
     ("clk1_phospho_srsf3", "available_ythdc1", "minor_ythdc1_srsf3", "tap_minor_ythdc1_srsf3")
 )
+clk3 = cell.stock(nucleus, "active_clk3", U)
 parts: tuple[Component, ...] = (
     Access(pool=sr.srsf3).named("srsf3_access"),
     Access(pool=cargo.processing.marked_ready).named("minor_m6a_ready_access"),
     Access(pool=bound).named("ythdc1_srsf3_access"),
-    MethylatedExport(kinase=clk.active, factor=sr.srsf3, modified=modified,
+    synthesis(clk3, 0 * U / T, source="Optional active nuclear input as for CLK2."),
+    degradation(clk3, 0.05 / T, source="Borrow 20 T CLK1 lifetime."),
+    MethylatedExport(clk3=clk3, kinase=clk.active, factor=sr.srsf3, modified=modified,
                      atp=clk.atp_c, adp=clk.adp_c, reader=reader, message=cargo.processing.marked_ready,
                      bound=bound, pair=tap.pair, loaded=loaded, exported=cargo.wmm.marked),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (modified, reader, bound, loaded)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (clk3, modified, reader, bound, loaded)}
+
