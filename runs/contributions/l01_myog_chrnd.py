@@ -14,6 +14,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l01_chrnd import delta
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_myogenin import pair, MyogenicOutput, MyogenicSite
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -44,6 +45,10 @@ message, inactive, engaged, precursor = (cell.stock(cytosol, name, U) for name i
     ("chrnd_mrna", "inactive_chrnd_mrna", "chrnd_ribosomes", "nascent_chrnd"))
 parts: tuple[Component, ...] = (
     DeltaSite(free=pair, vacant=site, bound=bound, opened=ac.opened, closed=ac.closed),
+    # This promoter is claimed by the bare heterodimer here and by the
+    # CSRP3-bound one in l12b_csrp3_myf6, with no allocation policy between
+    # them. Add the one policy here, in the owner's file.
+    RemodelerAccess(pool=site).named("chrnd_promoter_access"),
     MyogenicOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                    available=bound, message=message).named("chrnd_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("chrnd_decay"),
