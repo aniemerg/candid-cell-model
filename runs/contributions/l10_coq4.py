@@ -12,6 +12,7 @@ Q for complex I and ETFDH. All starts and rates illustrative. Buffer protons.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions import l02_pyurf as chaperone
 from runs.contributions.l10_idh3 import co2
 from runs.contributions.l10_respiration import ubiquinone
 from runs.expression_inventory import matrix
@@ -51,6 +52,38 @@ class QuinoneCompletion(Component):
     finish = flow(source=diol, target=q, rate=activity * active * diol, publish_total=True)
 
 
+class ChaperonedRetirement(Component):
+    source = (
+        "Measured, PMID 35614220 (Rensvold et al. 2022 Nature, HAP1 CRISPR "
+        "knockout multiomics): PYURF is an S-adenosylmethionine-dependent "
+        "methyltransferase chaperone that supports coenzyme Q biosynthesis as "
+        "well as complex I assembly, and its loss leaves a multisystemic "
+        "mitochondrial disorder. COQ5 is one of the SAM-dependent "
+        "methyltransferases lumped into the late capacity above, so free "
+        "matrix PYURF (owned by l02_pyurf, which also serves NDUFAF5) spares "
+        "existing capacity here rather than creating it; the two clients "
+        "therefore compete for one chaperone pool. Borrowed: the 0.1/T hazard "
+        "and 10 T mean lifetime previously assumed for this lumped capacity, "
+        "kept as the unprotected ceiling so earlier illustrative runs are "
+        "unchanged while free PYURF is zero. Measured COQ5 half-lives in "
+        "non-dividing primary human hepatocytes are 62.218 and 67.190 h "
+        "(Mathieson PMID:29449567, Data 2, row 988) - far longer than 10 T at "
+        "10 min per T - so the lumped hazard stands for assembly and partner "
+        "loss, not for COQ5 chain decay, and is not replaced by it here. "
+        "Assumed: the 0.5 U support midpoint and that chaperone support can "
+        "remove at most 0.6 of the hazard. Implemented, not executed."
+    )
+    unit: Stock = reads_amount(U)
+    support: Stock = reads_amount(U)
+    hazard = parameter(0.1 / T, nonnegative=True)
+    half = parameter(0.5 * U, nonnegative=True)
+    protection = parameter(0.6, within=(0, 1))
+    retire = cycle(
+        rate=hazard * unit * (1 - protection * support / (half + support)),
+        per_cycle=[spend(1, unit)], publish_extent=True,
+    )
+
+
 coq4 = cell.stock(matrix, "active_coq4", U)
 late = cell.stock(matrix, "late_coq_capacity", U)
 benzoate = cell.stock(matrix, "hydroxy_methoxy_decaprenylbenzoate", U)
@@ -58,12 +91,14 @@ phenol = cell.stock(matrix, "methoxy_decaprenylphenol", U)
 dihydroxy = cell.stock(matrix, "methoxy_decaprenylbenzene_1_4_diol", U)
 conversion = COQ4Decarboxylation(active=coq4, benzoate=benzoate, phenol=phenol, gas=co2)
 completion = QuinoneCompletion(active=late, diol=dihydroxy, q=ubiquinone)
+# The late capacity now loses units through ChaperonedRetirement, which owns
+# that loss in place of the flat helper, so PYURF supply reaches it.
+retirement = ChaperonedRetirement(unit=late, support=chaperone.helper)
 parts: tuple[Component, ...] = (
-    conversion, completion,
-    *(part for enzyme in (coq4, late) for part in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume production and assembly balance retirement."),
-        degradation(enzyme, 0.1 / T, source="Assume a mean active lifetime of 10 T."),
-    )),
+    conversion, completion, retirement,
+    synthesis(coq4, 0.1 * U / T, source="Assume production and assembly balance retirement."),
+    degradation(coq4, 0.1 / T, source="Assume a mean active lifetime of 10 T."),
+    synthesis(late, 0.1 * U / T, source="Assume production and assembly balance retirement."),
 )
 # Count only intermediates made from this new precursor pulse.
 start: dict[Stock, Quantity] = {
