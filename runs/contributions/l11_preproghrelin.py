@@ -1,19 +1,18 @@
 """Signal peptidase turns Sec61-bound preproghrelin into the MBOAT4 substrate.
 
-With a targeted preproghrelin pulse vary assembled SPC or free Sec61 sites
+With KLF4-driven GHRL expression vary assembled SPC or free Sec61 sites
 and compare ER proghrelin, octanoyl transfer, COPII export and PC1/3
 products. Chains waiting at the channel are not acylated or exported.
 Count one signal peptide per proghrelin made and one Sec61 site per
 occupied chain, returned on cleavage. Implemented, not exercised.
 """
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l02_mboat4 import plain
 from runs.contributions.l05_preprogip import GipSignalRemoval
 from runs.contributions.l06_cdh1_spc import active
 from runs.contributions.l06_srpsec61 import site
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis
 
 
 class GhrelinSignalRemoval(GipSignalRemoval):
@@ -41,9 +40,6 @@ cargo, occupied, signal = states = tuple(cell.stock(cytosol, name, U) for name i
 parts: tuple[Component, ...] = (
     GhrelinSignalRemoval(cargo=cargo, channel=site, occupied=occupied, enzyme=active,
                          processed=plain[0], signal=signal).named("l11b_preproghrelin_signal_removal"),
-    synthesis(cargo, 0 * U / T, source=(
-        "Optional gastric endocrine preproghrelin supply. GHRL message and "
-        "translation are not modeled, zero in other cell states."
-    )),
 )
+# Supply of the targeted chain is the GHRL translation in l11_ghrl_expression, its one owner.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
