@@ -15,6 +15,7 @@ without assigning a lipid composition. ApoB100 fate left unresolved.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l04_apobec1 import message as short
 from runs.contributions.l04_a1cf import message as long
+from runs.contributions.l09_turnover import Access
 from runs.contributions import l11_sar1b as export, translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +38,9 @@ busy48, busy100, b48, b100, lipid = (
     )
 )
 parts: tuple[Component, ...] = (
+    # Degradation of poorly lipidated apoB48 in l09_apob48_disposal draws on
+    # the same nascent protein as the assembly below, so it needs one policy.
+    Access(pool=b48).named("nascent_apob48_access"),
     tr.Translation(message=short, free=tr.free, engaged=busy48, product=b48).named("translate_apob48"),
     tr.Translation(message=long, free=tr.free, engaged=busy100, product=b100,
                    turnover=0.5 / T).named("translate_apob100"),
