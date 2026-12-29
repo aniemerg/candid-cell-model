@@ -38,6 +38,11 @@ class TypeOneSugars(Component):
         "responses and 2 T mean escape at both steps. Share UDP-Gal "
         "and UDP-Glc through existing Golgi-independent ER allocations."
     )
+    # PMID 19075007 human recombinant enzyme. Assume one accessible
+    # alpha1(I) Hyl. Match type X capture, 2 T escape and 0.5 T
+    # product release. Use 18.7 micromolar at 20 micromolar/U.
+    bound: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     hyl: Stock = reads_amount(U)
@@ -47,14 +52,21 @@ class TypeOneSugars(Component):
     spent: Stock = reads_amount(U)
     udp: Stock = reads_amount(U)
     half = parameter((18.7 / 20) * U, within=(0.001, 1000))
-    galactosylation = parameter(1 / (U * T), nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    dissociation = parameter(2 / T, nonnegative=True)
+    galactosylation = parameter(1 / T, nonnegative=True)
     glucosylation = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     site_access = share(hyl, capacity=limit * hyl, grant=proportional)
     gal_access = share(intermediate, capacity=limit * intermediate, grant=proportional)
-    initiate = cycle(rate=galactosylation * first * hyl * gal / (half + gal),
-                     per_cycle=[move(1, hyl, intermediate), move(1, gal, udp)], publish_extent=True)
+    bound_access = share(bound, capacity=limit * bound, grant=proportional)
+    bind = cycle(rate=capture * first * hyl, per_cycle=[move(1, hyl, bound), spend(1, first)])
+    detach = cycle(rate=escape * bound, per_cycle=[move(1, bound, hyl), form(1, first)])
+    initiate = cycle(rate=galactosylation * bound * gal / (half + gal),
+                     per_cycle=[move(1, bound, modified), move(1, gal, udp)], publish_extent=True)
+    release = cycle(rate=dissociation * modified,
+                    per_cycle=[move(1, modified, intermediate), form(1, first)])
     complete = cycle(rate=glucosylation * loaded * intermediate,
                      per_cycle=[move(1, intermediate, ready), move(1, loaded, spent)], publish_extent=True)
     skip = flow(source=hyl, target=ready, rate=escape * hyl)
@@ -68,7 +80,9 @@ post = cell.stock(cytosol, "er_lh1_procollagen_i_hyl", U)
 intermediate = cell.stock(cytosol, "procollagen_i_helical_gal_hyl", U)
 route = HelicalHydroxylation(enzyme=active, substrate=early, ready=immature, hyl=hyl, post=post,
                             donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
-sugars = TypeOneSugars(first=colgalt1, loaded=loaded, hyl=hyl, intermediate=intermediate,
+bound = cell.stock(cytosol, "er_col1a1_hyl_colgalt1", U)
+modified = cell.stock(cytosol, "er_col1a1_gal_hyl_colgalt1", U)
+sugars = TypeOneSugars(bound=bound, modified=modified, first=colgalt1, loaded=loaded, hyl=hyl, intermediate=intermediate,
                        ready=immature, gal=galactose, spent=spent, udp=udp)
 # PMID 29449567 Data 2 row 6634 primary hepatocyte half-lives 21.593
 # and 19.393 h are gene-level and lack a mapping to T for this cohort.
@@ -78,8 +92,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Match LH3 illustrative 20 T lifetime."),
 )
 # At fixed TENT5A-derived chain input vary LH1 and compare COPII
-# capture and ER GalCer formation. Include early, post, hyl and intermediate
+# capture and ER GalCer formation. Include early, post, hyl, bound, modified and intermediate
 # in the chain balance and one UDP per sugar added, including LH3-bound
 # UDP. In addition to both proline modifications each LH1 event consumes
 # one oxygen and one 2-oxoglutarate and forms one succinate and one CO2.
-start: dict[Stock, Quantity] = {active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
+start: dict[Stock, Quantity] = {bound: 0 * U, modified: 0 * U, active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
