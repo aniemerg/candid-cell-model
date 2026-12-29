@@ -5,12 +5,17 @@ found no GSH requirement for taurocholate. Omit obligatory GSH
 movement here. Retain GEM one bicarbonate counterion as a hypothesis
 supported qualitatively by CHO OATP studies (PMID 19129463).
 
+MAR01876 glycocholate. Same study, Km 15.3 µM, Vmax 4.0 pmol/min/mg.
+Scale both directions by Vmax relative to CA (21.8 pmol/min/mg).
+Compare cholate capture as glycocholate rises. Count each salt separately.
+
 Compare BSEP delivery and UGT2A2 use at equal initial sinusoidal
 cholate with and without this hepatic cohort. Each net CA entering
 leaves one fewer in plasma and adds one bicarbonate outside.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_oatp1b1 import ca_in, cholate, bicarbonate, outside
+from runs.contributions.l08_oatp1b1 import gca, gca_in
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,10 +33,18 @@ class SinusoidalExchange(Component):
     bo: Stock = reads_amount(U)
     ci: Stock = reads_amount(U)
     co: Stock = reads_amount(U)
+    gcai: Stock = reads_amount(U)
+    gcao: Stock = reads_amount(U)
+    gca_half = parameter(15.3 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(42.2 * U, within=(0.001, 1000))
     base = parameter(1 * U, within=(0.001, 1000))
-    _capacity = turnover * active / (1 + ci / half + bi / base) / (1 + co / half + bo / base)
+    _capacity = turnover * active / (1 + gcai / gca_half + ci / half + bi / base) / (1 + gcao / gca_half + co / half + bo / base)
+    _gca = _capacity * (4.0 / 21.8) / gca_half / base
+    gca_entry = cycle(rate=_gca * gcao * bi,
+                      per_cycle=[move(1, gcao, gcai), move(1, bi, bo)], publish_extent=True)
+    gca_exit = cycle(rate=_gca * gcai * bo,
+                     per_cycle=[move(1, gcai, gcao), move(1, bo, bi)], publish_extent=True)
     uptake = cycle(rate=_capacity * (co / half) * (bi / base),
                    per_cycle=[move(1, co, ci), move(1, bi, bo)], publish_extent=True)
     release = cycle(rate=_capacity * (ci / half) * (bo / base),
@@ -40,7 +53,10 @@ class SinusoidalExchange(Component):
 
 surface = cell.stock(cytosol, "surface_oatp1b3", U)
 parts: tuple[Component, ...] = (
-    SinusoidalExchange(active=surface, bi=bicarbonate, bo=outside, ci=cholate, co=ca_in),
+    SinusoidalExchange(active=surface, bi=bicarbonate, bo=outside, ci=cholate, co=ca_in,
+                       gcai=gca, gcao=gca_in),
+    Access(pool=gca).named("cytosolic_gca_access"),
+    Access(pool=gca_in).named("sinusoidal_gca_access"),
     Access(pool=ca_in).named("sinusoidal_cholate_access"),
     synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),
     degradation(surface, 0.05 / T, source="Assume 20 T residence at the sinusoidal face."),
