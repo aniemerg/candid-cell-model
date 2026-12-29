@@ -11,6 +11,8 @@ from runs.contributions.l03_trmt10c import PurineNine, active, sdr5c1
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_exchange import atp_m
+from runs.contributions.l03_yars2 import factor
+from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -61,13 +63,41 @@ writer = PurineNine(enzyme=active, partner=sdr5c1, donor=sam, product=sah,
                     unmarked=bare, folded=marked).named("ile_trmt10c")
 charging = IleCharging(enzyme=iars2, amino=amino, bare=bare, marked=marked,
                        loaded_bare=first, loaded_marked=second, atp=atp_m, amp=amp, ppi=ppi)
+
+class IleCapture(Component):
+    source = (
+        "Q9NSE4 RHEA:11060 for upstream IARS2. Borrow YARS2 ternary "
+        "capture with TUFM (Gene 7284), one GTP retained. Compare "
+        "equal affinity of charged forms independent of G9 status."
+    )
+    charged: Stock = reads_amount(U)
+    carrier: Stock = reads_amount(U)
+    nucleotide: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    k = parameter(1 / (U * U * T), nonnegative=True)
+    bind = cycle(rate=k * charged * carrier * nucleotide,
+                 per_cycle=[spend(1, charged), spend(1, carrier), spend(1, nucleotide),
+                            form(1, held)], publish_extent=True)
+
+
+early_complex = cell.stock(matrix, "tufm_gtp_ile_before_m1g9", U)
+late_complex = cell.stock(matrix, "tufm_gtp_ile_m1g9", U)
+# Niu PMID 35579278 EV2 Tab3 row 9426 median 402000 copies per
+# primary hepatocyte n=3, ploidy and active fraction unknown.
+# Keep synthetic U. Mathieson PMID 29449567 Data 2 row 2117,
+# nondividing hepatocyte mean 118.31 and 123.31 h at local 10 min/T.
+loss = 0.693147 / (120.81 * 6 * T)
 parts: tuple[Component, ...] = (
     writer, charging,
-    synthesis(iars2, 0.05 * U / T, source="Balance a unit active IARS2 pool."),
-    degradation(iars2, 0.05 / T, source="Borrow illustrative RARS2 lifetime of 20 T."),
+    IleCapture(charged=first, carrier=factor, nucleotide=gtp, held=early_complex).named("ile_before_g9"),
+    IleCapture(charged=second, carrier=factor, nucleotide=gtp, held=late_complex).named("ile_after_g9"),
+    synthesis(iars2, loss * (1 * U), source="Balance a unit active IARS2 pool."),
+    degradation(iars2, loss, source="Use hepatocyte half-life proxy above."),
 )
 # With unit Ile and bare RNA vary writer activity. Sum both free and
-# both charged forms for RNA. Charged RNA alone counts AMP made here.
+# charged forms including ternaries for RNA. Charged plus held counts
+# AMP made here. Vary IARS2 and compare TUFM left for VARS2.
 start: dict[Stock, Quantity] = {
+    early_complex: 0 * U, late_complex: 0 * U,
     iars2: 1 * U, amino: 0 * U, bare: 0 * U, marked: 0 * U, first: 0 * U, second: 0 * U,
 }
