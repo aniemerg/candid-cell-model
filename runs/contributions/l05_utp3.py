@@ -64,6 +64,8 @@ parts: tuple[Component, ...] = (
                   ran=imp.ran_gtp, complexed=imp.complexed, inside=nuclear, delivered=inside),
     ret.CasReturn(adapter=nuclear, mobile=adapter, bound=returning, **ret.common).named("cas_kpna3"),
     SharedDraw(pool=retained).named("nucleus_nucleolar_utp3_shared_draw"),
+    # UTP3:MPP10 here and released NICD1 (l04_nicd1_import) both draw free KPNA3.
+    SharedDraw(pool=adapter).named("cytosol_free_kpna3_shared_draw"),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (factor, chain, pair, adapter, adapted, loaded, inside, retained, nuclear, returning)
