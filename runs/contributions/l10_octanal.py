@@ -6,6 +6,11 @@ the membrane. Assume negligible simultaneous C16 loading.
 MAR20040 RHEA:59909. At equal octanal add a C6 aldehyde pulse.
 Compare C8 delivery with C6 available to ACSM1. Both acids preserve
 their respective chains through oxidation and optional matrix entry.
+
+MAR20042 RHEA:59917. At fixed initial NADP+ compare saturated C8 acid
+delivery and NADPH available to GSR with a lipid-derived trans-2-octenal
+pulse. Hold the resulting trans acid separately from octanoate pending
+evidence for matrix activation. Each oxidation retains one C8 chain.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l05_txnrd1 import nadp, nadph
@@ -36,6 +41,8 @@ class OctanalOxidation(Component):
     acid: Stock = reads_amount(U)
     imported: Stock = reads_amount(U)
     shorter: Stock = reads_amount(U)
+    unsaturated: Stock = reads_amount(U)
+    trans_acid: Stock = reads_amount(U)
     c6: Stock = reads_amount(U)
     local: Stock = reads_amount(U)
     n: Stock = reads_amount(U)
@@ -49,7 +56,15 @@ class OctanalOxidation(Component):
     _p = p / (10.41 * U)
     _eight = aldehyde / (0.08 * U)
     _six = shorter / (0.62 * U)
-    _capacity = turnover * sites / (1 + _eight + _six) / (1 + _n + _p)
+    # PMC3457645 human ALDH3B1 supports trans-2-octenal use.
+    # Borrow octanal midpoint and maximum for the trans isomer.
+    # Use only the requested NADP arm for this substrate.
+    trans_km = parameter(0.08 * U, within=(0.001, 1000))
+    _trans = unsaturated / trans_km
+    _capacity = turnover * sites / (1 + _eight + _six + _trans) / (1 + _n + _p)
+    trans_nadp = cycle(rate=_capacity * _trans * _p,
+                       per_cycle=[move(1, unsaturated, trans_acid), move(1, p, ph)],
+                       publish_extent=True)
     _rate = _capacity * _eight
     _short_rate = _capacity * _six * (679 / 1239)
     short_nad = cycle(rate=_short_rate * _n, per_cycle=[move(1, shorter, c6), move(1, n, nh)],
@@ -68,9 +83,13 @@ substrate = cell.stock(cytosol, "octanal", U)
 acid = cell.stock(cytosol, "octanoate", U)
 hexanal = cell.stock(cytosol, "hexanal", U)
 hexanoate = cell.stock(cytosol, "hexanoate", U)
+octenal = cell.stock(cytosol, "trans_2_octenal", U)
+octenoate = cell.stock(cytosol, "trans_2_octenoate", U)
 route = OctanalOxidation(sites=active, aldehyde=substrate, acid=acid, imported=octanoate,
+                         unsaturated=octenal, trans_acid=octenoate,
                          shorter=hexanal, c6=hexanoate, local=matrix_c6,
                          n=nad, nh=nadh, p=nadp, ph=nadph)
 parts: tuple[Component, ...] = (route, Access(pool=substrate).named("octanal_access"),
                                 Access(pool=hexanal).named("hexanal_access"))
 start: dict[Stock, Quantity] = {substrate: 0 * U, acid: 0 * U, hexanal: 0 * U, hexanoate: 0 * U}
+start.update({octenal: 0 * U, octenoate: 0 * U})
