@@ -52,12 +52,13 @@ class RespiratoryEntry(Component):
 
 
 a7 = cell.stock(matrix, "free_ndufa7", U)
+partners = cell.stock(matrix, "complex_i_partners_before_acp", U)
 precursor = cell.stock(matrix, "complex_i_precursor_before_a8", U)
 core = cell.stock(matrix, "complex_i_without_a7", U)
 stable = cell.stock(matrix, "complex_i_with_a7", U)
 entry = RespiratoryEntry(accessory=a7, core=core, stable=stable, reduced=nadh,
                          oxidized=nad, q=ubiquinone, qh2=ubiquinol, drive=gradient)
-core_supply = synthesis(precursor, 0.2 * U / T, source="Assume partner sets before A8 and A7 binding.")
+core_supply = synthesis(partners, 0.2 * U / T, source="Assume partner sets before ACP allocation.")
 parts: tuple[Component, ...] = (
     entry, core_supply,
     synthesis(a7, 0.2 * U / T, source="Illustrative imported A7 supply matching new complexes."),
@@ -66,4 +67,4 @@ parts: tuple[Component, ...] = (
     degradation(stable, 0.1 / T, source="Co-retire bound A7 and complex after mean 10 T."),
 )
 # Equal active fractions with a free reserve, all amounts synthetic.
-start: dict[Stock, Quantity] = {precursor: 1 * U, a7: 0.5 * U, core: 0.5 * U, stable: 0.5 * U}
+start: dict[Stock, Quantity] = {partners: 1 * U, precursor: 1 * U, a7: 0.5 * U, core: 0.5 * U, stable: 0.5 * U}
