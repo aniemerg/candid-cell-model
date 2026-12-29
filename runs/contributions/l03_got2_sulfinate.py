@@ -10,6 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l03_ethe1 import sulfite
 from runs.contributions.l03_got2 import active, alpha_ketoglutarate, glutamate
 from runs.contributions.l03_pdk4 import substrate as pyruvate
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -38,9 +39,14 @@ class MatrixSulfinate(Component):
 
 amino = cell.stock(matrix, "sulfinoalanine", U)
 keto = cell.stock(matrix, "sulfinylpyruvate", U)
+# Decarboxylation to hypotaurine in l09_csad draws on the same sulfinoalanine
+# as the transamination here, so the pool needs one shared policy.
 route = MatrixSulfinate(enzyme=active, amino=amino, keto=keto, acceptor=alpha_ketoglutarate,
                         glutamate=glutamate, pyruvate=pyruvate, sulfite=sulfite)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (
+    Access(pool=amino).named("matrix_sulfinoalanine_access"),
+    route,
+)
 # At fixed matrix sulfinate input compare k=0 with reference. Each
 # split supplies one C3 for PDC and one sulfur to the ETHE1 product pool.
 start: dict[Stock, Quantity] = {amino: 0 * U, keto: 0 * U}
