@@ -66,7 +66,6 @@ marked = EndProcessing(
 ).named("marked_end_processing")
 parts: tuple[Component, ...] = (
     plain, marked, Access(pool=wmm.tagged).named("marked_pas_access"),
-    synthesis(enzyme, 0.1 * U / T, source="Assumed delivery and assembly of competent nuclease."),
     degradation(enzyme, 0.1 / T, source="Assumed lifetime tenfold longer than basal processing."),
 )
 start: dict[Stock, Quantity] = {
