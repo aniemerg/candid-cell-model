@@ -43,6 +43,8 @@ adapter, free, inactive = (cell.stock(cytosol, name, U) for name in
                            ("available_hax1", "unoccupied_kv33_open", "unoccupied_kv33_inactive"))
 parts: tuple[Component, ...] = (
     Access(pool=free).named("unoccupied_kv33_access"),
+    # Kv3.3 here and EB2 in l12b_hax1_eb2 both draw on free HAX1.
+    Access(pool=adapter).named("available_hax1_access"),
     ChannelRecruitment(adapter=adapter, free=free, complexed=opened, inactive=inactive,
                        inside=potassium_in, outside=potassium_out),
 )
