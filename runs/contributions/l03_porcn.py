@@ -10,6 +10,7 @@ of saturated fatty acyl donors. Follow free CoA and occupied coat slots.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
 from runs.contributions.l01_naa80 import coa
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -62,7 +63,9 @@ export = coat.Budding(cargo=ready, capacity=coat.free, loaded=loaded, outbound=o
                       arrived=arrived).named("wnt3a_export")
 supply = synthesis(active, 0.05 * U / T, source="Balanced PORCN delivery at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume 20 T functional lifetime.")
-parts: tuple[Component, ...] = (processing, export, supply, loss)
+# Release with WLS return here and exosome sorting in l11_wls_exosome both draw on arrivals.
+parts: tuple[Component, ...] = (processing, export, supply, loss,
+                                Access(pool=arrived).named("golgi_wls_wnt3a_access"))
 # One optional donor pulse. Half as much WLS as client makes reuse relevant.
 start: dict[Stock, Quantity] = {
     active: 1 * U, substrate: 1 * U, donor: 0 * U, modified: 0 * U, escort: 0.5 * U,
