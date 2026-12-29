@@ -64,7 +64,8 @@ every other kinase step in this cell. Nothing is created: PI5P that is
 made here is drawn out of the same pm_pi that l11_scp2's PI4KA step draws
 on, under the shared ceiling that pool now carries, so the two kinases
 compete and the PI4P branch slows when this one runs. The surface type II
-cohort then moves PI5P into surface_pi45p2, which recruits AP2 in
+dimers of l06b_pip4k2_dimers, assembled from the free alpha subunit this
+module declares, then move PI5P into surface_pi45p2, which recruits AP2 in
 l11_ap2_seed, feeds the PLC and channel modules that read it, and in
 l11_ptprn2 is hydrolysed back to an unresolved surface monophosphate.
 Both kinases are retained and only their free cohorts are retired.
@@ -87,7 +88,6 @@ surface PI falls by the sum of both.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
-from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_pip4k2a import EndosomalAlphaTransfer
@@ -132,20 +132,27 @@ class SurfaceFourTransfer(EndosomalAlphaTransfer):
     )
 
 
-# One pooled alpha/beta cohort, a surface type II cohort, and the product
-# that distinguishes this route. One declaration, one start and, for the
-# shared lipid, one policy, all here.
+# One pooled type I alpha/beta cohort, the free type II alpha subunit, and
+# the product that distinguishes this route. One declaration, one start and
+# one policy each, all here.
+#
+# Revised when R-HSA-1675776 was taken up: that event's catalyst is a PIP4K2
+# dimer, not a monomer, so the type II pool here is the free subunit and
+# l06b_pip4k2_dimers assembles it, owns the dimers and carries the transfer.
+# The SurfaceFourTransfer class stays here and is imported there, so the
+# equation has one definition. Nothing of this module imports that one.
 type_one = cell.stock(cytosol, "pm_active_pip5k1ab", U)
-type_two = cell.stock(cytosol, "pm_active_pip4k2a", U)
+alpha = cell.stock(cytosol, "pm_free_pip4k2a", U)
 five = cell.stock(cytosol, "pm_pi5p", U)
 parts: tuple[Component, ...] = (
     SurfaceFiveTransfer(enzyme=type_one, substrate=pm_pi, product=five,
                         atp=atp_c, adp=adp_c).named("l06b_pip5k1ab_pi_to_pi5p"),
-    SurfaceFourTransfer(enzyme=type_two, substrate=five, product=pip2,
-                        atp=atp_c, adp=adp_c).named("l06b_pip4k2a_surface_pi5p_to_pip2"),
     Access(pool=five).named("l06b_pm_pi5p_access"),
+    # The free alpha subunit is drawn on by both dimer assemblies in
+    # l06b_pip4k2_dimers and by its own loss, so it needs a shared ceiling.
+    Access(pool=alpha).named("l06b_pm_free_pip4k2a_access"),
     *(
-        part for enzyme, label in ((type_one, "type I alpha/beta"), (type_two, "surface type II alpha"))
+        part for enzyme, label in ((type_one, "type I alpha/beta"), (alpha, "free surface type II alpha"))
         for part in (
             synthesis(enzyme, 0.05 * U / T, source=(
                 f"Assume balanced surface delivery of the {label} cohort at "
@@ -158,4 +165,4 @@ parts: tuple[Component, ...] = (
         )
     ),
 )
-start: dict[Stock, Quantity] = {type_one: 1 * U, type_two: 1 * U, five: 0 * U}
+start: dict[Stock, Quantity] = {type_one: 1 * U, alpha: 1 * U, five: 0 * U}
