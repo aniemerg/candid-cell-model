@@ -34,6 +34,10 @@ parts: tuple[Component, ...] = (
     # Cytosolic biotin is drawn by adenylation here and by matrix entry
     # in l03_biotin_entry.
     Access(pool=biotin).named("cytosolic_biotin_access"),
+    # The adenylated intermediate now serves two acceptors: apo-ACC2
+    # here and the PCCA precursor in l08_pcca_precursor_biotin, whose
+    # transfer is the fast one (PMID 22123817). Publish its allocation.
+    Access(pool=bound).named("cytosolic_hlcs_biotinyl_amp_access"),
     Acc2Biotinylation(ligase=ligase, bound=bound, biotin=biotin, apo=apo,
                       holo=active, atp=atp_c, amp=amp, ppi=ppi, transfer=0.1 / (U * T)),
     synthesis(ligase, 0.05 * U / T, source="Borrow unit idle scale of matrix HLCS."),
