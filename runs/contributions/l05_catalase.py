@@ -27,7 +27,8 @@ class PeroxisomalOxidation(Component):
     source = (
         "UniProt Q15067 ACOX1 and CPX-4742. Pool two sequential catalase "
         "half-reactions into a first-order peroxide sink. With 1 U active "
-        "tetramer, assume 1/T clearance competing with 0.5/T escape."
+        "tetramer, assume 1/T clearance competing with 0.5/T escape. "
+        "PEX2 oxidation in l09_pex2_redox is a small third draw."
     )
     oxidase: Stock = reads_amount(U)
     catalase: Stock = reads_amount(U)
@@ -39,6 +40,8 @@ class PeroxisomalOxidation(Component):
     production = parameter(1 / (U * U * T), nonnegative=True)
     clearance = parameter(1 / (U * T), nonnegative=True)
     exchange = parameter(0.5 / T, nonnegative=True)
+    ceiling = parameter(5 / T, nonnegative=True)
+    draws = share(peroxide, capacity=ceiling * peroxide, grant=proportional)
     oxidize = cycle(
         rate=production * oxidase * acyl * oxygen,
         per_cycle=[spend(1, acyl), spend(1, oxygen), form(1, enoyl), form(1, peroxide)],
