@@ -12,7 +12,7 @@ MAR07102 includes histidine competition as for y+LAT2.
 
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l08_ylat2 import (
-    exchange_type, lys_c, lys_out, his, hist_out, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
+    exchange_type, ornithine, orn_outside, lys_c, lys_out, his, hist_out, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
 )
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,7 +26,7 @@ carrier = cell.stock(cytosol, "basolateral_slc7a7_4f2hc", U)
 Exchange = exchange_type(0.317 * U)
 route = Exchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
                      lo=outside_leu, ni=sodium_in, no=sodium_out, hi=his, ho=hist_out,
-                     ki=lys_c, ko=lys_out).named("ylat1")
+                     ki=lys_c, ko=lys_out, oi=ornithine, oo=orn_outside).named("ylat1")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional assembled epithelial surface cohort."),
