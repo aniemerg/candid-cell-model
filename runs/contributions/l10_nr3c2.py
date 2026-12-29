@@ -9,6 +9,7 @@ retired channels. Unassembled alpha is stable over this pulse as in l05_enac.
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, move, parameter, reads_amount, reads_flow
 from runs.contributions.l05_enac import alpha
 from runs.contributions.l09_arf import charged, free
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_pias1 import pias1
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis
@@ -45,5 +46,6 @@ marked = cell.stock(nucleus, "sumo1_aldosterone_nr3c2_dimers", U)
 supply = synthesis(alpha, 0.1 * U / T, source="Maximal induced delivery offsets 1 U channel loss per 10 T.")
 response = MineralocorticoidResponse(receptor=mr, tagged=marked, enzyme=pias1,
                                      donor=charged, spent=free, delivery=supply.produce)
-parts: tuple[Component, ...] = (supply, response)
+# PIAS1 tagging here and dimer release in l08_nr3c2_ligand both draw on mr.
+parts: tuple[Component, ...] = (supply, response, Access(pool=mr).named("nr3c2_dimer_access"))
 start: dict[Stock, Quantity] = {mr: 0 * U, marked: 0 * U}
