@@ -6,6 +6,7 @@ sites separately from PCSK9-facing extracellular annexin in l08_ldlr.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l05_bdkrb2 import pip2
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l11_fgd5 import gdp as resting, gtp as active
 from runs.expression_inventory import cytosol
@@ -56,6 +57,7 @@ mobile, basal, annexin, junction = (
 parts: tuple[Component, ...] = (
     JunctionTransfer(mobile=mobile, lipid=pip2, basal=basal, ca=calcium, annexin=annexin,
                      junction=junction, inactive=resting, switched=active, donor=gtp, released=gdp),
+    Access(pool=junction).named("junctional_plekhg4b_access"),
     synthesis(mobile, 0 * U / T, source="Optional epithelial GEF supply."),
     degradation(mobile, 0.1 / T, source="Assume 10 T mobile lifetime as for Tuba."),
 )
