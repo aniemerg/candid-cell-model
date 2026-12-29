@@ -4,10 +4,11 @@ R03 Q10472 384382 (IDA Golgi colocalization), GO:0004653. PMID 8181460,
 rat liver core 1 transferase assays show strong glycopeptide dependence.
 Restrict the pulse to sites compatible with both GALNT1 and C1GALT1.
 Assume available Mn and mature C1GALT1 after COSMC-dependent folding.
-Bare + initiated + core1 conserves sites. Each step releases one UDP.
+Include capped and branched core1 products in site totals. Each step here releases one UDP.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
+from runs.contributions.l10_st3gal1 import core1
 from runs.contributions.l12_lactose import GalTransfer, gal
 from runs.protein_turnover import synthesis, degradation
 
@@ -35,7 +36,6 @@ c1galt1 = golgi_stock("active_c1galt1")
 donor = golgi_stock("udp_galnac")
 bare = golgi_stock("unmodified_o_glycan_sites")
 initiated = golgi_stock("o_galnac_sites")
-core1 = golgi_stock("o_glycan_core1")
 initiation = OGalNAcInitiation(active=galnt1, donor=donor, bare=bare, initiated=initiated, udp=udp)
 extension = GalTransfer(
     active=c1galt1, donor=gal, acceptor=initiated, product=core1, released=udp,
@@ -49,5 +49,5 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic unit enzyme and donor pools before an optional site pulse.
 start: dict[Stock, Quantity] = {
-    galnt1: 1 * U, c1galt1: 1 * U, donor: 1 * U, bare: 0 * U, initiated: 0 * U, core1: 0 * U,
+    galnt1: 1 * U, c1galt1: 1 * U, donor: 1 * U, bare: 0 * U, initiated: 0 * U,
 }
