@@ -98,7 +98,10 @@ class DishevelledPhosphorylation(Component):
         "effective phosphate. The saturating WNT5A term is an occupancy "
         "proxy, half-maximal at 1 U as for WNT3A in l06_dvl2; the ligand "
         "is read, not consumed, because the WNT5A-FZD4-ROR2 complex is "
-        "not resolved. The kinase is returned with each transfer."
+        "not resolved. l11_fzd5_ror2 does resolve a ternary complex on the "
+        "pool, where its own event names WNT5A as an input, and spends one "
+        "ligand per complex; the two treatments are deliberate. The kinase "
+        "is returned with each transfer."
     )
     bound: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
