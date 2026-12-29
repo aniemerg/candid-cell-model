@@ -20,6 +20,7 @@ of roughly fifty decoding classes under a uniform approximation.
 No abundance measurement or reclassification of exported RNA."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
@@ -86,7 +87,13 @@ reaction = ExportinT(
     substrate=substrate,
     phosphate=phosphate_c,
 )
-parts: tuple[Component, ...] = (reaction, )
+parts: tuple[Component, ...] = (
+    reaction,
+    # Export here and every importin arrival (l08_kpna1, l08_kpna6,
+    # l05_utp3, l11_rb1_import, l11_gli3_import) spend nuclear Ran-GTP.
+    # One proportional policy for them, owned here with the stock.
+    Access(pool=ran_gtp).named("nuclear_ran_gtp_access"),
+)
 start: dict[Stock, Quantity] = {
     receptor: 1 * U,
     ran_gtp: 1 * U,
