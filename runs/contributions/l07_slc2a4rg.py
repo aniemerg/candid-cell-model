@@ -18,6 +18,7 @@ from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l07_zgpat import ZipCapture
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -57,4 +58,6 @@ parts: tuple[Component, ...] = (
     binding, template, translation,
     tr.MessageDecay(message=message, inactive=inactive).named("slc2a4_decay"),
     pt.degradation(precursor, 0.1 / T, source="Assume 10 T mean unassembled lifetime."),
+    # One policy for free SLC2A4RG. l12_mef2a_mef2d also draws on it.
+    Access(pool=gef).named("free_slc2a4rg_access"),
 )
