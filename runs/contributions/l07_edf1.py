@@ -32,6 +32,8 @@ class EdfBridge(Component):
     adapter: Stock = reads_amount(U)
     machinery: Stock = reads_amount(U)
     bridged: Stock = reads_amount(U)
+    processed: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
     productive: Stock = reads_amount(U)
     actb: Stock = reads_amount(U)
     aldh2: Stock = reads_amount(U)
@@ -44,16 +46,18 @@ class EdfBridge(Component):
     split = cycle(rate=off * bridged,
                   per_cycle=[move(1, bridged, occupied), form(1, adapter), form(1, machinery)])
     transcribe = flow(source=external("implicit_nucleotides"), target=output,
-                      rate=ac.elongation.turnover * productive * gain * bridged / (actb + aldh2 + 1 * U),
+                      rate=ac.elongation.turnover * productive * gain * (bridged + processed + precursor) / (actb + aldh2 + 1 * U),
                       publish_total=True)
 
 
 edf = cell.stock(nucleus, "available_edf1", U)
 bridge = cell.stock(nucleus, "inha_sf1_edf1_tfiid", U)
+processed = cell.stock(nucleus, "inha_edf1_tfiid_tfiia", U)
+precursor = cell.stock(nucleus, "inha_edf1_tfiid_uncleaved_tfiia", U)
 parts: tuple[Component, ...] = (
-    EdfBridge(occupied=bound, adapter=edf, machinery=active, bridged=bridge,
+    EdfBridge(occupied=bound, adapter=edf, machinery=active, bridged=bridge, processed=processed, precursor=precursor,
               productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available, output=rna),
     RemodelerAccess(pool=bound).named("inha_sf1_access"),
     RemodelerAccess(pool=active).named("active_tfiid_access"),
 )
-start: dict[Stock, Quantity] = {edf: 0 * U, bridge: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (edf, bridge, processed, precursor)}
