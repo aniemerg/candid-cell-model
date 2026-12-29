@@ -3,6 +3,7 @@ LPL activity by unfolding. Select an extracellular unprotected
 cohort with permissive APOC2, excluding GPIHBP1-bound material.
 l05_cangptl4 supplies the fragment during surface cleavage. Compare
 FATP4 trapping across precursor pulses at matched triolein input.
+l07_lpl_pparg supplies the accessible enzyme itself.
 
 PMID 2663075 purified human postheparin LPL with APOC2. Apparent
 triolein Km 1.0 mM. Assume 1 mM accessible emulsion per U locally.
@@ -17,7 +18,7 @@ from runs.contributions.l08_fatp4 import outside
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class LipoproteinLipolysis(Component):
@@ -49,7 +50,9 @@ parts: tuple[Component, ...] = (
     LipoproteinLipolysis(enzyme=active, inhibitor=nterm, inactive=inactive, lipid=triolein,
                          remaining=monoolein, fatty=outside),
     Access(pool=active).named("lpl_unfolding_access"),
-    synthesis(active, 0 * U / T, source="Conditional mature LPL delivery."),
+    # Mature LPL now arrives from the translation and delivery of the
+    # PPARgamma-driven LPL message in l07_lpl_pparg, which owns that
+    # source. The zero-rate placeholder that stood here was removed.
     degradation(active, 0.05 / T, source="Assume 20 T free clearance independently of unfolding."),
     degradation(inactive, 0.05 / T, source="Assume matched clearance of unfolded protein."),
 )
