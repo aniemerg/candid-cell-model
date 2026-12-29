@@ -43,8 +43,12 @@ parts: tuple[Component, ...] = (
                  released=mf.udp).named("notch1_" + name)
       for name, enzyme in (("mfng", mf.active), ("lfng", lf.active), ("rfng", rf.active))),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (plain, marked, ligand)}
-for form_name, cargo, scale in (("fuc", plain, 1), ("glcnac_fuc", marked, 2)):
+# Furin S1 cleavage in l11_notch_furin turns each Golgi form into its heterodimer.
+# Only heterodimers are exported below, so surface delivery needs active furin.
+cleaved_plain = golgi_stock("notch1_egf12_fuc_s1_heterodimer")
+cleaved_marked = golgi_stock("notch1_egf12_glcnac_fuc_s1_heterodimer")
+start: dict[Stock, Quantity] = {s: 0 * U for s in (plain, marked, ligand, cleaved_plain, cleaved_marked)}
+for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2)):
     key = "notch1_egf12_" + form_name
     surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
         for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
