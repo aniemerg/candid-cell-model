@@ -6,7 +6,7 @@ before methylation in this cohort without requiring universal order.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l03_trmt10c import active, sdr5c1, unmarked
+from runs.contributions.l03_trmt10c import paired, unmarked
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -14,14 +14,13 @@ from runs.protein_turnover import degradation, synthesis
 
 class LeaderRelease(Component):
     source = (
-        "Use the same rapid TRMT10C-SDR5C1 approximation as PurineNine. "
+        "CPX-6155. Recruit one PRORP per assembled reader scaffold. "
         "Assume comparable 1 U recruitment scale for PRORP and equal "
         "1 U RNA midpoints for three clients. Preserve dilute "
         "slopes with a 1/T maximum per ternary enzyme. Buffer Mg and water. "
         "No SAM is consumed until the subsequent methylation."
     )
     reader: Stock = reads_amount(U)
-    partner: Stock = reads_amount(U)
     nuclease: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     competitor1: Stock = reads_amount(U)
@@ -30,8 +29,7 @@ class LeaderRelease(Component):
     trimmed: Stock = reads_amount(U)
     affinity = parameter(1 * U, nonnegative=True)
     activity = parameter(1 / T, nonnegative=True)
-    _pair = reader * partner / (affinity + reader + partner)
-    _complex = _pair * nuclease / (affinity + _pair + nuclease)
+    _complex = reader * nuclease / (affinity + reader + nuclease)
     cleave = cycle(
         rate=activity * _complex * precursor / (1 * U + precursor + competitor1 + competitor2),
         per_cycle=[spend(1, precursor), form(1, leader), form(1, trimmed)], publish_extent=True,
@@ -45,7 +43,7 @@ rna19 = cell.stock(matrix, "rna19", U)
 prorp = cell.stock(matrix, "active_prorp", U)
 precursor = cell.stock(matrix, "mt_lys_with_5p_leader", U)
 leader = cell.stock(matrix, "mt_lys_5p_leader", U)
-route = LeaderRelease(reader=active, partner=sdr5c1, nuclease=prorp,
+route = LeaderRelease(reader=paired, nuclease=prorp,
                       competitor1=primary, competitor2=rna19,
                       precursor=precursor, leader=leader, trimmed=unmarked)
 parts: tuple[Component, ...] = (

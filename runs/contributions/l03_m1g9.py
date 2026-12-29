@@ -7,7 +7,7 @@ charging on both forms and counting only the first loading pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l03_trmt10c import PurineNine, active, sdr5c1
+from runs.contributions.l03_trmt10c import PurineNine, paired
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_exchange import atp_m
@@ -59,7 +59,7 @@ iars2, amino, bare, marked, first, second = (
         "ile_trna_before_m1g9", "ile_trna_m1g9",
     )
 )
-writer = PurineNine(enzyme=active, partner=sdr5c1, donor=sam, product=sah,
+writer = PurineNine(enzyme=paired, donor=sam, product=sah,
                     unmarked=bare, folded=marked).named("ile_trmt10c")
 charging = IleCharging(enzyme=iars2, amino=amino, bare=bare, marked=marked,
                        loaded_bare=first, loaded_marked=second, atp=atp_m, amp=amp, ppi=ppi)
