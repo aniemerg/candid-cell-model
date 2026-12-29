@@ -3,20 +3,21 @@
 R03 CPX-26448 Description places B-act-I before catalytic priming.
 Human cryo-EM (doi:10.1038/s41467-024-50785-0) resolves multiple intervening
 states. Human catalytic activation structures (doi:10.1038/s41586-023-06049-w)
-motivate a PRP2-dependent remodeling step. Pool later intermediates, assume
-other required factors including Aquarius available, and count one opportunity
-per exiting B-act-I marker. No extra RNA synthesis or processing. These are
+motivate PRP2 remodeling followed by Aquarius-dependent release of
+the branch site. Model active AQR in its intron-binding complex
+(O60306, PMID 25599396). Count one opportunity per exiting B-act-I marker. No extra RNA synthesis or processing. These are
 stage equivalents, not estimates of completed splicing.
 
 Use rapid nuclear exchange with the shared cytosolic ATP pool as for DDX46.
-One ATP to ADP per successful transition is a minimal effective debit,
-omitting phosphate and unsuccessful cycles. All rates are assumed. At unit
+One ATP to ADP and phosphate per helicase step is a minimal effective debit,
+omitting water and unsuccessful cycles. All rates are assumed. At unit
 stocks remodeling and branching each take a mean 1 T, comparable to the
 upstream marker delay. Balanced supply and loss retain active DHX16 near
 one U with a tenfold longer renewal time. No physical time calibration.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_early_activation as early, l10_exchange as energy
+from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -27,11 +28,15 @@ class CatalyticPriming(Component):
     pending: Stock = reads_amount(U)
     dependent = parameter(0.5, within=(0, 1))
     waiting: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
+    aquarius: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
     prp2: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
+    opening = parameter(1 / (U * U * T), nonnegative=True)
     branching = parameter(1 / T, nonnegative=True)
     enter = flow(
         source=external("post_b_act_i_opportunities"), target=waiting,
@@ -43,7 +48,13 @@ class CatalyticPriming(Component):
     )
     prime = cycle(
         rate=remodeling * prp2 * waiting * atp,
-        per_cycle=[spend(1, waiting), spend(1, atp), form(1, adp), form(1, competent)],
+        per_cycle=[spend(1, waiting), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
+        publish_extent=True,
+    )
+    expose_branch = cycle(
+        rate=opening * aquarius * intermediate * atp,
+        per_cycle=[spend(1, intermediate), spend(1, atp), form(1, adp),
+                   form(1, phosphate), form(1, competent)],
         publish_extent=True,
     )
     # Competent spliceosomes contain the catalytic machinery.
@@ -53,17 +64,22 @@ class CatalyticPriming(Component):
     )
 
 
+aqr = cell.stock(nucleus, "active_aqr_ibc", U)
+intermediate = cell.stock(nucleus, "post_prp2_bact", U)
 dhx16 = cell.stock(nucleus, "active_dhx16", U)
 pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
+    intermediate=intermediate, aquarius=aqr, phosphate=phosphate_c,
     atp=energy.atp_c, adp=energy.adp_c,
 )
 parts: tuple[Component, ...] = (
     priming,
+    synthesis(aqr, 0.1 * U / T, source="Balanced assembly of AQR-containing IBC."),
+    degradation(aqr, 0.1 / T, source="Borrow active DHX16 lifetime of 10 T."),
     synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
-start: dict[Stock, Quantity] = {dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
+start: dict[Stock, Quantity] = {aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
