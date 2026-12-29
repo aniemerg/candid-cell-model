@@ -3,7 +3,8 @@
 Restrict this pulse to intact BBSomes and SSTR3 under sustained activation.
 Compare free ciliary receptor with and without a finite ARL6-GTP cohort.
 Count coated receptor and exported receptor in the TULP3 tracer balance.
-Count one BBS2 and one GTP-bound ARL6 per coat. Return BBS2 to the base
+Count one BBS2 and one GTP-bound ARL6 per primed or loaded coat.
+Both are unavailable for GPR161 capture while reserved. Return BBS2 to the base
 after passage. Track exit beyond the transition zone, not surface reuse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
@@ -17,7 +18,10 @@ from runs.nuclear_inventory import cell
 
 class CargoCoat(Component):
     source = (
-        "R-HSA-5624126 identifies the partners. For direction follow "
+        "R-HSA-5624126 identifies the partners. PMID 25402481 resolves "
+        "GTP-selective ARL6 recruitment through BBS1. Allow membrane "
+        "priming before SSTR3, with assumed 2 T dwell before escape. "
+        "For direction follow "
         "PMID 29483145, ARL6-dependent BBSome exit of activated receptors. "
         "Assume one active switch, one coat equivalent and one GPCR per "
         "event, permissive IFT and one hydrolysis at uncoating. Borrow "
@@ -27,6 +31,7 @@ class CargoCoat(Component):
     available: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
     switch: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     coated: Stock = reads_amount(U)
     basal: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
@@ -34,10 +39,16 @@ class CargoCoat(Component):
     pi: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(available, capacity=ceiling * available, grant=proportional)
-    loading = parameter(1 / (U * U * T), nonnegative=True)
+    exits = share(primed, capacity=ceiling * primed, grant=proportional)
+    loading = parameter(1 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
     passage = parameter(0.5 / T, nonnegative=True)
-    capture = cycle(rate=loading * available * cargo * switch,
-                    per_cycle=[spend(1, available), spend(1, cargo), spend(1, switch), form(1, coated)])
+    prime = cycle(rate=loading * available * switch,
+                  per_cycle=[spend(1, available), spend(1, switch), form(1, primed)])
+    detach = cycle(rate=escape * primed,
+                   per_cycle=[spend(1, primed), form(1, available), form(1, switch)])
+    capture = cycle(rate=loading * primed * cargo,
+                    per_cycle=[spend(1, primed), spend(1, cargo), form(1, coated)])
     export = cycle(
         rate=passage * coated,
         per_cycle=[spend(1, coated), form(1, basal), form(1, released), form(1, inactive), form(1, pi)],
@@ -46,10 +57,11 @@ class CargoCoat(Component):
 
 
 switch = cell.stock(cilium, "arl6_gtp", U)
+primed = cell.stock(cilium, "arl6_gtp_bbsome_primed", U)
 coated = cell.stock(cilium, "arl6_gtp_bbsome_sstr3", U)
 inactive = cell.stock(cytosol, "basal_arl6_gdp", U)
 released = cell.stock(cytosol, "periciliary_sstr3", U)
-route = CargoCoat(available=inside, cargo=receptor, switch=switch, coated=coated,
+route = CargoCoat(available=inside, cargo=receptor, switch=switch, primed=primed, coated=coated,
                   basal=waiting, released=released, inactive=inactive, pi=phosphate_c)
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (switch, coated, inactive, released)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (switch, primed, coated, inactive, released)}
