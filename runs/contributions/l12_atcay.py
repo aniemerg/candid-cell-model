@@ -46,6 +46,8 @@ bound = cell.stock(cytosol, "klc_kinesin_caytaxin", U)
 distal = cell.stock(cytosol, "neurite_distal_caytaxin", U)
 parts: tuple[Component, ...] = (
     Access(pool=bound).named("caytaxin_transit_access"),
+    # Motor loading here and KGA capture in l12b_gls_atcay both draw on it.
+    Access(pool=cargo).named("proximal_caytaxin_access"),
     NeuriteTransport(motor=mobile, cargo=cargo, bound=bound, track=polymer,
                      distal=distal, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
