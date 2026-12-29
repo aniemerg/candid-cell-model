@@ -58,6 +58,8 @@ parts: tuple[Component, ...] = (
     route,
     amination(0.25 / (U * U * T), 1)(enzyme=g.active, **inputs).named("glud1_amination"),
     Access(pool=g.ammonium).named("matrix_ammonium_access"),
+    # Retirement here and leucine activation in l03_glud2_leucine both draw.
+    Access(pool=active).named("l03_glud2_site_access"),
     synthesis(active, 0 * U / T, source="Optional neural cohort."),
     degradation(active, 0.05 / T, source="Borrow GLUD1 mean lifetime of 20 T."),
 )
