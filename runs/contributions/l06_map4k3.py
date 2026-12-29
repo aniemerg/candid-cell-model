@@ -19,8 +19,8 @@ class HippoRelay(Component):
         "PMID 17974916 YAP phosphorylation and cytoplasmic retention. "
         "Select MOB1-bound LATS1. Resolve hydrophobic motif transfer "
         "then effective activation-loop autophosphorylation. Assume "
-        "stable marked pairs, permissive 14-3-3 and no S127 reversal "
-        "during the pulse. Borrow 1 T unit transfers from PDLIM7."
+        "stable marked pairs and permissive 14-3-3. S127 reversal is in "
+        "l10_yap_pp2a. Borrow 1 T unit transfers from PDLIM7."
     )
     kinase: Stock = reads_amount(U)
     pair: Stock = reads_amount(U)
