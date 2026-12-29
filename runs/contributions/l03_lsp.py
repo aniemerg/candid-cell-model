@@ -174,7 +174,10 @@ parts: tuple[Component, ...] = (
 # Site total includes occupied, docked, closed, complexed and two, each protecting
 # one TFAM. Limiting TFB2M can now withhold POLRMT from MRPL12
 # without making the Glu-ND6 transcript.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, closed, complexed, two, elongating)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (occupied, docked, closed, complexed, two, elongating)}
+# One accessible LSP per MTERF1 site and per HSP1 in l03_hsp, as on
+# one genome. Illustrative cohort. Idle until free TFAM is supplied.
+start[site] = 1 * U
 # Closed, open, two-base and five-base states each
 # withhold one TFB2M from the minor 12S methylation route.
 # Compare short RNA and Glu-ND6 output across TEFM amounts.
