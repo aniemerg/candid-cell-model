@@ -4,7 +4,7 @@ R-HSA-9859928, PMID 25309798. Lump compatible E boxes into one site
 class. Assume independent K9ac and K14ac fractions and a local K16ac
 opportunity per 0.001 U site pulse. Reserve all three marks, K538ac
 dimer and enzyme together. Free SIRT1 reset and CRY capture compete
-before assembly. Only CRY directly excludes the existing RNA share.
+before assembly. SIRT1 capture also ends the mark-dependent increment.
 
 At fixed K538ac, compare full marks to missing local K16ac. Follow free
 SIRT1, NAD draw and return to CLOCK-family supply. Count held and primed

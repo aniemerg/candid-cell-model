@@ -18,9 +18,9 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l07_saga as saga, l07_sirt1 as s
 from runs.contributions.l07_clocktails import ClockTails
 from runs.contributions.l07_k18 import donor, coa
-from runs.contributions.l07_nampt_clock import modified
+from runs.contributions.l07_nampt_clock import modified, local, local_ac
 from runs.contributions.l07_tftc import k14_free, k14_ac
-from runs.nuclear_inventory import cell, nucleus
+
 
 
 class NamptTailWriting(ClockTails):
@@ -30,9 +30,7 @@ class NamptTailWriting(ClockTails):
     )
 
 
-local = cell.stock(nucleus, "nampt_h4k16", U)
-local_ac = cell.stock(nucleus, "nampt_h4k16ac", U)
-start: dict[Stock, Quantity] = {local: 0 * U, local_ac: 0 * U}
+start: dict[Stock, Quantity] = {}
 parts: tuple[Component, ...] = (
     NamptTailWriting(enzyme=modified, primary=k14_free, secondary=saga.k9_free, tail=local,
                      primary_ac=k14_ac, secondary_ac=saga.k9_ac, tail_ac=local_ac,
