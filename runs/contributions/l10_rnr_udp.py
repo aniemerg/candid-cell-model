@@ -24,6 +24,9 @@ class PyrimidineSelection(Component):
         "P23921 UniProt specificity annotation by similarity. Assume "
         "nondepleting effectors, 1 U ATP and dGTP response scales, "
         "1/T selection and basal return. Restrict to low CDP, low dTTP. "
+        "CDP reduction by these same sites is in l10_rnr_cdp_glrx, on the "
+        "glutaredoxin branch of R-HSA-111742 rather than this thioredoxin "
+        "one, so the low-CDP restriction applies to this cycle only. "
         "Share dATP-inhibited state and 1/(U T) inhibition of l02_rrm1. "
         "Match dilute ADP reduction at unit substrates. Buffer water."
     )
