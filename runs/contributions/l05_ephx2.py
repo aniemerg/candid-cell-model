@@ -15,6 +15,7 @@ epoxide hydrolase reaction, buffer water and assume permissive metal.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_gpat3 import lpa
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -61,5 +62,11 @@ hydrolysis = LipidPhosphatase(
 )
 supply = synthesis(active, 0.01 * U / T, source="Assume steady delivery balancing 0.2 U.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative GPAT3 lifetime of 20 T.")
-parts: tuple[Component, ...] = (hydrolysis, supply, loss)
+# LIPE in l01_lipe and the transacylase in l10_pnpla2_transacylase both spend
+# this monoacylglycerol, so its one allocation policy lives here with the owner.
+# The 2/T ceiling is borrowed from the LPA policy above and is synthetic.
+parts: tuple[Component, ...] = (
+    hydrolysis, supply, loss,
+    Access(pool=mono).named("l10_er_oleoylglycerol_access"),
+)
 start: dict[Stock, Quantity] = {active: 0.2 * U, substrate: 0 * U, diol: 0 * U, mono: 0 * U}
