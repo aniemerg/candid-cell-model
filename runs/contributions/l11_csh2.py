@@ -1,48 +1,45 @@
-"""Compare PRL-dependent pit use and ZIP4 entry with equal zinc,
-PRL and PRLR across placental lactogen inputs. Count one zinc and
-one hormone in each bound state, two receptors in the final one.
-Follow initial competition only, before placental ligand clearance.
+"""Placental secretory pulse. PMC3325480 CSH1 and CSH2 encode
+identical mature placental lactogen, so use the existing extracellular
+stock and zinc-replete binding convention. Compare placental GH2
+delivery across CSH2 transcript pulses. Count one ribosome and channel
+per busy template and one coat slot per loaded hormone. The producer
+comparison excludes recipient PRLR, which can separately use the
+external hormone. No direct maternal cell coupling is implied.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
-from runs.contributions.l09_zip4 import outside
-from runs.contributions.l12_prl import receptor
+from cellmodel import Component, Quantity, Stock, U
+from runs.contributions import l06_secretory as entry, l11_copii as coat, translation as tr
+from runs.contributions.l11_csh1 import offered
+from runs.contributions.l11_yipf6 import FgfSecretion
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
-class LactogenCapture(Component):
+class PlacentalEntry(entry.LuminalTransit):
     source = (
-        "P0DML3 pregnancy-associated extracellular mature hPL pulse. "
-        "PMID 2040614 tight human PRLR ectodomain binding requires zinc, "
-        "much weaker growth hormone receptor binding than hGH. Limit "
-        "to surface PRLR with one bridging zinc at first engagement. "
-        "Borrow PRL second-site recruitment and unit binding scales "
-        "at 1 U zinc. Assume 2 T dwell at either step, omit weak "
-        "zinc-free binding and mixed soluble complexes."
+        "P0DML3 PMID 6930851 ER targeting. Assume mature hormone "
+        "production through SEC61 at the generic soluble cargo scale "
+        "1/(U² T) and 1 T transit, with signal cleavage and folding "
+        "implicit. Borrow soluble export via one COPII slot and "
+        "0.5/T constitutive secretion. No required OST-B step."
     )
-    hormone: Stock = reads_amount(U)
-    zinc: Stock = reads_amount(U)
-    receptor: Stock = reads_amount(U)
-    single: Stock = reads_amount(U)
-    paired: Stock = reads_amount(U)
-    initial = parameter(1 / (U * U * T), nonnegative=True)
-    recruit = parameter(1 / (U * T), nonnegative=True)
-    release = parameter(0.5 / T, nonnegative=True)
-    bind = cycle(rate=initial * hormone * receptor * zinc,
-                 per_cycle=[move(1, hormone, single), spend(1, receptor), spend(1, zinc)])
-    leave = cycle(rate=release * single,
-                  per_cycle=[move(1, single, hormone), form(1, receptor), form(1, zinc)])
-    pair = cycle(rate=recruit * single * receptor,
-                 per_cycle=[move(1, single, paired), spend(1, receptor)], publish_extent=True)
-    split = cycle(rate=release * paired, per_cycle=[move(1, paired, single), form(1, receptor)])
 
 
-hpl = cell.stock(cytosol, "outside_placental_lactogen", U)
-single = cell.stock(cytosol, "hpl_zinc_prlr", U)
-paired = cell.stock(cytosol, "hpl_zinc_two_prlr", U)
-parts: tuple[Component, ...] = (
-    LactogenCapture(hormone=hpl, zinc=outside, receptor=receptor, single=single, paired=paired),
-    Access(pool=single).named("hpl_single_access"),
-)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (hpl, single, paired)}
+def secretion(label: str, external: Stock) -> tuple[tuple[Component, ...], tuple[Stock, ...]]:
+    message, inactive, busy, er, loaded, outbound, golgi = states = tuple(
+        cell.stock(cytosol, label + "_" + name, U) for name in (
+            "mrna", "inactive_mrna", "sec61_80s", "er", "copii", "outbound", "golgi",
+        )
+    )
+    return (
+        tr.MessageDecay(message=message, inactive=inactive).named(label + "_decay"),
+        PlacentalEntry(template=message, channel=entry.site, ribosome=entry.free, complex_=busy,
+                       lumen=er).named(label + "_entry"),
+        coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
+                     arrived=golgi).named(label + "_export"),
+        FgfSecretion(golgi=golgi, exterior=external).named(label + "_secretion"),
+    ), states
+
+
+parts: tuple[Component, ...]
+parts, states = secretion("csh2", offered)
+start: dict[Stock, Quantity] = {s: 0 * U for s in states}
