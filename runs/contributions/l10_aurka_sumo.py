@@ -12,7 +12,7 @@ Return clients to the common pool for APC/FZR1 and SCF/FBXL7 tagging.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share,
 )
 from runs.contributions.l06_ift74 import polymer
 from runs.contributions.l09_arf import charged, free, released
