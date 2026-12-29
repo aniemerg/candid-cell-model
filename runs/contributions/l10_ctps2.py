@@ -1,4 +1,4 @@
-"""Glutamine-dependent cytosolic CTP synthesis feeds PCYT2.
+"""Cytosolic CTP synthesis feeds PCYT2.
 
 At matched UTP compare U6 extension and CDP-ethanolamine formation
 across CTPS2 abundance. Transfer one glutamine amide to each pyrimidine
@@ -10,8 +10,14 @@ finds roughly fivefold higher CTP IC50 for isolated human CTPS1. Apply
 only the ratio to the illustrative 1 U CTPS2 midpoint. PMID 20739275
 reports lower UTP affinity for CTPS1. Assume twice the CTPS2 midpoint
 and identical ATP, glutamine and GTP response for this comparison.
+
+MAR04032. At low glutamine compare PCYT2 delivery with and without
+free ammonium. One nitrogen enters CTP directly without glutamate
+release. GLUL and NADSYN1 compete for the same deamination products.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_upb1 import ammonium
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l06_tpk1 import utp
 from runs.contributions.l08_vglut1 import glutamate
@@ -31,13 +37,20 @@ class CytidineSynthesis(Component):
         "20 and 190 micromolar at local 100 micromolar/U. Assume unit "
         "U scales for glutamine, GTP activation and CTP feedback, and "
         "1/T turnover per active tetramer site as in PCYT2. Lump assembly "
-        "and phosphorylation into the active amount. No filament cooperativity."
+        "and phosphorylation into the active amount. No filament cooperativity. "
+        "Q9NRF8 RHEA:16598, PMID 31873303 human CTPS2 domain organization. "
+        "Assume direct ammonia access to synthetase without GTP activation "
+        "only at glutamine-free sites. At fixed pH assume effective NHx "
+        "midpoint 10 mM (GLUL scale 1 mM/U), comparable to NADSYN1. "
+        "Use existing CTPS2 sites since 14100 total copies per hepatocyte "
+        "(PMID 35579278) do not resolve active fraction."
     )
     enzyme: Stock = reads_amount(U)
     alternative: Stock = reads_amount(U)
     uridine: Stock = reads_amount(U)
     cytidine: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
+    nitrogen: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -50,6 +63,14 @@ class CytidineSynthesis(Component):
     _shared = _capacity * atp / (0.2 * U + atp) * uridine
     _rate = _shared * enzyme / (1.9 * U + uridine)
     _other = _shared * alternative / (alternative_km + uridine)
+    nhx_half = parameter(10 * U, within=(0.001, 1000))
+    _vacant = turnover * enzyme * (1 * U) / (1 * U + donor)
+    direct = cycle(
+        rate=_vacant * nitrogen / (nhx_half + nitrogen) * atp / (0.2 * U + atp)
+             * uridine / (1.9 * U + uridine) * (1 * U) / (1 * U + cytidine),
+        per_cycle=[move(1, uridine, cytidine), spend(1, nitrogen), move(1, atp, adp), form(1, pi)],
+        publish_extent=True,
+    )
     synthesize = cycle(rate=_other * (relative_ic * U) / (relative_ic * U + cytidine),
                        per_cycle=[move(1, uridine, cytidine), move(1, donor, acid),
                                   move(1, atp, adp), form(1, pi)], publish_extent=True)
@@ -61,9 +82,11 @@ class CytidineSynthesis(Component):
 active = cell.stock(cytosol, "active_ctps2_sites", U)
 ctps1 = cell.stock(cytosol, "active_ctps1_sites", U)
 reaction = CytidineSynthesis(enzyme=active, alternative=ctps1, uridine=utp, cytidine=ctp, donor=glutamine,
-                             acid=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c, regulator=gtp)
+                             acid=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c, regulator=gtp,
+                             nitrogen=ammonium)
 parts: tuple[Component, ...] = (
     reaction,
+    Access(pool=ammonium).named("cytosolic_ammonium_access"),
     synthesis(ctps1, 0 * U / T, source="Optional CTPS1 pulse without ongoing expression."),
     degradation(ctps1, 0.05 / T, source="Borrow CTPS2 active lifetime."),
     synthesis(active, 0.05 * U / T, source="Assume balanced delivery at one U active sites."),
