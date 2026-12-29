@@ -8,7 +8,8 @@ equivalent including PLP, plus one allotment of each partner. Bound
 cytosolic tRNA states never enter this exchange.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l05_eefsec import sepsecs
+from runs.contributions.l05_eefsec import sepsecs, ternary, waiting, docked
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -40,3 +41,40 @@ parts: tuple[Component, ...] = (
     Secp43Traffic(carrier=carrier, partner=partner, enzyme=sepsecs, nuclear=nuclear),
 )
 start: dict[Stock, Quantity] = {carrier: 0 * U, partner: 0 * U, nuclear: 0 * U}
+
+
+class AssistedSecDelivery(Component):
+    source = (
+        "UPB-P57772-Q9NX07, PMID 16508009. SECp43 associates with "
+        "Sec-tRNA:EEFSEC in vitro and promotes EEFSEC:SBP2 association "
+        "in cells. Assume transient binding at 1/T per unit partner, "
+        "1 T free escape and twice the basal 2/T GPX1 docking hazard "
+        "at unit waiting input. No inference about EEFSEC degradation."
+    )
+    carrier: Stock = reads_amount(U)
+    cargo: Stock = reads_amount(U)
+    complexed: Stock = reads_amount(U)
+    waiting: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    delivery = parameter(4 / (U * T), nonnegative=True)
+    escort = cycle(rate=binding * carrier * cargo,
+                   per_cycle=[move(1, cargo, complexed), spend(1, carrier)])
+    escape = cycle(rate=release * complexed,
+                   per_cycle=[move(1, complexed, cargo), form(1, carrier)])
+    dock = cycle(rate=delivery * complexed * waiting,
+                 per_cycle=[move(1, waiting, docked), spend(1, complexed), form(1, carrier)],
+                 publish_extent=True)
+
+
+# Count escorted in EEFSEC, Sec-tRNA, GTP and SECp43 balances.
+# Compare GPX1 completion at low waiting input with SPS1 absent.
+escorted = cell.stock(cytosol, "secp43_eefsec_gtp_sec_trna", U)
+parts += (
+    AssistedSecDelivery(carrier=carrier, cargo=ternary, complexed=escorted,
+                        waiting=waiting, docked=docked),
+    Access(pool=carrier).named("secp43_access"),
+    Access(pool=ternary).named("eefsec_sec_trna_access"),
+)
+start[escorted] = 0 * U
