@@ -56,6 +56,8 @@ other = cell.stock(cytosol, "inositol_1346_tetrakisphosphate", U)
 route = InositolIsomerRouting(phosphatase=active, kinase=itpk1, ipmk=enzyme, competing=ip3,
                               source_four=ip4, three=three, other_four=other, five=five,
                               atp=atp_c, adp=adp_c, pi=phosphate_c)
+# IPMK here and the ITPK1 reverse transfer in l10_itpk1_return both draw on 1346.
 parts: tuple[Component, ...] = (route, Access(pool=ip4).named("inositol_1345_access"),
-                                Access(pool=three).named("inositol_134_access"))
+                                Access(pool=three).named("inositol_134_access"),
+                                Access(pool=other).named("inositol_1346_access"))
 start: dict[Stock, Quantity] = {three: 0 * U, other: 0 * U}

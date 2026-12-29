@@ -6,6 +6,18 @@ partially purified human liver reductase gave Km values of 1.5 mM lysine,
 1 mM 2-oxoglutarate and 80 micromolar NADPH. Assume 100 micromolar/U
 locally as for FAHD1. Independent saturation factors approximate the
 joint rate. Both domains read the same active bifunctional protein.
+
+R-HSA-70925 AASS tetramer. Reactome curates a homotetramer from
+PMID 6434529, the purified bifunctional liver enzyme. Both the
+reductase and the dehydrogenase step use the assembled enzyme, so
+the active unit is now built from four imported chains instead of
+being supplied whole. Chain supply then limits saccharopine and
+allysine formation, more steeply than in proportion, and leaves
+matrix lysine for KARS1 charging. No free-chain activity is
+assumed. Niu PMID 35579278 EV2 Tab3 row 9823: 1.03e6 copies per
+hepatocyte, not mapped to U. Mathieson PMID 29449567 Data 2 row 12,
+180.266 and 188.477 h, is not applied. The borrowed 20 T clock is
+kept so the default is unchanged. Implemented, not executed.
 """
 
 from cellmodel import (
@@ -15,6 +27,7 @@ from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_rars2 import amp, ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_m
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
 from runs.expression_inventory import matrix
@@ -76,6 +89,27 @@ class LysCharging(Component):
     )
 
 
+class Tetramerization(Component):
+    source = (
+        "Assumed. Four chains per tetramer in one lumped step, second "
+        "order in free chain at 1/(U T), a rate-limiting encounter "
+        "followed by fast closure. No dissociation of a closed "
+        "tetramer. Dimer intermediates are not resolved."
+    )
+    chain: Stock = reads_amount(U)
+    tetramer: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    build = cycle(rate=joining * chain * chain,
+                  per_cycle=[spend(4, chain), form(1, tetramer)], publish_extent=True)
+
+
+# Rest point, arithmetic in U and T. Tetramer loss 0.05/T at 1 U needs
+# 0.05 U/T of tetramers, so free chain rests at its square root,
+# 0.223607 U. Supply is four per tetramer plus the free loss:
+# 0.2 + 0.0111803 = 0.2111803 U/T. Replaces the direct supply of
+# active enzyme. Absorbs translation, import and processing.
+# No Translation makes AASS.
+chain = cell.stock(matrix, "free_aass_chain", U)
 active = cell.stock(matrix, "active_aass", U)
 lysine = cell.stock(matrix, "lysine", U)
 saccharopine = cell.stock(matrix, "saccharopine", U)
@@ -90,7 +124,10 @@ charging = LysCharging(enzyme=kars, lys=lysine, free=free, charged=charged,
                        atp=atp_m, amp_out=amp, ppi_out=ppi)
 parts: tuple[Component, ...] = (
     path, charging,
-    synthesis(active, 0.05 * U / T, source="Assume steady matrix delivery of AASS."),
+    Tetramerization(chain=chain, tetramer=active).named("l03b_aass_tetramer_assembly"),
+    Access(pool=chain).named("l03b_free_aass_chain_access"),
+    synthesis(chain, 0.2111803 * U / T, source="Balance 1 U tetramers and free chain loss."),
+    degradation(chain, 0.05 / T, source="Assumed 20 T mean life of an unassembled chain."),
     degradation(active, 0.05 / T, source="Borrow illustrative 20 T PDK4 lifetime."),
     synthesis(kars, 0.05 * U / T, source="Assume steady matrix delivery of KARS1."),
     degradation(kars, 0.05 / T, source="Borrow illustrative 20 T RARS2 lifetime."),
@@ -98,6 +135,6 @@ parts: tuple[Component, ...] = (
 # Supply lysine with an IDH3 isocitrate pulse to compare both destinations.
 # Only newly made products are counted. The reference has no added lysine.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, lysine: 0 * U, saccharopine: 0 * U,
+    active: 1 * U, chain: 0.223607 * U, lysine: 0 * U, saccharopine: 0 * U,
     allysine: 0 * U, kars: 1 * U, free: 1 * U, charged: 0 * U,
 }

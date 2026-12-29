@@ -36,6 +36,8 @@ parts: tuple[Component, ...] = (
     route,
     # Loss shares free TLL1 with perlecan binding in l02_tll1_perlecan.
     Access(pool=tll1).named("extracellular_tll1_access"),
+    # Likewise free TLL2, with l02_tll2_perlecan.
+    Access(pool=tll2).named("extracellular_tll2_access"),
     *(part for enzyme in (tll1, tll2) for part in (
         synthesis(enzyme, 0 * U / T, source="Optional mature extracellular tolloid cohort."),
         degradation(enzyme, 0.05 / T, source="Borrow illustrative BMP1 lifetime of 20 T."),

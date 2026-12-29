@@ -60,6 +60,8 @@ shlp2, ends, mass, capped = states = tuple(cell.stock(cytosol, name, U) for name
 ))
 parts: tuple[Component, ...] = (
     Access(pool=shlp2).named("l02_shlp2_access"),
+    # SHLP2 and proSAAS (l02_prosaas) both hold free ends.
+    Access(pool=ends).named("amylin_fibril_ends_access"),
     SeededGrowth(monomer=amylin, ends=ends, mass=mass, cap=shlp2,
                  capped=capped).named("l02_shlp2_amylin_seeding"),
     synthesis(shlp2, 0 * U / T, source="Conditional release of SHLP2 peptide."),

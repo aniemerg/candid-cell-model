@@ -31,6 +31,8 @@ one = cell.stock(cytosol, "endosomal_free_snx1", U)
 six = cell.stock(cytosol, "endosomal_free_snx6", U)
 parts: tuple[Component, ...] = (
     Access(pool=nexin).named("snx1_snx6_access"),
+    # SNX1 here and SNX2 in l01b_snx2_snx6 both pair with free SNX6.
+    Access(pool=six).named("endosomal_snx6_access"),
     EndosomalHeterodimer(receptor=one, sites=six, occupied=nexin),
 )
 start: dict[Stock, Quantity] = {one: 0 * U, six: 0 * U}

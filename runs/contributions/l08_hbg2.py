@@ -47,6 +47,8 @@ states = tuple(cell.stock(cytosol, f"hbg2_tetramer_{n}_oxygen", U) for n in rang
 parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=gamma).named("translate_hbg2"),
     GlobinPair(zeta=product, partner=gamma, heme=heme, dimer=pair).named("hbg2_alpha_pair"),
+    # Direct pairing and AHSP displacement (l02_ahsp) both draw on free gamma.
+    Access(pool=gamma).named("free_hbg2_access"),
     FetalAssembly(pair=pair, complete=states[0]),
     FetalOxygen(gas=oxygen, empty=states[0], one=states[1], two=states[2], three=states[3], full=states[4]),
     *(Access(pool=s).named(f"hbg2_oxygen_access_{n}") for n, s in enumerate(states[:-1])),

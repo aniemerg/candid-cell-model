@@ -2,6 +2,13 @@
 With equal IP5 compare IPPK and ATP recovery at low and high Ins134P3.
 Count ATP held on ITPK1 with free adenylates and its sites with active
 kinase. Transfer between rings returns ADP and never generates free Pi.
+
+R-HSA-1855171. The same reversible site also takes the 6-phosphate of
+Ins(1,3,4,6)P4 back onto ADP and returns Ins(1,3,4)P3. Compare the
+1346 isomer left for IPMK, and so IP5 and IP6 delivery, at low and high
+ADP. The retained phosphate can go back to Ins(1,3,4)P3 at either
+position, so 1346 and 1345 interconvert through ITPK1, or leave as ATP.
+Implemented and parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l09_turnover import Access
@@ -45,6 +52,18 @@ class ItpkPhosphateReturn(Component):
     six_transfer = cycle(rate=0.8 * capture * bound * three,
                          per_cycle=[move(1, bound, free), move(1, three, at_six), form(1, adp)],
                          publish_extent=True)
+    # Reactome R-HSA-1855171 with Q13572. Ho et al. 2002 Curr Biol 12:477
+    # (PMID 11909533) and Chamberlain et al. 2007 (PMID 17616525): ITPK1 is
+    # a reversible kinase/phosphatase that moves phosphate between
+    # inositol phosphates through its bound nucleotide. Neither gives a
+    # rate for the 1346 isomer. Borrowed: 0.8/(U² T), the forward
+    # position 6 coefficient of l10_itpk1_branch run in reverse, which
+    # implies a unit equilibrium quotient. Assumed: only the unloaded
+    # site accepts, as for IP5 above. No free phosphate is made.
+    reverse_six = parameter(0.8 / (U * U * T), nonnegative=True)
+    six_return = cycle(rate=reverse_six * free * at_six * adp,
+                       per_cycle=[move(1, at_six, three), move(1, free, bound), spend(1, adp)],
+                       publish_extent=True)
 
 
 bound = cell.stock(cytosol, "itpk1_retained_atp", U)

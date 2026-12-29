@@ -11,6 +11,7 @@ from cellmodel import (
     reads_amount, reads_flow, share,
 )
 from runs.contributions.l02_qpct import arrived, processing
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -43,6 +44,8 @@ parts: tuple[Component, ...] = (
     sorting,
     synthesis(pc1, 0.1 * U / T, source="Assume effective delivery and activation at trans-Golgi."),
     degradation(pc1, 0.1 / T, source="Borrow the illustrative 10 T QPCT lifetime."),
+    # Loss and proSAAS holding (l02_prosaas) both draw on active PC1.
+    Access(pool=pc1).named("trans_golgi_pcsk1_access"),
 )
 # Compare cyclized sites and bypass at equal proTRH input with altered PC1
 # availability. Golgi + bypass + exposed + cyclized counts all arrivals.
