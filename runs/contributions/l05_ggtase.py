@@ -15,6 +15,7 @@ from runs.protein_turnover import degradation, synthesis
 from cellmodel import flow
 from runs.contributions import translation as tr
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 
 
 class Geranylgeranylation(Component):
@@ -56,7 +57,14 @@ processing = Geranylgeranylation(
 )
 supply = synthesis(active, 0.1 * U / T, source="Assume steady assembly at 1 U active enzyme.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T active lifetime.")
-parts: tuple[Component, ...] = (translate, processing, supply, loss)
+parts: tuple[Component, ...] = (
+    translate, processing, supply, loss,
+    # GGPP is spent by RhoA prenylation here, by the GGTase-III route of
+    # l11_ykt6, by l03_nudt18 and by the MRAS chain of
+    # l12_mras_prenylation. It had no allocation policy; its owner
+    # carries the one policy for it.
+    Access(pool=ggpp).named("ggpp_donor_access"),
+)
 # Supply stable RhoA templates explicitly. Count transferred lipid in both product states.
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, client: 0 * U, soluble: 0 * U, membrane: 0 * U,
