@@ -12,7 +12,7 @@ from runs.contributions.l09_spop import nuclear_slots
 from runs.contributions.l09_turnover import Access, Process
 from runs.contributions.l09_uchl3 import Deconjugation
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class Lin28Rescue(Deconjugation):
@@ -35,7 +35,9 @@ parts: tuple[Component, ...] = (
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_lin28b"),
     Process(bound=busy, free=nuclear_slots, products=products).named("process_lin28b"),
     Access(pool=tagged).named("tagged_lin28b_access"),
-    synthesis(active, 0 * U / T, source="Optional G1/S pulse of active OTUD6B."),
+    # Supply now comes from translation of the ARE-bearing message in
+    # l09_otud6b_ttp (PMID 21267069), which owns it; the former effective
+    # synthesis here is removed so there is one owner.
     degradation(active, 0.1 / T, source="Borrow MINDY2 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, tagged, busy, products)}

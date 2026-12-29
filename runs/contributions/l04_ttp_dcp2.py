@@ -57,6 +57,9 @@ assisted = cell.stock(cytosol, "edc3_dcp1a_zfp36_fos", U)
 docked = cell.stock(cytosol, "dcp1a_zfp36_fos", U)
 parts: tuple[Component, ...] = (
     Access(pool=docked).named("dcp1a_ttp_fos_access"),
+    # The FOS route here and the OTUD6B message route of l09_otud6b_ttp
+    # both draw on free EDC3. One policy, in its owner's file.
+    Access(pool=edc3).named("available_edc3_access"),
     TtpDecapping(edc3=edc3, assisted=assisted, substrate=ttp.bound, adaptor=brf.bridge.dcp1a, complexed=docked,
                  enzyme=decap.dcp2, body=decap.are_body, cap=decap.cap, released=ttp.free),
 )
