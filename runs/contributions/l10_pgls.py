@@ -6,6 +6,12 @@ gamma pool trapped over this interval. Borrow topology only. UniProt
 human P11413 and P52209 supply G6PD and PGD net stoichiometry. Count
 two NADPH per complete passage. Water and protons buffered. Supply
 oxidized cofactor in l05_txnrd1 and follow l10_agl glucose trapping.
+
+MAR08971. PMID 11311853 human placental G6PD Km 40 µM G6P and
+20 µM NADP+, competitive NADPH Ki 17.1 µM. Assume 100 µM/U and
+factorized saturation, neglecting coenzyme inhibition at high NADP+.
+Thioredoxin and glutathione recycling can relieve feedback while
+regenerating NADP+. Active G6PD includes its structural cofactor.
 """
 
 from cellmodel import (
@@ -37,7 +43,11 @@ class OxidativePentoses(Component):
     gas: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    initiate = parameter(1 / (U * U * T), nonnegative=True)
+    # Match original 1/T at unit G6P and NADP+ without NADPH.
+    initiate = parameter(1.68 / T, nonnegative=True)
+    sugar_km = parameter(0.4 * U, within=(0.001, 1000))
+    nadp_km = parameter(0.2 * U, within=(0.001, 1000))
+    nadph_ki = parameter(0.171 * U, within=(0.001, 1000))
     opening = parameter(1 / (U * T), nonnegative=True)
     spontaneous = parameter(0.1 / T, nonnegative=True)
     migration = parameter(0.1 / T, nonnegative=True)
@@ -46,7 +56,8 @@ class OxidativePentoses(Component):
     cofactor = share(donor, capacity=limit * donor, grant=proportional)
     branches = share(delta, capacity=limit * delta, grant=proportional)
     oxidize = cycle(
-        rate=initiate * first * sugar * donor,
+        rate=initiate * first * sugar / (sugar_km + sugar)
+        * donor / (donor + nadp_km * (1 + product / nadph_ki)),
         per_cycle=[spend(1, sugar), spend(1, donor), form(1, delta), form(1, product)],
         publish_extent=True,
     )
