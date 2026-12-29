@@ -47,7 +47,10 @@ dcdp = cell.stock(cytosol, "dcdp", U)
 parts: tuple[Component, ...] = (
     DeoxycytidylateTransfer(sites=cmpk1, mono=dcmp, di=dcdp, high=datp, low=dadp).named("cmpk1_datp"),
     DeoxycytidylateTransfer(sites=cmpk1, mono=dcmp, di=dcdp, high=atp_c, low=adp_c).named("cmpk1_atp"),
-    Access(pool=dcmp).named("cytosolic_dcmp_access"),
+    # Four unit demands on cytosolic dCMP: the two transfers above,
+    # DCTD deamination (l01_dctd) and NT5C1A hydrolysis (l05_nt5c1a).
+    # The default ceiling covers two.
+    Access(pool=dcmp, ceiling=4 / T).named("cytosolic_dcmp_access"),
     Access(pool=dcdp).named("cytosolic_dcdp_access"),
 )
 start: dict[Stock, Quantity] = {dcdp: 0 * U}
