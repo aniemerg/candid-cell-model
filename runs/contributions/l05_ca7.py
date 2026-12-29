@@ -8,16 +8,28 @@ Compare AE3 exchange after a cytosolic gas pulse with matched CA2
 and varied neuronal CA7. Include export and fixation in the carbon
 balance. Each hydration moves one carbon into shared bicarbonate.
 """
-from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l06_ca1 import CarbonExchange, bicarbonate, gas
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs.contributions.l06_ca1 import bicarbonate, gas
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+class CytosolicHydration(Component):
+    source = "CA7 PMID 15686895 and CA13 PMID 18618712. Shared CA1 buffered 10:1 ratio, assumed 1 mM per U and 1/T ceiling."
+    enzyme: Stock = reads_amount(U)
+    carbon: Stock = reads_amount(U)
+    base: Stock = reads_amount(U)
+    km = parameter(11 * U, within=(0.001, 1000))
+    turnover = parameter(1 / T, nonnegative=True)
+    _capacity = turnover * enzyme / (km + carbon + 0.1 * base)
+    hydrate = flow(source=carbon, target=base, rate=_capacity * carbon, publish_total=True)
+    dehydrate = flow(source=base, target=carbon, rate=_capacity * base * 0.1, publish_total=True)
+
+
 
 
 active = cell.stock(cytosol, "active_ca7", U)
 parts: tuple[Component, ...] = (
-    CarbonExchange(enzyme=active, carbon=gas, base=bicarbonate, km=11 * U).named("ca7_hydration"),
+    CytosolicHydration(enzyme=active, carbon=gas, base=bicarbonate, km=11 * U).named("ca7_hydration"),
     synthesis(active, 0 * U / T, source="P43166 PMID 15686895. Optional neuronal CA7 input."),
     degradation(active, 0.05 / T, source="Borrow CA1 effective lifetime of 20 T."),
 )
