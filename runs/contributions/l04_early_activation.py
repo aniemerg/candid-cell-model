@@ -8,7 +8,7 @@ concerted exchange, one marker per stage, and obligatory order in this
 tracked route are assumptions. Other factors and later activation stages
 are lumped. No ATPase step or splicing product is inferred here.
 
-The existing tri-particle cycle returns its inventory in one lumped exit.
+The tri-particle cycle now releases U4 before U5 and U6 recovery.
 Use a bounded fraction of that throughput to drive marker occupancy,
 leaving particle and transcript accounting with their existing owners.
 Count only the KIN17-positive route. Two closed marker cohorts start
@@ -30,7 +30,7 @@ def capturable(precursor: Quantity, available: Quantity, half: Quantity) -> Quan
 
 
 class EarlyActivation(Component):
-    source = "CPX-26441 and PMID 39068178. Lump B formation and subsequent KIN17 capture."
+    source = "CPX-26441 and PMID 39068178. Track KIN17 capture on the U4-released cohort."
     precursor: Stock = reads_amount(U)
     kin17: Stock = reads_amount(U)
     cwc22: Stock = reads_amount(U)
@@ -56,7 +56,7 @@ cwc22 = cell.stock(nucleus, "cwc22_free", U)
 pre_act = cell.stock(nucleus, "kin17_pre_b_act", U)
 act_i = cell.stock(nucleus, "cwc22_b_act_i", U)
 activation = EarlyActivation(
-    precursor=particles.pre_b, kin17=kin17, cwc22=cwc22, pre_act=pre_act, act_i=act_i,
+    precursor=particles.activated, kin17=kin17, cwc22=cwc22, pre_act=pre_act, act_i=act_i,
 )
 parts: tuple[Component, ...] = (activation,)
 start: dict[Stock, Quantity] = {kin17: 1 * U, cwc22: 1 * U, pre_act: 0 * U, act_i: 0 * U}
