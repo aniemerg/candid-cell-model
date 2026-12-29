@@ -8,6 +8,7 @@ across FAM21A availability. Retain one of each chain through
 exposure. The WASH6P cohort is independently preassembled.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_wash import WashStimulation, filament, arp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -51,5 +52,9 @@ parts: tuple[Component, ...] = (
     WashCore(wash=wash, fam=fam, ccdc=ccdc, trio=trio, pair=pair, closed=closed),
     WashExposure(inhibited=closed, exposed=exposed, sides=filament,
                  mobile=arp.free, engaged=arp.bound).named("washc1_fam21a_exposure"),
+    # FAM21A is now spent by core assembly here and by the direct CPI-motif
+    # capture of the CapZ heterodimer in l12_washc2a_capz (PMID 20498093),
+    # so the owner of the stock carries its one allocation policy.
+    Access(pool=fam).named("washc2a_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
