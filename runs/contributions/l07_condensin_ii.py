@@ -16,6 +16,7 @@ short interval with assembly and subunit turnover unresolved.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l07_l3mbtl1 import h4k20me1
 from runs.contributions.l07_mis18 import renewal
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -34,4 +35,12 @@ class CondensinContact(Component):
 free = cell.stock(nucleus, "condensin_ii", U)
 held = cell.stock(nucleus, "condensin_ii_h4k20me1", U)
 start: dict[Stock, Quantity] = {free: 0.5 * U, held: 0 * U}  # Match initial L3MBTL1 for competition.
-parts: tuple[Component, ...] = (CondensinContact(free=free, tail=h4k20me1, held=held),)
+parts: tuple[Component, ...] = (
+    CondensinContact(free=free, tail=h4k20me1, held=held),
+    # The docked complex is now also spent by the CDK1 mark on NCAPD3 in
+    # l06b_ncapd3_cdk1, R-HSA-2294600 from PMID 21498573, which licenses
+    # PLK1 and holds the complex on the mark. Release here and that mark
+    # both draw on this pool, so it needs one shared ceiling, declared
+    # with the stock. No import of that module is added here.
+    Access(pool=held).named("condensin_ii_docked_access"),
+)

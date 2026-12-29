@@ -63,8 +63,12 @@ loss = degradation(enzyme, 0.1 / T, source="Assumed lifetime ten deoxy turnover 
 # The deoxy branch here and the misincorporation in l05b_oxo_dgtp_source
 # both draw on 8-oxo-dGTP, so that pool needs one policy, kept with its
 # declaration.
+# The 8-oxo-GDP this ribo branch leaves is drawn on by both the NUDT18
+# hydrolysis and the NDPK recharge in l05b_nudt18_oxo_gdp, so it needs
+# one policy too.
 parts: tuple[Component, ...] = (
     reaction, supply, loss, Access(pool=deoxy).named("oxo_dgtp_access"),
+    Access(pool=diphosphate).named("oxo_gdp_access"),
 )
 start: dict[Stock, Quantity] = {
     enzyme: 1 * U, ribo: 0 * U, deoxy: 0 * U, diphosphate: 0 * U, monophosphate: 0 * U,

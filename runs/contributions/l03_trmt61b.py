@@ -120,6 +120,44 @@ class CompetitiveMethylation(Component):
                   publish_extent=True)
 
 
+class SupportedOutput(Component):
+    """CO1 output, which a ribosome-associated factor stimulates."""
+
+    source = (
+        "GP-Q69YU5-0033617. PMID 34969438 (Dennerlein and colleagues "
+        "2021, eLife, abstract read; ribosomes and associated proteins "
+        "purified from human mitochondria) identifies TMEM223 as a "
+        "ribosome-associated protein of complex IV biogenesis that "
+        "stimulates the translation of COX1 mRNA and is a constituent "
+        "of early COX1 assembly intermediates. Before this nothing "
+        "stimulated CO1 output, so complex IV biogenesis could not "
+        "respond to this factor. Keep the TemplateOutput law below and "
+        "multiply it by the same basal-plus-saturable form that "
+        "l03_mtnd2 uses for MITRAC15 on ND2: assumed 0.6 basal, so a "
+        "factor-free ribosome still makes 60% of the reference, "
+        "doubling at saturation with a 1 U midpoint, normalized to 1 at "
+        "the 1 U resting factor pool. The abstract gives the direction "
+        "and the ribosome association, no magnitude, and the early "
+        "assembly intermediate that holds TMEM223 is not resolved here."
+    )
+    ssu: Stock = reads_amount(U)
+    lsu: Stock = reads_amount(U)
+    unmarked: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    factor: Stock = reads_amount(U)
+    relative = parameter(0.5, nonnegative=True)
+    activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    basal = parameter(0.6, within=(0, 1))
+    half = parameter(1 * U, within=(0.001, 1000))
+    _support = basal + (1 - basal) * 2 * factor / (half + factor)
+    translate = cycle(
+        rate=activity * _support * ssu * lsu * (unmarked + relative * modified) * precursor,
+        per_cycle=[spend(1, precursor), form(1, product)], publish_extent=True,
+    )
+
+
 class TemplateOutput(Component):
     source = (
         "Li et al., Mol Cell 68, 993-1005 (2017), human mitochondrial "
@@ -243,8 +281,10 @@ writer = CompetitiveMethylation(
     rrna=rrna, particle=immature, nd4l=nd4l, nd4l_marked=nd4l_marked,
     **forms, co2=co2, co2_marked=co2_marked, co1=co1, modified=modified,
 )
-output = TemplateOutput(ssu=small, lsu=mature_large, unmarked=co1, modified=modified,
-                   precursor=material, product=protein).named("translate_mt_co1")
+tmem223 = cell.stock(matrix, "ribosome_associated_tmem223", U)
+output = SupportedOutput(ssu=small, lsu=mature_large, unmarked=co1, modified=modified,
+                         precursor=material, product=protein,
+                         factor=tmem223).named("translate_mt_co1")
 output2 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=co2, modified=co2_marked,
                     precursor=material, product=protein2).named("translate_mt_co2")
 output3 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=nd4l, modified=nd4l_marked,
@@ -259,6 +299,8 @@ cyb_output = CybOutput(
     precursor=material, product=cyb_protein,
 )
 parts: tuple[Component, ...] = (
+    synthesis(tmem223, 0.05 * U / T, source="Assume balanced delivery of 1 U ribosome-associated factor."),
+    degradation(tmem223, 0.05 / T, source="Borrow the 20 T lifetime of other matrix assembly factors. No TMEM223 row in the hepatocyte tables."),
     cyb_output, nd1_output,
     writer, output, output2, output3, output4, MaterialAccess(precursor=material),
     Tetramerization(chain=chain, tetramer=active).named("l03b_trmt61b_tetramer_assembly"),
@@ -275,7 +317,7 @@ start: dict[Stock, Quantity] = {
     nd1: 0 * U, nd1_marked: 0 * U, nd1_protein: 0 * U,
     **{x: 0 * U for x in cyb}, cyb_protein: 0 * U,
     active: 1 * U, trna: 0 * U, marked: 0 * U, rrna: 0 * U,
-    co1: 0 * U, modified: 0 * U, protein: 0 * U,
+    co1: 0 * U, modified: 0 * U, protein: 0 * U, tmem223: 1 * U,
     co2: 0 * U, co2_marked: 0 * U, protein2: 0 * U,
     nd4l: 0 * U, nd4l_marked: 0 * U, protein3: 0 * U,
     **{x: 0 * U for x in co3}, protein4: 0 * U,

@@ -52,7 +52,12 @@ on_os9 = cell.stock(cytosol, "er_os9_client", U)
 on_xtp3b = cell.stock(cytosol, "er_xtp3b_client", U)
 first = LectinDelivery(client=client, free=os9, bound=on_os9, target=presented).named("os9_delivery")
 second = LectinDelivery(client=client, free=xtp3b, bound=on_xtp3b, target=presented).named("xtp3b_delivery")
-parts: tuple[Component, ...] = (GlycanAccess(client=client), first, second)
+parts: tuple[Component, ...] = (
+    GlycanAccess(client=client), first, second,
+    # Nonglycosylated misfolded clients in l09_os9_nonglycan occupy the same
+    # OS-9 sites as the capture above, so the pool needs one shared policy.
+    GlycanAccess(client=os9).named("er_os9_sites_access"),
+)
 # No added pulse by default. Compare 1 U tracer across single and combined
 # lectin omissions. Client + both bound stocks + both delivery extents gives
 # the starting pulse independently of subsequent proteasome competition.

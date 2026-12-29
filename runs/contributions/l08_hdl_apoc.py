@@ -33,6 +33,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l06_apoc2 import free as apoc2
 from runs.contributions.l08_apoc3 import outside as apoc3
 from runs.contributions.l08_ildr1 import hdl
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -57,8 +58,14 @@ class ReservoirPartition(Component):
 
 held_c2 = cell.stock(cytosol, "hdl_held_apoc2", U)
 held_c3 = cell.stock(cytosol, "hdl_held_apoc3", U)
+# Release back to the free pool is no longer the only draw on either held
+# pool: l08b_chylomicron_maturation hands them on to the secreted apoB48
+# particle, which is the direction PMID 4345202 measured. Each held pool
+# gets its one allocation policy here, with its declaration.
 parts: tuple[Component, ...] = (
     ReservoirPartition(apo=apoc2, particle=hdl, held=held_c2).named("l08_hdl_apoc2_reservoir"),
     ReservoirPartition(apo=apoc3, particle=hdl, held=held_c3).named("l08_hdl_apoc3_reservoir"),
+    Access(pool=held_c2).named("hdl_held_apoc2_access"),
+    Access(pool=held_c3).named("hdl_held_apoc3_access"),
 )
 start: dict[Stock, Quantity] = {held_c2: 0 * U, held_c3: 0 * U}

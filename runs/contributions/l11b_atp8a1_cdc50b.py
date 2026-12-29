@@ -55,6 +55,22 @@ Assumed: that the CDC50B pair traffics and flips like the CDC50A pair.
 No comparison of the two betas on ATP8A1 is available, and treating them
 alike is what makes the competition for CDC50B a fair test rather than a
 built-in preference; it is the main replaceable approximation here.
+
+Conflicting evidence, found while implementing the sibling CPX-6306 and
+recorded here rather than resolved. PMID 20947505 (van der Velden et al.,
+J Biol Chem 2010;285:40088-96) reports that ATP8B1 and ATP8B2
+co-immunoprecipitated with both CDC50A and CDC50B, whereas ATP8B4, ATP8A1
+and ATP8A2 associated only with CDC50A, and that ATP8A1 and ATP8A2
+translocated out of the ER on CDC50A but not CDC50B coexpression. Taken
+alone that says this complex should not form. The Complex Portal curates
+CPX-6286 as a physical-interaction complex from a set that includes PMID
+20961850 (Bryde et al., J Biol Chem 2010;285:40562-72), whose conclusion
+is that each human CDC50 protein binds multiple class-1 P4-ATPases and
+that a CDC50 subunit is required for ER export in every case examined.
+The two are not reconciled. This file follows the curated complex, which
+was the assignment; a reader should weigh that note before treating the
+route as established, and setting the ATP8A1 chain supply to zero -- its
+default -- removes it. See l11b_atp8b4_cdc50b for the same conflict.
 Limiting cases: pairing is irreversible, as in l08_atp10a, l11_cdc50b and
 l11b_atp8b2_cdc50a, so an assembled pump never returns its beta subunit;
 the post-Golgi step is read as dispatch to the recycling endosome rather
