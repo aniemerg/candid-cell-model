@@ -44,8 +44,12 @@ mobile, sites, docked, linked = (
     for name in ("mobile", "free_junction_sites", "docked", "actb_link")
 )
 partition = JunctionalLink(mobile=mobile, sites=sites, docked=docked, polymer=filament, linked=linked)
-# l02_tjp1_nhs holds NHS-A on the docked form, a second consumer.
+# l02_tjp1_nhs holds NHS-A on the docked form, a second consumer. Mobile
+# ZO-1 is now drawn by junction docking and by the loss that came with the
+# RUNX1-driven gene in l04b_tjp1_runx1, so its one policy sits here with
+# the declaration.
 parts: tuple[Component, ...] = (partition,
-                               Access(pool=docked).named("tjp1_docked_access"))
+                               Access(pool=docked).named("tjp1_docked_access"),
+                               Access(pool=mobile).named("tjp1_mobile_access"))
 # Fixed 1 U mobile cohort awaits supplied sites. Unknown background excluded.
 start: dict[Stock, Quantity] = {mobile: 1 * U, sites: 0 * U, docked: 0 * U, linked: 0 * U}
