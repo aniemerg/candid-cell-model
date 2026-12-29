@@ -36,6 +36,7 @@ class AnchorTransfer(Component):
     delivered: Stock = reads_amount(U)
     ceiling = parameter(4 / T, nonnegative=True)
     access = share(captured, capacity=ceiling * captured, grant=proportional)
+    receptor_access = share(receptor, capacity=ceiling * receptor, grant=proportional)
     docking = parameter(1 / (U * U * U * T), nonnegative=True)
     handoff = parameter(1 / (U * T), nonnegative=True)
     insertion = parameter(1 / T, nonnegative=True)
