@@ -7,6 +7,11 @@ junction and one ILS opportunity per release. Add each separately to
 unreleased P for the corresponding exon or intron balance. Do not
 make another ACTB or ALDH2 RNA, EJC, U5 or U6. Spliceosomal particles
 already return through l04_u46. DHX8 recycles immediately upon release.
+R-HSA-9770847. Resolve one DHX8 on the ligated P population from
+the human P structure above. Assume 0.5 T for encounter at 1 U
+free enzyme followed by 0.5 T for release at 1 U ATP. Count held
+in SLU7, junction, intron and DHX8 totals. Only free helicase turns
+over. Compare 0.1 and 1 U ATP at fixed P input for ILS supply.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, proportional, reads_amount, reads_flow, share, spend
 from runs.contributions import l10_exchange as energy, l10_nak as ions, l12_dhx38 as prior
@@ -45,16 +50,22 @@ class JunctionRelease(Component):
     )
     enzyme: Stock = reads_amount(U)
     ligated: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     junction: Stock = reads_amount(U)
     lariat: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    activity = parameter(2 / (U * T), nonnegative=True)
+    encounter = parameter(2 / (U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
+    reserve = cycle(rate=encounter * ligated * enzyme,
+                    per_cycle=[spend(1, ligated), spend(1, enzyme), form(1, held)])
     release = cycle(
-        rate=activity * enzyme * ligated * atp,
-        per_cycle=[spend(1, ligated), spend(1, atp), form(1, junction),
+        rate=activity * held * atp,
+        per_cycle=[spend(1, held), form(1, enzyme), spend(1, atp), form(1, junction),
                    form(1, lariat), form(1, factor), form(1, adp), form(1, phosphate)],
         publish_extent=True,
     )
@@ -62,14 +73,15 @@ class JunctionRelease(Component):
 
 slu7 = cell.stock(nucleus, "free_slu7", U)
 active = cell.stock(nucleus, "active_dhx8", U)
+held = cell.stock(nucleus, "major_p_slu7_dhx8", U)
 released = cell.stock(nucleus, "released_major_junctions", U)
 ils = cell.stock(nucleus, "major_ils_opportunities", U)
 parts: tuple[Component, ...] = (
     SecondStepCapture(direct=prior.processing.ligate, competent=prior.second,
                       factor=slu7, product=prior.ligated),
-    JunctionRelease(enzyme=active, factor=slu7, ligated=prior.ligated, junction=released, lariat=ils,
+    JunctionRelease(enzyme=active, factor=slu7, held=held, ligated=prior.ligated, junction=released, lariat=ils,
                     atp=energy.atp_c, adp=energy.adp_c, phosphate=ions.phosphate_c),
     synthesis(active, 0.1 * U / T, source="Assume DHX38-like nuclear delivery."),
     degradation(active, 0.1 / T, source="Borrow 10 T DHX38 lifetime."),
 )
-start: dict[Stock, Quantity] = {slu7: 1 * U, active: 1 * U, released: 0 * U, ils: 0 * U}
+start: dict[Stock, Quantity] = {held: 0 * U, slu7: 1 * U, active: 1 * U, released: 0 * U, ils: 0 * U}
