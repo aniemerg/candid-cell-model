@@ -10,6 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l03_trmt61b import nd1_protein
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_fastkd4 import partners
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -58,6 +59,10 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(enzyme, 0.05 * U / T, source="Assume balanced matrix delivery."),
     degradation(enzyme, 0.05 / T, source="Borrow TRMT61B mean life 20 T."),
+    # The unaided join here and the TIMMDC1-held join in l02_timmdc1_nd1
+    # both draw on the marked module and the complementary sets.
+    Access(pool=marked).named("q_module_sdma85_access"),
+    Access(pool=rest).named("complex_i_awaiting_sets_access"),
 )
 # With ND1 translation enabled vary SAM. Each joined set removes
 # one ND1. Marked + cumulative joining counts half the SAH made here.
