@@ -49,5 +49,7 @@ parts: tuple[Component, ...] = (
     SomatotropinSignal(ligand=gh1, pair=pair, bound=bound, active=active,
                        irs=bare, site=marked, atp=atp_c, adp=adp_c),
     Access(pool=bound).named("gh1_pair_access"),
+    # Owner policy for the ligand, now also drawn by l08_gh1_prlr.
+    Access(pool=gh1).named("gh1_ligand_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
