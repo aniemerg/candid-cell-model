@@ -19,7 +19,7 @@ Digest units count bodies. Track residual caps separately.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l09_srrt as cap, l04_zcchc7 as spacer
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class NextTargeting(Component):
@@ -70,7 +70,6 @@ route = NextTargeting(cargo=cargo, bridge=bridge, adaptor=adaptor, tethered=teth
                       digested=digested, remnant=remnant)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(adaptor, 0.1 * U / T, source="Effective supply of assembled NEXT."),
     degradation(adaptor, 0.1 / T, source="Borrow RRP6 10 T lifetime for free NEXT."),
 )
 start: dict[Stock, Quantity] = {

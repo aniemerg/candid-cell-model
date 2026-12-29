@@ -17,7 +17,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l04_next as short, l04_zcchc7 as spacer, l09_srrt as cap
 from runs.contributions.l05_cap import CapAccess
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class PaxtTargeting(Component):
@@ -72,7 +72,6 @@ route = PaxtTargeting(
 parts: tuple[Component, ...] = (
     route, CapAccess(cap=adaptor).named("paxt_free_access"),
     CapAccess(cap=coated).named("paxt_coated_access"),
-    synthesis(adaptor, 0.1 * U / T, source="Assume balanced supply of assembled PAXT."),
     degradation(adaptor, 0.1 / T, source="Borrow 10 T free NEXT lifetime."),
 )
 start: dict[Stock, Quantity] = {
