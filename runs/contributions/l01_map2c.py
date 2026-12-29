@@ -1,33 +1,30 @@
-"""Developing neuron with MAP2c instead of a MAP4 pulse. Compare
-l12_kif5c delivery at fixed GRIP cargo and varying MARK1. Include the
-bound MAP2c footprint in the dimer total. Track MAP2c as free, bound
-or released with a retained phosphate. No extra polymer input.
+"""MAP2c occupancy in a developing neurite before mature polarization.
+
+P11137. PMID 3463956 maps overlapping MAP2/tau contacts on beta
+tubulin in a mammalian peptide assay. PMC5518172 discusses MAP2c
+during axon formation and exclusion of MAP2 from mature axons.
+Use the nascent axonal lattice only in that early context. Assume
+a common effective footprint with tau. No claim of equal affinity.
+
+At equal nascent lattice and tau input, vary local MAP2c and compare
+tau capture and remaining MAP7D2 access. Include occupied sites in
+both track and MAP2c totals. Keep this pulse out of mature axons.
 """
 from cellmodel import Component, Quantity, Stock, U
-from runs.contributions.l01_map4 import MapFourProtection
-from runs.contributions.l06_ift74 import polymer
-from runs.contributions.l07_mark1 import kinase
-from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l02_nrxn2 import TransContact
+from runs.contributions.l07_mark1 import bare
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
-class MapTwoProtection(MapFourProtection):
+class EarlyLatticeContact(TransContact):
     source = (
-        "PMID 8631898 in vitro MARK-dependent release and PMID 10542369 "
-        "MAP2c phosphorylation in CHO cells. Use MARK1 as family proxy. "
-        "Assume the same one-dimer exclusion, 2 T residence and unit "
-        "transfer as MAP4. A protected segment cannot serve as the "
-        "available polymer in the dendritic kinesin route. This assumes "
-        "local crowding, without specifying a motor binding site."
+        "Reuse reversible 1:1 contact arithmetic. Match l07_mark1 tau "
+        "association 1/(U T) and 2 T residence to isolate availability."
     )
 
 
-free = cell.stock(cytosol, "available_map2c", U)
-protected = cell.stock(cytosol, "map2c_protected_dimer", U)
-modified = cell.stock(cytosol, "mark_phosphorylated_map2c", U)
-parts: tuple[Component, ...] = (
-    MapTwoProtection(enzyme=kinase, free=free, exposed=polymer, protected=protected,
-                     modified=modified, atp=atp_c, adp=adp_c),
-)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (free, protected, modified)}
+free = cell.stock(cytosol, "early_neurite_map2c", U)
+bound = cell.stock(cytosol, "map2c_nascent_track", U)
+parts: tuple[Component, ...] = (EarlyLatticeContact(receptor=free, sites=bare, occupied=bound),)
+start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
