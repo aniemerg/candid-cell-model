@@ -12,6 +12,13 @@ the reported range. Compare GNMT sequestration as competing
 5-formyl-THF varies. Assume the accessible methyl pool is also
 monoglutamate and include both folate transfers in TPP return.
 
+MAR01047. Select oxidized folic acid for the generic folate.
+PMC3770294 reports very low RFC affinity relative to reduced forms.
+Use a 200 µM illustrative scale, 40-fold higher midpoint. Compare
+DHFR delivery at fixed TPP with methyl-THF input varied. Each net
+folic acid entry supplies a distinct oxidized folate, requiring
+reduction before joining DHF and THF.
+
 At fixed available TPP compare MTHFS flux and PDC cofactor
 delivery as external 5-formyl-THF rises. Track each net folate
 entering against one TPP released. No water stock is debited.
@@ -22,6 +29,7 @@ from runs.contributions.l06_mthfs import stored
 from runs.contributions.l06_tpk1 import tpp_c
 from runs.contributions.l08_slc44a4 import lumen
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_folic_acid import folate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -38,18 +46,25 @@ class ReducedFolateExchange(Component):
     fo: Stock = reads_amount(U)
     mi: Stock = reads_amount(U)
     mo: Stock = reads_amount(U)
+    ai: Stock = reads_amount(U)
+    ao: Stock = reads_amount(U)
+    acid_half = parameter(200 * U, within=(0.001, 1000))
     ti: Stock = reads_amount(U)
     to: Stock = reads_amount(U)
     folate_half = parameter(5 * U, within=(0.001, 1000))
     tpp_half = parameter(1 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
-    _capacity = turnover * carrier / (1 + (fi + mi) / folate_half + ti / tpp_half) / (
-        1 + (fo + mo) / folate_half + to / tpp_half
+    _capacity = turnover * carrier / (1 + ai / acid_half + (fi + mi) / folate_half + ti / tpp_half) / (
+        1 + ao / acid_half + (fo + mo) / folate_half + to / tpp_half
     )
     methyl_entry = cycle(rate=_capacity * mo / folate_half * ti / tpp_half,
                          per_cycle=[move(1, mo, mi), move(1, ti, to)], publish_extent=True)
     methyl_exit = cycle(rate=_capacity * mi / folate_half * to / tpp_half,
                         per_cycle=[move(1, mi, mo), move(1, to, ti)], publish_extent=True)
+    acid_entry = cycle(rate=_capacity * ao / acid_half * ti / tpp_half,
+                       per_cycle=[move(1, ao, ai), move(1, ti, to)], publish_extent=True)
+    acid_exit = cycle(rate=_capacity * ai / acid_half * to / tpp_half,
+                      per_cycle=[move(1, ai, ao), move(1, to, ti)], publish_extent=True)
     entry = cycle(rate=_capacity * fo / folate_half * ti / tpp_half,
                   per_cycle=[move(1, fo, fi), move(1, ti, to)], publish_extent=True)
     exit_cell = cycle(rate=_capacity * fi / folate_half * to / tpp_half,
@@ -58,12 +73,14 @@ class ReducedFolateExchange(Component):
 
 active = cell.stock(cytosol, "surface_slc19a1", U)
 methyl_out = cell.stock(cytosol, "outside_5_methyl_thf", U)
+acid_out = cell.stock(cytosol, "outside_folic_acid", U)
 outside = cell.stock(cytosol, "outside_5_formyl_thf", U)
 parts: tuple[Component, ...] = (
     ReducedFolateExchange(carrier=active, fi=stored, fo=outside, ti=tpp_c, to=lumen,
-                          mi=methyl, mo=methyl_out),
+                          mi=methyl, mo=methyl_out, ai=folate, ao=acid_out),
+    Access(pool=folate).named("cytosolic_folic_acid_access"),
     Access(pool=lumen).named("external_thiamine_diphosphate_access"),
     synthesis(active, 0 * U / T, source="Optional surface RFC cohort."),
     degradation(active, 0.05 / T, source="Borrow SLC44A4 20 T residence."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U, methyl_out: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U, methyl_out: 0 * U, acid_out: 0 * U}
