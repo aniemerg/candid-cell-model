@@ -45,8 +45,10 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, plain, marked)}
 # Twofold association gain is assumed. Keep the existing 2 T residence.
+loaded = {}
 for label, factor, gain in (("plain", plain, 1), ("s103p", marked, 2)):
     docked = cell.stock(nucleus, f"fos_sre_srf_{label}", U)
+    loaded[label] = docked
     active = cell.stock(nucleus, f"fos_sre_srf_{label}_pelk1", U)
     start.update({docked: 0 * U, active: 0 * U})
     parts += (
