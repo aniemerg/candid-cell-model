@@ -14,26 +14,29 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class CatOneFlux(Component):
-    source = (
-        "Assume zero voltage, equal reference volumes, symmetric net "
-        "transport and buffered countercharge. Neglect trans-stimulation. "
-        "Choose maximum 1 U/T at unit carrier like illustrative GLUT1. "
-        "Net entry and exit remain mutually exclusive."
-    )
-    surface: Stock = reads_amount(U)
-    bath: Stock = reads_amount(U)
-    arg: Stock = reads_amount(U)
-    km = parameter(1.1 * U, within=(0.001, 1000))
-    activity = parameter(1 / T, nonnegative=True)
-    _scale = activity * surface / (km + bath + arg)
-    uptake = flow(source=bath, target=arg, rate=_scale * downhill.of(bath, arg), publish_total=True)
-    efflux = flow(source=arg, target=bath, rate=_scale * downhill.of(arg, bath), publish_total=True)
+def cat_flux(half: Quantity, name: str, carrier: Stock, outside: Stock) -> Component:
+    class CatFlux(Component):
+        source = (
+            "Assume zero voltage, equal reference volumes, symmetric net "
+            "transport and buffered countercharge. Neglect trans-stimulation. "
+            "Choose maximum 1 U/T at unit carrier like illustrative GLUT1. "
+            "Net entry and exit remain mutually exclusive."
+        )
+        surface: Stock = reads_amount(U)
+        bath: Stock = reads_amount(U)
+        arg: Stock = reads_amount(U)
+        km = parameter(half, within=(0.001, 1000))
+        activity = parameter(1 / T, nonnegative=True)
+        _scale = activity * surface / (km + bath + arg)
+        uptake = flow(source=bath, target=arg, rate=_scale * downhill.of(bath, arg), publish_total=True)
+        efflux = flow(source=arg, target=bath, rate=_scale * downhill.of(arg, bath), publish_total=True)
+
+    return CatFlux(surface=carrier, bath=outside, arg=arginine).named(name)
 
 
 surface = cell.stock(cytosol, "active_surface_slc7a1", U)
 bath = cell.stock(cytosol, "arginine_outside", U)
-route = CatOneFlux(surface=surface, bath=bath, arg=arginine)
+route = cat_flux(1.1 * U, "catoneflux", surface, bath)
 supply = synthesis(surface, 0 * U / T, source="Optional surface pulse.")
 loss = degradation(surface, 0.1 / T, source="Borrow illustrative GLUT1 lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
