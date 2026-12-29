@@ -57,6 +57,9 @@ class SharedDraw(Component):
     access = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+# Mobile ARF6-GDP is drawn by several exchange factors and by the
+# TBC1D24 hold (l06_tbc1d24). Its one policy belongs here with the stock.
 parts: tuple[Component, ...] = (route, supply, loss,
-    SharedDraw(pool=free).named("cytosol_free_arap2_shared_draw"))
+    SharedDraw(pool=free).named("cytosol_free_arap2_shared_draw"),
+    SharedDraw(pool=mobile).named("cytosol_mobile_arf6_gdp_shared_draw"))
 start: dict[Stock, Quantity] = {free: 0 * U, local: 0 * U, active: 1 * U, mobile: 0 * U}

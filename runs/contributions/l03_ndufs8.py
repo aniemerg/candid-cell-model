@@ -145,6 +145,8 @@ parts: tuple[Component, ...] = (
     TerminalAssembly(loaded=loaded7, partners=pair, complete=unmodified),
     MatrixProtection(helper=helper, enzyme=ndufaf5, held=protected),
     Access(pool=ndufaf5).named("ndufaf5_association"),
+    # SDHB and Rieske handoffs (l02_hscb, l02_hscb_rieske) both hold free HSCB.
+    Access(pool=hscb).named("active_hscb_access"),
     Access(pool=helper).named("ndufaf8_association"),
     degradation(helper, 0.1 / T, source="Assume free lifetime half that of mature NDUFAF5."),
     S7Hydroxylation(protected=protected, factor=ndufaf5, client=unmodified, marked=rest),
