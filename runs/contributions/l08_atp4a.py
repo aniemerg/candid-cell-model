@@ -59,6 +59,10 @@ pump = ApicalPotassiumPump(sites=surface, hi=h_in, ho=h_out, ki=potassium_in, ko
                            atp=atp_c, adp=adp_c, pi=phosphate_c).named("gastric_atp4a")
 parts: tuple[Component, ...] = (
     targeting, pump, Access(pool=reserve).named("atp4a_reserve_access"),
+    # The apical cohort is now drawn by retirement below and by the
+    # PI(4,5)P2 binding of l08b_atp4a_ppi at the same time. Its one
+    # allocation policy belongs here with the declaration.
+    Access(pool=surface).named("atp4a_surface_access"),
     # Owner policy for secreted acid, which l05_pgc activation and digestion take up.
     Access(pool=h_out).named("gastric_lumen_proton_access"),
     synthesis(reserve, 0 * U / T, source="Optional pulse of heterodimers."),
