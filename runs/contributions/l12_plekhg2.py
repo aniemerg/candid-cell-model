@@ -35,7 +35,7 @@ class DimerExchange(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     off = parameter(1 / T, nonnegative=True)
     exchange = parameter(1 / T, nonnegative=True)
-    km = parameter(1 * U, positive=True)
+    km = parameter(1 * U, within=(0.001, 1000))
     recruit = cycle(rate=capture * free * dimer,
                     per_cycle=[move(1, free, bound), spend(1, dimer)])
     release = cycle(rate=off * bound, per_cycle=[move(1, bound, free), form(1, dimer)])
