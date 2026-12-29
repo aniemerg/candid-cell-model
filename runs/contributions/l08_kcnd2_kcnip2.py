@@ -32,5 +32,7 @@ parts: tuple[Component, ...] = (
                    inactive=inactive, inside=potassium_in, outside=potassium_out),
     Access(pool=pore).named("kcnd2_access"),
     Access(pool=auxiliary).named("kcnip2_access"),
+    # One policy for resting channels. l12_dpp6_kcnip2 also draws on them.
+    Access(pool=resting).named("resting_kv42_kcnip2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (resting, conducting, inactive)}
