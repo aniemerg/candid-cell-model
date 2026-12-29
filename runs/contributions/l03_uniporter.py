@@ -25,7 +25,7 @@ class MatrixCalciumEntry(Component):
         "drive equivalents in a purely electrical approximation. No proton "
         "transfer by MCU or absolute membrane voltage is inferred. Assume "
         "half gating at 1 U and 0.1 U/T influx at unit stocks. Use synthetic "
-        "joint availability ceilings for cardiac binding and ATP synthesis."
+        "gradient allocation with ATP synthesis. SERCA owns the calcium ceiling."
     )
     channels: Stock = reads_amount(U)
     outside: Stock = reads_amount(U)
@@ -34,7 +34,6 @@ class MatrixCalciumEntry(Component):
     half = parameter(1 * U)
     permeability = parameter(0.2 / (U * U * T), nonnegative=True)
     availability = parameter(2 / T, nonnegative=True)
-    ions = share(outside, capacity=availability * outside, grant=proportional)
     charge = share(drive, capacity=availability * drive, grant=proportional)
     _fourth = outside * outside * outside * outside
     _gate = _fourth / (_fourth + half * half * half * half)
