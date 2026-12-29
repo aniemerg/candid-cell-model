@@ -273,11 +273,9 @@ parts: tuple[Component, ...] = (
     p.Access(pool=active).named("apc_fzr1_access"),
     # Competent FZR1 is now also spent reloading a bare APC/C core in
     # l06b_fzr1_dissociation, R-HSA-174139, which resolves the CDK-driven
-    # release this module's exchange lumps away at low CDK activity. The
-    # exchange here and that reloading both draw on this pool, so it needs
-    # one shared ceiling, declared with the stock. No import of that module
-    # is added here.
-    p.Access(pool=fzr1).named("competent_fzr1_access"),
+    # release this module's exchange lumps away at low CDK activity. Its
+    # one shared ceiling is already declared, in l10_fzr1, and covers that
+    # co-user too, so no second policy is added here.
     *(p.Access(pool=s).named(f"apc11_cyclin_access_{i}") for i, s in enumerate(held, 1)),
     p.Access(pool=docked).named("apc2_ube2c_access"),
     # Tagged cyclin now goes either to the proteasome or to the K11/K48
