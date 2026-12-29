@@ -52,10 +52,18 @@ loaded = cell.stock(cytosol, "nedd8_ube2m", U)
 donor = cell.stock(cytosol, "e1_activated_nedd8", U)
 nascent = cell.stock(cytosol, "unmodified_crl3_keap1", U)
 single = cell.stock(cytosol, "singly_neddylated_crl3_keap1", U)
-charge = Charge(free=free, donor=donor, loaded=loaded)
+# Charging UBE2M moved to l10b_e1_ube2m, which gates it on the second
+# NEDD8 in the E1 adenylation site (R-HSA-8951751, PMID 17220875), as
+# l10b_e1_ube2f does for the other E2. The lumped one-step charge that
+# used to sit here let a free E2 take NEDD8 from any occupied E1 site,
+# which the structures rule out, and let the two E2s draw independently
+# instead of competing for one intermediate. Those modules import the
+# stocks declared here; nothing is imported back, so the one owner of
+# this process now lives there. The Charge class above is kept because
+# it states the stoichiometry both gated steps still follow.
 activate = Neddylation(free=free, loaded=loaded, nascent=nascent, single=single, active=ligase)
 parts: tuple[Component, ...] = (
-    charge, activate, Access(pool=free).named("ube2m_access"),
+    activate, Access(pool=free).named("ube2m_access"),
     Access(pool=loaded).named("charged_ube2m_access"),
     synthesis(nascent, 0.05 * U / T, source="Redirect original KEAP1 supply before activation."),
     synthesis(free, 0.1 * U / T, source="Assume replacement at 1 U free E2."),
