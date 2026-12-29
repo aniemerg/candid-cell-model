@@ -4,8 +4,8 @@ R03 O75936 75806/75808 (IDA) and RHEA:24028. Choose a cytosolic
 pool (75818, IEA), buffering oxygen and Fe(II) availability. Follow
 the exchange mode described in https://pmc.ncbi.nlm.nih.gov/articles/PMC8066319/
 for SLC25A20. Assume rapid equilibration across the outer membrane and
-preassembled transport machinery stable for 4 T. Omit reverse reactions,
-regulation and downstream C16 oxidation. Matrix CoA also supplies PDC.
+stable CPT enzymes over 4 T. The SLC25A20 module adds carrier turnover
+and C16 oxidation. Omit reverse reactions. Matrix CoA also supplies PDC.
 """
 
 from cellmodel import (
