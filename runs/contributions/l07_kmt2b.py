@@ -51,6 +51,8 @@ parts: tuple[Component, ...] = (
                     opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=kmt2a).named("wrad_kmt2a_access"),
     RemodelerAccess(pool=free_b).named("wrad_free_kmt2b_access"),
+    # WRAD return and MYC loop docking (l04_myc_kmt2b) both draw the assembled enzyme.
+    RemodelerAccess(pool=active).named("assembled_kmt2b_wrad_access"),
     pt.synthesis(free_b, 0 * U / T, source="Optional KMT2B catalytic subunit pulse."),
     pt.degradation(free_b, 0.05 / T, source="Borrow KMT2A 20 T lifetime. Bound subunit protected."),
 )

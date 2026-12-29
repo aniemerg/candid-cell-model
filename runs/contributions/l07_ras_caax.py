@@ -15,8 +15,10 @@ existing FNTA:FNTB, RCE1 and ICMT stocks, as for lamin B1. NRAS and
 KRAS4A are left out, unknown and not zero. Only the methyl ester
 leaves the ER, which is the step that distinguishes the changed
 form. Delivery of HRAS lumps Golgi palmitoylation and vesicle
-traffic without charging palmitoyl-CoA. Delivery of KRAS, read as
-4B, lumps its direct carrier route. Both use an assumed 1 T. The
+traffic without charging palmitoyl-CoA, at an assumed 1 T. KRAS,
+read as 4B, mostly travels on PDE6D with ARL2-GTP release in
+l11_kras_pde6d. Its lumped transit here keeps an assumed 0.2/T
+carrier-independent residual. The
 GDP on arriving RAS is not debited. Each ICMT client saturates the
 enzyme on its own, which holds while acceptors stay far below the
 2.1 U midpoint.
@@ -30,6 +32,7 @@ methyl group. No supply or loss of RAS is added. Implemented, not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions import l01_icmt as icmt, l05_kras as k, l06_hras as h, l12_fntb as ft, l12_lmnb1 as lam
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -56,13 +59,15 @@ class RasDelivery(Component):
 fragment = cell.stock(cytosol, "ras_caax_tripeptides", U)
 parts: tuple[Component, ...] = ()
 start: dict[Stock, Quantity] = {fragment: 0 * U}
-for label, membrane in (("hras", h.off), ("kras", k.off)):
+esters: dict[str, Stock] = {}
+for label, membrane, transit in (("hras", h.off, 1 / T), ("kras", k.off, 0.2 / T)):
     precursor, lipidated, cleaved, ester = states = tuple(
         cell.stock(cytosol, key.format(label), U) for key in (
             "pro_{}", "farnesylated_pro_{}", "er_cleaved_farnesyl_{}", "er_farnesyl_{}_methyl_ester",
         )
     )
     start.update({s: 0 * U for s in states})
+    esters[label] = ester
     parts += (
         RasPrenylation(enzyme=ft.active, precursor=precursor, lipid=ft.fpp, mature=lipidated,
                        ppi=ft.ppi).named("l07_" + label + "_farnesylation"),
@@ -70,5 +75,8 @@ for label, membrane in (("hras", h.off), ("kras", k.off)):
                     fragment=fragment).named("l07_" + label + "_rce1_cleavage"),
         icmt.TerminalEsterification(enzyme=icmt.active, acceptor=cleaved, ester=ester, donor=icmt.sam,
                                     spent=icmt.sah).named("l07_" + label + "_icmt_esterification"),
-        RasDelivery(ester=ester, membrane=membrane).named("l07_" + label + "_membrane_delivery"),
+        RasDelivery(ester=ester, membrane=membrane,
+                    transit=transit).named("l07_" + label + "_membrane_delivery"),
     )
+# Residual transit here and PDE6D capture in l11_kras_pde6d both draw on the KRAS methyl ester.
+parts += (Access(pool=esters["kras"]).named("l07_kras_methyl_ester_access"),)

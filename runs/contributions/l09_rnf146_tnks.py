@@ -15,8 +15,10 @@ on PAR-AXIN, transfer of one package with the ligase released, then
 proteasome delivery, with USP34 reversal in l09_usp34_par_axin. This
 file adds the tankyrase branch with the same docking and transfer
 equation. Each tankyrase marks itself with a two-unit polymer from
-NAD, stays able to modify AXIN, and becomes a second client of the
-same free RNF146.
+NAD, stays able to bind and modify AXIN, and becomes a second client
+of the same free RNF146. Only free tankyrase marks itself and only
+free marked tankyrase docks RNF146. Reactome keeps tankyrase on AXIN
+through both steps, which is not resolved here.
 
 Next consumers. Free RNF146 is split between PAR-AXIN and marked
 tankyrase, so a tankyrase pulse slows AXIN tagging while it lasts.
@@ -77,10 +79,10 @@ class TankyraseCommitment(AxinCommitment):
 steps: list[Component] = []
 start: dict[Stock, Quantity] = {}
 for key, enzyme in (("tnks", tnks), ("tnks2", tnks2)):
-    marked, docked, tagged, busy, retired = states = tuple(
+    marked, held, held_mono, docked, tagged, busy, retired = states = tuple(
         cell.stock(cytosol, name.format(key), U) for name in (
-            "{}_di_adpr", "rnf146_{}_di_adpr", "tagged_{}_di_adpr",
-            "proteasome_{}_di_adpr", "retired_{}_di_adpr",
+            "{}_di_adpr", "{}_di_adpr_axin", "{}_di_adpr_axin_mono_adpr", "rnf146_{}_di_adpr",
+            "tagged_{}_di_adpr", "proteasome_{}_di_adpr", "retired_{}_di_adpr",
         )
     )
     start.update(dict.fromkeys(states, 0 * U))
@@ -88,7 +90,8 @@ for key, enzyme in (("tnks", tnks), ("tnks2", tnks2)):
         TankyraseSelfMark(enzyme=enzyme, marked=marked, substrate=nad,
                           product=nicotinamide).named("l09b_" + key + "_self_mark"),
         # The marked enzyme keeps its catalytic site. Docked enzyme is not counted as active.
-        AxinRibosylation(enzyme=marked, mobile=axin, first=mono, polymer=poly, substrate=nad,
+        AxinRibosylation(enzyme=marked, mobile=axin, held=held, held_first=held_mono, first=mono,
+                         polymer=poly, substrate=nad,
                          product=nicotinamide).named("l09b_par_" + key + "_axin"),
         TankyraseCommitment(ligase=ligase, client=marked, bound=docked, donor=donor,
                             tagged=tagged).named("l09b_rnf146_" + key),
@@ -98,7 +101,8 @@ for key, enzyme in (("tnks", tnks), ("tnks2", tnks2)):
         Access(pool=marked).named("l09b_par_" + key + "_access"),
     ))
 # Marked, docked, tagged, proteasome-bound and retired each count one
-# tankyrase with two ADP-ribose units. Docked adds one RNF146. Tagged and
+# tankyrase with two ADP-ribose units. The two AXIN-holding stocks add one
+# AXIN, the second with one more ADP-ribose. Docked adds one RNF146. Tagged and
 # proteasome-bound carry one package. Unmarked tankyrase keeps the policy
 # published with its declaration. RNF146 keeps the one in l07_tnks.
 parts: tuple[Component, ...] = tuple(steps)
