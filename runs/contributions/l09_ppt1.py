@@ -5,6 +5,18 @@ PMID 8816748 support accumulation of protein-derived lipid thioesters.
 Allow initial fragmentation before PPT1. Only the final peptide clearance
 step is gated here, a testable approximation rather than a universal
 requirement for proteolysis.
+
+Terminal digestion also frees lysine and arginine into the lumen (added
+for GP-Q6ZP29-0015189). PQLC2 in l09_wdr41 is their exporter, reported for
+cationic amino acids in PMID 23169667 (2012, abstract read) and for the
+worm LAAT-1 in PMID 22822152 (abstract read), whose loss leaves both in
+the lysosome. The cytosolic lysine then charges tRNA through KARS1, and
+the lumenal arginine reaches the SLC38A9 steps in l10_slc38a9_raga and
+l09_tm4sf5, so digested cargo signals to mTORC1 as well as feeding it
+(PMID 29053970, abstract read). Supply PQLC2 with the cargo pulse. It is
+zero by default, and without it both amino acids stay in the lumen. No
+cargo is present at the start, so the default cell is unchanged. This
+release is implemented, not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
@@ -23,13 +35,18 @@ class TerminalDigestion(Component):
         "per designated carrier equivalent. The two sorting rates sum to "
         "1/T. Use a synthetic 25 percent acylated fraction, replaceable "
         "by setting fraction to zero or one. Hydrolysis uses implicit water. "
-        "Effective lysosomal peptidase activity pools terminal cleavage steps."
+        "Effective lysosomal peptidase activity pools terminal cleavage steps. "
+        "Per leucine, free 0.6 lysine and 0.6 arginine, rounded from average "
+        "protein composition near 9.7, 5.8 and 5.5 percent of residues, "
+        "recalled and not re-read."
     )
     incoming: Stock = reads_amount(U)
     acylated: Stock = reads_amount(U)
     accessible: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
+    lysine: Stock = reads_amount(U)
+    arginine: Stock = reads_amount(U)
     products: Stock = reads_amount(U)
     thioesterase: Stock = reads_amount(U)
     protease: Stock = reads_amount(U)
@@ -48,7 +65,8 @@ class TerminalDigestion(Component):
     # analogous to the single limiting leucine per l11_lat2 product.
     # Products remains the cumulative cargo counter, not free substrate.
     digest = cycle(rate=digestion * protease * accessible,
-                   per_cycle=[spend(1, accessible), form(1, products), form(1, lumen)])
+                   per_cycle=[spend(1, accessible), form(1, products), form(1, lumen),
+                              form(0.6, lysine), form(0.6, arginine)])
 
 
 class LeucineRecovery(Component):
@@ -73,6 +91,9 @@ class LeucineRecovery(Component):
 
 
 lumen = cell.stock(lysosome, "free_leucine", U)
+# l09_wdr41 exports both of these and holds the arginine policy.
+lysosomal_lysine = cell.stock(lysosome, "lysine", U)
+lysosomal_arginine = cell.stock(lysosome, "free_arginine", U)
 carrier = cell.stock(lysosome, "active_slc38a9", U)
 
 
@@ -84,7 +105,8 @@ accessible = cell.stock(lysosome, "accessible_fragments", U)
 lipid = cell.stock(lysosome, "released_palmitate", U)
 products = cell.stock(lysosome, "digested_cargo_equivalents", U)
 terminal = TerminalDigestion(incoming=delivered, acylated=acylated, accessible=accessible,
-                             lipid=lipid, lumen=lumen, products=products, thioesterase=ppt1, protease=protease)
+                             lipid=lipid, lumen=lumen, lysine=lysosomal_lysine, arginine=lysosomal_arginine,
+                             products=products, thioesterase=ppt1, protease=protease)
 # Synthetic service times of 1 T at 1 U enzyme, faster than replacement.
 parts: tuple[Component, ...] = (
     LeucineRecovery(carrier=carrier, lumen=lumen, rival=lysosomal_glutamine, cytosolic=leucine),
@@ -96,7 +118,7 @@ parts: tuple[Component, ...] = (
 )
 # Incoming + both fragment states + products tracks cumulative arrivals.
 start: dict[Stock, Quantity] = {
-    lumen: 0 * U, carrier: 1 * U,
+    lumen: 0 * U, carrier: 1 * U, lysosomal_lysine: 0 * U, lysosomal_arginine: 0 * U,
     precursor: 0.1 * U, ppt1: 1 * U, protease: 1 * U, acylated: 0 * U, accessible: 0 * U,
     lipid: 0 * U, products: 0 * U,
 }

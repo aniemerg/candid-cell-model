@@ -11,6 +11,7 @@ from runs.contributions.l10_impa1 import mono as one_p
 from runs.contributions.l10_mtm1 import active as mtm1, bis as patch, reaction as lipid
 from runs.contributions.l10_isyna1 import mono
 from runs.contributions.l10_itpk1_branch import three
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_inpp4a import enzyme
 from runs.expression_inventory import cytosol
@@ -63,5 +64,10 @@ alternative = cell.stock(cytosol, "inositol_13_bisphosphate", U)
 route = SolubleInositolReturn(one=active, four=enzyme, other=ip2, tris=three,
                               alternative=alternative, one_p=one_p, phosphatase=mtm1, recruiting=patch,
                               bis=bis, mono=mono, pi=phosphate_c)
-parts: tuple[Component, ...] = (route,)
+# The Ins(1,3)P2 declared here is cleared by the weak soluble MTM1 activity
+# above and, since R-HSA-6809565 was wired, by the MTMR7:MTMR9 complex in
+# l10_mtmr7_soluble, so the pool is contested and needs the one policy it
+# lacked. It lives here, where the stock is declared. No import of that module
+# is added, so nothing points back into it.
+parts: tuple[Component, ...] = (route, Access(pool=alternative).named("inositol_13_p2_access"))
 start: dict[Stock, Quantity] = {bis: 0 * U, alternative: 0 * U}

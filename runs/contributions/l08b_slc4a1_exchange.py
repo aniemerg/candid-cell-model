@@ -59,6 +59,32 @@ extracellular CO2. The cytosolic bicarbonate had many draws and no
 allocation policy at all; its one policy is added at its declaration in
 l11_aqp6 rather than here.
 
+The CA2 dependence, now measured for this pair (R-HSA-1247665, whose
+references are these). PMID 11606574, "A transport metabolon": the AE1
+cytoplasmic C-terminal domain carries a CAII binding site, and in
+transfected human HEK293 cells AE1-mediated Cl-/HCO3- exchange fell
+50-60% under acetazolamide, fell 61 +/- 4% when wild-type CAII was
+displaced by the catalytically dead V143Y mutant, and reached only 10%
+of wild-type in AE1 mutants unable to bind CAII at all. PMID 12933803
+adds that CA2 co-expression raises wild-type Cl-/HCO3- exchange but not
+Cl-/Cl- exchange, and that tail mutants which cannot bind CA2 are
+inactive as Cl-/HCO3- exchangers while exchanging Cl- for Cl- normally:
+the requirement is on the bicarbonate limb, read as channelling of
+HCO3- to AE1's intracellular site. Both cycles of AeThree are
+Cl-/HCO3-, so the factor applies to both as it stands. The gain is set
+from the binding mutants, the widest of the three spans, because this
+form has one CA2 input standing for active CA2 at the site; the
+narrower acetazolamide and V143Y spans are what remains when the
+complex is intact but the enzyme is dead, which is not a separate state
+here. Assumed with it: that endogenous CA2 in those wild-type cells was
+saturating for the interaction, so the tenfold belongs at the
+saturating limit, which the inherited 1 U half response reaches within
+a few U. CA2 is read, not consumed, so the enzyme is not diverted from
+bulk hydration -- the metabolon is not resolved as a bound complex
+here, and would need a rate form AeThree does not have. CA2 abundance
+is therefore now load-bearing for this transport, and its zinc loading
+is resolved in l08_ca_zinc.
+
 Not included. The protomer-level detail of PMID 12933803, the DIDS
 sensitivity of band 3, its glycolytic-enzyme and deoxyhaemoglobin
 binding at the cytosolic domain, and any pH dependence beyond the
@@ -82,21 +108,29 @@ from runs.contributions.l12_ank1 import anchored, mobile
 
 class BandThreeExchange(AeThree):
     source = (
-        "R-HSA-1237038, exchange down the two gradients. PMID 11606574 "
-        "and PMID 12933803 for the CA2 metabolon raising bicarbonate "
-        "transport. Keep every constant of the l08_ae3 exchange, whose "
-        "1.2 gain was measured for AE3 with CA XIV, not for this pair, "
-        "and whose symmetric form understates the chloride asymmetry "
-        "that PMID 8972395 measured in this membrane. One chloride per "
-        "bicarbonate, protons and water buffered, carrier retained."
+        "R-HSA-1237038 and R-HSA-1247665, exchange down the two "
+        "gradients in either direction. Keep the l08_ae3 form and its "
+        "1 U affinity scales, which understate the chloride asymmetry "
+        "PMID 8972395 measured in this membrane (K1/2o 3.8 mM external "
+        "Cl-, K1/2s 106 mM with both sides varied, unloaded-site "
+        "asymmetry 0.046 to 0.107): changing them would mean changing "
+        "AeThree, which AE3 shares. Replace only the gain, which was "
+        "borrowed from AE3 with CA XIV, by the value measured for this "
+        "pair: AE1 mutants that cannot bind CAII keep 10% of wild-type "
+        "Cl-/HCO3- exchange in human HEK293 cells (PMID 11606574), so "
+        "the saturating factor is tenfold and the gain is 9. One "
+        "chloride per bicarbonate, protons and water buffered, carrier "
+        "retained."
     )
 
 
 parts: tuple[Component, ...] = (
     BandThreeExchange(carrier=mobile, enzyme=ca2, ci=chloride_in, co=chloride_out,
-                      bi=bicarbonate, bo=bicarbonate_out).named("l08b_slc4a1_mobile_exchange"),
+                      bi=bicarbonate, bo=bicarbonate_out,
+                      gain=9).named("l08b_slc4a1_mobile_exchange"),
     BandThreeExchange(carrier=anchored, enzyme=ca2, ci=chloride_in, co=chloride_out,
-                      bi=bicarbonate, bo=bicarbonate_out).named("l08b_slc4a1_tethered_exchange"),
+                      bi=bicarbonate, bo=bicarbonate_out,
+                      gain=9).named("l08b_slc4a1_tethered_exchange"),
 )
 # No new stock: the two band 3 cohorts, CA2, both chloride pools and both
 # bicarbonate pools are declared elsewhere, so nothing starts here.

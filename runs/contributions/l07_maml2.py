@@ -81,5 +81,8 @@ parts: tuple[Component, ...] = (
     HesPair(chain=chain, pair=pair),
     HesContact(scaffold=hes.empty, partner=pair, assembled=blocked).named("hes1_self"),
     *(RemodelerAccess(pool=s).named(f"maml2_access_{i}") for i, s in enumerate((assembled, chain, pair))),
+    # NICD1 recruitment here and NICD2 recruitment in l07_hes1_nicd2
+    # both draw free MAML2, so its one policy sits here with the owner.
+    RemodelerAccess(pool=maml).named("available_maml2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*nuclear, *cyt)}

@@ -8,6 +8,7 @@ complex assembly without assigning subsequent fusion or release.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l03_bbox1 import acyl_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_kif1a import terminal
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,7 +57,15 @@ route = SnapMaturation(enzyme=active, precursor=precursor, donor=acyl_c, release
                        vamp=terminal, assembled=assembled)
 supply = synthesis(active, 0 * U / T, source="Optional neuronal cohort.")
 loss = degradation(active, 0.05 / T, source="Assume 20 T residence as for HHAT.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (
+    route, supply, loss,
+    # Mature SNAP25 is finished into a bundle here, by the Munc18 template
+    # of l11_stx1a and by the STX1B cohort of l11_stx1b; syntaxin-1 is spent
+    # here, by that template and by the SNAP47 route of l11_snap47. One
+    # policy each, owned with the stocks.
+    Access(pool=available).named("terminal_snap25_access"),
+    Access(pool=syntaxin).named("terminal_syntaxin1_access"),
+)
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (active, precursor, modified, available, syntaxin, assembled)
 }

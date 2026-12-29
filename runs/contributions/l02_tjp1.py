@@ -9,6 +9,7 @@ No filament severing or inference about whole filament lengths.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -43,6 +44,8 @@ mobile, sites, docked, linked = (
     for name in ("mobile", "free_junction_sites", "docked", "actb_link")
 )
 partition = JunctionalLink(mobile=mobile, sites=sites, docked=docked, polymer=filament, linked=linked)
-parts: tuple[Component, ...] = (partition,)
+# l02_tjp1_nhs holds NHS-A on the docked form, a second consumer.
+parts: tuple[Component, ...] = (partition,
+                               Access(pool=docked).named("tjp1_docked_access"))
 # Fixed 1 U mobile cohort awaits supplied sites. Unknown background excluded.
 start: dict[Stock, Quantity] = {mobile: 1 * U, sites: 0 * U, docked: 0 * U, linked: 0 * U}
