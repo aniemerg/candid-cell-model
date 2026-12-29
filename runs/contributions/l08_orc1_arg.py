@@ -1,4 +1,4 @@
-"""Human-GEM 2.2.0 MAR06307, choose SLC25A15 Q9Y619.
+"""Human-GEM 2.2.0 MAR06307 and MAR06308, choose SLC25A15 Q9Y619.
 PMID 12807890 human ORC1 homoexchange Km 0.22 mM ornithine,
 1.58 mM arginine and 2.52 mM citrulline. Borrow as half-occupancy
 proxies for heteroexchange at 1 mM/U. Like ORC2, exchange basic
@@ -22,7 +22,7 @@ from runs.contributions.l09_turnover import Access
 class OrcOneArg(Component):
     source = (
         "Reserve citrulline occupancy first as in l03_orc1, then let "
-        "remaining sites accept arginine during the outward pulse. "
+        "remaining sites compete symmetrically in both directions. "
         "Assume matched 1/T turnover and 2/T shared matrix Arg access."
     )
     carrier: Stock = reads_amount(U)
@@ -35,7 +35,11 @@ class OrcOneArg(Component):
     ko = parameter(0.22 * U, within=(0.001, 1000))
     ka = parameter(1.58 * U, within=(0.001, 1000))
     _available = carrier * (2.52 * U) / (2.52 * U + cit)
-    exchange = cycle(rate=turnover * _available * oc / (ko + oc) * am / (ka + am),
+    _rate = turnover * _available / (1 + oc / ko + ac / ka) / (1 + om / ko + am / ka)
+    # Opposing fluxes cancel at equal Arg:Orn ratios under equal volumes.
+    inward_arg = cycle(rate=_rate * om / ko * ac / ka,
+                       per_cycle=[move(1, om, oc), move(1, ac, am)], publish_extent=True)
+    exchange = cycle(rate=_rate * oc / ko * am / ka,
                      per_cycle=[move(1, oc, om), move(1, am, ac)], publish_extent=True)
 
 
