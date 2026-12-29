@@ -1,6 +1,6 @@
 """P12694 RHEA:13457. Active BCKDHA:BCKDHB E1 alpha2 beta2,
 lipoylated DBT E2 and DLD E3 reside in the existing BCKDH unit.
-Follow one accessible arm per such unit. Resolve occupied states
+MAR06416, PMC5961061. Follow one accessible arm per such unit. Resolve occupied states
 for matrix 3-methyl-2-oxobutanoate and leave the leucine branch
 in l05_dbt at its existing net resolution.
 """
@@ -20,25 +20,31 @@ class ValineOxidation(Component):
     source = (
         "P11182 transfer and P09622 reoxidation. Assume TPP and "
         "FAD retained, buffered protons. Match DBT net 2 T cycle at "
-        "unit substrates with mean waits of 1, 0.5, 0.5 T. Restrict "
+        "unit substrates with four equal half T mean waits. Restrict "
         "BCKDK, competitor and loss access to resting complexes."
     )
     resting: Stock = reads_amount(U)
     keto: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
     acyl: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     thioester: Stock = reads_amount(U)
     dithiol: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
-    e1 = parameter(1 / (U * T), nonnegative=True)
+    acylation = parameter(2 / T, nonnegative=True)
+    e1 = parameter(2 / (U * T), nonnegative=True)
     e2 = parameter(2 / (U * T), nonnegative=True)
     e3 = parameter(2 / (U * T), nonnegative=True)
     capture = cycle(
         rate=e1 * resting * keto,
-        per_cycle=[move(1, resting, acyl), spend(1, keto), form(1, gas)], publish_extent=True,
+        per_cycle=[move(1, resting, intermediate), spend(1, keto), form(1, gas)], publish_extent=True,
     )
+    # Same complex. DBT disulfide accepts the E1-bound C4 and
+    # reducing equivalents, regenerating the unmodified ThDP site.
+    load_arm = cycle(rate=acylation * intermediate,
+                     per_cycle=[move(1, intermediate, acyl)], publish_extent=True)
     transfer = cycle(
         rate=e2 * acyl * free,
         per_cycle=[move(1, acyl, dithiol), move(1, free, thioester)], publish_extent=True,
@@ -57,14 +63,15 @@ class ValineOxidation(Component):
     )
 
 
+adduct = cell.stock(matrix, "bckdh_hydroxyisobutyl_thdp", U)
 kiv = cell.stock(matrix, "ketoisovalerate", U)
 acyl = cell.stock(matrix, "bckdh_isobutyryl_dihydrolipoyl", U)
 spent = cell.stock(matrix, "bckdh_dihydrolipoyl", U)
-route = ValineOxidation(resting=active, keto=kiv, gas=co2, acyl=acyl, free=coa,
+route = ValineOxidation(intermediate=adduct, resting=active, keto=kiv, gas=co2, acyl=acyl, free=coa,
                         thioester=isobutyryl, dithiol=spent, oxidized=nad, reduced=nadh)
 # PMID 29449567 Data 2 row 495 human hepatocyte BCKDHA
 # half-lives 124.84 and 145.99 h pool states. Retain l05_dbt loss.
-# At equal KIV vary CoA. CO2 made equals acyl-arm inventory plus
+# At equal KIV vary CoA. CO2 made equals E1 adduct plus acyl-arm inventory plus
 # net transfer (transfer less reload). NAD shortage holds dithiol.
 parts: tuple[Component, ...] = (route, Access(pool=spent).named("reduced_dbt_access"))
-start: dict[Stock, Quantity] = {kiv: 0 * U, acyl: 0 * U, spent: 0 * U}
+start: dict[Stock, Quantity] = {adduct: 0 * U, kiv: 0 * U, acyl: 0 * U, spent: 0 * U}
