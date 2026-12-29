@@ -7,7 +7,7 @@ from the onset of tracking with the pooled junction inventory. Capture
 represents accounting for prior splicing, not de novo axonal deposition.
 The cytosolic compartment includes axonal material in this comparison.
 
-Resolve one translation per selected message before surveillance.
+Resolve the first and subsequent rounds separately before commitment.
 Reuse the post-termination UPF3B-EJC state, including its competing
 SURF and basal routes. Do not credit generic candidate translation a
 second time. End protein tracking at newly made chain, buffering
@@ -25,7 +25,7 @@ class LocalSurveillance(Component):
     source = (
         "Assume 1 T junction allocation, initiation and UPF3B capture "
         "at unit partners. Borrow 1/T translation completion. A slow "
-        "UPF3B handoff withholds EJC but no longer holds a ribosome."
+        "UPF3B handoff retains EJC and permits another start."
     )
     message: Stock = reads_amount(U)
     ejc: Stock = reads_amount(U)
@@ -45,6 +45,15 @@ class LocalSurveillance(Component):
     finish = cycle(rate=turnover * engaged,
                    per_cycle=[move(1, engaged, terminated), form(1, free), form(1, product)],
                    publish_extent=True)
+    # R-HSA-9014652 and PMID 23746841. Continued protein production
+    # while post-termination RNA remains available. Borrow the first
+    # initiation coefficient. Assume one ribosome at a time and loss
+    # of initiation competence upon committed UPF3B recruitment.
+    # Each repeat retains the downstream junction. In this cohort
+    # completion extent equals initial plus repeat starts less ongoing
+    # engagements, without any new RNA or EJC credit.
+    repeat = cycle(rate=capture * terminated * free,
+                   per_cycle=[move(1, terminated, engaged), spend(1, free)], publish_extent=True)
     select = cycle(rate=capture * terminated * factor,
                    per_cycle=[move(1, terminated, selected), spend(1, factor)], publish_extent=True)
 
@@ -54,6 +63,7 @@ message, eligible, engaged, product, terminated = (cell.stock(cytosol, "robo3_2_
 parts: tuple[Component, ...] = (
     LocalSurveillance(message=message, ejc=junction, eligible=eligible, free=tr.free, engaged=engaged,
                       product=product, terminated=terminated, factor=nmd.upf3b, selected=nmd.bound),
+    Access(pool=terminated).named("robo32_restart_access"),
     Access(pool=nmd.upf3b).named("upf3b_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (message, eligible, engaged, product, terminated)}
