@@ -56,6 +56,10 @@ def test_changing_only_second_supply_changes_first_output() -> None:
 
 def test_first_alone_reproduces_pinned_example() -> None:
     old, first = settled(ex.example), settled(sc.first_only)
+    # Synthetic software regression values printed by 774076e, rounded to four decimals.
+    for time, expected in ((1, 0.5046), (2, 1.2160), (4, 2.3014)):
+        assert amount(first, sc.marked, time) == pytest.approx(expected, abs=0.00005), time
+
     for t in (0, 0.25, 1, 2, 4):
         for original, current in (
             (ex.free_ezh1, sc.free1),
