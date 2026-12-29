@@ -36,60 +36,35 @@ class VapaOccupancy(Component):
     free = cycle(rate=release * bound, per_cycle=[move(1, bound, ready), form(1, message)])
 
 
-guide, scaffold, loaded, ready, message, bound = (
-    cell.stock(cytosol, name, U) for name in (
-        "mir106_family_guide", "free_tnrc6c", "ago2_mir106", "ago2_mir106_tnrc6c",
-        "vapa_mrna", "vapa_ago2_mir106_tnrc6c",
-    )
-)
-route = VapaOccupancy(guide=guide, ago=ago2, scaffold=scaffold, loaded=loaded,
-                      ready=ready, message=message, bound=bound)
-
-
-class Mir17Occupancy(VapaOccupancy):
-    source = (
-        "Reactome 99 R-HSA-8948582, PMID 22000013. Use the same "
-        "AGO2 and TNRC6C representatives as miR-106. Compare mutually "
-        "exclusive occupancy of one effective VAPA footprint, assuming "
-        "equal binding rates without claiming equal affinities. Each "
-        "additional bound message reduces available VAPA and temporarily "
-        "retains a TNRC6C that could otherwise enter the miR-106 route."
-    )
-
-
-guide17, loaded17, ready17, bound17 = (
-    cell.stock(cytosol, name, U) for name in (
-        "mir17_guide", "ago2_mir17", "ago2_mir17_tnrc6c", "vapa_ago2_mir17_tnrc6c",
-    )
-)
-route17 = Mir17Occupancy(guide=guide17, ago=ago2, scaffold=scaffold, loaded=loaded17,
-                         ready=ready17, message=message, bound=bound17)
-
-
-class Mir19aOccupancy(VapaOccupancy):
-    source = (
-        "Reactome 99 R-HSA-8948594, PMID 22000013. Select AGO2 and "
-        "TNRC6C as for miR-17. Track first occupancy only to compare "
-        "guide partition at finite VAPA without assuming site overlap. "
-        "Subsequent occupancy of other sites is outside this cohort. "
-        "Borrow unit-input loading and residence from the miR-106 route."
-    )
-
-
-guide19, loaded19, ready19, bound19 = (
-    cell.stock(cytosol, name, U) for name in (
-        "mir19a_guide", "ago2_mir19a", "ago2_mir19a_tnrc6c", "vapa_ago2_mir19a_tnrc6c",
-    )
-)
-route19 = Mir19aOccupancy(guide=guide19, ago=ago2, scaffold=scaffold, loaded=loaded19,
-                          ready=ready19, message=message, bound=bound19)
+scaffold = cell.stock(cytosol, "free_tnrc6c", U)
+message = cell.stock(cytosol, "vapa_mrna", U)
+start: dict[Stock, Quantity] = {scaffold: 0 * U, message: 0 * U}
 parts: tuple[Component, ...] = (
-    route, route17, route19, Access(pool=message).named("vapa_message_access"),
+    Access(pool=message).named("vapa_message_access"),
     Access(pool=scaffold).named("tnrc6c_access"),
 )
-start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (
-        guide, scaffold, loaded, ready, message, bound, guide17, loaded17, ready17, bound17,
-        guide19, loaded19, ready19, bound19,
+
+
+# Reactome 99 R-HSA-8948641 (106), R-HSA-8948582 (17),
+# R-HSA-8948594 (19a), R-HSA-8948621 (20), PMID 22000013.
+# Vary miR-20 at fixed miR-17 and compare AGO2 loading and message
+# partition. Aggregate paralogs within each family. Assume equal
+# kinetics and count only the first occupied site on a transcript,
+# without inferring that other sites physically overlap.
+def guide_cohort(name: str, guide_name: str):
+    guide, loaded, ready, bound = (
+        cell.stock(cytosol, key, U) for key in (
+            guide_name, f"ago2_{name}", f"ago2_{name}_tnrc6c", f"vapa_ago2_{name}_tnrc6c",
+        )
     )
-}
+    start.update({s: 0 * U for s in (guide, loaded, ready, bound)})
+    route = VapaOccupancy(guide=guide, ago=ago2, scaffold=scaffold, loaded=loaded,
+                          ready=ready, message=message, bound=bound).named("vapa_" + name)
+    return guide, loaded, ready, bound, route
+
+
+guide, loaded, ready, bound, route = guide_cohort("mir106", "mir106_family_guide")
+guide17, loaded17, ready17, bound17, route17 = guide_cohort("mir17", "mir17_guide")
+guide19, loaded19, ready19, bound19, route19 = guide_cohort("mir19a", "mir19a_guide")
+guide20, loaded20, ready20, bound20, route20 = guide_cohort("mir20", "mir20_family_guide")
+parts += (route, route17, route19, route20)
