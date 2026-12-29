@@ -26,6 +26,7 @@ class LastTranslocation(Component):
     shifted: Stock = reads_amount(U)
     engaged: Stock = reads_amount(U)
     terminator: Stock = reads_amount(U)
+    recognized: Stock = reads_amount(U)
     before: Stock = reads_amount(U)
     after: Stock = reads_amount(U)
     previous: Stock = reads_amount(U)
@@ -35,7 +36,11 @@ class LastTranslocation(Component):
     gdp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     advance = parameter(1 / (U * U * T), nonnegative=True)
-    hydrolysis = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-5419264 PMID 17803939. Select canonical MTRF1L,
+    # leaving ICT1 for the distinct nonstop pathway. Split the unit
+    # 1 T wait equally between recognition and hydrolysis.
+    recognition = parameter(2 / (U * T), nonnegative=True)
+    hydrolysis = parameter(2 / T, nonnegative=True)
     # Split the original 1 T interval evenly at the shifted 55S.
     turnover = parameter(2 / T, nonnegative=True)
     departure = parameter(2 / T, nonnegative=True)
@@ -54,9 +59,13 @@ class LastTranslocation(Component):
         per_cycle=[move(1, shifted, after), form(1, elongator), form(1, previous), form(1, gdp)],
         publish_extent=True,
     )
+    bind_stop = cycle(
+        rate=recognition * terminator * after,
+        per_cycle=[spend(1, terminator), move(1, after, recognized)], publish_extent=True,
+    )
     terminate = cycle(
-        rate=hydrolysis * terminator * after,
-        per_cycle=[move(1, after, post), form(1, chain)], publish_extent=True,
+        rate=hydrolysis * recognized,
+        per_cycle=[move(1, recognized, post), form(1, chain), form(1, terminator)], publish_extent=True,
     )
 
 
@@ -66,10 +75,11 @@ active, release, before, after, previous, chain = (
         "stop_55s_peptidyl_arg", "released_mito_e_site_trna", "completed_mito_chain_terminal_arg",
     )
 )
+recognized = cell.stock(matrix, "mtrf1l_bound_stop_55s", U)
 bound = cell.stock(matrix, "gfm1_gtp_pretranslocation_55s", U)
 shifted = cell.stock(matrix, "gfm1_gdp_stop_55s_e_site_occupied", U)
 route = LastTranslocation(engaged=bound, shifted=shifted, elongator=active, terminator=release,
-                          before=before, after=after,
+                          before=before, after=after, recognized=recognized,
                           previous=previous, post=post, chain=chain, gtp=gtp, gdp=gdp, pi=phosphate)
 # Niu PMID 35579278 EV2 Tab3 row 8341 hepatocyte median 178000
 # copies/cell (n=3), unknown active fraction, ploidy and scale.
@@ -78,6 +88,7 @@ route = LastTranslocation(engaged=bound, shifted=shifted, elongator=active, term
 loss = 0.693147 / (44.684 * 6 * T)
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("gfm1_free_access"),
+    Access(pool=release).named("mtrf1l_free_access"),
     synthesis(active, loss * (1 * U), source="Balance free GFM1 at unit stock."),
     degradation(active, loss, source="Hepatocyte half-life proxy, protected while bound."),
     *(p for e in (release,) for p in (
@@ -89,5 +100,6 @@ parts: tuple[Component, ...] = (
 # Move the GFM2 pulse upstream to before. Chains count free and MRRF-bound post particles
 # plus cumulative splitting. Only splitting releases the Arg tRNA.
 start: dict[Stock, Quantity] = {
+    recognized: 0 * U,
     shifted: 0 * U, bound: 0 * U, active: 1 * U, release: 1 * U, before: 0 * U, after: 0 * U, previous: 0 * U, chain: 0 * U,
 }
