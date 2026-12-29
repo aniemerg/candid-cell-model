@@ -38,6 +38,8 @@ marked = golgi_stock("notch1_egf12_glcnac_fuc")
 ligand = cell.stock(cytosol, "opposing_dll1", U)
 parts: tuple[Component, ...] = (
     Access(pool=plain).named("notch1_fringe_access"),
+    # Furin in l11_notch_furin and B4GALT1 in l11_notch_galactose both draw on the extended form.
+    Access(pool=marked).named("notch1_glcnac_fuc_access"),
     Access(pool=ligand).named("opposing_dll1_access"),
     *(FringeSite(active=enzyme, site=plain, product=marked, donor=mf.lumen,
                  released=mf.udp).named("notch1_" + name)
@@ -47,8 +49,14 @@ parts: tuple[Component, ...] = (
 # Only heterodimers are exported below, so surface delivery needs active furin.
 cleaved_plain = golgi_stock("notch1_egf12_fuc_s1_heterodimer")
 cleaved_marked = golgi_stock("notch1_egf12_glcnac_fuc_s1_heterodimer")
-start: dict[Stock, Quantity] = {s: 0 * U for s in (plain, marked, ligand, cleaved_plain, cleaved_marked)}
-for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2)):
+# B4GALT1 in l11_notch_galactose extends the Fringe product by one galactose. Its DLL1
+# capture is kept at the GlcNAc-form scale, an assumption beside that module.
+galactosylated = golgi_stock("notch1_egf12_gal_glcnac_fuc")
+cleaved_galactosylated = golgi_stock("notch1_egf12_gal_glcnac_fuc_s1_heterodimer")
+start: dict[Stock, Quantity] = {s: 0 * U for s in (
+    plain, marked, ligand, cleaved_plain, cleaved_marked, galactosylated, cleaved_galactosylated)}
+for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2),
+                                ("gal_glcnac_fuc", cleaved_galactosylated, 2)):
     key = "notch1_egf12_" + form_name
     surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
         for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
