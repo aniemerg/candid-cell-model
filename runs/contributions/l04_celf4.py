@@ -34,6 +34,8 @@ free, message, held, inactive, busy, chain = states = tuple(
 )
 parts: tuple[Component, ...] = (
     Access(pool=message).named("syp_message_access"),
+    # l01_celf4_tnnt2 draws the same reader to the cTNT enhancer.
+    Access(pool=free).named("neuronal_celf4_access"),
     Access(pool=held).named("syp_bound_access"),
     # Reuse 2/(U T) and 0.5/T masking exchange from MAP1B.
     CapPartner(cap=message, partner=free, occupied=held).named("celf4_syp_binding"),
