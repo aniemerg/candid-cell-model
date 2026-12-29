@@ -12,7 +12,7 @@ from cellmodel import (
     Approximate, Component, Known, Quantity, Result, Run, Stock, T, U, compose,
     parameter, proportional, reads_amount, run, share,
 )
-from runs import accessibility, acetylation, methylation
+from runs import accessibility, acetylation, contributions, expression_inventory, methylation
 from runs.nuclear_inventory import (
     acetylated as acetylated, bound1 as bound1, bound2 as bound2, brd4_bound as brd4_bound,
     cell as cell, free1 as free1, free2 as free2, h2a as h2a, h2aub as h2aub, marked as marked,
@@ -65,7 +65,7 @@ second_inactive = both.with_parameters(
 
 def _combined() -> Run:
     """Wire every active component to one cell. A missing initial value is an error."""
-    modules = (methylation, acetylation, accessibility)
+    modules = (methylation, acetylation, accessibility, *contributions.installed())
     parts = [part for module in modules for part in module.parts]
     combined = compose(cell, *core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
@@ -73,7 +73,7 @@ def _combined() -> Run:
         raise ValueError("Duplicate stock declaration")
     initial = dict(both.start)
     extra = {acetylated: 0 * U, brd4_bound: 0 * U, h2a: 4 * U, h2aub: 0 * U, nurd: 1 * U}
-    for values in (extra, *(module.start for module in modules)):
+    for values in (extra, expression_inventory.start, *(module.start for module in modules)):
         for stock, amount in values.items():
             if stock.key in initial:
                 raise ValueError(f"Two initial values for {stock.key}")
