@@ -16,7 +16,7 @@ from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l10_idh3 import co2
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.contributions.l10_respiration import gradient
-from runs.expression_inventory import matrix
+from runs.expression_inventory import matrix, cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import Synthesis, degradation
 
@@ -113,6 +113,7 @@ class CitrateFormation(Component):
     )
 
 
+ims_pyruvate = cell.stock(cytosol, "mitochondrial_inter_membrane_pyruvate", U)
 mpc = cell.stock(matrix, "active_pyruvate_carrier", U)
 substrate = cell.stock(matrix, "pyruvate", U)
 pdk4 = cell.stock(matrix, "active_pdk4", U)
@@ -127,7 +128,7 @@ inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, at
 intermediate = cell.stock(matrix, "pdc_e1_hydroxyethyl_thdp", U)
 acyl_arm = cell.stock(matrix, "pdc_dlat_acetyldihydrolipoyl", U)
 dithiol = cell.stock(matrix, "pdc_dlat_dihydrolipoyl", U)
-oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
+oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=ims_pyruvate, enzyme=pdc, substrate=substrate,
                              intermediate=intermediate, acyl_arm=acyl_arm, dithiol=dithiol,
                              oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
 condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,

@@ -7,7 +7,7 @@ acid. Assume reversible 1:1 exchange via the same human MPC pool.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_bckdha import active, spent, coa, co2
 from runs.contributions.l03_matrix_kic import MatrixLeucineOxidation
-from runs.contributions.l03_pdk4 import mpc, pyruvate, substrate
+from runs.contributions.l03_pdk4 import mpc, ims_pyruvate as pyruvate, substrate
 from runs.contributions.l06_cth import ketoacid
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_propionyl import propionyl
