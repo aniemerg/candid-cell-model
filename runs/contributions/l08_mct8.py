@@ -10,6 +10,7 @@ both baths, cytosolic and nuclear hormone, bound T3, T2 and free iodide.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l01_dio3 import t4
+from runs.contributions.l08_thyroxine import outside as external4
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dio1 import product as t3
 from runs.expression_inventory import cytosol
@@ -38,11 +39,12 @@ class ThyroidTransport(Component):
 
 active = cell.stock(cytosol, "surface_mct8", U)
 external3 = cell.stock(cytosol, "external_free_t3", U)
-external4 = cell.stock(cytosol, "external_free_t4", U)
+
 route = ThyroidTransport(carrier=active, t3_in=t3, t3_out=external3, t4_in=t4, t4_out=external4)
 parts: tuple[Component, ...] = (
-    route, Access(pool=t3).named("cytosolic_t3_access"),
+    route, Access(pool=external4).named("external_free_t4_access"),
+    Access(pool=t3).named("cytosolic_t3_access"),
     synthesis(active, 0.1 * U / T, source="Assume surface delivery sustaining 1 U."),
     degradation(active, 0.1 / T, source="Borrow MCT1 10 T lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, external3: 0 * U, external4: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, external3: 0 * U}
