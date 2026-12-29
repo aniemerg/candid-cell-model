@@ -9,6 +9,7 @@ assumption about release of intermediates by nitric oxide synthases.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_arg1 import arginine
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -55,6 +56,10 @@ route = HydroxyarginineReturn(enzyme=active, reductase=reductase, ferric=ferric,
                               substrate=substrate, product=arginine, nadh=nadh, nad=nad)
 parts: tuple[Component, ...] = (
     route,
+    # Policy declared with the stock, in this owner's file: the hydroxyarginine
+    # reduction above and the nitrite reduction in l11b_cyb5r3_nitrite both
+    # spend the reduced carrier.
+    Access(pool=ferrous).named("omm_ferrous_cyb5b_access"),
     *(part for e in (active, reductase) for part in (
         synthesis(e, 0.05 * U / T, source="Assume balanced delivery of unit cofactor-loaded protein."),
         degradation(e, 0.05 / T, source="Borrow LDH-4 illustrative lifetime of 20 T."),
