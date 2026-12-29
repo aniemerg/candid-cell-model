@@ -14,6 +14,13 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
+class LuminalPiAccess(Component):
+    source = "One 2/T ceiling for SLC37A1 and SLC37A2 on the same ER face."
+    luminal_pi: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(luminal_pi, capacity=ceiling * luminal_pi, grant=proportional)
+
+
 class PhosphateExchange(Component):
     source = (
         "P57057 RHEA:71535. PMID 21949678 reconstituted proteoliposome "
@@ -28,8 +35,6 @@ class PhosphateExchange(Component):
     outer: Stock = reads_amount(U)
     luminal_pi: Stock = reads_amount(U)
     cytosolic_pi: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(luminal_pi, capacity=ceiling * luminal_pi, grant=proportional)
     transport = parameter(1 / (U * U * T), nonnegative=True)
     uptake = cycle(rate=transport * carrier * outer * luminal_pi,
                    per_cycle=[move(1, outer, inner), move(1, luminal_pi, cytosolic_pi)],
@@ -43,5 +48,5 @@ active = cell.stock(cytosol, "er_active_slc37a1", U)
 route = PhosphateExchange(carrier=active, inner=lumen, outer=g6p, luminal_pi=pi, cytosolic_pi=phosphate_c)
 supply = synthesis(active, 0 * U / T, source="Optional ER cohort with no replenishment.")
 loss = degradation(active, 0.1 / T, source="Borrow G6PT mean lifetime of 10 T.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (LuminalPiAccess(luminal_pi=pi), route, supply, loss)
 start: dict[Stock, Quantity] = {active: 0 * U}
