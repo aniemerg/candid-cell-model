@@ -12,6 +12,7 @@ from cellmodel import (
 from runs.contributions.destinations import filament
 from runs.expression_inventory import actb_protein, cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import synthesis, degradation
 
 
 class ActinAcetylation(Component):
@@ -19,8 +20,8 @@ class ActinAcetylation(Component):
         "R03 Q93015 IDA 593668 and 593691, cytosolic NAA80. Assume one "
         "acetyl-CoA per processed N-terminus, proton implicit. Unsaturated "
         "encounter approximation, synthetic 1/T conversion at 1 U each of "
-        "enzyme and donor. Active enzyme fixed over this short comparison "
-        "with supply and loss assumed negligible. No measured kcat inferred."
+        "enzyme and donor. Supply balances loss at 1 U enzyme "
+        "at the reference start. No measured kcat inferred."
     )
     enzyme: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -50,6 +51,10 @@ substrate = cell.stock(cytosol, "actb_processed_unacetylated", U)
 processing = ActinAcetylation(
     enzyme=enzyme, donor=donor, spent=coa, substrate=substrate, mature=actb_protein, polymer=filament,
 )
-parts: tuple[Component, ...] = (processing,)
+parts: tuple[Component, ...] = (
+    processing,
+    synthesis(enzyme, 0.05 * U / T, source="Assume effective delivery sustaining 1 U NAA80."),
+    degradation(enzyme, 0.05 / T, source="Borrow TTLL7 20 T lifetime for active transferase."),
+)
 # Illustrative enzyme and cofactor availability. No additional ACTB by default.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, donor: 1 * U, coa: 0 * U, substrate: 0 * U}
