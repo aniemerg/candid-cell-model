@@ -24,6 +24,9 @@ class CYTBProtection(Component):
     site: Stock = reads_amount(U)
     nascent: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    uqcrb: Stock = reads_amount(U)
+    uqcrq: Stock = reads_amount(U)
+    early: Stock = reads_amount(U)
     retired: Stock = reads_amount(U)
     partners: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
@@ -33,8 +36,15 @@ class CYTBProtection(Component):
     capture = cycle(rate=binding * site * nascent,
                     per_cycle=[spend(1, site), spend(1, nascent), form(1, held)])
     lose = flow(source=nascent, target=retired, rate=decay * nascent)
-    finish = cycle(rate=completion * held * partners,
-                   per_cycle=[spend(1, held), spend(1, partners), form(1, site), form(1, mature)],
+    # P14927, R-HSA-9866104. Resolve the MT-CYB/UQCRB/UQCRQ
+    # module before addition of remaining subunits. Assume COMB
+    # release at this transition and one T at unit partners.
+    coupling = parameter(1 / (U * U * T), nonnegative=True)
+    stabilize = cycle(rate=coupling * held * uqcrb * uqcrq,
+                      per_cycle=[spend(1, held), spend(1, uqcrb), spend(1, uqcrq),
+                                 form(1, site), form(1, early)], publish_extent=True)
+    finish = cycle(rate=completion * early * partners,
+                   per_cycle=[spend(1, early), spend(1, partners), form(1, mature)],
                    publish_extent=True)
 
 
@@ -63,13 +73,20 @@ cytb = cell.stock(matrix, "nascent_cytb", U)
 bound = cell.stock(matrix, "comb_bound_cytb", U)
 lost = cell.stock(matrix, "retired_cytb", U)
 partners = cell.stock(matrix, "ciii_completion_sets", U)
+ub = cell.stock(matrix, "inner_membrane_uqcrb", U)
+uq = cell.stock(matrix, "inner_membrane_uqcrq", U)
+early = cell.stock(matrix, "mt_cyb_uqcrb_uqcrq", U)
+b_message = cell.stock(cytosol, "uqcrb_mrna", U)
+b_engaged = cell.stock(cytosol, "uqcrb_ribosomes", U)
 protection = CYTBProtection(site=free, nascent=cytb, held=bound, retired=lost,
-                            partners=partners, mature=late)
+                            uqcrb=ub, uqcrq=uq, early=early, partners=partners, mature=late)
 parts: tuple[Component, ...] = (
     protection,
     # Assume prompt import and insertion after cytosolic translation.
     tr.Translation(message=message, free=tr.free, engaged=engaged,
                    product=subunit).named("translate_uqcr11"),
+    tr.Translation(message=b_message, free=tr.free, engaged=b_engaged,
+                   product=ub).named("translate_uqcrb"),
     FinalSubunit(precursor=late, subunit=subunit, product=active_iii),
 )
 # One synthetic assembly pulse alongside the pre-existing mature pool.
@@ -78,3 +95,6 @@ start: dict[Stock, Quantity] = {free: 1 * U, cytb: 1 * U, bound: 0 * U, lost: 0 
                                message: 0 * U, engaged: 0 * U, subunit: 1 * U, late: 0 * U}
 # Separate one free UQCR11 from each starting completion set. Omit
 # it to trap one late equivalent per set used and compare quinol use.
+# Split one B and Q per original completion set. Without B, COMB
+# stays occupied and later CYB can be lost before capture.
+start.update({ub: 1 * U, uq: 1 * U, early: 0 * U, b_message: 0 * U, b_engaged: 0 * U})
