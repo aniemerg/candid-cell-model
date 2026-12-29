@@ -29,6 +29,8 @@ class DropletCoactivation(Component):
     limit = parameter(2 / T, nonnegative=True)
     access = share(competent, capacity=limit * competent, grant=proportional)
     reserve = share(resting, capacity=limit * resting, grant=proportional)
+    # Free ABHD5 is also held by PLIN5 in l05_plin5. One policy, owned here.
+    cofactor = share(regulator, capacity=limit * regulator, grant=proportional)
     relax = flow(source=competent, target=resting, rate=decay * competent)
     restore = flow(source=resting, target=competent, rate=activation * regulator * resting,
                    publish_total=True)
