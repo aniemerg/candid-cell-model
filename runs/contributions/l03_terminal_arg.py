@@ -95,6 +95,9 @@ parts: tuple[Component, ...] = (
     synthesis(tsfm, loss * (1 * U), source="Balance unit free exchange factor."),
     degradation(tsfm, loss, source="Hepatocyte half-life proxy above."),
     Access(pool=loaded).named("matrix_arginyl_trna_access"),
+    # Reuse here and sequestration by MTG2 in l03_mtg2_tufm both draw on
+    # the GTP-loaded factor.
+    Access(pool=ready).named("tufm_gtp_access"),
 )
 # With limiting GTP one TUFM:TSFM pair withholds one exchange
 # factor from GDP release. Each ready TUFM already holds its GTP.
