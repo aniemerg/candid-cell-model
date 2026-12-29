@@ -37,6 +37,10 @@ message, held, busy, er, coated, outbound, golgi = (
 parts: tuple[Component, ...] = (
     Let7Capture(loaded=loaded, effector=scaffold, template=message, bound=held),
     Access(pool=loaded).named("let7_loaded_access"),
+    # let-7a capture, ribosome commitment and the decay that came with
+    # the Sp1-driven source in l07_tgfbr3_sp1 all draw the free message,
+    # so its one sharing policy sits here with the owner.
+    Access(pool=message).named("tgfbr3_mrna_access"),
     ReceptorInsertion(template=message, channel=entry.site, ribosome=entry.free, complex_=busy, lumen=er),
     coat.Budding(cargo=er, capacity=coat.free, loaded=coated, outbound=outbound, arrived=golgi).named("tgfbr3_export"),
 )
