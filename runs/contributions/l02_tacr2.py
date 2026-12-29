@@ -39,7 +39,6 @@ class NeurokininSwitch(Component):
     activation = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     receptor_access = share(fast, capacity=ceiling * fast, grant=proportional)
-    gq_access = share(off, capacity=ceiling * off, grant=proportional)
     bind = cycle(rate=association * peptide * surface,
                  per_cycle=[spend(1, peptide), spend(1, surface), form(1, fast)])
     unbind = cycle(rate=release * fast,

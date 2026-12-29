@@ -8,7 +8,10 @@ GNAQ-bound guanine nucleotides alongside shared soluble GTP and GDP.
 Surface and external handles follow the l12_grm1 boundary convention.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional,
+    reads_amount, share, spend,
+)
 from runs.contributions.l05_bdkrb2 import dag, ip3, pip2, plc
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.expression_inventory import cytosol
@@ -39,6 +42,10 @@ class BileAcidSignal(Component):
     activation = parameter(1 / (U * U * T), nonnegative=True)
     basal = parameter(0.25 / T, nonnegative=True)
     cleavage = parameter(1 / (U * T), nonnegative=True)
+    # One resting Gq supply for all receptors. Retain the illustrative
+    # 2/T limit used previously by both TACR2 and OXTR.
+    gq_limit = parameter(2 / T, nonnegative=True)
+    gq_access = share(resting, capacity=gq_limit * resting, grant=proportional)
     bind = cycle(rate=association * ligand * receptor,
                  per_cycle=[spend(1, ligand), spend(1, receptor), form(1, occupied)])
     unbind = cycle(rate=release * occupied,
