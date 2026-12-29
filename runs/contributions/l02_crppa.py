@@ -6,6 +6,9 @@ and FKRP. PMC8192872 supports redundant SLC35A1/A4 delivery in HEK293
 cells. Use the 1:1 CDP exchange in R-HSA-9940804 as a curated
 assumption. Distinguish this counterion from the CMP released by
 FKTN and FKRP. No luminal CDP regeneration in this pulse.
+Q96G79 RHEA:71579, PMID 34015330. For SLC35A4, represent a finite
+inward cycle with saturable loading on both faces. No inference of
+equal maximal rates across carriers. Keep SLC35A1 in its dilute regime.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
@@ -25,7 +28,7 @@ class RibitolSupply(Component):
     source = (
         "R-HSA-9940844. One PPi per activation by assembled CRPPA dimer. "
         "Match earlier 1/T delivery at 1 U of each carrier and 2 U CDP. "
-        "Assume equal carrier efficiencies and low SLC35A1 occupancy "
+        "Assume low SLC35A1 occupancy "
         "by CMP-Neu5Ac. Carrier competition unresolved at saturation. "
         "Use the cytosolic CTP allocation of 2 pools per T in l03_slc25a36."
     )
@@ -41,12 +44,22 @@ class RibitolSupply(Component):
     returned: Stock = reads_amount(U)
     efficiency = parameter(1 / (U * U * T), nonnegative=True)
     uptake = parameter(0.25 / (U * U * T), nonnegative=True)
+    # Match 0.5 U/T A4 flux at 1 U cytosolic donor, 2 U luminal
+    # CDP and 1 U A4. Independent half scales are those pulse sizes.
+    maximum = parameter(2 / T, nonnegative=True)
+    donor_half = parameter(1 * U, within=(0.001, 1000))
+    cdp_half = parameter(2 * U, within=(0.001, 1000))
     activate = cycle(rate=efficiency * enzyme * substrate * donor,
                      per_cycle=[spend(1, substrate), spend(1, donor),
                                 form(1, activated), form(1, released)])
-    transport = cycle(rate=uptake * (a1 + a4) * activated * counter,
+    transport = cycle(rate=uptake * a1 * activated * counter,
                       per_cycle=[move(1, activated, lumen), move(1, counter, returned)],
                       publish_extent=True)
+    exchange_a4 = cycle(
+        rate=maximum * a4 * activated / (donor_half + activated) * counter / (cdp_half + counter),
+        per_cycle=[move(1, activated, lumen), move(1, counter, returned)],
+        publish_extent=True,
+    )
 
 
 enzyme = cell.stock(cytosol, "active_crppa", U)
