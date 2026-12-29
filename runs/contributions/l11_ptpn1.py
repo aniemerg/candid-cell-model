@@ -1,0 +1,47 @@
+"""At fixed ligand excess compare receptor reuse with and without PTP1B.
+
+Follow repeated l06_insr capture and retained GLUT4 release. Include
+reset complexes in receptor and ligand totals, and dissociated insulin
+in the latter. Release one Pi per modeled receptor mark.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l06_insr import internal, receptor
+from runs.contributions.l10_nak import phosphate_c
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class ReceptorReset(Component):
+    source = (
+        "P18031 RHEA:10684. PMID 14722096 HEK293 perinuclear endosome "
+        "PTP1B-INSR interaction. PMID 3884607 adipocyte receptor uptake "
+        "half-time 2.7 min and efficient recycling. Assume ER contact "
+        "permits removal of one representative phosphate, then ligand "
+        "separation on return. This ordering is illustrative. Match "
+        "l06_insr unit-input uptake timescale at each step. No mapping "
+        "from minutes to T. Buffer water and endosomal pH."
+    )
+    enzyme: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    reset: Stock = reads_amount(U)
+    surface: Stock = reads_amount(U)
+    retained: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
+    recycling = parameter(1 / T, nonnegative=True)
+    remove = cycle(rate=activity * enzyme * marked,
+                   per_cycle=[move(1, marked, reset), form(1, pi)], publish_extent=True)
+    reuse = cycle(rate=recycling * reset,
+                  per_cycle=[move(1, reset, surface), form(1, retained)], publish_extent=True)
+
+
+active = cell.stock(cytosol, "er_active_ptpn1", U)
+reset = cell.stock(cytosol, "internalized_dephosphorylated_insr", U)
+retained = cell.stock(cytosol, "endosomal_insulin_equivalents", U)
+route = ReceptorReset(enzyme=active, marked=internal, reset=reset, surface=receptor,
+                      retained=retained, pi=phosphate_c)
+supply = synthesis(active, 0 * U / T, source="Optional ER phosphatase pulse.")
+loss = degradation(active, 0.1 / T, source="Borrow PTPRF assumed 10 T lifetime.")
+parts: tuple[Component, ...] = (route, supply, loss)
+start: dict[Stock, Quantity] = {active: 0 * U, reset: 0 * U, retained: 0 * U}
