@@ -9,6 +9,7 @@ In each branch one base and three phosphate groups remain accounted for.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -59,7 +60,12 @@ reaction = OxidizedPurines(
 )
 supply = synthesis(enzyme, 0.1 * U / T, source="Balanced enzyme supply at 1 U.")
 loss = degradation(enzyme, 0.1 / T, source="Assumed lifetime ten deoxy turnover times.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+# The deoxy branch here and the misincorporation in l05b_oxo_dgtp_source
+# both draw on 8-oxo-dGTP, so that pool needs one policy, kept with its
+# declaration.
+parts: tuple[Component, ...] = (
+    reaction, supply, loss, Access(pool=deoxy).named("oxo_dgtp_access"),
+)
 start: dict[Stock, Quantity] = {
     enzyme: 1 * U, ribo: 0 * U, deoxy: 0 * U, diphosphate: 0 * U, monophosphate: 0 * U,
 }
