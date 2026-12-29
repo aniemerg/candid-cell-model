@@ -4,6 +4,9 @@ uridine and one ammonium. Only the free cytosolic nucleoside participates.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l06_nt5c import durd
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_dck import dc
 from runs.contributions.l09_uck1 import uridine
 from runs.contributions.l11_nt5c3a import cytidine
 from runs.contributions.l12_upb1 import ammonium
@@ -24,18 +27,30 @@ class CytidineHydrolysis(Component):
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     nitrogen: Stock = reads_amount(U)
+    # MAR04514 RHEA:13434. PMC3020594 wild-type deoxycytidine Km
+    # also 39 micromolar, Vmax 45 vs 68.3 U/mg for cytidine. Assume
+    # competing substrates. Count one ammonium per combined event,
+    # with deoxyuridine available to TK1 at the expense of DCK.
+    deoxy: Stock = reads_amount(U)
+    deoxy_product: Stock = reads_amount(U)
     km = parameter(0.39 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
+    _rate = turnover * active / (km + substrate + deoxy)
+    divert = cycle(
+        rate=_rate * (45 / 68.3) * deoxy,
+        per_cycle=[move(1, deoxy, deoxy_product), form(1, nitrogen)], publish_extent=True,
+    )
     deaminate = cycle(
-        rate=turnover * active * substrate / (km + substrate),
+        rate=_rate * substrate,
         per_cycle=[move(1, substrate, product), form(1, nitrogen)], publish_extent=True,
     )
 
 
 active = cell.stock(cytosol, "active_cda_sites", U)
-route = CytidineHydrolysis(active=active, substrate=cytidine, product=uridine, nitrogen=ammonium)
+route = CytidineHydrolysis(active=active, substrate=cytidine, product=uridine, nitrogen=ammonium,
+                           deoxy=dc, deoxy_product=durd)
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=dc).named("cytosolic_deoxycytidine_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady assembly at 1 U active sites."),
     degradation(active, 0.05 / T, source="Illustrative 20 T mean lifetime as for other salvage sites."),
 )
