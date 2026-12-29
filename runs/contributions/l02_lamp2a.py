@@ -97,11 +97,15 @@ class LampDisassembly(Component):
     vacant: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
+    retained: Stock = reads_amount(U)
     monomer: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     bind = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-9626235, rat evidence. Assume a finite monomer residence
+    # comparable to the initial handoff before either partner is reused.
+    unbind = parameter(2 / T, nonnegative=True)
     split = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     available = share(free, capacity=limit * free, grant=proportional)
@@ -112,12 +116,18 @@ class LampDisassembly(Component):
     )
     reset = cycle(
         rate=split * occupied * atp,
-        per_cycle=[move(1, occupied, monomer), form(1, free),
+        per_cycle=[move(1, occupied, retained),
                    move(1, atp, adp), form(1, pi)],
+        publish_extent=True,
+    )
+    recycle = cycle(
+        rate=unbind * retained,
+        per_cycle=[move(1, retained, monomer), form(1, free)],
         publish_extent=True,
     )
 
 
+retained = cell.stock(lysosome, "lamp2a_monomer_hspa8", U)
 presented = cell.stock(cytosol, "hspa8_gapdh", U)
 hspa8 = cell.stock(cytosol, "recruitable_hspa8_cma", U)
 empty = cell.stock(lysosome, "empty_lamp2a_multimer_sets", U)
@@ -132,13 +142,14 @@ parts: tuple[Component, ...] = (
     LampTransition(donor=gapdh, carrier=hspa8, client=presented,
                     receptor=receptor, ternary=ternary, docked=docked, chaperone=hsp90,
                    stable=stable, empty=empty, delivered=cargo),
-    LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, monomer=receptor,
+    LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, retained=retained,
+                    monomer=receptor,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(hspa8, 0.0125 * U / T, source="Assume balance at 0.25 U free."),
     degradation(hspa8, 0.05 / T, source="Borrow GAPDH 20 T lifetime for free HSPA8."),
 )
 # Match available docking sets to the free HSPA8 cohort. Finite chaperone cohort.
 start: dict[Stock, Quantity] = {
-    presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
+    retained: 0 * U, presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
     receptor: 0.25 * U, ternary: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
 }
