@@ -7,8 +7,8 @@ competent nuclear ARID1A, excluding the neuronal and muscle complements.
 Other cofactors are implicit. No specific motor recruitment is inferred.
 
 Compare supply of 0 and 0.05 U/T at matched ZEB2 and productive Pol II.
-Assume mutually exclusive effective footprints. Vacant + ZEB2-bound +
-ARID1A-bound stays at 0.001 U. Only vacant sites retain the original
+Assume mutually exclusive effective footprints. Vacant plus all
+occupied promoter states stays at 0.001 U. Only vacant sites retain the original
 basal output. The occupied branch writes to the same RNA, reserving
 at most 0.002 U of the background Pol II weight.
 """
@@ -59,5 +59,4 @@ parts: tuple[Component, ...] = (
     occupancy, output, supply,
     pt.degradation(factor, 0.05 / T, source="Borrow GBAF's 20 T mean lifetime when free."),
     RemodelerAccess(pool=factor).named("epithelial_arid1a_access"),
-    RemodelerAccess(pool=cdh.vacant).named("cdh1_footprint_access"),
 )
