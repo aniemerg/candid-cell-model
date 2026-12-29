@@ -16,6 +16,13 @@ this assisted branch. The absolute requirement is unresolved. Assume
 a 1 T binding delay at 0.25 U partner and 2 T residence. Compare
 0.025 and 0.25 U Gemin4 for nuclear U2 and SMN available for U1.
 Include pair in both totals, with only free DDX20 subject to loss.
+
+Q8TEQ6, PMID 20513430. Resolve a pre-snRNA-Gemin5 intermediate
+for the compact U2 cohort delivered by PHAX. Assume one Gemin5
+binding unit retained until productive Sm transfer. At 0.25 U
+Gemin5 assume a 1 T capture delay. Count presented in Gemin5 and
+RNA totals. Compare equal delivered RNA with 0.025 and 0.25 U
+factor for U2 supply and loaded SMN accessible to U1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l01_smn as assembly, l04_u2af as recognition
@@ -48,6 +55,8 @@ class U2Opening(Component):
     )
     enzyme: Stock = reads_amount(U)
     compact: Stock = reads_amount(U)
+    gemin5: Stock = reads_amount(U)
+    presented: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     particle: Stock = reads_amount(U)
@@ -58,9 +67,14 @@ class U2Opening(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(loaded, capacity=ceiling * loaded, grant=proportional)
+    recognition = parameter(4 / (U * T), nonnegative=True)
+    present = cycle(
+        rate=recognition * gemin5 * compact,
+        per_cycle=[spend(1, gemin5), spend(1, compact), form(1, presented)],
+    )
     assemble = cycle(
-        rate=activity * enzyme * loaded * compact * atp,
-        per_cycle=[spend(1, loaded), spend(1, compact), spend(1, atp), form(1, free),
+        rate=activity * enzyme * loaded * presented * atp,
+        per_cycle=[spend(1, loaded), spend(1, presented), form(1, gemin5), spend(1, atp), form(1, free),
                    form(1, particle), form(1, adp), form(1, phosphate)],
         publish_extent=True,
     )
@@ -70,14 +84,16 @@ class U2Opening(Component):
 active = cell.stock(cytosol, "available_ddx20", U)
 gemin4 = cell.stock(cytosol, "free_gemin4", U)
 paired = cell.stock(cytosol, "ddx20_gemin4", U)
+gemin5 = cell.stock(cytosol, "available_gemin5", U)
+presented = cell.stock(cytosol, "gemin5_pre_u2", U)
 compact = cell.stock(cytosol, "compact_exported_pre_u2", U)
 particle = cell.stock(cytosol, "assembled_cytoplasmic_u2", U)
 parts: tuple[Component, ...] = (
     GeminPair(helicase=active, partner=gemin4, paired=paired),
-    U2Opening(enzyme=paired, compact=compact, loaded=assembly.loaded, free=assembly.smn,
+    U2Opening(enzyme=paired, gemin5=gemin5, presented=presented, compact=compact, loaded=assembly.loaded, free=assembly.smn,
               particle=particle, nuclear=recognition.free_u2, atp=energy.atp_c,
               adp=energy.adp_c, phosphate=ions.phosphate_c),
     synthesis(active, 0.01 * U / T, source="Borrow SMN supply for accessible Gemin3."),
     degradation(active, 0.04 / T, source="Assume SMN-like 25 T lifetime."),
 )
-start: dict[Stock, Quantity] = {gemin4: 0.25 * U, paired: 0 * U, active: 0.25 * U, compact: 0 * U, particle: 0 * U}
+start: dict[Stock, Quantity] = {gemin5: 0.25 * U, presented: 0 * U, gemin4: 0.25 * U, paired: 0 * U, active: 0.25 * U, compact: 0 * U, particle: 0 * U}
