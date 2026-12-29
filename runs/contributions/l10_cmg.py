@@ -13,6 +13,7 @@ from cellmodel import (
 )
 from runs.contributions.l01_dctd import dctp
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -79,7 +80,14 @@ demand = ForkDemand(
     active=active, marked=marked, pending=pending, copied=copied, substrate=dctp, released=ppi,
     atp=atp_c, adp=adp_c, pi=phosphate_c,
 )
-parts: tuple[Component, ...] = (assembly, demand)
+# Lumped activation here and Treslin-dependent firing in l10_ticrr both
+# draw on loaded MCM, CDC45 and GINS.
+parts: tuple[Component, ...] = (
+    assembly, demand,
+    Access(pool=mcm).named("loaded_mcm2_7_access"),
+    Access(pool=cdc45).named("free_cdc45_access"),
+    Access(pool=gins).named("free_gins_access"),
+)
 # No cycling cohort selected by default. Add loaded MCM and pending sites
 # for a pulse. Hold subunit totals fixed before replacement or termination.
 start: dict[Stock, Quantity] = {
