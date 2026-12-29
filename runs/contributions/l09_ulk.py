@@ -14,6 +14,7 @@ from runs.contributions.l10_ampk import active as ampk
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_alpha2 import active as alpha2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -68,6 +69,13 @@ class EnergyActivation(Component):
     # versus trans unresolved. Match 1 T priming at unit ATP.
     intermediate: Stock = reads_amount(U)
     loop_rate = parameter(1 / (U * T), nonnegative=True)
+    # OmniPath P54646-O75385, PMID 21205641. AMPK directly
+    # phosphorylates ULK1 in mammalian nutrient stress. Test the
+    # existing optional alpha2-beta1-gamma3 trimer alongside alpha1.
+    # Subunit choice and equal kinetic constants are hypotheses.
+    # Reserve the full trimer, temporarily unavailable for PLIN2.
+    alpha2: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
     signal: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     regulator: Stock = reads_amount(U)
@@ -80,6 +88,16 @@ class EnergyActivation(Component):
     abort = parameter(0.5 / T, nonnegative=True)
     activity = parameter(1 / (U * T), nonnegative=True)
     reset = parameter(0.1 / T, nonnegative=True)
+    bind_alpha2 = cycle(
+        rate=capture * alpha2 * resting * signal / (signal + atp + adp + 0.5 * U),
+        per_cycle=[spend(1, alpha2), spend(1, resting), spend(1, signal), form(1, second)],
+    )
+    release_alpha2 = cycle(rate=abort * second,
+                           per_cycle=[spend(1, second), form(1, alpha2), form(1, signal), form(1, resting)])
+    prime_alpha2 = cycle(
+        rate=activity * second * atp * (1 + facilitator / (half + facilitator)),
+        per_cycle=[spend(1, second), spend(1, atp), form(1, intermediate),
+                   form(1, adp), form(1, alpha2), form(1, signal)], publish_extent=True)
     associate = cycle(
         rate=capture * regulator * resting * signal / (signal + atp + adp + 0.5 * U),
         per_cycle=[spend(1, regulator), spend(1, resting), spend(1, signal), form(1, docked)],
@@ -97,6 +115,7 @@ class EnergyActivation(Component):
                   per_cycle=[spend(1, active), form(1, resting), form(2, pi)])
 
 
+second = cell.stock(cytosol, "ampk_alpha2_amp_ulk1_complex", U)
 pre_loop = cell.stock(cytosol, "ampk_primed_ulk1_before_t180", U)
 mapk15 = cell.stock(cytosol, "active_mapk15", U)
 docked = cell.stock(cytosol, "pampk_amp_ulk1_complex", U)
@@ -109,13 +128,14 @@ initiation = Initiation(kinase=kinase, site=site, primed=primed,
                         atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     initiation,
+    Access(pool=second).named("alpha2_ulk1_access"),
     Access(pool=docked).named("ampk_ulk1_access"),
     synthesis(mapk15, 0 * U / T, source="Conditional MAPK15 activity pulse."),
     degradation(mapk15, 0.1 / T, source="Assume 10 T active lifetime like ULK relaxation."),
-    EnergyActivation(intermediate=pre_loop, facilitator=mapk15, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    EnergyActivation(alpha2=alpha2, second=second, intermediate=pre_loop, facilitator=mapk15, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(resting, 0.1 * U / T, source="Assume 0.1 U per T assembly. NEDD4L now owns loss."),
 )
 # Supply site, lipid and client together for the scarcity cohort. Preclustered
 # cargo bypasses initiation. Site plus primed plus recruited stays fixed as cargo moves
 # through clustered, closed and lysosome-delivered states.
-start: dict[Stock, Quantity] = {pre_loop: 0 * U, mapk15: 0 * U, docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
+start: dict[Stock, Quantity] = {second: 0 * U, pre_loop: 0 * U, mapk15: 0 * U, docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
