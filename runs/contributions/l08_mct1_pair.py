@@ -44,6 +44,13 @@ Compare BDH1 NADH supply with and without bath ketone at fixed
 acetoacetate. Each net surface entry transfers one proton. Include
 both ketone forms and all three compartments in the C4 balance.
 
+MAR06054. Include paired outward R-3-hydroxybutyrate with
+return of S-2-hydroxybutyrate on the same surface carrier.
+Assume identical transfer efficiency to the acetoacetate pair,
+with separate occupancy weights. Compare BDH1 substrate and
+acetoacetate uptake after LDHB generates the alpha isomer.
+Two opposing proton trips cancel. Keep both C4 isomers separate.
+
 MAR11442. Select the GEM MCT1 alternative as a hypothesis.
 Borrow pyruvate proton coupling and assign a tenfold higher
 midpoint (7 mM at 1 mM/U) to the aromatic keto acid. No measured
@@ -171,6 +178,10 @@ class PairedTrips(Component):
                                 per_cycle=[move(1, li, lo), move(1, fo, fi)], publish_extent=True)
     formate_for_lactate = cycle(rate=_scale * fi / kf * lo / (1 * U),
                                 per_cycle=[move(1, fi, fo), move(1, lo, li)], publish_extent=True)
+    return_beta = cycle(rate=_scale * ri / kr * xo / kx,
+                        per_cycle=[move(1, ri, ro), move(1, xo, xi)], publish_extent=True)
+    take_beta = cycle(rate=_scale * ro / kr * xi / kx,
+                      per_cycle=[move(1, ro, ri), move(1, xi, xo)], publish_extent=True)
     give_alpha = cycle(rate=_scale * xi / kx * ko / kk,
                        per_cycle=[move(1, xi, xo), move(1, ko, ki)], publish_extent=True)
     take_alpha = cycle(rate=_scale * xo / kx * ki / kk,
@@ -215,6 +226,8 @@ route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_
 parts: tuple[Component, ...] = (
     NeutralAcidTransfer(cyt=butyrate, matrix=matrix_butyrate).named("matrix_butyrate_transfer"),
     # l03_acsm1 allocates matrix butyrate across both ligases and return.
+    Access(pool=bhb_out).named("external_r_3_hydroxybutyrate_access"),
+    Access(pool=alpha_out).named("external_alpha_hydroxybutyrate_access"),
     Access(pool=bhb).named("cytosolic_r_3_hydroxybutyrate_access"),
     Access(pool=phenylpyruvate).named("cytosolic_phenylpyruvate_access"),
     Access(pool=but_out).named("external_butyrate_access"),
