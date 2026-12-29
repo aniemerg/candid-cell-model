@@ -14,7 +14,7 @@ class GolgiCadherinSorting(Component):
         "Reactome R-HSA-9935209 Golgi complex. Ling et al PMID 17261850 "
         "epithelial PIPKI-gamma binding and AP1B trafficking. Assume one "
         "kinase per tail, permissive adaptor and processing, kinase recycled "
-        "on delivery. Resolve cleavage separately and lump export into 2 T residence. "
+        "on handoff. Resolve cleavage separately and lump export into 2 T residence. "
         "Assume unit binding and phosphorylation rates at 1 U inputs. "
         "PIP2 production is local, no fixed lipid cost per vesicle."
     )
@@ -50,11 +50,13 @@ free, first, second, pi4p, pip2 = (
 )
 immature_beta = cell.stock(cytosol, "surface_procdh1_ctnnb1", U)
 immature_gamma = cell.stock(cytosol, "surface_procdh1_jup", U)
+ready_beta = cell.stock(cytosol, "tgn_procdh1_ctnnb1", U)
+ready_gamma = cell.stock(cytosol, "tgn_procdh1_jup", U)
 parts: tuple[Component, ...] = (
     GolgiCadherinSorting(free=free, beta=cargo.golgi_beta, gamma=cargo.golgi_gamma,
-                         first=first, second=second, delivered=immature_beta, other=immature_gamma,
+                         first=first, second=second, delivered=ready_beta, other=ready_gamma,
                          pi4p=pi4p, pip2=pip2, atp=atp_c, adp=adp_c),
     synthesis(free, 0.05 * U / T, source="Assume unit available kinase at baseline."),
     degradation(free, 0.05 / T, source="Assume 20 T free lifetime and protected complexes."),
 )
-start: dict[Stock, Quantity] = {immature_beta: 0 * U, immature_gamma: 0 * U, free: 1 * U, first: 0 * U, second: 0 * U, pi4p: 1 * U, pip2: 0 * U}
+start: dict[Stock, Quantity] = {ready_beta: 0 * U, ready_gamma: 0 * U, immature_beta: 0 * U, immature_gamma: 0 * U, free: 1 * U, first: 0 * U, second: 0 * U, pi4p: 1 * U, pip2: 0 * U}

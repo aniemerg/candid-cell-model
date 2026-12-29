@@ -49,15 +49,17 @@ furin, pcsk7, first, second, peptide = (
         "mature_cdh1_gamma_kinase", "cdh1_prodomain",
     )
 )
+ready_beta = cell.stock(cytosol, "tgn_mature_cdh1_ctnnb1", U)
+ready_gamma = cell.stock(cytosol, "tgn_mature_cdh1_jup", U)
 parts: tuple[Component, ...] = (
     GolgiProdomainRemoval(furin=furin, pcsk7=pcsk7, beta=sorting.first, gamma=sorting.second,
                           first=first, second=second, peptide=peptide, kinase=sorting.free,
-                          surface=pair, other=alternative),
+                          surface=ready_beta, other=ready_gamma),
     *(rule for enzyme in (furin, pcsk7) for rule in (
         synthesis(enzyme, 0.025 * U / T, source="Assume equal 0.5 U convertase cohorts."),
         degradation(enzyme, 0.05 / T, source="Assume 20 T active Golgi residence."),
     )),
 )
 start: dict[Stock, Quantity] = {
-    furin: 0.5 * U, pcsk7: 0.5 * U, first: 0 * U, second: 0 * U, peptide: 0 * U,
+    ready_beta: 0 * U, ready_gamma: 0 * U, furin: 0.5 * U, pcsk7: 0.5 * U, first: 0 * U, second: 0 * U, peptide: 0 * U,
 }
