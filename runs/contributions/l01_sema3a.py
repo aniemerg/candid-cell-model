@@ -17,6 +17,7 @@ from runs.contributions.l01_cdk5_tau import active
 from runs.contributions.l01_crmp2 import free
 from runs.contributions.l06_sema3b import plexin
 from runs.contributions.l09_fbxo17 import client
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -58,7 +59,12 @@ ligand, nrp1, site, primed, double = (
         "sema3a_outside", "surface_nrp1", "liganded_nrp1_plxna1", "crmp2_ps522", "crmp2_ps522_pt509",
     )
 )
+# The liganded NRP1:PLXNA1 site is claimed by l01_plexin_rap pairing,
+# by the priming term here and now by the mixed PLXNA1:PLXNA4 unit of
+# l02b_plxna1_plxna4 (PMID 25335892), so it gets the one finite
+# proportional ceiling of its owner.
 parts: tuple[Component, ...] = (
+    Access(pool=site).named("l01_liganded_nrp1_plxna1_access"),
     SemaphorinPriming(ligand=ligand, nrp=nrp1, plxn=plexin, signal=site,
                       cdk=active, gsk=client, carrier=free, primed=primed,
                       double=double, atp=atp_c, adp=adp_c),
