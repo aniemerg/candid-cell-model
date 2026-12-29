@@ -5,6 +5,13 @@ by shared B/D3. Assume rapid nuclear delivery before SNU13 engagement.
 Use one illustrative ATP per assembly as in l01_smn. Supply a separate
 D1/D2 and RNA pulse, excluding earmarked U1 partners.
 
+PMID 20513430 and PMID 11714716. Resolve Gemin5 presentation
+to SMN before capture of the SmE-containing trimer. This is a
+functional handoff, without requiring an isolated Gemin5:SmE
+dimer. Assume Gemin5 release on commitment. Count presented in
+both Gemin5 and U4 totals and compare U2 presentation at matched
+Gemin5 with or without the additional U4 pulse.
+
 Compare matched E/F/G and B/D3 with and without U4 RNA and D1/D2
 for U1 completion and U4 demand on shared SNU13. Count the committed
 intermediate in SMN and five-subunit totals. Every completion retains
@@ -12,6 +19,7 @@ all seven subunits on one U4. SMN returns before closure.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_smn import smn
+from runs.contributions.l04_ddx20 import gemin5
 from runs.contributions.l04_u4_snu13 import core
 from runs.contributions.l06_snrpb import dimer
 from runs.contributions.l06_snrpf import trimer
@@ -24,6 +32,8 @@ from runs.nuclear_inventory import cell
 
 class U4SmRing(Component):
     source = "Lump capture into 1 T at unit partners and assume 1 T closure at unit dimer and ATP."
+    carrier: Stock = reads_amount(U)
+    presented: Stock = reads_amount(U)
     machine: Stock = reads_amount(U)
     efg: Stock = reads_amount(U)
     early: Stock = reads_amount(U)
@@ -40,12 +50,16 @@ class U4SmRing(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    # Match U2 1 T recognition at 0.25 U Gemin5.
+    recognition = parameter(4 / (U * T), nonnegative=True)
+    present = cycle(rate=recognition * rna * carrier,
+                    per_cycle=[move(1, rna, presented), spend(1, carrier)])
     capture = parameter(1 / (U * U * U * T), nonnegative=True)
     # Split the prior 1 T unit-input delay equally.
     handoff = parameter(2 / (U * T), nonnegative=True)
     closure = parameter(2 / (U * T), nonnegative=True)
-    commit = cycle(rate=capture * machine * efg * early * rna,
-                   per_cycle=[move(1, rna, bound), spend(1, machine), spend(1, efg), spend(1, early)])
+    commit = cycle(rate=capture * machine * efg * early * presented,
+                   per_cycle=[move(1, presented, bound), form(1, carrier), spend(1, machine), spend(1, efg), spend(1, early)])
     accommodate = cycle(rate=handoff * bound * atp,
                         per_cycle=[move(1, bound, waiting), move(1, atp, adp),
                                    form(1, pi), form(1, machine)], publish_extent=True)
@@ -55,11 +69,13 @@ class U4SmRing(Component):
 
 early = cell.stock(cytosol, "sm_d1_d2_pair", U)
 rna = cell.stock(cytosol, "u4_exported_rna", U)
+presented = cell.stock(cytosol, "gemin5_pre_u4", U)
 waiting = cell.stock(cytosol, "u4_five_sm_after_gemin2", U)
 bound = cell.stock(cytosol, "smn_u4_five_sm", U)
 parts: tuple[Component, ...] = (
     Access(pool=trimer).named("sm_efg_access"),
-    U4SmRing(machine=smn, efg=trimer, early=early, late=dimer, rna=rna, bound=bound,
+    Access(pool=gemin5).named("gemin5_precursor_access"),
+    U4SmRing(carrier=gemin5, presented=presented, machine=smn, efg=trimer, early=early, late=dimer, rna=rna, bound=bound,
              waiting=waiting, product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, bound, waiting)}
