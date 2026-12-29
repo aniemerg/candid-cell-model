@@ -85,8 +85,11 @@ parts: tuple[Component, ...] = (
     degradation(rbl2, 0.05 / T, source="Assume the 20 T free nuclear lifetime used for p107."),
     QuiescentPocketContact(first=e2f4_dp1, second=rbl2,
                            pair=module).named("l10_rbl2_e2f4_dp1_contact"),
+    # The lumped 0.25/T return is switched off: the PP2A B55 holoenzyme of
+    # l04_phax now owns that dephosphorylation in l06_rbl2_pp2a, so leaving
+    # both would remove the same phosphates twice.
     P130Release(d1=d1_cdk4, d2=d2_cdk4, d3=d3_cdk4, module=module, freed=e2f4_dp1,
-                marked=marked, restored=rbl2, atp=atp_c, adp=adp_c,
+                marked=marked, restored=rbl2, atp=atp_c, adp=adp_c, removal=0 / T,
                 phosphate=phosphate_c).named("l10_rbl2_cdk4_release"),
     degradation(marked, 0.05 / T, source="Retire phosphorylated p130 at the free rate."),
     *(Access(pool=s).named(f"l10_{key}_access") for s, key in (
