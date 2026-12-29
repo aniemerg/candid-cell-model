@@ -19,7 +19,7 @@ class KpnaOneImport(Component):
         "Assume one adapter per recognized cargo and one beta receptor. "
         "Lump translocation and Ran-driven receptor release. Assume "
         "nuclear release factors permissive and stop before receptor "
-        "recycling. Borrow XPOT 1 T scale at unit inputs for each step, "
+        "recycling by the separate CSE1L route. Borrow XPOT 1 T scale at unit inputs for each step, "
         "allowing two beta receptor cohorts per T across both routes."
     )
     alpha: Stock = reads_amount(U)
