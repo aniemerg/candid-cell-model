@@ -12,9 +12,10 @@ turn borrows l06_c26 dilute straight-chain kinetics while the
 original cis bonds remain distal. Buffer water and protons.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
-from runs.contributions.l05_px_linoleate import c14, turn
+from runs.contributions.l05_px_linoleate import c14
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_decr2_n6 import c18, polyene_turn, red
+from runs.contributions.l10_decr2_n6 import polyene_turn, red
+from runs.contributions.l10_perox_gla import c16
 from runs.nuclear_inventory import cell
 
 
@@ -34,19 +35,18 @@ class ReturnDiene(Component):
                     per_cycle=[move(1, three, conjugated), move(1, nadp, nadph)], publish_extent=True)
 
 
-c16, conjugated, three, two, hydroxy, keto = states = tuple(
+conjugated, three, two, hydroxy, keto = states = tuple(
     cell.stock(red.peroxisome, name, U) for name in (
-        "cis_4_7_10_hexadecatrienoyl_coa", "trans_2_cis_4_7_10_c16_coa",
+        "trans_2_cis_4_7_10_c16_coa",
         "trans_3_cis_7_10_c16_coa", "trans_2_cis_7_10_c16_coa",
         "hydroxy_3r_cis_7_10_c16_coa", "oxo_3_cis_7_10_c16_coa",
     )
 )
-first, intermediates = turn("18_3_n6", c18, c16)
 parts: tuple[Component, ...] = (
-    *first,
+    Access(pool=c16).named("px_c16_3_n6_access"),
     *polyene_turn("px_c16_n6", c16, c14, conjugated, three, two, hydroxy, keto),
     ReturnDiene(enzyme=red.decr2, three=three, conjugated=conjugated, nadp=red.nadp, nadph=red.nadph),
     Access(pool=three).named("px_c16_trans3_n6_access"),
     Access(pool=red.nadp).named("peroxisomal_nadp_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (*states, *intermediates)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in states}
