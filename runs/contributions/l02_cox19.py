@@ -14,6 +14,7 @@ MitracHandoff.transfer to zero. Include one copper in each completed
 module from this route and two in each SCO-dependent CuA completion.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l02_ndufb10 import B10Oxidation, oxidized, reduced
 from runs.contributions.l02_cox14 import paired, extra, first, free
 from runs.contributions.l02_cox17 import loaded, two
 from runs.contributions.l09_turnover import Access
@@ -70,7 +71,21 @@ escort, vacant, held, holo, metalated = states = tuple(cell.stock(matrix, name, 
 ))
 surf = cell.stock(matrix, "mitrac_available_surf1", U)
 assisted = cell.stock(matrix, "surf1_mitrac_co1_cox4_cub", U)
+# PMID 23676665 Fig 1, HEK293 and HeLa oxidation half-time 8 min.
+# Keep illustrative T independent of minutes. Assume permissive membrane
+# potential and glutathione, two encounters as for NDUFB10. Count one
+# CHCHD4 in each mixed intermediate, each resolution releases reduced relay.
+incoming = cell.stock(cytosol, "new_reduced_cox19", U)
+first_mix, one_ss, second_mix = intermediates = tuple(
+    cell.stock(matrix, "ims_cox19_" + state, U)
+    for state in ("chchd4_first", "one_ss", "chchd4_second")
+)
 parts: tuple[Component, ...] = (
+    synthesis(incoming, 0 * U / T, source="Conditional cytosolic COX19 delivery."),
+    B10Oxidation(client=incoming, ox=oxidized, mixed=first_mix, folded=one_ss,
+                 red=reduced).named("cox19_first"),
+    B10Oxidation(client=one_ss, ox=oxidized, mixed=second_mix, folded=escort,
+                 red=reduced).named("cox19_second"),
     Access(pool=metalated).named("mitrac_cub_maturation"),
     Access(pool=assisted).named("surf1_mitrac_partition"),
     Access(pool=surf).named("surf1_free_access"),
@@ -80,10 +95,12 @@ parts: tuple[Component, ...] = (
              client=paired, metalated=metalated, partners=extra, module=first, site=free),
     Access(pool=loaded).named("cox17_copper_partition"),
     Access(pool=paired).named("mitrac_cub_access"),
+    synthesis(vacant, 0 * U / T, source="Optional mature COX11 site supply."),
     *(part for name, stock in (("cox19", escort), ("cox11", vacant)) for part in (
         Access(pool=stock).named(name + "_ims_access"),
-        synthesis(stock, 0 * U / T, source="Optional mature IMS-facing supply."),
         degradation(stock, 0.05 / T, source="Borrow free MITRAC 20 T lifetime."),
     )),
 )
-start: dict[Stock, Quantity] = {**{s: 0 * U for s in states}, assisted: 0 * U, surf: 1 * U}
+start: dict[Stock, Quantity] = {
+    **{s: 0 * U for s in (*states, incoming, *intermediates, assisted)}, surf: 1 * U,
+}
