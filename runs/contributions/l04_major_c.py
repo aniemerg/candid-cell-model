@@ -1,0 +1,60 @@
+"""CPX-26463, PMID 29301961. Human C spliceosomes position
+CWC25 and YJU2 alongside DHX38. Represent the supplied competent
+cohort as carrying the remaining matched spliceosome inventory,
+including CDC40 reserved upstream. Count one of each explicit factor
+per branched complex. Collapse branching and rapid DHX38 docking.
+Return the two first-step factors at remodeling, ignoring finer
+differences in departure times. CDC40 continues to DHX8 recovery.
+
+Resolve half the opportunities illustratively. Reduce both sides
+of the old event bridge by the same fraction. Only the unresolved
+fraction still goes through the old branched stock. Compare 0.1
+and 1 U CWC25 for major pre-C* entry and shared helicase available
+to minor splicing. Include complete in each factor total and in
+the CDC40-bearing stage balance. Debit one ATP only on remodeling.
+"""
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, reads_amount, reads_flow, spend
+from runs.contributions import l04_priming as upstream, l12_dhx38 as downstream
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.nuclear_inventory import cell, nucleus
+
+
+class MajorCAssembly(Component):
+    source = "Match 1 T per step at unit inputs. Assume effective coincident factor capture."
+    outgoing: Flow = reads_flow(U / T)
+    incoming: Flow = reads_flow(U / T)
+    competent: Stock = reads_amount(U)
+    cwc25: Stock = reads_amount(U)
+    yju2: Stock = reads_amount(U)
+    helicase: Stock = reads_amount(U)
+    complete: Stock = reads_amount(U)
+    remodeled: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    resolved = parameter(0.5, within=(0, 1))
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    reduce_exit = control(target=outgoing, replace=outgoing.baseline * (1 - resolved))
+    reduce_entry = control(target=incoming, replace=incoming.baseline * (1 - resolved))
+    branch = cycle(
+        rate=resolved * upstream.priming.branching * competent * cwc25 * yju2 * helicase / (1 * U * U * U),
+        per_cycle=[move(1, competent, complete), spend(1, cwc25), spend(1, yju2), spend(1, helicase)],
+        publish_extent=True,
+    )
+    remodel = cycle(
+        rate=transfer * complete * atp,
+        per_cycle=[move(1, complete, remodeled), form(1, cwc25), form(1, yju2), form(1, helicase),
+                   move(1, atp, adp), form(1, pi)], publish_extent=True,
+    )
+
+
+cwc25 = cell.stock(nucleus, "free_cwc25", U)
+yju2 = cell.stock(nucleus, "free_yju2", U)
+complete = cell.stock(nucleus, "major_c_cwc25_yju2_dhx38", U)
+route = MajorCAssembly(outgoing=upstream.priming.first_step, incoming=downstream.processing.enter,
+                       competent=upstream.competent, cwc25=cwc25, yju2=yju2, helicase=downstream.dhx38,
+                       complete=complete, remodeled=downstream.first, atp=atp_c, adp=adp_c, pi=phosphate_c)
+parts: tuple[Component, ...] = (Access(pool=upstream.competent).named("major_branch_access"), route)
+start: dict[Stock, Quantity] = {cwc25: 1 * U, yju2: 1 * U, complete: 0 * U}
