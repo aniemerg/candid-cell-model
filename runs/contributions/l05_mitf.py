@@ -19,7 +19,7 @@ from runs.contributions.l08_pmel import processed
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class WriterBinding(Component):
@@ -87,7 +87,6 @@ parts: tuple[Component, ...] = (
     Access(pool=free).named("mitf_access"),
     Access(pool=vacant).named("pmel_site_access"),
     Access(pool=marked).named("mitf_k206ac_access"),
-    synthesis(free, 0 * U / T, source="Optional nuclear dimer arrival."),
     *(rule for factor, site, rate, label in ((free, bound, 0.5, "mitf"), (marked, occupied, 1, "mitf_ac"))
       for rule in (
           PmelBinding(factor=factor, vacant=vacant, bound=site, off=rate / T).named(label + "_binding"),
