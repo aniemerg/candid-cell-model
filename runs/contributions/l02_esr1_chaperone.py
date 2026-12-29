@@ -60,5 +60,8 @@ parts: tuple[Component, ...] = (
                     engaged=engaged, released=released, nuclear=esr1, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=estradiol).named("estradiol_access"),
     Access(pool=engaged).named("esr1_hsp90_access"),
+    # Chaperone loading and the loss in l07_tfap2a_esr1 both draw on
+    # unliganded receptor. Its one policy sits here with the owner.
+    Access(pool=receptor).named("unliganded_esr1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
