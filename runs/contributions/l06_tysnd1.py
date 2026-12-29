@@ -10,7 +10,7 @@ from runs.contributions.l08_acot4 import acaa1
 from runs.contributions.l08_pts2 import imported
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import synthesis
 
 
 class MatrixProcessing(Component):
@@ -42,6 +42,5 @@ parts: tuple[Component, ...] = (
     MatrixProcessing(enzyme=active, precursor=imported, held=held, mature=acaa1, peptide=peptide),
     Access(pool=active).named("tysnd1_access"),
     synthesis(active, 0.05 * U / T, source="Assume full-length protease supply balances 1 U free."),
-    degradation(active, 0.05 / T, source="Borrow 20 T ACAA1 lifetime, occupied sites protected."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, held: 0 * U, peptide: 0 * U}
