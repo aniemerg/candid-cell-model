@@ -11,8 +11,8 @@ NEDD8 use after delivery of the modified scaffold.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l04_elob import ElonginExchange, pair
 from runs.contributions.l06_rqc import extracted
-from runs.contributions.l08_pex5l_tag import PeroxisomalUbiquitination, e2
-from runs.contributions.l09_fem1a import donor
+from runs.contributions.l08_pex5l_tag import e2
+from runs.contributions.l09_uba1 import charged
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -39,12 +39,23 @@ class TailCapture(Component):
                    publish_extent=True)
 
 
-class TailTagging(PeroxisomalUbiquitination):
+class TailTagging(Component):
     source = (
-        "Reactome specifies three Ub:UBE2D2. Assume the existing pooled "
-        "cytosolic UBE2D stock can provide this activity. As for LTN1, "
-        "use one precharged package per step with PEX5L transfer rates."
+        "Reactome specifies three Ub:UBE2D2. Use three consecutive "
+        "UBA1-charged cytosolic UBE2D transfers. Borrow PEX5L "
+        "encounter at unit donor and the 1 T bound residence."
     )
+    occupied: Stock = reads_amount(U)
+    e2: Stock = reads_amount(U)
+    package: Stock = reads_amount(U)
+    complexed: Stock = reads_amount(U)
+    tagged: Stock = reads_amount(U)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
+    transfer = parameter(1 / T, nonnegative=True)
+    engage = cycle(rate=recruitment * occupied * package,
+                   per_cycle=[spend(1, occupied), spend(1, package), form(1, complexed)])
+    tag = cycle(rate=transfer * complexed,
+                per_cycle=[spend(1, complexed), form(1, tagged), form(1, e2)])
 
 
 precursor = cell.stock(cytosol, "neddylated_cul2_rbx1_klhdc10_sets", U)
@@ -55,11 +66,12 @@ bound = tuple(cell.stock(cytosol, f"klhdc10_tail_ub_{i}_with_ube2d_ub", U) for i
 assembly = ElonginExchange(pair=pair, partner=precursor, complexed=active).named("klhdc10_exchange")
 capture = TailCapture(client=client, ligase=active, bound=stages[0], finished=stages[3], product=extracted)
 steps = tuple(
-    TailTagging(occupied=stages[i], e2=e2, package=donor, complexed=bound[i],
+    TailTagging(occupied=stages[i], e2=e2, package=charged, complexed=bound[i],
                 tagged=stages[i + 1]).named(f"klhdc10_transfer_{i + 1}")
     for i in range(3)
 )
 parts: tuple[Component, ...] = (
+    Access(pool=charged).named("cytosolic_charged_ube2d_access"),
     assembly, capture, *steps, Access(pool=active).named("klhdc10_access"),
     Access(pool=precursor).named("klhdc10_precursor_access"),
     synthesis(precursor, 0.025 * U / T, source="Assume delivery balancing 0.25 U free sets."),
