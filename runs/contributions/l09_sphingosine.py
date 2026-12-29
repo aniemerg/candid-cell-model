@@ -56,13 +56,15 @@ class Phosphorylation(Component):
 
 
 ligase = cell.stock(cytosol, "active_crl3_klhl5", U)
+adaptor = cell.stock(cytosol, "available_klhl5_dimers", U)
 sk1 = cell.stock(cytosol, "active_sphk1", U)
 tagged = cell.stock(cytosol, "tagged_sphk1", U)
 occupied = cell.stock(cytosol, "proteasome_sphk1", U)
 products = cell.stock(cytosol, "sphk1_peptide_equivalents", U)
 lipid = cell.stock(cytosol, "sphingosine", U)
 s1p = cell.stock(cytosol, "sphingosine_1_phosphate", U)
-supply = synthesis(ligase, 0.1 * U / T, source="Assume replacement balances loss at 1 U.")
+# l09_spop assembles new active ligase from this supply and shared CUL3.
+supply = synthesis(adaptor, 0.1 * U / T, source="Redirect former ligase input to adaptor dimers.")
 loss = degradation(ligase, 0.1 / T, source="Synthetic 10 T lifetime as for CRL2.")
 sk1_supply = synthesis(sk1, 0 * U / T, source="Optional pulse cohort, expression off after pulse.")
 tagging = SK1Commitment(ligase=ligase, kinase=sk1, donor=donor, tagged=tagged)
@@ -75,6 +77,6 @@ parts: tuple[Component, ...] = (
 )
 # No pulse in reference, one synthetic lipid unit accessible.
 start: dict[Stock, Quantity] = {
-    ligase: 1 * U, sk1: 0 * U, tagged: 0 * U, occupied: 0 * U,
+    ligase: 1 * U, adaptor: 0 * U, sk1: 0 * U, tagged: 0 * U, occupied: 0 * U,
     products: 0 * U, lipid: 1 * U, s1p: 0 * U,
 }
