@@ -7,6 +7,7 @@ ten. Cytosolic ATP availability therefore affects repeated loading.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_zinc import ProtonRecovery
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -51,6 +52,8 @@ storage = MonoamineStorage(transporter=vmat, cyt=cargo, stored=stored, acid=acid
 recovery = GranuleRecovery(pump=pump, acid=acid, displaced=displaced, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     storage, recovery,
+    # DBH in l07_dbh and docking for release in l11_dopamine_release both draw on stored amine.
+    Access(pool=stored).named("granule_catecholamine_access"),
     *(part for protein in (vmat, pump) for part in (
         synthesis(protein, 0 * U / T, source="Optional granule pulse without replenishment."),
         degradation(protein, 0.1 / T, source="Assume 10 T lifetime as in l08_vglut1."),
