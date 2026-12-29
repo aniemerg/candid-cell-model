@@ -8,6 +8,7 @@ in each of those balances. Return the intact coat before its usual release.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l11_epn3 import coated
 from runs.expression_inventory import cytosol
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -53,5 +54,7 @@ a2 = cell.stock(cytosol, "free_sh3gl1", U)
 pair = cell.stock(cytosol, "sh3gl3_sh3gl1", U)
 occupied = cell.stock(cytosol, "endophilin_bound_epn3_coat", U)
 capture = EndophilinCapture(a3=a3, a2=a2, pair=pair, sites=coated, occupied=occupied)
-parts: tuple[Component, ...] = (capture,)
+# Free SH3GL3 is now drawn by this capture and by the ARC complex of
+# l04b_arc_endocytosis, so its one policy sits here with the declaration.
+parts: tuple[Component, ...] = (capture, Access(pool=a3).named("free_sh3gl3_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (a3, a2, pair, occupied)}
