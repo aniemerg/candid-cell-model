@@ -1,0 +1,97 @@
+"""Short forward pulse from cytosolic pyruvate to matrix citrate.
+
+Q16654 rows 450263 and 450265. PMID 11486000, recombinant human E1
+single-site substrates: PDK4 acts at sites 1 and 2. Track first inhibitory
+phosphorylation only, one ATP per E1 unit removed from active PDC capacity.
+UniProt P08559, P10515 and P09622 motivate pooled PDC turnover, O75390
+the citrate synthase balance. Assume buffered water, protons and internal
+PDC cofactors. Carrier and preassembled catalysts are stable over the pulse.
+All quantities synthetic. Unit substrate pools give fractional turnover
+per T comparable to l10_pyruvate. No conversion to cellular concentrations.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l10_exchange import adp_m, atp_m
+from runs.contributions.l10_idh3 import co2
+from runs.contributions.l10_pyruvate import pyruvate
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class PDK4Inhibition(Component):
+    source = "Q16654. Assume 0.3/T initial inactivation at 3 U ATP and 1 U kinase."
+    kinase: Stock = reads_amount(U)
+    active: Stock = reads_amount(U)
+    inactive: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    activity = parameter(0.1 / (U * U * T), nonnegative=True)
+    inhibit = cycle(
+        rate=activity * kinase * active * atp,
+        per_cycle=[spend(1, active), spend(1, atp), form(1, inactive), form(1, adp)],
+        publish_extent=True,
+    )
+
+
+class PyruvateOxidation(Component):
+    source = "Assume forward carrier flux with implicit proton coupling and unsaturated PDC."
+    carrier: Stock = reads_amount(U)
+    outside: Stock = reads_amount(U)
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    acetyl: Stock = reads_amount(U)
+    gas: Stock = reads_amount(U)
+    entry = parameter(0.5 / (U * T), nonnegative=True)
+    deliver = flow(source=outside, target=substrate, rate=entry * carrier * outside, publish_total=True)
+    activity = parameter(0.3 / (U * U * U * T), nonnegative=True)
+    convert = cycle(
+        rate=activity * enzyme * substrate * oxidized * free,
+        per_cycle=[spend(1, substrate), spend(1, oxidized), spend(1, free),
+                   form(1, acetyl), form(1, reduced), form(1, gas)],
+        publish_extent=True,
+    )
+
+
+class CitrateFormation(Component):
+    source = "O75390. Hydrolysis releases CoA for another PDC turnover."
+    enzyme: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    acetyl: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    activity = parameter(0.5 / (U * U * T), nonnegative=True)
+    condense = cycle(
+        rate=activity * enzyme * acceptor * acetyl,
+        per_cycle=[spend(1, acetyl), spend(1, acceptor), form(1, product), form(1, free)],
+        publish_extent=True,
+    )
+
+
+mpc = cell.stock(matrix, "active_pyruvate_carrier", U)
+substrate = cell.stock(matrix, "pyruvate", U)
+pdk4 = cell.stock(matrix, "active_pdk4", U)
+pdc = cell.stock(matrix, "active_pdc", U)
+phosphorylated = cell.stock(matrix, "phosphorylated_pdc", U)
+coa = cell.stock(matrix, "coa", U)
+acetyl_coa = cell.stock(matrix, "acetyl_coa", U)
+oxaloacetate = cell.stock(matrix, "oxaloacetate", U)
+cs = cell.stock(matrix, "active_citrate_synthase", U)
+citrate = cell.stock(matrix, "citrate", U)
+inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
+oxidation = PyruvateOxidation(carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
+                             oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
+condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,
+                                free=coa, product=citrate)
+supply = synthesis(pdk4, 0.05 * U / T, source="Assume steady PDK4 delivery including import.")
+loss = degradation(pdk4, 0.05 / T, source="Borrow illustrative 20 T lifetime from RARS2.")
+parts: tuple[Component, ...] = (inhibition, oxidation, condensation, supply, loss)
+# Follow newly arrived carbon and newly phosphorylated PDC only.
+start: dict[Stock, Quantity] = {
+    mpc: 1 * U, substrate: 0 * U, pdk4: 1 * U, pdc: 1 * U, phosphorylated: 0 * U,
+    coa: 1 * U, acetyl_coa: 0 * U, oxaloacetate: 1 * U, cs: 1 * U, citrate: 0 * U,
+}
