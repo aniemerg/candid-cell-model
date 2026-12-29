@@ -5,6 +5,7 @@ through MPT-AMP to AMP. Do not assign matrix ETHE1 product to the IMS.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l10_suox import reduced
 from runs.expression_inventory import cytosol, matrix
@@ -75,6 +76,8 @@ parts: tuple[Component, ...] = (
                    sulfite=sulfite, sulfate=sulfate),
     synthesis(active, 0.05 * U / T, source="Assume balanced renewal of one catalytic unit."),
     degradation(active, 0.05 / T, source="Assume a 20 T mean active lifetime."),
+    # Owner policy: l08_arhgef9 also draws gephyrin into submembrane clusters.
+    Access(pool=active).named("gephyrin_active_access"),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, mpt: 0 * U, intermediate: 0 * U, metal: 0 * U, cofactor: 0 * U,
