@@ -45,6 +45,9 @@ parts: tuple[Component, ...] = (
     # l03_fech_frataxin both draw on the ring and on the sites.
     Access(pool=ring).named("l03b_protoporphyrin_ix_access"),
     Access(pool=active).named("l03b_competent_fech_access"),
+    # Delivery to the HCCS-accessible pool here and FLVCR1-2 export in
+    # l03_flvcr1 both draw on matrix heme b.
+    Access(pool=product).named("l03b_matrix_heme_b_access"),
     # Loss of competent sites is owned by l03_fech_bridge, where ABCB7
     # sets how exposed FECH is. At one U ABCB7 it equals the former 0.05/T.
 )
