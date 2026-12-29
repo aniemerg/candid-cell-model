@@ -7,6 +7,7 @@ Cytosolic UDP-galactose remains distinct from luminal supplies.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l03_gale import galactose as udp_galactose
 from runs.contributions.l05_gba3 import galactose
 from runs.contributions.l05_ppp1r3e import g1p
 from runs.contributions.l10_glycogen import udp_glucose
@@ -48,11 +49,10 @@ galk = cell.stock(cytosol, "active_galk1", U)
 gal1p = cell.stock(cytosol, "galactose_1_phosphate", U)
 free = cell.stock(cytosol, "free_galt_sites", U)
 held = cell.stock(cytosol, "ump_galt_sites", U)
-udp_galactose = cell.stock(cytosol, "udp_galactose", U)
 route = LeloirTransfer(kinase=galk, gal=galactose, atp=atp_c, adp=adp_c, acceptor=gal1p,
                        free=free, held=held, donor=udp_glucose, glucose_p=g1p, product=udp_galactose)
 supply = synthesis(galk, 0.05 * U / T, source="Assume balanced cytosolic GALK1 supply.")
 loss = degradation(galk, 0.05 / T, source="Borrow illustrative GUK1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # Small starting cohort of vacant sites relative to a unit donor pulse.
-start: dict[Stock, Quantity] = {galk: 1 * U, gal1p: 0 * U, free: 0.1 * U, held: 0 * U, udp_galactose: 0 * U}
+start: dict[Stock, Quantity] = {galk: 1 * U, gal1p: 0 * U, free: 0.1 * U, held: 0 * U}
