@@ -7,11 +7,22 @@ dilute matrix C4 and C8 (3S) thioesters, buffer protons and water.
 C8 product enters the single ACAA2 route in l09_echs1. Use its
 existing C6 output and enzyme rather than supplying another copy.
 C4 product enters ACAT1. Both branches also supply complex I.
+
+R-HSA-71052 HADH dimer. PMID 10231530, human heart enzyme crystal
+structure: a homodimer, each chain with an NAD site. The C4 and C8
+oxidations here and the C6 step in l03_acads all read the dimer.
+It was supplied whole. Now it is built from two imported chains,
+so chain supply limits 3-hydroxyacyl-CoA oxidation and the NADH
+it gives complex I. No monomer activity is assumed. Mathieson
+PMID 29449567 Data 2 row 1942, 241.379 and 280.853 h, is not
+applied. The borrowed 10 T clock is kept so the default is
+unchanged. Implemented, not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l09_echs1 import active, shortened as hexanoyl
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_hsd17b10 import MediumChainOxidation, echs1, hydroxy, keto
 from runs.contributions.l10_oxct2 import acetoacetyl
 from runs.expression_inventory import matrix
@@ -48,6 +59,25 @@ class AlternateOctanoylOxidation(Component):
     )
 
 
+class Dimerization(Component):
+    source = (
+        "Assumed. Two chains per dimer, second order in free chain at "
+        "1/(U T), stable once formed. No measured association rate."
+    )
+    chain: Stock = reads_amount(U)
+    dimer: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    pair = cycle(rate=joining * chain * chain,
+                 per_cycle=[spend(2, chain), form(1, dimer)], publish_extent=True)
+
+
+# Rest point, arithmetic in U and T. Dimer loss 0.1/T at 1 U needs
+# 0.1 U/T of dimers, so free chain rests at its square root,
+# 0.316228 U. Supply is two per dimer plus the free loss:
+# 0.2 + 0.0316228 = 0.2316228 U/T. Replaces the direct supply of
+# dimers. Absorbs translation, import and processing.
+# No Translation makes HADH.
+chain = cell.stock(matrix, "free_hadh_chain", U)
 hadh = cell.stock(matrix, "active_hadh_dimer", U)
 crotonyl = cell.stock(matrix, "crotonyl_coa", U)
 c4 = cell.stock(matrix, "hydroxybutyryl_coa_3s", U)
@@ -57,7 +87,10 @@ medium = AlternateOctanoylOxidation(enzyme=hadh, hydroxy=hydroxy, keto=keto,
                                     oxidized=nad, reduced=nadh)
 parts: tuple[Component, ...] = (
     short, medium,
-    synthesis(hadh, 0.1 * U / T, source="Assume balanced import and dimer assembly."),
+    Dimerization(chain=chain, dimer=hadh).named("l03b_hadh_dimer_assembly"),
+    Access(pool=chain).named("l03b_free_hadh_chain_access"),
+    synthesis(chain, 0.2316228 * U / T, source="Balance 1 U dimers and free chain loss."),
+    degradation(chain, 0.1 / T, source="Assumed 10 T mean life of an unpaired chain."),
     degradation(hadh, 0.1 / T, source="Borrow HSD17B10 lifetime of 10 T."),
 )
-start: dict[Stock, Quantity] = {hadh: 1 * U, crotonyl: 0 * U, c4: 0 * U}
+start: dict[Stock, Quantity] = {hadh: 1 * U, chain: 0.316228 * U, crotonyl: 0 * U, c4: 0 * U}
