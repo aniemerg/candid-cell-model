@@ -45,6 +45,7 @@ class TerminalDigestion(Component):
 
 
 ppt1 = cell.stock(lysosome, "active_ppt1", U)
+precursor = cell.stock(lysosome, "ppt1_awaiting_lumen_delivery", U)
 protease = cell.stock(lysosome, "terminal_lysosomal_peptidases", U)
 acylated = cell.stock(lysosome, "palmitoylated_fragments", U)
 accessible = cell.stock(lysosome, "accessible_fragments", U)
@@ -55,11 +56,11 @@ terminal = TerminalDigestion(incoming=delivered, acylated=acylated, accessible=a
 # Synthetic service times of 1 T at 1 U enzyme, faster than replacement.
 parts: tuple[Component, ...] = (
     terminal, Access(pool=delivered).named("lysosome_arrival_access"),
-    *(synthesis(s, 0.1 * U / T, source="Assume replacement at 1 U.") for s in (ppt1, protease)),
+    *(synthesis(s, 0.1 * U / T, source="Assume input of 0.1 U per T.") for s in (precursor, protease)),
     *(degradation(s, 0.1 / T, source="Assume a 10 T lifetime.") for s in (ppt1, protease)),
 )
 # Incoming + both fragment states + products tracks cumulative arrivals.
 start: dict[Stock, Quantity] = {
-    ppt1: 1 * U, protease: 1 * U, acylated: 0 * U, accessible: 0 * U,
+    precursor: 0.1 * U, ppt1: 1 * U, protease: 1 * U, acylated: 0 * U, accessible: 0 * U,
     lipid: 0 * U, products: 0 * U,
 }
