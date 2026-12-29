@@ -41,6 +41,9 @@ parts: tuple[Component, ...] = (
     r.Access(pool=surface).named("fgfr3c_surface_access"),
     r.Access(pool=unit).named("fgfr3c_unit_access"),
     r.Access(pool=docked).named("fgfr3c_docked_access"),
+    # PLCG1 docking here and CBL tagging in l09_cbl_fgfr3 both draw on the
+    # activated dimer. One policy, here with its owner.
+    r.Access(pool=active).named("fgfr3c_activated_dimer_access"),
     synthesis(surface, 0 * U / T, source="Optional mature FGFR3c delivery."),
     degradation(surface, 0.1 / T, source="Borrow FGFR1 free receptor residence of 10 T."),
 )
