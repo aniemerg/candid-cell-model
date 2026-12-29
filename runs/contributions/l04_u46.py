@@ -10,7 +10,7 @@ unassociated to expose the delay. All rates are assumed, chosen to give
 order-one transitions per T at unit availability on the RNA maturation
 timescale. No measured intracellular abundances or seconds implied.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, share, reads_amount, spend
 from runs.contributions import l04_prespliceosome as prespliceosome
 from runs.nuclear_inventory import cell, nucleus
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -62,10 +62,29 @@ class SpliceDemand(Component):
     aldh2: Stock = reads_amount(U)
     tri: Stock = reads_amount(U)
     committed: Stock = reads_amount(U)
+    loose: Stock = reads_amount(U)
+    kinase: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    # HeLa splicing extracts, doi:10.1038/nsmb.1718. PRP4K promotes
+    # stable B assembly through PRP6 and PRP31 phosphorylation. Count one
+    # effective site per protein, rapid second transfer and implicit
+    # phosphate disposal during recycling. Only the U1-unresolved branch
+    # distinguishes this stage. Assume 1 T stabilization at unit kinase
+    # and ATP versus 2 T dissociation, like SART3 recycling timescales.
+    stabilize = parameter(1 / (U * U * T), nonnegative=True)
+    release = parameter(0.5 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(loose, capacity=ceiling * loose, grant=proportional)
     turnover = parameter(1 / (U * T), nonnegative=True)
     use = cycle(
         rate=turnover * tri * (actb + aldh2),
-        per_cycle=[spend(1, tri), form(1, committed)],
+        per_cycle=[spend(1, tri), form(1, loose)],
+    )
+    abort = cycle(rate=release * loose, per_cycle=[spend(1, loose), form(1, tri)])
+    commit = cycle(
+        rate=stabilize * kinase * loose * atp,
+        per_cycle=[spend(1, loose), spend(2, atp), form(1, committed), form(2, adp)],
         publish_extent=True,
     )
 
@@ -106,6 +125,8 @@ class ParticleReturn(Component):
     )
 
 
+loose = cell.stock(nucleus, "loose_major_tri_snrnp", U)
+kinase = cell.stock(nucleus, "active_prpf4b", U)
 pre_b = cell.stock(nucleus, "pre_b_committed_particles", U)
 activated = cell.stock(nucleus, "activated_u5_u6", U)
 helicase = cell.stock(nucleus, "active_snrnp200", U)
@@ -118,15 +139,19 @@ pair = cell.stock(nucleus, "sart3_u4_u6", U)
 tri = cell.stock(nucleus, "u4_u6_u5", U)
 pairing = Pairing(chaperone=sart3, u6=u6, carried=carried, u4=u4, pair=pair)
 assembly = TriParticle(chaperone=sart3, pair=pair, u5=u5, tri=tri)
-demand = SpliceDemand(actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri, committed=pre_b)
+demand = SpliceDemand(actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri,
+                      committed=pre_b, loose=loose, kinase=kinase, atp=atp_c, adp=adp_c)
 recovery = ParticleReturn(committed=pre_b, u4=u4, u5=u5, u6=u6, activated=activated,
                           helicase=helicase, atp=atp_c, adp=adp_c, phosphate=phosphate_c)
 parts: tuple[Component, ...] = (
     pairing, assembly, demand, recovery,
+    synthesis(kinase, 0.1 * U / T, source="Assume balanced nuclear PRP4K supply."),
+    degradation(kinase, 0.1 / T, source="Borrow Brr2 lifetime of 10 T."),
     synthesis(helicase, 0.1 * U / T, source="Effective nuclear supply of competent Brr2."),
     degradation(helicase, 0.1 / T, source="Borrow nuclear DDX46 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
+    loose: 0 * U, kinase: 1 * U,
     activated: 0 * U, helicase: 1 * U,
     sart3: 1 * U, u4: 1 * U, u5: 1 * U, u6: 1 * U,
     carried: 0 * U, pair: 0 * U, tri: 0 * U, pre_b: 0 * U,
