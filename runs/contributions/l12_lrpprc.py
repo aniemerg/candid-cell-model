@@ -41,7 +41,7 @@ class MatrixMessageDelivery(Component):
                     per_cycle=[spend(1, loaded), form(1, carrier), form(1, message)],
                     publish_extent=True)
     # The original flow still spends matrix material for every product.
-    initiation = control(target=output, replace=output.baseline * (0.5 + transfer * loaded * T))
+    initiation = control(target=output, replace=output.baseline * (0.5 + transfer * loaded * (1 * T)))
 
 
 carrier = cell.stock(matrix, "lrpprc_slirp_free", U)
