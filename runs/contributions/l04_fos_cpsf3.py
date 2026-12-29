@@ -3,7 +3,7 @@
 R-HSA-9970141 models core CPA recruitment to a capped A complex.
 Pool prior capping and early spliceosome assembly into formation
 of a CBC and U2-bearing precursor. Use one assembled CPSF unit,
-one CPSF6-containing CFIm and implicit CstF per CPA. Other splice
+one CPSF6-containing CFIm and one CstF hexamer per CPA. Other splice
 factors are buffered. Fold splice completion, CBC exchange and
 recycling into cleavage. Include each reserved factor in its total.
 
@@ -12,7 +12,7 @@ processing of AU-rich FOS RNA. Depletion increased distal usage
 genome-wide, so do not infer that RBBP6 favors distal over proximal
 selection. Treat full-length transcripts as eligible at the distal
 site. Assume Zn-loaded CPSF3 and buffered water. Reuse PAPOLA and
-PABPN1. Count free precursor, both complexes, cut, primed and mature
+PABPN1. Count free precursor, all three complexes, cut, primed and mature
 RNA before the existing export. Each cleavage yields one fragment.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -20,6 +20,7 @@ from runs.contributions import l04_cpsf6 as processing, l04_paxt as paxt, l04_to
 from runs.contributions import l04_u2af as splice, l09_srrt as cap
 from runs.contributions import l05_dtd1 as products, l10_exchange as energy
 from runs.contributions.l04_cfiim import dimer
+from runs.contributions.l04_cstf import hexamer
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -35,6 +36,8 @@ class DistalCleavage(Component):
     cbc: Stock = reads_amount(U)
     u2: Stock = reads_amount(U)
     early: Stock = reads_amount(U)
+    cstf: Stock = reads_amount(U)
+    partial: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
@@ -50,18 +53,22 @@ class DistalCleavage(Component):
     )
     recruit = cycle(
         rate=binding * early * enzyme * cfim * cfii,
-        per_cycle=[move(1, early, assembled), spend(1, enzyme), spend(1, cfim), spend(1, cfii)],
+        per_cycle=[move(1, early, partial), spend(1, enzyme), spend(1, cfim), spend(1, cfii)],
         publish_extent=True,
     )
+    association = parameter(1 / (U * T), nonnegative=True)
+    stabilize = cycle(rate=association * partial * cstf,
+                      per_cycle=[move(1, partial, assembled), spend(1, cstf)])
     cut = cycle(
         rate=activity * assembled * factor / (factor + 1 * U),
-        per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, enzyme),
+        per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, enzyme), form(1, cstf),
                    form(1, cfim), form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
     )
 
 
 rbbp6 = cell.stock(nucleus, "available_full_length_rbbp6", U)
 early = cell.stock(nucleus, "fos_capped_a_complex", U)
+partial = cell.stock(nucleus, "fos_cpa_before_cstf", U)
 assembled = cell.stock(nucleus, "fos_core_cpa_a_complex", U)
 cleaved = cell.stock(nucleus, "fos_distal_cut", U)
 fragment = cell.stock(nucleus, "fos_downstream_fragment", U)
@@ -69,13 +76,13 @@ primer = cell.stock(nucleus, "fos_distal_a10", U)
 ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
     DistalCleavage(enzyme=processing.complete, factor=rbbp6, precursor=locus.rna,
-                   cbc=cap.free, u2=splice.free_u2, early=early, assembled=assembled,
+                   cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, cstf=hexamer, assembled=assembled,
                    cfii=dimer, cfim=processing.cfim, cleaved=cleaved, fragment=fragment),
     processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,
                                     ready=ready, binder=paxt.pabpn1, atp=energy.atp_c,
                                     ppi=products.ppi).named("fos_papola"),
 )
 start: dict[Stock, Quantity] = {
-    rbbp6: 1 * U, early: 0 * U, assembled: 0 * U, cleaved: 0 * U,
+    partial: 0 * U, rbbp6: 1 * U, early: 0 * U, assembled: 0 * U, cleaved: 0 * U,
     fragment: 0 * U, primer: 0 * U, ready: 0 * U,
 }
