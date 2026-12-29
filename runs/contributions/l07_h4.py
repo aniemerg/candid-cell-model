@@ -1,33 +1,69 @@
-"""Illustrative acetylation of a separate cohort of nuclear H4K16 sites.
+"""Two H4 positions compete for one finite nuclear acetyl-CoA allocation.
 
-R03 Q92993, IDA rows 592844 (GO:0046972) and 593049–593052 (GO:0035267)
-support KAT5 activity on H4K16 and membership in NuA4. We assume the local
-NuA4 proxy scales accessible KAT5 activity. Neither a direct YEATS4 effect
-on KAT5 nor a particular subunit stoichiometry is implied.
+R03 Q92993, IDA 592844 and 593049–593052 support KAT5 activity on H4K16
+and membership in NuA4. Assume the local association signal scales the
+accessible fraction of active KAT5, without a direct YEATS4 effect.
+CPX-722 ComplexTab 239 (ECO:0005547) GO:0043997 and aliases support
+H4K12 writing by ING5:JADE2:HBO1:MEAF6, stoichiometries unresolved.
+NAR 49 (2021) 8037, Fig. 1, nucleosome assays with HEK293T-derived
+complexes motivate a JADE-associated active enzyme rather than free HBO1.
 
-Four initially unmodified sites and the rate are synthetic. Count sites only,
-assuming nonlimiting donor. Turnover is outside this writer.
+Four U each of K12 and K16 count positions on the same hypothetical H4
+cohort. Their joint distribution is unknown. Four U donor can cover one
+full pass over either position, separate from the SAGA and cytosolic
+allocations. Compare zero HBO1 activity with the joint case. All amounts
+and rates are assumed. The normalized donor and KAT5 terms preserve the
+original K16 rate at starting supply. K12 gets the same nominal rate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import protein_turnover as pt
 from runs.contributions.l07_nua4 import nua4_local
 from runs.nuclear_inventory import cell, nucleus
 
 
-class H4K16Acetylation(Component):
-    source = "R03 Q92993 KAT5, GO:0046972 and GO:0035267 (IDA)."
+class H4Writers(Component):
+    source = "Q92993 and CPX-722. Low-occupancy mass action with protons buffered."
     local: Stock = reads_amount(U)
+    kat5: Stock = reads_amount(U)
+    hbo1: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
+    k12: Stock = reads_amount(U)
+    k12ac: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    coa: Stock = reads_amount(U)
     activity = parameter(0.3 / (U * T), nonnegative=True)
-    acetylate = flow(
-        source=substrate, target=product, rate=activity * local * substrate,
-        publish_total=True,
-    )
+    k12_activity = parameter(0.3 / (U * T), nonnegative=True)
+    _k16_rate = activity * kat5 * (local / (1 * U)) * substrate * (donor / (4 * U))
+    _k12_rate = k12_activity * hbo1 * k12 * (donor / (4 * U))
+    acetylate = flow(source=substrate, target=product, rate=_k16_rate, publish_total=True)
+    write_k12 = flow(source=k12, target=k12ac, rate=_k12_rate, publish_total=True)
+    # One sole, unconstrained exit per substrate. Reuse exactly the same
+    # rates for donor expenditure. Keep all three flows uncapped together.
+    transfer = flow(source=donor, target=coa, rate=_k16_rate + _k12_rate, publish_total=True)
 
 
 h4k16_free = cell.stock(nucleus, "h4k16_free", U)
 h4k16_ac = cell.stock(nucleus, "h4k16_ac", U)
-start: dict[Stock, Quantity] = {h4k16_free: 4 * U, h4k16_ac: 0 * U}
-writer = H4K16Acetylation(local=nua4_local, substrate=h4k16_free, product=h4k16_ac)
-parts: tuple[Component, ...] = (writer,)
+h4k12_free = cell.stock(nucleus, "h4k12_free", U)
+h4k12_ac = cell.stock(nucleus, "h4k12_ac", U)
+kat5 = cell.stock(nucleus, "active_nua4_kat5", U)
+hbo1 = cell.stock(nucleus, "active_hbo1_jade2", U)
+acetyl_coa = cell.stock(nucleus, "h4_acetyl_coa", U)
+coa = cell.stock(nucleus, "h4_released_coa", U)
+start: dict[Stock, Quantity] = {
+    h4k16_free: 4 * U, h4k16_ac: 0 * U, h4k12_free: 4 * U, h4k12_ac: 0 * U,
+    kat5: 1 * U, hbo1: 1 * U, acetyl_coa: 4 * U, coa: 0 * U,
+}
+writer = H4Writers(
+    local=nua4_local, substrate=h4k16_free, product=h4k16_ac, kat5=kat5, hbo1=hbo1,
+    k12=h4k12_free, k12ac=h4k12_ac, donor=acetyl_coa, coa=coa,
+)
+parts: tuple[Component, ...] = (
+    writer,
+    *(pt.synthesis(s, 0.1 * U / T, source="Assume assembly balances initial loss.")
+      for s in (kat5, hbo1)),
+    *(pt.degradation(s, 0.1 / T, source="Assume a 10 T mean active lifetime.")
+      for s in (kat5, hbo1)),
+)
