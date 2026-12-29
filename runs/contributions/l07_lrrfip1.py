@@ -56,8 +56,8 @@ translate = tr.Translation(
 ).named("translate_pdgfa")
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=vacant).named("pdgfa_access"), activate, repress, template,
-    # The PDGFA site here and the TGFBR3 promoter of l07_tgfbr3_sp1 both
-    # draw available Sp1, so its one policy sits here with the owner.
-    RemodelerAccess(pool=sp1).named("available_sp1_access"),
+    # The PDGFA site here, the CDH1 site of l07_sp1 and the TGFBR3
+    # promoter of l07_tgfbr3_sp1 all draw available Sp1. Its one policy
+    # is the available_sp1_access of l07_sp1.
     tr.MessageDecay(message=message, inactive=inactive).named("pdgfa_decay"), translate,
 )

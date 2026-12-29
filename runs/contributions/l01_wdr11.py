@@ -40,6 +40,10 @@ parts: tuple[Component, ...] = (
     WdrGli(first=wdr, second=nuclear, pair=pair),
     Access(pool=nuclear).named("nuclear_phospho_gli3_access"),
     Access(pool=pair).named("wdr11_gli3_access"),
+    # The WDR11:GLI3 activator here and the GLI3 repressor of
+    # l07_ptch1_gli3r both draw the promoter site, so its one sharing
+    # policy sits here with the owner of the stock.
+    Access(pool=site).named("ptch1_promoter_access"),
     GliPromoter(activator=pair, site=site, occupied=occupied).named("ptch1_binding"),
     GliMessage(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=occupied, message=message).named("ptch1_output"),
