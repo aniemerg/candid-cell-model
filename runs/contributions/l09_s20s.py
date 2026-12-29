@@ -49,7 +49,13 @@ class CoreCompletion(Component):
     assembled: Stock = reads_amount(U)
     # Scale recruitment to 0.5 U free of each PAC pair.
     joining = parameter(2 / (U * U * U * T), nonnegative=True)
-    maturation = parameter(1 / T, nonnegative=True)
+    # R-HSA-9908780. Assume PSMA8 substitution preserves the
+    # POMP-dependent PAC release sequence resolved for canonical
+    # cores (PMID 39792683). Match all three l09_psmg3 stage
+    # hazards so the two reserved cohorts differ only in supply.
+    activated: Stock = reads_amount(U)
+    cleared: Stock = reads_amount(U)
+    maturation = parameter(3 / T, nonnegative=True)
     recruit = cycle(
         rate=joining * common * alpha * pac12 * pac34,
         per_cycle=[spend(1, common), spend(2, alpha), spend(2, pac12),
@@ -65,9 +71,13 @@ class CoreCompletion(Component):
         per_cycle=[spend(2, half), form(1, inner)],
         publish_extent=True,
     )
+    activate = cycle(rate=maturation * inner,
+                     per_cycle=[spend(1, inner), form(1, activated)])
+    degrade_pomp = cycle(rate=maturation * activated,
+                         per_cycle=[spend(1, activated), form(2, fragments), form(1, cleared)])
     finish = cycle(
-        rate=maturation * inner,
-        per_cycle=[spend(1, inner), form(2, pac12), form(2, fragments), form(1, assembled)],
+        rate=maturation * cleared,
+        per_cycle=[spend(1, cleared), form(2, pac12), form(1, assembled)],
         publish_extent=True,
     )
 
@@ -104,12 +114,17 @@ standard_half = cell.stock(cytosol, "reserved_psma7_half_core", U)
 variant_half = cell.stock(cytosol, "reserved_psma8_half_core", U)
 standard_inner = cell.stock(cytosol, "paired_psma7_inner_rings", U)
 variant_inner = cell.stock(cytosol, "paired_psma8_inner_rings", U)
-constitutive = CoreCompletion(
+active7, cleared7, active8, cleared8 = (
+    cell.stock(cytosol, "reserved_core_" + state, U)
+    for state in ("active7", "cleared7", "active8", "cleared8")
+)
+constitutive = CoreCompletion(activated=active7, cleared=cleared7,
     factor=pomp, fragments=fragments, inner=standard_inner, half=standard_half,
     pac12=support, pac34=available, rings=ordinary,
     common=common, alpha=standard, assembled=ordinary_core,
 ).named("constitutive_20s")
-specialized = CoreCompletion(factor=pomp, fragments=fragments, inner=variant_inner, half=variant_half,
+specialized = CoreCompletion(activated=active8, cleared=cleared8,
+                             factor=pomp, fragments=fragments, inner=variant_inner, half=variant_half,
                              pac12=support, pac34=available, rings=alternate,
                              common=common, alpha=variant, assembled=alternate_core).named("spermatoproteasome")
 # PMID 35377789 found preferential 19S binding and higher peptide
@@ -133,6 +148,7 @@ parts: tuple[Component, ...] = (
 # finish.extent. Uncapped plus free plus occupied plus retired equals specialized completion.
 start: dict[Stock, Quantity] = {
     ordinary_core: 0 * U, alternate_core: 0 * U,
+    active7: 0 * U, cleared7: 0 * U, active8: 0 * U, cleared8: 0 * U,
     standard_half: 0 * U, variant_half: 0 * U,
     ordinary: 0 * U, alternate: 0 * U, standard_inner: 0 * U, variant_inner: 0 * U,
     common: 0 * U, standard: 0 * U, variant: 0 * U, free: 0 * U, occupied: 0 * U,
