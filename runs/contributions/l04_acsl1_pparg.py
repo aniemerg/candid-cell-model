@@ -25,13 +25,14 @@ ELOVL3, H3K4me1 and acyl-CoA. Implemented without a run.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
-from runs.contributions import l04_acsl1_ppara as target, transcription as tx
+from runs.contributions import l04_acsl1_ppara as target, transcription as tx, translation as tr
 from runs.contributions import l07_kmt2c as mll3, l07_kmt2d as mll4
 from runs.contributions.l04_fabp1_ppara import Coactivation
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_pparg_rxra import dimer
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
+from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -49,26 +50,42 @@ class AscomContact(Coactivation):
     )
 
 
-class AcslPpargOutput(MNTTemplate):
+class AscomOutput(MNTTemplate):
     source = (
         "PMID 16380219. Borrow MNT productive weight and rapid export per "
-        "element holding ASCOM. Decay stays in l04_acsl1_ppara."
+        "element holding ASCOM."
     )
 
 
-site = cell.stock(nucleus, "acsl1_pparg_element", U)
-occupied = cell.stock(nucleus, "acsl1_pparg2_rxra", U)
-parts: tuple[Component, ...] = (
-    PairedSite(inhibitor=dimer, partner=site, bound=occupied).named("l04_acsl1_pparg_site"),
-    Access(pool=occupied).named("l04_acsl1_pparg_access"),
-)
-# Assume the DHCR7 template scale of 0.001 U. Occupied states start empty.
-start: dict[Stock, Quantity] = {site: 0.001 * U, occupied: 0 * U}
-for label, complex_ in (("kmt2d", mll4.active), ("kmt2c", mll3.active)):
-    held = cell.stock(nucleus, "acsl1_pparg2_rxra_" + label, U)
-    start[held] = 0 * U
-    parts += (
-        AscomContact(reader=complex_, free=occupied, bound=held).named("l04_acsl1_pparg_" + label),
-        AcslPpargOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                        available=held, message=target.message).named("l04_acsl1_pparg_" + label + "_output"),
+def ascom_message(label: str, message: Stock | None = None):
+    """One PPARG:RXRA element holding MLL4 or MLL3, feeding a new or an existing message.
+
+    Assume the DHCR7 template scale of 0.001 U. Occupied states start empty.
+    """
+    site = cell.stock(nucleus, label + "_pparg_element", U)
+    occupied = cell.stock(nucleus, label + "_pparg2_rxra", U)
+    made: tuple[Component, ...] = (
+        PairedSite(inhibitor=dimer, partner=site, bound=occupied).named(f"l04_{label}_pparg_site"),
+        Access(pool=occupied).named(f"l04_{label}_pparg_access"),
     )
+    amounts: dict[Stock, Quantity] = {site: 0.001 * U, occupied: 0 * U}
+    if message is None:
+        message = cell.stock(cytosol, label + "_pparg_induced_mrna", U)
+        inactive = cell.stock(cytosol, label + "_pparg_inactive_mrna", U)
+        made += (tr.MessageDecay(message=message, inactive=inactive).named(f"l04_{label}_pparg_decay"),)
+        amounts.update({message: 0 * U, inactive: 0 * U})
+    for key, complex_ in (("kmt2d", mll4.active), ("kmt2c", mll3.active)):
+        held = cell.stock(nucleus, f"{label}_pparg2_rxra_{key}", U)
+        amounts[held] = 0 * U
+        made += (
+            AscomContact(reader=complex_, free=occupied, bound=held).named(f"l04_{label}_pparg_{key}"),
+            AscomOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+                        available=held, message=message).named(f"l04_{label}_pparg_{key}_output"),
+        )
+    return made, amounts, message
+
+
+parts: tuple[Component, ...]
+start: dict[Stock, Quantity]
+# Decay of the induced ACSL1 message stays in l04_acsl1_ppara.
+parts, start, _ = ascom_message("acsl1", message=target.message)
