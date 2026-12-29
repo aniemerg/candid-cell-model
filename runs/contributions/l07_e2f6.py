@@ -31,16 +31,19 @@ class Cdc6Allocation(Component):
     active: Stock = reads_amount(U)
     masked: Stock = reads_amount(U)
     blocked: Stock = reads_amount(U)
+    suppressed: Stock = reads_amount(U)
     output: Flow = reads_flow(U / T)
     _previous = active + masked + vacant + 1 * U
-    adjust = control(target=output, replace=output.baseline * _previous / (_previous + blocked))
+    adjust = control(target=output, replace=output.baseline * _previous / (_previous + blocked + suppressed))
 
 
 factor = cell.stock(nucleus, "e2f6_dp1", U)
 blocked = cell.stock(nucleus, "e2f6_dp1_promoter", U)
+suppressed = cell.stock(nucleus, "cdca4_e2f3_promoter", U)
 parts: tuple[Component, ...] = (
     E2fSixSite(free=factor, vacant=e.sites, bound=blocked, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=e.sites).named("e2f_distal_site_access"),
-    Cdc6Allocation(vacant=e.sites, active=e.active, masked=e.masked, blocked=blocked, output=induction.induce),
+    Cdc6Allocation(vacant=e.sites, active=e.active, masked=e.masked, blocked=blocked,
+                   suppressed=suppressed, output=induction.induce),
 )
-start: dict[Stock, Quantity] = {factor: 0 * U, blocked: 0 * U}
+start: dict[Stock, Quantity] = {factor: 0 * U, blocked: 0 * U, suppressed: 0 * U}
