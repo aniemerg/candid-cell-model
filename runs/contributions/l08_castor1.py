@@ -11,6 +11,7 @@ from cellmodel import (
 )
 from runs.contributions.l06_arg1 import arginine
 from runs.contributions.l06_gator import switch
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -49,5 +50,12 @@ free = cell.stock(cytosol, "castor_free_gator2", U)
 bound = cell.stock(cytosol, "castor1_gator2", U)
 binding = CastorCapture(arg=arginine, sensor=sensor, free=free, bound=bound,
                         reload_flux=switch.reload)
-parts: tuple[Component, ...] = (binding,)
+parts: tuple[Component, ...] = (
+    binding,
+    # Free GATOR2 is now also captured by the leucine sensor of
+    # l06b_sesn_gator2, R-HSA-9639287, so the two sensors contend for this
+    # pool. A pool two components spend needs one shared ceiling, declared
+    # with the stock. No import of that module is added here.
+    Access(pool=free).named("castor_free_gator2_access"),
+)
 start: dict[Stock, Quantity] = {sensor: 1 * U, free: 1 * U, bound: 0 * U}
