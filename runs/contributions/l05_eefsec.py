@@ -23,7 +23,16 @@ GDP and GTP affinities. Assume equal 2/(U T) association and
 2/T departure, with both nucleotide-bound states protected.
 At 1 U EEFSEC:GTP use 1/T tRNA capture. Assume 2/T docking at unit ribosomes and 2/T hydrolysis.
 Track one GDP until release (assume 2/T without a specific GEF).
-Protect occupied factor from retirement. No abortive events.
+Protect occupied factor from retirement. No abortive events after docking.
+
+R-HSA-2408555. Human SepSecS structure PMID 19608919 shows two
+tRNAs per tetramer. Count free PLP-loaded tetramers and complexes
+holding one or two Sep-tRNAs. Use equivalent independent sites,
+0.5/(U T) capture per site, 0.5/T dissociation and 1/(U T)
+transfer per occupied site. Preserve a unit first encounter at
+1 U substrate. Both reactions release two phosphates per turnover.
+Count two carrier RNAs but only one enzyme in the doubly bound
+state. Only free tetramers retire. Use 2/T shared pool access.
 """
 
 from cellmodel import share, proportional
@@ -64,7 +73,11 @@ class SecDelivery(Component):
     gtp: Stock = reads_amount(U)
     gdp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    transfer = parameter(1 / (U * U * T), nonnegative=True)
+    single: Stock = reads_amount(U)
+    double: Stock = reads_amount(U)
+    capture = parameter(0.5 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
     nucleotide = parameter(2 / (U * T), nonnegative=True)
     delivery = parameter(1 / (U * T), nonnegative=True)
     docking = parameter(2 / (U * T), nonnegative=True)
@@ -74,8 +87,25 @@ class SecDelivery(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(factor, capacity=ceiling * factor, grant=proportional)
     completion = parameter(1 / T, nonnegative=True)
-    prepare = cycle(rate=transfer * synthase * precursor * donor,
-                    per_cycle=[move(1, precursor, charged), spend(1, donor), form(2, pi)], publish_extent=True)
+    enzymes = share(synthase, capacity=ceiling * synthase, grant=proportional)
+    substrates = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    first_access = share(single, capacity=ceiling * single, grant=proportional)
+    second_access = share(double, capacity=ceiling * double, grant=proportional)
+    donors = share(donor, capacity=ceiling * donor, grant=proportional)
+    first = cycle(rate=2 * capture * synthase * precursor,
+                  per_cycle=[move(1, synthase, single), spend(1, precursor)])
+    second = cycle(rate=capture * single * precursor,
+                   per_cycle=[move(1, single, double), spend(1, precursor)])
+    unbind = cycle(rate=escape * single,
+                   per_cycle=[move(1, single, synthase), form(1, precursor)])
+    drop_one = cycle(rate=2 * escape * double,
+                     per_cycle=[move(1, double, single), form(1, precursor)])
+    prepare = cycle(rate=transfer * single * donor,
+                    per_cycle=[move(1, single, synthase), spend(1, donor), form(1, charged),
+                               form(2, pi)], publish_extent=True)
+    prepare_pair = cycle(rate=2 * transfer * double * donor,
+                         per_cycle=[move(1, double, single), spend(1, donor), form(1, charged),
+                                    form(2, pi)], publish_extent=True)
     allocation = share(primed, capacity=ceiling * primed, grant=proportional)
     prime = cycle(rate=nucleotide * factor * gtp,
                   per_cycle=[spend(1, factor), spend(1, gtp), form(1, primed)])
@@ -117,12 +147,15 @@ sepsecs, eefsec, donor, charged, returned, waiting, engaged, gpx1 = (
         "free_trna_sec", "gpx1_secisbp2_waiting_80s", "gpx1_after_sec_80s", "active_gpx1_sites",
     )
 )
+single = cell.stock(cytosol, "sepsecs_one_sep_trna", U)
+double = cell.stock(cytosol, "sepsecs_two_sep_trna", U)
 primed = cell.stock(cytosol, "eefsec_gtp", U)
 ternary = cell.stock(cytosol, "eefsec_gtp_sec_trna", U)
 docked = cell.stock(cytosol, "gpx1_eefsec_gtp_sec_trna_80s", U)
 accepted = cell.stock(cytosol, "gpx1_sec_trna_80s", U)
 spent = cell.stock(cytosol, "eefsec_gdp", U)
-route = SecDelivery(synthase=sepsecs, factor=eefsec, precursor=phosphoseryl, donor=donor,
+route = SecDelivery(single=single, double=double,
+                    synthase=sepsecs, factor=eefsec, precursor=phosphoseryl, donor=donor,
                     primed=primed, ternary=ternary, docked=docked, accepted=accepted, spent=spent,
                     charged=charged, returned=returned, waiting=waiting, engaged=engaged,
                     ribosome=free, product=gpx1, gtp=gtp, gdp=gdp, pi=phosphate_c)
@@ -135,6 +168,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
+    single: 0 * U, double: 0 * U,
     primed: 0 * U, ternary: 0 * U, docked: 0 * U, accepted: 0 * U, spent: 0 * U,
     sepsecs: 1 * U, eefsec: 1 * U, donor: 0 * U, charged: 0 * U, returned: 0 * U,
     waiting: 0 * U, engaged: 0 * U, gpx1: 0 * U,
