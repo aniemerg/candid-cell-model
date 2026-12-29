@@ -9,8 +9,10 @@ exchange for SAM and MTA in the second reaction as in l11_putrescine.
 
 Split existing marked export equally into unresolved and explicitly
 processed cohorts without increasing total export. Unresolved particles
-keep the lumped transit rule. For the explicit cohort combine transfer
-and final maturation, omitting other processing factors. At fixed
+keep the lumped transit rule. For the resolved cohort use nuclear PARN trimming, export, TSR3
+transfer and the existing RIOK1 and NOB1 maturation route. Supply
+NOB1-PNO1 and RPS26 for that route. The order relative to EMG1
+is illustrative. Nuclear PARN has its own compartmental supply. At fixed
 positive EMG1 input compare 0.1 vs 1 U TSR3. Each transfer consumes
 one more SAM and creates one MTA. Include waiting particles in the
 small subunit balance before l05_processome.mature sees the product.
@@ -20,7 +22,8 @@ from runs.contributions import l05_emg1 as writer, l05_processome as ssu
 from runs.contributions.l04_dtwd2 import mta
 from runs.contributions.l07_kmt2a import sam
 from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.contributions import l05_riok1 as terminal
+from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -31,6 +34,10 @@ class Late40S(Component):
     )
     marked: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
+    nuclease: Stock = reads_amount(U)
+    trimmed: Stock = reads_amount(U)
+    removed: Stock = reads_amount(U)
+    sets: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -41,7 +48,14 @@ class Late40S(Component):
     ceiling = parameter(4 / T, nonnegative=True)
     access = share(marked, capacity=ceiling * marked, grant=proportional)
     bypass = control(target=ordinary, replace=ordinary.baseline * (1 - resolved))
-    export = flow(source=marked, target=waiting, rate=resolved * writer.emg1.transit * marked)
+    # R-HSA-6791223. Human 18S-E studies PMIDs 23482395 and 28402503
+    # place PARN before cytosolic NOB1. Count one ITS1 interval here,
+    # separate from the terminal trailer. Match original exit at unit
+    # PARN. One NOB1-PNO1 set accompanies each exported subunit.
+    trim = cycle(rate=resolved * writer.emg1.transit * marked * nuclease / (1 * U),
+                 per_cycle=[move(1, marked, trimmed), form(1, removed)])
+    export = cycle(rate=terminal.route.export * trimmed * sets,
+                   per_cycle=[move(1, trimmed, waiting), spend(1, sets)])
     transfer = cycle(
         rate=activity * waiting * enzyme * donor,
         per_cycle=[move(1, waiting, mature), spend(1, donor), form(1, spent)],
@@ -49,13 +63,19 @@ class Late40S(Component):
     )
 
 
+parn = cell.stock(nucleus, "active_nucleolar_parn", U)
+trimmed = cell.stock(nucleus, "trimmed_18se_m1psi1248", U)
+removed = cell.stock(nucleus, "parn_its1_excised", U)
 waiting = cell.stock(cytosol, "pre40s_m1psi1248", U)
 active = cell.stock(cytosol, "active_tsr3", U)
-route = Late40S(marked=writer.modified, waiting=waiting, mature=ssu.mature,
+route = Late40S(marked=writer.modified, waiting=waiting, mature=terminal.late,
+                nuclease=parn, trimmed=trimmed, removed=removed, sets=terminal.sets,
                 enzyme=active, donor=sam, spent=mta, ordinary=writer.emg1.finish)
 parts: tuple[Component, ...] = (
     route,
+    synthesis(parn, 0.1 * U / T, source="Assume unit nucleolar PARN steady state."),
+    degradation(parn, 0.1 / T, source="Borrow cytosolic PARN lifetime of 10 T."),
     synthesis(active, 0.1 * U / T, source="Effective supply maintaining 1 U TSR3."),
     degradation(active, 0.1 / T, source="Borrow EMG1 mean lifetime of 10 T."),
 )
-start: dict[Stock, Quantity] = {waiting: 0 * U, active: 1 * U}
+start: dict[Stock, Quantity] = {parn: 1 * U, trimmed: 0 * U, removed: 0 * U, waiting: 0 * U, active: 1 * U}
