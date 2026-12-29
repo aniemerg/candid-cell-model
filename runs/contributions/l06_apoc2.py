@@ -58,5 +58,7 @@ parts: tuple[Component, ...] = (
                        fragment=ref.nterm, trimer=trimer, lipid=ref.triolein,
                        remaining=ref.monoolein, fatty=ref.outside),
     Access(pool=ref.triolein).named("outside_triolein_access"),
+    # LPL licensing here and the HDL reservoir in l08_hdl_apoc both draw free apoC-II.
+    Access(pool=free).named("outside_apoc2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
