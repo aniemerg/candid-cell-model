@@ -7,6 +7,7 @@ produces NADPH along this route. Keep the ER H6PD product separate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_pgls import gluconate as six_pg
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -27,8 +28,16 @@ class GluconateEntry(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _capacity = turnover * enzyme * atp / (3.44 * U + atp)
-    phosphorylate = cycle(rate=_capacity * acid / (1.06 * U + acid),
+    # MAR04476. Assume the 850:1 phosphorylation bias used in
+    # l10_rbks_reverse (Garrett & Grisham §19.3 eq 19.4, 25 C)
+    # for another primary alcohol. Product half scales match
+    # substrates provisionally. At fixed pH the net request vanishes
+    # at [6PG][ADP]/([gluconate][ATP]) = bias before allocation.
+    bias = parameter(850, within=(0.001, 1e7))
+    _capacity = turnover * enzyme / ((3.44 * U + atp + adp) * (1.06 * U + acid + product))
+    reverse = cycle(rate=_capacity * product * adp / bias,
+                    per_cycle=[move(1, product, acid), move(1, adp, atp)], publish_extent=True)
+    phosphorylate = cycle(rate=_capacity * atp * acid,
                           per_cycle=[move(1, acid, product), move(1, atp, adp)],
                           publish_extent=True)
 
@@ -38,6 +47,7 @@ acid = cell.stock(cytosol, "d_gluconate", U)
 reaction = GluconateEntry(enzyme=active, acid=acid, product=six_pg, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     reaction,
+    Access(pool=six_pg).named("cytosolic_six_pg_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady one U assembled sites."),
     degradation(active, 0.05 / T, source="Borrow SHPK mean lifetime of 20 T."),
 )
