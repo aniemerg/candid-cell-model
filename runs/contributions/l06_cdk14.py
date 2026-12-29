@@ -1,6 +1,7 @@
 """Optional G2/M kinase pulse. Compare CDK16 recruitment and WNT3A
 retention at equal cyclin Y input. Count every primed, doubly marked
-and scaffold-bound complex in surface LRP6 and WNT3A totals.
+and scaffold-bound complex in surface LRP6 totals. After priming,
+use separate WNT1 and WNT3A priming extents for ligand accounting.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l04_ccny import cyclin
