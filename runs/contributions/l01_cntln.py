@@ -30,6 +30,10 @@ parts: tuple[Component, ...] = (
     CentleinRelease(first=first, second=second, joint=joint, kinase=nek2,
                     bound=bound, released=released, atp=atp_c, adp=adp_c),
     Access(pool=joint).named("cntln_pair_access"),
+    # Linker pairing here and NEK2 marking in l12b_nek2_cep68 both claim the
+    # free CEP68 pool, which carried no allocation policy. Add the one policy
+    # here, in the owner's file, at the usual two uses per T.
+    Access(pool=second).named("free_cep68_access"),
     Access(pool=bound).named("cntln_bound_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (first, second, joint, bound, released)}
