@@ -87,7 +87,7 @@ parts: tuple[Component, ...] = (
       for s in (hexa, kinase)),
 )
 # Compare a 1 U GM2 pulse with and without carrier. GM2 + bound + GM3
-# conserves lipid, and GM3 equals released + sugar + product. No pulse by default.
+# conserves lipid, and GM3 + SM3 equals released + sugar + product for both lipid pulses. No pulse by default.
 start: dict[Stock, Quantity] = {
     gm2: 0 * U, carrier: 0.5 * U, bound: 0 * U, hexa: 1 * U, gm3: 0 * U,
     released: 0 * U, sugar: 0 * U, kinase: 1 * U, product: 0 * U,
