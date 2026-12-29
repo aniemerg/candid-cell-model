@@ -12,6 +12,11 @@ transport in PMID 12807890. Each lysine passing to KARS1 without
 an amino acid partner costs one gradient equivalent otherwise
 available for ATP synthesis. Use the short inward proton drive only.
 
+MAR06311 adds citrulline entry against arginine and its return.
+Include the inverse lysine limb of MAR06305. Use one proton
+equivalent moving with neutral citrulline, as in ORC1, to balance
+the positive cargo. For export use reciprocal proton weighting at
+a 1 U reference, with buffered matrix protons. Vary matrix arginine and compare RARS2 access and ASS1 substrate.
 MAR06305 pairs inward citrulline and proton with outward lysine.
 Compare ASS1 access as matrix lysine rises. Each citrulline
 diverted to the matrix frees one cytosolic lysine.
@@ -28,7 +33,7 @@ when returning matrix ornithine for lysine versus histidine. Count
 all three across both sides. Existing ORC2 turnover stays in l03_orc2.
 The SLC25A15 copy and half-life estimates do not apply to this isoform.
 """
-from cellmodel import spend, Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import form, spend, Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_orc1 import citrulline, inside as cit_m
 from runs.contributions.l03_orc2 import active, outside, inside, lysine, lys_c
 from runs.contributions.l03_rars2 import arginine as arg_m
@@ -72,12 +77,20 @@ class ArginineEntry(Component):
     _hist = half / (1.28 * U)
     _cit = half / (8.1 * U)
     _outer = half + _arg * ac + _hist * hc + _lys * lc + _cit * cc
-    _inner = half + _arg * am + _lys * lm + om
+    _inner = half + _arg * am + _lys * lm + om + _cit * cm
     _base = turnover * _available / _outer / _inner
     _rate = _base * _lys
     lys_exit = cycle(rate=_rate * proton_mode * half * lm * drive / (1 * U + drive),
                      per_cycle=[move(1, lm, lc), spend(1, drive)], publish_extent=True)
-    cit_in = cycle(rate=_rate * _cit * cc * lm * drive / (1 * U + drive),
+    _cit_in = _base * _cit * cc * drive / (1 * U + drive)
+    _cit_out = _base * _cit * cm * (1 * U) / (1 * U + drive)
+    arg_cit_in = cycle(rate=_cit_in * _arg * am,
+                       per_cycle=[move(1, cc, cm), move(1, am, ac), spend(1, drive)], publish_extent=True)
+    arg_cit_out = cycle(rate=_cit_out * _arg * ac,
+                        per_cycle=[move(1, cm, cc), move(1, ac, am), form(1, drive)], publish_extent=True)
+    lys_cit_out = cycle(rate=_cit_out * _lys * lc,
+                        per_cycle=[move(1, cm, cc), move(1, lc, lm), form(1, drive)], publish_extent=True)
+    cit_in = cycle(rate=_cit_in * _lys * lm,
                    per_cycle=[move(1, cc, cm), move(1, lm, lc), spend(1, drive)],
                    publish_extent=True)
     return_orn_his = cycle(rate=_base * _hist * hc * om * drive / (1 * U + drive),
