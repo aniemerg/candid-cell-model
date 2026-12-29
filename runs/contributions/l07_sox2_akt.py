@@ -15,14 +15,14 @@ during this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import l05_sox2 as s
-from runs.contributions.l04_brf1_akt import active
+from runs.contributions.l04_brf1_akt import nuclear_active as active
 from runs.contributions.l05_mitf_gsk import MitfKinase, atp_c, adp_c
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
 
 
 class SoxStabilization(MitfKinase):
-    source = "Assume rapid nuclear AKT1 and ATP access and unit 1/(U² T) transfer."
+    source = "Read nuclear active AKT1 from l11_akt_nuclear. Assume rapid ATP access and unit 1/(U² T) transfer."
 
 
 marked = cell.stock(nucleus, "sox2_t116p", U)

@@ -16,8 +16,9 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions import l04_brf1_binding as binding, l04_brf1_decay as basal
 from runs.contributions import l04_brf1_mk2 as mk2, l04_dcp2 as decay
 from runs.contributions import l04_pnrc2 as adaptor, l05_cap as cap, l10_exchange as energy
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -41,6 +42,9 @@ class AKTHandoff(mk2.ModifiedHandoff):
 
 
 active = cell.stock(cytosol, "active_akt1_t308_s473", U)
+# The same doubly phosphorylated kinase inside the nucleus. l11_akt_nuclear moves it both
+# ways. Nuclear clients (TTC3, CLK2 with B56 beta, SOX2, CBY1, METTL1) read this cohort.
+nuclear_active = cell.stock(nucleus, "active_akt1_t308_s473", U)
 free = cell.stock(cytosol, "diphospho_zfp36l1", U)
 bound = cell.stock(cytosol, "diphospho_zfp36l1_message", U)
 docked = cell.stock(cytosol, "diphospho_zfp36l1_dcp1a_message", U)
@@ -52,5 +56,7 @@ parts: tuple[Component, ...] = (
                enzyme=decay.dcp2, body=decay.are_body, cap=decay.cap),
     synthesis(active, 0 * U / T, source="No active kinase influx for the reference pulse."),
     degradation(active, 0.1 / T, source="Borrow the 10 T active MK2 lifetime."),
+    # Loss, nuclear import and cytosolic binding partners all draw on the cytosolic cohort.
+    Access(pool=active).named("cytosolic_active_akt1_access"),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, free: 0 * U, bound: 0 * U, docked: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, nuclear_active: 0 * U, free: 0 * U, bound: 0 * U, docked: 0 * U}

@@ -34,6 +34,8 @@ parts: tuple[Component, ...] = (
                  opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=free_a).named("wrad_free_kmt2a_access"),
     RemodelerAccess(pool=free_c).named("wrad_free_kmt2c_access"),
+    # WRAD return here and PPARG-site recruitment in l04_acsl1_pparg both draw on the assembly.
+    RemodelerAccess(pool=active).named("assembled_kmt2c_wrad_access"),
     pt.synthesis(free_c, 0 * U / T, source="Optional enhancer-competent KMT2C input."),
     pt.degradation(free_c, 0.05 / T, source="Borrow free KMT2B 20 T lifetime and bound protection."),
 )
