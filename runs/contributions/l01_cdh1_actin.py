@@ -51,7 +51,7 @@ class CadherinContact(Component):
     relax = flow(source=strong, target=weak, rate=relaxation * strong)
 
 
-# Optional preassembled epithelial sites indexed at the cytosolic face.
+# p120-positive CDH1:CTNNB1 subset at the cytosolic face. Retain p120 in all states.
 sites, docked, weak, strong = (
     cell.stock(cytosol, name, U) for name in (
         "surface_cdh1_ctnnb1", "surface_cdh1_ctnnb1_ctnna1",
