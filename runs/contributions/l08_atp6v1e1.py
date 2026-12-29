@@ -51,7 +51,11 @@ parts: tuple[Component, ...] = (
     Access(pool=stalk).named("v1_stalk_access"),
     Access(pool=e1).named("atp6v1e1_access"),
     Access(pool=g1).named("atp6v1g1_access"),
-    *(synthesis(p, 0 * U / T, source="Optional supplementary pulse.") for p in (e1, g1)),
+    # G1 supply now comes from translation of the MITF-M-driven message in
+    # l09_mitf_atp6v1g1 (R-HSA-9858924, PMID 26092939), which owns it; its
+    # former zero-rate input here is removed so there is one owner. E1 keeps
+    # its optional input until that gene gets a source.
+    synthesis(e1, 0 * U / T, source="Optional supplementary pulse."),
     *(degradation(p, 0.1 / T, source="Borrow free H loss.") for p in (e1, g1)),
 )
 start: dict[Stock, Quantity] = {p: 0 * U for p in (e1, g1, stalk, core, one, two)}
