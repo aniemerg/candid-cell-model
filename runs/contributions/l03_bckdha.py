@@ -10,6 +10,7 @@ from runs.contributions.l03_acad8 import isobutyryl
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l05_dbt import active
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_idh3 import co2
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -48,6 +49,14 @@ class ValineOxidation(Component):
         rate=e2 * acyl * free,
         per_cycle=[move(1, acyl, dithiol), move(1, free, thioester)], publish_extent=True,
     )
+    # Human-GEM MAR06417, P11182. Assume a neutral transfer ratio
+    # against the 2/(U T) forward rate. Reduced DBT arms from the
+    # isoleucine branch can also accept isobutyryl from ACAD8 input.
+    reverse = parameter(2 / (U * T), nonnegative=True)
+    reload = cycle(
+        rate=reverse * dithiol * thioester,
+        per_cycle=[move(1, dithiol, acyl), move(1, thioester, free)], publish_extent=True,
+    )
     recycle = cycle(
         rate=e3 * dithiol * oxidized,
         per_cycle=[move(1, dithiol, resting), move(1, oxidized, reduced)], publish_extent=True,
@@ -63,6 +72,6 @@ route = ValineOxidation(intermediate=adduct, resting=active, keto=kiv, gas=co2, 
 # PMID 29449567 Data 2 row 495 human hepatocyte BCKDHA
 # half-lives 124.84 and 145.99 h pool states. Retain l05_dbt loss.
 # At equal KIV vary CoA. CO2 made equals E1 adduct plus acyl-arm inventory plus
-# cumulative ACAD8 substrate delivery. NAD shortage holds dithiol.
-parts: tuple[Component, ...] = (route,)
+# net transfer (transfer less reload). NAD shortage holds dithiol.
+parts: tuple[Component, ...] = (route, Access(pool=spent).named("reduced_dbt_access"))
 start: dict[Stock, Quantity] = {adduct: 0 * U, kiv: 0 * U, acyl: 0 * U, spent: 0 * U}
