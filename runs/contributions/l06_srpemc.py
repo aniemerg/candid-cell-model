@@ -17,8 +17,11 @@ from runs.protein_turnover import degradation, synthesis
 class AnchorTransfer(Component):
     source = (
         "Reactome 99 R-HSA-9986695, PMID 36764302. Consider the retained "
-        "signal-anchor class only. Keep SRP54 GTP and pool receptor GTP loading "
-        "with docking, then charge both hydrolyses at productive handoff. "
+        "signal-anchor class only. Reactome 99 R-HSA-9988084, PMID 34020957: "
+        "SRP54-GTP engages SRPRA on the SRPRA:SRPRB heterodimer. Track "
+        "one receptor GTP on SRPRA, leaving the SRPRB nucleotide implicit. "
+        "Assume reversible loading with 1 U dissociation scale, then "
+        "charge both hydrolyses at productive handoff. "
         "Other nucleotide states buffered. Assume 1 T for docking at unit "
         "receptor and GTP and 1 T for handoff at unit free EMC. Insertion "
         "matches l02_emc (1/T). Existing SRP handoff remains an alternative "
@@ -26,6 +29,7 @@ class AnchorTransfer(Component):
     )
     captured: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     srp: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -37,11 +41,18 @@ class AnchorTransfer(Component):
     ceiling = parameter(4 / T, nonnegative=True)
     access = share(captured, capacity=ceiling * captured, grant=proportional)
     receptor_access = share(receptor, capacity=ceiling * receptor, grant=proportional)
-    docking = parameter(1 / (U * U * T), nonnegative=True)
+    primed_access = share(primed, capacity=ceiling * primed, grant=proportional)
+    loading = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    docking = parameter(1 / (U * T), nonnegative=True)
     handoff = parameter(1 / (U * T), nonnegative=True)
     insertion = parameter(1 / T, nonnegative=True)
-    load = cycle(rate=docking * captured * receptor * donor,
-                 per_cycle=[move(1, captured, loaded), spend(1, receptor), spend(1, donor)])
+    bind = cycle(rate=loading * receptor * donor,
+                 per_cycle=[move(1, receptor, primed), spend(1, donor)])
+    unbind = cycle(rate=release * primed,
+                   per_cycle=[move(1, primed, receptor), form(1, donor)])
+    load = cycle(rate=docking * captured * primed,
+                 per_cycle=[move(1, captured, loaded), spend(1, primed)], publish_extent=True)
     transfer = cycle(rate=handoff * loaded * insertase,
                      per_cycle=[move(1, loaded, inserting), spend(1, insertase), form(1, srp),
                                 form(1, receptor), form(2, spent), form(2, pi)], publish_extent=True)
@@ -50,12 +61,13 @@ class AnchorTransfer(Component):
 
 
 receptor = cell.stock(cytosol, "er_srp_receptor_available", U)
+primed = cell.stock(cytosol, "er_srp_receptor_gtp", U)
 loaded = cell.stock(cytosol, "srp_receptor_anchor_80s_two_gtp", U)
 inserting = cell.stock(cytosol, "emc_surface_anchor_80s", U)
-targeting = AnchorTransfer(captured=bound, receptor=receptor, loaded=loaded, srp=available,
+targeting = AnchorTransfer(captured=bound, receptor=receptor, primed=primed, loaded=loaded, srp=available,
                            donor=gtp, spent=gdp, pi=phosphate_c, insertase=emc,
                            inserting=inserting, delivered=docked)
 supply = synthesis(receptor, 0 * U / T, source="Optional receptor pulse.")
 loss = degradation(receptor, 0.05 / T, source="Assume free receptor lifetime 20 T.")
 parts: tuple[Component, ...] = (targeting, supply, loss)
-start: dict[Stock, Quantity] = {receptor: 0 * U, loaded: 0 * U, inserting: 0 * U}
+start: dict[Stock, Quantity] = {receptor: 0 * U, primed: 0 * U, loaded: 0 * U, inserting: 0 * U}
