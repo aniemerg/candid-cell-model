@@ -1,6 +1,6 @@
 """Two uptake routes supply one GABA pool available for ABAT metabolism."""
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_taut import outside, inside, chloride_out, chloride_in
 from runs.contributions.l10_nak import sodium_out, sodium_in
 from runs.expression_inventory import cytosol
@@ -26,8 +26,7 @@ class Gat2(Component):
     # Use TauT's assumed basal clearance and half point to isolate the
     # effect of added surface capacity at 3 U each external Na and Cl.
     turnover = parameter((0.1 / 3) / (U * U * T), nonnegative=True)
-    ceiling = parameter(1 / T, nonnegative=True)
-    access = share(bath, capacity=ceiling * bath, grant=proportional)
+    # l05_gabaa owns the common GABA bath allocation.
     uptake = cycle(
         rate=turnover * carrier * na_o * cl_o * bath / (bath + 1 * U),
         per_cycle=[move(1, bath, cyt), move(2, na_o, na_i), move(1, cl_o, cl_i)],
