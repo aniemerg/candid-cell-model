@@ -18,6 +18,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l09_arf import charged, free, released
 from runs.contributions.l10_pias1 import ReceptorLicensing, pias1
+from runs.contributions.l10_senp import senp2
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
 
@@ -26,12 +27,13 @@ class Sp3Transfer(ReceptorLicensing):
 
 
 class Sp3Editing(Component):
-    source = "Assume 0.5/T pooled editing on soluble SP3 as in l09_arf."
+    source = "Assume exposed SP3 editing at 0.5/T with 0.5 U proxy SENP2."
     tagged: Stock = reads_amount(U)
     plain: Stock = reads_amount(U)
     sumo: Stock = reads_amount(U)
-    k = parameter(0.5 / T, nonnegative=True)
-    edit = cycle(rate=k * tagged, per_cycle=[move(1, tagged, plain), form(1, sumo)])
+    protease: Stock = reads_amount(U)
+    k = parameter(1 / (U * T), nonnegative=True)
+    edit = cycle(rate=k * protease * tagged, per_cycle=[move(1, tagged, plain), form(1, sumo)])
 
 
 class DhfrFootprint(BAF45Binding):
@@ -46,7 +48,7 @@ bound = cell.stock(nucleus, "dhfr_sumo1_sp3", U)
 held = cell.stock(nucleus, "dhfr_sumo1_sp3_chd3_nurd", U)
 parts: tuple[Component, ...] = (
     Sp3Transfer(ligase=pias1, precursor=sp3.free, productive=tagged, loaded=charged, spent=free),
-    Sp3Editing(tagged=tagged, plain=sp3.free, sumo=released),
+    Sp3Editing(tagged=tagged, plain=sp3.free, sumo=released, protease=senp2),
     sp3.CyclinSp3(free=tagged, vacant=sp3.sites.marked, bound=cyclin).named("sumo_sp3_ccnd1"),
     DhfrFootprint(scaffold=site, partner=sp3.free, assembled=plain).named("dhfr_sp3_plain"),
     DhfrFootprint(scaffold=site, partner=tagged, assembled=bound).named("dhfr_sp3_tagged"),

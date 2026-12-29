@@ -19,7 +19,7 @@ from runs.contributions.l07_chd3 import assembled
 from runs.contributions.l07_dnmt1_sumo import DNMT1Conjugation
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_pbaf import RemodelerAccess
-from runs.contributions.l07_sp3_sumo import Sp3Editing
+from runs.contributions.l07_sp3_sumo import Sp3Editing, senp2
 from runs.contributions.l09_arf import charged, free, released
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
@@ -33,7 +33,7 @@ class KapAutoTag(DNMT1Conjugation):
 
 
 class KapEditing(Sp3Editing):
-    source = "Assume 0.5/T pooled editing of exposed SUMO1, protease unresolved."
+    source = "Assume 0.5/T pooled editing of exposed SUMO1, SENP2 proxy at 0.5 U."
 
 
 trim28, znf350, pair, tagged, held = (
@@ -46,7 +46,7 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (trim28, znf350, pair, tagged,
 parts: tuple[Component, ...] = (
     KapContact(reader=trim28, free=znf350, bound=pair).named("trim28_znf350_binding"),
     KapAutoTag(loaded=charged, spent=free, reader=pair, modified=tagged),
-    KapEditing(tagged=tagged, plain=pair, sumo=released),
+    KapEditing(tagged=tagged, plain=pair, sumo=released, protease=senp2),
     KapContact(reader=assembled, free=tagged, bound=held).named("trim28_chd3_binding"),
     Deacetylation(catalyst=held, substrate=acetylated, recovered=unmarked).named("trim28_chd3_erase"),
     *(RemodelerAccess(pool=s).named(f"trim28_access_{i}") for i, s in enumerate((trim28, pair, tagged))),
