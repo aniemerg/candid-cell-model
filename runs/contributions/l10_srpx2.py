@@ -42,6 +42,9 @@ class GrowthFactorPartition(Component):
     limit = parameter(3 / T, nonnegative=True)
     ligand_access = share(ligand, capacity=limit * ligand, grant=proportional)
     bound_access = share(bound, capacity=limit * bound, grant=proportional)
+    # Phospho-MET is drawn by uptake here and by GRB2:SOS1 and MUC20 capture
+    # in l06_muc20, so its one policy sits with its owner.
+    marked_access = share(marked, capacity=limit * marked, grant=proportional)
     hold = cycle(rate=capture * ligand * scaffold,
                  per_cycle=[spend(1, ligand), spend(1, scaffold), form(1, held)])
     free = cycle(rate=release * held,
