@@ -7,6 +7,7 @@ Use the common extracellular glutamate pulse as a local fluid aliquot.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_eaat2 import outside
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,7 +47,10 @@ receptor = UmamiSites(first=first, third=third, complex_pool=er, site=site, liga
 export = coat.Budding(cargo=er, capacity=coat.free, loaded=loaded,
                       outbound=outbound, arrived=golgi).named("umami_export")
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=site).named("umami_delivery")
-parts: tuple[Component, ...] = (receptor, export, delivery)
+# Owner policy for the glutamate-bound state, which l06_tas1r1 also draws on.
+parts: tuple[Component, ...] = (
+    receptor, export, delivery, Access(pool=occupied).named("umami_occupied_access"),
+)
 # Supply matched chain pulses in the taste-cell context. No background inferred.
 start: dict[Stock, Quantity] = {
     stock: 0 * U for stock in (first, third, er, loaded, outbound, golgi, site, occupied)
