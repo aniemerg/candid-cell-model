@@ -13,7 +13,10 @@ from runs.contributions import translation as tr
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_tmlhe import oxygen
-from runs.contributions.l06_fdxr import fdxr
+# The FDX1 relay reads FDXR:FADH2, the form that reduces ferredoxin. The
+# clients' own NADPH debit stands for its immediate recharge. l06_cyp27a1
+# takes the same name from here.
+from runs.contributions.l06_fdxr import charged as fdxr
 from runs.contributions.l07_trerf1 import rna
 from runs.contributions.l11_hsd3b2 import precursor as pregnenolone
 from runs.expression_inventory import cytosol, matrix

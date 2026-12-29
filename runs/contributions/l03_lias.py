@@ -15,7 +15,7 @@ from runs.contributions.l03_mettl8 import sam
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_star import fdx1
 from runs.contributions.l04_alkbh1 import met
-from runs.contributions.l06_fdxr import fdxr
+from runs.contributions.l06_fdxr import charged
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -24,7 +24,9 @@ from runs.protein_turnover import degradation, synthesis
 class LipoylCompletion(Component):
     source = (
         "Assume rapid FDXR and FDX1 exchange and a single NADPH "
-        "for two electrons. Use illustrative 1 U midpoints except "
+        "for two electrons. Read FDXR:FADH2 of l06_fdxr as the form "
+        "that reduces FDX1. The direct NADPH debit stands for its "
+        "immediate recharge. Use illustrative 1 U midpoints except "
         "2 U SAM per paired cleavage. One completion/T at saturation. "
         "Buffer protons and count one NFU1 carrier per cluster."
     )
@@ -59,7 +61,7 @@ active, loaded, empty, deoxy = (
     )
 )
 parts: tuple[Component, ...] = (
-    LipoylCompletion(enzyme=active, reductase=fdxr, carrier=fdx1, donor=nadph, spent=nadp,
+    LipoylCompletion(enzyme=active, reductase=charged, carrier=fdx1, donor=nadph, spent=nadp,
                      loaded=loaded, empty=empty, substrate=acyl, product=dithiol,
                      sam=sam, met=met, deoxy=deoxy, iron=iron, sulfur=sulfide),
     synthesis(active, 0.05 * U / T, source="Balance one U mature LIAS including retained cluster."),
