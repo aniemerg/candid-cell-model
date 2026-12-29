@@ -11,6 +11,8 @@ nor timing was measured. Conserve the supplied release factor over 4 T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l07_sl1 as pol
+from runs.contributions import l10_exchange as energy, l10_nak as ions
+from runs.protein_turnover import degradation, synthesis
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -38,9 +40,48 @@ class TerminalRelease(Component):
 
 factor = cell.stock(nucleus, "available_ptrf", U)
 bound = cell.stock(nucleus, "ptrf_terminal_pol_i", U)
+extended = cell.stock(nucleus, "extended_47s_from_ptrf", U)
 release = TerminalRelease(
-    factor=factor, productive=pol.productive, bound=bound, free=pol.pol1_free, precursor=pol.pre_rrna,
+    factor=factor, productive=pol.productive, bound=bound, free=pol.pol1_free, precursor=extended,
 )
 parts: tuple[Component, ...] = (release,)
 # No added nuclear pulse by default. Endogenous partition is unknown.
 start: dict[Stock, Quantity] = {factor: 0 * U, bound: 0 * U}
+
+
+class NucleolarEndFormation(Component):
+    source = (
+        "PMID 25825154. Human DDX27 depletion enriches extended 47S "
+        "independently of PeBoW. Resolve end formation on the PTRF cohort "
+        "for bookkeeping, without inferring a specific PTRF interaction. "
+        "Assume extended transcripts can mature through ATP-driven remodeling "
+        "with nuclease buffered. Q96GQ7 RHEA:13065 supports ATPase chemistry, "
+        "not the coupling ratio. Assume one ATP minimum per completed end "
+        "and 1 T at unit partners as for A1 cleavage. Rapid nucleotide exchange."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    extension: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    process = cycle(
+        rate=activity * enzyme * substrate * atp,
+        per_cycle=[spend(1, substrate), spend(1, atp), form(1, precursor),
+                   form(1, extension), form(1, adp), form(1, phosphate)],
+        publish_extent=True,
+    )
+
+
+ddx27 = cell.stock(nucleus, "active_ddx27", U)
+extension = cell.stock(nucleus, "excised_47s_extension", U)
+parts += (
+    NucleolarEndFormation(enzyme=ddx27, substrate=extended, precursor=pol.pre_rrna,
+                          extension=extension, atp=energy.atp_c, adp=energy.adp_c,
+                          phosphate=ions.phosphate_c),
+    synthesis(ddx27, 0.1 * U / T, source="Assume balanced nucleolar delivery."),
+    degradation(ddx27, 0.1 / T, source="Borrow 10 T DDX55 lifetime."),
+)
+start.update({ddx27: 1 * U, extended: 0 * U, extension: 0 * U})
