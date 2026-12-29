@@ -5,7 +5,7 @@ DTX4 input. Compare APH1A substrate delivery across neighbor contacts.
 Each used JAG1 site retains one NOTCH1 ectodomain outside the cell.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l05_mir449 import surface, adam10, processing, stub
+from runs.contributions.l05_mir449 import surface, adam10, stub
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -15,7 +15,7 @@ class JaggedContact(Component):
     source = (
         "Assume one competent neighboring ligand per receptor and "
         "permissive pulling. Collapse extraction and ADAM10 processing "
-        "into one commitment using the shared S2 rate. Borrow 1 T unit "
+        "into one commitment at the basal S2 scale. Borrow 1 T unit "
         "capture and 2 T residence. Omit sender recycling and energy."
     )
     ligand: Stock = reads_amount(U)
@@ -28,7 +28,8 @@ class JaggedContact(Component):
     off = parameter(0.5 / T, nonnegative=True)
     bind = cycle(rate=capture * ligand * receptor, per_cycle=[move(1, ligand, engaged), spend(1, receptor)])
     escape = cycle(rate=off * engaged, per_cycle=[move(1, engaged, ligand), form(1, receptor)])
-    cut = cycle(rate=processing.cleavage * protease * engaged,
+    cleavage = parameter(1 / (U * T), nonnegative=True)
+    cut = cycle(rate=cleavage * protease * engaged,
                 per_cycle=[move(1, engaged, exported), form(1, remaining)], publish_extent=True)
 
 
