@@ -6,12 +6,13 @@ the model sodium amount corresponds to the assay concentration.
 
 At matched surface amount and dilute bath leucine compare y+LAT1
 versus y+LAT2 alone for cytosolic arginine available to ARG1.
-Each net outward arginine corresponds to one inward leucine and Na.
+Each net outward arginine corresponds to one inward neutral amino acid and Na.
+MAR07102 includes histidine competition as for y+LAT2.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l08_ylat2 import (
-    exchange_type, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
+    exchange_type, his, hist_out, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
 )
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -24,7 +25,7 @@ from runs.protein_turnover import degradation, synthesis
 carrier = cell.stock(cytosol, "basolateral_slc7a7_4f2hc", U)
 Exchange = exchange_type(0.317 * U)
 route = Exchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
-                     lo=outside_leu, ni=sodium_in, no=sodium_out).named("ylat1")
+                     lo=outside_leu, ni=sodium_in, no=sodium_out, hi=his, ho=hist_out).named("ylat1")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional assembled epithelial surface cohort."),
