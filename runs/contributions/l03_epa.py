@@ -25,6 +25,9 @@ for size, bonds, shorter in ((20, "5_8_11_14_17", cis), (18, "6_9_12_15", c16)):
     if size == 18:
         # Also formed from stearidonoyl-CoA in l03_stearidonoyl.
         c18_enoyl = enoyl
+    if size == 20:
+        # Also formed by the weak VLCAD entry in l03_epa_entry.
+        c20_enoyl = enoyl
     start.update({enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U})
     entry = (
         red.LcadEntry(active=red.lcad, donor=epa, enoyl=enoyl, oxidized=ref.oxidized,
