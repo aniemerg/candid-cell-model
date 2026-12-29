@@ -9,7 +9,6 @@ Compare fusion and competing SUMO transfer with equal membrane pulses
 and different supplies of accessible unmodified RanGAP1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l05_xpot import ran_gdp as ran
 from runs.contributions.l09_arf import charged, free, released
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -50,10 +49,11 @@ precursor = cell.stock(cytosol, "rangap1_dimer", U)
 gap = cell.stock(cytosol, "ne_sumo1_rangap1_dimer", U)
 vesicles = cell.stock(cytosol, "ne_vesicles_ran_gtp", U)
 envelope = cell.stock(cytosol, "fused_ne_membrane", U)
+ran = cell.stock(cytosol, "ran_gdp", U)
 route = RanEnvelopeFusion(precursor=precursor, gap=gap, donor=charged, ubc9=free,
                           sumo=released, vesicles=vesicles, envelope=envelope, ran=ran, pi=phosphate_c)
 supply = synthesis(precursor, 0 * U / T, source="No new dimers in the default pulse.")
 loss = degradation(precursor, 0.05 / T, source="Assume 20 T mean unmodified lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # Count two SUMOs per active dimer and one Ran per unfused membrane unit.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gap, vesicles, envelope)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gap, vesicles, envelope, ran)}
