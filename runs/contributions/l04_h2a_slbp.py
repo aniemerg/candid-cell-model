@@ -14,7 +14,7 @@ can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
 in each bound precursor, recruited, mature, loaded, docked and translatable message.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions import l04_cpsf6 as cpsf, l04_nxf1 as tap, l12_lsm11 as u7
+from runs.contributions import l04_histone_core as hcc, l04_nxf1 as tap, l12_lsm11 as u7
 from runs.contributions.l08_nup98 import resident, primed
 from runs.contributions import translation as tr
 from runs.expression_inventory import cytosol
@@ -156,7 +156,7 @@ parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
                   bridge=bridge, recruited=recruited, direct=direct, bare=bare,
                   engaged=complexed, direct_engaged=direct_engaged,
-                  additional=mblac1, nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
+                  additional=mblac1, nuclease=hcc.active, mature=mature, fragment=fragment, receptor=tap.pair,
                   resident=resident, primed=primed, docked=docked,
                   loaded=loaded, template=template, inactive=inactive),
     tr.Translation(message=template, free=tr.free, engaged=engaged,
