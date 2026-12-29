@@ -48,7 +48,11 @@ reaction = BranchedOxidation(
     enzyme=active, substrate=precursor, acceptor=oxidized, reduced=radical,
     tiglyl=tiglyl, hydratase=echs1, product=product,
 ).named("acadsb_branchedoxidation")
-supply = synthesis(active, 0.05 * U / T, source="Effective FAD loading and matrix import at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assumed 20 T lifetime exceeds short acyl pulse.")
+# Measured: non-dividing primary human hepatocyte ACADSB half-lives 336.48
+# and 458.183 h (Mathieson et al., PMID 29449567, row 47, gene-level).
+# Mean on a 10 min per T clock, replacing an assumed 20 T lifetime.
+rate = 0.693147 / (397.3315 * 6 * T)
+supply = synthesis(active, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
+loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 47.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}

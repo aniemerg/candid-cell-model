@@ -20,9 +20,9 @@ limiting here and FAD-dependent folding is not resolved.
 
 The background supply of loaded sites in l08_ivd is kept, as for
 the D2HGDH, ETFDH, FDXR and PRODH2 cohorts, so the default cell is
-unchanged. The apo cohort starts empty. Mathieson PMID 29449567
-Data 2 row 2254, 209.557 and 229.617 h in hepatocytes, is not
-applied. Loss stays with l08_ivd. Implemented, not executed.
+unchanged. The apo cohort starts empty. Loss stays with l08_ivd,
+which applies Mathieson PMID 29449567 Data 2 row 2254, 209.557 and
+229.617 h in hepatocytes. Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l03_etfdh import EtfdhFad
