@@ -1,9 +1,9 @@
 """Follow cytosolic 5-InsP7 hydrolysis and ATP-dependent regeneration.
 
 NUDT4 feeds the common phosphate pool and returns InsP6 to IP6K1.
-The sum of these inositol species is constant. This pulse excludes the
-distinct PP-InsP4 cohort in l11_nudt3, alternative isomers and further
-pyrophosphorylation. Buffer metal ions, water and protons.
+The isolated pair conserves inositol. Include downstream IP8 forms in
+the expanded balance and exclude the distinct l11_nudt3 PP-InsP4 cohort.
+Buffer metal ions, water and protons.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
