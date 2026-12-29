@@ -7,6 +7,7 @@ conductance. Use the bicarbonate amount as available base equivalents.
 Protons remain buffered as in l11_aqp6, so pH is unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_aqp6 import bicarbonate
 from runs.expression_inventory import cytosol
@@ -42,6 +43,10 @@ outside = cell.stock(cytosol, "bicarbonate_outside", U)
 route = BaseExchange(carrier=carrier, na_i=sodium_in, na_o=sodium_out, base_i=bicarbonate, base_o=outside).named("slc4a7_baseexchange")
 parts: tuple[Component, ...] = (
     route,
+    # The bath bicarbonate is drawn by CA IV dehydration, the AE3 and
+    # AE4 exchangers, CA IX and CA XII and now the band 3 metabolon of
+    # l08_slc4a1_metabolon, and had no allocation. The owner adds one.
+    Access(pool=outside).named("bicarbonate_outside_access"),
     synthesis(carrier, 0.1 * U / T, source="Assume balanced insertion at 1 U."),
     degradation(carrier, 0.1 / T, source="Borrow the sodium pump illustrative 10 T residence."),
 )
