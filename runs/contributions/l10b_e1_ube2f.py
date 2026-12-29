@@ -68,6 +68,7 @@ has exercised this module.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_glut1 import downhill
 from runs.contributions.l09_senp8 import mature
 from runs.contributions.l09_ube2f import free as free_ube2f, loaded as nedd8_ube2f
@@ -151,14 +152,17 @@ class GatedE2Charging(Component):
 # the E1 itself stay with l10_uba3 and l09_ube2m, mature NEDD8 with
 # l09_senp8 under the l09_nub1 policy, free and charged UBE2F with
 # l09_ube2f under its own policies, and ATP, AMP and pyrophosphate with
-# l10_exchange and l05_dtd1. The new stock is spent only by the charging
-# step, so it needs no policy of its own.
+# l10_exchange and l05_dtd1. The charging below and the UBE2M charging of
+# l10b_e1_ube2m both spend the new stock, so this file, as its owner,
+# carries its one share policy and the two E2s are rationed against each
+# other in proportion to their demand.
 second = cell.stock(cytosol, "e1_adenylation_site_nedd8", U)
 parts: tuple[Component, ...] = (
     AdenylationSiteLoading(occupied=donor, second=second, free=mature, atp=atp_c, amp=amp,
                            ppi=ppi).named("l10b_e1_adenylation_site_loading"),
     GatedE2Charging(free=free_ube2f, second=second,
                     charged=nedd8_ube2f).named("l10b_gated_ube2f_charging"),
+    Access(pool=second).named("l10b_e1_adenylation_site_access"),
 )
 # No adenylation-site modifier before mature NEDD8 is available.
 start: dict[Stock, Quantity] = {second: 0 * U}
