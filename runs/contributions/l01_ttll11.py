@@ -1,0 +1,47 @@
+"""TTLL11 primary-chain rescue of the CCP1 lattice product.
+
+doi:10.1126/sciadv.adw1561 shows primary-chain extension of truncated
+tubulin variants. Approximate the first alpha-Delta2 Glu addition as
+restoring the detyrosinated lattice substrate. Borrow ATP cost alone
+from Q8NHH1 RHEA:60144, buffering protons. Longer tails are unresolved.
+At fixed CCP1 pulse, increasing active TTLL11 diverts dimers from
+Delta2 disassembly back toward VASH2-module release for TTL. Every
+repair preserves dimer count and binds one Glu, reversing CCP1 loss.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l08_ttll7 import glutamate
+from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l12_ccp1 import delta
+from runs.contributions.l12_vash2 import trimmed
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class TTLL11(Component):
+    source = __doc__
+    enzyme: Stock = reads_amount(U)
+    short: Stock = reads_amount(U)
+    detyr: Stock = reads_amount(U)
+    glu: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    # Borrow illustrative TTLL6 basal activity and CCP1 lattice access.
+    limit = parameter(1 / T, nonnegative=True)
+    access = share(short, capacity=limit * short, grant=proportional)
+    activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    repair = cycle(rate=activity * enzyme * short * glu * atp,
+                   per_cycle=[move(1, short, detyr), spend(1, glu),
+                              move(1, atp, adp), form(1, pi)], publish_extent=True)
+
+
+active = cell.stock(cytosol, "active_ttll11", U)
+parts: tuple[Component, ...] = (
+    TTLL11(enzyme=active, short=delta, detyr=trimmed, glu=glutamate,
+           atp=atp_c, adp=adp_c, pi=phosphate_c),
+    synthesis(active, 0.05 * U / T, source="Assume maintenance of 1 U active enzyme."),
+    degradation(active, 0.05 / T, source="Borrow TTLL6 illustrative 20 T lifetime."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U}
