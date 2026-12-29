@@ -12,6 +12,7 @@ from cellmodel import (
     share, spend,
 )
 from runs.contributions import l05_processome as ss, l10_exchange as energy
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -47,8 +48,8 @@ class RioRelease(Component):
         "PMID 34125833, human cells. Delayed RIOK2 dissociation impairs "
         "maturation despite maintained protein levels. Resolve recycling "
         "separately from production. Assume one ATP hydrolysis per released "
-        "particle, with late cleavage and phosphate disposal pooled. The "
-        "release constant absorbs phosphorylation state and other factors."
+        "particle, with late cleavage pooled. The "
+        "release constant describes the basal unprimed cohort."
     )
     exported: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
@@ -56,11 +57,12 @@ class RioRelease(Component):
     factor: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
     release = parameter(2 / (U * T), nonnegative=True)
     recycling = parameter(1 / T, nonnegative=True)
     finish = cycle(
         rate=release * exported * atp,
-        per_cycle=[spend(1, exported), spend(1, atp), form(1, adp), form(1, mature), form(1, cyt)],
+        per_cycle=[spend(1, exported), spend(1, atp), form(1, adp), form(1, pi), form(1, mature), form(1, cyt)],
         publish_extent=True,
     )
     recycle = flow(source=cyt, target=factor, rate=recycling * cyt)
@@ -72,7 +74,7 @@ exported = cell.stock(cytosol, "riok2_pre40s", U)
 cyt = cell.stock(cytosol, "recycling_riok2", U)
 entry = RioExport(factor=factor, precursor=ss.immature, loaded=loaded, exported=exported)
 exit_step = RioRelease(exported=exported, mature=ss.mature, cyt=cyt, factor=factor,
-                       atp=energy.atp_c, adp=energy.adp_c)
+                       atp=energy.atp_c, adp=energy.adp_c, pi=phosphate_c)
 supply = synthesis(factor, 0.01 * U / T, source="Effective production and nuclear import.")
 loss = degradation(factor, 0.05 / T, source="Slow turnover of unoccupied nuclear factor.")
 parts: tuple[Component, ...] = (entry, exit_step, supply, loss)
