@@ -10,7 +10,7 @@ hydrolysis, so total tracked proton equivalents increase by the extent.
 These buffered equivalents do not predict pH or membrane current.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_mct1 import h_in, h_out
 from runs.contributions.l10_nak import potassium_in, potassium_out, phosphate_c
@@ -37,7 +37,7 @@ class ApicalPotassiumPump(Component):
     maximum = parameter(0.8 / T, nonnegative=True)
     _ions = hi / (1 * U + hi) * ko / (2 * U + ko)
     exchange = cycle(rate=maximum * sites * _ions * atp / (1 * U + atp),
-                     per_cycle=[move(1, ko, ki), move(1, hi, ho), form(1, ho),
+                     per_cycle=[move(1, ko, ki), spend(1, hi), form(2, ho),
                                 move(1, atp, adp), form(1, pi)], publish_extent=True)
 
 
