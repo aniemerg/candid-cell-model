@@ -41,7 +41,6 @@ sets, captured, clustered, factor = (cell.stock(nucleus, name, U) for name in (
 parts: tuple[Component, ...] = (
     PreA1Cluster(sets=sets, rna=b.pre_rrna, captured=captured, trimer=trimer,
                  clustered=clustered, factor=factor, ready=b.waiting),
-    Access(pool=trimer).named("mpp10_trimer_access"),
     Access(pool=factor).named("fsaf1_access"),
     synthesis(factor, 0 * U / T, source="Optional FSAF1 nuclear arrival."),
     degradation(factor, 0.05 / T, source="Borrow BMS1 free lifetime."),
