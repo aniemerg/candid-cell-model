@@ -14,6 +14,7 @@ from runs.contributions.l01_niaufx import small
 from runs.contributions.l02_bcs1l import rieske
 from runs.contributions.l03_trmt61b import cyb_protein
 from runs.contributions.l03_uqcc6 import cytb
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -60,6 +61,8 @@ route = RieskeLoading(factor=factor, apo=apo, bound=bound, cluster=small, folded
                        translated=cyb_protein, nascent=cytb)
 parts: tuple[Component, ...] = (
     production, route,
+    # Lumped loading and the l02_hscb_rieske handoff share the bound intermediate.
+    Access(pool=bound).named("lyrm7_apo_uqcrfs1_access"),
     synthesis(factor, 0.05 * U / T, source="Assume unit free chaperone balance."),
     degradation(factor, 0.05 / T, source="Borrow BCS1L 20 T lifetime."),
 )
