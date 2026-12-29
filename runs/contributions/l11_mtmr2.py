@@ -7,6 +7,7 @@ one phosphate, independent of the chain chosen.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_mtmr6 import bis, five, plain
 from runs.contributions.l09_spg11 import patch
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -45,6 +46,12 @@ regulator = cell.stock(cytosol, "endosomal_mtmr5", U)
 parts: tuple[Component, ...] = (
     RegulatedMyotubularin(enzyme=enzyme, regulator=regulator, mono=patch, pair=bis,
                            product=plain, remaining=five, pi=phosphate_c),
+    # MTMR2 is now also spent into the 2:2 MTMR2:SBF2 tetramer of
+    # l06b_mtmr2_sbf2, the catalyst R-HSA-6809944 names, following PMID
+    # 16399794. Retirement here and that assembly both draw on this pool,
+    # so it needs one shared ceiling, declared with the stock. No import
+    # of that module is added here, so nothing points back into it.
+    Access(pool=enzyme).named("endosomal_mtmr2_access"),
     *(part for stock in (enzyme, regulator) for part in (
         synthesis(stock, 0 * U / T, source="Optional endosomal protein pulse."),
         degradation(stock, 0.05 / T, source="Borrow MTM1 mean 20 T lifetime."),
