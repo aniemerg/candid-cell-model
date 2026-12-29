@@ -37,8 +37,17 @@ class GolgiNADSupply(Component):
 
 
 active = cell.stock(cytosol, "golgi_active_nmnat2", U)
+# R-HSA-197266 names the catalytic metal. l11b_nmnat2_magnesium loads one Mg2+
+# per enzyme from the cytosolic pool of l07_slc41a1 and releases it again,
+# citing the isozyme metal preferences of PMID 17402747; only the loaded form
+# catalyses, so the metal is no longer buffered here. The state is declared
+# with the enzyme, as its owner, to keep the two files from importing each
+# other. PMID 17402747 also reports an ordered mechanism with ATP binding
+# before NMN, so the product of two Michaelis terms above approximates a
+# compulsory-order mechanism rather than independent binding.
+loaded = cell.stock(cytosol, "golgi_nmnat2_magnesium", U)
 reaction = GolgiNADSupply(
-    active=active,
+    active=loaded,
     nmn=released,
     atp=atp_c,
     nad=nad,
@@ -54,4 +63,5 @@ parts: tuple[Component, ...] = (reaction, Access(pool=active).named("l09b_golgi_
 ))
 start: dict[Stock, Quantity] = {
     active: 0.1 * U,
+    loaded: 0 * U,
 }
