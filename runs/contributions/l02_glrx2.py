@@ -5,11 +5,21 @@ reversible mitochondrial protein thiol exchange mediated by GLRX2.
 Consider the reducing direction during a GSH pulse, starting with one
 accessible intraprotein bond per tracer. Exclude mixed disulfides, reverse
 oxidation and GSSG recycling. Count catalytically available GLRX2 only.
+
+GP-Q9Y4W6-0030163. PMID 37917749 (Liu, Birsoy and colleagues 2023,
+Science, abstract read) names the protease that this module left
+implicit: under physiological conditions SLC25A39 is rapidly degraded
+by AFG3L2, and depleting glutathione dissociates AFG3L2 from SLC25A39,
+raising mitochondrial GSH uptake. Carrier retirement now scales with
+the free AFG3L2 homohexamers of l03_afg3l2, so GSH homeostasis
+competes for the same protease as MRPL32 maturation, orphan chain
+capture and ND1 clearance, and losing AFG3L2 raises matrix GSH.
 """
 from cellmodel import (
     Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, parameter,
     reads_amount, reads_flow, spend,
 )
+from runs.contributions.l03_afg3l2 import active as protease
 from runs.contributions.l06_cth import gsh
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -22,16 +32,27 @@ class MatrixSupply(Component):
         "SLC25A39-dependent forward import with a permeable outer membrane. "
         "PMC11322872 summarizes GSH-dependent turnover (~15 min half-life "
         "under replete conditions). Borrow direction alone. Assume loss "
-        "doubles at 1 U matrix GSH, with protease availability implicit."
+        "doubles at 1 U matrix GSH. PMID 37917749 gives the protease and "
+        "the direction of its glutathione dependence, no rate: write the "
+        "protease term as 2 * hexamers / (1 U + hexamers), which is 1 at "
+        "the 1 U resting homohexamer pool of l03_afg3l2, so this leaves "
+        "the earlier behaviour unchanged there, falls toward zero as the "
+        "protease is lost and saturates at twice the reference."
     )
     cyt: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
     retirement: Flow = reads_flow(U / T)
+    protease: Stock = reads_amount(U)
     uptake = parameter(0.5 / (U * T), nonnegative=True)
     sensitivity = parameter(1 / U, nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
     deliver = flow(source=cyt, target=reduced, rate=uptake * cyt * carrier, publish_total=True)
-    feedback = control(target=retirement, replace=retirement.baseline * (1 + sensitivity * reduced))
+    feedback = control(
+        target=retirement,
+        replace=retirement.baseline * (1 + sensitivity * reduced)
+                * 2 * protease / (half + protease),
+    )
 
 
 class MatrixRepair(Component):
@@ -60,7 +81,8 @@ oxidized = cell.stock(matrix, "gssg", U)
 damaged = cell.stock(matrix, "protein_disulfides", U)
 repaired = cell.stock(matrix, "protein_dithiols", U)
 loss = degradation(carrier, 0.5 / T, source="Assume 2 T mean lifetime without matrix GSH.")
-transport = MatrixSupply(cyt=gsh, reduced=reduced, carrier=carrier, retirement=loss.degrade)
+transport = MatrixSupply(cyt=gsh, reduced=reduced, carrier=carrier, retirement=loss.degrade,
+                         protease=protease)
 repair = MatrixRepair(active=enzyme, reduced=reduced, oxidized=oxidized,
                       damaged=damaged, repaired=repaired)
 parts: tuple[Component, ...] = (
