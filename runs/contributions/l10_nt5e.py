@@ -45,17 +45,24 @@ class EctoNucleotidase(Component):
     _a = amp / (0.0105 * U)
     _t = dtmp / (0.008 * U)
     # PMC8677862 human CD73 panel at 1 mM. Use relative activities
-    # for GMP, IMP, CMP and dTMP as turnover proxies. Assume the AMP
-    # midpoint for ribonucleotides pending matched saturation curves.
-    _i = imp / (0.0105 * U)
-    _g = gmp / (0.0105 * U)
+    # for GMP, IMP, CMP and dTMP as turnover proxies. The matched
+    # saturation curves this file was waiting for are Heuts et al.
+    # 2012 (PMID 22997138), one panel on the human enzyme: AMP 3.8,
+    # GMP 6.5, IMP 7.1, dTMP 8, UMP 31.6, CMP 56.4, dAMP 114 and NMN
+    # 880 micromolar. IMP, GMP and CMP now carry those midpoints
+    # instead of the AMP one. The AMP midpoint stays at the 10.5 of
+    # PMID 34403084 chosen above, so AMP's advantage over the
+    # pyrimidines is understated rather than overstated. The NMN
+    # branch is in l05_nt5e_nmn.
+    _i = imp / (0.0071 * U)
+    _g = gmp / (0.0065 * U)
     # PMC9694112 Table 1 human soluble CD73 FAD Km 18.4 µM.
     # Use the RFVT2 1 µM/U flavin convention. Borrow the ratio
     # of FAD and AMP Vmax (12.3 and 188 nmol/min/mg protein).
     # Resolve AMP release before the rapid second cut.
     _f = flavin / (18.4 * U)
-    # RHEA:29368.
-    _c = cmp / (0.0105 * U)
+    # RHEA:29368. Measured CMP Km 56.4 micromolar, Heuts et al. 2012.
+    _c = cmp / (0.0564 * U)
     _rate = turnover * enzyme / (1 + _a + _t + _i + _f + _c + _g)
     release_guanosine = cycle(rate=0.332 * _rate * _g,
                               per_cycle=[move(1, gmp, guanosine), form(1, pi)], publish_extent=True)
