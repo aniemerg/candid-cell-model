@@ -24,6 +24,8 @@ for size, donor, shorter in ((18, c18, c16), (16, c16, c14), (14, c14, c12)):
         cell.stock(matrix, f"{prefix}_cis_{size - 9}_{size - 6}_c{size}_coa", U)
         for prefix in ("trans_2", "hydroxy_3s", "oxo_3")
     )
+    if size == 14:
+        c14_enoyl = enoyl
     if size == 16:
         c16_enoyl = enoyl
     start.update({enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U})
