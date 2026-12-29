@@ -5,6 +5,7 @@ delivered by HHAT and COPII, excluding the intact DHH precursor.
 Supply extracellular recognition sites at an apposed cell boundary.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_hhat import surface
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -44,6 +45,8 @@ hhip, receptor, shielded, engaged = (
 parts: tuple[Component, ...] = (
     LigandPartition(ligand=surface, inhibitor=hhip, receptor=receptor,
                     shielded=shielded, engaged=engaged),
+    # l02_hhip_shh traps SHH on the same inhibitor pool, a second claim.
+    Access(pool=hhip).named("external_hhip_access"),
 )
 # Compare PTCH1 availability across HHIP pulses at fixed precursor.
 # Both complexes retain a DHH N-fragment, a cholesterol and a palmitoyl group.
