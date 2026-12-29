@@ -24,6 +24,25 @@ class Alpha1CAccess(Component):
     allocation = share(free, capacity=ceiling * free, grant=proportional)
 
 
+class Cacnb2Access(Component):
+    """Owner-side policy for the free beta2 pool declared below.
+
+    Free beta2 is requested by alpha1C folding here, by the CaV1.3 and
+    CaV1.4 cohorts of l08_cav13 and l08_cav14, and by the RRAD buffer of
+    l07_egr_rrad, following PMID 19926875, which reads Rad as buffering
+    Cavbeta to modulate L-type channel activity. Scale simultaneous
+    requests in proportion to demand above the same finite ceiling used
+    for the pore, so no one demand silently wins. This policy was held in
+    l08_cav13, a user of the pool rather than its owner; it was moved here
+    unchanged so the declaration, starting amount and policy sit together.
+    """
+
+    source = __doc__
+    free: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    allocation = share(free, capacity=ceiling * free, grant=proportional)
+
+
 beta2 = cell.stock(cytosol, "available_cacnb2", U)
 auxiliary = cell.stock(cytosol, "processed_cacna2d1", U)
 folded = cell.stock(cytosol, "cacna1c_cacnb2", U)
@@ -34,6 +53,7 @@ assembly = CavAssembly(
     pore=pore, beta=beta2, auxiliary=auxiliary, folded=folded,
     assembled=assembled, surface=surface, conducting=conducting,
 ).named("cardiac_cav12_beta2")
-parts: tuple[Component, ...] = (access, assembly)
+beta_access = Cacnb2Access(free=beta2).named("cacnb2_access")
+parts: tuple[Component, ...] = (access, beta_access, assembly)
 # Optional pulse of preformed partners with no opening by default.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (beta2, auxiliary, folded, assembled, surface)}
