@@ -40,7 +40,20 @@ class ActbTransport(Component):
     starts: Flow = reads_flow(U / T)
     capture = parameter(1 / (U * T), nonnegative=True)
     arrival = parameter(1 / T, nonnegative=True)
-    _available = tail.unmarked.of(total, occupied)
+    # O43390, PMID 14623865. Borrow the proposed motoneuron
+    # SMN-hnRNP R cargo association for an optional axonal pool.
+    # Assume prequalified R, permissive SMN and mutually exclusive
+    # transport commitments, without inferring site competition.
+    # Match IGF2BP1 timing and masking during transit. Compare ACTB
+    # starts and IGF2BP1 available for MAPK4 at fixed active RNA.
+    # Count R once in free or axonal, RNA only in total.
+    hn: Stock = reads_amount(U)
+    axonal: Stock = reads_amount(U)
+    _available = tail.unmarked.of(total, occupied + axonal)
+    _ax_slow = slowly_shortened.of(axonal, protected, total)
+    _ax_loss = tr.actb_decay.shortening * (axonal - _ax_slow + tail.tail.residual * _ax_slow)
+    depart = flow(source=hn, target=axonal, rate=capture * hn * _available)
+    return_hn = flow(source=axonal, target=hn, rate=arrival * axonal + _ax_loss)
     _slow = slowly_shortened.of(occupied, protected, total)
     _leaving = tr.actb_decay.shortening * (occupied - _slow + tail.tail.residual * _slow)
     bind = flow(source=free, target=occupied, rate=capture * free * _available)
@@ -50,7 +63,10 @@ class ActbTransport(Component):
 
 free = cell.stock(cytosol, "available_igf2bp1", U)
 occupied = cell.stock(cytosol, "igf2bp1_on_actb", U)
-route = ActbTransport(free=free, occupied=occupied, total=actb_mrna, protected=tail.protected,
+hn = cell.stock(cytosol, "motoneuron_hnrnpr", U)
+axonal = cell.stock(cytosol, "hnrnpr_on_axonal_actb", U)
+route = ActbTransport(hn=hn, axonal=axonal, free=free, occupied=occupied, total=actb_mrna, protected=tail.protected,
                       ribosomes=tr.free, starts=tr.actb.initiate)
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {free: 0 * U, occupied: 0 * U}
+start: dict[Stock, Quantity] = {hn: 0 * U, axonal: 0 * U, free: 0 * U, occupied: 0 * U}
+

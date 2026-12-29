@@ -34,12 +34,14 @@ class Pcbp4Occupancy(Component):
 
 free = cell.stock(cytosol, "available_pcbp4", U)
 held = cell.stock(cytosol, "pcbp4_cdkn1a_rna", U)
+busy = cell.stock(cytosol, "pcbp4_p21_ribosomes", U)
 parts: tuple[Component, ...] = (
     Access(pool=p21.template).named("cdkn1a_template_access"),
     Access(pool=held).named("pcbp4_template_access"),
     Pcbp4Occupancy(factor=free, rna=p21.template, held=held, retired=inactive),
     p21.CelfInitiation(template=held, complexed=p21.regulator.bound, factor=p21.regulator.phospho,
-                       used=p21.spent, ribosome=p21.tr.free, busy=p21.busy,
-                       product=p21.client, completion=0 / T).named("pcbp4_bound_initiation"),
+                       used=p21.spent, ribosome=p21.tr.free, busy=busy,
+                       product=p21.client).named("pcbp4_bound_initiation"),
 )
-start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {busy: 0 * U, free: 0 * U, held: 0 * U}
+
