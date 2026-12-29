@@ -3,7 +3,7 @@
 CPX-1605 Description and roster motivate intact nuclear WMM with unresolved
 accessory multiplicities. Ke et al. (PMID 28637692) detected early marks on
 HeLa nascent RNA. Many half-lives rose at least twofold after Mettl3 loss
-in mouse embryonic stem cells. Borrow a twofold hazard contrast only.
+in mouse embryonic stem cells. Use that contrast as a scale for aggregate marked RNA loss.
 Assume one eligible site per background RNA, no minor-intron specificity.
 Collapse earlier marking into the interval between joining and export.
 Use the shared KMT2A nuclear donor pool and one SAM to SAH conversion per mark.
@@ -45,7 +45,8 @@ class TemplateLoss(Component):
     source = "PMID 28637692. Lump inactivation and clearance, using the shared baseline."
     plain: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
-    extra = parameter(0.25 / T, nonnegative=True)
+    # Reserve half of the prior extra 0.25/T for explicit l04_rida cleavage.
+    extra = parameter(0.125 / T, nonnegative=True)
     baseline = flow(
         source=plain, target=external("rna_fragments"),
         rate=tr.actb_decay.shortening * plain, publish_total=True,
