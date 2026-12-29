@@ -2,6 +2,7 @@
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.destinations import tetramer
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -34,7 +35,15 @@ nadh = cell.stock(matrix, "matrix_nadh", U)
 oxidation = AldehydeOxidation(
     enzyme=tetramer, substrate=aldehyde, product=carboxylate, oxidized=nad, reduced=nadh,
 )
-parts: tuple[Component, ...] = (oxidation,)
+parts: tuple[Component, ...] = (
+    oxidation,
+    # The matrix NAD+ pool is spent by this oxidation and by every matrix
+    # dehydrogenase route that imports it, complex I, the branched-chain
+    # and pyruvate dehydrogenase routes, ME2, BDH1 and SIRT4 among them,
+    # and now by the MP31 capture of l12_mldhr. It had no allocation
+    # policy; its owner carries the one policy for it.
+    Access(pool=nad).named("matrix_nad_plus_access"),
+)
 # Synthetic pulse with fewer oxidized equivalents than aldehydes. Count
 # products formed in this cohort only, excluding background products.
 start: dict[Stock, Quantity] = {aldehyde: 2 * U, carboxylate: 0 * U, nad: 1 * U, nadh: 0 * U}
