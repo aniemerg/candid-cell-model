@@ -5,16 +5,17 @@ single-site substrates: PDK4 acts at sites 1 and 2. Track first inhibitory
 phosphorylation only, one ATP per E1 unit removed from active PDC capacity.
 UniProt P08559, P10515 and P09622 motivate pooled PDC turnover, O75390
 the citrate synthase balance. Assume buffered water, protons and internal
-PDC cofactors. Carrier and preassembled catalysts are stable over the pulse.
+PDC cofactors. PDC and citrate synthase are stable over the pulse.
 All quantities synthetic. Unit substrate pools give fractional turnover
 per T comparable to l10_pyruvate. No conversion to cellular concentrations.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l10_idh3 import co2
 from runs.contributions.l10_pyruvate import pyruvate
+from runs.contributions.l10_respiration import gradient
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -36,7 +37,16 @@ class PDK4Inhibition(Component):
 
 
 class PyruvateOxidation(Component):
-    source = "Assume forward carrier flux with implicit proton coupling and unsaturated PDC."
+    source = (
+        "O95563 RHEA:64720. Human MPC1:MPC2 heterodimer, "
+        "doi:10.1038/s41586-025-08873-8. PMID 29472561 reports 1.1 mM "
+        "pyruvate Km for reconstituted MPC2 homo-oligomers. Assume a "
+        "separate 1 U midpoint for heterodimer uptake with rapid outer "
+        "membrane transit. Spend one proton equivalent and recover the "
+        "old 0.5 U/T reference at unit carrier and substrate with 8 U "
+        "drive. Only model net uptake, omitting facilitated backflux."
+    )
+    drive: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
     outside: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
@@ -46,8 +56,11 @@ class PyruvateOxidation(Component):
     free: Stock = reads_amount(U)
     acetyl: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
-    entry = parameter(0.5 / (U * T), nonnegative=True)
-    deliver = flow(source=outside, target=substrate, rate=entry * carrier * outside, publish_total=True)
+    entry = parameter(2 / T, nonnegative=True)
+    deliver = cycle(
+        rate=entry * carrier * outside / (1 * U + outside) * drive / (8 * U + drive),
+        per_cycle=[spend(1, outside), spend(1, drive), form(1, substrate)], publish_extent=True,
+    )
     activity = parameter(0.3 / (U * U * U * T), nonnegative=True)
     convert = cycle(
         rate=activity * enzyme * substrate * oxidized * free,
@@ -83,13 +96,17 @@ oxaloacetate = cell.stock(matrix, "oxaloacetate", U)
 cs = cell.stock(matrix, "active_citrate_synthase", U)
 citrate = cell.stock(matrix, "citrate", U)
 inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
-oxidation = PyruvateOxidation(carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
+oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
                              oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
 condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,
                                 free=coa, product=citrate)
 supply = synthesis(pdk4, 0.05 * U / T, source="Assume steady PDK4 delivery including import.")
 loss = degradation(pdk4, 0.05 / T, source="Borrow illustrative 20 T lifetime from RARS2.")
-parts: tuple[Component, ...] = (inhibition, oxidation, condensation, supply, loss)
+parts: tuple[Component, ...] = (
+    inhibition, oxidation, condensation, supply, loss,
+    synthesis(mpc, 0.05 * U / T, source="Balance insertion and 1:1 MPC1:MPC2 assembly."),
+    degradation(mpc, 0.05 / T, source="Borrow SLC25A3 lifetime of 20 T."),
+)
 # Follow newly arrived carbon and newly phosphorylated PDC only.
 start: dict[Stock, Quantity] = {
     mpc: 1 * U, substrate: 0 * U, pdk4: 1 * U, pdc: 1 * U, phosphorylated: 0 * U,
