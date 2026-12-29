@@ -2,12 +2,15 @@
 Human HYDROXYPRODEG-PWY assigns hydroxyglutamate semialdehyde
 oxidation to ALDH4A1 and erythro-4-hydroxyglutamate transfer to
 GOT2 (EC 2.6.1.23). Pool cyclic and opened semialdehyde as for
-P5C. Select the 2-oxoglutarate acceptor and early forward pulse.
+P5C. Use the EC 2.6.1.23 2-oxoglutarate acceptor alongside
+the MAR08098 oxaloacetate alternative. Assume an early forward
+pulse with HOGA1 removal and negligible mixed-site occupancy.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_prodh2 import product
-from runs.contributions.l03_got2 import active as got2, glutamate, alpha_ketoglutarate
+from runs.contributions.l03_got2 import active as got2, glutamate, alpha_ketoglutarate, oxaloacetate, aspartate
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_hoga1 import hog
 from runs.contributions.l05_aldh4a1 import P5COxidation, active, nad, nadh
 from runs.expression_inventory import matrix
@@ -37,8 +40,14 @@ hydroxy = cell.stock(matrix, "erythro_4_hydroxyglutamate", U)
 parts: tuple[Component, ...] = (
     HydroxySemialdehyde(enzyme=active, precursor=product, oxidized=nad, reduced=nadh, product=hydroxy),
     HydroxyglutamateTransfer(enzyme=got2, amino=hydroxy, keto=alpha_ketoglutarate,
-                             product=hog, transferred=glutamate),
+                             product=hog, transferred=glutamate).named("hydroxyglutamate_akg"),
+    # GOT2 can pass the PMP nitrogen to oxaloacetate as in
+    # l03_got2. Borrow equal dilute rate without equating affinities.
+    HydroxyglutamateTransfer(enzyme=got2, amino=hydroxy, keto=oxaloacetate,
+                             product=hog, transferred=aspartate).named("hydroxyglutamate_oaa"),
+    Access(pool=hydroxy).named("matrix_hydroxyglutamate_access"),
 )
 # With initial HOG set to zero vary PRODH2 input. One C5 yields
-# C3 pyruvate and C2 glyoxylate while its nitrogen enters glutamate.
+# C3 pyruvate and C2 glyoxylate while its nitrogen enters glutamate
+# or aspartate. Increasing OAA can divert C4 from citrate synthesis.
 start: dict[Stock, Quantity] = {hydroxy: 0 * U}
