@@ -38,8 +38,10 @@ class AnoTwo(Component):
 
 
 active = cell.stock(cytosol, "olfactory_ano2_pores", U)
+# Bound to a name so l05_ip4_chloride can restrain its two fluxes.
+route = AnoTwo(pores=active, ca=calcium, ci=chloride_in, co=chloride_out)
 parts: tuple[Component, ...] = (
-    AnoTwo(pores=active, ca=calcium, ci=chloride_in, co=chloride_out),
+    route,
     synthesis(active, 0 * U / T, source="Optional ciliary delivery in pore equivalents."),
     degradation(active, 0.1 / T, source="Borrow ANO1 10 T mean residence."),
 )
