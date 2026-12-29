@@ -73,6 +73,12 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=factor).named("gata4_access"),
     RemodelerAccess(pool=bound).named("nppa_gata4_access"),
     RemodelerAccess(pool=pair).named("nppa_hand2_access"),
+    # Free HAND2 is requested by the NPPA capture below and by the RUNX2
+    # sequestration of l07_hand2_runx2, added for R-HSA-9007816 following
+    # PMID 19144722, where Hand proteins bind RUNX2 and suppress its DNA
+    # binding without needing bHLH dimerization. Its one allocation policy
+    # belongs here, with its declaration and start.
+    RemodelerAccess(pool=hand).named("free_hand2_access"),
     GataSite(free=factor, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     CofactorCapture(partner=hand, scaffold=bound, joint=pair).named("nppa_hand2_capture"),
     CofactorCapture(partner=p300, scaffold=pair, joint=induced).named("nppa_p300_capture"),
