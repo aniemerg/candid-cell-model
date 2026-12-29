@@ -47,6 +47,13 @@ class EndosomalOccupancy(Component):
 patch = cell.stock(cytosol, "late_endosomal_pi3p_patches", U)
 held = cell.stock(cytosol, "endosome_bound_ap5_spg11_spg15", U)
 binding = EndosomalOccupancy(available=machinery, patch=patch, held=held, ab=gdp, c=permissive)
-parts: tuple[Component, ...] = (binding, Access(pool=machinery).named("spg11_access"))
+parts: tuple[Component, ...] = (
+    binding, Access(pool=machinery).named("spg11_access"),
+    # MTMR6:MTMR9, INPP4B, MTMR8:MTMR9, the MTMR2:SBF2 tetramer, free MTMR2
+    # and the MTMR2:MTMR12 heterodimer of l11b_mtmr2_mtmr12 all clear this
+    # patch pool. It carried no allocation policy for those simultaneous
+    # draws; the owner holds the one ceiling for it.
+    Access(pool=patch).named("late_endosomal_pi3p_patch_access"),
+)
 # Compare an added patch cohort at equal spent lysosomes using reform.return_slots.total.
 start: dict[Stock, Quantity] = {patch: 0 * U, held: 0 * U}
