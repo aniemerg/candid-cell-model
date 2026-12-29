@@ -81,6 +81,7 @@ class TypeXCompletion(Component):
     activity = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(site, capacity=limit * site, grant=proportional)
+    engaged_access = share(engaged, capacity=limit * engaged, grant=proportional)
     off = parameter(1 / T, nonnegative=True)
     transfer = parameter(2 / T, nonnegative=True)
     capture = cycle(rate=activity * loaded * intermediate,
