@@ -43,16 +43,50 @@ class P5CSSynthesis(Component):
     )
 
 
+class PamEntry(Component):
+    source = (
+        "Reactome R-HSA-1299480, PMID 23811401 (human TIM23 presequence "
+        "recognition). Assume ALDH18A1 follows this general matrix route. "
+        "Index the IMS face and inner membrane under matrix as in l03_timm9. "
+        "One precursor per preassembled TIMM23-PAM slot. Assume 1 T for "
+        "capture at unit capacity, 1 T for pooled translocation, processing "
+        "and assembly at reference 3 U ATP. One ATP per tracked motor "
+        "cycle is a lower bound. Assume permissive membrane potential."
+    )
+    precursor: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    imported: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    transfer = parameter(0.333333 / (U * T), nonnegative=True)
+    capture = cycle(rate=association * precursor * free,
+                    per_cycle=[spend(1, precursor), spend(1, free), form(1, held)])
+    deliver = cycle(rate=transfer * held * atp,
+                    per_cycle=[spend(1, held), spend(1, atp), form(1, free),
+                               form(1, imported), form(1, adp), form(1, pi)],
+                    publish_extent=True)
+
+
+slots = cell.stock(matrix, "free_timm23_pam", U)
+precursor = cell.stock(matrix, "ims_aldh18a1_precursor", U)
+held = cell.stock(matrix, "timm23_pam_aldh18a1", U)
 active = cell.stock(matrix, "active_aldh18a1", U)
 nadph = cell.stock(matrix, "nadph", U)
 nadp = cell.stock(matrix, "nadp", U)
 p5cs = P5CSSynthesis(active=active, amino=glutamate, product=semialdehyde,
                      atp=atp_m, adp=adp_m, pi=phosphate, reduced=nadph, oxidized=nadp)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced P5CS maturation at 1 U.")
+uptake = PamEntry(precursor=precursor, free=slots, held=held, imported=active,
+                  atp=atp_m, adp=adp_m, pi=phosphate).named("p5cs_pam")
+supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
 loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow versus charging.")
-parts: tuple[Component, ...] = (p5cs, supply, loss)
+parts: tuple[Component, ...] = (p5cs, supply, loss, uptake)
 # One reducing equivalent per 1 U glutamate pulse. Compare EARS2 direct
 # charging at fixed input with and without P5CS catalytic activity.
 start: dict[Stock, Quantity] = {
+    # At reduced slots expect less replacement. Free plus held stays fixed.
+    slots: 1 * U, precursor: 0 * U, held: 0 * U,
     active: 1 * U, nadph: 1 * U, nadp: 0 * U,
 }
