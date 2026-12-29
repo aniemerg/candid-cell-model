@@ -6,6 +6,7 @@ CDP plus onward fluxes in the cytidine balance. Pi release equals
 nucleotidase extent.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
+from runs.contributions.l04_dcps import m7gmp
 from runs.contributions.l06_st6galnac2 import cytosolic_cmp
 from runs.contributions.l09_uck1 import SalvageKinase, uck1, cmpk1
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -22,24 +23,31 @@ class CmpRemoval(Component):
         "66 micromolar (PMID 15968458) and 80 at 37 C (PMID 24603684). "
         "Assume 100 micromolar per U, use 0.8 U midpoint and 1/T "
         "turnover to match the other kinases. Assume buffered water "
-        "and two unit demands. PMID 11306702 supports UCK1 cytidine "
+        "and two unit demands. The same enzyme also hydrolyses m7GMP, "
+        "at a measured Km of 15 micromolar (PMID 24603684), so that "
+        "cap product competes for its one magnesium active site (PMID "
+        "17405878) and raises the apparent CMP midpoint in proportion. "
+        "That branch is in l05_nt5c3a_cap. PMID 11306702 supports UCK1 cytidine "
         "activity. Reuse UCK1 and CMPK1 dilute uridine rate scales "
         "for their cytidine counterparts without allosteric feedback."
     )
     enzyme: Stock = reads_amount(U)
     cmp: Stock = reads_amount(U)
     cytidine: Stock = reads_amount(U)
+    cap: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
+    cap_half = parameter(0.15 * U, within=(0.001, 1000))
     access = share(cmp, capacity=ceiling * cmp, grant=proportional)
-    cleave = cycle(rate=turnover * enzyme * cmp / (cmp + 0.8 * U),
+    cleave = cycle(rate=turnover * enzyme * cmp
+                   / (cmp + 0.8 * U * (1 + cap / cap_half)),
                    per_cycle=[move(1, cmp, cytidine), form(1, pi)], publish_extent=True)
 
 
 enzyme = cell.stock(cytosol, "active_nt5c3a", U)
 cytidine = cell.stock(cytosol, "cytidine", U)
-route = CmpRemoval(enzyme=enzyme, cmp=cytosolic_cmp, cytidine=cytidine, pi=phosphate_c)
+route = CmpRemoval(enzyme=enzyme, cmp=cytosolic_cmp, cytidine=cytidine, cap=m7gmp, pi=phosphate_c)
 salvage = SalvageKinase(enzyme=uck1, acceptor=cytidine, product=cytosolic_cmp,
                         donor=atp_c, spent=adp_c).named("uck1_cytidine")
 charge = SalvageKinase(enzyme=cmpk1, acceptor=cytosolic_cmp, product=cdp,
