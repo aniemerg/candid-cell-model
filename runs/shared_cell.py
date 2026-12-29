@@ -7,8 +7,14 @@ No measurements, cell type, genomic locations or expression outcomes are implied
 """
 
 from cellmodel import (
-    Approximate, Cell, Component, Known, Quantity, Stock, T, U, compose,
+    Approximate, Component, Known, Quantity, Run, Stock, T, U, compose,
     parameter, proportional, reads_amount, run, share,
+)
+from runs.nuclear_inventory import (
+    acetylated as acetylated, bound1 as bound1, bound2 as bound2, brd4_bound as brd4_bound,
+    cell as cell, free1 as free1, free2 as free2, h2a as h2a, h2aub as h2aub, marked as marked,
+    nucleus as nucleus, nurd as nurd, sc01_inventory, shared as shared,
+    specific1 as specific1, specific2 as specific2, unmarked as unmarked,
 )
 from runs.prc2_assembly import VariantAssembly
 from runs.prc2_sites import SiteAccess, VariantMarking
@@ -23,21 +29,6 @@ class PartnerAccess(Component):
     sharing = share(available, capacity=ceiling * available, grant=proportional)
 
 
-cell = Cell("cell", source="SC01, one hypothetical inventory in abstract units")
-nucleus = cell.subject("nucleus", "compartment")
-
-# R03-A-069-Q92800 and R03-C-069-Q92800 refer to the same free EZH1 here.
-# Q92800 rows 587893 and 587866 support membership and activity respectively.
-free1 = cell.stock(nucleus, "free_ezh1", U)
-free2 = cell.stock(nucleus, "free_ezh2", U)
-shared = cell.stock(nucleus, "common_partner_sets", U)
-specific1 = cell.stock(nucleus, "free_Q9Y483", U)
-specific2 = cell.stock(nucleus, "free_Q5T6S3", U)
-bound1 = cell.stock(nucleus, "ezh1_prc2", U)
-bound2 = cell.stock(nucleus, "ezh2_prc2", U)
-unmarked = cell.stock(nucleus, "h3k27_unmarked", U)
-marked = cell.stock(nucleus, "h3k27_methylated", U)
-
 assembly1 = VariantAssembly(
     free=free1, shared=shared, specific=specific1, assembled=bound1,
 ).named("assemble_2320")
@@ -48,7 +39,8 @@ mark1 = VariantMarking(catalyst=bound1, unmarked=unmarked, marked=marked).named(
 mark2 = VariantMarking(catalyst=bound2, unmarked=unmarked, marked=marked).named("mark_2329")
 partners = PartnerAccess(available=shared)
 sites = SiteAccess(unmarked=unmarked)
-model = compose(cell, assembly1, assembly2, mark1, mark2, partners, sites)
+core = (assembly1, assembly2, mark1, mark2, partners, sites)
+model = compose(sc01_inventory, *core)
 
 # Each comparison below changes one input and keeps both writers in the model.
 both = run(
@@ -68,7 +60,54 @@ second_inactive = both.with_parameters(
 )
 
 
-def main() -> None:
+def _combined() -> Run:
+    """Wire every active component to one cell. A missing initial value is an error."""
+    from importlib import import_module
+    from importlib.util import find_spec
+    names = ("runs.methylation", "runs.acetylation", "runs.accessibility")
+    modules = [import_module(name) for name in names if find_spec(name)]
+    parts = [part for module in modules for part in module.parts]
+    combined = compose(cell, *core, *parts)
+    keys = [f.key for part in combined.contributions for f in part.facts]
+    if len(keys) != len(set(keys)):
+        raise ValueError("Duplicate stock declaration")
+    initial = dict(both.start)
+    extra = {acetylated: 0 * U, brd4_bound: 0 * U, h2a: 4 * U, h2aub: 0 * U, nurd: 1 * U}
+    for values in (extra, *(module.start for module in modules)):
+        for stock, amount in values.items():
+            if stock.key in initial:
+                raise ValueError(f"Two initial values for {stock.key}")
+            initial[stock.key] = amount
+    if set(keys) != initial.keys():
+        raise ValueError(f"Inventory and starting amounts differ: {set(keys) ^ initial.keys()}")
+    return run(combined, label="Shared nucleus", start=initial, until=4 * T)
+
+
+expanded = _combined()
+
+
+def stop_writing(at: Quantity = 4 * T) -> Run:
+    """Start a fresh interval from computed stocks, with only PRC2 writing disabled.
+
+    Only continuous stocks carry state here. Elapsed time and cumulative totals
+    restart at zero. An unresolved state cannot seed a restart.
+    """
+    previous = expanded.execute(until=at)
+    if previous.status != "settled":
+        raise ValueError(f"Cannot restart from {previous.status} state")
+    amounts: dict[str, Quantity] = {}
+    for key in expanded.start:
+        answer = previous.value(key)
+        if not isinstance(answer, (Known, Approximate)) or not isinstance(answer.value, Quantity):
+            raise ValueError(f"Cannot carry {key} forward: {answer}")
+        amounts[key] = answer.value
+    return expanded.changing(amounts, label="End of writing").with_parameters(
+        {mark1.activity: 0 / (U * T), mark2.activity: 0 / (U * T)},
+        label="PRC2 writing stopped",
+    )
+
+
+def sc01() -> None:
     print("Illustrative stocks and cumulative marks (U), time (T)")
     print(f"{'Scenario':<19} {'T':>2}  {'Free sets':>10} {'CPX-2320':>10} {'CPX-2329':>10}"
           f" {'By 2320':>10} {'By 2329':>10} {'Marked':>10}")
@@ -85,6 +124,14 @@ def main() -> None:
                     raise ValueError(f"{key} at {t} T gave {answer}")
                 row.append(f"{float(answer.value.value):10.4f}")
             print(f"{plan.label:<19} {t:2}  " + " ".join(row))
+
+
+def main() -> None:
+    for plan in (expanded, stop_writing()):
+        result = plan.execute()
+        if result.status != "settled":
+            raise RuntimeError(f"{plan.label} ended with status {result.status}")
+        print(plan.label, result.value(marked))
 
 
 if __name__ == "__main__":
