@@ -1,20 +1,20 @@
-"""Nuclear SCP2 returns SMAD1 to the common receptor substrate pool.
+"""Nuclear SCP2 supplies SMAD1 to the common RANBP3L export pool.
 
 O14595 RHEA:20629. PMID 16882717 identifies human SCP2 as a SMAD1
 C-terminal phosphatase in BMP signaling. Retain the 2:1 activated
 SMAD1:SMAD4 composition of l07_smad. Assume a CBP-free trimer can
 sample an exposed tail. Lump both hydrolyses on one SMAD1, trimer
-breakup and export into a single reset. Do not simultaneously erase
-the other subunit. No effect on linker sites or SMAD2 modeled.
+breakup and return of the still-marked partners into one reset. Retain
+the reset chain for RANBP3L export. No effect on linker sites or SMAD2 modeled.
 
 Compare matched BMP input with differing nuclear SCP2. Each reset
 preempts one CBP recruitment opportunity and restores one substrate
-to the receptor kinases. Count one SMAD4 and two SMAD1 per trimer.
+for subsequent export. Count one SMAD4 and two SMAD1 per trimer.
 Release exactly the two phosphates charged to the reset subunit by
 the existing activation step. Buffer water and exchange Pi rapidly.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l03_acvr2a import smad1
+from runs.contributions.l08_ranbp3l import cargo
 from runs.contributions.l07_smad import heterotrimer, smad1_p, smad4
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -41,7 +41,7 @@ active = cell.stock(nucleus, "active_ctdsp2", U)
 parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Assume nuclear supply at 1 U reference."),
     degradation(active, 0.1 / T, source="Borrow SSU72 mean active lifetime of 10 T."),
-    SmadReset(enzyme=active, mixed=heterotrimer, reset=smad1, remaining=smad1_p,
+    SmadReset(enzyme=active, mixed=heterotrimer, reset=cargo, remaining=smad1_p,
               partner=smad4, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
