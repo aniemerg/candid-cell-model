@@ -11,6 +11,7 @@ from runs.contributions.l01_fads1 import acyl
 from runs.contributions.l01_gpcpd1 import glycerol3p
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l06_scd5 import stearoyl
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_ctdnep1 import pa
 from runs.contributions.l10_palmitoleoyl import lpa as monoene
 from runs.contributions.l11_agpat4 import PolyunsaturatedAcylation, active
@@ -40,5 +41,7 @@ parts: tuple[Component, ...] = (
     StearoylEntry(active=enzyme, donor=stearoyl, acceptor=glycerol3p, product=lpa, released=coa).named("stearoyl_lpa_stearoylentry"),
     SecondChain(active=active, donor=acyl, acceptor=lpa, product=pa, released=coa).named("agpat4_180"),
     SecondChain(active=active, donor=acyl, acceptor=monoene, product=pa, released=coa).named("agpat4_161"),
+    # The 20:4 branch here and the DHA branch in l10_agpat4_dha both spend it.
+    Access(pool=lpa).named("er_1_stearoyl_lpa_access"),
 )
 start: dict[Stock, Quantity] = {lpa: 0 * U}
