@@ -14,6 +14,7 @@ Product feeds l11_alg1. NDPK turnover remains in l12_nme1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -99,6 +100,10 @@ parts: tuple[Component, ...] = (
         degradation(partner, 0.1 / T, source="Assume half the assembled lifetime."),
     )),
     degradation(dimer, 0.05 / T, source="Borrow ALG1 effective 20 T lifetime."),
+    # One policy for the shared UDP-GlcNAc donor, declared with the stock in
+    # its owner's file. The ALG13:ALG14 transfer above, l02_oga's O-GlcNAc
+    # writer and l11b_prkag1_oglcnac all spend this pool.
+    Access(pool=donor).named("udp_glcnac_access"),
 )
 start: dict[Stock, Quantity] = {
     alg13: 0.5 * U, alg14: 0.5 * U, dimer: 1 * U, donor: 1 * U, lipid: 0 * U, ready: 0 * U,
