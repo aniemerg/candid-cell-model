@@ -2,7 +2,7 @@
 
 Distinguish apical lumen from serum CNDP1 substrate. With fixed acid
 supply, compare tripeptide digestion and anserine production. The sum
-of all four PEPT1 extents equals the increase in buffered proton units.
+of all PEPT1 extents equals the increase in buffered proton units.
 
 MAR06899. PMID 4825229 human jejunal Gly-Gly transport supports
 a shared peptide carrier. Include one H+ omitted by GEM as for
@@ -16,7 +16,14 @@ conditionally to human PEPT1. Assume the same effective mucosal
 hydrolase sites accept Gly-Phe and Gly-Gly with equal affinity.
 At equal Gly-Gly supply compare LAT2 exchange and glycine use.
 One Gly-Phe releases one Phe and one Gly with buffered water.
+
+MAR06913. Caco-2 transport competition favored Gly-Pro over
+Pro-Gly (doi:10.1111/j.1476-5381.1994.tb17099.x). Keep sequence
+order through entry. At fixed PAT1 supply compare PEPD cleavage
+and proline use by EPRS1. Count one glycine and one proline per
+import without assuming instant availability as free residues.
 """
+from runs.contributions.l10_pepd import gly_pro
 from runs.contributions.l05_spr import phe
 from runs.contributions.l05_shmt1 import glycine
 from runs.protein_turnover import degradation, synthesis
@@ -39,16 +46,33 @@ class DietaryCarnosine(Component):
     carrier: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
     competitor: Stock = reads_amount(U)
-    other: Stock = reads_amount(U)
-    extra: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
+    diglycine: Stock = reads_amount(U)
+    aromatic_pair: Stock = reads_amount(U)
+    proline_pair: Stock = reads_amount(U)
+    carnosine_pool: Stock = reads_amount(U)
+    diglycine_pool: Stock = reads_amount(U)
+    gly_phe_pool: Stock = reads_amount(U)
+    gly_pro_pool: Stock = reads_amount(U)
     proton: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
+    _rate = activity * carrier * proton / (half + cargo + competitor + diglycine + aromatic_pair + proline_pair)
     entry = cycle(
-        rate=activity * carrier * proton * cargo / (half + cargo + competitor + other + extra),
-        per_cycle=[move(1, cargo, product), move(1, proton, bound)], publish_extent=True,
+        rate=_rate * cargo,
+        per_cycle=[move(1, cargo, carnosine_pool), move(1, proton, bound)], publish_extent=True,
+    )
+    diglycine_uptake = cycle(
+        rate=_rate * diglycine,
+        per_cycle=[move(1, diglycine, diglycine_pool), move(1, proton, bound)], publish_extent=True,
+    )
+    gly_phe_uptake = cycle(
+        rate=_rate * aromatic_pair,
+        per_cycle=[move(1, aromatic_pair, gly_phe_pool), move(1, proton, bound)], publish_extent=True,
+    )
+    gly_pro_uptake = cycle(
+        rate=_rate * proline_pair,
+        per_cycle=[move(1, proline_pair, gly_pro_pool), move(1, proton, bound)], publish_extent=True,
     )
 
 
@@ -82,19 +106,19 @@ pulse = cell.stock(cytosol, "luminal_diglycine", U)
 pair = cell.stock(cytosol, "diglycine", U)
 gly_phe_out = cell.stock(cytosol, "luminal_glycyl_l_phenylalanine", U)
 gly_phe = cell.stock(cytosol, "glycyl_l_phenylalanine", U)
+gly_pro_out = cell.stock(cytosol, "luminal_glycyl_l_proline", U)
 diet = cell.stock(cytosol, "luminal_carnosine", U)
 parts: tuple[Component, ...] = (
-    DietaryCarnosine(carrier=active, cargo=diet, competitor=outside, product=carnosine, other=pulse,
-                     extra=gly_phe_out, proton=acid, bound=buffered),
-    DietaryCarnosine(carrier=active, cargo=pulse, competitor=outside, product=pair, other=diet,
-                     extra=gly_phe_out, proton=acid, bound=buffered).named("diglycine_uptake"),
-    DietaryCarnosine(carrier=active, cargo=gly_phe_out, competitor=outside, product=gly_phe,
-                     other=diet, extra=pulse, proton=acid, bound=buffered).named("gly_phe_uptake"),
+    DietaryCarnosine(
+        carrier=active, cargo=diet, competitor=outside, carnosine_pool=carnosine,
+        diglycine=pulse, diglycine_pool=pair, aromatic_pair=gly_phe_out, gly_phe_pool=gly_phe,
+        proline_pair=gly_pro_out, gly_pro_pool=gly_pro, proton=acid, bound=buffered,
+    ),
     DiglycineHydrolase(sites=sites, pair=pair, free=glycine, aromatic=gly_phe, phenylalanine=phe),
     synthesis(sites, 0 * U / T, source="Optional enterocyte activity pulse."),
     degradation(sites, 0.05 / T, source="Borrow illustrative CNDP2 20 T residence."),
     Access(pool=acid).named("pept1_proton_access"),
 )
 start: dict[Stock, Quantity] = {
-    stock: 0 * U for stock in (diet, pulse, pair, sites, gly_phe_out, gly_phe)
+    stock: 0 * U for stock in (diet, pulse, pair, sites, gly_phe_out, gly_phe, gly_pro_out)
 }
