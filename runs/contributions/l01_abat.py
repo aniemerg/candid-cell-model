@@ -70,6 +70,9 @@ class SemialdehydeOxidation(Component):
     k_ssa = parameter(0.2 * U, within=(0.001, 1000))
     k_nad = parameter(1 * U, within=(0.001, 1000))
     activity = parameter(1 / T, nonnegative=True)
+    # l09_aldh5a1_redox closes active enzyme beside its retirement. One policy, here.
+    ceiling = parameter(2 / T, nonnegative=True)
+    enzyme_access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
     oxidize = cycle(
         rate=activity * enzyme * ssa / (k_ssa + ssa) * oxidized / (k_nad + oxidized),
         per_cycle=[spend(1, ssa), spend(1, oxidized), form(1, reduced), form(1, product)],
@@ -89,12 +92,18 @@ oxidation = SemialdehydeOxidation(
     enzyme=aldh, ssa=ssa, oxidized=nad, reduced=nadh, product=succinate,
 )
 # Assume slow replacement at the EARS2 scale. Only resting PLP sites retire.
+# ALDH5A1 loss, measured elsewhere and borrowed: PMID 29449567 Data 2 row 185,
+# nondividing primary human hepatocytes, half-lives 243.466 and 304.329 h
+# (gene-level match). Mean 273.9 h at the local 10 min/T. This replaces an
+# assumed 20 T lifetime. PMID 35579278 EV2 Tab3 row 4578 counts 1.83e6 total
+# copies per hepatocyte. The unit active pool is not mapped to that count.
+aldh_loss = 0.693147 / (273.9 * 6 * T)
 parts: tuple[Component, ...] = (
     transfer, oxidation,
     synthesis(plp, 0.05 * U / T, source="Assume matrix delivery of PLP-loaded sites."),
     degradation(plp, 0.05 / T, source="Assume 20 T mean resting lifetime."),
-    synthesis(aldh, 0.05 * U / T, source="Steady delivery at a unit active pool."),
-    degradation(aldh, 0.05 / T, source="Assume 20 T mean lifetime."),
+    synthesis(aldh, aldh_loss * (1 * U), source="Balance a unit active pool against the loss below."),
+    degradation(aldh, aldh_loss, source="Hepatocyte half-life proxy, PMID 29449567, see above."),
 )
 # Unit synthetic active stocks, before incoming substrate.
 start: dict[Stock, Quantity] = {gaba: 0 * U, plp: 1 * U, pmp: 0 * U, ssa: 0 * U, aldh: 1 * U}
