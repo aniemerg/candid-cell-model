@@ -92,15 +92,35 @@ class E2Transfer(Component):
 
 
 class ATG5Conjugation(Component):
-    source = "Assume excess ATG5 and ATG16L1 with 1 T combined recruitment time."
+    source = (
+        "R-HSA-5682690. PMID 23202584 human conjugate structure "
+        "supports recruitment by ATG16L1. Count monomer equivalents "
+        "in the assembled ligase and assume rapid oligomerization. "
+        "Divide the old 1 T delay equally between conjugation, E2 "
+        "departure and recruitment at unit free partner amounts."
+    )
     e2: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    recruiter: Stock = reads_amount(U)
     ligase: Stock = reads_amount(U)
-    discharge = parameter(1 / T, nonnegative=True)
-    conjugate = cycle(rate=discharge * charged,
-                      per_cycle=[spend(1, charged), form(1, e2), form(1, ligase)])
+    transfer = parameter(3 / (U * T), nonnegative=True)
+    discharge = parameter(3 / T, nonnegative=True)
+    capture = parameter(3 / (U * T), nonnegative=True)
+    conjugate = cycle(rate=transfer * charged * acceptor,
+                      per_cycle=[spend(1, charged), spend(1, acceptor), form(1, occupied)])
+    detach = cycle(rate=discharge * occupied,
+                   per_cycle=[spend(1, occupied), form(1, e2), form(1, released)])
+    recruit = cycle(rate=capture * released * recruiter,
+                    per_cycle=[spend(1, released), spend(1, recruiter), form(1, ligase)])
 
 
+atg5 = cell.stock(cytosol, "free_atg5", U)
+atg16 = cell.stock(cytosol, "available_atg16l1", U)
+occupied5 = cell.stock(cytosol, "atg10_product_atg12_atg5", U)
+conjugate = cell.stock(cytosol, "released_atg12_atg5", U)
 docked3 = cell.stock(cytosol, "atg7_lc3_docked_atg3", U)
 associated3 = cell.stock(cytosol, "atg7_dimer_site_atg3_lc3", U)
 atg10 = cell.stock(cytosol, "free_atg10", U)
@@ -125,7 +145,11 @@ parts: tuple[Component, ...] = (
     Access(pool=docked3).named("atg3_dock_access"),
     E2Transfer(e1=site, donor=bound12, e2=atg10, docked=docked,
                associated=associated, charged=loaded10).named("load_atg10"),
-    ATG5Conjugation(e2=atg10, charged=loaded10, ligase=ph.active),
+    ATG5Conjugation(e2=atg10, charged=loaded10, acceptor=atg5, occupied=occupied5,
+                    released=conjugate, recruiter=atg16, ligase=ph.active),
+    # Loss of the tripartite product already occurs in l09_phagophore.
+    *(synthesis(s, 0.1 * U / T, source="Match ATG12 supply assuming stoichiometric assembly.")
+      for s in (atg5, atg16)),
     Access(pool=docked).named("atg10_dock_access"),
     Access(pool=atg10).named("atg10_access"),
     synthesis(atg10, 0.1 * U / T, source="Assume twice the shared E1 site supply."),
@@ -139,6 +163,7 @@ parts: tuple[Component, ...] = (
 # Synthetic pulse matching the initial ATG3 charge. Site plus all E1-bound
 # intermediates changes only through effective supply and loss.
 start: dict[Stock, Quantity] = {
+    atg5: 1 * U, atg16: 1 * U, occupied5: 0 * U, conjugate: 0 * U,
     docked3: 0 * U, associated3: 0 * U,
     docked: 0 * U, intermediate8: 0 * U, intermediate12: 0 * U,
     pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U,
