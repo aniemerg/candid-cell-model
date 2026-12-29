@@ -20,7 +20,7 @@ class Expansion(Component):
     source = (
         "PMC8064641, mammalian reconstitution with clustered ubiquitin model "
         "cargo on giant vesicles. Borrow cargo-dependent LC3 lipidation only. "
-        "Track precharged LC3 on ATG3, so upstream ATP use precedes this pulse. "
+        "Initial ATG3-bound LC3 is precharged. ATG7 supplies new material. "
         "One unit each of charged LC3 and PE per cargo patch by normalization. "
         "Assume closure follows lipidation immediately, carrying LC3-PE with "
         "the cargo. Unit input stocks give a characteristic time of 1 T."
@@ -70,7 +70,8 @@ closed = cell.stock(cytosol, "closed_lc3_pe_carriers", U)
 delivered = cell.stock(cytosol, "lysosome_delivered_cargo", U)
 ready = cell.stock(cytosol, "autophagosome_ready_snares", U)
 cis = cell.stock(cytosol, "autophagosome_cis_snares", U)
-supply = synthesis(active, 0.1 * U / T, source="Assume assembly replaces loss at 1 U.")
+precursor = cell.stock(cytosol, "unconjugated_atg12", U)
+supply = synthesis(precursor, 0.1 * U / T, source="Route the assumed supply through ATG7 before assembly.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slower than patch closure.")
 expansion = Expansion(catalyst=active, cargo=cargo, charged=charged, lipid=lipid, closed=closed)
 fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered,
@@ -80,6 +81,6 @@ reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).name
 parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse, access)
 # Synthetic one-patch supplies, no pulse by default and limited fusion sets.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
+    precursor: 0 * U, active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
     closed: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
 }
