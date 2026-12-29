@@ -85,6 +85,14 @@ OATP1B1 DHEAS Km 22 µM at assumed 100 µM/U. Use the same
 changing bilirubin conjugate entry at fixed OATP2B1. Track intact
 sulfate ester and liberated sulfate. One bicarbonate exits per trip.
 
+MAR10101. Human Phenome Data Elements PDE030003364.1 identifies
+taurohyocholate. Model a finite C24 conjugate pulse competing
+with taurocholate at BSEP per Human-GEM. Borrow taurocholate
+7.9 µM as a sensitivity estimate for its 6-hydroxyl regioisomer.
+No assumed rate of formation or relation to the C27 THCA pool.
+Compare retained TCA with varying taurohyocholate and count
+one taurine per conjugate and one ATP per biliary export.
+
 At fixed bath pigment compare CAD substrate as transporter varies.
 Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
@@ -228,6 +236,9 @@ class BileSaltExport(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    thca: Stock = reads_amount(U)
+    thca_bile: Stock = reads_amount(U)
+    thca_half = parameter(7.9 * U, within=(0.001, 1000))
     tca: Stock = reads_amount(U)
     tca_bile: Stock = reads_amount(U)
     tca_half = parameter(7.9 * U, within=(0.001, 1000))
@@ -249,11 +260,16 @@ class BileSaltExport(Component):
     half = parameter(11.9 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _available = turnover * active * atp / (1 * U + atp) / (
-        1 + (substrate + gly) / half + tca / tca_half + tcdca / tcdca_half + gcdca / gcdca_half + tdca / tdca_half + ga / ga_half + ca / ca_half
+        1 + thca / thca_half
+        + (substrate + gly) / half + tca / tca_half + tcdca / tcdca_half + gcdca / gcdca_half + tdca / tdca_half + ga / ga_half + ca / ca_half
     )
     ca_export = cycle(
         rate=_available * ca / ca_half,
         per_cycle=[move(1, ca, ca_bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
+    )
+    thca_export = cycle(
+        rate=_available * thca / thca_half,
+        per_cycle=[move(1, thca, thca_bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
     )
     tca_export = cycle(
         rate=_available * tca / tca_half,
@@ -287,6 +303,8 @@ class BileSaltExport(Component):
 
 ca_in = cell.stock(cytosol, "sinusoidal_cholate", U)
 ca_out = cell.stock(cytosol, "canalicular_cholate", U)
+taurohyo = cell.stock(cytosol, "taurohyocholate", U)
+taurohyo_out = cell.stock(cytosol, "canalicular_taurohyocholate", U)
 tca_in = cell.stock(cytosol, "sinusoidal_tca", U)
 tca = cell.stock(cytosol, "taurocholate", U)
 tca_out = cell.stock(cytosol, "canalicular_tca", U)
@@ -326,6 +344,7 @@ parts: tuple[Component, ...] = (
     Access(pool=cholate).named("cytosolic_cholate_access"),
     BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c,
                    gly=gudca, gly_bile=gly_out,
+                   thca=taurohyo, thca_bile=taurohyo_out,
                    tca=tca, tca_bile=tca_out,
                    tcdca=tcdca, tcdca_bile=tcdca_out,
                    gcdca=gcdca, gcdca_bile=gcdca_out,
@@ -339,6 +358,7 @@ parts: tuple[Component, ...] = (
     degradation(surface, 0.1 / T, source="Borrow OATP1A2 effective surface residence."),
 )
 start: dict[Stock, Quantity] = {
+    taurohyo: 0 * U, taurohyo_out: 0 * U,
     ca_in: 0 * U, ca_out: 0 * U,
     tca_in: 0 * U, tca: 0 * U, tca_out: 0 * U,
     tcdca_in: 0 * U, tcdca: 0 * U, tcdca_out: 0 * U,
