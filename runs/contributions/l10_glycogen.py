@@ -3,7 +3,7 @@
 R03 CPX-26491 Description, GO:0004373 (ECO:0000353 physical evidence).
 doi:10.1038/s41594-022-00799-3 used 100 nM human GYS1-GYG1, 1 mM
 UDP-glucose, 0.5 mg/ml glycogen and 10 mM Glc6P in an activity assay.
-Represent the competent complex with permissive Glc6P and pre-existing
+Represent the fully active dephosphorylated complex and pre-existing
 acceptor ends. No conversion from assay concentrations to U. The amount
 of active enzyme absorbs occupancy of ends and rapid rebinding after
 release. Count new glucosyl residues, excluding primer and branching.
