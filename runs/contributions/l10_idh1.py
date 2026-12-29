@@ -1,13 +1,14 @@
-"""O75874 RHEA:19629. Cytosolic oxidative branch competing with ACLY.
+"""O75874 MAR00710. Cytosolic IDH1 competes with or supplies ACLY.
 
 PMID 10521434 recombinant human PICD, apparent Km 76 µM isocitrate
 and 112 µM NADP+. Use this matched pair with l10_acly 100 µM/U.
-Restrict to cytosolic IDH1 and Mg-replete oxidative pulses. Omit the
-peroxisomal fraction and reductive carboxylation. Preserve C6 through
-aconitase and release one CO2 per C5 reaching the BBOX1 substrate pool.
+Restrict to Mg-replete cytosolic IDH1. Compare an NADP+ and isocitrate
+pulse with AKG, CO2 and NADPH input. Preserve C6 through aconitase,
+C5 plus CO2 across IDH1 and the sum of both NADP redox states.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l08_glut1 import downhill
 from runs.contributions.l03_bbox1 import gas, keto
 from runs.contributions.l03_slc25a1 import citrate_c
 from runs.contributions.l05_txnrd1 import nadp, nadph
@@ -27,8 +28,13 @@ class CytosolicAconitase(MatrixAconitase):
 
 class CytosolicIsocitrateOxidation(Component):
     source = (
-        "Assume independent saturation and 1/T dimer turnover as for "
-        "ME1. Protein mass per U is unknown, so omit specific activity."
+        "PMC3340216 human wild-type IDH1 supports reductive carboxylation. "
+        "Do not transfer acidic assay kinetics. Assume 1 U reverse scales "
+        "for AKG, NADPH and dissolved CO2 with a 0.1 reverse weight "
+        "favoring oxidation at equal amounts. This sets an illustrative "
+        "zero-flux quotient, not a measured equilibrium. Use one shared "
+        "1/T dimer turnover as for ME1. PMID 35579278 hepatocyte total "
+        "copies lack compartment fraction and copies per U."
     )
     dimer: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -37,10 +43,25 @@ class CytosolicIsocitrateOxidation(Component):
     product: Stock = reads_amount(U)
     carbon: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
+    weight = parameter(0.1, nonnegative=True)
+    _i = substrate / (0.76 * U)
+    _n = oxidized / (1.12 * U)
+    _a = product / (1 * U)
+    _r = reduced / (1 * U)
+    _c = carbon / (1 * U)
+    _forward = _i * _n
+    _reverse = weight * _a * _r * _c
+    _scale = turnover * dimer / (
+        (1 + _i) * (1 + _n) + weight * ((1 + _a) * (1 + _r) * (1 + _c) - 1)
+    )
     oxidize = cycle(
-        rate=turnover * dimer * substrate / (0.76 * U + substrate)
-        * oxidized / (1.12 * U + oxidized),
+        rate=_scale * downhill.of(_forward, _reverse),
         per_cycle=[move(1, substrate, product), move(1, oxidized, reduced), form(1, carbon)],
+        publish_extent=True,
+    )
+    carboxylate = cycle(
+        rate=_scale * downhill.of(_reverse, _forward),
+        per_cycle=[move(1, product, substrate), move(1, reduced, oxidized), spend(1, carbon)],
         publish_extent=True,
     )
 
