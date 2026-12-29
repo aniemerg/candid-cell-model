@@ -6,6 +6,7 @@ Transport-only borrowing does not impose an erythrocyte identity.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
 from runs.contributions import l11_copii as coat
+from runs.contributions.l12_lactose import glucose as golgi_glucose
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_adpgk import glucose as lumen
 from runs.contributions.l08_trarg1 import glucose, outside
@@ -53,10 +54,21 @@ er, loaded, outbound, golgi = (
 )
 # Borrow surface kinetics, including equal accessible volume, in the ER.
 transit = ConstitutiveGlucose(carrier=er, outside=lumen, inside=glucose).named("er_glut1_exchange")
+# MAR07675. PMID 26886772 supports intracellular targeting in
+# mammary epithelium. Assume the arrived GLUT1 cohort is competent
+# for transport until surface delivery. Reuse symmetric surface
+# kinetics without assigning an extra transporter from liver counts.
+# In an alpha-lactalbumin pulse, compare milk.transfer as Golgi
+# residence varies. One free glucose leaves the cytosolic pool for
+# each net entry and becomes one lactose if Gal transfer follows.
+golgi_transit = ConstitutiveGlucose(
+    carrier=golgi, outside=golgi_glucose, inside=glucose,
+).named("golgi_glut1_exchange")
 supply = synthesis(er, 0 * U / T, source="Optional delivery of folded ER GLUT1.")
 loss = degradation(carrier, 0.1 / T, source="Assume 10 T residence as for SGLT1.")
 parts: tuple[Component, ...] = (
-    route, supply, loss, transit,
+    route, supply, loss, transit, golgi_transit,
+    Access(pool=golgi_glucose).named("golgi_free_glucose_access"),
     Access(pool=lumen).named("er_free_glucose_access"),
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
                  arrived=golgi).named("glut1_export"),
