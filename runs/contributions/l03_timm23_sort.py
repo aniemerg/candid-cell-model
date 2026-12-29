@@ -75,7 +75,7 @@ class OxidaseModules(Component):
     source = (
         "Human modular complex IV assembly, Cell Reports 2017 "
         "S2211124717300992. Assume an extra finite set of imported "
-        "partners including COX5A, excluding COX6C and CO2 copper. "
+        "partners including COX5A, excluding COX6C, COX8A and CO2 copper. "
         "Reserve one newly made copy of each mitochondrial subunit. "
         "Assume 1 T per step at unit inputs like COX4 sorting and "
         "allow two competing insertion exits per T. Only downstream "
