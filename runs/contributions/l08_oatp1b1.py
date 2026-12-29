@@ -59,12 +59,20 @@ PMID 15297262 rat Ntcp/Bsep in polarized MDCK cells supports
 vectorial transport. Use weaker human BSEP affinity as a sensitivity
 case, tenfold GCA midpoint. Compare UGT2A2 access and TCA secretion.
 Sum plasma, cytosolic, CA-24G and biliary forms independently of GCA.
+MAR06104. PMID 11134001, recombinant human OATP1B1 in HEK293,
+bilirubin diglucuronide uptake Km 0.28 µM. Use 1 µM/U and the
+coproporphyrin rate scale. Retain the bicarbonate approximation,
+omitting obligatory GSH as for OATP1B3 (PMID 17412826). Compare
+MRP2 output after MRP3 release as hepatic recapture competes with
+cholate. Count both glucuronates through ER, cytosol, plasma and bile.
+
 At fixed bath pigment compare CAD substrate as transporter varies.
 Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
 space in this conditional comparison. No claim of red-cell uptake.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l08_mrp2_pigment import blood, cyt
 from runs.contributions.l05_ca24g import cholate
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_abcb6 import inside, exported
@@ -82,6 +90,9 @@ class PigmentCapture(Component):
         "1/T maximum as in OATP1A2, fixed pH and no additional "
         "anions over a short inward pulse. Countercharge buffered."
     )
+    plasma: Stock = reads_amount(U)
+    conjugate: Stock = reads_amount(U)
+    bdg_half = parameter(0.28 * U, within=(0.001, 1000))
     sites: Stock = reads_amount(U)
     external: Stock = reads_amount(U)
     internal: Stock = reads_amount(U)
@@ -114,11 +125,15 @@ class PigmentCapture(Component):
     half = parameter(0.22 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * sites * bi / (1 * U + bi) / (
-        1 + external / half + bath / salt_half + gly_bath / gly_half
+        1 + plasma / bdg_half + external / half + bath / salt_half + gly_bath / gly_half
         + tca_bath / tca_half
         + tcdca_bath / tcdca_half
         + gcdca_bath / gcdca_half
         + tdca_bath / tdca_half + ga_bath / ga_half + ca_bath / ca_half
+    )
+    recapture = cycle(
+        rate=_capacity * plasma / bdg_half,
+        per_cycle=[move(1, plasma, conjugate), move(1, bi, bo)], publish_extent=True,
     )
     ca_uptake = cycle(
         rate=_capacity * (13.3 / 10.5) * ca_bath / ca_half,
@@ -249,6 +264,7 @@ bile = cell.stock(cytosol, "canalicular_tudca", U)
 bsep = cell.stock(cytosol, "canalicular_abcb11", U)
 surface = cell.stock(cytosol, "sinusoidal_slco1b1", U)
 route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside,
+                      plasma=blood, conjugate=cyt,
                       bath=sinusoid, acid=tudca, gly_bath=gly_in, gly_acid=gudca,
                       tca_bath=tca_in, tca_acid=tca,
                       tcdca_bath=tcdca_in, tcdca_acid=tcdca,
