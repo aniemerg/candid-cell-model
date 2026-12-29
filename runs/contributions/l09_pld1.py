@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_pld2 import SurfaceHydrolysis, inner, pa, pip2, choline
 from runs.contributions.l05_ampk_eef2k import AMPKInput
 from runs.contributions.l05_gamma1 import active, atp_c, adp_c, amp
+from runs.contributions.l10_alpha2 import active as gamma3
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -33,6 +34,13 @@ class PLD1Activation(AMPKInput):
 basal = cell.stock(cytosol, "surface_pld1", U)
 marked = cell.stock(cytosol, "surface_pld1_s505p", U)
 parts: tuple[Component, ...] = (
+    # OmniPath Q9UGI9-Q13393. Compare the optional alpha2-beta1-
+    # gamma3 cohort with gamma1. Gamma3 is regulatory, alpha2 is
+    # catalytic. Assume comparable basal transfer and negligible
+    # AMP gain per PMID 26542978 at 5 mM ATP. Do not assume beta1
+    # predominates in muscle. Both trimer inputs default to zero.
+    PLD1Activation(trimer=gamma3, kinase=basal, marked=marked, signal=amp, boost=0,
+                   atp=atp_c, adp=adp_c).named("ampk_a2b1g3_pld1"),
     PLD1Activation(trimer=active, kinase=basal, marked=marked, signal=amp, boost=9,
                    atp=atp_c, adp=adp_c).named("ampk_a2b2g1_pld1"),
     *(PLD1Hydrolysis(active=s, substrate=inner, permissive=pip2, backbone=pa, head=choline,
