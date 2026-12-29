@@ -1,0 +1,65 @@
+"""Two SCAP cohorts compete for ER retention and shared COPII capacity.
+
+Preload er1 and er2 for a pulse. Compare each export.deliver.total to
+its input. Identical kinetics imply identical fractional export for
+simultaneous free pulses. Prior occupation of INSIG1 can break this
+symmetry. Empty pulses do not estimate background expression.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l11_copii import Budding, free
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+
+
+class ScapRetention(Component):
+    source = (
+        "R03 CPX-25747 and CPX-25750 Description (ECO:0005547). All (0) "
+        "multiplicities unresolved. Count one INSIG site per SCAP complex "
+        "as capacity units. PMID 15899885: in microsomes, sterol-dependent "
+        "inhibition of SEC23/24 binding requires INSIG1. Exclude retained "
+        "complexes from COPII. Assume buffered sterols, no INSIG turnover "
+        "during the pulse. High-sterol capture at unit INSIG is twice the "
+        "reference COPII capture hazard, with a five-T mean residence. "
+        "Both synthetic. Set both capture rates to zero for low sterol."
+    )
+    sites: Stock = reads_amount(U)
+    mobile: Stock = reads_amount(U)
+    retained: Stock = reads_amount(U)
+    capture = parameter(1.8 / (U * T), nonnegative=True)
+    release = parameter(0.2 / T, nonnegative=True)
+    hold = cycle(
+        rate=capture * sites * mobile,
+        per_cycle=[spend(1, sites), spend(1, mobile), form(1, retained)],
+    )
+    detach = cycle(
+        rate=release * retained,
+        per_cycle=[spend(1, retained), form(1, sites), form(1, mobile)],
+    )
+
+
+insig1 = cell.stock(cytosol, "er_insig1_available", U)
+er1 = cell.stock(cytosol, "er_srebf1_scap", U)
+held1 = cell.stock(cytosol, "insig1_srebf1_scap", U)
+loaded1 = cell.stock(cytosol, "copii_srebf1_scap", U)
+outbound1 = cell.stock(cytosol, "outbound_srebf1_scap", U)
+golgi1 = cell.stock(cytosol, "golgi_srebf1_scap", U)
+retain1 = ScapRetention(sites=insig1, mobile=er1, retained=held1).named("insig1_srebf1")
+export1 = Budding(
+    cargo=er1, capacity=free, loaded=loaded1, outbound=outbound1, arrived=golgi1,
+).named("export_srebf1")
+er2 = cell.stock(cytosol, "er_srebf2_scap", U)
+held2 = cell.stock(cytosol, "insig1_srebf2_scap", U)
+loaded2 = cell.stock(cytosol, "copii_srebf2_scap", U)
+outbound2 = cell.stock(cytosol, "outbound_srebf2_scap", U)
+golgi2 = cell.stock(cytosol, "golgi_srebf2_scap", U)
+retain2 = ScapRetention(sites=insig1, mobile=er2, retained=held2).named("insig1_srebf2")
+export2 = Budding(
+    cargo=er2, capacity=free, loaded=loaded2, outbound=outbound2, arrived=golgi2,
+).named("export_srebf2")
+parts: tuple[Component, ...] = (retain1, retain2, export1, export2)
+start: dict[Stock, Quantity] = {
+    insig1: 1 * U, er1: 0 * U, er2: 0 * U, held1: 0 * U, held2: 0 * U,
+    loaded1: 0 * U, loaded2: 0 * U, outbound1: 0 * U, outbound2: 0 * U,
+    golgi1: 0 * U, golgi2: 0 * U,
+}
