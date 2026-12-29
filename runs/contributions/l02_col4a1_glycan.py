@@ -14,8 +14,9 @@ by extent after merging into the common mature chain state.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l02_col4a1 import a1
+from runs.contributions.l02_col10_glycan import CollagenCapture
 from runs.contributions.l02_col6_glycan import (
-    AlternateGalactosylation, TypeSixGlycanCompletion, first, second, galactose, udp, loaded, spent,
+    TypeSixGlycanCompletion, first, second, galactose, udp, loaded, spent,
 )
 from runs.contributions.l03_collagen_iv import collagen
 
@@ -29,10 +30,18 @@ class AlphaOneGlycan(TypeSixGlycanCompletion):
 
 hyl = collagen("er_alpha1_hyl")
 gal_hyl = collagen("er_alpha1_gal_hyl")
-shared = dict(site=hyl, donor=galactose, product=gal_hyl, released=udp)
+# PMID 19075007. Transfer the type X encounter and escape rates
+# with the isoform-specific apparent UDP-Gal midpoints. Count one
+# alpha1 and one enzyme while held, including after UDP release.
+bound1, post1, bound2, post2 = complexes = tuple(
+    collagen("er_alpha1_" + label)
+    for label in ("hyl_colgalt1", "gal_hyl_colgalt1", "hyl_colgalt2", "gal_hyl_colgalt2")
+)
+shared = dict(site=hyl, donor=galactose, product=gal_hyl, udp=udp)
 parts: tuple[Component, ...] = (
-    AlternateGalactosylation(active=first, half=(18.7 / 20) * U, **shared).named("col4a1_colgalt1"),
-    AlternateGalactosylation(active=second, **shared).named("col4a1_colgalt2"),
+    CollagenCapture(free=first, held=bound1, modified=post1, **shared).named("col4a1_colgalt1"),
+    CollagenCapture(free=second, held=bound2, modified=post2, half=(33.5 / 20) * U,
+                    **shared).named("col4a1_colgalt2"),
     AlphaOneGlycan(site=hyl, intermediate=gal_hyl, ready=a1, loaded=loaded, spent=spent),
 )
-start: dict[Stock, Quantity] = {hyl: 0 * U, gal_hyl: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (hyl, gal_hyl, *complexes)}
