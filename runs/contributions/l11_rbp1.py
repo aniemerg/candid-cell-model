@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l01_pitpna import er_pc
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -68,7 +69,12 @@ ester = cell.stock(cytosol, "retinyl_ester", U)
 storage = RetinolHandoff(apo=apo, free=retinol, bound=bound, enzyme=lrat, pc=er_pc, lpc=lpc, ester=ester)
 supply = synthesis(lrat, 0.1 * U / T, source="Assume balanced ER delivery at 1 U.")
 loss = degradation(lrat, 0.1 / T, source="Assume lifetime ten times a unit transfer.")
-parts: tuple[Component, ...] = (storage, supply, loss)
+# The 2-acyl LPC declared here is drawn by the migration to the 1-acyl pool in
+# l01_lpc and, since R-HSA-1482612 was wired, by the lysophospholipase in
+# l10_lpc_sn2_hydrolysis, so the pool is contested and needs the one policy it
+# lacked. It lives here, where the stock is declared.
+parts: tuple[Component, ...] = (storage, supply, loss,
+                                Access(pool=lpc).named("er_2_acyl_lpc_access"))
 start: dict[Stock, Quantity] = {
     apo: 1 * U, retinol: 0 * U, bound: 0 * U, lrat: 1 * U, lpc: 0 * U, ester: 0 * U,
 }
