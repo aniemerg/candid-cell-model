@@ -54,8 +54,8 @@ reaction = PeroxisomalCoARecovery(thioesterase=acot4, thiolase=acaa1, succinyl=s
                                   shortened=shortened, acetyl=acetyl)
 parts: tuple[Component, ...] = (
     reaction,
-    *(synthesis(e, 0.05 * U / T, source="Assume balanced mature import as for HSD17B4.")
-      for e in (acot4, acaa1)),
+    synthesis(acot4, 0.05 * U / T, source="Assume balanced mature ACOT4 import as for HSD17B4."),
+    # l08_pts2 supplies ACAA1 through PEX7 and PEX5L.
     *(degradation(e, 0.05 / T, source="Borrow 20 T HSD17B4 lifetime.") for e in (acot4, acaa1)),
 )
 # Track only the new CoA cohort, with no accessible background assumed.
