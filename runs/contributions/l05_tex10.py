@@ -15,6 +15,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.nuclear_inventory import cell, nucleus
 from cellmodel import flow
 from runs.contributions import l05_processome as ss, l05_rpl31, l06_rpl27a, l06_gtpbp4
+from runs.contributions.l09_turnover import Access
 
 
 class RixosomeAssembly(Component):
@@ -62,7 +63,8 @@ reaction = RixosomeAssembly(
     ul15=l06_rpl27a.nuclear,
     particle=l06_gtpbp4.particle,
 )
-parts: tuple[Component, ...] = (reaction, )
+# Separation and l02_mdn1 marking both draw on assembled sets.
+parts: tuple[Component, ...] = (reaction, Access(pool=active).named("assembled_rixosome_access"))
 start: dict[Stock, Quantity] = {
     tex10: 0 * U,
     partners: 1 * U,
