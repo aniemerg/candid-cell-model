@@ -6,6 +6,7 @@ use separate WNT1 and WNT3A priming extents for ligand accounting.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l04_ccny import cyclin
 from runs.contributions.l03_lgr6 import engaged
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -58,6 +59,8 @@ docked = cell.stock(cytosol, "wnt_lrp6_primed_csnk1g1", U)
 parts: tuple[Component, ...] = (
     LrpPriming(cyclin=cyclin, free=free, active=active, receptor=engaged, primed=primed, ck1=ck1, docked=docked,
                double=double, axin=axin, retained=retained, atp=atp_c, adp=adp_c),
+    # Dissociation here and self-marking of cyclin Y in l09_ccny_degron both draw on the pair.
+    Access(pool=active).named("ccny_cdk14_access"),
     synthesis(free, 0 * U / T, source="Conditional G2/M pulse only."),
     synthesis(ck1, 0.1 * U / T, source="Assume unit membrane CK1 steady pool."),
     *(degradation(s, 0.1 / T, source="Borrow CDK16 10 T free lifetime.") for s in (free, ck1)),
