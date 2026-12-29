@@ -1,0 +1,54 @@
+"""P53597 paired with Q96I99, human NCBI Gene 8801, EC 6.2.1.4.
+
+l10_sucla2 owns the ATP-specific form of RHEA:17661. Resolve the
+distinct SUCLG1:SUCLG2 heterodimer using GDP instead of ADP in
+the TCA direction. Assume separate assembled cohorts. For a fixed
+alpha-subunit comparison redistribute initial capacity and supply
+between forms. Share succinyl-CoA, phosphate and free CoA. AK3 and
+MTO1 can recycle the GTP product, returning GDP.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l03_mto1 import gdp
+from runs.contributions.l03_pdk4 import coa
+from runs.contributions.l03_tmlhe import succinate
+from runs.contributions.l10_propionyl import succinyl
+from runs.contributions.l10_respiration import phosphate
+from runs.contributions.l12_mocs1 import gtp
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class GtpSynthesis(Component):
+    source = (
+        "Borrow l10_sucla2 CARDIOKIN1 forward approximation for a "
+        "matched comparison, including 2.26 U phosphate midpoint. "
+        "Assume 0.5 U GDP and 0.25 U succinyl-CoA midpoints and "
+        "1/T maximal turnover. No GDP-specific calibration."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    gdp: Stock = reads_amount(U)
+    gtp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    _loaded = enzyme * substrate / (0.25 * U + substrate)
+    convert = cycle(
+        rate=turnover * _loaded * gdp / (0.5 * U + gdp) * pi / (2.26 * U + pi),
+        per_cycle=[spend(1, substrate), spend(1, gdp), spend(1, pi),
+                   form(1, product), form(1, free), form(1, gtp)], publish_extent=True,
+    )
+
+
+active = cell.stock(matrix, "active_suclg1_suclg2", U)
+route = GtpSynthesis(enzyme=active, substrate=succinyl, product=succinate, free=coa,
+                     gdp=gdp, gtp=gtp, pi=phosphate)
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(active, 0.05 * U / T, source="Assume steady delivery of assembled GDP-specific ligase."),
+    degradation(active, 0.05 / T, source="Match 20 T SUCLA2 lifetime without mapping hours."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U}
