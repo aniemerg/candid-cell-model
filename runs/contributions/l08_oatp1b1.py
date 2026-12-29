@@ -71,12 +71,21 @@ Compare second glucuronidation after recapture versus direct MRP2
 export as sinusoidal diester varies. Count one bicarbonate per
 monoester returned and one glucuronate before further processing.
 
+MAR06132. Use physiological estrone sulfate and bicarbonate.
+PMC2788284 Table I, wild-type human OATP1B1 HEK293 uptake,
+Km 0.22 and 312 µM, Vmax 25 and 298 pmol/min/normalized mg.
+Use 100 µM/U as for OATP5A1. Partition total capacity in this
+ratio and assume other substrates see both modes equally.
+Compare bilirubin recapture as external sulfate ester varies.
+Track intact ester on both sides and one bicarbonate per uptake.
+
 At fixed bath pigment compare CAD substrate as transporter varies.
 Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
 space in this conditional comparison. No claim of red-cell uptake.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l08_oatp5a1 import external as e1s_out, internal as e1s
 from runs.contributions.l08_mrp2_pigment import blood, cyt, available, plasma
 from runs.contributions.l05_ca24g import cholate
 from runs.contributions.l09_turnover import Access
@@ -98,6 +107,10 @@ class PigmentCapture(Component):
     mono_out: Stock = reads_amount(U)
     mono_in: Stock = reads_amount(U)
     bmg_half = parameter(0.10 * U, within=(0.001, 1000))
+    hormone: Stock = reads_amount(U)
+    delivered: Stock = reads_amount(U)
+    tight = parameter(0.0022 * U, within=(0.0001, 1000))
+    weak = parameter(3.12 * U, within=(0.001, 1000))
     plasma: Stock = reads_amount(U)
     conjugate: Stock = reads_amount(U)
     bdg_half = parameter(0.28 * U, within=(0.001, 1000))
@@ -132,12 +145,20 @@ class PigmentCapture(Component):
     salt_half = parameter(5.2 * U, within=(0.001, 1000))
     half = parameter(0.22 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
-    _capacity = turnover * sites * bi / (1 * U + bi) / (
+    _load = (
         1 + mono_out / bmg_half + plasma / bdg_half + external / half + bath / salt_half + gly_bath / gly_half
         + tca_bath / tca_half
         + tcdca_bath / tcdca_half
         + gcdca_bath / gcdca_half
         + tdca_bath / tdca_half + ga_bath / ga_half + ca_bath / ca_half
+    )
+    _supply = turnover * sites * bi / (1 * U + bi)
+    _high = _supply * (25 / 323) / (_load + hormone / tight)
+    _low = _supply * (298 / 323) / (_load + hormone / weak)
+    _capacity = _high + _low
+    hormone_entry = cycle(
+        rate=_high * hormone / tight + _low * hormone / weak,
+        per_cycle=[move(1, hormone, delivered), move(1, bi, bo)], publish_extent=True,
     )
     recapture_mono = cycle(
         rate=_capacity * mono_out / bmg_half,
@@ -276,6 +297,7 @@ bile = cell.stock(cytosol, "canalicular_tudca", U)
 bsep = cell.stock(cytosol, "canalicular_abcb11", U)
 surface = cell.stock(cytosol, "sinusoidal_slco1b1", U)
 route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside,
+                      hormone=e1s_out, delivered=e1s,
                       plasma=blood, conjugate=cyt, mono_out=plasma, mono_in=available,
                       bath=sinusoid, acid=tudca, gly_bath=gly_in, gly_acid=gudca,
                       tca_bath=tca_in, tca_acid=tca,
