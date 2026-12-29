@@ -56,6 +56,8 @@ joint = cell.stock(cytosol, "ubap1_escrt_i_vps36_escrt_ii_ub_egfr", U)
 parts: tuple[Component, ...] = (
     Access(pool=early).named("ub_egfr_endosomal_access"),
     Access(pool=held).named("gga3_egfr_access"),
+    # ESCRT-II docking here and the direct exit in l09_vps28_egfr both draw on it.
+    Access(pool=sorted_cargo).named("l09_escrt_i_egfr_access"),
     GATOccupancy(adaptor=adaptor, cargo=early, held=held, enzyme=enzyme,
                  donor=charged, idle=e2, modified=modified).named("gga3_bind_egfr"),
     GgaHandoff(held=held, adaptor=adaptor, machinery=free, sorted_cargo=sorted_cargo,
