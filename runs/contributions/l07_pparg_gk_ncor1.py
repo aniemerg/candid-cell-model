@@ -29,10 +29,13 @@ ACSL1 and LIPE elements for the longer residence. Less glycerol
 kinase leaves more LIPE-released glycerol unphosphorylated and
 lowers glycerol 3-phosphate return at one ATP each.
 
-Assumed. A pair without corepressor is treated as competent, since
-the pair carries no ligand state. Ligand-driven and PGC-1alpha
-release (R-HSA-381309) are not resolved, and the fixed 2 T dock
-residence absorbs them. NCOR2 and HDAC3 are listed with NCOR1.
+Assumed. A pair without corepressor is treated as competent at a
+basal weight. Ligand-driven exchange of NCOR1 for p300
+(R-HSA-381309) is in l07_fabp4_pparg_gk. PGC-1alpha release is not
+resolved, and the fixed 2 T dock residence absorbs it.
+l07_pparg_corepressor separately holds the pair with NCOR1 in
+solution, off every element. Both holds draw the one NCOR1 pool.
+NCOR2 and HDAC3 are listed with NCOR1.
 SMRT:HDAC3 exists in l07_pp4 but its use here is not assigned, and
 no histone deacetylation is drawn. The 0.001 U element, the
 midpoint and the doubling limit are borrowed scales.
@@ -94,13 +97,15 @@ message, inactive = cytosolic = tuple(cell.stock(cytosol, key, U) for key in (
 supply, = (p for p in gk.parts if isinstance(p, pt.Synthesis) and p.protein.key == gk.active.key)
 # The pair and NCOR1 each have one policy with their owners
 # (l04_pparg_rxra, l07_setd5). Pair escape and the NCOR1 dock both draw
-# the occupied element, so its policy is here. The other stocks declared
-# here are each drawn by one component. No other control acts on the
-# glycerol kinase supply.
+# the occupied element, so its policy is here. No other control acts on
+# the glycerol kinase supply.
 parts: tuple[Component, ...] = (
     GkPairedSite(inhibitor=dimer, partner=site, bound=occupied).named("l07b_gk_pparg_site"),
     Access(pool=occupied).named("l07b_gk_pparg_occupied_access"),
     CorepressorDock(reader=ncor, free=occupied, bound=held).named("l07b_gk_pparg_ncor1_dock"),
+    # Dock release and the liganded exchange of l07_fabp4_pparg_gk both
+    # draw the docked element. Its one policy sits here with the owner.
+    Access(pool=held).named("l07b_gk_pparg_held_access"),
     GkOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
              available=occupied, message=message).named("l07b_gk_pparg_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_gk_pparg_message_decay"),
