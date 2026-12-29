@@ -39,13 +39,21 @@ class CompetitiveMethylation(Component):
     one: Stock = reads_amount(U)
     two: Stock = reads_amount(U)
     three: Stock = reads_amount(U)
+    nd1: Stock = reads_amount(U)
+    nd1_marked: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     limit = parameter(4 / T, nonnegative=True)
     access = share(donor, capacity=limit * donor, grant=proportional)
     # R-HSA-9937518. Count sites A333, A458 and A707 as exchangeable.
     # One donor per unoccupied site, no prescribed order or cooperativity.
-    _sites = trna + rrna + co1 + co2 + nd4l + 3 * zero + 2 * one + two
+    _sites = nd1 + trna + rrna + co1 + co2 + nd4l + 3 * zero + 2 * one + two
     _per_site = turnover * enzyme * donor / (1 * U + donor) / (1 * U + _sites)
+    # R-HSA-9937512, polyadenylated MT-ND1 A371.
+    mark_nd1 = cycle(
+        rate=_per_site * nd1,
+        per_cycle=[spend(1, nd1), spend(1, donor), form(1, nd1_marked), form(1, product)],
+        publish_extent=True,
+    )
     mark_leu = cycle(
         rate=_per_site * trna,
         per_cycle=[spend(1, trna), spend(1, donor), form(1, marked), form(1, product)],
@@ -94,7 +102,7 @@ class TemplateOutput(Component):
     source = (
         "Li et al., Mol Cell 68, 993-1005 (2017), human mitochondrial "
         "coding-region m1A and translational repression. Assume half "
-        "completion efficiency for A1472, A185 or A252, not a measured effect. "
+        "completion efficiency at each single site, not a measured effect. "
         "Borrow MRPS10 output per material unit with 1 U of each subunit "
         "and template. Assume rapid subunit reuse, insertion and buffered "
         "energy. The extra template cohort shares finite peptide material "
@@ -159,7 +167,11 @@ protein3 = cell.stock(matrix, "new_mt_nd4l_subunit", U)
 co3 = tuple(cell.stock(matrix, f"poly_a_mt_co3_m1a_{n}", U) for n in range(4))
 protein4 = cell.stock(matrix, "new_mt_co3_subunit", U)
 forms = dict(zip(("zero", "one", "two", "three"), co3))
+nd1 = cell.stock(matrix, "poly_a_mt_nd1", U)
+nd1_marked = cell.stock(matrix, "poly_a_mt_nd1_m1a371", U)
+nd1_protein = cell.stock(matrix, "new_mt_nd1_subunit", U)
 writer = CompetitiveMethylation(
+    nd1=nd1, nd1_marked=nd1_marked,
     enzyme=active, donor=sam, product=sah, trna=trna, marked=marked,
     rrna=rrna, particle=immature, nd4l=nd4l, nd4l_marked=nd4l_marked,
     **forms, co2=co2, co2_marked=co2_marked, co1=co1, modified=modified,
@@ -171,13 +183,19 @@ output2 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=co2, modified=co2
 output3 = TemplateOutput(ssu=small, lsu=mature_large, unmarked=nd4l, modified=nd4l_marked,
                          precursor=material, product=protein3).named("translate_mt_nd4l")
 output4 = Co3Output(ssu=small, lsu=mature_large, precursor=material, product=protein4, **forms)
+nd1_output = TemplateOutput(
+    ssu=small, lsu=mature_large, unmarked=nd1, modified=nd1_marked,
+    precursor=material, product=nd1_protein,
+).named("translate_mt_nd1")
 parts: tuple[Component, ...] = (
+    nd1_output,
     writer, output, output2, output3, output4, MaterialAccess(precursor=material),
     synthesis(active, 0.05 * U / T, source="Balance unit competent oligomer delivery."),
     degradation(active, 0.05 / T, source="Borrow METTL8 mean life of 20 T."),
 )
-# Template sum stays fixed. The eight methylation extents sum to SAH made here.
+# Template sum stays fixed. The methylation extents sum to SAH made here.
 start: dict[Stock, Quantity] = {
+    nd1: 0 * U, nd1_marked: 0 * U, nd1_protein: 0 * U,
     active: 1 * U, trna: 0 * U, marked: 0 * U, rrna: 0 * U,
     co1: 0 * U, modified: 0 * U, protein: 0 * U,
     co2: 0 * U, co2_marked: 0 * U, protein2: 0 * U,
