@@ -10,7 +10,14 @@ for slow hydrolysis without this pool. Fold RanBP-assisted breakup
 
 Assign an illustrative 2% of arriving molecules to initiator tRNA
 awaiting KEOPS, retaining other species in bulk. This split represents
-input composition, not template conversion or XPOT selectivity."""
+input composition, not template conversion or XPOT selectivity.
+
+Human-GEM MAR05149 and P23381 charging already use l06_wars1.empty.
+Route a fraction of remaining arrivals there before ternary capture.
+Human profiling (PMC10791582) motivates distinct anticodon pools.
+Use a replaceable 2% Trp share of noninitiators, comparable to one
+of roughly fifty decoding classes under a uniform approximation.
+No abundance measurement or reclassification of exported RNA."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
@@ -19,6 +26,7 @@ from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
 from runs.contributions.l05_tsen import eligible as extended
 from runs.contributions.l05_keops import substrate
+from runs.contributions.l06_wars1 import empty as trp_acceptor
 from runs.contributions.l08_ran_fusion import ran as ran_gdp, gap
 from runs.contributions.l10_nak import phosphate_c
 
@@ -32,6 +40,7 @@ class ExportinT(Component):
     gap: Stock = reads_amount(U)
     ran_gdp: Stock = reads_amount(U)
     arrivals: Stock = reads_amount(U)
+    trp: Stock = reads_amount(U)
     bulk: Stock = reads_amount(U)
     extended: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -42,6 +51,7 @@ class ExportinT(Component):
     hydrolysis = parameter(1 / (U * T), nonnegative=True)
     sorting = parameter(1 / T, nonnegative=True)
     fraction = parameter(0.02, within=(0, 1))
+    trp_share = parameter(0.02, within=(0, 1))
     access = share(arrivals, capacity=sorting * arrivals, grant=proportional)
     load = cycle(rate=binding * extended * receptor * ran_gtp,
                  per_cycle=[spend(1, extended), spend(1, receptor), spend(1, ran_gtp),
@@ -51,7 +61,9 @@ class ExportinT(Component):
                     per_cycle=[spend(1, docked), form(1, receptor), form(1, ran_gdp),
                                form(1, phosphate), form(1, arrivals)], publish_extent=True)
     initiator = flow(source=arrivals, target=substrate, rate=sorting * fraction * arrivals)
-    remainder = flow(source=arrivals, target=bulk, rate=sorting * (1 - fraction) * arrivals)
+    _other = sorting * (1 - fraction) * arrivals
+    tryptophan = flow(source=arrivals, target=trp, rate=trp_share * _other, publish_total=True)
+    remainder = flow(source=arrivals, target=bulk, rate=(1 - trp_share) * _other)
 
 
 receptor = cell.stock(nucleus, "free_xpot", U)
@@ -59,7 +71,7 @@ ran_gtp = cell.stock(nucleus, "ran_gtp", U)
 bound = cell.stock(nucleus, "xpot_ran_gtp_trna", U)
 docked = cell.stock(cytosol, "xpot_ran_gtp_trna", U)
 arrivals = cell.stock(cytosol, "trna_xpot_arrivals", U)
-bulk = cell.stock(cytosol, "exported_noninitiator_trna", U)
+bulk = cell.stock(cytosol, "exported_other_noninitiator_trna", U)
 reaction = ExportinT(
     receptor=receptor,
     ran_gtp=ran_gtp,
@@ -69,6 +81,7 @@ reaction = ExportinT(
     ran_gdp=ran_gdp,
     arrivals=arrivals,
     bulk=bulk,
+    trp=trp_acceptor,
     extended=extended,
     substrate=substrate,
     phosphate=phosphate_c,
