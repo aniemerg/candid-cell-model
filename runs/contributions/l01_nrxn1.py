@@ -26,5 +26,8 @@ parts: tuple[Component, ...] = (
     Access(pool=sites).named("lrrtm2_site_access"),
     LrrtmContact(receptor=free, sites=sites, occupied=contact).named("nrxn1_lrrtm2"),
     LrrtmContact(receptor=marked, sites=sites, occupied=phospho).named("phospho_nrxn1_lrrtm2"),
+    # Owner policy: contact release here and PSD-95 retention (l06_lrrtm2_dlg4) both take engaged contacts.
+    Access(pool=contact).named("nrxn1_lrrtm2_contact_access"),
+    Access(pool=phospho).named("phospho_nrxn1_lrrtm2_contact_access"),
 )
 start: dict[Stock, Quantity] = {sites: 0 * U, contact: 0 * U, phospho: 0 * U}
