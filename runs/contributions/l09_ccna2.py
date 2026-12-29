@@ -55,6 +55,9 @@ parts: tuple[Component, ...] = (
                    charged=apc.charged_s if i else apc.charged_c, idle=apc.ube2s if i else apc.ube2c)
       .named(f"apc_ccna2_add_{i+1}") for i in range(4)),
     RecoverCdk(complexed=released, kinase=cdk, tagged=tagged),
+    # USP37 in l09_usp37 strips the chain off the tagged cyclin beside the
+    # proteasome delivery below, so the pool needs one shared policy.
+    Access(pool=tagged).named("tagged_ccna2_access"),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_ccna2"),
     Process(bound=busy, free=free, products=products).named("process_ccna2"),
 )
