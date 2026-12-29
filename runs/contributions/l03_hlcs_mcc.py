@@ -36,5 +36,9 @@ route = MCCBiotinTransfer(ligase=active, complexed=bound, apo=apo, holo=sites, a
 parts: tuple[Component, ...] = (route,)
 # At fixed biotin move a subset of initial MCC sites to apo. Recovery
 # competes with PCCA and PC and redirects C5 away from GLYAT.
+# l08_mcc_assembly now also fills this pool from free MCCC1 and MCCC2
+# chains, so the start stays empty and apo arrives as finished
+# dodecamers, six carrier domains at a time. This transfer is the only
+# producer of biotinylated sites for l03_methylcrotonyl.
 # Count new bound biotin plus the three transfers against PPi release.
 start: dict[Stock, Quantity] = {apo: 0 * U}
