@@ -7,6 +7,7 @@ ER-associated lyase and cytosolic mevalonate chemistry separate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_pdk4 import acetyl_coa, coa
 from runs.contributions.l06_auh import hmg
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_oxct2 import acetoacetyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -44,6 +45,9 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional ketogenic cohort."),
     degradation(active, 0.1 / T, source="Borrow HMGCL mean lifetime 10 T."),
+    # Loss above and the SIRT5-reversible succinylation in l03b_sirt5_hmgcs2
+    # both draw on the active enzyme, so the owner carries one policy.
+    Access(pool=active).named("active_hmgcs2_access"),
 )
 # With OXCT2 absent, compare unit HMGCS2 vs none during C4 oxidation.
 # Each completed HMGCS2-HMGCL pair returns its acetyl-CoA and releases
