@@ -1,7 +1,10 @@
 """Q00059, PMID 24413562. Human mitochondrial initiation complex.
 Use a distinct accessible light-strand promoter cohort and one
 TFAM, POLRMT and TFB2M per occupied initiation site. Count early release separately from delivery of the Glu-ND6
-segment. No replication primer function assigned to short RNAs.
+segment. R-HSA-9986307 and PMID 27903899 support a stable
+TFAM-POLRMT complex on LSP. Select that recruitment order only.
+The low-nM affinity from purified binding does not set a rate
+in U. No replication primer function assigned to short RNAs.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_tfam import free
@@ -17,8 +20,8 @@ from runs.protein_turnover import degradation, synthesis
 
 class LightInitiation(Component):
     source = (
-        "Borrow TFAM packaging slopes. Lump polymerase and factor "
-        "recruitment at unit demand per T for unit stocks. Assume "
+        "Borrow TFAM packaging slopes. Separate polymerase and factor "
+        "recruitment at one T each at unit stocks. Assume "
         "one T to escape retaining promoter TFAM, then 2 T transit "
         "to MTERF1. Buffer elongation factors and nucleotide supply. "
         "Count only the Glu-ND6 segment passed during transit."
@@ -27,6 +30,7 @@ class LightInitiation(Component):
     tfam: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     polymerase: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     opener: Stock = reads_amount(U)
     complexed: Stock = reads_amount(U)
     elongating: Stock = reads_amount(U)
@@ -34,15 +38,18 @@ class LightInitiation(Component):
     transcript: Stock = reads_amount(U)
     binding = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.2 / T, nonnegative=True)
-    assembly = parameter(1 / (U * U * T), nonnegative=True)
     escape = parameter(1 / T, nonnegative=True)
     transit = parameter(0.5 / T, nonnegative=True)
     bind = cycle(rate=binding * site * tfam,
                  per_cycle=[move(1, site, occupied), spend(1, tfam)])
     leave = cycle(rate=release * occupied,
                   per_cycle=[move(1, occupied, site), form(1, tfam)])
-    recruit = cycle(rate=assembly * occupied * polymerase * opener,
-                    per_cycle=[move(1, occupied, complexed), spend(1, polymerase), spend(1, opener)])
+    recruit = cycle(rate=binding * occupied * polymerase,
+                    per_cycle=[move(1, occupied, docked), spend(1, polymerase)], publish_extent=True)
+    unbind = cycle(rate=release * docked,
+                   per_cycle=[move(1, docked, occupied), form(1, polymerase)])
+    open_lsp = cycle(rate=binding * docked * opener,
+                     per_cycle=[move(1, docked, complexed), spend(1, opener)], publish_extent=True)
     start_run = cycle(rate=escape * complexed,
                       per_cycle=[move(1, complexed, occupied), form(1, opener), form(1, elongating)])
     traverse = cycle(rate=transit * elongating,
@@ -76,6 +83,7 @@ class TefmElongation(Component):
                      publish_extent=True)
 
 
+docked = cell.stock(matrix, "tfam_lsp_polrmt", U)
 factor = cell.stock(matrix, "free_tefm_dimer", U)
 assisted = cell.stock(matrix, "tefm_light_elongating_polrmt", U)
 short = cell.stock(matrix, "short_light_strand_rna", U)
@@ -85,7 +93,8 @@ site, occupied, complexed, elongating = (
     )
 )
 parts: tuple[Component, ...] = (
-    LightInitiation(site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
+    Access(pool=docked).named("lsp_opening_access"),
+    LightInitiation(docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
                    short=short, late=approaching, transcript=primary),
@@ -98,8 +107,10 @@ parts: tuple[Component, ...] = (
     Access(pool=polrmt).named("polrmt_initiation_access"),
 )
 # Compare Glu processing and available polymerase as TFAM varies.
-# Site total includes occupied and complexed, each protecting one TFAM.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, complexed, elongating)}
+# Site total includes occupied, docked and complexed, each protecting
+# one TFAM. Limiting TFB2M can now withhold POLRMT from MRPL12
+# without making the Glu-ND6 transcript.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, complexed, elongating)}
 # Compare short RNA and Glu-ND6 output across TEFM amounts.
 # Each assisted state holds one POLRMT and two TEFM chains.
 start.update({factor: 1 * U, assisted: 0 * U, short: 0 * U})
