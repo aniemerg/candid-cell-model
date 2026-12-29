@@ -20,7 +20,7 @@ from runs.contributions import l04_cpsf6 as processing, l04_paxt as paxt, l04_to
 from runs.contributions import l04_u2af as splice, l09_srrt as cap
 from runs.contributions import l05_dtd1 as products, l10_exchange as energy
 from runs.contributions.l04_cfiim import dimer
-from runs.contributions.l04_cstf import hexamer
+from runs.contributions.l04_core_cpa import core
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -30,13 +30,11 @@ class DistalCleavage(Component):
         "recognition. Half-maximal stimulation by 1 U full-length "
         "RBBP6 and 1 T cleavage at that amount."
     )
-    enzyme: Stock = reads_amount(U)
+    complex_pool: Stock = reads_amount(U)
     cfii: Stock = reads_amount(U)
-    cfim: Stock = reads_amount(U)
     cbc: Stock = reads_amount(U)
     u2: Stock = reads_amount(U)
     early: Stock = reads_amount(U)
-    cstf: Stock = reads_amount(U)
     partial: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
@@ -44,40 +42,40 @@ class DistalCleavage(Component):
     cleaved: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     recognition = parameter(1 / (U * U * T), nonnegative=True)
-    # Effective core assembly at 0.1 U CF II and unit other factors.
-    binding = parameter(10 / (U * U * U * T), nonnegative=True)
+    # Assume one T for CF II recruitment at 0.1 U dimer.
+    binding = parameter(10 / (U * T), nonnegative=True)
     activity = parameter(2 / T, nonnegative=True)
     recognize = cycle(
         rate=recognition * precursor * cbc * u2,
         per_cycle=[move(1, precursor, early), spend(1, cbc), spend(1, u2)],
     )
+    association = parameter(1 / (U * T), nonnegative=True)
     recruit = cycle(
-        rate=binding * early * enzyme * cfim * cfii,
-        per_cycle=[move(1, early, partial), spend(1, enzyme), spend(1, cfim), spend(1, cfii)],
+        rate=association * early * complex_pool,
+        per_cycle=[move(1, early, partial), spend(1, complex_pool)],
         publish_extent=True,
     )
-    association = parameter(1 / (U * T), nonnegative=True)
-    stabilize = cycle(rate=association * partial * cstf,
-                      per_cycle=[move(1, partial, assembled), spend(1, cstf)])
+    stabilize = cycle(rate=binding * partial * cfii,
+                      per_cycle=[move(1, partial, assembled), spend(1, cfii)])
     cut = cycle(
         rate=activity * assembled * factor / (factor + 1 * U),
-        per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, enzyme), form(1, cstf),
-                   form(1, cfim), form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
+        per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, complex_pool),
+                   form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
     )
 
 
 rbbp6 = cell.stock(nucleus, "available_full_length_rbbp6", U)
 early = cell.stock(nucleus, "fos_capped_a_complex", U)
-partial = cell.stock(nucleus, "fos_cpa_before_cstf", U)
+partial = cell.stock(nucleus, "fos_cpa_before_cfii", U)
 assembled = cell.stock(nucleus, "fos_core_cpa_a_complex", U)
 cleaved = cell.stock(nucleus, "fos_distal_cut", U)
 fragment = cell.stock(nucleus, "fos_downstream_fragment", U)
 primer = cell.stock(nucleus, "fos_distal_a10", U)
 ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
-    DistalCleavage(enzyme=processing.complete, factor=rbbp6, precursor=locus.rna,
-                   cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, cstf=hexamer, assembled=assembled,
-                   cfii=dimer, cfim=processing.cfim, cleaved=cleaved, fragment=fragment),
+    DistalCleavage(complex_pool=core, factor=rbbp6, precursor=locus.rna,
+                   cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, assembled=assembled,
+                   cfii=dimer, cleaved=cleaved, fragment=fragment),
     processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,
                                     ready=ready, binder=paxt.pabpn1, atp=energy.atp_c,
                                     ppi=products.ppi).named("fos_papola"),
