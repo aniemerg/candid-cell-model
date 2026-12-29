@@ -5,7 +5,7 @@ pair separately across all consumers, allowing external NADH repair.
 Only this reduction direction is considered at low initial glycerate.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l05_txnrd1 as tx, l06_ldh4 as ld
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -20,7 +20,7 @@ class HydroxypyruvateReduction(Component):
         "assumed local 1 mM per U. One common site budget with competing "
         "cofactor saturation, equal turnover and low substrate occupancy. "
         "Buffer H+. Activity set to give 1/T at 1 U active sites with "
-        "saturating cofactor. NADPH allocation already owned by l05_spr."
+        "saturating cofactor. Reuse l10_phgdh NADH and l05_spr NADPH allocation."
     )
     sites: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -29,8 +29,6 @@ class HydroxypyruvateReduction(Component):
     p: Stock = reads_amount(U)
     oxidized_h: Stock = reads_amount(U)
     oxidized_p: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    allocation = share(h, capacity=ceiling * h, grant=proportional)
     activity = parameter(1 / (U * T), nonnegative=True)
     # Express both occupancy terms in NADH-equivalent U.
     preference = parameter(2.42 / 0.011, nonnegative=True)
