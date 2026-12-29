@@ -14,7 +14,17 @@ Compare NCC uptake at fixed resting SPAK and NCC with a WNK4 pulse
 and without it. Inward NCC flux raises chloride, suppressing further
 priming, and provides pump substrate. Existing WNK3 shares both SPAK
 states. Count retired active proteins in the phosphate balance.
+
+OPM-Q96J92-O95747. PMID 16083423 supports direct OXSR1
+activation by WNK4. Resolve only the effective Thr185 mark
+already counted in l05_wnk1. Reuse that module's 1/T priming,
+0.684 U recruitment and 0.52 U ATP scales from WNK1 as proxies
+for WNK4. Assume equal recruitment of SPAK and OXSR1. At fixed
+WNK4 and resting SPAK compare priming and sequential NCC marking
+through l05_oxsr1 as resting OXSR1 varies. One transferred phosphate
+per kinase, no second OXSR1 activation state.
 """
+from runs.contributions import l05_wnk1 as osr
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, spend, parameter, reads_amount
 from runs.contributions.l06_slc6a14 import chloride_in
 from runs.contributions.l08_wnk3 import idle, kinase
@@ -29,7 +39,7 @@ from runs.protein_turnover import degradation, synthesis
 class ChlorideFeedback(Component):
     source = (
         "Assume rapid inhibitory occupancy at 1 U cytosolic chloride "
-        "and negligible ligand depletion. Borrow WNK3 initial-rate "
+        "and negligible ligand depletion. Borrow WNK3 NCC marking "
         "scales. Assume 1/(U T) docking, 0.5/T dissociation and "
         "1/(U T) transfer from chloride-permissive complexes. "
         "Allow competition between dissociation and priming at 2/T. "
@@ -41,6 +51,8 @@ class ChlorideFeedback(Component):
     pair: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     spak: Stock = reads_amount(U)
+    osr_idle: Stock = reads_amount(U)
+    osr_active: Stock = reads_amount(U)
     dormant: Stock = reads_amount(U)
     ncc: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -65,6 +77,7 @@ wnk = cell.stock(cytosol, "competent_wnk4", U)
 dormant = cell.stock(cytosol, "unmarked_apical_slc12a3", U)
 docked = cell.stock(cytosol, "wnk4_spak_complex", U)
 route = ChlorideFeedback(wnk=wnk, pair=docked, chloride=chloride_in, resting=idle, spak=kinase,
+                         osr_idle=osr.idle, osr_active=osr.kinase,
                          dormant=dormant, ncc=active, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     route, Access(pool=docked).named("wnk4_spak_fates"),
