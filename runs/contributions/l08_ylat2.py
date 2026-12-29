@@ -12,6 +12,12 @@ arginine exported for lysine leaves both sodium pools unchanged.
 MAR05579 adds lysine:ornithine exchange. Compare ORC1 delivery
 when the external ornithine shared with CAT3 rises. Assume equal
 cation binding scales at each site and equal limiting turnover.
+MAR05832 adds alanine plus sodium for lysine. Borrow the 1 U
+alanine scale from ASCT2. Compare KARS1 charging against AARS1 at
+fixed external alanine, summing net cationic losses for Na gain.
+Use independent competition on the two faces and a shared sodium
+permission factor for neutral pairs. Assume cation occupancy can
+exclude a neutral ligand even during a transient sodium shortage.
 MAR07102 enables neutral histidine instead of leucine on either
 isoform. Assume a shared 2.01 U histidine midpoint by analogy to
 y+LAT2 leucine. Compare CARNS1 and ARG1 as bath leucine varies.
@@ -21,7 +27,7 @@ from runs.contributions.l06_arg1 import arginine
 from runs.contributions.l08_snat5 import his, bath as hist_out
 from runs.contributions.l08_cat1 import bath, lys_c, lys_out, ornithine, orn_outside
 from runs.contributions.l10_nak import sodium_in, sodium_out
-from runs.contributions.l11_lat2 import leucine, outside_leu
+from runs.contributions.l11_lat2 import leucine, outside_leu, alanine, outside_ala
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -41,6 +47,9 @@ def exchange_type(affinity: Quantity):
         lo: Stock = reads_amount(U)
         ni: Stock = reads_amount(U)
         no: Stock = reads_amount(U)
+        ali: Stock = reads_amount(U)
+        alo: Stock = reads_amount(U)
+        kal = parameter(1 * U, within=(0.001, 1000))
         oi: Stock = reads_amount(U)
         oo: Stock = reads_amount(U)
         ki: Stock = reads_amount(U)
@@ -52,8 +61,9 @@ def exchange_type(affinity: Quantity):
         kl = parameter(affinity, within=(0.001, 1000))
         kn = parameter(3 * U, within=(0.001, 1000))
         activity = parameter(1 / T, nonnegative=True)
-        _loaded = activity * carrier / (ka + ai + ao + oi + oo)
-        _available = _loaded / (1 + (li + lo) / kl + (hi + ho) / kh + (ki + ko) / ka)
+        _in = 1 + (ai + oi + ki) / ka + li / kl + hi / kh + ali / kal
+        _out = 1 + (ao + oo + ko) / ka + lo / kl + ho / kh + alo / kal
+        _available = activity * carrier / ka / _in / _out
         import_orn = cycle(rate=_available * oo * ki / ka,
                            per_cycle=[move(1, oo, oi), move(1, ki, ko)], publish_extent=True)
         export_orn = cycle(rate=_available * oi * ko / ka,
@@ -64,6 +74,10 @@ def exchange_type(affinity: Quantity):
                          per_cycle=[move(1, ao, ai), move(1, ki, ko)], publish_extent=True)
         _free = _available / (kn + ni + no)
         _scale = _free / kl
+        ala_entry = cycle(rate=_free * ki * alo * no / kal,
+                          per_cycle=[move(1, ki, ko), move(1, alo, ali), move(1, no, ni)], publish_extent=True)
+        ala_exit = cycle(rate=_free * ko * ali * ni / kal,
+                         per_cycle=[move(1, ko, ki), move(1, ali, alo), move(1, ni, no)], publish_extent=True)
         his_entry = cycle(rate=_free * ai * ho * no / kh,
                           per_cycle=[move(1, ai, ao), move(1, ho, hi), move(1, no, ni)], publish_extent=True)
         his_exit = cycle(rate=_free * ao * hi * ni / kh,
@@ -82,7 +96,8 @@ YLatExchange = exchange_type(2.01 * U)
 carrier = cell.stock(cytosol, "surface_slc7a6_4f2hc", U)
 route = YLatExchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
                      lo=outside_leu, ni=sodium_in, no=sodium_out, hi=his, ho=hist_out,
-                     ki=lys_c, ko=lys_out, oi=ornithine, oo=orn_outside)
+                     ki=lys_c, ko=lys_out, oi=ornithine, oo=orn_outside,
+                     ali=alanine, alo=outside_ala)
 supply = synthesis(carrier, 0 * U / T, source="Optional assembled surface pulse.")
 loss = degradation(carrier, 0.1 / T, source="Match CAT1 illustrative lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
