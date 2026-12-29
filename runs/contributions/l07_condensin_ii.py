@@ -16,6 +16,7 @@ short interval with assembly and subunit turnover unresolved.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l07_l3mbtl1 import h4k20me1
 from runs.contributions.l07_mis18 import renewal
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -34,4 +35,9 @@ class CondensinContact(Component):
 free = cell.stock(nucleus, "condensin_ii", U)
 held = cell.stock(nucleus, "condensin_ii_h4k20me1", U)
 start: dict[Stock, Quantity] = {free: 0.5 * U, held: 0 * U}  # Match initial L3MBTL1 for competition.
-parts: tuple[Component, ...] = (CondensinContact(free=free, tail=h4k20me1, held=held),)
+# The dock here and the RB1 contact in l05b_rb1_condensin both spend the
+# free cohort, so this pool needs one policy, kept with its declaration.
+parts: tuple[Component, ...] = (
+    CondensinContact(free=free, tail=h4k20me1, held=held),
+    Access(pool=free).named("condensin_ii_free_access"),
+)
