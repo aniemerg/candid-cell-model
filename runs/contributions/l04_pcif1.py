@@ -43,15 +43,18 @@ class CapMethylation(Component):
 active = cell.stock(nucleus, "active_pcif1", U)
 am = cell.stock(nucleus, "cap_first_am", U)
 m6am = cell.stock(nucleus, "cap_first_m6am", U)
+# Cargo at the cytoplasmic pore face still needs DDX19B release.
+plain_pore = cell.stock(cytosol, "cap_am_at_pore", U)
+marked_pore = cell.stock(cytosol, "cap_m6am_at_pore", U)
 plain = cell.stock(cytosol, "cap_first_am", U)
 marked = cell.stock(cytosol, "cap_first_m6am", U)
 writer = CapMethylation(
     active=active, substrate=am, modified=m6am, sam=pool.sam, sah=pool.sah,
-    plain_out=plain, marked_out=marked,
+    plain_out=plain_pore, marked_out=marked_pore,
 )
 parts: tuple[Component, ...] = (
     writer,
     synthesis(active, 0.025 * U / T, source="Assume effective nuclear PCIF1 supply."),
     degradation(active, 0.1 / T, source="Use the WMM renewal timescale."),
 )
-start: dict[Stock, Quantity] = {active: 0.25 * U, am: 0 * U, m6am: 0 * U, plain: 0 * U, marked: 0 * U}
+start: dict[Stock, Quantity] = {plain_pore: 0 * U, marked_pore: 0 * U, active: 0.25 * U, am: 0 * U, m6am: 0 * U, plain: 0 * U, marked: 0 * U}
