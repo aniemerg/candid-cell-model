@@ -88,16 +88,23 @@ class EnergyActivation(Component):
     abort = parameter(0.5 / T, nonnegative=True)
     activity = parameter(1 / (U * T), nonnegative=True)
     reset = parameter(0.1 / T, nonnegative=True)
+    # OmniPath Q9UGI9-O75385. PRKAG3 is regulatory within the
+    # alpha2 trimer. PMID 26542978 Fig 7, FLAG-tagged gamma variants
+    # at 5 mM ATP, reports little direct AMP activation for gamma3.
+    # Keep nucleotide protection in l10_alpha2 and make docking
+    # independent of additional AMP. Retain 1 T unit encounter
+    # from the gamma2 reference condition. No free gamma catalysis.
+    gamma3_binding = parameter(1 / (U * T), nonnegative=True)
     bind_alpha2 = cycle(
-        rate=capture * alpha2 * resting * signal / (signal + atp + adp + 0.5 * U),
-        per_cycle=[spend(1, alpha2), spend(1, resting), spend(1, signal), form(1, second)],
+        rate=gamma3_binding * alpha2 * resting,
+        per_cycle=[spend(1, alpha2), spend(1, resting), form(1, second)],
     )
     release_alpha2 = cycle(rate=abort * second,
-                           per_cycle=[spend(1, second), form(1, alpha2), form(1, signal), form(1, resting)])
+                           per_cycle=[spend(1, second), form(1, alpha2), form(1, resting)])
     prime_alpha2 = cycle(
         rate=activity * second * atp * (1 + facilitator / (half + facilitator)),
         per_cycle=[spend(1, second), spend(1, atp), form(1, intermediate),
-                   form(1, adp), form(1, alpha2), form(1, signal)], publish_extent=True)
+                   form(1, adp), form(1, alpha2)], publish_extent=True)
     associate = cycle(
         rate=capture * regulator * resting * signal / (signal + atp + adp + 0.5 * U),
         per_cycle=[spend(1, regulator), spend(1, resting), spend(1, signal), form(1, docked)],
@@ -115,7 +122,7 @@ class EnergyActivation(Component):
                   per_cycle=[spend(1, active), form(1, resting), form(2, pi)])
 
 
-second = cell.stock(cytosol, "ampk_alpha2_amp_ulk1_complex", U)
+second = cell.stock(cytosol, "ampk_alpha2_gamma3_ulk1_complex", U)
 pre_loop = cell.stock(cytosol, "ampk_primed_ulk1_before_t180", U)
 mapk15 = cell.stock(cytosol, "active_mapk15", U)
 docked = cell.stock(cytosol, "pampk_amp_ulk1_complex", U)
