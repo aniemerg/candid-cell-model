@@ -5,10 +5,10 @@ delivery with and without Cu-ATOX1. Include six Cu per loaded, secreted
 or cleared chain in the delivery balance. Keep GPI-CP supply separate.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend
 from runs.contributions.l02_atox import delivered
 from runs.contributions.l05_cp import ferric, ferrous, oxygen
-from runs.contributions.l06_cp_loop import precursor
+from runs.contributions.l05_cp_spc import modified as processed_cp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -17,10 +17,10 @@ class SolubleCP(Component):
     source = (
         "PMID 21518405 hepatocyte copper incorporation and secretion, "
         "PMID 10550686 human plasma CP six integral Cu. Assume the "
-        "translated cohort is soluble isoform and has reached late "
-        "secretory compartments. Lump metal insertion into one event "
+        "signal-cleaved, first-glycan soluble cohort undergoes rapid "
+        "remaining processing and transit to Golgi copper loading. Lump insertion "
         "linear in ATP7B-delivered Cu, one Cu per T at unit inputs. "
-        "Share precursor with loss up to two pools/T. Assume 1 T mean "
+        "Assume 1 T mean "
         "secretory delay and 10 T extracellular lifetime. Borrow l05_cp "
         "oxidation scale and RHEA:11148 with buffered protons and water."
     )
@@ -32,8 +32,6 @@ class SolubleCP(Component):
     fe2: Stock = reads_amount(U)
     fe3: Stock = reads_amount(U)
     o2: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(apo, capacity=ceiling * apo, grant=proportional)
     insertion = parameter(1 / (U * T), nonnegative=True)
     exit_rate = parameter(1 / T, nonnegative=True)
     clearance = parameter(0.1 / T, nonnegative=True)
@@ -53,7 +51,7 @@ class SolubleCP(Component):
 loaded = cell.stock(cytosol, "secretory_holo_soluble_cp", U)
 secreted = cell.stock(cytosol, "extracellular_soluble_holo_cp", U)
 cleared = cell.stock(cytosol, "cleared_soluble_holo_cp", U)
-route = SolubleCP(apo=precursor, cu=delivered, loaded=loaded, secreted=secreted,
+route = SolubleCP(apo=processed_cp, cu=delivered, loaded=loaded, secreted=secreted,
                   cleared=cleared, fe2=ferrous, fe3=ferric, o2=oxygen)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {loaded: 0 * U, secreted: 0 * U, cleared: 0 * U}
