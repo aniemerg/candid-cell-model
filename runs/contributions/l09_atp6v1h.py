@@ -13,7 +13,7 @@ from runs.contributions.l09_atp6v1c1 import partial
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class V1HRecruitment(Component):
@@ -35,7 +35,9 @@ scaffold = cell.stock(cytosol, "endosomal_v1_without_c_h", U)
 parts: tuple[Component, ...] = (
     V1HRecruitment(scaffold=scaffold, regulator=h, product=partial),
     Access(pool=h).named("atp6v1h_access"),
-    synthesis(h, 0 * U / T, source="Optional supplementary V1 cohort."),
+    # Supply now comes from translation of the MITF-M-driven message in
+    # l09_mitf_atp6v1h (R-HSA-9858916, PMID 26092939), which owns it; the
+    # former zero-rate input here is removed so there is one owner.
     degradation(h, 0.1 / T, source="Borrow C1 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {h: 0 * U, scaffold: 0 * U}
