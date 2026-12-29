@@ -128,7 +128,6 @@ parts: tuple[Component, ...] = (
     priming,
     Access(pool=aqr).named("aqr_ibc_access"),
     Access(pool=dhx16).named("dhx16_access"),
-    synthesis(aqr, 0.1 * U / T, source="Balanced assembly of AQR-containing IBC."),
     degradation(aqr, 0.1 / T, source="Borrow active DHX16 lifetime of 10 T."),
     synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
