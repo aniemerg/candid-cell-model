@@ -9,7 +9,7 @@ from runs.contributions.l10_etf import oxidized, radical
 from runs.contributions.l10_hsd17b10 import echs1
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import synthesis
 
 
 class IsobutyrylOxidation(Component):
@@ -51,7 +51,6 @@ loss = 0.693147 / (124.6485 * 6 * T)
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, loss * (1 * U), source="Balance unit FAD-loaded site supply."),
-    degradation(active, loss, source="Hepatocyte protein turnover proxy above."),
 )
 # At fixed isobutyryl input, lowering ETF restricts HIBCH supply.
 # One CoA remains attached through hydration until HIBCH release.
