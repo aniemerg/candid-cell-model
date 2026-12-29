@@ -1,0 +1,50 @@
+"""Q9NRK6 RHEA:82359, PMIDs 34011630 and 37041204.
+
+Follow finite biliverdin IX-alpha exported by inner membrane ABCB10.
+Assume fast outer membrane exit to the existing BLVRA pool. Each
+tetrapyrrole remains in matrix biliverdin, cytosolic biliverdin or
+bilirubin. Export spends matrix ATP. Reduction uses cytosolic NADPH.
+No mitochondrial heme oxidation source inferred.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l01_blvra import biliverdin
+from runs.contributions.l10_exchange import atp_m, adp_m
+from runs.contributions.l10_respiration import phosphate
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class BiliverdinExport(Component):
+    source = (
+        "PMID 23716676 ATPase Km 0.30 mM after liposome reconstitution "
+        "versus 0.18 mM without. Use 0.30 U at assumed 1 mM ATP/U as "
+        "a membrane proxy, not a biliverdin binding constant. Choose "
+        "1 U cargo midpoint and 1/T turnover per dimer like ABCB7. "
+        "Adopt the curated one ATP per export with buffered water and H+."
+    )
+    dimer: Stock = reads_amount(U)
+    inside: Stock = reads_amount(U)
+    outside: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    export = cycle(
+        rate=turnover * dimer * inside / (1 * U + inside) * atp / (0.30 * U + atp),
+        per_cycle=[spend(1, inside), spend(1, atp), form(1, outside), form(1, adp), form(1, pi)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(matrix, "active_abcb10_dimer", U)
+inside = cell.stock(matrix, "biliverdin_ix_alpha", U)
+route = BiliverdinExport(dimer=active, inside=inside, outside=biliverdin,
+                         atp=atp_m, adp=adp_m, pi=phosphate)
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(active, 0.05 * U / T, source="Assume steady insertion and assembly at 1 U."),
+    degradation(active, 0.05 / T, source="Borrow ABCB7 lifetime of 20 T without mapping hours."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U, inside: 0 * U}
