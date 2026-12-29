@@ -5,6 +5,7 @@ Each surface exchange moves one Na and one H in opposite directions.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_arap2 import active
 from runs.contributions.l08_nhe1 import SurfaceExchange
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_mct1 import h_in, h_out
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
@@ -50,6 +51,10 @@ internal, adaptor, bound, surface = (
 )
 parts: tuple[Component, ...] = (
     NheTraffic(internal=internal, adaptor=adaptor, bound=bound, arf=active, surface=surface),
+    # Policy declared with the stock, in this owner's file: the NHE5 binding
+    # above and the SCAMP1-SCAMP2 assembly in l11b_scamp1_scamp2 both draw on
+    # the free SCAMP2 pool.
+    Access(pool=adaptor).named("available_scamp2_access"),
     SurfaceExchange(carrier=surface, ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out).named("nhe5_exchange"),
     synthesis(internal, 0 * U / T, source="Optional neuronal delivery pulse."),
     degradation(internal, 0.1 / T, source="Borrow NHE1 lifetime for free recycling carrier."),
