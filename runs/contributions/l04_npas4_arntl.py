@@ -9,20 +9,22 @@ family, not this particular partner: that NPAS4 pairs with ARNTL is
 Reactome's annotation, and no affinity, stoichiometry or rate is
 given anywhere here.
 
-Reused stocks, nothing new. Free NPAS4 is the pool declared in
-l04_npas4_bdnf, with its one policy there, where it pairs with ARNT2
-and takes BDNF promoter I. Free ARNTL is the pool of l07_arntl, with
-its one policy there, which CLOCK pairing, the RORE route and the
-clock import and exchange steps draw on.
+Reused stocks, nothing new. NPAS4 is the translated pool of
+l06_npas4, made from the message that the REST-repressible element of
+l07_rest_npas4 templates and that miR-224 can capture; it also pairs
+with ARNT2 at BDNF promoter I in l04_npas4_bdnf, and its one policy
+sits with its owner. Free ARNTL is the pool of l07_arntl, with its
+one policy there, which CLOCK pairing, the RORE route and the clock
+import and exchange steps draw on.
 
 Model. One NPAS4 takes one free ARNTL into a reversible pair and
 both return on release. No promoter is given to this pair: its
 targets are not resolved here, so it acts as a sink that both sides
 feel.
 
-Which partner limits, and what sees it. NPAS4 is supplied only in an
-activity-induced cohort and starts absent, so it limits whenever it
-is present at all, and free ARNTL limits once NPAS4 exceeds it. The
+Which partner limits, and what sees it. NPAS4 arrives only through
+its own element and starts absent, so it limits whenever it is
+present at all, and free ARNTL limits once NPAS4 exceeds it. The
 competition runs both ways. On the NPAS4 side, every BMAL1 pair is
 one NPAS4 that is not making the ARNT2 heterodimer of
 l04_npas4_bdnf, so BDNF promoter I occupancy and the shared BDNF
@@ -41,7 +43,7 @@ other bHLH-PAS factors not resolved in this cell. Implemented
 without a run.
 """
 from cellmodel import Component, Quantity, Stock, U
-from runs.contributions.l04_npas4_bdnf import npas4
+from runs.contributions.l06_npas4 import protein as npas4
 from runs.contributions.l07_arntl import arntl
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.nuclear_inventory import cell, nucleus
@@ -57,8 +59,8 @@ class Npas4BmalPairing(NucleosomeContact):
 
 
 pair = cell.stock(nucleus, "npas4_arntl", U)
-# Free NPAS4 keeps its one policy in l04_npas4_bdnf and free ARNTL its
-# own in l07_arntl. The pair is drawn only by its own release.
+# Translated NPAS4 keeps its one policy in l06_npas4 and free ARNTL
+# its own in l07_arntl. The pair is drawn only by its own release.
 parts: tuple[Component, ...] = (
     Npas4BmalPairing(reader=npas4, free=arntl, bound=pair).named("l04_npas4_arntl_pairing"),
 )
