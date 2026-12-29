@@ -32,7 +32,7 @@ class VisceralAssembly(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
-    heads = share(head, capacity=limit * head, grant=proportional)
+    # l01_limch1 allocates the common phosphorylated heads.
     contacts = share(attached, capacity=limit * attached, grant=proportional)
     addition = parameter(0.6 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
