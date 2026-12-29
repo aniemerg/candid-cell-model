@@ -25,7 +25,7 @@ class NurrMask(BAF45Binding):
 
 
 class PitxExchange(Component):
-    source = "Assume stable PITX3 pulse with effective exchange matching SMRT capture and release."
+    source = "Assume effective exchange matching SMRT capture and release."
     silent: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     relieved: Stock = reads_amount(U)
