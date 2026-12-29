@@ -38,9 +38,31 @@ class OxaloacetateDecarboxylation(Component):
     )
 
 
+class FahdDimer(Component):
+    source = (
+        "R-HSA-9012016. Count one catalytic equivalent per "
+        "assembled pair with both sites pooled in the existing "
+        "turnover. Assume 0.2 U/T association at unit chain and "
+        "0.15/T dissociation, leaving 0.05 U/T for intact loss."
+    )
+    chain: Stock = reads_amount(U)
+    dimer: Stock = reads_amount(U)
+    binding = parameter(0.2 / (U * T), nonnegative=True)
+    release = parameter(0.15 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(dimer, capacity=ceiling * dimer, grant=proportional)
+    pair = cycle(rate=binding * chain * chain,
+                 per_cycle=[spend(2, chain), form(1, dimer)], publish_extent=True)
+    separate = cycle(rate=release * dimer,
+                     per_cycle=[spend(1, dimer), form(2, chain)], publish_extent=True)
+
+
+chain = cell.stock(matrix, "matrix_fahd1_monomer", U)
 active = cell.stock(matrix, "active_fahd1", U)
 reaction = OxaloacetateDecarboxylation(enzyme=active, oaa=oxaloacetate, pyruvate=substrate, gas=co2)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady delivery of mature matrix FAHD1.")
+supply = synthesis(chain, 0.1 * U / T, source="Replace two imported chains per retired dimer.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
-start: dict[Stock, Quantity] = {active: 1 * U}  # synthetic steady state
+parts: tuple[Component, ...] = (FahdDimer(chain=chain, dimer=active), reaction, supply, loss)
+start: dict[Stock, Quantity] = {chain: 1 * U, active: 1 * U}  # synthetic steady state
+# Compare citrate versus pyruvate at equal initial chain equivalents.
+# Only intact retirement removes two chains from the combined pool.
