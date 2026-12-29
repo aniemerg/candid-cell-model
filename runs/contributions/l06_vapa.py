@@ -166,3 +166,9 @@ parts += (
 # until release. Compare free miR-19a RISC across PTEN inputs.
 pten19, capture19 = pten_capture("mir19a", ready19)
 parts += (capture19, Access(pool=ready19).named("mir19a_risc_access"))
+
+# R-HSA-8948569, PMID 20577206. At fixed miR-19b vary sense PTENP1.
+# Each complex holds one distinguishable transcript but uses the same
+# finite guide supply. Count both complexes in AGO2 totals.
+pten19b, capture19b = pten_capture("mir19b", ready19b)
+parts += (capture19b, Access(pool=ready19b).named("mir19b_risc_access"))
