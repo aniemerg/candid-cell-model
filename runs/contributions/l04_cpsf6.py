@@ -7,7 +7,13 @@ supports basal cleavage without CFIm. Keep the CPSF73-containing
 nuclease separate from CFIm. Assume rapid reversible association
 represented by a saturating recruitment term with half-effect at 1 U.
 Assume both minor RNA cohorts are eligible, pooling 3' processing after
-joining, before export. No inference of alternative site identity.
+joining, before export. R-HSA-9970294 and PMID 29276085 motivate
+a tandem PAS comparison. Assume the basal term uses a proximal site
+and CFIm favors a distal site. Preserve the total hazard and pool
+upstream products with the same methyl state for PAPOLA. Site choice
+is recorded in distinct downstream fragments. Do not assume an effect
+on protein identity or mRNA stability. XRN2 consumes exposed fragments
+(Eaton et al. 2018), using the nuclear enzyme from ITS2 processing.
 
 At unit enzyme and CFIm assume 2/T effective cleavage, matching previous
 TREX-2 capture and leaving WMM able to compete for unmarked substrate.
@@ -19,9 +25,11 @@ Reserve CPSF activity implicitly during tailing. Free PABPN1 promotes
 extension by rapid exchange with the pool used by PAXT. The tail
 stays with the exported message. Rapid ATP and PPi exchange assumed. The factor cohort is closed over this pulse.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, flow, spend
 from runs.contributions import l04_minor_activation as minor, l04_wmm as wmm
 from runs.contributions import l04_paxt as paxt, l05_dtd1 as products, l10_exchange as energy
+from runs.contributions.l04_nol9 import xrn2
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -32,11 +40,16 @@ class EndProcessing(Component):
     factor: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
+    proximal: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     basal = parameter(1 / (U * T), nonnegative=True)
     extra = parameter(2 / (U * T), nonnegative=True)
+    short = cycle(
+        rate=basal * enzyme * precursor,
+        per_cycle=[spend(1, precursor), form(1, ready), form(1, proximal)], publish_extent=True,
+    )
     cleave = cycle(
-        rate=(basal + extra * factor / (factor + 1 * U)) * enzyme * precursor,
+        rate=extra * factor / (factor + 1 * U) * enzyme * precursor,
         per_cycle=[spend(1, precursor), form(1, ready), form(1, fragment)], publish_extent=True,
     )
 
@@ -45,17 +58,18 @@ cfim = cell.stock(nucleus, "cpsf6_cfim", U)
 enzyme = cell.stock(nucleus, "active_cpsf73_machinery", U)
 plain_ready = cell.stock(nucleus, "minor_plain_export_ready", U)
 marked_ready = cell.stock(nucleus, "minor_m6a_export_ready", U)
+proximal = cell.stock(nucleus, "minor_proximal_downstream_fragments", U)
 fragment = cell.stock(nucleus, "minor_downstream_fragments", U)
 plain_cut = cell.stock(nucleus, "minor_plain_cleaved", U)
 marked_cut = cell.stock(nucleus, "minor_m6a_cleaved", U)
 plain = EndProcessing(
-    enzyme=enzyme, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment,
+    enzyme=enzyme, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment, proximal=proximal,
 ).named("plain_end_processing")
 marked = EndProcessing(
-    enzyme=enzyme, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment,
+    enzyme=enzyme, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment, proximal=proximal,
 ).named("marked_end_processing")
 parts: tuple[Component, ...] = (
-    plain, marked,
+    plain, marked, Access(pool=wmm.tagged).named("marked_pas_access"),
     synthesis(enzyme, 0.1 * U / T, source="Assumed delivery and assembly of competent nuclease."),
     degradation(enzyme, 0.1 / T, source="Assumed lifetime tenfold longer than basal processing."),
 )
@@ -106,3 +120,24 @@ parts += (
 )
 start.update({papola: 1 * U, plain_cut: 0 * U, marked_cut: 0 * U,
               plain_primer: 0 * U, marked_primer: 0 * U})
+
+
+class FragmentDisposal(Component):
+    source = (
+        "Assume 1 T per fragment at unit XRN2 and low load as for ITS2. "
+        "Assume equal affinities and half saturation at 1 U total. "
+        "One clearance equivalent per downstream fragment, bases implicit."
+    )
+    enzyme: Stock = reads_amount(U)
+    short_utr: Stock = reads_amount(U)
+    long_utr: Stock = reads_amount(U)
+    digested: Stock = reads_amount(U)
+    activity = parameter(1 / T, nonnegative=True)
+    _hazard = activity * enzyme / (1 * U + short_utr + long_utr)
+    proximal_exit = flow(source=short_utr, target=digested, rate=_hazard * short_utr, publish_total=True)
+    distal_exit = flow(source=long_utr, target=digested, rate=_hazard * long_utr, publish_total=True)
+
+
+digested = cell.stock(nucleus, "minor_downstream_digested", U)
+parts += (FragmentDisposal(enzyme=xrn2, short_utr=proximal, long_utr=fragment, digested=digested),)
+start.update({proximal: 0 * U, digested: 0 * U})
