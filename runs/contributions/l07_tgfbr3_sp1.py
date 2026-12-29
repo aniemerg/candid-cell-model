@@ -53,7 +53,8 @@ rate here comes from a betaglycan measurement.
 
 What another component sees. Each occupied promoter withdraws one Sp1
 from the PDGFA promoter of l07_lrrfip1, where it competes with
-LRRFIP1, so PDGFA output falls as TGFBR3 occupancy rises. The new
+LRRFIP1, and from the CDH1 site of l07_sp1, so both fall as TGFBR3
+occupancy rises. The new
 message then feeds everything downstream of it: let-7a capture, which
 l06_elavl1 supplies and which withholds the message from initiation;
 a SEC61 translocon site and a committed ribosome from the shared
@@ -104,8 +105,8 @@ class Tgfbr3Output(MNTTemplate):
 
 vacant, bound = (cell.stock(nucleus, key, U) for key in ("tgfbr3_sp1_vacant", "tgfbr3_sp1"))
 inactive = cell.stock(cytosol, "tgfbr3_inactive_mrna", U)
-# Available Sp1 gained a second draw here, so its one policy was added
-# in its owner, l07_lrrfip1. The betaglycan message keeps its
+# Available Sp1 keeps its one policy, the available_sp1_access of
+# l07_sp1, which already shares it with the CDH1 and PDGFA sites. The betaglycan message keeps its
 # declaration and start in l06_tgfbr3, where its policy was added for
 # the decay below. The vacant element is drawn by Sp1 capture alone and
 # the occupied element by its release alone, so neither needs a policy.
