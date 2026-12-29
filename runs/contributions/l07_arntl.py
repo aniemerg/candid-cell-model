@@ -12,7 +12,7 @@ is implicit. Allocate up to 0.001 U of background Pol II weight.
 Supply 1 U competent sets with 1 U free CLOCK. Compare finite p300
 with and without competing sites. The induced transcript loads common
 ribosomes. CK2-modified BMAL1 enters the nucleus and pairs with CLOCK
-(CPX-3229) to supply l07_clock and l04_bmal1. Assume stable heterodimer
+(CPX-3229) to supply l07_clock and l04_bmal1. Allow reversible heterodimer exchange
 on the short observation window. Each dimer counts once against each
 partner, including any pre-existing active pulse.
 """
@@ -85,7 +85,7 @@ parts: tuple[Component, ...] = (
                 available=active, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("arntl_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=nascent).named("translate_arntl"),
-    # PER2 remains the representative of the shared PER family output.
+    # New BMAL1 can pair with either CLOCK or NPAS2.
     # Lower CK2 leaves new protein exposed to loss before pairing.
     Bmal1Entry(kinase=ck2.active, before=nascent, after=arntl, atp=ck2.atp_c, adp=ck2.adp_c),
     RemodelerAccess(pool=nascent).named("nascent_bmal1_access"),
