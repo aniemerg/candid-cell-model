@@ -63,6 +63,14 @@ class SpliceDemand(Component):
     tri: Stock = reads_amount(U)
     committed: Stock = reads_amount(U)
     loose: Stock = reads_amount(U)
+    # CPX-2391, PMC125249. Human HeLa extract depletion separates
+    # 110 kDa SART1-dependent spliceosome recruitment from particle
+    # integrity. Treat docking as concerted SART1 capture. Assume
+    # release on abort or stabilization, without resolving later
+    # residence. Compare 0.1 and 1 U for loose and committed particles.
+    # One SART1 per loose particle. PMID 35579278 hepatocyte totals
+    # (84,400 copies) do not determine free nuclear abundance in U.
+    sart1: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -76,15 +84,15 @@ class SpliceDemand(Component):
     release = parameter(0.5 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(loose, capacity=ceiling * loose, grant=proportional)
-    turnover = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / (U * U * T), nonnegative=True)
     use = cycle(
-        rate=turnover * tri * (actb + aldh2),
-        per_cycle=[spend(1, tri), form(1, loose)],
+        rate=turnover * sart1 * tri * (actb + aldh2),
+        per_cycle=[spend(1, tri), spend(1, sart1), form(1, loose)],
     )
-    abort = cycle(rate=release * loose, per_cycle=[spend(1, loose), form(1, tri)])
+    abort = cycle(rate=release * loose, per_cycle=[spend(1, loose), form(1, sart1), form(1, tri)])
     commit = cycle(
         rate=stabilize * kinase * loose * atp,
-        per_cycle=[spend(1, loose), spend(2, atp), form(1, committed), form(2, adp)],
+        per_cycle=[spend(1, loose), spend(2, atp), form(1, committed), form(1, sart1), form(2, adp)],
         publish_extent=True,
     )
 
@@ -125,6 +133,7 @@ class ParticleReturn(Component):
     )
 
 
+sart1 = cell.stock(nucleus, "available_sart1", U)
 loose = cell.stock(nucleus, "loose_major_tri_snrnp", U)
 kinase = cell.stock(nucleus, "active_prpf4b", U)
 pre_b = cell.stock(nucleus, "pre_b_committed_particles", U)
@@ -140,7 +149,7 @@ tri = cell.stock(nucleus, "u4_u6_u5", U)
 retained = cell.stock(nucleus, "cajal_u4_u6_u5", U)
 pairing = Pairing(chaperone=sart3, u6=u6, carried=carried, u4=u4, pair=pair)
 assembly = TriParticle(chaperone=sart3, pair=pair, u5=u5, tri=retained)
-demand = SpliceDemand(actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri,
+demand = SpliceDemand(sart1=sart1, actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri,
                       committed=pre_b, loose=loose, kinase=kinase, atp=atp_c, adp=adp_c)
 recovery = ParticleReturn(committed=pre_b, u4=u4, u5=u5, u6=u6, activated=activated,
                           helicase=helicase, atp=atp_c, adp=adp_c, phosphate=phosphate_c)
@@ -152,8 +161,9 @@ parts: tuple[Component, ...] = (
     degradation(helicase, 0.1 / T, source="Borrow nuclear DDX46 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
-    retained: 0 * U, loose: 0 * U, kinase: 1 * U,
+    sart1: 1 * U, retained: 0 * U, loose: 0 * U, kinase: 1 * U,
     activated: 0 * U, helicase: 1 * U,
     sart3: 1 * U, u4: 1 * U, u5: 1 * U, u6: 1 * U,
     carried: 0 * U, pair: 0 * U, tri: 0 * U, pre_b: 0 * U,
 }
+
