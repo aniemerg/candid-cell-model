@@ -6,12 +6,20 @@ sum of inside and outside inosine. Reverse the pulse to see competition
 with PNP for cytosolic inosine. MAR04985 adds ENBT1's guanine
 pool on each side. Compare HPRT1 salvage at fixed outside guanine
 while changing inosine. Count each purine independently.
+
+MAR04847. Include free adenine from MTAP. PMC3173155 compares
+human ENT2 nucleobase uptake in oocytes. Assume the same 1 mM
+proxy as guanine and the ENT2 concentration scale on both sides.
+APRT uses a different effective local scale. Compare AMP salvage
+and extracellular adenine at fixed MTAP as ENT2 varies. Sum both
+free pools plus adenine captured in AMP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l08_enbt1 import guanine, outside as guanine_out
 from runs.contributions.l09_ada2 import inside, outside
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_mtap import adenine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -27,6 +35,8 @@ class Ent2(Component):
     carrier: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     cyt: Stock = reads_amount(U)
+    ao: Stock = reads_amount(U)
+    ai: Stock = reads_amount(U)
     go: Stock = reads_amount(U)
     gi: Stock = reads_amount(U)
     # PMID 12006583 ENT2 oocyte nucleobase transport, reported 0.7-2.6
@@ -34,8 +44,10 @@ class Ent2(Component):
     kg = parameter(1 * U, within=(0.001, 1000))
     km = parameter(0.05 * U, within=(0.001, 1000))
     turnover = parameter(0.05 / T, nonnegative=True)
-    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi) / kg)
+    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi + ao + ai) / kg)
     hazard = _available / km
+    recover = flow(source=ao, target=ai, rate=_available * ao / kg, publish_total=True)
+    release = flow(source=ai, target=ao, rate=_available * ai / kg, publish_total=True)
     take_base = flow(source=go, target=gi, rate=_available * go / kg, publish_total=True)
     give_base = flow(source=gi, target=go, rate=_available * gi / kg, publish_total=True)
     enter = flow(source=bath, target=cyt, rate=hazard * bath, publish_total=True)
@@ -43,11 +55,13 @@ class Ent2(Component):
 
 
 carrier = cell.stock(cytosol, "surface_ent2", U)
-transport = Ent2(carrier=carrier, bath=outside, cyt=inside, go=guanine_out, gi=guanine)
+adenine_out = cell.stock(cytosol, "external_adenine", U)
+transport = Ent2(carrier=carrier, bath=outside, cyt=inside, go=guanine_out, gi=guanine,
+                 ai=adenine, ao=adenine_out)
 supply = synthesis(carrier, 0 * U / T, source="Optional pulse independent of ENT1.")
 loss = degradation(carrier, 0.05 / T, source="Borrow ENT1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (
     Access(pool=guanine_out).named("external_guanine_access"),
     transport, supply, loss, Access(pool=outside).named("external_inosine_access"),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U, adenine_out: 0 * U}
