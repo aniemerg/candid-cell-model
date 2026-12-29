@@ -6,6 +6,7 @@ Hepatocyte abundance and half-life (PMIDs 35579278, 29449567) do
 not calibrate this local fraction or the duration of T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_kalrn import inactive
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,6 +47,8 @@ remote, carrier, transit, shield, held = (
 parts: tuple[Component, ...] = (
     RacRedistribution(remote=remote, carrier=carrier, transit=transit,
                       available=inactive, shield=shield, held=held),
+    # One policy for mobile coronin 1C. l12_mical2_coro1c also draws on it.
+    Access(pool=carrier).named("mobile_coro1c_access"),
 )
 # Vary coronin at fixed remote RAC1 and TIAM1. Compare PAK3 occupancy.
 # Include remote, transit and held in GDP-RAC1 and their partners once.
