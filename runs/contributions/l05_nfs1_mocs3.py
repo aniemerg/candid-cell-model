@@ -17,7 +17,14 @@ hepatocyte abundance of 1.33e5 copies per cell (PMID 35579278, EV2
 Tab3 row 10462) and the half-lives of 51.3 and 50.7 hours (PMID
 29449567, Data 2 row 3009) are of record and are not mapped to U or T;
 the standing amount and lifetime here are the cell's usual assumed
-scales.
+scales. The cysteine half-saturation is not assumed: l03_nfs1, which
+models the separate matrix relay, records from this same reference a
+measured 434.75 micromolar L-cysteine Km for recombinant NFS1 in a
+sulfur-transfer study of cytosolic MOCS3, and says not to apply it to
+the assembled matrix machinery. That is exactly the reaction here, so
+the value is used, as 0.435 U at the 1 mM per U convention this cell
+uses for cytosolic small molecules. A different cysteine scale would
+move it.
 
 What limits the step: free cytosolic cysteine, which protein
 synthesis, glutathione synthesis through l06_cth and the taurine and
@@ -62,16 +69,18 @@ class CysteineDesulfuration(Component):
         "Reactome R-HSA-947514 with Q9Y697 and PMID 18650437. One "
         "cysteine gives one alanine and one sulfane sulfur to the "
         "acceptor pool, with the enzyme retained and its persulfide "
-        "intermediate absorbed. Assume 1/T turnover per enzyme with a "
-        "1 U half-saturation on cysteine, the scale l05_mocs3 uses for "
-        "its carriers. PLP and protons buffered."
+        "intermediate absorbed. Measured: 434.75 micromolar L-cysteine "
+        "Km for recombinant NFS1 in the cytosolic MOCS3 transfer, as "
+        "recorded in l03_nfs1 from the same reference, taken as 0.435 U "
+        "at 1 mM per U. Assumed: 1/T turnover per enzyme, since no "
+        "kcat is reported. PLP and protons buffered."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     residue: Stock = reads_amount(U)
     sulfane: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    half = parameter(1 * U, within=(0.001, 1000))
+    half = parameter(0.43475 * U, within=(0.001, 1000))
     desulfurate = cycle(
         rate=turnover * enzyme * substrate / (half + substrate),
         per_cycle=[move(1, substrate, residue), form(1, sulfane)],
