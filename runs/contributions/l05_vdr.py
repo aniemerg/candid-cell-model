@@ -33,5 +33,7 @@ parts: tuple[Component, ...] = (
     VitaminDContact(receptor=receptor, matrix=calcitriol, bound=occupied).named("vdr_ligation"),
     VitaminDContact(receptor=occupied, matrix=rxrb, bound=paired).named("vdr_rxrb_pair"),
     Access(pool=occupied).named("calcitriol_vdr_access"),
+    # Ligation here and PIAS4 marking in l10_vdr_sumo2 both draw on free VDR.
+    Access(pool=receptor).named("free_vdr_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
