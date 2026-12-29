@@ -31,6 +31,16 @@ class SurfaceExchange(Component):
     return_free = flow(source=surface, target=soluble, rate=departure * surface)
 
 
+class BeclinExchange(SurfaceExchange):
+    source = (
+        "R-HSA-5679266, PMID 20713597. ATG14-dependent ER targeting "
+        "of the Beclin complex. Assume prior priming, a competent "
+        "ATG14 subunit and reversible membrane residence until ULK "
+        "capture. Borrow ULK targeting 1/T and return 0.5/T without "
+        "inferring identical targeting factors."
+    )
+
+
 class Patch(Component):
     source = (
         "CPX-26575 GO:0052742. Active recruited VPS34 makes PI3P from "
@@ -94,6 +104,7 @@ enhanced = cell.stock(cytosol, "ulk1_bound_p_atg14_pi3kc3_c1", U)
 # Cytosolic leaflet, with no entry into the ER lumen. Include both
 # surface and both recruited states in the ULK balance. Priming phosphate
 # returns on patch recycling, independently of lipid incorporation.
+er_beclin = cell.stock(cytosol, "er_face_primed_beclin_pi3kc3_c1", U)
 surface = cell.stock(cytosol, "er_face_active_ulk1_complex", U)
 recruited = cell.stock(cytosol, "scaffold_bound_pi3kc3_c1", U)
 pi = cell.stock(cytosol, "initiation_patch_pi", U)
@@ -102,13 +113,15 @@ pi3p = cell.stock(cytosol, "initiation_patch_pi3p", U)
 # and client together. l09_wipi2 moves the lipid to incorporated.
 waiting = cell.stock(cytosol, "pi3p_loaded_cargo_patch", U)
 incorporated = cell.stock(cytosol, "loaded_membrane_pi3p", U)
-patch = Patch(enhanced=enhanced, scaffold=surface, phosphate=phosphate_c, primed=u.primed, recruited=recruited, site=u.site,
+patch = Patch(enhanced=enhanced, scaffold=surface, phosphate=phosphate_c, primed=er_beclin, recruited=recruited, site=u.site,
               pi=pi, pi3p=pi3p, client=u.client, clustered=waiting,
               atp=atp_c, adp=adp_c)
 # Only free scaffold enters the NEDD4L route. The finite preassembled site
 # cohort has no replenishment during the pulse. PI + PI3P + loaded patches + incorporated
 # stays fixed when comparing association rates at equal initial lipid.
 parts: tuple[Component, ...] = (
+    BeclinExchange(soluble=u.primed, surface=er_beclin),
+    p.Access(pool=er_beclin).named("er_primed_beclin_access"),
     p.Access(pool=recruited).named("basal_atg14_access"),
     p.Access(pool=enhanced).named("phospho_atg14_access"),
     p.Access(pool=u.client).named("bulk_autophagy_client_access"),
@@ -116,4 +129,4 @@ parts: tuple[Component, ...] = (
     p.Access(pool=surface).named("er_ulk_access"),
     SurfaceExchange(soluble=u.kinase, surface=surface), patch,
 )
-start: dict[Stock, Quantity] = {enhanced: 0 * U, waiting: 0 * U, surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
+start: dict[Stock, Quantity] = {er_beclin: 0 * U, enhanced: 0 * U, waiting: 0 * U, surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
