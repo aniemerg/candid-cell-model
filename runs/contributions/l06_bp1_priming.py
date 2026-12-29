@@ -22,9 +22,17 @@ class EarlyCapPriming(Component):
     single: Stock = reads_amount(U)
     primed: Stock = reads_amount(U)
     mtor: Stock = reads_amount(U)
+    deptor: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
-    _rate = bp.route.activity * mtor * atp
+    # eLife 68799 Fig 3c, recombinant DEPTOR reduced Thr37/46
+    # phosphorylation 60-70%. Borrow midpoint at saturation only.
+    # Rapid binding with inhibitor in excess, assumed half effect at
+    # 1 U locally available DEPTOR. No loss of assembled mTORC1.
+    # Compare downstream Thr70 at equal mTORC1 and cap supply.
+    inhibition = parameter(0.65, within=(0, 1))
+    _residual = 1 - inhibition * deptor / (1 * U + deptor)
+    _rate = bp.route.activity * mtor * atp * _residual
     occupy = cycle(rate=bp.route.association * cap * inhibitor,
                    per_cycle=[move(1, inhibitor, bound), spend(1, cap)])
     escape = cycle(rate=bp.route.off * bound, per_cycle=[move(1, bound, inhibitor), form(1, cap)])
@@ -36,8 +44,10 @@ class EarlyCapPriming(Component):
 free = cell.stock(cytosol, "unprimed_eif4ebp1", U)
 bound = cell.stock(cytosol, "map1b_eif4e_unprimed_4ebp1", U)
 single = cell.stock(cytosol, "map1b_eif4e_one_p_4ebp1", U)
+# Fixed available inhibitor during the short priming pulse.
+deptor = cell.stock(cytosol, "lysosome_accessible_deptor", U)
 parts: tuple[Component, ...] = (
     EarlyCapPriming(inhibitor=free, cap=bp.cap, bound=bound, single=single,
-                    primed=bp.bound, mtor=bp.mtor, atp=bp.atp_c, adp=bp.adp_c),
+                    primed=bp.bound, deptor=deptor, mtor=bp.mtor, atp=bp.atp_c, adp=bp.adp_c),
 )
-start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U, single: 0 * U}
+start: dict[Stock, Quantity] = {deptor: 0 * U, free: 0 * U, bound: 0 * U, single: 0 * U}
