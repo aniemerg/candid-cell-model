@@ -19,26 +19,31 @@ from runs.protein_turnover import synthesis, degradation
 class Activation(Component):
     source = (
         "Assume one ATP to AMP and PPi per activation, with no abort. "
-        "Pool ATG3 transfer for LC3, and ATG10 transfer plus ATG5 and "
-        "ATG16L1 recruitment for ATG12. Assume excess downstream partners. "
+        "ATG3 remains implicit for LC3. Resolve ATG10 for ATG12. "
         "Equal assumed 1 T activation and transfer times at unit inputs "
         "isolate competition without assigning a preferred substrate."
     )
     site: Stock = reads_amount(U)
     modifier: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     nucleotide: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
     efficiency = parameter(1 / (U * U * T), nonnegative=True)
-    transfer = parameter(1 / T, nonnegative=True)
     load = cycle(
         rate=efficiency * site * modifier * atp,
         per_cycle=[spend(1, site), spend(1, modifier), spend(1, atp),
                    form(1, occupied), form(1, nucleotide), form(1, diphosphate)],
         publish_extent=True,
     )
+
+
+class LC3Transfer(Component):
+    source = "Assume ATG3 excess for the 1/T effective transfer."
+    site: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    transfer = parameter(1 / T, nonnegative=True)
     handoff = cycle(
         rate=transfer * occupied,
         per_cycle=[spend(1, occupied), form(1, site), form(1, product)],
@@ -46,19 +51,46 @@ class Activation(Component):
     )
 
 
+class ATG10Transfer(Component):
+    source = (
+        "Reactome R-HSA-5681999 and PMID 16963840, mammalian conjugation. "
+        "One ATG12 thioester passes from E1 to E2 without another ATP. "
+        "Assume handoff matches LC3 at unit E2. Lump transfer to ATG5 "
+        "and ATG16L1 recruitment at 1/T assuming both in excess."
+    )
+    e1: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    e2: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    ligase: Stock = reads_amount(U)
+    exchange = parameter(1 / (U * T), nonnegative=True)
+    discharge = parameter(1 / T, nonnegative=True)
+    handoff = cycle(rate=exchange * donor * e2,
+                    per_cycle=[spend(1, donor), spend(1, e2), form(1, e1), form(1, charged)])
+    conjugate = cycle(rate=discharge * charged,
+                      per_cycle=[spend(1, charged), form(1, e2), form(1, ligase)])
+
+
+atg10 = cell.stock(cytosol, "free_atg10", U)
+loaded10 = cell.stock(cytosol, "atg10_atg12", U)
 site = cell.stock(cytosol, "free_atg7_sites", U)
 lc3 = cell.stock(cytosol, "activation_ready_lc3", U)
 bound8 = cell.stock(cytosol, "atg7_lc3", U)
 bound12 = cell.stock(cytosol, "atg7_atg12", U)
-activate8 = Activation(site=site, modifier=lc3, occupied=bound8, product=ph.charged,
+activate8 = Activation(site=site, modifier=lc3, occupied=bound8,
                        atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_lc3")
-activate12 = Activation(site=site, modifier=ph.precursor, occupied=bound12, product=ph.active,
+activate12 = Activation(site=site, modifier=ph.precursor, occupied=bound12,
                         atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
+    LC3Transfer(site=site, occupied=bound8, product=ph.charged),
+    ATG10Transfer(e1=site, donor=bound12, e2=atg10, charged=loaded10, ligase=ph.active),
+    Access(pool=atg10).named("atg10_access"),
+    synthesis(atg10, 0.1 * U / T, source="Assume twice the shared E1 site supply."),
+    degradation(atg10, 0.1 / T, source="Borrow free E1 lifetime, charged E2 protected."),
     activate8, activate12, Access(pool=site).named("atg7_access"),
     synthesis(site, 0.05 * U / T, source="Assume replacement at 0.5 U free sites."),
     degradation(site, 0.1 / T, source="Assume 10 T free lifetime, occupied sites protected."),
 )
 # Synthetic pulse matching the initial ATG3 charge. Site plus both
 # intermediates changes only through effective supply and loss.
-start: dict[Stock, Quantity] = {site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U}
+start: dict[Stock, Quantity] = {atg10: 1 * U, loaded10: 0 * U, site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U}
