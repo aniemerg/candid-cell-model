@@ -1,6 +1,12 @@
 """Q7Z478 RHEA:13065, PMID 19109895 and PMC2799747 Fig 4.
 Mammalian reconstitution and cellular polysome shifts support a
 DHX29-sensitive CDC25C leader. Supply a conditional mature message.
+Q04637 and PMC1880881 motivate a cap-associated eIF4G1 scaffold
+linking eIF4E and eIF3. Treat the shared unresolved scaffold as
+eIF4G1 after excluding explicitly supplied eIF4G3. Borrow MAP1B
+cap-partner rates for both binding steps. Assume eIF4A permissive
+and both partners retained until scan completion. Reopening exposes
+the message to decay and returns eIF4E to compete with H1.0 export.
 Each scan occupies one template, a ribosome equivalent (reserved
 60S), ready eIF2 and one eIF3 scaffold. Return the template on commitment. Count one
 effective ATP per assisted scan as a lower-resolution assumption.
@@ -13,6 +19,8 @@ CDC25C product is a newly translated chain before activation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions import translation as tr
+from runs.contributions.l04_h10_export import factor
+from runs.contributions.l05_cap import scaffold, CapPartner
 from runs.contributions.l05_eif3e import assembled
 from runs.contributions.l05_exchange import ready, spent
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -20,6 +28,13 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class TemplateAccess(Component):
+    source = "Bound cap states and free eIF4E share a 2/T access scale."
+    pool: Stock = reads_amount(U)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=limit * pool, grant=proportional)
 
 
 class StructuredLeader(Component):
@@ -55,11 +70,18 @@ class StructuredLeader(Component):
 active = cell.stock(cytosol, "active_dhx29", U)
 message = cell.stock(cytosol, "cdc25c_mrna", U)
 inactive = cell.stock(cytosol, "inactive_cdc25c_mrna", U)
+capped = cell.stock(cytosol, "cdc25c_eif4e", U)
+licensed = cell.stock(cytosol, "cdc25c_eif4e_eif4g1", U)
 scanning = cell.stock(cytosol, "cdc25c_scanning", U)
 engaged = cell.stock(cytosol, "cdc25c_ribosomes", U)
 product = cell.stock(cytosol, "cdc25c_new", U)
 parts: tuple[Component, ...] = (
-    StructuredLeader(enzyme=active, eif3=assembled, message=message, free=tr.free, ready=ready,
+    TemplateAccess(pool=message).named("cdc25c_available"),
+    TemplateAccess(pool=factor).named("cdc25c_eif4e_access"),
+    TemplateAccess(pool=capped).named("cdc25c_cap_access"),
+    CapPartner(cap=message, partner=factor, occupied=capped).named("cdc25c_cap"),
+    CapPartner(cap=capped, partner=scaffold, occupied=licensed).named("cdc25c_bridge"),
+    StructuredLeader(enzyme=active, eif3=assembled, message=licensed, free=tr.free, ready=ready,
                      spent=spent, scanning=scanning, engaged=engaged,
                      atp=atp_c, adp=adp_c, pi=phosphate_c),
     tr.MessageDecay(message=message, inactive=inactive).named("cdc25c_decay"),
@@ -71,5 +93,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, message: 0 * U, inactive: 0 * U, scanning: 0 * U,
-    engaged: 0 * U, product: 0 * U,
+    capped: 0 * U, licensed: 0 * U, engaged: 0 * U, product: 0 * U,
 }
