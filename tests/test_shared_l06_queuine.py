@@ -3,6 +3,7 @@ import pytest
 from cellmodel import T, U
 from runs import accessibility as ac, expression_inventory as ex, shared_cell as sc
 from runs.contributions import l06_queuine as q, translation as tr
+from runs.contributions.l06_eef2 import bound
 from tests.test_shared_cell import amount, settled
 
 
@@ -24,5 +25,5 @@ def test_modified_trna_shortens_wait_for_shared_ribosomes():
             assert modified + amount(result, q.queuine, t) == pytest.approx(0.5)
             assert modified == pytest.approx(amount(result, q.guanine, t))
             assert amount(result, q.tgt, t) == amount(result, q.tgt, 0)
-            stocks = (q.engaged, tr.free, tr.aldh2_engaged)
+            stocks = (q.engaged, q.ready, bound, tr.free, tr.aldh2_engaged)
             assert sum(amount(result, s, t) for s in stocks) == pytest.approx(1)

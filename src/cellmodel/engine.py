@@ -2273,13 +2273,33 @@ class Engine:
         def state(offset: Fraction) -> Values:
             return self.snapshot(_shifted(start, slope, offset), mode)
 
-        base, one, two = state(Fraction(0)), state(eps), state(2 * eps)
+        probes: tuple[Values, Values, Values] | None = None
         unsure = set(branch.approx) | tainted
         roots: list[tuple[Fraction, str, bool]] = []
         for tracked in self._margins(branch, mode):
+            # A raw stock on a constant-slope stretch is already an exact
+            # line. Its floor is the stock itself. Use its slope directly,
+            # avoiding three whole-cell snapshots just to recover that line.
+            key = tracked.owner
+            if tracked.floor and key not in self.recovered:
+                if key not in moving or key in integrated:
+                    continue
+                amount = start.get(key)
+                if not isinstance(amount, Quantity):
+                    continue
+                sure = branch.now_exact and key not in unsure
+                if not sure:
+                    self._uncertain(branch, key)
+                rise = slope[key]
+                if (amount.value > 0 and rise < 0) or (amount.value < 0 and rise > 0):
+                    roots.append((-amount.value / rise, key, sure))
+                continue
             reads = self._through(tracked.margin.reads, mode)
             if reads & integrated or not reads & moving:
                 continue
+            if probes is None:
+                probes = state(Fraction(0)), state(eps), state(2 * eps)
+            base, one, two = probes
             value = tracked.margin.value
             assert value is not None
             g0, g1, g2 = value(base), value(one), value(two)
