@@ -1,4 +1,4 @@
-"""Human-GEM MAR08112-13, MAR07909, MAR07911 and MAR07913. Q05932 mitochondrial FPGS, separate
+"""Human-GEM MAR08112-14, MAR07909, MAR07911 and MAR07913. Q05932 mitochondrial FPGS, separate
 from the cytosolic cohort in l06_fpgs. Treat the MTO1-derived
 DHF pulse as monoglutamate. Track retention and glutamate demand
 without assuming that a pentaglutamate is available to enzymes
@@ -31,6 +31,7 @@ class MatrixLigation(Component):
     four: Stock = reads_amount(U)
     five: Stock = reads_amount(U)
     six: Stock = reads_amount(U)
+    seven: Stock = reads_amount(U)
     f1: Stock = reads_amount(U)
     f2: Stock = reads_amount(U)
     f3: Stock = reads_amount(U)
@@ -43,7 +44,7 @@ class MatrixLigation(Component):
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _available = (turnover * enzyme * donor / (1 * U + donor) * atp / (1 * U + atp)
-                  / (1 * U + one + two + three + four + five + f1 + f2 + f3 + f4 + f5 + f6))
+                  / (1 * U + one + two + three + four + five + six + f1 + f2 + f3 + f4 + f5 + f6))
     step1 = cycle(rate=_available * one,
                   per_cycle=[move(1, one, two), spend(1, donor),
                              move(1, atp, adp), form(1, pi)], publish_extent=True)
@@ -58,6 +59,9 @@ class MatrixLigation(Component):
                              move(1, atp, adp), form(1, pi)], publish_extent=True)
     step5 = cycle(rate=_available * five,
                   per_cycle=[move(1, five, six), spend(1, donor),
+                             move(1, atp, adp), form(1, pi)], publish_extent=True)
+    step6 = cycle(rate=_available * six,
+                  per_cycle=[move(1, six, seven), spend(1, donor),
                              move(1, atp, adp), form(1, pi)], publish_extent=True)
     # Assume MTHFD2L output enters as 10-formyl-THF monoglutamate.
     extend1 = cycle(rate=_available * f1,
@@ -81,19 +85,19 @@ class MatrixLigation(Component):
 
 
 active = cell.stock(matrix, "active_fpgs", U)
-two, three, four, five, six = (cell.stock(matrix, f"dhf_glu{n}", U) for n in range(2, 7))
+two, three, four, five, six, seven = (cell.stock(matrix, f"dhf_glu{n}", U) for n in range(2, 8))
 f2, f3, f4, f5, f6, f7 = (cell.stock(matrix, f"ten_formyl_thf_glu{n}", U) for n in range(2, 8))
 parts: tuple[Component, ...] = (
     MatrixLigation(enzyme=active, donor=glutamate, one=dhf, two=two, three=three, four=four,
                    f1=formyl, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6, f7=f7,
-                   five=five, six=six, atp=atp_m, adp=adp_m, pi=phosphate),
+                   five=five, six=six, seven=seven, atp=atp_m, adp=adp_m, pi=phosphate),
     Access(pool=formyl).named("matrix_ten_formyl_thf_access"),
     synthesis(active, 0.05 * U / T, source="Assume balanced import at one U matrix sites."),
     degradation(active, 0.05 / T, source="Borrow cytosolic FPGS free lifetime."),
 )
-# Newly bound glutamate = two + f2 + 2*(three + f3) + 3*(four + f4) + 4*(five + f5) + 5*(six + f6) + 6*f7.
+# Newly bound glutamate = two + f2 + 2*(three + f3) + 3*(four + f4) + 4*(five + f5) + 5*(six + f6) + 6*(seven + f7).
 # At equal MTHFD2L input, FPGS diverts the short donor from MTFMT.
 # Track longer tails as retained C1 carriers without assigning MTFMT affinity.
 # This amount also counts ATP spent and glutamate diverted from EARS2.
-start: dict[Stock, Quantity] = {active: 1 * U, two: 0 * U, three: 0 * U, four: 0 * U, five: 0 * U, six: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, two: 0 * U, three: 0 * U, four: 0 * U, five: 0 * U, six: 0 * U, seven: 0 * U}
 start.update({tail: 0 * U for tail in (f2, f3, f4, f5, f6, f7)})
