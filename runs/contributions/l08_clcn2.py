@@ -7,6 +7,7 @@ to SLC6A14 with and without the channel at fixed total chloride.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
 from runs.contributions.l08_glut1 import downhill
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -42,6 +43,8 @@ opened = cell.stock(cytosol, "surface_clcn2_open", U)
 gate = ChlorideGate(closed=closed, opened=opened, inside=chloride_in, bath=chloride_out)
 parts: tuple[Component, ...] = (
     gate,
+    Access(pool=closed).named("closed_clcn2_access"),
+    Access(pool=opened).named("open_clcn2_access"),
     synthesis(closed, 0.01 * U / T, source="Assume delivery maintaining 1 U total surface ClC-2."),
     degradation(closed, 0.01 / T, source="Assume 100 T mean residence."),
     degradation(opened, 0.01 / T, source="Assume same loss for open channels."),
