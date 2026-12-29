@@ -17,7 +17,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l06_p2rx1 import atp
 from runs.contributions.l06_plpp3 import phosphate
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_nt5e import amp, dtmp
+from runs.contributions.l10_nt5e import amp, dtmp, cmp
 from runs.contributions.l11_entpd2 import adp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -87,7 +87,6 @@ dttp = cell.stock(cytosol, "dttp_outside", U)
 dtdp = cell.stock(cytosol, "dtdp_outside", U)
 ctp = cell.stock(cytosol, "ctp_outside", U)
 cdp = cell.stock(cytosol, "cdp_outside", U)
-cmp = cell.stock(cytosol, "cmp_outside", U)
 route = SurfaceNtpdaseEight(enzyme=active, tri=atp, di=adp, mono=amp, pi=phosphate,
                             c3=ctp, c2=cdp, c1=cmp,
                             t3=dttp, t2=dtdp, t1=dtmp)
@@ -99,4 +98,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow ENTPD2 mean active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, dttp: 0 * U, dtdp: 0 * U,
-                                ctp: 0 * U, cdp: 0 * U, cmp: 0 * U}
+                                ctp: 0 * U, cdp: 0 * U}
