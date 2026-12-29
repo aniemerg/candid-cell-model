@@ -5,21 +5,38 @@ carrier mass per U. This ignores variation in reconstitution yield.
 Select optional coexpression, without inferring tissue abundance.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l03_ucp5 import OxyanionExchange, sulfite, sulfate, ims_sulfite, ims_sulfate
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l03_ucp5 import sulfite, sulfate, ims_sulfite, ims_sulfate
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
+class OxyanionExchange(Component):
+    source = __doc__
+    carrier: Stock = reads_amount(U)
+    internal: Stock = reads_amount(U)
+    exported: Stock = reads_amount(U)
+    counter: Stock = reads_amount(U)
+    imported: Stock = reads_amount(U)
+    sulfate_half = parameter(0.7 * U, nonnegative=True)
+    sulfite_half = parameter(1.4 * U, nonnegative=True)
+    turnover = parameter((0.5 / 4.7) / T, nonnegative=True)
+    swap = cycle(
+        rate=turnover * carrier * internal / (sulfite_half + internal)
+             * counter / (sulfate_half + counter),
+        per_cycle=[move(1, internal, exported), move(1, counter, imported)],
+        publish_extent=True,
+    )
+
+ 
 active = cell.stock(matrix, "active_slc25a30", U)
 # As for UCP5 use 1 mM/U sulfate and twice that half-response
 # amount for sulfite. Neither Km directly establishes sided binding.
 route = OxyanionExchange(
     carrier=active, internal=sulfite, exported=ims_sulfite,
     counter=ims_sulfate, imported=sulfate,
-    sulfate_half=0.7 * U, sulfite_half=1.4 * U, turnover=(0.5 / 4.7) / T,
 ).named("ucp6_exchange")
 parts: tuple[Component, ...] = (
     route,
