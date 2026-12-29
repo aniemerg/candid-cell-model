@@ -10,6 +10,7 @@ for this small cohort and buffered counterions, with no other zinc inputs.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -69,6 +70,10 @@ recovery = ProtonRecovery(pump=reserve, acid=acid, displaced=displaced, atp=atp_
 # long relative to ion exchange. Supply includes assembly and delivery.
 parts: tuple[Component, ...] = (
     antiport, recovery,
+    # The exchangeable pool is drawn by this antiport, by matrix import
+    # in l03_slc30a9 and now by carbonic anhydrase metalation in
+    # l08_ca_zinc, and had no allocation. The owner publishes one.
+    Access(pool=mobile).named("exchangeable_zinc_access"),
     *(synthesis(s, 0.1 * U / T, source="Assume replacement at 1 U active complex.")
       for s in (carrier, reserve)),
     *(degradation(s, 0.1 / T, source="Assume slow retirement over 10 T.")
