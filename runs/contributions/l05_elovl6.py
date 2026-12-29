@@ -15,7 +15,7 @@ from runs.contributions.l10_pparg import StearoylExtension, coa, gas, malonyl
 from runs.contributions.l12_hsd17b12 import keto
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class PalmitoylExtension(StearoylExtension):
@@ -25,11 +25,12 @@ class PalmitoylExtension(StearoylExtension):
     )
 
 
+# Arrival is owned by the SREBP1-dependent translation in l07_elovl6_sre.
+# It replaces the former zero-rate optional supply. The cohort still starts absent.
 active = cell.stock(cytosol, "er_active_elovl6", U)
 parts: tuple[Component, ...] = (
     PalmitoylExtension(enzyme=active, chain=acyl_c, extender=malonyl,
                        product=keto, cofactor=coa, gas=gas),
-    synthesis(active, 0 * U / T, source="Optional ER elongase cohort, effective arrival initially off."),
     degradation(active, 0.1 / T, source="Borrow ELOVL3 illustrative active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
