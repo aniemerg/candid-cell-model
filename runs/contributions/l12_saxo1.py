@@ -27,6 +27,10 @@ class AxonemeProtection(Component):
     stabilizer: Stock = reads_amount(U)
     protected: Stock = reads_amount(U)
     lost: Stock = reads_amount(U)
+    junction: Stock = reads_amount(U)
+    # PMC6727744 sliding direction only. Assume at most a quarter
+    # extra coupled work, half at one assembled 96 nm repeat unit.
+    boost = parameter(0.25, nonnegative=True)
     demand: Flow = reads_flow(U / T)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.25 / T, nonnegative=True)
@@ -38,16 +42,18 @@ class AxonemeProtection(Component):
     unbind = cycle(rate=release * protected,
                    per_cycle=[spend(1, protected), form(1, exposed), form(1, stabilizer)])
     erode = flow(source=exposed, target=lost, rate=loss * exposed)
-    support = control(target=demand, replace=demand.baseline * (exposed + protected) / (1 * U))
+    support = control(target=demand, replace=demand.baseline * (exposed + protected) / (1 * U)
+                      * (1 + boost * junction / (1 * U + junction)))
 
 
 exposed = cell.stock(cilium, "axoneme_exposed", U)
 protected = cell.stock(cilium, "axoneme_saxo1", U)
 lost = cell.stock(cilium, "axoneme_retired", U)
 mobile = cell.stock(cilium, "saxo1_free", U)
+junction = cell.stock(cilium, "doublet_cfap20_pacrg_repeat", U)
 stability = AxonemeProtection(exposed=exposed, stabilizer=mobile, protected=protected,
-                              lost=lost, demand=beat.hydrolysis)
+                              junction=junction, lost=lost, demand=beat.hydrolysis)
 parts: tuple[Component, ...] = (stability,)
 # Normalized one-U capacity across exposed, protected and lost, conditional
 # on a motile axoneme. No added stabilizer or arm motor in the default.
-start: dict[Stock, Quantity] = {exposed: 1 * U, protected: 0 * U, lost: 0 * U, mobile: 0 * U}
+start: dict[Stock, Quantity] = {junction: 0 * U, exposed: 1 * U, protected: 0 * U, lost: 0 * U, mobile: 0 * U}
