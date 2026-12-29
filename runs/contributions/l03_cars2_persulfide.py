@@ -24,6 +24,12 @@ compete for carrier, enzyme and ribosomes. The persulfidated peptide
 has no reader here and is not reduced back, which is named and not
 implemented.
 
+RH-78651. The entry lists the same charging for the disulfanyl form,
+RHEA:78651, so a residue carrying two added sulfurs can also enter a
+peptide. Both charged forms and the ordinary cysteinyl-tRNA compete for
+the carrier, the enzyme and the ribosomes, and each extension keeps its
+own product so the sulfur count per peptide stays clear.
+
 RH-78627. The same entry lists the next step, RHEA:78627: the
 persulfide plus another cysteine give S-disulfanyl-L-cysteine and a
 second alanine. That chain extension is here too, with the same enzyme,
@@ -146,6 +152,8 @@ persulfide = cell.stock(matrix, "cysteine_persulfide", U)
 polysulfide = cell.stock(matrix, "s_disulfanyl_cysteine", U)
 loaded = cell.stock(matrix, "sulfanyl_cysteinyl_trna_cys", U)
 peptide = cell.stock(matrix, "persulfidated_cysteine_peptide", U)
+loaded_two = cell.stock(matrix, "disulfanyl_cysteinyl_trna_cys", U)
+peptide_two = cell.stock(matrix, "disulfanyl_cysteine_peptide", U)
 parts: tuple[Component, ...] = (
     PersulfideSynthesis(enzyme=active, amino=cys, alanine=ala, persulfide=persulfide,
                         polysulfide=polysulfide,
@@ -157,6 +165,11 @@ parts: tuple[Component, ...] = (
     PersulfidylExtension(ribosomes=small, donor=loaded, free=free, acceptor=acceptor,
                          product=peptide).named("l03b_persulfidyl_extension"),
     Access(pool=loaded).named("l03b_persulfidyl_trna_cys_access"),
+    PersulfidylCharging(enzyme=active, persulfide=polysulfide, carrier=free, loaded=loaded_two,
+                        atp=atp_m, amp=amp, ppi=ppi).named("l03b_cars2_disulfanyl_charging"),
+    PersulfidylExtension(ribosomes=small, donor=loaded_two, free=free, acceptor=acceptor,
+                         product=peptide_two).named("l03b_disulfanyl_extension"),
+    Access(pool=loaded_two).named("l03b_disulfanyl_trna_cys_access"),
 )
 # Cysteine, alanine, sulfide and the enzyme keep their owners' policies
 # in l01_niaufx, l01_sqor and l03_cars2. Illustrative: at fixed cysteine
@@ -165,4 +178,5 @@ parts: tuple[Component, ...] = (
 # the sulfur held as the disulfanyl form before release.
 start: dict[Stock, Quantity] = {
     persulfide: 0 * U, polysulfide: 0 * U, loaded: 0 * U, peptide: 0 * U,
+    loaded_two: 0 * U, peptide_two: 0 * U,
 }
