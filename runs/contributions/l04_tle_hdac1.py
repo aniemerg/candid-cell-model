@@ -5,8 +5,8 @@ every Tcf/Lef factor, and PMID 19460168 reports Groucho/TLE binding to
 LEF-1 for HDAC-dependent repression. The event also cites PMID
 10485845, PMID 20405012 and PMID 10559189, not consulted here. TLE2,
 TLE3 and TLE4 are listed as alternatives. Only the TLE1 tetramer
-states are given a dock. The TLE3 contacts of l07_tle3 are left
-without one, and TLE2 and TLE4 have no stock.
+states are given a dock. The TLE2, TLE3 and TLE4 contacts of
+l07_tle2, l07_tle3 and l04_tle4 are left without one for now.
 
 One free HDAC1 docks on each TLE1-held state: the TCF7L2 site of
 l07_tle1, its AXIN2 cohort, and the TCF7L1 site of l04_tcf7l1_wnt.
