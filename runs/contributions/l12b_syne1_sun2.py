@@ -25,6 +25,7 @@ Data 2 rows 4720 and 4701) are not dissociation times and add no loss.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_sun2 import anchored
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_syne1 import sites
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -51,10 +52,12 @@ class KashCoupling(Component):
 
 nesprin = cell.stock(cytosol, "available_syne1_sets", U)
 # Anchored SUN2 keeps its policy in l01_sun2 and free sites theirs in
-# l12_syne1. Free nesprin-1 is drawn by this component alone.
+# l12_syne1. Free nesprin-1 is drawn here and by the TMEM258 hold in
+# l12b_tmem258_syne1, so its one policy is published here.
 parts: tuple[Component, ...] = (
     KashCoupling(anchored=anchored, nesprin=nesprin, site=sites).named(
         "l12b_syne1_sun2_coupling"),
+    Access(pool=nesprin).named("l12b_available_syne1_access"),
 )
 # Compare docked kinesin-1 and nesprin-2G cable sites at fixed lamin A and
 # SUN2 as free nesprin-1 varies, then at fixed nesprin-1 as SUN2 varies.
