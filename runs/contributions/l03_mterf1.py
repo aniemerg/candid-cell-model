@@ -38,21 +38,31 @@ class TerminationExpression(Component):
 
 class LightTermination(Component):
     source = (
-        "Resolve only the release decision on a finite late transcription "
-        "cohort. Assume rapid site occupancy with midpoint 1 U. Allow "
-        "one T for passage and four additional T before readthrough "
-        "polymerase returns. Upstream synthesis and NTP use implicit."
+        "Q99551 PMID 20550934 human DNA-bound MTERF1. One "
+        "monomer per accessible termination site. Lump DNA "
+        "distortion into binding. Preserve 1 U midpoint with "
+        "unit association and one T residence. Assume one T "
+        "encounter at unit total sites, termination on occupied "
+        "sites only and 4 T additional travel on bypass. NTPs buffered."
     )
     factor: Stock = reads_amount(U)
+    vacant: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
     approaching: Stock = reads_amount(U)
     downstream: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
-    encounter = parameter(1 / T, nonnegative=True)
+    association = parameter(1 / (U * T), nonnegative=True)
+    dissociation = parameter(1 / T, nonnegative=True)
+    encounter = parameter(1 / (U * T), nonnegative=True)
+    bind = cycle(rate=association * factor * vacant,
+                 per_cycle=[move(1, vacant, occupied), spend(1, factor)])
+    leave = cycle(rate=dissociation * occupied,
+                  per_cycle=[move(1, occupied, vacant), form(1, factor)])
     recovery = parameter(0.25 / T, nonnegative=True)
     stop = flow(source=approaching, target=available,
-                rate=encounter * approaching * factor / (1 * U + factor), publish_total=True)
+                rate=encounter * approaching * occupied, publish_total=True)
     bypass = flow(source=approaching, target=downstream,
-                  rate=encounter * approaching * (1 * U) / (1 * U + factor), publish_total=True)
+                  rate=encounter * approaching * vacant, publish_total=True)
     finish = flow(source=downstream, target=available, rate=recovery * downstream)
 
 
@@ -64,13 +74,17 @@ message, inactive, engaged, precursor = (
 active, approaching, downstream = (
     cell.stock(matrix, name, U) for name in ("active_mterf1", "polrmt_at_mterf1_site", "antisense_rrna_polrmt")
 )
+vacant = cell.stock(matrix, "available_mterf1_site", U)
+occupied = cell.stock(matrix, "dna_bound_mterf1", U)
 parts: tuple[Component, ...] = (
     TerminationExpression(factor=dimer, locus=locus, bound=bound, message=message,
                           precursor=precursor, active=active),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_mterf1"),
     tr.MessageDecay(message=message, inactive=inactive).named("mterf1_decay"),
     degradation(active, 0.05 / T, source="Borrow POLRMT 20 T lifetime."),
-    LightTermination(factor=active, approaching=approaching, downstream=downstream, available=polrmt),
+    Access(pool=active).named("free_mterf1_access"),
+    LightTermination(factor=active, vacant=vacant, occupied=occupied,
+                     approaching=approaching, downstream=downstream, available=polrmt),
     Access(pool=approaching).named("mterf1_passage_access"),
 )
 # Shift a fraction of initial POLRMT into approaching. Released
@@ -78,3 +92,6 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (locus, bound, message, inactive, engaged, precursor, active, approaching, downstream)
 }
+# One illustrative accessible site cohort. Each occupied site
+# retains a factor across encounters. Released POLRMT can initiate again.
+start.update({vacant: 1 * U, occupied: 0 * U})
