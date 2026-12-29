@@ -79,8 +79,13 @@ kinase = DagPhosphorylation(enzyme=dgka, dag=dag, pa=pa, atp=atp_c, adp=adp_c)
 # l10_itpk1_branch and now by nuclear entry in l08b_npc_ip3. It had no
 # allocation policy, so those simultaneous draws were unbounded; its
 # one policy belongs here, with the declaration.
+# The surface PI(4,5)P2 declared here is spent by the PLC-beta cleavage
+# above, by SESTD1 docking in l09_sestd1, by the other surface binders that
+# import it, and now by apical ATP4A:ATP4B in l08b_atp4a_ppi. Those
+# simultaneous draws were unbounded, so its one policy belongs here too.
 parts: tuple[Component, ...] = (response, kinase,
-    Access(pool=ip3).named("cytosolic_ins_145_p3_access"), *(
+    Access(pool=ip3).named("cytosolic_ins_145_p3_access"),
+    Access(pool=pip2).named("surface_pi45p2_access"), *(
     rule for enzyme in (plc, dgka) for rule in (
         synthesis(enzyme, 0.1 * U / T, source="Assume steady delivery of active membrane enzyme."),
         degradation(enzyme, 0.1 / T, source="Synthetic 10 T mean active lifetime."),
