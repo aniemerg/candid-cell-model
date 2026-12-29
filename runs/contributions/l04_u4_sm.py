@@ -8,7 +8,7 @@ D1/D2 and RNA pulse, excluding earmarked U1 partners.
 Compare matched E/F/G and B/D3 with and without U4 RNA and D1/D2
 for U1 completion and U4 demand on shared SNU13. Count the committed
 intermediate in SMN and five-subunit totals. Every completion retains
-all seven subunits on one U4 and returns the SMN slot.
+all seven subunits on one U4. SMN returns before closure.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_smn import smn
@@ -30,25 +30,37 @@ class U4SmRing(Component):
     late: Stock = reads_amount(U)
     rna: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
+    # PMID 31799625, reconstituted Sm assembly. RNA accommodation
+    # displaces Gemin2/SMN and makes room for B/D3. No direct
+    # Gemin2-B dimer inferred. Compare limiting B/D3 for waiting
+    # U4 versus SMN availability for U1 and U2. Charge the original
+    # effective ATP at handoff, not as intrinsic Gemin2 catalysis.
+    waiting: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     capture = parameter(1 / (U * U * U * T), nonnegative=True)
-    closure = parameter(1 / (U * U * T), nonnegative=True)
+    # Split the prior 1 T unit-input delay equally.
+    handoff = parameter(2 / (U * T), nonnegative=True)
+    closure = parameter(2 / (U * T), nonnegative=True)
     commit = cycle(rate=capture * machine * efg * early * rna,
                    per_cycle=[move(1, rna, bound), spend(1, machine), spend(1, efg), spend(1, early)])
-    close = cycle(rate=closure * bound * late * atp,
-                  per_cycle=[move(1, bound, product), spend(1, late), move(1, atp, adp),
-                             form(1, pi), form(1, machine)], publish_extent=True)
+    accommodate = cycle(rate=handoff * bound * atp,
+                        per_cycle=[move(1, bound, waiting), move(1, atp, adp),
+                                   form(1, pi), form(1, machine)], publish_extent=True)
+    close = cycle(rate=closure * waiting * late,
+                  per_cycle=[move(1, waiting, product), spend(1, late)], publish_extent=True)
 
 
 early = cell.stock(cytosol, "sm_d1_d2_pair", U)
 rna = cell.stock(cytosol, "u4_exported_rna", U)
+waiting = cell.stock(cytosol, "u4_five_sm_after_gemin2", U)
 bound = cell.stock(cytosol, "smn_u4_five_sm", U)
 parts: tuple[Component, ...] = (
     Access(pool=trimer).named("sm_efg_access"),
     U4SmRing(machine=smn, efg=trimer, early=early, late=dimer, rna=rna, bound=bound,
-             product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
+             waiting=waiting, product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, bound)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, bound, waiting)}
+
