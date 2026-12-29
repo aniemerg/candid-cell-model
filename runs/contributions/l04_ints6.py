@@ -11,9 +11,11 @@ A successful escape retains phosphate outside tracking as in the
 background productive pool. Compare 0 and 0.25 U INTS6 at matched
 Integrator for snRNA capture, productive Pol II and ACTB precursor.
 Include primed in the Pol II balance and assembled in all three
-partner totals. The background release route remains available.
+partner totals. Redirect only the T2b fraction of baseline release on affected
+pauses. BRD4 and other CDK9 forms are unchanged. Assume a 1 U
+half-saturation for both checkpoint occupancy and ATP availability.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter, proportional, reads_amount, reads_flow, share, spend
 from runs import accessibility as pol
 from runs.contributions import l06_wdr73 as nuclease, l09_b56a as phosphatase
 from runs.nuclear_inventory import cell, nucleus
@@ -38,7 +40,10 @@ class PauseOpposition(Component):
     pi: Stock = reads_amount(U)
     binding = parameter(1 / (U * U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
-    transfer = parameter(0.2 / (U * U * U * T), nonnegative=True)
+    direct: Flow = reads_flow(U / T)
+    _fraction = assembled / (assembled + 1 * U)
+    _transfer = pol.elongation.basal * pol.elongation.relative_activity * kinase * paused * _fraction
+    redirect = control(target=direct, replace=direct.baseline - _transfer)
     removal = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(1 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
@@ -47,7 +52,7 @@ class PauseOpposition(Component):
                  per_cycle=[spend(1, integrator), spend(1, adaptor), spend(1, core), form(1, assembled)])
     split = cycle(rate=off * assembled,
                   per_cycle=[spend(1, assembled), form(1, integrator), form(1, adaptor), form(1, core)])
-    mark = cycle(rate=transfer * kinase * paused * assembled * atp,
+    mark = cycle(rate=_transfer * atp / (atp + 1 * U),
                  per_cycle=[move(1, paused, primed), move(1, atp, adp)])
     reset = cycle(rate=removal * assembled * primed,
                   per_cycle=[move(1, primed, paused), form(1, pi)], publish_extent=True)
@@ -58,7 +63,7 @@ adaptor = cell.stock(nucleus, "available_ints6", U)
 assembled = cell.stock(nucleus, "ints6_integrator_pp2a", U)
 primed = cell.stock(nucleus, "ints6_pause_cdk9_p", U)
 parts: tuple[Component, ...] = (
-    PauseOpposition(adaptor=adaptor, integrator=nuclease.active, core=phosphatase.core,
+    PauseOpposition(direct=pol.elongation.release, adaptor=adaptor, integrator=nuclease.active, core=phosphatase.core,
                     assembled=assembled, kinase=pol.active_t2b, paused=pol.paused, primed=primed,
                     productive=pol.productive, atp=pol.atp_c, adp=pol.adp_c, pi=pol.phosphate_c),
 )
