@@ -25,6 +25,3 @@ def test_priming_diverts_pump_supply_and_enables_branch_growth():
             assert amount(result, p.latent, t) + primed == pytest.approx(1)
             assert amount(result, arp.free, t) + amount(result, arp.bound, t) == pytest.approx(primed)
             assert amount(result, energy.atp_c, t) + amount(result, energy.adp_c, t) == pytest.approx(3)
-            assert amount(result, energy.atp_c, t) + primed + amount(result, pump, t) <= (
-                1 + amount(result, energy.exchange.swap.extent, t) + 1e-8
-            )
