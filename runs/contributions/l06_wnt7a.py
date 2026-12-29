@@ -72,6 +72,8 @@ outside, inactive, reck, protected, helper, captured = (
 presented = cell.stock(cytosol, "wnt7a_fzd4_lrp6_dvl3_axin", U)
 parts: tuple[Component, ...] = (
     Access(pool=protected).named("reck_wnt7a_access"),
+    # Free RECK is also taken by ADAM10 in l05_reck. One policy, owned here.
+    Access(pool=reck).named("l06_surface_reck_access"),
     WntSevenDelivery(ligand=outside, inactive=inactive, reck=reck, protected=protected, helper=helper,
                      dvl=dvl3, scaffold=axin, presented=presented,
                      fzd=surface, lrp=receptor, captured=captured, kinase=client,
