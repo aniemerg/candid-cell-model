@@ -12,7 +12,7 @@ per canalicular delivery per GEM. No return from bile in this pulse.
 
 MAR10452, RHEA:50069. Add glycoursodeoxycholate (GUDCA)
 using the same Table 1 uptake Km 2.6 µM and relative uptake
-Vmax 14.8/10.5 (pmol/min/mg). Normalize both to TUDCA and
+Vmax 3.7/10.5 (pmol/min/mg). Normalize both to TUDCA and
 assume equal BSEP kinetics. Compare TUDCA retained at fixed
 input as GUDCA competes on both membranes. Track salts separately.
 
@@ -25,13 +25,13 @@ in all three pools separately from peroxisomal BAAT product.
 No assumed peroxisomal exit or portal recycling delay.
 
 MAR01870, RHEA:50053. Use the same two studies for taurocholate
-(TCA), 10.6 µM uptake Km and 15.7 pmol/min/mg Vmax for OATP1B1,
+(TCA), 10.6 µM uptake Km and 2.6 pmol/min/mg Vmax for OATP1B1,
 7.9 µM Km for BSEP. Compare glycocholate retained at equal
 interstitial GCA and varying TCA. One ATP supplies each TCA
 export, with all four conjugates sharing one BSEP capacity.
 
 MAR01872, RHEA:50065. Taurochenodeoxycholate uses the measured
-OATP1B1 Km 2.9 µM and Vmax 2.6 pmol/min/mg (PMC5218478), with
+OATP1B1 Km 2.9 µM and Vmax 4.3 pmol/min/mg (PMC5218478), with
 BSEP Km 4.8 µM (PMID 12404240). Test the effect on taurocholate
 export of high occupancy at low relative entry capacity. Sum the
 three taurochenodeoxycholate pools and one ADP per net secretion.
@@ -44,7 +44,7 @@ product. Compare TCDCA efflux at fixed TCDCA uptake drive as the
 input glycine conjugate varies.
 
 MAR10020, RHEA:50081. Use Suga Table 1 (PMC5218478) TDCA
-uptake Km 13.6 µM and Vmax 4.3 pmol/min/mg, with reported
+uptake Km 13.6 µM and Vmax 14.8 pmol/min/mg, with reported
 BSEP Km 34.4 µM (PII S0928098718300071). Compare retained
 TDCA and TCDCA at equal sinusoidal inputs and varying BSEP.
 Keep their distinct hydroxyl positions explicit by conserving
@@ -125,11 +125,11 @@ class PigmentCapture(Component):
         per_cycle=[move(1, ca_bath, ca_acid), move(1, bi, bo)], publish_extent=True,
     )
     tca_uptake = cycle(
-        rate=_capacity * (15.7 / 10.5) * tca_bath / tca_half,
+        rate=_capacity * (2.6 / 10.5) * tca_bath / tca_half,
         per_cycle=[move(1, tca_bath, tca_acid), move(1, bi, bo)], publish_extent=True,
     )
     tcdca_uptake = cycle(
-        rate=_capacity * (2.6 / 10.5) * tcdca_bath / tcdca_half,
+        rate=_capacity * (4.3 / 10.5) * tcdca_bath / tcdca_half,
         per_cycle=[move(1, tcdca_bath, tcdca_acid), move(1, bi, bo)], publish_extent=True,
     )
     gcdca_uptake = cycle(
@@ -137,12 +137,12 @@ class PigmentCapture(Component):
         per_cycle=[move(1, gcdca_bath, gcdca_acid), move(1, bi, bo)], publish_extent=True,
     )
     tdca_uptake = cycle(
-        rate=_capacity * (4.3 / 10.5) * tdca_bath / tdca_half,
+        rate=_capacity * (14.8 / 10.5) * tdca_bath / tdca_half,
         per_cycle=[move(1, tdca_bath, tdca_acid), move(1, bi, bo)], publish_extent=True,
     )
     ga_uptake = cycle(rate=_capacity * (3.5 / 10.5) * ga_bath / ga_half,
                       per_cycle=[move(1, ga_bath, ga_acid), move(1, bi, bo)], publish_extent=True)
-    gly_uptake = cycle(rate=_capacity * (14.8 / 10.5) * gly_bath / gly_half,
+    gly_uptake = cycle(rate=_capacity * (3.7 / 10.5) * gly_bath / gly_half,
                        per_cycle=[move(1, gly_bath, gly_acid), move(1, bi, bo)], publish_extent=True)
     # Assume the same counterion and maximal turnover as pigment.
     uptake = cycle(rate=_capacity * bath / salt_half,
