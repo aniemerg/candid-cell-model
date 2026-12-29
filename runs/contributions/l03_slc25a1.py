@@ -12,6 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_pdk4 import citrate
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -55,7 +56,12 @@ exchange = CitrateMalateExchange(carrier=active, citrate_m=citrate, citrate_c=ci
 retirement = 0.693147 / (142.7495 * 6 * T)
 supply = synthesis(active, retirement * (1 * U), source="Assume insertion balances loss at 1 U.")
 loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 4395.")
-parts: tuple[Component, ...] = (exchange, supply, loss)
+parts: tuple[Component, ...] = (
+    exchange, supply, loss,
+    # This exchange, the isocitrate exchange of l03_slc25a1_isocitrate and
+    # the malyl-CoA ligation of l03_malyl_coa all draw on matrix malate.
+    Access(pool=malate_m).named("l03b_matrix_malate_access"),
+)
 # A finite 1 U malate pulse competes for citrate as it becomes available.
 # At zero counter-substrate the forward demand vanishes.
 start: dict[Stock, Quantity] = {
