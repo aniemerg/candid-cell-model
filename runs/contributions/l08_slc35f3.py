@@ -1,13 +1,14 @@
-"""Q8IY50 and A4IF30 RHEA:32751. Human transporter comparison (PMID 40972734).
+"""Q8IY50, A4IF30 and P0C7Q5 RHEA:32751. Human transporter comparison (PMID 40972734).
 Use the supplied apparent choline uptake Km 52.9 µM, or 0.529 U
 on FLVCR2's 100 µM/U scale. The protein-normalized Vmax 149 pmol/min/mg
 does not specify active surface abundance.
 For SLC35F4 the same comparison gives 42.6 µM or 0.426 U and
-79.8 pmol/min/mg. Use equal assumed turnover per accessible site,
+79.8 pmol/min/mg. SLC35G4 gives 14.6 µM or 0.146 U with
+107 pmol/min/mg. Use equal assumed turnover per accessible site,
 leaving protein-normalized Vmax differences out of active site counts. No time conversion.
 
 Only count transport-competent surface protein. Supply the existing
-CHT1 bath. SLC35F3 can divert extracellular choline from ion-coupled
+CHT1 bath. The three carriers can divert extracellular choline from ion-coupled
 entry and contribute to CHKB phosphorylation. No tissue coexpression
 or thiamine transport inferred from this assay.
 """
@@ -20,32 +21,34 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class SurfaceCholine(Component):
-    source = (
-        "Short uptake pulse with permissive inward drive and no "
-        "assigned counterion. Borrow 1/T saturated turnover from CHT1."
-    )
-    carrier: Stock = reads_amount(U)
-    second: Stock = reads_amount(U)
-    bath: Stock = reads_amount(U)
-    internal: Stock = reads_amount(U)
-    km = parameter(0.529 * U, within=(0.001, 1000))
-    second_km = parameter(0.426 * U, within=(0.001, 1000))
-    turnover = parameter(1 / T, nonnegative=True)
-    uptake = flow(source=bath, target=internal, rate=turnover * carrier * bath / (bath + km),
-                  publish_total=True)
-    uptake_f4 = flow(source=bath, target=internal,
-                     rate=turnover * second * bath / (bath + second_km), publish_total=True)
+def surface_entry(label: str, protein: Stock, midpoint: Quantity) -> Component:
+    class SurfaceCholine(Component):
+        source = (
+            "PMID 40972734. Short uptake pulse with permissive inward "
+            "drive and no assigned counterion. Borrow 1/T turnover from CHT1."
+        )
+        carrier: Stock = reads_amount(U)
+        bath: Stock = reads_amount(U)
+        internal: Stock = reads_amount(U)
+        km = parameter(midpoint, within=(0.001, 1000))
+        turnover = parameter(1 / T, nonnegative=True)
+        uptake = flow(source=bath, target=internal, rate=turnover * carrier * bath / (bath + km),
+                      publish_total=True)
+
+    return SurfaceCholine(carrier=protein, bath=outside, internal=choline).named(label)
 
 
 carrier = cell.stock(cytosol, "surface_slc35f3", U)
 second = cell.stock(cytosol, "surface_slc35f4", U)
-route = SurfaceCholine(carrier=carrier, second=second, bath=outside, internal=choline)
+g4 = cell.stock(cytosol, "surface_slc35g4", U)
+route = surface_entry("slc35f3_uptake", carrier, 0.529 * U)
+f4_entry = surface_entry("slc35f4_uptake", second, 0.426 * U)
+g4_entry = surface_entry("slc35g4_uptake", g4, 0.146 * U)
+cohort = (carrier, second, g4)
 parts: tuple[Component, ...] = (
-    route,
-    synthesis(second, 0 * U / T, source="Independent optional surface F4 pulse."),
-    degradation(second, 0.1 / T, source="Assume the same 10 T residence as F3."),
-    synthesis(carrier, 0 * U / T, source="Single optional surface cohort."),
-    degradation(carrier, 0.1 / T, source="Assume 10 T mean residence as for TauT."),
+    route, f4_entry, g4_entry,
+    *(synthesis(s, 0 * U / T, source="Optional accessible surface cohort.") for s in cohort),
+    *(degradation(s, 0.1 / T, source="Assume 10 T residence as for TauT.") for s in cohort),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, second: 0 * U}
+# Compare individual pulses or split a fixed amount across surface forms.
+start: dict[Stock, Quantity] = {s: 0 * U for s in cohort}
