@@ -8,6 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, param
 from runs.contributions.l05_gba3 import galactose
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_arsa import product
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -39,6 +40,9 @@ lipid = cell.stock(lysosome, "ceramide", U)
 sugar = cell.stock(lysosome, "galactose", U)
 parts: tuple[Component, ...] = (
     GalCerSalvage(enzyme=active, substrate=product, lipid=lipid, sugar=sugar, available=galactose),
+    # ASAH1 in l10_asah1 and the low NAAA activity in l09_naaa_ceramide both
+    # take from this pool. One policy, here with its owner.
+    Access(pool=lipid).named("lysosomal_ceramide_access"),
     synthesis(active, 0.05 * U / T, source="Assume mature supply matching ARSA."),
     degradation(active, 0.05 / T, source="Borrow 20 T ARSA lifetime."),
 )
