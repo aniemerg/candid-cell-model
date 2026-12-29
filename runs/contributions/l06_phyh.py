@@ -3,7 +3,7 @@ entry, processing and matrix oxygen demand. Count one chain through
 all import and cleavage states. Keep hydroxylated thioester distinct
 from pristanoyl-CoA until carbon removal and reactivation are resolved.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, spend, move, parameter, reads_amount
 from runs.contributions.l05_catalase import peroxisome, oxygen
 from runs.contributions.l06_tysnd1 import MatrixProcessing, active
 from runs.contributions.l08_acot4 import succinate
@@ -39,7 +39,7 @@ class PhytanoylHydroxylation(Component):
     turnover = parameter(1 / T, nonnegative=True)
     react = cycle(rate=turnover * enzyme * ester / (1 * U + ester)
                   * keto / (1 * U + keto) * gas / (1 * U + gas),
-                  per_cycle=[move(1, ester, product), move(1, keto, acid), move(1, gas, carbon)],
+                  per_cycle=[move(1, ester, product), move(1, keto, acid), spend(1, gas), form(1, carbon)],
                   publish_extent=True)
 
 
