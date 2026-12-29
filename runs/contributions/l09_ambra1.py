@@ -10,7 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import l09_crbn as crl4, l09_spop as n, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 receptor = cell.stock(nucleus, "available_ambra1", U)
@@ -32,7 +32,6 @@ delivery = Delivery(extracted=tagged, available=n.nuclear_slots, occupied=occupi
 processing = p.Process(bound=occupied, free=n.nuclear_slots, products=products).named("process_ccnd1")
 parts: tuple[Component, ...] = (
     assembly, tagging, delivery, processing,
-    synthesis(receptor, 0.1 * U / T, source="Match synthetic CRBN delivery for comparison."),
     degradation(active, 0.1 / T, source="Borrow assembled CRL4 lifetime of 10 T."),
 )
 # Matched AMBRA1/CRBN availability, no preassembled ligase or prior pulse.
