@@ -55,3 +55,28 @@ support = WDR75Support(
 )
 parts: tuple[Component, ...] = (support,)
 start: dict[Stock, Quantity] = {free: 0 * U, incomplete: 0 * U}
+
+
+class Wdr43Recruitment(Component):
+    source = (
+        "CPX-2450 and PMID 22916032. WDR43 Q15061 and WDR75 Q8IWA0 "
+        "share UTP-A, without requiring a binary complex. Assume one "
+        "functional allotment each. Resolve WDR43 first as an accounting "
+        "order, borrowing WDR75 recruitment. Closed short pulse, with "
+        "no conversion of hepatocyte half-lives to T."
+    )
+    scaffold: Stock = reads_amount(U)
+    subunit: Stock = reads_amount(U)
+    partial: Stock = reads_amount(U)
+    recruit = cycle(rate=support.assembly * scaffold * subunit,
+                    per_cycle=[spend(1, scaffold), spend(1, subunit), form(1, partial)],
+                    publish_extent=True)
+
+
+# Move the WDR43-limited fraction of incomplete to early. Vary WDR43
+# at fixed WDR75 and compare intact sets and early 47S capture.
+# Each newly formed incomplete set carries WDR43 thereafter.
+early = cell.stock(nucleus, "ssu_sets_lacking_wdr43_wdr75", U)
+wdr43 = cell.stock(nucleus, "unbound_wdr43", U)
+parts += (Wdr43Recruitment(scaffold=early, subunit=wdr43, partial=incomplete),)
+start.update({early: 0 * U, wdr43: 0 * U})
