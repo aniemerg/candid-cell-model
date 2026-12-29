@@ -137,8 +137,9 @@ u6 = cell.stock(nucleus, "u6_snrnp", U)
 carried = cell.stock(nucleus, "sart3_u6", U)
 pair = cell.stock(nucleus, "sart3_u4_u6", U)
 tri = cell.stock(nucleus, "u4_u6_u5", U)
+retained = cell.stock(nucleus, "cajal_u4_u6_u5", U)
 pairing = Pairing(chaperone=sart3, u6=u6, carried=carried, u4=u4, pair=pair)
-assembly = TriParticle(chaperone=sart3, pair=pair, u5=u5, tri=tri)
+assembly = TriParticle(chaperone=sart3, pair=pair, u5=u5, tri=retained)
 demand = SpliceDemand(actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri,
                       committed=pre_b, loose=loose, kinase=kinase, atp=atp_c, adp=adp_c)
 recovery = ParticleReturn(committed=pre_b, u4=u4, u5=u5, u6=u6, activated=activated,
@@ -151,7 +152,7 @@ parts: tuple[Component, ...] = (
     degradation(helicase, 0.1 / T, source="Borrow nuclear DDX46 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
-    loose: 0 * U, kinase: 1 * U,
+    retained: 0 * U, loose: 0 * U, kinase: 1 * U,
     activated: 0 * U, helicase: 1 * U,
     sart3: 1 * U, u4: 1 * U, u5: 1 * U, u6: 1 * U,
     carried: 0 * U, pair: 0 * U, tri: 0 * U, pre_b: 0 * U,
