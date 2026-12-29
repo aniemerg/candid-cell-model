@@ -37,5 +37,9 @@ parts: tuple[Component, ...] = (
     route, translate,
     Access(pool=loaded).named("mir224_access"),
     Access(pool=message).named("npas4_mrna_access"),
+    # The ARNT2 pair of l04_npas4_bdnf and the BMAL1 pair of
+    # l04_npas4_arntl both draw the translated protein, so its one
+    # policy sits here with its declaration and start.
+    Access(pool=protein).named("new_npas4_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (message, guide, loaded, bound, engaged, protein)}

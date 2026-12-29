@@ -17,13 +17,17 @@ PasRE is in promoter I, so this file declares its own promoter
 cohort rather than competing for that one, and writes into the same
 shared BDNF message. One gene, two promoters, one transcript pool.
 
-New stocks. NPAS4 and ARNT2 had none. Both are declared here, each
-with one supply and one loss, and nowhere else. Supply is zero by
-default: NPAS4 is an activity-induced neuronal factor and this cell
-is given no such input, as for the cortical CaRF of l07_carf.
+Stocks. ARNT2 had none and is declared here, with one supply and one
+loss, and nowhere else; its supply is zero by default, as for the
+cortical CaRF of l07_carf. NPAS4 is not declared here, because the
+cell already makes it: the REST-repressible NPAS4 element of
+l07_rest_npas4 templates the message and l06_npas4 translates it into
+new NPAS4 against miR-224 capture. That pool is what pairs here, with
+rapid nuclear arrival of the translated factor assumed, as elsewhere
+in this cell.
 
-Model. One NPAS4 and one ARNT2 form a reversible heterodimer, the
-bHLH-PAS pair the paper identifies. The dimer takes one promoter I
+Model. One translated NPAS4 and one ARNT2 form a reversible
+heterodimer, the bHLH-PAS pair the paper identifies. The dimer takes one promoter I
 equivalent with the MeCP2-like contact values l07_carf uses, and
 both return on release. Only the occupied promoter transcribes, at
 twice the background completion share, since the measured point is
@@ -46,19 +50,22 @@ Assumed. One NPAS4 and one ARNT2 per dimer and one dimer per
 promoter, with the 1/(U T) encounter and 2 T residence of the other
 BDNF contacts; the element and its occupancy are measured, the
 rates are not. The doubled weight is a direction from the
-depolarisation experiments, not a measured ratio. Depolarisation,
-calcium entry and the induction of NPAS4 itself are not
-represented, so the activity dependence enters only through the
-supplied factor. CREB, which the same paper places at this gene,
-and the other bHLH-PAS partners of ARNT2 are not assigned here:
-unknown, not zero. A 10 T lifetime for each free factor follows
-other free nuclear factors, and dimerised factors are exempt.
+depolarisation experiments, not a measured ratio. Depolarisation and
+calcium entry are not represented here, so the activity dependence
+enters through whatever drives the NPAS4 element of l07_rest_npas4:
+REST occupancy there and miR-224 capture in l06_npas4 now reach BDNF
+promoter I through this pair. CREB, which the same paper places at
+this gene, and the other bHLH-PAS partners of ARNT2 are not assigned
+here: unknown, not zero. A 10 T lifetime for free ARNT2 follows other
+free nuclear factors and dimerised ARNT2 is exempt; NPAS4 keeps
+whatever loss its own module gives it.
 Implemented without a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, external, flow, parameter, reads_amount
 from runs import accessibility as ac
 from runs.contributions import transcription as tx
 from runs.contributions.l04_tead1 import TeadOccupancy
+from runs.contributions.l06_npas4 import protein as npas4
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_mecp2 import message
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -102,27 +109,24 @@ class PromoterOneOutput(Component):
                   publish_total=True)
 
 
-npas4, arnt2, dimer, occupied = states = tuple(cell.stock(nucleus, key, U) for key in (
-    "free_npas4", "free_arnt2", "npas4_arnt2", "bdnf_promoter_i_npas4_arnt2",
+arnt2, dimer, occupied = states = tuple(cell.stock(nucleus, key, U) for key in (
+    "free_arnt2", "npas4_arnt2", "bdnf_promoter_i_npas4_arnt2",
 ))
 vacant = cell.stock(nucleus, "bdnf_promoter_i", U)
 # The shared BDNF message keeps its one decay in l07_mecp2; this module
-# only adds to it. Dimerisation and loss draw each free factor, and
-# separation and promoter contact draw the dimer, so those three
-# policies are owned here. Promoter I and the occupied state are each
-# drawn by one component.
+# only adds to it. Translated NPAS4 gains its first draw here and a
+# second in l04_npas4_arntl, so its one policy is added in its owner's
+# file, l06_npas4. Dimerisation and loss draw free ARNT2, and
+# separation and promoter contact draw the dimer, so those two policies
+# are owned here. Promoter I and the occupied state are each drawn by
+# one component. NPAS4 keeps its declaration and start in l06_npas4.
 parts: tuple[Component, ...] = (
-    synthesis(npas4, 0 * U / T, source=(
-        "Optional activity-induced NPAS4 input. Zero by default: no "
-        "depolarisation or calcium input is given to this cell.")),
-    degradation(npas4, 0.1 / T, source="Assume a 10 T free lifetime. Dimerised NPAS4 is exempt."),
     synthesis(arnt2, 0 * U / T, source="Optional neuronal ARNT2 input, zero by default."),
     degradation(arnt2, 0.1 / T, source="Assume the same 10 T free lifetime. Dimerised ARNT2 is exempt."),
     PasPairing(reader=arnt2, free=npas4, bound=dimer).named("l04_npas4_arnt2_pairing"),
     PasReContact(factor=dimer, site=vacant, occupied=occupied).named("l04_bdnf_pasre_contact"),
     PromoterOneOutput(bound=occupied, pol=ac.productive, actb=tx.actb_available,
                       aldh2=tx.aldh2_available, rna=message).named("l04_bdnf_promoter_i_output"),
-    RemodelerAccess(pool=npas4).named("l04_free_npas4_access"),
     RemodelerAccess(pool=arnt2).named("l04_free_arnt2_access"),
     RemodelerAccess(pool=dimer).named("l04_npas4_arnt2_access"),
 )

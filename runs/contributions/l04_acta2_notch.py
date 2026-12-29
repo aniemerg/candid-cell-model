@@ -31,7 +31,10 @@ open-chromatin gate and the occupied element writes the ACTA2
 message at the weight l07_mkl1 gives a competent site. Separately,
 one HEY1 takes a free ternary into a held complex that has no
 promoter contact, which is how the measured interference is
-represented: the factor acts on the complex, not on the DNA.
+represented: the factor acts on the complex, not on the DNA. That
+held state is named for the complex, not the gene, because
+l04_hey1_notch already uses the HEY1 promoter name for the ternary
+sitting on the HEY1 gene.
 
 What changes. With a released NICD1 pulse, ACTA2 message rises
 through this element, so more precursor matures into the contractile
@@ -82,7 +85,7 @@ class HairyInterference(NucleosomeContact):
 
 
 vacant, occupied, held = states = tuple(cell.stock(nucleus, key, U) for key in (
-    "acta2_cbf1_site", "acta2_cbf1_nicd1_rbpj_maml1", "hey1_nicd1_rbpj_maml1",
+    "acta2_cbf1_site", "acta2_cbf1_nicd1_rbpj_maml1", "nicd1_rbpj_maml1_held_by_hey1",
 ))
 # The ternary carries its own sharing policy in l05_notch3 and free
 # HEY1 keeps its one policy in l04_hey1_kdr. The ACTA2 message keeps
