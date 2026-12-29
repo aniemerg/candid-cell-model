@@ -1,6 +1,6 @@
 """R-HSA-9969519. PMID 30471718 distinguishes proximal human
 airway DNAH11 arms from distal DNAH9 arms with shared DNAH5.
-Use one DNAI1:DNAI2 and light set, as for distal assembly. Assume
+Use one DNAI1:DNAI2 pair before light recruitment, as for distal assembly. Assume
 DNAAF9 packaging and ARL3 release extend to proximal arms, using the
 same effective IFT transit in the absence of distance calibration.
 Pool delivered forms only at the unresolved outer-arm register.
@@ -25,6 +25,7 @@ class ProximalPairing(Component):
     common: Stock = reads_amount(U)
     proximal: Stock = reads_amount(U)
     matched: Stock = reads_amount(U)
+    core: Stock = reads_amount(U)
     arm: Stock = reads_amount(U)
     chaperone: Stock = reads_amount(U)
     packed: Stock = reads_amount(U)
@@ -36,7 +37,7 @@ class ProximalPairing(Component):
     pairing = parameter(1 / (U * U * T), nonnegative=True)
     clamp = parameter(1 / (U * T), nonnegative=True)
     combine = cycle(rate=pairing * common * proximal * matched,
-                    per_cycle=[move(1, proximal, arm), spend(1, common), spend(1, matched)],
+                    per_cycle=[move(1, proximal, core), spend(1, common), spend(1, matched)],
                     publish_extent=True)
     lock = cycle(rate=clamp * arm * chaperone, per_cycle=[move(1, arm, packed), spend(1, chaperone)])
 
@@ -46,11 +47,12 @@ class ProximalTransport(DistalTransport):
 
 
 h11 = cell.stock(cytosol, "folded_dnah11", U)
+core = cell.stock(cytosol, "proximal_outer_arm_core", U)
 arm = cell.stock(cytosol, "proximal_outer_arm", U)
 packed = cell.stock(cytosol, "proximal_outer_arm_dnaaf9", U)
 arrived = cell.stock(cilium, "proximal_outer_arm_dnaaf9", U)
 parts: tuple[Component, ...] = (
-    ProximalPairing(common=h5, proximal=h11, matched=accessory, arm=arm, chaperone=shulin, packed=packed),
+    ProximalPairing(common=h5, proximal=h11, matched=accessory, core=core, arm=arm, chaperone=shulin, packed=packed),
     ProximalTransport(packed=packed, arrived=arrived, arl3=switch, spent=spent, available=delivered),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (h11, arm, packed, arrived)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (h11, core, arm, packed, arrived)}
