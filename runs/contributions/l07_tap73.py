@@ -8,7 +8,7 @@ multiciliated context only, with no other TP73 targets inferred.
 An initial tetramer permits feedback at the expense of GMNC available
 to the E2F4-dependent MCIDAS and FOXJ1 arms. Translation supplies
 single chains. Count four chains per tetramer through complex formation
-and promoter occupancy. Unmodeled initiating sources remain outside.
+and promoter occupancy. MCIDAS-E2F4 can supply the initial transcripts.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import accessibility as ac
@@ -17,6 +17,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_foxj1 import AirwayDock, AirwayOutput
 from runs.contributions.l07_gmnc import dimer
 from runs.contributions.l07_pbaf import RemodelerAccess
+from runs.contributions.l12_mcidas import assembled as multicilin
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
@@ -61,3 +62,18 @@ start: dict[Stock, Quantity] = {
     s: 0 * U for s in (pair, ready, chain, two, four, assembled, bound, message, inactive, engaged)
 }
 start[site] = 0.001 * U
+
+# R-HSA-9960744. doi:10.1038/cdd.2017.178 Fig 1e reports a
+# Mcidas/E2F4-responsive TAp73 promoter. Use this input for initiation
+# before any tetramer is available. Assume an exclusive effective
+# promoter shared with GMNC-E2F5 feedback. Occupancy holds the existing
+# multicilin assembly away from DEUP1. No duplicate transcript budget.
+mcidas_bound = cell.stock(nucleus, "tap73_promoter_mcidas_e2f4_dp1", U)
+start[mcidas_bound] = 0 * U
+parts += (
+    AirwayDock(free=multicilin, vacant=site, bound=mcidas_bound, opened=ac.opened,
+               closed=ac.closed).named("mcidas_tap73_dock"),
+    AirwayOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+                 available=mcidas_bound, message=message).named("mcidas_tap73_output"),
+    RemodelerAccess(pool=site).named("tap73_promoter_access"),
+)
