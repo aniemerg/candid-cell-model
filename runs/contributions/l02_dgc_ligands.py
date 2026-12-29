@@ -18,13 +18,13 @@ from runs.nuclear_inventory import cell
 
 
 class DGCPartnerAccess(Component):
-    source = "Assume two turnovers/T for ligand loss or anchoring and shared dystrophin access."
+    source = "Assume two turnovers/T for ligand loss or anchoring with shared dystrophin."
     pool: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     access = share(pool, capacity=limit * pool, grant=proportional)
 
 
-parts: tuple[Component, ...] = (DGCPartnerAccess(pool=linker).named("dgc_linker_access"),)
+parts: tuple[Component, ...] = ()
 start: dict[Stock, Quantity] = {}
 for label, pair in (("agrn_zplus", bound_plus), ("agrn_zminus", bound_minus), ("perlecan", bound)):
     anchored = cell.stock(cytosol, "actin_anchored_dgc_" + label, U)
