@@ -9,6 +9,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.l09_mrgprx4 import active, resting
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -58,6 +59,8 @@ coupled = cell.stock(cytosol, "nkb_tacr3_gnaq_gdp", U)
 parts: tuple[Component, ...] = (
     NeurokininBCapture(ligand=peptide, receptor=surface, bound=occupied, ternary=coupled,
                        inactive=resting, engaged=active, donor=gtp, displaced=gdp),
+    # NKB is also taken by TACR2 in l05_tac3. One policy, owned here.
+    Access(pool=peptide).named("l01_outside_nkb_access"),
 )
 start: dict[Stock, Quantity] = {
     peptide: 0 * U, surface: 0 * U, occupied: 0 * U, coupled: 0 * U,

@@ -12,6 +12,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions.l09_mrgprx4 import active, resting
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -55,7 +56,8 @@ fast = cell.stock(cytosol, "nka_tacr2_fast", U)
 slow = cell.stock(cytosol, "nka_tacr2_slow", U)
 route = NeurokininSwitch(peptide=peptide, surface=surface, fast=fast, slow=slow,
                          off=resting, on=active, donor=gtp, released=gdp)
-parts: tuple[Component, ...] = (route,)
+# Free TACR2 is also taken by NKB in l05_tac3. One policy, owned here.
+parts: tuple[Component, ...] = (route, Access(pool=surface).named("l02_surface_tacr2_access"))
 # Conditional receptor with finite excess ligand. Compare shared PLC extent
 # with switch off. Add fast + slow to each free pool for its separate total.
 start: dict[Stock, Quantity] = {peptide: 0 * U, surface: 0 * U, fast: 0 * U, slow: 0 * U}
