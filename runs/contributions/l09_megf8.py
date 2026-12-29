@@ -3,12 +3,13 @@ supports MEGF8, MOSMO and MGRN1 acting on Smoothened. Restrict
 to receptor already escaped from the cilium via l12_fbf1. Assume
 access at the periciliary membrane and track to sorted internal
 receptor, without return or inferred terminal degradation. Compare
-TSG101 modification at fixed MGRN1. Count one ligase in MMM and
+TSG101 modification at fixed MGRN1. Count one ligase in free or SMO-bound MMM,
+one untagged receptor per bound complex and
 one receptor with a donor package in either downstream state.
 """
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l09_mgrn1 import active, donor
-from runs.contributions.l09_rnf43 import FrizzledWithdrawal
+from runs.contributions.l09_btrc import PerRecognition
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_fbf1 import outside
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
@@ -23,14 +24,25 @@ class MmmAssembly(InhibitorBinding):
     )
 
 
-class SmoEntry(FrizzledWithdrawal):
+class SmoRecognition(PerRecognition):
     source = (
-        "Borrow RNF43 surface sorting at one 1 T encounter at "
-        "unit ligase and package plus 2 T entry. Reuse MMM "
-        "without assigning ubiquitin linkage or chain length."
+        "Q8NHV5. PMID 42190653 intramembrane degron recognition "
+        "by human MMM. Assume one SMO per complex, 1/(U T) docking "
+        "and 0.5/T release as in assembly, then 1/(U T) transfer "
+        "of one donor package. Occupancy prevents MMM dissociation "
+        "and lateral ciliary entry. Linkage and length unresolved."
     )
 
 
+class SmoEntry(Component):
+    source = "Keep the original RNF43-like 2 T uptake interval after tagging."
+    marked: Stock = reads_amount(U)
+    sorted_pool: Stock = reads_amount(U)
+    uptake = parameter(0.5 / T, nonnegative=True)
+    enter = flow(source=marked, target=sorted_pool, rate=uptake * marked)
+
+
+bound = cell.stock(cytosol, "megf8_mosmo_mgrn1_smo", U)
 megf8, mosmo, pair, mmm, marked, internal = states = tuple(
     cell.stock(cytosol, name, U) for name in (
         "periciliary_megf8", "periciliary_mosmo", "megf8_mosmo",
@@ -42,6 +54,9 @@ parts: tuple[Component, ...] = (
     MmmAssembly(inhibitor=pair, partner=active, bound=mmm).named("megf8_mgrn1_capture"),
     Access(pool=pair).named("megf8_mosmo_access"),
     Access(pool=active).named("mgrn1_access"),
-    SmoEntry(ligase=mmm, package=donor, surface=outside, marked=marked, sorted_pool=internal),
+    Access(pool=mmm).named("mmm_access"),
+    Access(pool=bound).named("mmm_smo_access"),
+    SmoRecognition(ligase=mmm, package=donor, client=outside, bound=bound, tagged=marked),
+    SmoEntry(marked=marked, sorted_pool=internal),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*states, bound)}
