@@ -6,6 +6,7 @@ Rab14 and internal GLUT4. Release one Pi per completed handoff.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_trarg1 import internal, held
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_exocyst import free
 from runs.contributions.l11_rab14 import inactive, active
@@ -44,5 +45,8 @@ engaged = cell.stock(cytosol, "endosomal_glut4_rab14_gtp", U)
 parts: tuple[Component, ...] = (
     RabFourteenDelivery(rab=active, resting=inactive, cargo=internal, engaged=engaged,
                         site=free, tethered=held, pi=phosphate_c),
+    # The exocyst handoff above and the AS160 brake of l11_as160_irap both
+    # draw on the engaged vesicle. One policy, owned here with the stock.
+    Access(pool=engaged).named("endosomal_glut4_rab14_gtp_access"),
 )
 start: dict[Stock, Quantity] = {engaged: 0 * U}
