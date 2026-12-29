@@ -57,7 +57,7 @@ protected = cell.stock(nucleus, "wbp4_brr2_committed", U)
 parts += (
     Access(pool=held).named("wbp4_particle_access"),
     Access(pool=protected).named("wbp4_brr2_access"),
-    # Match WBP4 capture and 2 T residence. TSSC4 module shares Brr2.
+    # Match WBP4 capture and 2 T residence. Major B module shares Brr2.
     CapPartner(cap=held, partner=particles.helicase, occupied=protected).named("wbp4_brr2_capture"),
     ResidualUnwinding(protected=protected, factor=free, enzyme=particles.helicase, atp=particles.atp_c,
                       adp=particles.adp_c, pi=particles.phosphate_c, released=particles.u4,
