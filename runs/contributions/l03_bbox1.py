@@ -39,6 +39,14 @@ class CarnitineShuttle(Component):
         "SLC25A20 exchange coupled to CPT1 and CPT2. Assume three similar "
         "encounter times at unit pools and a shared 2/T CoA turnover limit."
     )
+    # Q92523, RHEA:12661, PMID 9344464. For heart or skeletal
+    # muscle use muscle_fraction=1. Keep a single closed CPT1 cohort
+    # over the pulse including ACC2-inhibited carrier. Assume matched
+    # inhibition across fractions so free sites retain the same ratio.
+    # Human recombinant CPT1B carnitine Km 666 micromolar becomes
+    # 0.666 U at 1 mM per U. No conversion of 1.3 nmol/min/mg to
+    # cellular activity. Match the old rate at 1 U of both substrates
+    # and keep dilute palmitoyl-CoA dependence at the cytosolic face.
     cpt1: Stock = reads_amount(U)
     cpt2: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
@@ -53,9 +61,12 @@ class CarnitineShuttle(Component):
     rate = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(free_m, capacity=ceiling * free_m, grant=proportional)
+    muscle_fraction = parameter(0.0, within=(0, 1))
+    carnitine_half = parameter(0.666 * U, within=(0.001, 1000))
+    _muscle = muscle_fraction * (carnitine_half + 1 * U) / (carnitine_half + outer)
     load = cycle(
-        rate=rate * cpt1 * outer * acyl_c,
-        per_cycle=[spend(1, outer), spend(1, acyl_c), form(1, ester_c), form(1, free_c)],
+        rate=rate * cpt1 * outer * acyl_c * (1 - muscle_fraction + _muscle),
+        per_cycle=[spend(1, outer), spend(1, acyl_c), form(1, ester_c), form(1, free_c)], publish_extent=True,
     )
     exchange = cycle(
         rate=rate * carrier * ester_c * inner,
