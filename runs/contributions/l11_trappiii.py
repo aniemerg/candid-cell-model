@@ -36,6 +36,17 @@ class RabOneAvailability(Component):
                       capacity=ceiling * pool, grant=proportional)
 
 
+class SedlinAssembly(SkaPairing):
+    source = (
+        "P0DI81 PMID 21858081 mammalian co-IP supports TRAPPC2 as "
+        "the adaptor for TRAPPC8. Assume one Sedlin docks before C8 "
+        "on an incomplete III-specific cohort, with other subunits "
+        "already available. Borrow C8 1/(U T) encounter and 0.5/T "
+        "escape. TRAPPII already assembled outside this pulse. Include "
+        "remainder and every completed III state in Sedlin balance."
+    )
+
+
 class TrappCompletion(SkaPairing):
     source = (
         "Q9Y2L5 PMID 26711178 HEK293A TRAPPC8-dependent ATG9 distribution. "
@@ -48,6 +59,8 @@ class TrappCompletion(SkaPairing):
     )
 
 
+sedlin = cell.stock(cytosol, "available_trappc2", U)
+partial = cell.stock(cytosol, "trappiii_without_trappc2_c8", U)
 c8 = cell.stock(cytosol, "free_trappc8", U)
 remainder = cell.stock(cytosol, "trappiii_without_trappc8", U)
 gef = cell.stock(cytosol, "early_golgi_active_trappiii", U)
@@ -55,11 +68,14 @@ empty = cell.stock(cytosol, "trappiii_nucleotide_free_rab1b", U)
 parts: tuple[Component, ...] = (
     RabOneAvailability(pool=inactive),
     EarlyGolgiExchange(gef=gef, resting=inactive, empty=empty, active=rab, gdp=gdp, gtp=gtp),
+    SedlinAssembly(first=sedlin, second=partial, pair=remainder),
+    Access(pool=remainder).named("trappiii_remainder_access"),
+    degradation(remainder, 0.05 / T, source="Borrow complete GEF loss for the C2-containing intermediate."),
     TrappCompletion(first=c8, second=remainder, pair=gef),
-    *(component for pool in (c8, remainder) for component in (
+    *(component for pool, label in ((c8, 'trappc8'), (sedlin, 'trappc2'), (partial, 'partial_trappiii')) for component in (
         synthesis(pool, 0 * U / T, source="Optional pulse of available assembly partners."),
         degradation(pool, 0.05 / T, source="Borrow free TRAPPIII loss for unassembled forms."),
-        Access(pool=pool).named("access_" + ("trappc8" if pool is c8 else "trappiii_remainder")),
+        Access(pool=pool).named("access_" + label),
     )),
     degradation(gef, 0.05 / T, source=(
         "Borrow TRAPPII 20 T free lifetime. PMID 29449567 Data 2 row "
@@ -67,5 +83,6 @@ parts: tuple[Component, ...] = (
         "intact complex loss or hours per T."
     )),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (c8, remainder, gef, empty)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (sedlin, partial, c8, remainder, gef, empty)}
+
 
