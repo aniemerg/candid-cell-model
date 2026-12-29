@@ -152,6 +152,9 @@ parts: tuple[Component, ...] = (
 # Count one beta subunit across free and dimer, one alpha the same way, and
 # two GGPP equivalents plus two PPi per prenylated Rab. Transferred lipid is
 # twice the prenylated client.
+# The client pool starts empty: l12_chm_rep now fills it by REP capture
+# from its own free Rab cohort, so a standing client here would be Rab
+# counted twice.
 start: dict[Stock, Quantity] = {
-    alpha: 1 * U, beta: 0 * U, dimer: 0 * U, client: 1 * U, product: 0 * U,
+    alpha: 1 * U, beta: 0 * U, dimer: 0 * U, client: 0 * U, product: 0 * U,
 }
