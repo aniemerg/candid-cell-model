@@ -33,13 +33,14 @@ class BeatDemand(Component):
     )
 
 
+precursor = cell.stock(cytosol, "axonemal_dynein_precursor", U)
 motor = cell.stock(cytosol, "axonemal_dynein_active", U)
 spokes = cell.stock(cytosol, "motile_cilium_spoke_sets", U)
 beat = BeatDemand(motor=motor, regulator=spokes, atp=atp_c, adp=adp_c)
-supply = synthesis(motor, 0 * U / T, source=(
-    "Default no motile axoneme. For sustained beating use 0.05 U/T assembled "
-    "supply with 1 U initial motor and compare 0 vs 1 U stable spoke sets."
+supply = synthesis(precursor, 0 * U / T, source=(
+    "Default no motile axoneme. For sustained beating use 0.05 U/T precursor "
+    "supply with 1 U initial motor, 0.05 U precursor, 1 U TTC12 and compare 0 vs 1 U stable spoke sets."
 ))
 loss = degradation(motor, 0.05 / T, source="Assume slow active arm replacement over 20 T.")
 parts: tuple[Component, ...] = (beat, supply, loss)
-start: dict[Stock, Quantity] = {motor: 0 * U, spokes: 0 * U}
+start: dict[Stock, Quantity] = {precursor: 0 * U, motor: 0 * U, spokes: 0 * U}
