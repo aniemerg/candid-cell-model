@@ -39,6 +39,7 @@ from runs.contributions.l09_cdh1_lysosome import hrs, lumen, protease
 from runs.contributions.l09_spopl import client as eps15
 from runs.contributions.l10_srpx2 import marked
 from runs.contributions.l12_spry2 import CblRecognition, active as cbl, donor
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -98,6 +99,9 @@ engaged, tagged, held = states = tuple(cell.stock(cytosol, name, U) for name in 
 late = cell.stock(lysosome, "luminal_ub_met_hgf", U)
 remnants = cell.stock(lysosome, "ub_met_hgf_residual_equivalents", U)
 parts: tuple[Component, ...] = (
+    # The CIN85 route of l09_cin85_met takes tagged MET beside the EPS15:HGS
+    # sorting below, so the pool needs one shared policy, declared here.
+    Access(pool=tagged).named("ub_phospho_met_hgf_access"),
     MetCblTagging(free=cbl, client=marked, complexed=engaged, donor=donor,
                   tagged=tagged).named("l09_cbl_met_tagging"),
     TaggedMetSorting(tagged=tagged, eps15=eps15, hgs=hrs, held=held, late=late,
