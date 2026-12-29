@@ -6,6 +6,7 @@ in both ARF1 and CYTH2 totals and count its guanine as bound. Only
 exchange moves guanine across the free/bound boundary here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l11_arf1 import active, inactive
 from runs.expression_inventory import cytosol
@@ -46,5 +47,5 @@ docked = cell.stock(cytosol, "golgi_cyth2_arf1_gtp", U)
 route = ArnoExchange(mobile=free, gef=docked, on=active, off=inactive, donor=gtp, displaced=gdp)
 supply = synthesis(free, 0 * U / T, source="Optional CYTH2 pulse with no further synthesis.")
 loss = degradation(free, 0.1 / T, source="Assume 10 T free lifetime and protection when bound.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (Access(pool=free).named("cyth2_recruitment_or_loss"), route, supply, loss)
 start: dict[Stock, Quantity] = {free: 0 * U, docked: 0 * U}
