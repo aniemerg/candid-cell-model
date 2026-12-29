@@ -15,6 +15,7 @@ from runs.contributions.l03_acvr2a import activated, atp_c, adp_c
 from runs.contributions.l07_smad import smad4
 from runs.contributions.l08_ranbp3l import nine_free
 from runs.contributions.l09_smad5 import SMAD5Response
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -26,5 +27,7 @@ trimer = cell.stock(nucleus, "smad9_smad4_trimer", U)
 parts: tuple[Component, ...] = (
     SMAD5Response(receptor=activated, resting=nine_free, marked=marked,
                   partner=smad4, trimer=trimer, atp=atp_c, adp=adp_c).named("smad9_response"),
+    # Marked SMAD9 is also held at the envelope in l05_tmem53. One policy, owned here.
+    Access(pool=marked).named("l07_phospho_smad9_access"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, trimer: 0 * U}

@@ -10,6 +10,7 @@ zero-net-flux ratio. Both see MCT4 and pyruvate delivery to mitochondria.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l06_ldh4 import lactate, nad, nadh
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -68,6 +69,8 @@ assembly = HomotetramerAssembly(chains=chains, active=active)
 exchange = HomotetramerExchange(active=active, pyr=pyruvate, lac=lactate, oxidized=nad, reduced=nadh)
 parts: tuple[Component, ...] = (
     production, assembly, exchange,
+    # l03_ldh3 also draws these chains for the A2B2 tetramer.
+    Access(pool=chains).named("ldha_chain_assembly_access"),
     degradation(active, 0.05 / T, source="Retire all four chains with LDH-4 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {message: 0 * U, engaged: 0 * U, chains: 0 * U, active: 0 * U}

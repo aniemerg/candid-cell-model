@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l03_lgr6 import engaged
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l06_cdk14 import axin, ck1, retained
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_fbxo17 import client
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -56,5 +57,7 @@ free, bound, primed = (
 parts: tuple[Component, ...] = (
     AmerRecruitment(lipid=pip2, scaffold=free, axin=axin, receptor=engaged, occupied=bound,
                     primed=primed, retained=retained, gsk=client, ck=ck1, atp=atp_c, adp=adp_c),
+    # Wnt recruitment here and KEAP1 occupancy in l10_keap1_etge both draw on mobile AMER1.
+    Access(pool=free).named("mobile_amer1_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U, primed: 0 * U}

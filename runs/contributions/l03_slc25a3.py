@@ -23,7 +23,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_respiration import gradient, phosphate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class PhosphateSymport(Component):
@@ -55,10 +55,10 @@ precursor, held, engaged = (
 # Slot and groove sharing policies stay with their owners.
 delivery = TIMCarrierDelivery(free=slots, client=precursor, held=held, gate=timm22,
                               engaged=engaged, inserted=active).named("pic_import")
-supply = synthesis(precursor, 0.05 * U / T,
-                   source="Prior 1 U insertion balance now covers translation and TOM transit only.")
+# The precursor supply moved to l03_tomm70, which brings it through
+# TOMM70 and a TOM entry site to the intermembrane face stock above.
 loss = degradation(active, 0.05 / T, source="Borrow the illustrative 20 T SAMC lifetime.")
-parts: tuple[Component, ...] = (transport, delivery, supply, loss)
+parts: tuple[Component, ...] = (transport, delivery, loss)
 # Compare import on and off with initially low versus ample matrix Pi.
 # Import contributes one Pi per extent while synthase spends three per turn.
 # Reduce free slots or grooves and compare inserted carrier and Pi uptake.
