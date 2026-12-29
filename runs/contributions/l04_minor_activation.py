@@ -42,6 +42,8 @@ equivalent. The two counters do not represent equal nucleotide masses.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l04_minor_preb as minor, l04_priming as major, l10_exchange as energy
+from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_dhx38 import dhx38
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -54,6 +56,13 @@ class MinorActivation(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
+    # PMID 33509932. RBM48:ARMC7 binds the U6atac cap in the
+    # activated human particle. Account for occupancy at the common
+    # primed stage (also reached by CRIPT). No extra U6atac debit.
+    # Assume one dimer through excision. Include capped, positioned,
+    # branched, loaded, ready and docked in the dimer balance.
+    reader: Stock = reads_amount(U)
+    capped: Stock = reads_amount(U)
     mmtag2: Stock = reads_amount(U)
     positioned: Stock = reads_amount(U)
     helicase: Stock = reads_amount(U)
@@ -80,9 +89,12 @@ class MinorActivation(Component):
         per_cycle=[spend(1, activated), spend(1, atp), form(1, adp), form(1, competent), form(1, phosphate)],
         publish_extent=True,
     )
+    # Borrow MMTAG2 unit encounter timing for cap stabilization.
+    protect = cycle(rate=stabilize * competent * reader,
+                    per_cycle=[spend(1, competent), spend(1, reader), form(1, capped)])
     engage = cycle(
-        rate=stabilize * competent * mmtag2,
-        per_cycle=[spend(1, competent), spend(1, mmtag2), form(1, positioned)],
+        rate=stabilize * capped * mmtag2,
+        per_cycle=[spend(1, capped), spend(1, mmtag2), form(1, positioned)],
     )
     branch = flow(source=positioned, target=branched, rate=branching * positioned, publish_total=True)
     load = cycle(
@@ -102,11 +114,15 @@ class MinorActivation(Component):
     excise = cycle(
         rate=completion * docked,
         per_cycle=[spend(1, docked), form(1, joined), form(1, intron),
-                   form(1, wdr25), form(1, fam204a)],
+                   form(1, reader), form(1, wdr25), form(1, fam204a)],
         publish_extent=True,
     )
 
 
+rbm48 = cell.stock(nucleus, "available_rbm48", U)
+armc7 = cell.stock(nucleus, "available_armc7", U)
+reader = cell.stock(nucleus, "rbm48_armc7", U)
+capped = cell.stock(nucleus, "minor_rbm48_armc7_primed", U)
 competent = cell.stock(nucleus, "minor_primed_rna", U)
 mmtag2 = cell.stock(nucleus, "available_mmtag2", U)
 positioned = cell.stock(nucleus, "mmtag2_minor_branch_ready", U)
@@ -122,13 +138,20 @@ activation = MinorActivation(
     activated=minor.activated, enzyme=major.dhx16, atp=energy.atp_c, adp=energy.adp_c,
     helicase=dhx38, loaded=loaded, phosphate=phosphate_c, branched=branched, ready=ready,
     wdr25=wdr25, fam204a=fam204a, docked=docked,
-    mmtag2=mmtag2, positioned=positioned,
+    reader=reader, capped=capped, mmtag2=mmtag2, positioned=positioned,
     competent=competent, joined=joined, intron=intron,
 )
-parts: tuple[Component, ...] = (activation,)
+parts: tuple[Component, ...] = (
+    activation,
+    Access(pool=reader).named("u6atac_reader_access"),
+    CapPartner(cap=rbm48, partner=armc7, occupied=reader).named("rbm48_armc7_pair"),
+)
 # No prior products in the tracked background cohort.
 start: dict[Stock, Quantity] = {
     competent: 0 * U, branched: 0 * U, ready: 0 * U, joined: 0 * U, intron: 0 * U,
     mmtag2: 1 * U, positioned: 0 * U, loaded: 0 * U,
     wdr25: 1 * U, fam204a: 1 * U, docked: 0 * U,
 }
+# Match MMTAG2 starting capacity. Compare replacing the preformed
+# dimer by free proteins at limited ARMC7 for joined RNA and CPSF use.
+start.update({rbm48: 0 * U, armc7: 0 * U, reader: 1 * U, capped: 0 * U})
