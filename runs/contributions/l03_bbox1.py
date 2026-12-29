@@ -13,7 +13,6 @@ from cellmodel import (
 )
 from runs.contributions.l01_naa80 import coa as cyt_coa
 from runs.contributions.l03_pdk4 import coa
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -108,13 +107,11 @@ shuttle = CarnitineShuttle(cpt1=cpt1, cpt2=cpt2, carrier=carrier, outer=carnitin
                           free_c=cyt_coa, free_m=coa)
 supply = synthesis(active, 0.05 * U / T, source="Assume steady cytosolic delivery.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T lifetime from PDK4.")
-# The cytosolic CO2 declared here is hydrated by CA1 in l06_ca1 and the
-# CA3 cohort of l01_ca3, and l08b_rhag_co2 can now carry it back out on
-# RHAG. Its one allocation policy therefore belongs here, with the
-# declaration, on the shared 2/T proportional ceiling.
-parts: tuple[Component, ...] = (
-    formation, shuttle, supply, loss, Access(pool=gas).named("cytosolic_co2_access"),
-)
+# The cytosolic CO2 declared here already has its one allocation policy,
+# the proportional 2/T share that the Hydration component of l11_aqp6
+# puts on it. No second policy belongs here; a draw added anywhere, such
+# as the RHAG gas passage in l08b_rhag_co2, goes under that one.
+parts: tuple[Component, ...] = (formation, shuttle, supply, loss)
 # Synthetic matched inputs. One pre-existing matrix counter-substrate unit.
 start: dict[Stock, Quantity] = {
     active: 1 * U, precursor: 1 * U, keto: 1 * U, succinate: 0 * U, gas: 0 * U,
