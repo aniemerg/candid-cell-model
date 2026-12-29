@@ -47,6 +47,8 @@ message, inactive, engaged = (cell.stock(cytosol, name, U) for name in (
 parts: tuple[Component, ...] = (
     Npas2Site(free=bm.partners, vacant=site, bound=bound, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=bound).named("npas2_rora_access"),
+    # RORA here and heme-loaded REV-ERBα in l04_npas2_inputs draw on the vacant RORE.
+    RemodelerAccess(pool=site).named("npas2_rore_access"),
     Npas2Coactivation(available=p300, complex_site=bound, recruited=active),
     Npas2Transcript(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                     available=active, message=message),

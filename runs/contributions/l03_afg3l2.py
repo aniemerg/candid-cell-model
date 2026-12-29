@@ -96,15 +96,15 @@ subunit = cell.stock(matrix, "free_mature_afg3l2", U)
 # Rest point, arithmetic in U and T. Homohexamer loss 7.4597e-4/T at
 # 1 U needs 7.4597e-4 U/T of rings, so free subunit rests at its square
 # root, 0.0273 U. Mixed particles in l03_spg7 lose 1.9524e-3/T at
-# 0.5 U and need 9.762e-4 U/T. Supply is six per homohexamer, three
-# per mixed particle and the free loss: 4.4758e-3 + 2.9285e-3 +
-# 1.3656e-3 = 8.7699e-3 U/T. Replaces a direct hexamer supply.
+# 0.2 U and need 3.905e-4 U/T. Supply is six per homohexamer, three
+# per mixed particle and the free loss: 4.4758e-3 + 1.1714e-3 +
+# 1.3656e-3 = 7.0129e-3 U/T. Replaces a direct hexamer supply.
 # Absorbs translation, import and the two maturation cuts.
 parts: tuple[Component, ...] = (
     route,
     HexamerAssembly(subunit=subunit, hexamer=active).named("l03_afg3l2_hexamer_assembly"),
     Access(pool=subunit).named("free_mature_afg3l2_access"),
-    synthesis(subunit, 0.0087699 * U / T, source="Balance 1 U homohexamers and 0.5 U mixed particles."),
+    synthesis(subunit, 0.0070129 * U / T, source="Balance 1 U homohexamers and 0.2 U mixed particles."),
     degradation(subunit, 0.05 / T, source="Assumed 20 T mean life of an unassembled subunit."),
     degradation(active, loss, source="Hepatocyte turnover proxy above."),
 )
