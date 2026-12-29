@@ -1,0 +1,62 @@
+"""A delay between the CWC22 stage and first-step competence.
+
+R03 CPX-26448 Description places B-act-I before catalytic priming.
+Human cryo-EM (doi:10.1038/s41467-024-50785-0) resolves multiple intervening
+states. Human catalytic activation structures (doi:10.1038/s41586-023-06049-w)
+motivate a PRP2-dependent remodeling step. Pool later intermediates, assume
+other required factors including Aquarius available, and count one opportunity
+per exiting B-act-I marker. No extra RNA synthesis or processing. These are
+stage equivalents, not estimates of completed splicing.
+
+Use rapid nuclear exchange with the shared cytosolic ATP pool as for DDX46.
+One ATP to ADP per successful transition is a minimal effective debit,
+omitting phosphate and unsuccessful cycles. All rates are assumed. At unit
+stocks remodeling and branching each take a mean 1 T, comparable to the
+upstream marker delay. Balanced supply and loss retain active DHX16 near
+one U with a tenfold longer renewal time. No physical time calibration.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
+from runs.contributions import l04_early_activation as early, l10_exchange as energy
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
+
+
+class CatalyticPriming(Component):
+    source = "CPX-26448. Use the same rate as CWC22 recycling for stage entry."
+    early_stage: Stock = reads_amount(U)
+    waiting: Stock = reads_amount(U)
+    competent: Stock = reads_amount(U)
+    prp2: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    remodeling = parameter(1 / (U * U * T), nonnegative=True)
+    branching = parameter(1 / T, nonnegative=True)
+    enter = flow(
+        source=external("post_b_act_i_opportunities"), target=waiting,
+        rate=early.activation.return_rate * early_stage, publish_total=True,
+    )
+    prime = cycle(
+        rate=remodeling * prp2 * waiting * atp,
+        per_cycle=[spend(1, waiting), spend(1, atp), form(1, adp), form(1, competent)],
+        publish_extent=True,
+    )
+    # Competent spliceosomes contain the catalytic machinery.
+    first_step = flow(
+        source=competent, target=external("first_step_events"),
+        rate=branching * competent, publish_total=True,
+    )
+
+
+dhx16 = cell.stock(nucleus, "active_dhx16", U)
+waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
+competent = cell.stock(nucleus, "branching_competent", U)
+priming = CatalyticPriming(
+    early_stage=early.act_i, waiting=waiting, competent=competent, prp2=dhx16,
+    atp=energy.atp_c, adp=energy.adp_c,
+)
+parts: tuple[Component, ...] = (
+    priming,
+    synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
+    degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
+)
+start: dict[Stock, Quantity] = {dhx16: 1 * U, waiting: 0 * U, competent: 0 * U}
