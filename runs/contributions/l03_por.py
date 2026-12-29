@@ -43,10 +43,18 @@ cyp = cell.stock(cytosol, "er_active_cyp8b1", U)
 diol = cell.stock(cytosol, "er_7alpha_12alpha_dihydroxycholest_4_en_3_one", U)
 route = SterolHydroxylation(por=active, cyp=cyp, substrate=product, product=diol,
                             reductant=nadph, oxidized=nadp, oxygen=oxygen)
+# Measured: non-dividing primary human hepatocyte POR half-lives 73.75 and
+# 79.141 h (Mathieson et al., PMID 29449567, row 3540, gene-level). Mean on
+# a 10 min per T clock, replacing a borrowed 10 T lifetime. It pools free
+# and P450-paired reductase, so it is a proxy for the available fraction.
+# CYP8B1 has no row there and keeps the borrowed value.
+retirement = 0.693147 / (76.4455 * 6 * T)
 parts: tuple[Component, ...] = (
-    route, synthesis(active, 0.1 * U / T, source="Assume unit available ER reductase."),
+    route,
+    synthesis(active, retirement * (1 * U), source="Assume unit available ER reductase."),
+    degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 3540."),
     synthesis(cyp, 0 * U / T, source="Optional hepatic CYP8B1 pulse."),
-    *(degradation(e, 0.1 / T, source="Borrow HSD3B7 10 T lifetime.") for e in (active, cyp)),
+    degradation(cyp, 0.1 / T, source="Borrow HSD3B7 10 T lifetime."),
 )
 # At fixed hepatic CYP8B1 compare HSD3B7 ketone remaining and NADPH
 # available to CYP51A1. Each diol retains one C27 skeleton.

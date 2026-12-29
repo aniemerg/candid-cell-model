@@ -42,6 +42,8 @@ parts: tuple[Component, ...] = (
                  longer=product, carrier=free, used=spent, pi=phosphate),
     Access(pool=ready).named("recycled_tufm_gtp_access"),
     Access(pool=charged).named("matrix_tyrosyl_trna_access"),
+    # Both leucine limbs of l03_lars2_elongation extend this chain.
+    Access(pool=product).named("tyr_extended_peptide_access"),
 )
 # One TUFM:GTP from TSFM can support either terminal Arg or Tyr.
 # Each extension restores one tRNA and transfers one GDP with TUFM.

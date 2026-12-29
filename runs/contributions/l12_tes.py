@@ -31,6 +31,8 @@ parts: tuple[Component, ...] = (
     MenaContact(scaffold=mena, partner=tes, assembled=masked).named("tes_mena_capture"),
     MenaContact(scaffold=mena, partner=tether, assembled=localized).named("vcl_mena_capture"),
     Access(pool=mena).named("mena_evh1_access"),
+    # l02_actl7a_tes_mena binds the Tes:Mena pair as well.
+    Access(pool=masked).named("tes_mena_access"),
     Access(pool=tes).named("free_testin_access"),
     synthesis(tes, 0 * U / T, source="Optional exposed testin pulse with stable Mena."),
     degradation(tes, 0.05 / T, source="Assume free lifetime ten EVH1 residences."),

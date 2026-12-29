@@ -47,7 +47,9 @@ start: dict[Stock, Quantity] = {enzyme: 1 * U}
 parts: tuple[Component, ...] = (
     synthesis(enzyme, 0.1 * U / T, source="Assume replacement at 1 U cytosolic enzyme."),
     degradation(enzyme, 0.1 / T, source="Borrow DcpS 10 T lifetime."),
-    RemodelerAccess(pool=m7gmp).named("m7gmp_access"),
+    # Three unit demands on the cap product: NT5C3B (l04_nt5c3b),
+    # the salvage below and NT5C3A (l05_nt5c3a_cap). The default is two.
+    RemodelerAccess(pool=m7gmp, ceiling=3 / T).named("m7gmp_access"),
     CapSalvage(enzyme=enzyme, cap=m7gmp, recovered=gmp, acceptor=keto,
                inhibitor=succinate, oxygen=oxygen, co2=gas, released=released),
 )
