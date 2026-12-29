@@ -43,6 +43,8 @@ free, docked, guided = (cell.stock(cytosol, key, U) for key in
 parts: tuple[Component, ...] = (
     StressContact(first=free, second=filament, pair=docked),
     Access(pool=docked).named("gas2l2_actb_access"),
+    # Actin docking and Golf-GDP docking (l02_a2a_gas2l2) both draw on free GAS2L2.
+    Access(pool=free).named("free_gas2l2_access"),
     EbGuidance(docked=docked, ends=interface, eb=eb1, guided=guided),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, docked, guided)}

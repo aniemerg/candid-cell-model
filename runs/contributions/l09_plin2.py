@@ -98,6 +98,8 @@ parts: tuple[Component, ...] = (
     Access(pool=engaged).named("plin2_ampk_access"),
     route, Access(pool=bound).named("plin2_access"),
     Access(pool=cma.receptor).named("lamp2a_docking_access"),
+    # Owner policy for the coat, taken by HSPA8 here and by droplet CHKA in l05_plin2_chka.
+    Access(pool=covered).named("plin2_covered_access"),
 )
 # Compare auxilin-driven uncoating and PNPLA2 product at fixed free TAG.
 # Covered, bound, engaged, post_transfer and marked retain lipid. Ternary and docked hold LAMP2A.

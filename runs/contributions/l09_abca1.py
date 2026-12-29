@@ -6,6 +6,7 @@ apoA-I availability or assigning net cholesterol export.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_atp8b2 import inner, outer
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -36,5 +37,7 @@ parts: tuple[Component, ...] = (
     OutwardPC(active=active, inner=inner, outer=outer, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(active, 0.05 * U / T, source="Assume surface delivery balancing 1 U carrier."),
     degradation(active, 0.05 / T, source="Borrow 20 T surface lifetime of KCC1."),
+    # Surface loss here and PLTP binding in l08_pltp_abca1 both draw free ABCA1.
+    Access(pool=active).named("surface_abca1_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}

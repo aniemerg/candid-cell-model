@@ -44,6 +44,8 @@ free, held, marked = (cell.stock(cytosol, name, U) for name in (
 parts: tuple[Component, ...] = (
     CapZipBinding(receptor=free, sites=dimer, occupied=held),
     Access(pool=held).named("rcsd1_capz_access"),
+    # l02_rcsd1_capza2 binds the same mobile CapZIP to the CAPZA2 dimer.
+    Access(pool=free).named("mobile_rcsd1_access"),
     CapZipRelease(kinase=active, occupied=held, cap=dimer, product=marked, atp=atp_c, adp=adp_c),
 )
 # Compare barbed-end availability across MK2 inputs at equal CapZIP.

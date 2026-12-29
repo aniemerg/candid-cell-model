@@ -15,6 +15,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_gnao1 import partner
 from runs.contributions.l10_nak import potassium_in, potassium_out
 
@@ -64,7 +65,8 @@ reaction = AtrialChannel(
     inside=potassium_in,
     outside=potassium_out,
 )
-parts: tuple[Component, ...] = (reaction, )
+# l01_girk24 pairs the same GIRK4 chains with GIRK2.
+parts: tuple[Component, ...] = (reaction, Access(pool=girk4).named("girk4_chain_access"))
 start: dict[Stock, Quantity] = {
     girk1: 0 * U,
     girk4: 0 * U,
