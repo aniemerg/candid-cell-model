@@ -24,6 +24,8 @@ class ContractilePhosphorylation(Component):
         "complete inhibition as a limiting case. Assume retained PP1 "
         "during a 4 T recovery delay with implicit phosphatase."
     )
+    limk: Stock = reads_amount(U)
+    activated: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     rho: Stock = reads_amount(U)
     bare: Stock = reads_amount(U)
@@ -39,7 +41,10 @@ class ContractilePhosphorylation(Component):
     turnover = parameter(6 / (U * T), nonnegative=True)
     inhibition = parameter(1, within=(0, 1))
     recovery = parameter(0.25 / T, nonnegative=True)
-    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + inhibition * phosphatase))
+    _rate = turnover * kinase * atp * rho / ((1 * U + rho) * (1 * U + bare + limk + inhibition * phosphatase))
+    # Reactome R-HSA-3928577. Assume the same apparent affinity as MYPT1.
+    activate = cycle(rate=_rate * limk,
+                     per_cycle=[move(1, limk, activated), move(1, atp, adp)], publish_extent=True)
     write = cycle(rate=_rate * bare,
                   per_cycle=[move(1, bare, marked), move(1, atp, adp)], publish_extent=True)
     block = cycle(rate=_rate * inhibition * phosphatase,
@@ -48,9 +53,11 @@ class ContractilePhosphorylation(Component):
                     per_cycle=[move(1, inhibited, phosphatase), form(1, pi)])
 
 
+limk = cell.stock(cytosol, "inactive_limk1", U)
+activated = cell.stock(cytosol, "active_limk1_pthr508", U)
 kinase = cell.stock(cytosol, "competent_rock2", U)
 inhibited = cell.stock(cytosol, "mypt1_pthr696_pp1", U)
-route = ContractilePhosphorylation(kinase=kinase, rho=signal, bare=plain, marked=modified,
+route = ContractilePhosphorylation(limk=limk, activated=activated, kinase=kinase, rho=signal, bare=plain, marked=modified,
                                   phosphatase=active, inhibited=inhibited,
                                   atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
@@ -59,4 +66,4 @@ parts: tuple[Component, ...] = (
     degradation(kinase, 0.05 / T, source="Borrow cortical MRCK beta turnover scale."),
 )
 # Count inhibited as one PP1 and one MYPT1. Light chain total remains fixed.
-start: dict[Stock, Quantity] = {kinase: 0 * U, inhibited: 0 * U}
+start: dict[Stock, Quantity] = {kinase: 0 * U, inhibited: 0 * U, limk: 0 * U, activated: 0 * U}
