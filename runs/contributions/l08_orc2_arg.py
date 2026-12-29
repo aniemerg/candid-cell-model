@@ -5,6 +5,13 @@ electroneutral cation pair, omitting the proposed extra proton.
 Unlike ornithine/citrulline exchange neither substrate is neutral.
 Use the existing ORC2 carrier and distinguish it from SLC25A29.
 
+MAR05105. PMID 10417335 establishes ornithine/H+ exchange in
+rat liver carrier preparations. Apply this mode to human ORC2 at
+the same fractional turnover as lysine, assuming a proton-rich
+outer face. Compare matrix OTC substrate and ATP synthase access
+at fixed ornithine and varied gradient. One gradient unit is spent
+per ornithine returned to cytosol on this branch.
+
 MAR06321 allows lysine exit with an empty external amino acid site.
 PMID 10417335 shows lysine/proton exchange in rat liver carrier.
 Assume this mode for human ORC2 based on the unidirectional
@@ -85,6 +92,8 @@ class ArginineEntry(Component):
     _inner = half + _arg * am + _lys * lm + om + _cit * cm + _hist * hm
     _base = turnover * _available / _outer / _inner
     _rate = _base * _lys
+    orn_exit = cycle(rate=_base * proton_mode * half * om * drive / (1 * U + drive),
+                     per_cycle=[move(1, om, orn), spend(1, drive)], publish_extent=True)
     lys_exit = cycle(rate=_rate * proton_mode * half * lm * drive / (1 * U + drive),
                      per_cycle=[move(1, lm, lc), spend(1, drive)], publish_extent=True)
     his_cit_in = cycle(rate=_base * _cit * cc * _hist * hm,
