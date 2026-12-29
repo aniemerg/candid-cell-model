@@ -5,7 +5,9 @@ sites left for retrograde vesicles and matrix left for COPII carriers and
 AKAP450. Each tethered carrier holds one matrix pair and one COG site and
 returns both on escape or fusion. Tethered fusion turns one complete BET1
 set into a cis bundle that needs three alpha-SNAP, one NSF hexamer and
-one ATP round before BET1, STX5:GOSR2 and SEC22B are free again. Compare
+one ATP round before BET1, STX5:GOSR2 and SEC22B are free again. A
+tethered carrier can instead pair with a ready YKT6 set, which the COG
+retrograde vesicles also need, leaving an intra-Golgi cis set. Compare
 BET1 set recovery and intra-Golgi or TGN disassembly as free alpha-SNAP
 or NSF varies. The untethered l12_ergic_motor fusion stays available
 with its lumped SNARE reuse, so without matrix nothing changes.
@@ -16,7 +18,7 @@ from runs.contributions.l02_lman1 import golgi
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_bet1 import complete, free as bet1, partners, sec22b
-from runs.contributions.l11_cog import cog, nsf
+from runs.contributions.l11_cog import cis, cog, nsf, ready
 from runs.contributions.l11_golgi_nsf import adaptor
 from runs.contributions.l11_proctsc_tether import matrix
 from runs.contributions.l12_ergic_motor import arrived
@@ -45,7 +47,17 @@ class CisCarrierTether(Component):
         "and ankyrin roles of the event stay with l11_copi and "
         "l12_ergic_motor, which release them before arrival. "
         "PMID 35579278 and PMID 29449567 ARCN1 values are whole-cell "
-        "and set nothing here."
+        "and set nothing here. R-HSA-6809011, event references "
+        "PMID 12388752 and PMID 14742712: cis-Golgi t-SNAREs bind YKT6 "
+        "on the tethered vesicle. Zhang and Hong 2001 J Biol Chem "
+        "276:27480 describe YKT6 with syntaxin 5, GS28 and BET1 late in "
+        "ER to Golgi transport. That BET1 set is not separate here. "
+        "Pool it with the doubly prenylated YKT6, STX5, GOSR1, BET1L "
+        "ready sets of l11_ykt6 and l11_cog as one alternative to the "
+        "SEC22B set, borrowing the COG fusion 2/(U T). One ready set "
+        "becomes one intra-Golgi cis set per fusion and is reset by the "
+        "existing NSF routes. COG1 and the other lobe subunits stay "
+        "inside the effective COG site."
     )
     carrier: Stock = reads_amount(U)
     matrix: Stock = reads_amount(U)
@@ -54,7 +66,10 @@ class CisCarrierTether(Component):
     snare: Stock = reads_amount(U)
     destination: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
+    alternate: Stock = reads_amount(U)
+    used: Stock = reads_amount(U)
     capture = parameter(1 / (U * U * T), nonnegative=True)
+    alternate_fusion = parameter(2 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     fusion = parameter(4.8 / (U * T), nonnegative=True)
     bind = cycle(rate=capture * carrier * matrix * sites,
@@ -66,6 +81,10 @@ class CisCarrierTether(Component):
                  per_cycle=[move(1, tethered, destination), form(1, matrix), form(1, sites),
                             move(1, snare, spent)],
                  publish_extent=True)
+    fuse_ykt6 = cycle(rate=alternate_fusion * tethered * alternate,
+                      per_cycle=[move(1, tethered, destination), form(1, matrix), form(1, sites),
+                                 move(1, alternate, used)],
+                      publish_extent=True)
 
 
 class CisBundleDisassembly(Component):
@@ -118,7 +137,8 @@ tethered, bundle, primed, particle = states = tuple(cell.stock(cytosol, name, U)
 ))
 parts: tuple[Component, ...] = (
     CisCarrierTether(carrier=arrived, matrix=matrix, sites=cog, tethered=tethered, snare=complete,
-                     destination=golgi, spent=bundle).named("l11b_copi_cis_tether"),
+                     destination=golgi, spent=bundle, alternate=ready,
+                     used=cis).named("l11b_copi_cis_tether"),
     CisBundleDisassembly(adaptor=adaptor, motor=nsf, cis=bundle, primed=primed, particle=particle,
                          bet1=bet1, partners=partners, vesicular=sec22b, atp=atp_c, adp=adp_c,
                          pi=phosphate_c).named("l11b_cis_bet1_bundle_disassembly"),
