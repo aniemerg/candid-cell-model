@@ -40,6 +40,7 @@ from runs.contributions.l09_btrc_gli3 import tagged
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_turnover import free
 from runs.expression_inventory import cytosol
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -94,5 +95,9 @@ parts: tuple[Component, ...] = (
                       fragments=fragments).named("l09_gli3_partial_processing"),
     RepressorEntry(outside=repressor, inside=nuclear).named("l09_gli3_repressor_entry"),
     RepressorOccupancy(activator=nuclear, site=site, occupied=silent).named("l09_gli3_repressor_on_gli1"),
+    # GLI1 promoter occupancy here and the RUNX2 complex of
+    # l07_runx2_gli3r both draw the nuclear repressor, so its one
+    # sharing policy sits here with the owner of the stock.
+    Access(pool=nuclear).named("gli3_repressor_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (busy, repressor, fragments, nuclear, silent)}
