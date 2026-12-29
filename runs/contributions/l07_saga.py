@@ -17,6 +17,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs import acetylation as ac
+from runs.contributions.l07_kmt2a import me2
 from runs.nuclear_inventory import brd4_bound, cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -27,13 +28,18 @@ class SagaAcetylation(Component):
         "Remodeler assistance is implicit in the active pool. Ignore K9 loss over 4 T."
     )
     enzyme: Stock = reads_amount(U)
+    # PMC3160252, human SGF29 Tudor binding and yeast SAGA recruitment.
+    # Hypothesize rapid human recruitment. At 4 U K4me2, local encounter
+    # frequency doubles. This changes access without creating extra enzyme.
+    dimethyl: Stock = reads_amount(U)
+    recruitment = parameter(0.25 / U, nonnegative=True)
     donor: Stock = reads_amount(U)
     acceptor: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
     coa: Stock = reads_amount(U)
     activity = parameter(0.3 / (U * U * T), nonnegative=True)
     write = cycle(
-        rate=activity * enzyme * donor * acceptor,
+        rate=activity * enzyme * donor * acceptor * (1 + recruitment * dimethyl),
         per_cycle=[spend(1, donor), spend(1, acceptor), form(1, marked), form(1, coa)],
         publish_extent=True,
     )
@@ -69,7 +75,7 @@ start: dict[Stock, Quantity] = {
 }
 supply = synthesis(saga, 0.05 * U / T, source="Assume assembly balances loss at 1 U.")
 loss = degradation(saga, 0.05 / T, source="Assume 20 T mean lifetime, slow versus 4 T run.")
-writer = SagaAcetylation(enzyme=saga, donor=acetyl_coa, acceptor=k9_free, marked=k9_ac, coa=coa)
+writer = SagaAcetylation(enzyme=saga, dimethyl=me2, donor=acetyl_coa, acceptor=k9_free, marked=k9_ac, coa=coa)
 reader = K9Recruitment(
     signal=k9_ac, free=ac.brd4_free, docks=ac.free_ac_docks, recruited=brd4_bound,
 )

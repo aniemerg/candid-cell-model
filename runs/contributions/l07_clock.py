@@ -28,8 +28,8 @@ def per_family(productive: Quantity, actb: Quantity, aldh2: Quantity,
     # (one percent of total ribosomes), for a low-copy regulatory cohort.
     # Cytosolic protein equivalents proxy a rapidly equilibrating nuclear fraction.
     other = productive * (1 * U / (actb + aldh2 + 1 * U))
-    inhibition = (cry / (0.01 * U)) * (1 + per / (0.01 * U))
-    return other * (activator / (activator + 1 * U * (1 + inhibition))) / 2
+    inhibition = 100 * cry * ((0.01 * U + per) / (0.01 * U))
+    return other * (activator / (activator + 1 * U + inhibition)) / 2
 
 
 class ClockOutput(Component):
