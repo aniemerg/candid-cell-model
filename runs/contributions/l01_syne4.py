@@ -4,7 +4,7 @@ Supply intact CPX-7674 nodes to redistribute kinesin and change ATP available
 to the shared pump. Each mobile or occupied node holds six SUN2, six SYNE4
 and three zinc ions (R03 Identifiers). No exchange with SUN1-SYNE3.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,6 +26,9 @@ class NesprinMotor(Component):
     occupied: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
+    # Allocate mobile motor between retirement and capture at twice nominal demand.
+    capacity = parameter(2 / T, nonnegative=True)
+    access = share(motor, capacity=capacity * motor, grant=proportional)
     association = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     turnover = parameter(1 / (U * T), nonnegative=True)
