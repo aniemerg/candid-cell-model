@@ -42,6 +42,8 @@ class HeregulinPair(Component):
     receptor_access = share(receptor, capacity=ceiling * receptor, grant=proportional)
     writer_access = share(writer, capacity=ceiling * writer, grant=proportional)
     pair_access = share(pair, capacity=ceiling * pair, grant=proportional)
+    # l09_rnf41_active_erbb3 docks RNF41 on the marked dimer beside PI3K docking.
+    marked_access = share(marked, capacity=ceiling * marked, grant=proportional)
     bind = cycle(rate=association * ligand * receptor * writer,
                  per_cycle=[spend(1, ligand), spend(1, writer), move(1, receptor, pair)])
     separate = cycle(rate=release * pair,
