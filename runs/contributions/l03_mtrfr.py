@@ -20,7 +20,7 @@ from runs.protein_turnover import degradation, synthesis
 class MatrixRescue(Component):
     source = (
         "Human cryo-EM PDB 7A5H, doi:10.1126/science.abc7782. Treat "
-        "MTRFR and MTRES1 as one competent pair. Lump hydrolysis, RNA "
+        "MTRFR and MTRES1 as one competent pair. Resolve hydrolysis before RNA "
         "release and recycling after binding. Assume water in excess, "
         "immediate 39S reuse and no loss of bound factors. At unit pair "
         "abundance give each stage one T like MTERF4 maturation, with "
@@ -29,6 +29,7 @@ class MatrixRescue(Component):
     split: Stock = reads_amount(U)
     pair: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
+    cleaved: Stock = reads_amount(U)
     reusable: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
     scaffold: Stock = reads_amount(U)
@@ -44,10 +45,18 @@ class MatrixRescue(Component):
         per_cycle=[spend(1, split), spend(1, pair), form(1, bound), form(1, trna)],
         publish_extent=True,
     )
+    # PMID 33243891. Assume a 1 T interval after chain release
+    # while the spent tRNA and both rescue factors remain on 39S.
+    cleavage = parameter(1 / T, nonnegative=True)
+    hydrolyze = cycle(
+        rate=cleavage * bound,
+        per_cycle=[spend(1, bound), form(1, cleaved), form(1, peptide)],
+        publish_extent=True,
+    )
     recycle = cycle(
-        rate=release * bound,
-        per_cycle=[spend(1, bound), form(1, pair), form(1, reusable), form(1, carrier),
-                   form(1, scaffold), form(1, message), form(1, trna), form(1, peptide)],
+        rate=release * cleaved,
+        per_cycle=[spend(1, cleaved), form(1, pair), form(1, reusable), form(1, carrier),
+                   form(1, scaffold), form(1, message), form(1, trna)],
         publish_extent=True,
     )
 
@@ -59,7 +68,8 @@ split, pair, bound, scaffold, message, trna, peptide = (
         "aborted_matrix_peptide",
     )
 )
-rescue = MatrixRescue(
+cleaved = cell.stock(matrix, "mtrfr_mtres1_deacylated_39s", U)
+rescue = MatrixRescue(cleaved=cleaved,
     split=split, pair=pair, bound=bound, reusable=mature_large, carrier=free,
     scaffold=scaffold, message=message, trna=trna, peptide=peptide,
 )
@@ -70,6 +80,9 @@ parts: tuple[Component, ...] = (
 )
 # Split + bound + released peptide counts the initial stalled population.
 start: dict[Stock, Quantity] = {
-    pair: 1 * U, split: 0 * U, bound: 0 * U, scaffold: 0 * U,
+    # At fixed pair supply vary recycling. Peptide minus completed
+    # recycling counts sequestered 39S, pair, scaffold and ACP
+    # after hydrolysis. Only recycled 39S can rejoin translation.
+    cleaved: 0 * U, pair: 1 * U, split: 0 * U, bound: 0 * U, scaffold: 0 * U,
     message: 0 * U, trna: 0 * U, peptide: 0 * U,
 }
