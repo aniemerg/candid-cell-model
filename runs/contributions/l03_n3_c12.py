@@ -8,6 +8,7 @@ bond. The product can enter MAR04984 directly.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l03_acads as ref, l03_decr1 as red
 from runs.contributions.l03_n3_c10 import c10_diene
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -28,6 +29,13 @@ parts: tuple[Component, ...] = (
                              reduced=ref.nadh).named("n3_c12_middle"),
     ref.C6Thiolysis(enzyme=ref.acaa2, c8=keto, free=ref.coa, c6=c10,
                     c2=ref.acetyl_coa).named("acaa2_n3_c12"),
+    # MAR04978 P11310 specifies MCAD for the C10 diene. Borrow
+    # saturated C10 efficiency without a measured distal-bond factor.
+    # Retain conditional LCAD based on the cis-4 monoene (PMID 10832093).
+    # Both use the same two ETF acceptors per turnover.
+    Access(pool=c10).named("n3_c10_diene_access"),
+    ref.C6Entry(active=ref.mcad, donor=c10, enoyl=triene, oxidized=ref.oxidized,
+                radical=ref.radical).named("mcad_n3_c10_triene"),
     red.LcadEntry(active=red.lcad, donor=c10, enoyl=triene, oxidized=ref.oxidized,
                   radical=ref.radical).named("lcad_n3_c10"),
     red.DieneReturn(reductase=red.active, isomerase=red.eci1, diene=triene, three=shifted,
