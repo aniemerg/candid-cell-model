@@ -58,26 +58,12 @@ class Activation(Component):
     )
 
 
-class LC3Transfer(Component):
-    source = "PMID 16963840. Assume unit free ATG3 matches prior 1/T transfer."
-    site: Stock = reads_amount(U)
-    occupied: Stock = reads_amount(U)
-    acceptor: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
-    transfer = parameter(1 / (U * T), nonnegative=True)
-    handoff = cycle(
-        rate=transfer * occupied * acceptor,
-        per_cycle=[spend(1, occupied), spend(1, acceptor), form(1, site), form(1, product)],
-        publish_extent=True,
-    )
-
-
-class ATG10Transfer(Component):
+class E2Transfer(Component):
     source = (
-        "Reactome R-HSA-5681999 and PMID 16963840, mammalian conjugation. "
-        "One ATG12 thioester passes from E1 to E2 without another ATP. "
-        "Assume handoff matches LC3 at unit E2. Lump transfer to ATG5 "
-        "and ATG16L1 recruitment at 1/T assuming both in excess."
+        "Reactome R-HSA-5681981 and R-HSA-5681999, PMID 16963840. "
+        "One LC3 or ATG12 thioester passes from E1 to cognate E2 "
+        "without another ATP. Assume equal docking and exchange rates "
+        "for the two E2s, with 0.5 T residence after exchange."
     )
     e1: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -88,7 +74,6 @@ class ATG10Transfer(Component):
     docked: Stock = reads_amount(U)
     associated: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
-    ligase: Stock = reads_amount(U)
     # R-HSA-5682893. Allow failed encounters to return loaded E1.
     # At 1 U E2 the assumed mean time to successful exchange is
     # 1 T = (1/3 + 1/3) T / (2/3 success per encounter).
@@ -96,7 +81,6 @@ class ATG10Transfer(Component):
     escape = parameter(1 / T, nonnegative=True)
     exchange = parameter(2 / T, nonnegative=True)
     off = parameter(2 / T, nonnegative=True)
-    discharge = parameter(1 / T, nonnegative=True)
     dock = cycle(rate=association * donor * e2,
                  per_cycle=[spend(1, donor), spend(1, e2), form(1, docked)])
     dissociate = cycle(rate=escape * docked,
@@ -105,10 +89,20 @@ class ATG10Transfer(Component):
                     per_cycle=[spend(1, docked), form(1, associated)])
     separate = cycle(rate=off * associated,
                      per_cycle=[spend(1, associated), form(1, e1), form(1, charged)])
+
+
+class ATG5Conjugation(Component):
+    source = "Assume excess ATG5 and ATG16L1 with 1 T combined recruitment time."
+    e2: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    ligase: Stock = reads_amount(U)
+    discharge = parameter(1 / T, nonnegative=True)
     conjugate = cycle(rate=discharge * charged,
                       per_cycle=[spend(1, charged), form(1, e2), form(1, ligase)])
 
 
+docked3 = cell.stock(cytosol, "atg7_lc3_docked_atg3", U)
+associated3 = cell.stock(cytosol, "atg7_dimer_site_atg3_lc3", U)
 atg10 = cell.stock(cytosol, "free_atg10", U)
 docked = cell.stock(cytosol, "atg7_atg12_docked_atg10", U)
 associated = cell.stock(cytosol, "atg7_dimer_site_atg10_atg12", U)
@@ -126,9 +120,12 @@ activate8 = Activation(site=site, modifier=lc3, encounter=pair8, occupied=bound8
 activate12 = Activation(site=site, modifier=ph.precursor, encounter=pair12, occupied=bound12,
                         adenylate=intermediate12, atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
-    LC3Transfer(site=site, occupied=bound8, acceptor=ph.atg3, product=ph.charged),
-    ATG10Transfer(e1=site, donor=bound12, e2=atg10, docked=docked, associated=associated,
-                  charged=loaded10, ligase=ph.active),
+    E2Transfer(e1=site, donor=bound8, e2=ph.atg3, docked=docked3,
+               associated=associated3, charged=ph.charged).named("load_atg3"),
+    Access(pool=docked3).named("atg3_dock_access"),
+    E2Transfer(e1=site, donor=bound12, e2=atg10, docked=docked,
+               associated=associated, charged=loaded10).named("load_atg10"),
+    ATG5Conjugation(e2=atg10, charged=loaded10, ligase=ph.active),
     Access(pool=docked).named("atg10_dock_access"),
     Access(pool=atg10).named("atg10_access"),
     synthesis(atg10, 0.1 * U / T, source="Assume twice the shared E1 site supply."),
@@ -142,6 +139,7 @@ parts: tuple[Component, ...] = (
 # Synthetic pulse matching the initial ATG3 charge. Site plus all E1-bound
 # intermediates changes only through effective supply and loss.
 start: dict[Stock, Quantity] = {
+    docked3: 0 * U, associated3: 0 * U,
     docked: 0 * U, intermediate8: 0 * U, intermediate12: 0 * U,
     pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U,
     site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U,
