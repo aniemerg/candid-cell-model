@@ -8,7 +8,7 @@ from runs.contributions.l02_glycan import kinase
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_itpa import active, ppi, itp
-from runs.contributions.l10_ndpk_dt import DeoxynucleotideExchange
+from runs.contributions.l10_srd5a3 import cdp, ctp
 from runs.contributions.l10_nuclear_dtymk import DtymkPartition
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -40,11 +40,37 @@ class DeoxyInosineHydrolysis(Component):
                     per_cycle=[move(1, substrate, product), form(1, released)], publish_extent=True)
 
 
+class NuclearNmeExchange(Component):
+    source = (
+        "MAR07881 and MAR07885. Assume shared nuclear NME1/2 occupancy, "
+        "1 U binding scales, 1/T turnover and unit exchange ratios as "
+        "in l10_ndpk_dt. Mg buffered. Compare CTP available to DOLK at "
+        "fixed CDP input with and without dIDP competition. Each paired "
+        "transfer conserves CDP+CTP and ATP+ADP."
+    )
+    sites: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    it: Stock = reads_amount(U)
+    idp: Stock = reads_amount(U)
+    ct: Stock = reads_amount(U)
+    cd: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    _rate = turnover * sites / (1 * U + atp + adp + it + idp + ct + cd) / (1 * U)
+    charge_i = cycle(rate=_rate * atp * idp,
+                     per_cycle=[move(1, atp, adp), move(1, idp, it)], publish_extent=True)
+    return_i = cycle(rate=_rate * adp * it,
+                     per_cycle=[move(1, adp, atp), move(1, it, idp)], publish_extent=True)
+    charge_c = cycle(rate=_rate * atp * cd,
+                     per_cycle=[move(1, atp, adp), move(1, cd, ct)], publish_extent=True)
+    return_c = cycle(rate=_rate * adp * ct,
+                     per_cycle=[move(1, adp, atp), move(1, ct, cd)], publish_extent=True)
+
+
 local = cell.stock(nucleus, "active_nme_ndpk", U)
 dimp, didp, ditp = (cell.stock(cytosol, name, U) for name in ("dimp", "didp", "ditp"))
 partition = NmePartition(free=kinase, local=local)
-# Borrow dTDP exchange unit equilibrium and 1/T, Mg buffered.
-route = DeoxynucleotideExchange(mobile=local, ad=adp_c, at=atp_c, td=didp, tt=ditp).named("nme_ditp")
+route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp, ct=ctp, cd=cdp)
 parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
