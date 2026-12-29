@@ -38,7 +38,7 @@ class PeptideBinding(Component):
 
 class PeptideExchange(Component):
     source = (
-        "Assume equal Gq efficacy as MRGPRX4. Share receptor and GNAQ "
+        "Assume equal Gq efficacy as MRGPRX4. Share receptor sites "
         "at twice nominal turnover. Retain existing GTP hydrolysis and PLC."
     )
     receptor: Stock = reads_amount(U)
@@ -50,7 +50,6 @@ class PeptideExchange(Component):
     displaced: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     sites = share(receptor, capacity=ceiling * receptor, grant=proportional)
-    proteins = share(inactive, capacity=ceiling * inactive, grant=proportional)
     exchange = cycle(
         rate=signal.activation * (gastrin + cck) * inactive * donor,
         per_cycle=[move(1, inactive, engaged), move(1, donor, displaced)], publish_extent=True,
