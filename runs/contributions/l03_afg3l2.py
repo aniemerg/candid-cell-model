@@ -23,6 +23,7 @@ class ProteolyticMaturation(Component):
     )
     protease: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     leader: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -30,11 +31,17 @@ class ProteolyticMaturation(Component):
     pi: Stock = reads_amount(U)
     scaffold: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
-    cleavage = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-9839149. Assume one precursor per hexamer and 1 T capture
+    # at unit input. Occupancy excludes membrane clients until cleavage.
+    binding = parameter(1 / (U * T), nonnegative=True)
+    cleavage = parameter(1 / T, nonnegative=True)
+    capture = cycle(rate=binding * protease * precursor,
+                    per_cycle=[spend(1, protease), spend(1, precursor), form(1, bound)],
+                    publish_extent=True)
     joining = parameter(1 / (U * T), nonnegative=True)
     process = cycle(
-        rate=cleavage * protease * precursor * atp / (1 * U + atp),
-        per_cycle=[spend(1, precursor), spend(1, atp), form(1, mature), form(1, leader),
+        rate=cleavage * bound * atp / (1 * U + atp),
+        per_cycle=[spend(1, bound), form(1, protease), spend(1, atp), form(1, mature), form(1, leader),
                    form(1, adp), form(1, pi)], publish_extent=True,
     )
     join = cycle(
@@ -49,7 +56,8 @@ active, precursor, mature, leader, scaffold = (
         "pre_lsu_lacking_mrpl32",
     )
 )
-route = ProteolyticMaturation(protease=active, precursor=precursor, mature=mature, leader=leader,
+bound = cell.stock(matrix, "afg3l2_bound_pre_mrpl32", U)
+route = ProteolyticMaturation(bound=bound, protease=active, precursor=precursor, mature=mature, leader=leader,
                               atp=atp_m, adp=adp_m, pi=phosphate, scaffold=scaffold,
                               assembled=immature)
 # PMID 29449567 Data 2 row 121, nondividing human hepatocyte
@@ -65,5 +73,5 @@ parts: tuple[Component, ...] = (
 # Vary active protease and compare MTERF4 delivery. Released leaders
 # equal remaining free mature L32 plus cumulative incorporation.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, precursor: 0 * U, mature: 0 * U, leader: 0 * U, scaffold: 0 * U,
+    bound: 0 * U, active: 1 * U, precursor: 0 * U, mature: 0 * U, leader: 0 * U, scaffold: 0 * U,
 }
