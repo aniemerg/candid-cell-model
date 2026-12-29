@@ -3,6 +3,12 @@ driven by ER FATP4. Resolve net uptake into reversible access to
 free oleate and ATP-dependent trapping on the cytosolic ER face.
 No direct transmembrane carrier role assigned to FATP4.
 
+MAR07157. PMID 15653672 supports C16:0 activation by purified
+mouse FATP4. Assume shared human C16:0 and C18:1 access without
+claiming dominant activity. Use l08_fabp1 palmitate passage and
+competition with ACSL1. Compare CPT1 substrate during a mixed
+pulse. Sum palmitate and palmitoyl-CoA separately from C18:1.
+
 At matched bath pulse compare LPC acylation and UCP4 ligand as
 FATP4 increases. Sum oleate on both sides plus oleoyl-CoA, adding
 LIPE and SCD5 input and accounting for downstream consumption.
@@ -12,7 +18,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l01_lipe import oleate
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_scd5 import coa, oleoyl
-from runs.contributions.l09_turnover import Access
+from runs.contributions.l05_pnpla2 import acyl_c, palmitate
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -34,12 +40,23 @@ class OleateTrapping(Component):
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
+    palm: Stock = reads_amount(U)
+    palm_coa: Stock = reads_amount(U)
+    # Assume equal 1 U acid midpoints and retain the ACSL1 dilute
+    # coefficient. ATP and free CoA remain in the low-load regime.
+    half = parameter(1 * U, within=(0.001, 1000))
     passage = parameter(0.5 / T, nonnegative=True)
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     inward = flow(source=bath, target=acid, rate=passage * bath, publish_total=True)
     outward = flow(source=acid, target=bath, rate=passage * acid, publish_total=True)
+    _capacity = activity * ligase * free * donor * half / (half + acid + palm)
+    trap_palm = cycle(
+        rate=_capacity * palm,
+        per_cycle=[move(1, free, palm_coa), spend(1, palm), move(1, donor, released), form(1, phosphate)],
+        publish_extent=True,
+    )
     trap = cycle(
-        rate=activity * ligase * free * acid * donor,
+        rate=_capacity * acid,
         per_cycle=[move(1, free, ester), spend(1, acid), move(1, donor, released), form(1, phosphate)],
         publish_extent=True,
     )
@@ -48,7 +65,7 @@ class OleateTrapping(Component):
 active = cell.stock(cytosol, "er_fatp4", U)
 outside = cell.stock(cytosol, "outside_oleate", U)
 route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester=oleoyl,
-                       donor=atp_c, released=amp, phosphate=ppi)
+                       donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c)
 # PMID 29449567 Data 2 row 4415, 55.11 and 55.325 h total protein
 # in nondividing hepatocytes. Borrow the local 10 min/T convention
 # of l03_cpt2_reverse for the mature ER cohort only.
