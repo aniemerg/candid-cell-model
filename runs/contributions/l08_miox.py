@@ -7,6 +7,8 @@ No stoichiometric NADPH charge for maintaining the active iron state.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l05_impa1 import inositol
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l08_cryl1 import gulonate
@@ -33,17 +35,18 @@ class InositolOxidation(Component):
     spent: Stock = reads_amount(U)
     oxidation = parameter(1 / (U * U * T), nonnegative=True)
     reduction = parameter(1 / (U * U * T), nonnegative=True)
+    oxidize = cycle(rate=oxidation * oxygenase * substrate * o2,
+                    per_cycle=[move(1, substrate, acid), spend(1, o2)], publish_extent=True)
     reduce = cycle(rate=reduction * reductase * acid * donor,
                    per_cycle=[move(1, acid, product), move(1, donor, spent)], publish_extent=True)
 
 
 miox = cell.stock(cytosol, "active_diiron_miox", U)
 akr = cell.stock(cytosol, "active_akr1a1", U)
-inositol = cell.stock(cytosol, "myo_inositol", U)
 acid = cell.stock(cytosol, "free_d_glucuronate", U)
 route = InositolOxidation(oxygenase=miox, o2=oxygen, reductase=akr, substrate=inositol, acid=acid,
                           product=gulonate, donor=nadph, spent=nadp)
-parts: tuple[Component, ...] = (route, *(
+parts: tuple[Component, ...] = (route, Access(pool=inositol).named("myo_inositol_access"), *(
     process for protein in (miox, akr) for process in (
         synthesis(protein, 0.1 * U / T, source="Assume active delivery balancing 1 U."),
         degradation(protein, 0.1 / T, source="Borrow illustrative 10 T CRYL1 lifetime."),
@@ -51,4 +54,4 @@ parts: tuple[Component, ...] = (route, *(
 ))
 # Add inositol and NADPH. Free acid plus reduction extent counts rings
 # cleaved. Downstream gulonate oxidation uses the separate NAD pool.
-start: dict[Stock, Quantity] = {miox: 1 * U, akr: 1 * U, inositol: 0 * U, acid: 0 * U}
+start: dict[Stock, Quantity] = {miox: 1 * U, akr: 1 * U, acid: 0 * U}
