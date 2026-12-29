@@ -3,29 +3,20 @@
 Edvardson et al. (PMID 17847012, https://pmc.ncbi.nlm.nih.gov/articles/PMC2227936/)
 measured a mitochondrial tRNA-Arg:tRNA-Leu ratio at 6% of control in
 human patient fibroblasts. Keep carrier abundance distinct from charging
-activity. A short comparison holds the total carrier pool and active
-RARS2 fixed, omitting long-term RNA loss and enzyme replacement.
+activity. A short comparison holds the total carrier pool fixed,
+omitting long-term RNA loss.
 All U amounts and T rates below are illustrative.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
-    reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter,
+    reads_amount, spend,
 )
 from runs.contributions import l03_mrps10 as m
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-
-
-class MatrixATPAccess(Component):
-    source = (
-        "Allocate matrix ATP proportionally between charging and export. "
-        "Borrow the illustrative 1/T availability limit from cytosolic ATP access."
-    )
-    atp: Stock = reads_amount(U)
-    ceiling = parameter(1 / T, nonnegative=True)
-    sharing = share(atp, capacity=ceiling * atp, grant=proportional)
+from runs.protein_turnover import degradation, synthesis
 
 
 class ArgCharging(Component):
@@ -80,12 +71,14 @@ amp = cell.stock(matrix, "amp", U)
 ppi = cell.stock(matrix, "diphosphate", U)
 extended = cell.stock(matrix, "arginine_extended_peptide", U)
 
-access = MatrixATPAccess(atp=atp_m)
+# Assume slow effective replacement relative to charging, balanced at 1 U.
+supply = synthesis(active, 0.05 * U / T, source="Pooled RARS2 delivery and maturation.")
+loss = degradation(active, 0.05 / T, source="Illustrative active lifetime of 20 T.")
 charging = ArgCharging(active=active, arg=arginine, uncharged=free, charged=loaded,
                        atp=atp_m, amp=amp, ppi=ppi)
 elongation = ArgElongation(ribosomes=m.small, charged=loaded, uncharged=free,
                            acceptor=m.peptide, extended=extended)
-parts: tuple[Component, ...] = (access, charging, elongation)
+parts: tuple[Component, ...] = (supply, loss, charging, elongation)
 # Track only the added Arg pulse and its products. Default pulse is absent.
 start: dict[Stock, Quantity] = {
     active: 1 * U, arginine: 0 * U, free: 1 * U, loaded: 0 * U,
