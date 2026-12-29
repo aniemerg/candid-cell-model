@@ -8,6 +8,8 @@ RHEA:17289 is the distinct hydrolysis reaction, with buffered water.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_pfkfb4 import f26bp, f6p, atp_c, adp_c, phosphate_c
 from runs.contributions.l05_ampk_eef2k import AMPKInput, amp
+from runs.contributions.l10_alpha2 import active as alpha2_gamma3
+from runs.contributions.l05_gamma1 import active as alpha2_gamma1
 from runs.contributions.l10_ampk import active as trimer
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -59,6 +61,14 @@ class Ser461Transfer(AMPKInput):
 marked = cell.stock(cytosol, "pfkfb3_s461p_sites", U)
 active = cell.stock(cytosol, "active_pfkfb3_sites", U)
 parts: tuple[Component, ...] = (
+    # OmniPath P54646-Q16875. Conditional transfer of the AMPK
+    # substrate assignment to two supplied alpha2 complexes. No
+    # measured isoform preference. Borrow AMP gain only for gamma1
+    # per PMID 26542978 Fig 7. Both see the same free S461 sites.
+    *(Ser461Transfer(trimer=pool, kinase=active, marked=marked, atp=atp_c, adp=adp_c,
+                     signal=amp, boost=gain).named(label)
+      for pool, gain, label in ((alpha2_gamma1, 9, "ampk_a2b2g1_pfkfb3"),
+                                (alpha2_gamma3, 0, "ampk_a2b1g3_pfkfb3"))),
     Ser461Transfer(trimer=trimer, kinase=active, marked=marked, atp=atp_c, adp=adp_c,
                    signal=amp, boost=9).named("ampk_a1b1g2_pfkfb3"),
     BifunctionalPFKFB3(active=marked, sugar=f6p, regulator=f26bp, atp=atp_c,
