@@ -5,7 +5,8 @@ sorting route to COX4I1. This additional pulse does not replace the
 ongoing supply of complete sets in l10_complex_iv.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l03_trmt61b import protein as co1, protein2 as co2, protein4 as co3
 from runs.contributions.l10_complex_iv import precursor
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -59,22 +60,66 @@ class SortingCleavage(Component):
 mpp = cell.stock(matrix, "active_pmpca_pmpcb", U)
 processed = cell.stock(matrix, "timm23_sort_processed_cox4i1", U)
 leader = cell.stock(matrix, "released_cox4i1_presequence", U)
-cleavage = SortingCleavage(enzyme=mpp, client=bound, processed=processed, leader=leader)
 free, cargo, bound, inserted, partners = (
     cell.stock(matrix, name, U) for name in (
         "free_timm23_sort", "ims_cox4i1", "timm23_sort_cox4i1",
         "inner_membrane_cox4i1", "complex_iv_sets_lacking_cox4i1",
     )
 )
+cleavage = SortingCleavage(enzyme=mpp, client=bound, processed=processed, leader=leader)
 route = SortEntry(free=free, cargo=cargo, bound=bound, processed=processed, inserted=inserted,
                   partners=partners, matched=precursor)
-parts: tuple[Component, ...] = (route, cleavage,
+
+
+class OxidaseModules(Component):
+    source = (
+        "Human modular complex IV assembly, Cell Reports 2017 "
+        "S2211124717300992. Assume an extra finite set of imported "
+        "partners including COX5A and all required cofactor delivery. "
+        "Reserve one newly made copy of each mitochondrial subunit. "
+        "Assume 1 T per step at unit inputs like COX4 sorting and "
+        "allow two competing insertion exits per T. Only downstream "
+        "l10_complex_iv performs P00395 RHEA:11436, four cytochrome c "
+        "oxidations and four pumped equivalents per oxygen."
+    )
+    inserted: Stock = reads_amount(U)
+    partners: Stock = reads_amount(U)
+    co1: Stock = reads_amount(U)
+    co2: Stock = reads_amount(U)
+    co3: Stock = reads_amount(U)
+    first: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    matched: Stock = reads_amount(U)
+    reserve = parameter(1 / (U * U * T), nonnegative=True)
+    join = parameter(1 / (U * T), nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(inserted, capacity=limit * inserted, grant=proportional)
+    initiate = cycle(
+        rate=reserve * inserted * partners * co1,
+        per_cycle=[spend(1, inserted), spend(1, partners), spend(1, co1), form(1, first)],
+        publish_extent=True,
+    )
+    add_second = cycle(rate=join * first * co2,
+                       per_cycle=[spend(1, first), spend(1, co2), form(1, second)])
+    complete = cycle(rate=join * second * co3,
+                     per_cycle=[spend(1, second), spend(1, co3), form(1, matched)],
+                     publish_extent=True)
+
+
+extra = cell.stock(matrix, "complex_iv_accessories_except_cox4i1", U)
+first = cell.stock(matrix, "complex_iv_co1_cox4i1_module", U)
+second = cell.stock(matrix, "complex_iv_before_co3", U)
+modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=co2, co3=co3,
+                         first=first, second=second, matched=precursor)
+parts: tuple[Component, ...] = (
+    route, cleavage, modules,
     synthesis(mpp, 0.05 * U / T, source="Assume balanced unit matrix heterodimer supply."),
     degradation(mpp, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
 )
-# Supply equal precursor and complementary sets. Compare PET100 flux
-# with free slots reduced. Sum cargo, bound, processed, inserted and cumulative
-# matching for COX4. Free + bound + processed counts the closed translocase pool.
+# Count COX4 in cargo, bound, processed, inserted, first, second and both
+# cumulative completion extents. Free + bound + processed counts SORT.
 start: dict[Stock, Quantity] = {
     mpp: 1 * U, processed: 0 * U, leader: 0 * U,
-    free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U}
+    free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
+    extra: 0 * U, first: 0 * U, second: 0 * U,
+}
