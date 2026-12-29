@@ -40,9 +40,6 @@ class NextTargeting(Component):
     tether = parameter(1 / (U * U * T), nonnegative=True)
     recruit = parameter(1 / (U * T), nonnegative=True)
     clearance = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(exosome, capacity=ceiling * exosome, grant=proportional)
-    availability = share(adaptor, capacity=ceiling * adaptor, grant=proportional)
     assemble = cycle(
         rate=tether * cargo * bridge * adaptor,
         per_cycle=[spend(1, cargo), spend(1, bridge), spend(1, adaptor), form(1, tethered)],
@@ -77,3 +74,15 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     cargo: 0 * U, bridge: 1 * U, adaptor: 1 * U, tethered: 0 * U, docked: 0 * U, digested: 0 * U,
 }
+
+
+class NextAccess(Component):
+    source = "Shared 2/T recruitment and free turnover ceiling for both CBCA routes."
+    adaptor: Stock = reads_amount(U)
+    exosome: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(exosome, capacity=ceiling * exosome, grant=proportional)
+    availability = share(adaptor, capacity=ceiling * adaptor, grant=proportional)
+
+
+parts += (NextAccess(adaptor=adaptor, exosome=spacer.rrp6),)
