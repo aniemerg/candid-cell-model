@@ -5,6 +5,7 @@ Alpha, beta and p120 were already released upstream.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l09_cbll1 import active, stages
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_cdh1_tag import CadherinEntry, CadherinRelease, eps15
 from runs.contributions.l09_serpinb13 import idle, loaded, gdp, phosphate_c
 from runs.expression_inventory import cytosol
@@ -32,6 +33,9 @@ class HakaiEntry(CadherinEntry):
 surface = cell.stock(cytosol, "surface_2py_cdh1_ub6", U)
 arrived = cell.stock(cytosol, "early_endosome_2py_cdh1_ub6", U)
 parts: tuple[Component, ...] = (
+    # l02_capn15_cdh1 cleaves the same ubiquitinated surface pool,
+    # so it is allocated between uptake and proteolysis.
+    Access(pool=surface).named("surface_ub6_cdh1_access"),
     HakaiRelease(complexed=stages[-1], ligase=active, pair=surface),
     HakaiEntry(surface=surface, adaptor=eps15, motor=loaded, recycled=idle,
                released=gdp, phosphate=phosphate_c, delivered=arrived),

@@ -8,6 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l03_bbox1 import acyl_c
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -57,6 +58,9 @@ reduction = SphingoidReduction(enzyme=kdsr, keto=keto, base=base, donor=nadph, s
 acylation = SphinganineAcylation(enzyme=cers, base=base, acyl=acyl_c, coa=coa, lipid=lipid)
 parts: tuple[Component, ...] = (
     reduction, acylation,
+    # One policy for the ER dihydroceramide, desaturated by DEGS1 and
+    # DEGS2 and now also taken by SAMD8 (l06_samd8).
+    Access(pool=lipid).named("er_c16_dihydroceramide_access"),
     *(rule for catalyst in (kdsr, cers) for rule in (
         synthesis(catalyst, 0.05 * U / T, source="Assume active supply balancing 1 U."),
         degradation(catalyst, 0.05 / T, source="Assume slow retirement over 20 T."),

@@ -15,7 +15,9 @@ from runs.contributions.l03_porcn import donor
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l11_gpat4 import GlycerolAcylation, enzyme
-from runs.contributions.l11_scd1 import active
+# SCD is catalytic as the dimer (R-HSA-8854942, PMID 15610069); the pairing
+# lives in l11b_scd_dimer and the state is declared with the chain in l11_scd1.
+from runs.contributions.l11_scd1 import dimer
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,7 +48,7 @@ class MonoeneEntry(GlycerolAcylation):
 
 lpa = cell.stock(cytosol, "er_1_palmitoleoyl_lpa", U)
 parts: tuple[Component, ...] = (
-    PalmitoylDesaturation(sites=active, chain=acyl_c, product=donor, ferrous=reduced,
+    PalmitoylDesaturation(sites=dimer, chain=acyl_c, product=donor, ferrous=reduced,
                           ferric=oxidized, gas=oxygen),
     MonoeneEntry(active=enzyme, donor=donor, acceptor=glycerol3p, product=lpa, released=coa),
     Access(pool=donor).named("palmitoleoyl_coa_access"),

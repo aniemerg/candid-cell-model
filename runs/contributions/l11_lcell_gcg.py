@@ -11,6 +11,7 @@ from runs import accessibility as ac
 from runs.contributions import l06_secretory as entry, transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l09_kdm2a import client as beta_catenin
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_pias4_sumo import tcf
 from runs.contributions.l11_lcell_glp1 import er
 from runs.expression_inventory import cytosol
@@ -70,6 +71,10 @@ parts: tuple[Component, ...] = (
                 opened=ac.opened, closed=ac.closed).named("l11b_gcg_enhancer"),
     GcgTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=engaged, message=message).named("l11b_gcg_template"),
+    # The engaged enhancer is drawn by its own release above and by the
+    # VENTX displacement of l07_ventx_tcf_displacement, so its one
+    # sharing policy sits here with the owner of the stock.
+    Access(pool=engaged).named("lcell_gcg_g2_engaged_access"),
     tr.MessageDecay(message=message, inactive=inactive).named("l11b_gcg_decay"),
     ProglucagonEntry(template=message, channel=entry.site, ribosome=entry.free,
                      complex_=busy, lumen=er).named("l11b_proglucagon_entry"),
