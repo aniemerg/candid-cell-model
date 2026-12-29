@@ -3,12 +3,12 @@
 CPX-1196 and CPX-4207 share SMARCA4 (P51532) and other subunits. Count
 functional sets, since (0) entries leave stoichiometry unresolved. PMID
 12368262 places BAF53b in postmitotic neuronal complexes in vertebrates.
-This context motivates an optional ACTL6B-containing partner set (e.g.
+This context motivates an optional free ACTL6B pool (e.g.
 0.5 U instead of the default absent cohort). Specific competition between
 PBAF and GBAF is an assumption, not established by neuronal expression.
 
 Lump disassembly and reassembly into reversible repartition of a common
-ATPase core. GBAF-specific partners are buffered. New cores enter via
+ATPase core. GBAF and PBAF complements are buffered. New cores enter via
 GBAF and leave only from this state, so the PBAF cohort must first
 release its core. No instantaneous exchange of subunits is implied.
 """
@@ -64,11 +64,31 @@ class PBAFOpening(Component):
 
 
 gbaf = cell.stock(nucleus, "active_gbaf", U)
-partners = cell.stock(nucleus, "actl6b_pbaf_partners", U)
+partners = cell.stock(nucleus, "free_actl6b", U)
 pbaf = cell.stock(nucleus, "active_actl6b_pbaf", U)
 start: dict[Stock, Quantity] = {gbaf: 1 * U, partners: 0 * U, pbaf: 0 * U}
 parts: tuple[Component, ...] = (
     synthesis(gbaf, 0.05 * U / T, source="Balance basal replacement of 1 U GBAF."),
     degradation(gbaf, 0.05 / T, source="Borrow SAGA's assumed 20 T mean lifetime."),
     CoreAllocation(baseline=gbaf, partners=partners, specialized=pbaf),
+)
+
+
+class RemodelerAccess(Component):
+    source = "Competing assemblies share an illustrative two pool equivalents per T."
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+# ACTL6B is also available to alternative assemblies. SMARCA2 is
+# distinct from PBAF's SMARCA4. Limit loss to free SMARCA2.
+actl6b = partners
+smarca2 = cell.stock(nucleus, "free_smarca2", U)
+start[smarca2] = 1 * U
+parts += (
+    RemodelerAccess(pool=actl6b).named("actl6b_access"),
+    RemodelerAccess(pool=smarca2).named("smarca2_access"),
+    synthesis(smarca2, 0.05 * U / T, source="Assume replacement at a free pool of 1 U."),
+    degradation(smarca2, 0.05 / T, source="Borrow GBAF's 20 T free lifetime."),
 )
