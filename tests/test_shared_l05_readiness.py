@@ -6,15 +6,12 @@ from cellmodel import T, U
 from runs import accessibility as ac, expression_inventory as ex, shared_cell as sc
 from runs.contributions import translation as tr
 from runs.contributions.l05_readiness import readiness as gate, waiting
-from runs.contributions.destinations import tetramer
 from tests.test_shared_cell import amount, settled
 
 
 def test_reversible_waiting_changes_both_completion_counts():
-    # Seed downstream pools away from the zero boundary. Count fresh completions only.
     cohort = sc.expanded.changing(
-        {ex.actb_mrna: 1 * U, ex.aldh2_mrna: 1 * U, ex.actb_protein: 0.1 * U, tetramer: 0.1 * U},
-        label="Two supplied templates",
+        {ex.actb_mrna: 1 * U, ex.aldh2_mrna: 1 * U}, label="Two supplied templates",
     ).with_parameters({ac.pausing.loading: 0 / T}, label="No new loading")
     delayed = cohort.with_parameters({gate.withdrawal: 0.6 / T}, label="Lose readiness")
     fast = delayed.with_parameters({gate.recovery: 1.4 / T}, label="Faster return")
