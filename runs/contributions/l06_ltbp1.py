@@ -17,7 +17,7 @@ class LatentDeposition(Component):
         "LTBP1:LAP:TGF-beta1 latent complex per accessible FBN1 amino "
         "terminus. Assume association after processing at 1/(U T), "
         "2 T escape and 2 T incorporation as in l05_fbn1. This "
-        "additional capture delays release into matrix without masking "
+        "route preserves exposure kinetics without masking "
         "the separate integrin site. Assume stable deposited cargo."
     )
     chain: Stock = reads_amount(U)
