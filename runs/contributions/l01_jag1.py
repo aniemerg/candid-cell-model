@@ -40,5 +40,7 @@ parts: tuple[Component, ...] = (
     JaggedContact(ligand=ligand, receptor=surface, engaged=engaged, protease=adam10,
                   remaining=stub, exported=exported),
     Access(pool=engaged).named("jag1_notch1_access"),
+    # l01_lfng_jag1 engages the same ligand on Fringe-modified receptors.
+    Access(pool=ligand).named("opposing_jag1_access"),
 )
 start: dict[Stock, Quantity] = {ligand: 0 * U, engaged: 0 * U, exported: 0 * U}

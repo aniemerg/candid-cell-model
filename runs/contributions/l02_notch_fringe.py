@@ -65,6 +65,9 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (
 # Mature heterodimers leave for the surface below. l11_notch_tmed2 restrains
 # each of these flows when Golgi p24 dimers accumulate.
 deliveries: dict[str, SurfaceDelivery] = {}
+# Per-form surface cohorts, exposed for files that engage another ligand
+# on the same receptors, such as the JAG1 branch of l01_lfng_jag1.
+surfaces: dict[str, Stock] = {}
 for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleaved_marked, 2),
                                 ("gal_glcnac_fuc", cleaved_galactosylated, 2),
                                 ("sia_gal_glcnac_fuc", cleaved_sialylated, 2)):
@@ -72,10 +75,12 @@ for form_name, cargo, scale in (("fuc", cleaved_plain, 1), ("glcnac_fuc", cleave
     surface, engaged, exported = states = tuple(cell.stock(cytosol, key + tail, U)
         for tail in ("_surface", "_dll1", "_neighbor_ectodomain"))
     start.update({s: 0 * U for s in states})
+    surfaces[form_name] = surface
     deliveries[form_name] = SurfaceDelivery(arrived=cargo, exposed=surface).named(key + "_delivery")
     parts += (
         deliveries[form_name],
         DeltaContact(ligand=ligand, receptor=surface, engaged=engaged, protease=adam10,
                      remaining=stub, exported=exported, capture=scale / (U * T)).named(key + "_capture"),
         Access(pool=engaged).named(key + "_access"),
+        Access(pool=surface).named(key + "_surface_access"),
     )
