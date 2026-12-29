@@ -37,6 +37,13 @@ one formate returning per paired export. Matrix passage approximates
 butyric acid (pKa ~4.82) by the acetate partition and permeability.
 Compare ACSM6 charging at different extracellular formate amounts.
 
+MAR11442. Select the GEM MCT1 alternative as a hypothesis.
+Borrow pyruvate proton coupling and assign a tenfold higher
+midpoint (7 mM at 1 mM/U) to the aromatic keto acid. No measured
+human phenylpyruvate affinity assumed. Compare TAT reverse transfer
+with changing pyruvate load. Each transported C9 moves one proton,
+with no direct transfer of phenylalanine or mitochondrial product.
+
 MAR06027. PMC6333934, colonic H-coupled MCT1 uptake of
 butyrate. Retain the existing butyrate scale and permit return
 of the empty carrier, with no assumed AKG translocation. Compare
@@ -60,6 +67,7 @@ do not specify the fraction in an active surface complex.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l10_mct1 as mct
+from runs.contributions.l05_tat_phe import phenylpyruvate
 from runs.contributions.l03_acsm6 import acid as matrix_butyrate
 from runs.contributions.l08_matrix_acetate import NeutralAcidTransfer
 from runs.contributions.l03_hagh import acid as d_lactate
@@ -105,6 +113,9 @@ class PairedTrips(Component):
     kx = parameter(2.6 * U, within=(0.001, 1000))
     di: Stock = reads_amount(U)
     do: Stock = reads_amount(U)
+    aromatic: Stock = reads_amount(U)
+    bath: Stock = reads_amount(U)
+    kh = parameter(7 * U, within=(0.001, 1000))
     kd = parameter(70 * U, within=(0.001, 1000))
     kb = parameter(1 * U, within=(0.001, 1000))
     kp = parameter(0.7 * U, within=(0.001, 1000))
@@ -115,10 +126,14 @@ class PairedTrips(Component):
     _free = (1 * U + hi + ho) / (1 * U + hi + ho + (hi * li + ho * lo) / (1 * U))
     _ready = pair_rate * active * _free * hi / (hi + 1 * U) * ho / (ho + 1 * U)
     _mono = si / ks * hi / (hi + proton_half)
-    _in = 1 + di / kd + xi / kx + bi / kb + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
-    _out = 1 + do / kd + xo / kx + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
+    _in = 1 + aromatic / kh + di / kd + xi / kx + bi / kb + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
+    _out = 1 + bath / kh + do / kd + xo / kx + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
     _single = 2 * pair_rate * active * _free / _in / _out
+    phe_in = cycle(rate=_single * ho / (ho + 1 * U) * bath / kh,
+                   per_cycle=[move(1, bath, aromatic), move(1, ho, hi)], publish_extent=True)
+    phe_out = cycle(rate=_single * hi / (hi + 1 * U) * aromatic / kh,
+                    per_cycle=[move(1, aromatic, bath), move(1, hi, ho)], publish_extent=True)
     c4_entry = cycle(rate=_single * ho / (ho + 1 * U) * bo / kb,
                      per_cycle=[move(1, bo, bi), move(1, ho, hi)], publish_extent=True)
     c4_exit = cycle(rate=_single * hi / (hi + 1 * U) * bi / kb,
@@ -175,13 +190,16 @@ succ_out = cell.stock(cytosol, "succinate_outside", U)
 ac_out = cell.stock(cytosol, "acetate_outside", U)
 form_out = cell.stock(cytosol, "formate_outside", U)
 ket_out = cell.stock(cytosol, "acetoacetate_outside", U)
+phenyl_out = cell.stock(cytosol, "phenylpyruvate_outside", U)
 route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_in, ho=mct.h_out,
                     ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out,
                     pi=pyruvate, po=pyr_out, si=succinate, so=succ_out, bi=butyrate, bo=but_out,
-                    xi=hydroxy, xo=alpha_out, di=d_lactate, do=d_out)
+                    xi=hydroxy, xo=alpha_out, di=d_lactate, do=d_out,
+                    aromatic=phenylpyruvate, bath=phenyl_out)
 parts: tuple[Component, ...] = (
     NeutralAcidTransfer(cyt=butyrate, matrix=matrix_butyrate).named("matrix_butyrate_transfer"),
     # l03_acsm1 allocates matrix butyrate across both ligases and return.
+    Access(pool=phenylpyruvate).named("cytosolic_phenylpyruvate_access"),
     Access(pool=but_out).named("external_butyrate_access"),
     Access(pool=butyrate).named("cytosolic_butyrate_access"),
     route, Access(pool=succinate).named("cytosolic_succinate_access"),
@@ -190,4 +208,4 @@ parts: tuple[Component, ...] = (
     Access(pool=ac_out).named("external_acetate_access"),
     Access(pool=form_out).named("external_formate_access"),
 )
-start: dict[Stock, Quantity] = {d_out: 0 * U, alpha_out: 0 * U, butyrate: 0 * U, but_out: 0 * U, succ_out: 0 * U, ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
+start: dict[Stock, Quantity] = {phenyl_out: 0 * U, d_out: 0 * U, alpha_out: 0 * U, butyrate: 0 * U, but_out: 0 * U, succ_out: 0 * U, ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
