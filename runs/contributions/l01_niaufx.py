@@ -110,6 +110,9 @@ parts: tuple[Component, ...] = (
     MaturationComplex(first=isca1, second=isca2, third=iba57,
                       complete=machinery).named("l03_late_isc_complex_assembly"),
     degradation(machinery, 0.05 / T, source="Assume late machinery lifetime 20 T."),
+    # Retirement here and the scaffold fusion of l03_isca_cluster both draw
+    # on the late machinery.
+    Access(pool=machinery).named("late_isc_machinery_access"),
     # One per complex at 0.05 U/T plus 0.05/T loss of the 0.3684 U free pool.
     *(part for subunit, label in ((isca1, "isca1"), (isca2, "isca2"), (iba57, "iba57"))
       for part in (
