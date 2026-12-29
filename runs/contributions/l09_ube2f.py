@@ -2,8 +2,8 @@
 
 Q969M7 GO:0061654 (IEA 596128) and IPI 596118–9. PMID 19250909,
 reconstituted E2–RING reactions and mammalian cell experiments support
-preferential UBE2F–RBX2 pairing for CUL5. Limit the tracked cohort to
-that route. Use the same finite activated NEDD8 as UBE2M. The two E2s
+preferential UBE2F–RBX2 pairing for CUL5. CUL9 also uses this E2
+in l09_cul9. Use the same finite activated NEDD8 as UBE2M. The two E2s
 need not have identical cellular kinetics.
 """
 
