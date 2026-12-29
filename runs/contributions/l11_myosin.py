@@ -7,6 +7,7 @@ illustrative cohort entirely at the surface. Background amounts are unknown.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.destinations import filament
+from runs.contributions.l11_dab2 import pit
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -21,19 +22,25 @@ class VesicleTraffic(Component):
         "of availability, with no motor assigned to return. Rates synthetic, "
         "energy implicit. Count vesicle equivalents, not individual motors."
     )
+    # P98082 rows 355095 (IPI, MYO6 binding in coated vesicle) and 355141
+    # (IMP, positive regulation of clathrin-dependent endocytosis). Assume
+    # a linear enhancement of this route, with basal transport retained.
+    adaptor: Stock = reads_amount(U)
+    enhancement = parameter(1 / U, nonnegative=True)
     tracks: Stock = reads_amount(U)
     surface: Stock = reads_amount(U)
     inside: Stock = reads_amount(U)
     movement = parameter(0.8 / (U * T), nonnegative=True)
     reset = parameter(0.2 / T, nonnegative=True)
     inward = flow(
-        source=surface, target=inside, rate=movement * tracks * surface, publish_total=True,
+        source=surface, target=inside, publish_total=True,
+        rate=movement * tracks * surface * (1 + enhancement * adaptor),
     )
     recycle = flow(source=inside, target=surface, rate=reset * inside, publish_total=True)
 
 
 membrane = cell.stock(cytosol, "myo6_surface_vesicles", U)
 internal = cell.stock(cytosol, "myo6_internal_vesicles", U)
-traffic = VesicleTraffic(tracks=filament, surface=membrane, inside=internal)
+traffic = VesicleTraffic(adaptor=pit, tracks=filament, surface=membrane, inside=internal)
 parts: tuple[Component, ...] = (traffic,)
 start: dict[Stock, Quantity] = {membrane: 1 * U, internal: 0 * U}
