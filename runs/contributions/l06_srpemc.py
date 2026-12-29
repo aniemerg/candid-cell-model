@@ -1,7 +1,7 @@
 """For an EMC-compatible surface cargo pulse disable lumped handoff in
 l06_srp68 and direct completion in l11_lat2. With receptor supplied, vary
 tail-anchor competition. Each ternary particle retains SRP, receptor,
-two nucleotides and one ribosome. EMC takes only the ribosome and chain.
+two cycling nucleotides, SRPRB-bound GTP and one ribosome. EMC takes only the ribosome and chain.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
