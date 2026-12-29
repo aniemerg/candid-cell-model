@@ -11,7 +11,7 @@ from runs.contributions import l03_bbox1 as carbon
 from runs.contributions.l02_selenbp1 import carbon as released
 from runs.contributions.l07_kdm3b import Jmjd1b, k9_free, me1, me2, oxygen
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class Hairless(Jmjd1b):
@@ -26,7 +26,6 @@ active = cell.stock(nucleus, "active_hairless", U)
 parts: tuple[Component, ...] = (
     Hairless(enzyme=active, di=me2, mono=me1, free=k9_free, oxygen=oxygen,
              keto=carbon.keto, succinate=carbon.succinate, gas=carbon.gas, released=released),
-    synthesis(active, 0 * U / T, source="Optional HR pulse with no ongoing delivery."),
     degradation(active, 0.25 / T, source="Borrow KDM3B illustrative 4 T active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
