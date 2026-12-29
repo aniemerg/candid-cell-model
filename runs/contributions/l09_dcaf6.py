@@ -4,7 +4,7 @@ conditional ligand-occupied nuclear AR cohort. Follow unmarked AR
 available for RNF6 and PIAS1. Keep degradative ubiquitin separate
 from the existing RNF6 signal. No direct promoter output inferred.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_crbn import Assembly, cul4a, ddb1
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_rnf6 import client
@@ -26,7 +26,7 @@ class ReceptorReplacement(Component):
     replaced: Stock = reads_amount(U)
     swap = parameter(1 / (U * T), nonnegative=True)
     exchange = cycle(rate=swap * ddb * incoming,
-                     per_cycle=[move(1, ddb, replaced), move(1, incoming, free)],
+                     per_cycle=[spend(1, ddb), spend(1, incoming), form(1, replaced), form(1, free)],
                      publish_extent=True)
 
 
