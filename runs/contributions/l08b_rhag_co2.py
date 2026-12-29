@@ -45,13 +45,36 @@ to the cytosolic carbamoyl donor on the other, through one gas. The
 cytosolic pool had several draws and no allocation policy, so one is
 added at its declaration in l03_bbox1.
 
+The amine blocks the gas, measured. PMID 17712059 did not only identify
+the pathway, it separated it pharmacologically: the Rh CO2 pathway is
+inhibitable at extracellular pH 7.4 by NH4Cl with an I50 of about 10 mM,
+corresponding to an I50 for NH3 of about 0.3 mM, while the Rh-independent
+pathway -- presumably AQP1 -- is not inhibitable by NH4Cl/NH3 at all. So
+the channel's two substrates compete for it, which is what makes the
+selectivity ratio of PMID 19273840 a property of one pore rather than of
+two routes. That competition is now in the rate: both passage flows are
+scaled by 0.3 U/(0.3 U + amine), reading the neutral amine pool l08_rhag
+already carries. Measured: the 0.3 mM I50, converted at the 1 mM/U scale
+these modules use, and that the block is on this route and not the
+aquaporin one. Borrowed: the inhibitor. The measurement used NH3 and the
+cell's pool is the neutral methylamine l08_rhag chose as its analogue, so
+the same I50 is applied to it; a methylamine I50 is not reported.
+Assumed: that a single hyperbolic block describes it, that it is
+symmetric in the two directions as a pore block should be, and that the
+amine's own passage is unaffected -- l08_rhag keeps that rate, so the
+coupling runs one way only here. With no amine supplied, which is the
+default, the factor is one and nothing changes; an amine pulse now costs
+CO2 permeation, which both carbonic anhydrase faces then see.
+
 Not included. AQP1, which the same two papers make the larger CO2 route
 in red cells, is in l08_aqp1 without a gas path; adding it belongs with
 that file, not here, so the absolute red cell permeability is understated
-rather than attributed wholly to RHAG. The Rh complex partners RHCE and
-RHD, the DIDS sensitivity of PMID 16563834, any unstirred layer, and
-hydration inside the channel are left out. An erythroid context is not
-imposed: RHAG abundance is whatever l08_rhag supplies.
+rather than attributed wholly to RHAG. Its insensitivity to NH4Cl is the
+contrast that would make the block informative once it has a gas path.
+The Rh complex partners RHCE and RHD, the DIDS sensitivity of
+PMID 16563834, any unstirred layer, and hydration inside the channel are
+left out. An erythroid context is not imposed: RHAG abundance is whatever
+l08_rhag supplies.
 
 Compare extracellular and cytosolic CO2, both bicarbonate pools and
 chloride at matched CA1 as surface RHAG varies, including zero, and with
@@ -61,7 +84,7 @@ inputs. Implemented, not exercised.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l03_bbox1 import gas as inside
-from runs.contributions.l08_rhag import rhag
+from runs.contributions.l08_rhag import free as amine, rhag
 from runs.contributions.l11_ca4 import gas as outside
 
 
@@ -75,21 +98,31 @@ class CarbonDioxidePassage(Component):
         "third of its amine permeability; the inequality is measured in "
         "direction only and the factor is assumed. Equal effective "
         "volumes, no counter-ion, no charge and no hydration in the "
-        "pore. The channel is read and retained."
+        "pore. The channel is read and retained. PMID 17712059 also "
+        "measured the block: the Rh CO2 pathway has an I50 of about "
+        "10 mM NH4Cl at pH 7.4, an NH3 I50 of about 0.3 mM, while the "
+        "Rh-independent pathway is not inhibitable. Apply 0.3 U as a "
+        "hyperbolic block by the neutral amine of l08_rhag, which "
+        "stands in for NH3 there, symmetric in both directions. The "
+        "amine is read, not consumed, and its own passage is unchanged."
     )
     channel: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
+    blocker: Stock = reads_amount(U)
     permeability = parameter(0.3 / (U * T), nonnegative=True)
-    entry = flow(source=bath, target=free, rate=permeability * channel * bath,
+    block_half = parameter(0.3 * U, within=(0.001, 1000))
+    _open = block_half / (block_half + blocker)
+    entry = flow(source=bath, target=free, rate=permeability * channel * bath * _open,
                  publish_total=True)
-    exit_cell = flow(source=free, target=bath, rate=permeability * channel * free,
+    exit_cell = flow(source=free, target=bath, rate=permeability * channel * free * _open,
                      publish_total=True)
 
 
 # No new stock: both CO2 pools and the channel are declared elsewhere, so
 # this file declares nothing and sets no starting amount.
 parts: tuple[Component, ...] = (
-    CarbonDioxidePassage(channel=rhag, bath=outside, free=inside).named("l08b_rhag_co2_passage"),
+    CarbonDioxidePassage(channel=rhag, bath=outside, free=inside,
+                         blocker=amine).named("l08b_rhag_co2_passage"),
 )
 start: dict[Stock, Quantity] = {}
