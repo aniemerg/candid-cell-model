@@ -6,7 +6,6 @@ downstream removal unresolved over this hepatic pulse.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_gls import glutamine
 from runs.contributions.l03_pdk4 import coa
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -37,12 +36,6 @@ product = cell.stock(matrix, "phenylacetylglutamine", U)
 route = GlutamineAcylation(enzyme=active, donor=donor, acceptor=glutamine, product=product, free=coa)
 parts: tuple[Component, ...] = (
     route,
-    # The thioester is now also spent by the glycine transfer of
-    # l06b_phenylacetylglycine, R-HSA-9971063, the family's other acceptor
-    # on this same substrate. That transfer and the glutamine one above
-    # both draw on this pool, so it needs one shared ceiling, declared
-    # with the stock. No import of that module is added here.
-    Access(pool=donor).named("matrix_phenylacetyl_coa_access"),
     synthesis(active, 0 * U / T, source="Optional hepatic mitochondrial activity cohort."),
     degradation(active, 0.05 / T, source="Borrow illustrative matrix GLUD1 lifetime of 20 T."),
 )
