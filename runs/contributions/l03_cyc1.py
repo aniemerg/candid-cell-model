@@ -5,7 +5,6 @@ Use the matrix index for IMS-facing proteins as in l10_respiration.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l03_uqcc6 import partners
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -42,8 +41,9 @@ active, apo, heme, holo, rest = (
         "ims_holo_cyc1", "ciii_sets_without_cyc1",
     )
 )
+before_ten = cell.stock(matrix, "ciii_holo_cyc1_before_uqcr10_rieske", U)
 route = CytochromeC1Maturation(synthase=active, apo=apo, heme=heme, holo=holo,
-                               rest=rest, complete=partners)
+                               rest=rest, complete=before_ten)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Assume balanced mature HCCS supply."),
@@ -53,5 +53,5 @@ parts: tuple[Component, ...] = (
 # heme pulse vs absence at equal quinol. Only mature III reduces two
 # mobile cytochromes c per quinol here. Bound c1 remains in III.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, apo: 0 * U, heme: 0 * U, holo: 0 * U, rest: 0 * U,
+    before_ten: 0 * U, active: 1 * U, apo: 0 * U, heme: 0 * U, holo: 0 * U, rest: 0 * U,
 }
