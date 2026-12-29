@@ -90,19 +90,25 @@ class RingBiogenesis(Component):
     maturation = parameter(1 / T, nonnegative=True)
     ready: Stock = reads_amount(U)
     # R-HSA-9907912, Q969U7 supports PAC1:PAC2 engagement of
-    # alpha subunits. Lump encounter with the preseeded ring kit,
+    # alpha subunits. R-HSA-9908052 selects post-ring capture,
     # one pair per ring. PMID 39792683 supports release at maturation.
     support: Stock = reads_amount(U)
-    recruitment = parameter(1 / (U * U * T), nonnegative=True)
+    supported: Stock = reads_amount(U)
+    stabilization = parameter(1 / (U * T), nonnegative=True)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
     completion = parameter(1 / (U * T), nonnegative=True)
     pairing = parameter(0.5 / (U * T), nonnegative=True)
     build = cycle(
-        rate=recruitment * seed * alpha * support,
-        per_cycle=[spend(1, seed), spend(1, alpha), spend(1, support), form(1, ring)],
+        rate=recruitment * seed * alpha,
+        per_cycle=[spend(1, seed), spend(1, alpha), form(1, ring)],
+    )
+    stabilize = cycle(
+        rate=stabilization * ring * support,
+        per_cycle=[spend(1, ring), spend(1, support), form(1, supported)],
     )
     load_pomp = cycle(
-        rate=capture * ring * pomp,
-        per_cycle=[spend(1, ring), spend(1, pomp), form(1, licensed)],
+        rate=capture * supported * pomp,
+        per_cycle=[spend(1, supported), spend(1, pomp), form(1, licensed)],
     )
     extend = cycle(
         rate=completion * licensed * beta,
@@ -194,7 +200,8 @@ pomp = cell.stock(cytosol, "available_pomp", U)
 licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
 preholo = cell.stock(cytosol, "standard_preholoproteasome", U)
-assembly = RingBiogenesis(preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
+supported = cell.stock(cytosol, "pac12_pac34_alpha_ring", U)
+assembly = RingBiogenesis(supported=supported, preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
     OuterPair(pac3=pac1, pac4=pac2, pair=support),
@@ -224,10 +231,10 @@ parts: tuple[Component, ...] = (
 # the increase in free and occupied slots when checking kit use.
 start: dict[Stock, Quantity] = {
     pac1: 0.5 * U, pac2: 0.5 * U, support: 0.5 * U,
-    # For either PAC3:PAC4 subunit, free + available + seed + ring + licensed changes only by turnover.
+    # For either PAC3:PAC4 subunit, free + available + seed + ring + supported + licensed changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0 * U, rpn12: 0.5 * U, base: 0 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
-    preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
+    supported: 0 * U, preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
     available: 0.5 * U, alpha: 0 * U, beta: 0 * U, ring: 0 * U, half: 0 * U,
