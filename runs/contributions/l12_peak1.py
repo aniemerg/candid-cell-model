@@ -6,6 +6,7 @@ source of Src activity, without assuming MET is normally required.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_tns4 import linked
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_met_pxn import enzyme, marked, reaction
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -45,6 +46,8 @@ bound = cell.stock(cytosol, "beta1_tns3_peak1_py635", U)
 parts: tuple[Component, ...] = (
     TensinRecruitment(src=enzyme, met=marked, scaffold=free, modified=phospho,
                       contact=linked, occupied=bound, atp=atp_c, adp=adp_c),
+    # PRAG1 in l02_prag1_peak1 also draws on the free scaffold pool.
+    Access(pool=free).named("available_peak1_access"),
 )
 # Vary PEAK1 at fixed MET and compare TNS4 capture. Count bound in
 # beta1, TNS3 and phospho-PEAK1 totals. Actin remains nondepleting.
