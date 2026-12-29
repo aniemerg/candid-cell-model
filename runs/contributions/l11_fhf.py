@@ -9,7 +9,7 @@ the BICD2-bound and FHF-bound pools. Reuse the preassembled motor cohort
 in l11_dynactin for this short comparison, with no second motor supply.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l11_dynactin import dynein, dynactin
 from runs.expression_inventory import cytosol
@@ -31,6 +31,10 @@ class HookLoading(Component):
     motor: Stock = reads_amount(U)
     scaffold: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
+    # Free adaptor also competes with its first-order loss. Allow both
+    # requests at unit pulse inputs (1.05/T) under the motor-scale ceiling.
+    ceiling = parameter(2 / T, nonnegative=True)
+    adaptor_access = share(adaptor, capacity=ceiling * adaptor, grant=proportional)
     association = parameter(1 / (U * U * U * T), nonnegative=True)
     load = cycle(
         rate=association * cargo * adaptor * motor * scaffold,

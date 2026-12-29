@@ -6,7 +6,7 @@ of existing motors over a short interval with negligible protein turnover.
 All initial amounts are synthetic U of intact complexes or cargo equivalents.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -27,6 +27,11 @@ class DynactinRecruitment(Component):
     scaffold: Stock = reads_amount(U)
     adaptor: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
+    # l01_knl.CoronaLoading owns dynactin access. Use its illustrative 2/T
+    # ceiling for dynein as well. Each granted cycle still takes one pair
+    # and returns both members together via its own release route.
+    ceiling = parameter(2 / T, nonnegative=True)
+    motor_access = share(motor, capacity=ceiling * motor, grant=proportional)
     association = parameter(0.5 / (U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     assemble = cycle(
