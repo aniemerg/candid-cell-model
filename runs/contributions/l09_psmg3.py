@@ -217,7 +217,7 @@ start: dict[Stock, Quantity] = {
     pac1: 0.5 * U, pac2: 0.5 * U, support: 0.5 * U,
     # For either PAC3:PAC4 subunit, free + available + seed + ring + licensed changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
-    lp2: 0 * U, rpn12: 0.5 * U, base: 0.5 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
+    lp2: 0 * U, rpn12: 0.5 * U, base: 0 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
     preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
