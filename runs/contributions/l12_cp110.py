@@ -9,6 +9,10 @@ timing hypothesis does not require direct competition for a binding site.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_erad import Delivery
+from runs.contributions.l09_fem1a import donor
+from runs.contributions.l09_spop import Tagging
+from runs.contributions.l09_turnover import Process, free
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l11_cep83 import docked
 from runs.contributions.l11_nphp5 import sites
@@ -50,13 +54,14 @@ class CapClearance(Component):
         "Capped inputs are CP110:CEP97:MPP9 with latent CEP290. Assume "
         "rapid TTBK2 localization with a half-effect at 1 U docked sites. "
         "Docking is permissive and retained. Match shared ALK2 two-transfer "
-        "completion scale at unit ATP and active kinase. Pool MPP9 removal "
+        "completion scale at unit ATP and active kinase. Allow partner release "
         "over 1 T at saturating MARK4:ODF2, collecting phosphorylated fragments and released cap "
-        "partners without resolving protein disposal."
+        "partners after proteasome processing."
     )
     dock: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     capped: Stock = reads_amount(U)
+    phospho: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
     fragments: Stock = reads_amount(U)
@@ -69,24 +74,40 @@ class CapClearance(Component):
     half = parameter(1 * U, within=(0.001, 1000))
     removal = parameter(1 / T, nonnegative=True)
     modify = cycle(rate=activity * kinase * capped * atp * dock / (dock + 1 * U),
-                   per_cycle=[move(1, capped, marked), move(2, atp, adp)])
+                   per_cycle=[move(1, capped, phospho), move(2, atp, adp)])
     uncap = cycle(rate=removal * marked * support / (support + half), publish_extent=True,
                   per_cycle=[move(1, marked, available), form(1, fragments),
                              form(1, cp110), form(1, cep97)])
 
 
-kinase, capped, marked, fragments, cp110, cep97 = (
+kinase, capped, phospho, fragments, cp110, cep97 = (
     cell.stock(cytosol, name, U) for name in (
         "active_ttbk2", "cep290_mpp9_cp110_cep97", "cep290_bisphospho_mpp9_cp110_cep97",
         "bisphospho_mpp9_fragments", "free_cp110", "free_cep97",
     )
 )
-route = CapClearance(dock=docked, support=occupied, kinase=kinase, capped=capped, marked=marked,
+# PMID 30375385 Fig 6. Assume phosphorylation licenses K632 tagging.
+# One charged donor package per MPP9 at 1 T unit encounter, identity
+# of the active ligase unresolved. Ubiquitin recycling outside pulse.
+# Only MPP9 is processed. Both clearance routes read marked as the
+# disassembly-ready cap with its two-phosphate fragment equivalents
+# pending release. Each intermediate retains one CEP290 and both
+# partners. Compare NPHP5 entry across shared proteasome demands.
+ligase, tagged, processing, marked = (cell.stock(cytosol, name, U) for name in (
+    "mpp9_ligase_activity", "ubiquitinated_mpp9_cap", "proteasome_mpp9_cap",
+    "cep290_cp110_cep97_processed_mpp9",
+))
+route = CapClearance(dock=docked, support=occupied, kinase=kinase, capped=capped, phospho=phospho, marked=marked,
                      available=sites, fragments=fragments, cp110=cp110, cep97=cep97,
                      atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     route,
     recruitment,
+    Tagging(ligase=ligase, donor=donor, client=phospho, tagged=tagged).named("tag_mpp9"),
+    Delivery(extracted=tagged, available=free, occupied=processing).named("deliver_mpp9"),
+    Process(bound=processing, free=free, products=marked).named("process_mpp9"),
+    synthesis(ligase, 0.05 * U / T, source="Assume unit effective capacity at balance."),
+    degradation(ligase, 0.05 / T, source="Borrow local TTBK2 lifetime."),
     synthesis(mark4, 0.05 * U / T, source="Assume supply balancing 1 U free MARK4."),
     degradation(mark4, 0.05 / T, source="Borrow TTBK2 lifetime for unbound MARK4."),
     synthesis(kinase, 0.05 * U / T, source="Assume effective supply maintaining 1 U."),
@@ -95,6 +116,7 @@ parts: tuple[Component, ...] = (
 # Supply capped sites separately from already available CEP290. Compare
 # NPHP5 binding and BBS2 entry. Each uncapping frees both partners once.
 start: dict[Stock, Quantity] = {
+    ligase: 1 * U, tagged: 0 * U, phospho: 0 * U, processing: 0 * U,
     mark4: 1 * U, odf2: 1 * U, occupied: 0 * U,
     kinase: 1 * U, capped: 0 * U, marked: 0 * U, fragments: 0 * U, cp110: 0 * U, cep97: 0 * U,
 }
