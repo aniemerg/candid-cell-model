@@ -1,4 +1,10 @@
-"""MAR06866, RHEA:29461. Choose intestinal apical SLC36A1,
+"""MAR07589. doi:10.1113/jphysiol.2008.164228 Fig 2A, PAT1
+taurine uptake Km 7.5 mM in oocytes. Use TauT 38 µM/U bath.
+Compare Na/Cl use as the two uptake modes compete with increasing
+taurine at fixed pH. Each PAT1 entry brings one proton. Include
+MCT7 return when tracking the extracellular taurine balance.
+
+MAR06866, RHEA:29461. Choose intestinal apical SLC36A1,
 separate from the lysosomal cohort. PMID 19074966 supports
 beta-alanine uptake in PAT1-expressing oocytes at acidic pH.
 Assume a permissive inward proton gradient in this short pulse,
@@ -34,6 +40,7 @@ with one beta-alanine without changing totals across the two sides.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_cndp1 import beta as bath
 from runs.contributions.l08_asc1_ser import d_in, d_out
+from runs.contributions.l08_taut import tau_o, taurine
 from runs.contributions.l08_prot import bath as pro_out, free
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_lat2 import alanine, outside_ala
@@ -61,6 +68,9 @@ class BetaAlanineEntry(Component):
     lo: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     po: Stock = reads_amount(U)
+    to: Stock = reads_amount(U)
+    ti: Stock = reads_amount(U)
+    kt = parameter((7500 / 38) * U, within=(0.001, 1000))
     dpo: Stock = reads_amount(U)
     dpi: Stock = reads_amount(U)
     # Match assumed 5 mM beta-alanine scale at Asc-1's 20 µM/U.
@@ -71,10 +81,14 @@ class BetaAlanineEntry(Component):
     # Assume proline shares beta-alanine's 5 mM scale. Symmetric
     # proton-dependent substrate weights at 1 U reference acid.
     _base = turnover * active / (
-        1 * U + donor * (1 + (external + po + dpo) / half + (do + lo) / d_half)
+        1 * U + donor * (1 + to / kt + (external + po + dpo) / half + (do + lo) / d_half)
         + acceptor * pi / half
     )
     _available = _base * donor
+    taurine_entry = cycle(
+        rate=_available * to / kt,
+        per_cycle=[move(1, to, ti), move(1, donor, acceptor)], publish_extent=True,
+    )
     pro_release = cycle(
         rate=_base * acceptor * pi / half,
         per_cycle=[move(1, pi, po), move(1, acceptor, donor)], publish_extent=True,
@@ -106,7 +120,7 @@ dpro = cell.stock(cytosol, "d_proline", U)
 carrier = cell.stock(cytosol, "apical_pat1", U)
 route = BetaAlanineEntry(active=carrier, external=bath, internal=beta, donor=h_out, acceptor=h_in,
                         di=d_in, do=d_out, li=alanine, lo=outside_ala, pi=free, po=pro_out,
-                        dpo=dpro_out, dpi=dpro)
+                        dpo=dpro_out, dpi=dpro, to=tau_o, ti=taurine)
 parts: tuple[Component, ...] = (
     route, Access(pool=d_out).named("external_d_alanine_access"),
     synthesis(carrier, 0 * U / T, source="Optional brush-border pulse."),
