@@ -53,6 +53,8 @@ parts: tuple[Component, ...] = (
                      held=held, deposited=deposited, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=patch).named("dlg4_tanc2_access"),
     Access(pool=free).named("tanc2_access"),
+    # The DLG4:TANC2 patch here and liprin-alpha2 (l01b_ppfia2_kif1a) both capture moving carriers.
+    Access(pool=moving).named("kif1a_dendritic_dcv_access"),
     synthesis(free, 0 * U/T, source="Optional dendritic TANC2 input."),
     degradation(free, 0.05/T, source="Assume free lifetime five DLG4 contact times."),
 )
