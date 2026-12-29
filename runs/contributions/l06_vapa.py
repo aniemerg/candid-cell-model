@@ -186,3 +186,11 @@ guide205, loaded205, ready205, bound205, route205 = guide_cohort(
     "mir205", "mir205_guide", pten_message, "pten", PtenOccupancy,
 )
 parts += (route205,)
+
+# Reactome 99 R-HSA-8944650, PMID 18199536. Assume the same first-site
+# approximation as miR-21. Count miR-214 across unloaded, AGO2-loaded,
+# TNRC6C-bound and PTEN-held states, including competition with miR-205.
+guide214, loaded214, ready214, bound214, route214 = guide_cohort(
+    "mir214", "mir214_guide", pten_message, "pten", PtenOccupancy,
+)
+parts += (route214,)
