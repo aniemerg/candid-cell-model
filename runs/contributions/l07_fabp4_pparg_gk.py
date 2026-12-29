@@ -11,8 +11,11 @@ affinity, rate or fold is taken from these abstracts.
 
 l07_pparg_gk_ncor1 left the glycerol kinase element with an NCOR1
 dock and no ligand. Add the ligand route the event names. FABP4 is
-new to the cell: a cytosolic carrier, absent by default, with an
-optional supply and one loss. It takes one free oleate, the
+new to the cell: a cytosolic carrier, absent by default, with one
+loss here. Its zero-rate optional supply was replaced by the
+translation of the PPARgamma-driven FABP4 message in
+l07_fabp4_pparg, which now owns the carrier's source; the loss and
+the apo policy stay here. It takes one free oleate, the
 lipolysis product of l01_lipe, and the loaded carrier shuttles to
 the nucleus. There it hands the acid to a pair on the element
 while one free p300 of l07_auts2 docks. If NCOR1 was docked it
@@ -61,7 +64,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_ppara import ncor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class LipidChaperone(Component):
@@ -141,7 +144,8 @@ coactivated = cell.stock(nucleus, "gk_pparg2_rxra_oleate_ep300", U)
 # return and by handoff, so both get a policy here. The cytosolic loaded
 # carrier and the coactivated element are each drawn by one component.
 parts: tuple[Component, ...] = (
-    synthesis(apo, 0 * U / T, source="Optional adipocyte FABP4 supply."),
+    # The carrier's source is the translation in l07_fabp4_pparg, so no
+    # effective supply sits here. The loss keeps its one owner here.
     degradation(apo, 0.1 / T, source="Assume a 10 T apo lifetime, as for FABP7. Loaded carrier is protected."),
     Access(pool=apo).named("l07b_fabp4_apo_access"),
     LipidChaperone(apo=apo, cargo=oleate, loaded=loaded, nuclear=nuclear).named("l07b_fabp4_carrier"),
