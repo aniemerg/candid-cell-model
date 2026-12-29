@@ -97,7 +97,8 @@ class CltaCoatEntry(Component):
 
 # No new stock: this route moves finished CLTA triskelia, declared in l11_clta,
 # into the exchangeable coat pool declared in l08_ap1b. The competing mitotic
-# draw stays in l11_clta, which owns the triskelion pool and its policy.
+# draw stays in l11_clta; the triskelion pool's single policy is
+# clta_triskelion_access, declared in l01_hip1r_clta.
 parts: tuple[Component, ...] = (
     CltaCoatEntry(triskelion=full, coat=lattice).named("l11b_clta_coat_entry"),
     degradation(light, 0.2 / T, source=(

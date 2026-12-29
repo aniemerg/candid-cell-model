@@ -27,9 +27,10 @@ COPII carrier and Golgi state holds two of each subunit; the COPII state
 also holds one unit of the shared coat capacity, returned on uncoating.
 
 What recruiting these components changes. GluN1 is obligatory for every
-NMDA receptor and it is now shared: the GluN2A assembly of l03_grin1 and
-this GluN2B assembly draw on one `er_grin1` pool, which had no allocation
-policy for the two demands, so one is added in its owner. At fixed GluN1,
+NMDA receptor and it is already shared: the GluN2A assembly of l03_grin1,
+the GluN2D assembly of l08_grin2d and this GluN2B assembly all draw on one
+`er_grin1` pool, under the single `grin1_pairing_access` policy that
+l08_grin2d declares for it, so no second policy is added. At fixed GluN1,
 supplying GluN2B therefore builds GluN2B receptors at the expense of
 GluN2A receptors, and the two have different downstream machinery in this
 cell: the GluN2A channel gates and passes calcium in l03_grin1 and is held
@@ -108,8 +109,8 @@ two, pair, er, loaded, outbound, golgi = states = tuple(
     )
 )
 parts: tuple[Component, ...] = (
-    # Pairing competes with orphan loss on free GluN2B. GluN1 gets its policy
-    # in its owner l03_grin1 with this change, since both subtypes now need it.
+    # Pairing competes with orphan loss on free GluN2B. GluN1 keeps the single
+    # grin1_pairing_access policy declared in l08_grin2d for all three subtypes.
     Access(pool=two).named("l11b_er_grin2b_access"),
     GluN2BAssembly(first=grin1, second=two, dimer=pair,
                    channel=er).named("l11b_glun2b_assembly"),

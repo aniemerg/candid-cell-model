@@ -11,6 +11,7 @@ receptor, including vesicles. Each calcium entry depletes the bath.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter
 from runs.contributions import l03_grin1 as shared
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -39,7 +40,12 @@ activation = GluN2C(first=shared.one, second=two, dimer=pair, channel=er, shut=c
 export = shared.coat.Budding(cargo=er, capacity=shared.coat.free, loaded=loaded,
                              outbound=outbound, arrived=golgi).named("grin12c_export")
 delivery = shared.coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12c_delivery")
-parts: tuple[Component, ...] = (activation, export, delivery)
+parts: tuple[Component, ...] = (
+    activation, export, delivery,
+    # Completion of a GluN2C receptor here and the cross-pairing of
+    # l11b_glun2a2c_triheteromer both draw on the GluN1:GluN2C heterodimer.
+    Access(pool=pair).named("glun12c_pair_access"),
+)
 start: dict[Stock, Quantity] = {
     stock: 0 * U for stock in (two, pair, er, loaded, outbound, golgi, closed, opened)
 }

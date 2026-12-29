@@ -60,11 +60,15 @@ activation = NMDAActivation(first=one, second=two, dimer=pair, channel=er, shut=
 export = coat.Budding(cargo=er, capacity=coat.free, loaded=loaded,
                       outbound=outbound, arrived=golgi).named("grin12a_export")
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12a_delivery")
+# GluN1 is obligatory for every NMDA receptor, so the GluN2A pairing here and
+# the GluN2D (l08_grin2d) and GluN2B (l11b_glun2b_assembly) pairings all draw
+# on it. Its single allocation policy is grin1_pairing_access, declared in
+# l08_grin2d; no second one belongs here.
 parts: tuple[Component, ...] = (
     activation, export, delivery,
-    # GluN1 is obligatory for every NMDA receptor: the GluN2A pairing here
-    # and the GluN2B pairing of l11b_glun2b_assembly both draw on it.
-    Access(pool=one).named("er_grin1_access"),
+    # Completion of a GluN2A receptor here and the cross-pairing of
+    # l11b_glun2a2c_triheteromer both draw on the GluN1:GluN2A heterodimer.
+    Access(pool=pair).named("glun12a_pair_access"),
 )
 # Optional stable subunit and coagonist pulses. Vary GluN1 at fixed GluN2A.
 start: dict[Stock, Quantity] = {

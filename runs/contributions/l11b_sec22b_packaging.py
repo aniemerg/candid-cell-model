@@ -42,8 +42,9 @@ rate sets how much complete early-secretory SNARE complex can form, and
 through that the ER-to-Golgi fusion the Q-set route feeds. The two sides
 now compete properly: the Q set and the R-SNARE each consume a SEC24
 paralog, a coat slot and a SAR1A-GTP, and the coat capacity carries the
-allocation policy added to l11_copii earlier in this run while SAR1A-GTP
-gets one in its owner l11_sar1a with this change. Compare complete SNARE
+allocation policy added to l11_copii earlier in this run, and SAR1A-GTP
+keeps the single `sar1a_export_or_autophagy` policy that l11_sec23b
+declares for it. Compare complete SNARE
 sets and coat occupancy at matched ER cargo as SEC24A/B supply varies.
 
 Quantities. Measured, recorded and deliberately not converted: the
