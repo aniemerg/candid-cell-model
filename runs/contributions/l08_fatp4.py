@@ -22,12 +22,20 @@ oleate for this conditional hepatic pulse. Compare CPT1 C18:2
 delivery as C18:1 competes. Account separately for ACSL1 input,
 one ATP to AMP and PPi, one CoA esterified per captured acid.
 
+MAR09870. PMC2274961 murine FATP activities in yeast support C20:4
+activation. Assume human FATP4 shares its 1 U binding scale and
+turnover across these acids. Count the external C20:4 pulse and
+PLA2G4A release into the same free pool. Compare ALOX12 access
+and LPC reacylation as oleate rises.
+
 At matched bath pulse compare LPC acylation and UCP4 ligand as
 FATP4 increases. Sum oleate on both sides plus oleoyl-CoA, adding
 LIPE and SCD5 input and accounting for downstream consumption.
 Each activation consumes one free CoA and ATP, yielding AMP and PPi.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l01_fads1 import acyl as arachidonoyl
+from runs.contributions.l11_alox12 import acid as arachidonate
 from runs.contributions.l01_lipe import oleate
 from runs.contributions.l03_linoleate_cpt import acid as linoleate, acyl as lin_coa
 from runs.contributions.l09_turnover import Access
@@ -82,6 +90,9 @@ class OleateTrapping(Component):
     released: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
     local: Stock = reads_amount(U)
+    aa_o: Stock = reads_amount(U)
+    aa_i: Stock = reads_amount(U)
+    aa_coa: Stock = reads_amount(U)
     palm: Stock = reads_amount(U)
     palm_coa: Stock = reads_amount(U)
     # Assume equal 1 U acid midpoints and retain the ACSL1 dilute
@@ -94,7 +105,14 @@ class OleateTrapping(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     inward = flow(source=bath, target=acid, rate=passage * bath, publish_total=True)
     outward = flow(source=acid, target=bath, rate=passage * acid, publish_total=True)
-    _capacity = activity * ligase * free * donor * half / (half + acid + palm + local)
+    _capacity = activity * ligase * free * donor * half / (half + acid + palm + local + aa_i)
+    aa_in = flow(source=aa_o, target=aa_i, rate=passage * aa_o, publish_total=True)
+    aa_out = flow(source=aa_i, target=aa_o, rate=passage * aa_i, publish_total=True)
+    trap_aa = cycle(
+        rate=_capacity * aa_i,
+        per_cycle=[move(1, free, aa_coa), spend(1, aa_i), move(1, donor, released), form(1, phosphate)],
+        publish_extent=True,
+    )
     trap_local = cycle(
         rate=_capacity * local,
         per_cycle=[move(1, free, ester), spend(1, local), move(1, donor, released), form(1, phosphate)],
@@ -123,10 +141,12 @@ one = cell.stock(cytosol, "fabp1_one_oleate", U)
 two = cell.stock(cytosol, "fabp1_two_oleates", U)
 local = cell.stock(cytosol, "er_surface_oleate", U)
 active = cell.stock(cytosol, "er_fatp4", U)
+aa_out = cell.stock(cytosol, "outside_arachidonate", U)
 outside = cell.stock(cytosol, "outside_oleate", U)
 lin_out = cell.stock(cytosol, "outside_linoleate", U)
 route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester=oleoyl,
-                       donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c, local=local)
+                       donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c, local=local,
+                       aa_o=aa_out, aa_i=arachidonate, aa_coa=arachidonoyl)
 # PMID 29449567 Data 2 row 4415, 55.11 and 55.325 h total protein
 # in nondividing hepatocytes. Borrow the local 10 min/T convention
 # of l03_cpt2_reverse for the mature ER cohort only.
@@ -134,6 +154,7 @@ loss = 0.693147 / (55.2175 * 6 * T)
 parts: tuple[Component, ...] = (
     route, Access(pool=linoleate).named("cytosolic_linoleate_access"),
     OleateDelivery(free=oleate, local=local, empty=apo, one=one, two=two),
+    Access(pool=arachidonate).named("cytosolic_arachidonate_access"),
     Access(pool=apo).named("free_fabp1_access"),
     Access(pool=one).named("fabp1_one_oleate_access"),
     Access(pool=two).named("fabp1_two_oleates_access"),
@@ -141,4 +162,4 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0 * U / T, source="Optional pulse of pre-existing ER FATP4."),
     degradation(active, loss, source="Hepatocyte proxy as above."),
 )
-start: dict[Stock, Quantity] = {one: 0 * U, two: 0 * U, local: 0 * U, active: 0 * U, outside: 0 * U, lin_out: 0 * U}
+start: dict[Stock, Quantity] = {aa_out: 0 * U, one: 0 * U, two: 0 * U, local: 0 * U, active: 0 * U, outside: 0 * U, lin_out: 0 * U}
