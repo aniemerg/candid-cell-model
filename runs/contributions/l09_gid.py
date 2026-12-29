@@ -56,7 +56,7 @@ tagging = tuple(
 reserve = Delivery(extracted=tagged, available=rqc.available, occupied=borrowed).named("gid_reserve")
 general = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("gid_general")
 parts: tuple[Component, ...] = (
-    synthesis(ligase, 0.1 * U / T, source="Assume replacement at 1 U active ligase."),
+    # l09_rmnd5a_maea supplies the ligase by joining its two RING subunits.
     degradation(ligase, 0.1 / T, source="Assume 10 T lifetime of assembled ligase."),
     E2Exchange(donor=loaded, acceptor=idle, released=uba1, loaded=charged).named("charge_ube2h"),
     p.Access(pool=idle).named("ube2h_access"),
