@@ -195,7 +195,9 @@ ready3 = cell.stock(matrix, "mt_co3_ready_for_assembly", U)
 # Retain HIGD2A on ready3 and the joined intermediate until COXFA4
 # exchange. Exclude COXFA4 from the bundled accessory cohort.
 late_iv = cell.stock(matrix, "higd2a_bound_late_iv", U)
-third = Co3Module(factor=higd2a, client=co3, protected=occupied, ready=ready3)
+# COX6A1 is supplied separately from the accessory pool.
+before_6a = cell.stock(matrix, "higd2a_co3_before_cox6a", U)
+third = Co3Module(factor=higd2a, client=co3, protected=occupied, ready=before_6a)
 modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=competent, co3=ready3,
                          first=first, second=second, matched=late_iv)
 parts: tuple[Component, ...] = (
@@ -214,5 +216,5 @@ start: dict[Stock, Quantity] = {
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
     cox20: 1 * U, cox18: 1 * U, passing: 0 * U, protected: 0 * U, exposed: 0 * U,
-    copper: 2 * U, cua_loaded: 0 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U, late_iv: 0 * U,
+    copper: 2 * U, cua_loaded: 0 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, before_6a: 0 * U, ready3: 0 * U, late_iv: 0 * U,
 }
