@@ -1,0 +1,72 @@
+"""R-HSA-9837149, PMID 24746820. PMC11879112 supports preferential
+binding to the polyadenylated end of MT-ND3 and improved stability.
+Treat accessible 12S as a competing RNA by hypothesis. Assign no
+12S nuclease action. Reuse the existing NSUN4/FASTKD5 allocation.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l03_fastk import Nd6Protection, missing
+from runs.contributions.l03_matrix_decay import enzyme
+from runs.contributions.l03_mrps10 import material, small
+from runs.contributions.l03_nsun4 import unmarked
+from runs.contributions.l06_mterf4 import mature_large
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class ND3Supply(Component):
+    source = (
+        "Borrow FASTK 1 T contact at unit pools and 0.05/T unbound "
+        "message loss at unit degradosome. Treat protection as complete "
+        "while bound. Assume both templates translate at the ND6 scale, "
+        "with implicit energy. Count optional sets lacking both ND3 and "
+        "ND6. Their order is accounting rather than assembly chronology."
+    )
+    factor: Stock = reads_amount(U)
+    particle: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    ssu: Stock = reads_amount(U)
+    lsu: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    subunit: Stock = reads_amount(U)
+    partners: Stock = reads_amount(U)
+    awaiting_nd6: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    bind = cycle(rate=association * particle * factor,
+                 per_cycle=[spend(1, particle), spend(1, factor), form(1, occupied)])
+    leave = cycle(rate=release * occupied,
+                  per_cycle=[spend(1, occupied), form(1, factor), form(1, particle)])
+    translate = cycle(rate=activity * ssu * lsu * (free + bound) * precursor,
+                      per_cycle=[spend(1, precursor), form(1, subunit)], publish_extent=True)
+    incorporate = cycle(rate=joining * subunit * partners,
+                        per_cycle=[spend(1, subunit), spend(1, partners), form(1, awaiting_nd6)])
+
+
+factor, occupied, free, bound, fragments, subunit, partners = (
+    cell.stock(matrix, name, U) for name in (
+        "free_fastkd4", "fastkd4_12s", "poly_a_mt_nd3", "fastkd4_mt_nd3",
+        "lost_nd3_message_equivalents", "new_mt_nd3_subunit", "complex_i_sets_awaiting_nd3_nd6",
+    )
+)
+protection = Nd6Protection(factor=factor, free=free, bound=bound, nuclease=enzyme,
+                           fragments=fragments).named("fastkd4_nd3_protection")
+supply = ND3Supply(factor=factor, particle=unmarked, occupied=occupied, free=free,
+                   bound=bound, ssu=small, lsu=mature_large, precursor=material,
+                   subunit=subunit, partners=partners, awaiting_nd6=missing)
+parts: tuple[Component, ...] = (
+    protection, supply,
+    synthesis(factor, 0.05 * U / T, source="Balance unit matrix FASTKD4 supply."),
+    degradation(factor, 0.05 / T, source="Borrow FASTK free mean lifetime 20 T."),
+)
+# At equal ND3 input vary 12S and compare fragments. Free message +
+# bound + fragments counts all RNA. Only intact copies drive synthesis.
+start: dict[Stock, Quantity] = {
+    factor: 1 * U, occupied: 0 * U, free: 0 * U, bound: 0 * U,
+    fragments: 0 * U, subunit: 0 * U, partners: 0 * U,
+}
