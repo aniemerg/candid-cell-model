@@ -53,6 +53,7 @@ from cellmodel import (
 )
 from runs.contributions.l01_npc1l1 import lumen as luminal_cholesterol
 from runs.contributions.l08_fabp1 import bath
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_oatp1b1 import tca_out as canalicular_tca
 from runs.contributions.l11_cel import enzyme
 from runs.expression_inventory import cytosol
@@ -128,7 +129,12 @@ class BiliaryDelivery(Component):
 ester, luminal_bile = states = tuple(cell.stock(cytosol, name, U) for name in (
     "external_accessible_cholesteryl_palmitate", "intestinal_luminal_taurocholate",
 ))
+# The luminal bile salt is no longer removed only by the lumped
+# clearance below: l08b_asbt takes it back into the cytosolic pool on
+# SLC10A2, which is the reabsorption that clearance stood for. Two
+# draws now, so the pool gets its one allocation policy here.
 parts: tuple[Component, ...] = (
+    Access(pool=luminal_bile).named("intestinal_luminal_taurocholate_access"),
     BileSaltDependentSterolEsterase(
         enzyme=enzyme, accessible=ester, activator=luminal_bile,
         sterol=luminal_cholesterol, acid=bath,
