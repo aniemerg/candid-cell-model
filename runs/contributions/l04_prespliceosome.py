@@ -25,6 +25,7 @@ from cellmodel import (
 )
 from runs.contributions import l04_u2af as af, l10_exchange as energy
 from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation, synthesis
 
 
 @function(units_of="joint")
@@ -63,6 +64,9 @@ def remodeling(name: str, recruitment: af.Recruitment, mark: Stock) -> Component
 
 actb = remodeling("actb_u2_remodel", af.actb_loading, actb_a)
 aldh2 = remodeling("aldh2_u2_remodel", af.aldh2_loading, aldh2_a)
-parts: tuple[Component, ...] = (actb, aldh2)
-# Buffer active DDX46 over the short pulse, neglecting synthesis and degradation.
+# Assume slow turnover relative to 1/T commitment release and balance
+# effective nuclear supply at the arbitrary initial active pool of 1 U.
+supply = synthesis(ddx46, 0.1 * U / T, source="Pool DDX46 synthesis, import and maturation.")
+loss = degradation(ddx46, 0.1 / T, source="Illustrative first-order DDX46 retirement.")
+parts: tuple[Component, ...] = (supply, loss, actb, aldh2)
 start: dict[Stock, Quantity] = {ddx46: 1 * U, actb_a: 0 * U, aldh2_a: 0 * U}

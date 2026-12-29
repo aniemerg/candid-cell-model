@@ -461,3 +461,32 @@ def test_an_event_judged_on_an_approximate_value_is_approximate_at_an_exact_time
     flagged = result.value(fading.heard)
     assert isinstance(flagged, Approximate) and flagged.value is True
     assert result.value(fading.heard, 0 * T) == Known(False)
+
+
+def test_stock_floor_inside_a_constant_rate_step() -> None:
+    """The rising product starts at zero. Substrate runs out at exactly 2/3 T."""
+    class Conversion(Component):
+        source = "Illustrative conversion at fixed demand."
+        substrate: Stock = reads_amount(U)
+        product: Stock = reads_amount(U)
+        convert = flow(source=substrate, target=product, rate=3 * U / T)
+
+    cell = Cell("cell")
+    pool = cell.subject("pool", "pool")
+    substrate = cell.stock(pool, "substrate", U)
+    product = cell.stock(pool, "product", U)
+    component = Conversion(substrate=substrate, product=product)
+    plan = run(compose(cell, component), label="consume", until=1 * T,
+               start={substrate: 2 * U, product: 0 * U})
+    for method in (plan, plan.solved_by(left_edge(1 * T))):
+        result = method.execute()
+        assert result.status == "open"
+        finding, = result.histories[0].branch.findings
+        assert finding.code == "overdrawn-stock"
+        assert finding.at == Fraction(2, 3) * T
+        assert finding.where == (substrate.key, component.convert.key)
+        for stock in (substrate, product):
+            answer = result.value(stock, Fraction(1, 3) * T)
+            assert isinstance(answer, (Known, Approximate))
+            assert isinstance(answer, Known) == (method is plan)
+            assert answer.value == 1 * U

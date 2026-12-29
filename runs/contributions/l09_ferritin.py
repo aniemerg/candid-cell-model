@@ -10,7 +10,7 @@ cytosol-to-cytosol event. The receptor leaves with the cage.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend,
 )
-from runs.contributions import l09_turnover as p
+from runs.contributions import l09_turnover as p, l09_reformation as lys
 from runs.contributions.l09_erad import Delivery
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -20,16 +20,19 @@ class Ferritinophagy(Component):
     source = (
         "CPX-14323, ECO:0000353. Assume pre-associated receptor pairs, "
         "so capture is linear in half the available receptor units. "
-        "Borrow a 1 T characteristic time at one pair per U of cage stock "
-        "as an illustrative scale. Lysosomal service is implicit."
+        "Assume 1 T characteristic time at one receptor pair and 1 U "
+        "fusion capacity. Each delivery spends one reusable service slot."
     )
     cages: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     iron: Stock = reads_amount(U)
-    targeting = parameter(1 / (U * T), nonnegative=True)
+    ready: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    targeting = parameter(1 / (U * U * T), nonnegative=True)
     recover = cycle(
-        rate=targeting * cages * receptor * 0.5,
-        per_cycle=[spend(1, cages), spend(2, receptor), form(1, iron)],
+        rate=targeting * cages * receptor * 0.5 * ready,
+        per_cycle=[spend(1, cages), spend(2, receptor), form(1, iron),
+                   spend(1, ready), form(1, spent)],
         publish_extent=True,
     )
 
@@ -59,7 +62,8 @@ ligase = cell.stock(cytosol, "active_herc2", U)
 tagged = cell.stock(cytosol, "tagged_ncoa4", U)
 occupied = cell.stock(cytosol, "proteasome_ncoa4", U)
 products = cell.stock(cytosol, "ncoa4_peptide_equivalents", U)
-recovery = Ferritinophagy(cages=cages, receptor=receptor, iron=iron)
+recovery = Ferritinophagy(cages=cages, receptor=receptor, iron=iron,
+                          ready=lys.ready, spent=lys.spent)
 feedback = IronFeedback(ligase=ligase, receptor=receptor, iron=iron, tagged=tagged)
 parts: tuple[Component, ...] = (
     recovery, feedback, p.Access(pool=receptor).named("ncoa4_access"),
