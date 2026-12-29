@@ -10,6 +10,7 @@ from runs.contributions.l05_catalase import peroxisome
 from runs.contributions.l08_pts2 import ThiolaseImport, pex7, pex5l, available, occupied
 from runs.contributions.l10_dhrs7b import ketone
 from runs.contributions.l06_c24_to_c14 import acids
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
@@ -71,6 +72,9 @@ parts: tuple[Component, ...] = (
                    competent=competent, docked=docked, vacant=available, occupied=occupied, mature=imported),
     EtherBranch(receptor=pex7, coreceptor=pex5l, enzyme=active, ester=ester, outer=ketone,
                 alcohol=alcohol, ether=ether, acid=acid),
+    # One policy for hexadecanol, spent by the ether exchange here and by
+    # the wax ester AWAT2 makes from it (l06_awat2_wax).
+    Access(pool=alcohol).named("hexadecanol_access"),
     synthesis(precursor, 0 * U / T, source="Optional cytosolic AGPS precursor pulse."),
     # Retirement of active AGPS moved to l06b_agps_gnpat_stability, which
     # owns it alone. The flat 0.05/T borrowed from the ACAA1 20 T active
