@@ -41,7 +41,7 @@ reaction = Regucalcin(
     acid=acid,
 )
 parts: tuple[Component, ...] = (reaction, *(
-    process for enzyme in (undefined,) for process in (
+    process for enzyme in (active,) for process in (
         synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
         degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
     )
