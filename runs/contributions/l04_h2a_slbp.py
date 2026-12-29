@@ -1,0 +1,75 @@
+"""Replication-dependent H2A cohort, separate from the H4 pulse.
+
+R-HSA-77584 and PMID 10207079 (mouse H2a-614 substrate, human SLBP)
+motivate an SLBP-facilitated U7 route. Follow only this fraction, omitting
+residual processing without SLBP. Borrow the human H4 model's dilute
+U7/CPSF73 kinetics. R-HSA-159046/159050 motivate one TAP pair per cargo
+with ALY and cap exchange buffered. Short pulse with closed SLBP pool.
+Assume rapid nuclear return after message inactivation. An H2A input
+can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
+in each bound precursor, mature, loaded and translatable message.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions import l04_cpsf6 as cpsf, l04_nxf1 as tap, l12_lsm11 as u7
+from runs.contributions import translation as tr
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation
+
+
+class H2AProcessing(Component):
+    source = (
+        "Assume 1 T encounter at unit SLBP and stable stem-loop binding. "
+        "Borrow TAP capture and transit from TapLoading and 4 T message life from H4."
+    )
+    factor: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    particle: Stock = reads_amount(U)
+    nuclease: Stock = reads_amount(U)
+    mature: Stock = reads_amount(U)
+    fragment: Stock = reads_amount(U)
+    receptor: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    template: Stock = reads_amount(U)
+    inactive: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    cleavage = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    transit = parameter(1 / T, nonnegative=True)
+    loss = parameter(0.25 / T, nonnegative=True)
+    bind = cycle(rate=association * factor * precursor,
+                 per_cycle=[spend(1, factor), spend(1, precursor), form(1, bound)])
+    process = cycle(rate=cleavage * particle * nuclease * bound,
+                    per_cycle=[spend(1, bound), form(1, mature), form(1, fragment)])
+    load = cycle(rate=capture * mature * receptor,
+                 per_cycle=[spend(1, mature), spend(1, receptor), form(1, loaded)])
+    export = cycle(rate=transit * loaded,
+                   per_cycle=[spend(1, loaded), form(1, receptor), form(1, template)],
+                   publish_extent=True)
+    silence = cycle(rate=loss * template,
+                    per_cycle=[spend(1, template), form(1, inactive), form(1, factor)])
+
+
+slbp = cell.stock(nucleus, "free_slbp", U)
+precursor = cell.stock(nucleus, "canonical_h2a_pre_mrna", U)
+bound = cell.stock(nucleus, "slbp_h2a_pre_mrna", U)
+mature = cell.stock(nucleus, "slbp_h2a_mature", U)
+fragment = cell.stock(nucleus, "h2a_downstream_fragment", U)
+loaded = cell.stock(nucleus, "tap_slbp_h2a", U)
+template = cell.stock(cytosol, "slbp_h2a_message", U)
+inactive = cell.stock(cytosol, "h2a_inactive_message", U)
+engaged = cell.stock(cytosol, "canonical_h2a_ribosomes", U)
+protein = cell.stock(cytosol, "new_soluble_canonical_h2a", U)
+parts: tuple[Component, ...] = (
+    H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
+                  nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
+                  loaded=loaded, template=template, inactive=inactive),
+    tr.Translation(message=template, free=tr.free, engaged=engaged,
+                   product=protein).named("translate_canonical_h2a"),
+    degradation(protein, 0.1 / T, source="Borrow soluble H4 lifetime of 10 T."),
+)
+start: dict[Stock, Quantity] = {
+    slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
+    loaded: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
+}
