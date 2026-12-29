@@ -12,11 +12,10 @@ tRNA once across all forms. The sum of methylation extents equals
 occupancy-weighted RNA including four marks per exported molecule.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend, form
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l05_nsun2 import active
 from runs.contributions.l05_shmt1 import glycine
-from runs.contributions.l06_pat1 import ProlineCharging
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
@@ -49,8 +48,36 @@ class MultisiteTransfer(Component):
     export = flow(source=four, target=free, rate=transit * four, publish_total=True)
 
 
-class GlycineCharging(ProlineCharging):
-    source = "Human GARS1 EC 6.1.1.14, cytosolic sites. Borrow EPRS1 low-load scaling and ATP accounting."
+class GlycineCharging(Component):
+    source = (
+        "P41250 RHEA:16013. PMID 17544401, wild-type cytosolic human "
+        "GlyRS with transcribed tRNA-Gly(GCC), 37 C and pH 7.5: apparent "
+        "Km 15.2 micromolar glycine and 1.3 micromolar tRNA, kcat 0.31/s. "
+        "PMID 28675565 reports 0.74 micromolar for a different tRNA "
+        "transcript, so retain the matched GCC pair. Assume 1 U locally "
+        "corresponds to 10 micromolar for both substrates. Transfer these "
+        "midpoints to mature RNA as a sensitivity model. Use separable "
+        "saturation and an assumed 1 U ATP midpoint. T is uncalibrated, "
+        "so set effective turnover to recover 1/T at unit inputs. Count "
+        "active sites on homodimeric GARS1 once. Compare charging and "
+        "l06_glycine_use incorporation at fixed tRNA and varied glycine."
+    )
+    ligase: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    empty: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    turnover = parameter((2.52 * 1.13 * 2) / T, nonnegative=True)
+    _gly = free / (1.52 * U + free)
+    _rna = empty / (0.13 * U + empty)
+    _energy = atp / (1 * U + atp)
+    charge = cycle(
+        rate=turnover * ligase * _gly * _rna * _energy,
+        per_cycle=[spend(1, free), move(1, empty, charged), move(1, atp, released), form(1, phosphate)],
+        publish_extent=True,
+    )
 
 
 states = tuple(cell.stock(nucleus, f"gly_trna_m5c_count_{i}", U) for i in range(5))
