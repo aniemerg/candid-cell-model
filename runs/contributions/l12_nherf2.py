@@ -13,6 +13,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l01_mast2 import carrier
 from runs.contributions.l08_ap1b import lattice
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_slc9a3 import loaded
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,5 +48,8 @@ cluster = cell.stock(cytosol, "paired_nhe3_nherf2_actn4", U)
 parts: tuple[Component, ...] = (
     ApicalCluster(exchanger=carrier, adaptor=adaptor, linker=linker, ca=calcium,
                   cluster=cluster, coat=lattice, loaded=loaded),
+    # Apical NHERF2 is also held by occupied LPAR2 in l06_lpar2. Its one
+    # policy sits here with its owner.
+    Access(pool=adaptor).named("apical_nherf2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (adaptor, linker, cluster)}
