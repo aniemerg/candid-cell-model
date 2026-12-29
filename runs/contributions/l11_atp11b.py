@@ -8,6 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l06_bltp3b import endosome
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -49,5 +50,11 @@ route = EndosomeFlip(active=active, pe=pe, ps=ps, exposed_pe=endosome, exposed_p
                      atp=atp_c, adp=adp_c, pi=phosphate_c)
 supply = synthesis(active, 0.1 * U / T, source="Effective assembly balanced at unit transporter.")
 loss = degradation(active, 0.1 / T, source="Borrow ATP11A 10 T lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (
+    route, supply, loss,
+    # ATP11B, ATP8A2, ATP9A and both ATP8A1 pairs (l08_atp8a1 and
+    # l11b_atp8a1_cdc50b) all flip from this lumenal pool. It carried no
+    # allocation policy, so those simultaneous draws were unbounded.
+    Access(pool=ps).named("endosomal_lumenal_ps_access"),
+)
 start: dict[Stock, Quantity] = {active: 1 * U, pe: 0 * U, ps: 0 * U, exposed_ps: 0 * U}
