@@ -54,7 +54,7 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.01 / T, source="Assume slow 100 T idle lifetime, occupied cores protected."),
 )
 # Supply common sets with either or both alpha pulses. Trace each route via
-# finish.extent. Specialized capacity is free plus occupied less any future loss.
+# finish.extent. Free plus occupied plus retired equals specialized completion.
 start: dict[Stock, Quantity] = {
     common: 0 * U, standard: 0 * U, variant: 0 * U, free: 0 * U, occupied: 0 * U,
 }
