@@ -12,13 +12,20 @@ to preserve zero net exchange at equal substrate ratios. Compare
 ASS1 substrate with varying bath histidine and account for one
 opposing histidine per citrulline.
 
+MAR05078. Nicklin et al. (2009), PII S0092867408015195,
+supports glutamine efflux accompanying leucine entry. Represent
+the reverse pair by symmetric exchange at equal substrate ratios.
+Compare leucine delivery for cargo completion as competing QARS1
+trapping changes. Every paired leucine entry costs one glutamine.
+
 During extracellular leucine loading compare HARS1 charging and
 leucine-limited cargo completion at equal SNAT5 input. Count one
 histidine released per leucine delivered, with no net Na transport
-by LAT1. Ignore reverse leucine transfer during this initial pulse.
+by LAT1. Omit leucine export against histidine in this initial pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_orc1 import citrulline
+from runs.contributions.l05_snat1 import glutamine, outside as gln_out
 from runs.contributions.l08_snat5 import bath, his
 from runs.contributions.l11_lat2 import leucine, outside_leu
 from runs.expression_inventory import cytosol
@@ -40,6 +47,11 @@ class LatOne(Component):
     lo: Stock = reads_amount(U)
     ci: Stock = reads_amount(U)
     co: Stock = reads_amount(U)
+    qi: Stock = reads_amount(U)
+    qo: Stock = reads_amount(U)
+    # Low effective affinity for glutamine relative to leucine.
+    # Assume a tenfold difference on both faces for sensitivity.
+    preference = parameter(0.1, nonnegative=True)
     cit_half = parameter(7.9 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _hi = hi / (8.7 * U)
@@ -47,7 +59,14 @@ class LatOne(Component):
     _ci = ci / cit_half * (0.226 / 8.7)
     _co = co / cit_half
     _lo = lo / (1 * U)
-    _rate = turnover * active / (1 + _hi + _ci) / (1 + _lo + _ho + _co)
+    _li = li / (1 * U) * (0.226 / 8.7)
+    _qo = preference * qo / (1 * U)
+    _qi = preference * qi / (1 * U) * (0.226 / 8.7)
+    _rate = turnover * active / (1 + _hi + _ci + _qi + _li) / (1 + _lo + _ho + _co + _qo)
+    gln_exit = cycle(rate=_rate * _qi * _lo,
+                     per_cycle=[move(1, qi, qo), move(1, lo, li)], publish_extent=True)
+    gln_entry = cycle(rate=_rate * _qo * _li,
+                      per_cycle=[move(1, qo, qi), move(1, li, lo)], publish_extent=True)
     cit_entry = cycle(rate=_rate * _hi * _co,
                       per_cycle=[move(1, hi, ho), move(1, co, ci)], publish_extent=True)
     cit_exit = cycle(rate=_rate * _ho * _ci,
@@ -59,7 +78,7 @@ class LatOne(Component):
 active = cell.stock(cytosol, "surface_slc7a5_cd98", U)
 cit_out = cell.stock(cytosol, "outside_citrulline", U)
 route = LatOne(active=active, hi=his, ho=bath, li=leucine, lo=outside_leu,
-               ci=citrulline, co=cit_out)
+               ci=citrulline, co=cit_out, qi=glutamine, qo=gln_out)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional assembled LAT1-CD98 delivery."),
