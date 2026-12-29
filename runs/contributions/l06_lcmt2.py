@@ -1,5 +1,5 @@
 """Vary LCMT2 at equal TYW5 input and follow donor competition with TYW3.
-One tRNA scaffold and one CO2 accompany two SAM to SAH conversions.
+Each completion consumes one CO2, with two SAM for OHyW* and one for yW-58.
 Completion denotes side-chain chemistry only, without assuming charging.
 """
 
@@ -20,25 +20,38 @@ class WybutosineCompletion(Component):
         "event including ester formation, without assigning order. Use "
         "rapid nucleocytosolic SAM exchange as in l12_tyw2. Assume 1/T "
         "turnover at 1 U acceptor, 4 U SAM and 1 U CO2. Effective linear "
-        "donor dependence represents a limiting transfer, not cooperativity."
+        "donor dependence represents a limiting transfer, not cooperativity. "
+        "Reactome 99 R-HSA-6782890 inferred from yeast: yW-58 already "
+        "carries the ester and needs only methoxycarbonylation. Count its "
+        "pre-existing methyl outside this pulse. Assume equal competitive "
+        "binding at 1 U per substrate, retaining original unit-input rate."
     )
     enzyme: Stock = reads_amount(U)
     acceptor: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
+    ester: Stock = reads_amount(U)
+    wybutosine: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     carbon: Stock = reads_amount(U)
     activity = parameter(0.25 / (U * U * U * T), nonnegative=True)
-    complete = cycle(rate=activity * enzyme * acceptor * donor * carbon,
+    _available = enzyme * (2 * U) / (1 * U + acceptor + ester)
+    finish_ester = cycle(rate=activity * _available * ester * donor * carbon,
+                         per_cycle=[move(1, ester, wybutosine), move(1, donor, spent),
+                                    spend(1, carbon)], publish_extent=True)
+    complete = cycle(rate=activity * _available * acceptor * donor * carbon,
                      per_cycle=[move(1, acceptor, modified), move(2, donor, spent),
                                 spend(1, carbon)], publish_extent=True)
 
 
 active = cell.stock(cytosol, "active_lcmt2", U)
 modified = cell.stock(cytosol, "trna_phe_ohyw", U)
+ester = cell.stock(cytosol, "trna_phe_yw58", U)
+wybutosine = cell.stock(cytosol, "trna_phe_yw", U)
 reaction = WybutosineCompletion(enzyme=active, acceptor=intermediate, modified=modified,
-                               donor=sam, spent=sah, carbon=gas)
+                               donor=sam, spent=sah, carbon=gas,
+                               ester=ester, wybutosine=wybutosine)
 supply = synthesis(active, 0.1 * U / T, source="Assume unit steady supply matching TYW5.")
 loss = degradation(active, 0.1 / T, source="Borrow 10 T lifetime from l05_tyw5.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
-start: dict[Stock, Quantity] = {active: 1 * U, modified: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, modified: 0 * U, ester: 0 * U, wybutosine: 0 * U}
