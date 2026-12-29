@@ -1,5 +1,9 @@
 """Glutamine has first access to ATB0+ in the shared cell.
 
+MAR07593. Use the three-Na neutral mode for threonine as for
+asparagine, with one Cl. Assume its half scale matches histidine.
+Compare TARS1 and YRDC consumption against SNAT2 sodium demand.
+
 MAR06865. PMC11980831 supports SLC6A14 asparagine uptake.
 Choose the three-Na neutral mode of l06_slc6a14 over the
 two-Na reconstruction for this amide, by analogy to glutamine.
@@ -22,6 +26,7 @@ from runs.contributions.l05_cndp1 import beta as beta_out
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_upb1 import beta
 from runs.contributions.l05_snat1 import outside
+from runs.contributions.l06_snat2 import thr, outside as thr_out
 from runs.contributions.l06_slc6a14 import carrier, chloride_out, chloride_in
 from runs.contributions.l08_snat5 import bath, his
 from runs.contributions.l10_nak import sodium_out, sodium_in
@@ -46,6 +51,8 @@ class HistidineEntry(Component):
     ci: Stock = reads_amount(U)
     ao: Stock = reads_amount(U)
     ai: Stock = reads_amount(U)
+    to: Stock = reads_amount(U)
+    ti: Stock = reads_amount(U)
     bo: Stock = reads_amount(U)
     bi: Stock = reads_amount(U)
     # Human SLC6A14 in oocytes, Fig 3 doi:10.1113/jphysiol.2008.154500
@@ -56,7 +63,17 @@ class HistidineEntry(Component):
     _residual = surface * (0.3 * U) / (0.3 * U + gln)
     _na = no / (1 * U + no)
     # Equal histidine and asparagine occupancy scales as a comparison.
-    _base = turnover * _residual / (half + external + ao) * _na * _na * co / (1 * U + co)
+    _capacity = turnover * _residual * _na * _na * co / (1 * U + co)
+    _available = _capacity / (1 + (external + ao + to) / half + bo / kb)
+    _base = _available / half
+    beta_entry = cycle(
+        rate=_available * bo / kb,
+        per_cycle=[move(1, bo, bi), move(2, no, ni), move(1, co, ci)], publish_extent=True,
+    )
+    thr_entry = cycle(
+        rate=_base * to * _na,
+        per_cycle=[move(1, to, ti), move(3, no, ni), move(1, co, ci)], publish_extent=True,
+    )
     asn_entry = cycle(
         rate=_base * ao * _na,
         per_cycle=[move(1, ao, ai), move(3, no, ni), move(1, co, ci)],
@@ -72,6 +89,8 @@ class HistidineEntry(Component):
 asn_out = cell.stock(cytosol, "outside_asparagine", U)
 parts: tuple[Component, ...] = (
     HistidineEntry(surface=carrier, gln=outside, external=bath, internal=his,
-                   bo=beta_out, bi=beta, no=sodium_out, ni=sodium_in, co=chloride_out, ci=chloride_in, ao=asn_out, ai=asn),
+                   bo=beta_out, bi=beta, no=sodium_out, ni=sodium_in, co=chloride_out, ci=chloride_in,
+                   ao=asn_out, ai=asn, to=thr_out, ti=thr),
+    Access(pool=beta_out).named("external_beta_alanine_access"),
 )
 start: dict[Stock, Quantity] = {asn_out: 0 * U}
