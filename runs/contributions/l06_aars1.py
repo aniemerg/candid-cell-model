@@ -12,6 +12,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions import l06_queuine as q, l11_lat2 as lat
+from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -68,8 +69,6 @@ active = cell.stock(cytosol, "active_aars1", U)
 free = cell.stock(cytosol, "free_trna_ala", U)
 charged = cell.stock(cytosol, "alanyl_trna", U)
 waiting = cell.stock(cytosol, "alanine_waiting_80s", U)
-amp = cell.stock(cytosol, "amp", U)
-ppi = cell.stock(cytosol, "ppi", U)
 charging = AlaCharging(
     active=active, alanine=lat.alanine, free=free, charged=charged, atp=atp_c, amp=amp, ppi=ppi,
 )
@@ -79,5 +78,5 @@ loss = degradation(active, 0.05 / T, source="Borrow illustrative eEF2 turnover, 
 parts: tuple[Component, ...] = (charging, elongation, supply, loss)
 # Synthetic enzyme reference. No pulse or accumulated coproducts at entry.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, free: 0 * U, charged: 0 * U, waiting: 0 * U, amp: 0 * U, ppi: 0 * U,
+    active: 1 * U, free: 0 * U, charged: 0 * U, waiting: 0 * U,
 }
