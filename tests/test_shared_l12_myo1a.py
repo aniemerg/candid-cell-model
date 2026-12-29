@@ -4,6 +4,7 @@ import pytest
 
 from cellmodel import T, U
 from runs import accessibility as ac, shared_cell as sc
+from runs.contributions.l12_microvillus import resident
 from runs.contributions import destinations as d, l12_myo1a as m
 from runs.expression_inventory import actb_protein
 from tests.test_shared_cell import amount, settled
@@ -22,7 +23,7 @@ def test_tracks_recruit_and_release_a_conserved_motor_pool() -> None:
     for t in (0, 1, 2, 4):
         assert amount(cycling, d.filament, t) == pytest.approx(amount(retained, d.filament, t))
         for result in (blocked, cycling, retained):
-            bound = amount(result, m.cortical, t)
+            bound = amount(result, m.cortical, t) + amount(result, resident, t)
             assert bound + amount(result, m.free, t) == pytest.approx(1)
             assert bound == pytest.approx(
                 amount(result, m.exchange.recruit.total, t)
