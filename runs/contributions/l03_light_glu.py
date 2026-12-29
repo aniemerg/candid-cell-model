@@ -29,7 +29,7 @@ parts: tuple[Component, ...] = (
                   competitor1=rna19, competitor2=lys, leader=leader, trimmed=joined).named("light_glu_first_cut"),
     TrailerRelease(enzyme=elac2, platform=held, joined=joined, trna=cut,
                    message=pre6).named("light_glu_second_cut"),
-    ends.MatrixEndCompletion(enzyme=ends.active, initial=cut, first=first, second=second,
+    ends.MatrixEndCompletion(enzyme=ends.active, platform=ends.held, initial=cut, first=first, second=second,
                              mature=precursor, ctp=ends.ctp_m, atp=ends.atp_m,
                              ppi=ends.ppi).named("glu_end_completion"),
 )
