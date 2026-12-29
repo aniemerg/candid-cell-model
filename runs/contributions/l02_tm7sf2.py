@@ -8,6 +8,7 @@ cholesterol or feeding it back as the INSIG1 retention signal.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, reads_amount, reads_flow, spend
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l05_lss import product as triene
 from runs.contributions.l11_insig1 import golgi2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -41,7 +42,6 @@ class SterolReduction(Component):
 
 
 active = cell.stock(cytosol, "er_active_tm7sf2", U)
-triene = cell.stock(cytosol, "er_ff_mas", U)
 diene = cell.stock(cytosol, "er_t_mas", U)
 supply = synthesis(active, 0.25 * U / T, source="Balance uninduced renewal at 1 U.")
 loss = degradation(active, 0.25 / T, source="Assume a 4 T mean lifetime with fixed background sterols.")
@@ -50,4 +50,4 @@ route = SterolReduction(signal=golgi2, arrival=supply.produce, active=active,
 parts: tuple[Component, ...] = (supply, loss, route)
 # Compare diene delivery at matched NADPH and triene pulses with altered
 # SREBF2 retention. Triene plus diene is conserved. No tracer by default.
-start: dict[Stock, Quantity] = {active: 1 * U, triene: 0 * U, diene: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, diene: 0 * U}
