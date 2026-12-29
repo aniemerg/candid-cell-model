@@ -42,6 +42,14 @@ class CatalyticPriming(Component):
     # stage from late through P, including the DHX8 complex. Compare
     # 0.1 and 1 U free CDC40 for B-act-II accumulation and SLU7 use.
     prp17: Stock = reads_amount(U)
+    # CPX-26454, PMID 39068178. Resolve one SYF2 plus four PRPF19
+    # subunits as one preassembled tetramer per B-act-IV. Assume
+    # both stay through DHX15 disassembly (l04_ils). Count the
+    # occupied cohort through the docked ILS in both totals.
+    # At equal activated input lower DHX15 and follow late backlog.
+    syf2: Stock = reads_amount(U)
+    prp19: Stock = reads_amount(U)
+    fourth: Stock = reads_amount(U)
     late: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
@@ -72,9 +80,12 @@ class CatalyticPriming(Component):
     recruitment = parameter(2 / (U * T), nonnegative=True)
     mature = cycle(rate=recruitment * assembled * prp17,
                    per_cycle=[spend(1, assembled), spend(1, prp17), form(1, late)])
+    # Borrow B-act-II assembly timing at unit partner supplies.
+    complete = cycle(rate=capture * late * syf2 * prp19,
+                     per_cycle=[spend(1, late), spend(1, syf2), spend(1, prp19), form(1, fourth)])
     prime = cycle(
-        rate=remodeling * late * atp * (cofactor + relative * modified) / (1 * U),
-        per_cycle=[spend(1, late), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
+        rate=remodeling * fourth * atp * (cofactor + relative * modified) / (1 * U),
+        per_cycle=[spend(1, fourth), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
         publish_extent=True,
     )
     expose_branch = cycle(
@@ -90,6 +101,11 @@ class CatalyticPriming(Component):
     )
 
 
+# One initial cohort each. Hepatocyte totals in PMID 35579278
+# do not resolve engaged versus available SYF2.
+syf2 = cell.stock(nucleus, "free_syf2", U)
+tetramer = cell.stock(nucleus, "free_prpf19_tetramer", U)
+fourth = cell.stock(nucleus, "major_bact_iv", U)
 cdc40 = cell.stock(nucleus, "free_cdc40", U)
 late = cell.stock(nucleus, "major_bact_iii_cdc40", U)
 assembled = cell.stock(nucleus, "major_bact_ii_prp2_aqr", U)
@@ -100,6 +116,7 @@ pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
+    syf2=syf2, prp19=tetramer, fourth=fourth,
     prp17=cdc40, late=late, assembled=assembled, cofactor=gpkow.free, modified=gpkow.marked,
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
     intermediate=intermediate, aquarius=aqr, phosphate=phosphate_c,
@@ -115,5 +132,4 @@ parts: tuple[Component, ...] = (
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
 start: dict[Stock, Quantity] = {cdc40: 1 * U, late: 0 * U, assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
-
-
+start.update({syf2: 1 * U, tetramer: 1 * U, fourth: 0 * U})

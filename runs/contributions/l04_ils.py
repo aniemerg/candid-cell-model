@@ -2,7 +2,7 @@
 
 R-HSA-9772351 and human and nematode terminal spliceosome structures
 (doi:10.1038/s41586-024-07741-1) support TFIP11-assisted DHX15
-activation. Represent one TFIP11 site and buffer C19L1, SYF1, SYF2
+activation. Represent one TFIP11 site and buffer C19L1, SYF1
 and SDE2. Assume one effective ATP for productive disassembly. Human
 cell data in PMC11139901 support DBR1 on excised lariats. Model
 exposure after disassembly without claiming obligatory order. Water
@@ -17,6 +17,7 @@ is constant.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_dhx8 import ils
+from runs.contributions.l04_priming import syf2, tetramer
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -28,6 +29,8 @@ class IntronRelease(Component):
         "R-HSA-9772351. Assume 1/T at unit partners for each step "
         "and rapid nucleotide exchange, matching the DHX8 timescale."
     )
+    syf2: Stock = reads_amount(U)
+    prp19: Stock = reads_amount(U)
     ils: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
@@ -45,7 +48,7 @@ class IntronRelease(Component):
                  per_cycle=[spend(1, factor), move(1, ils, docked)])
     release = cycle(
         rate=remodeling * helicase * docked * atp,
-        per_cycle=[move(1, docked, lariat), form(1, factor), move(1, atp, adp), form(1, pi)],
+        per_cycle=[move(1, docked, lariat), form(1, factor), form(1, syf2), form(1, prp19), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
     debranch = flow(source=lariat, target=linear,
@@ -58,7 +61,7 @@ dbr1 = cell.stock(nucleus, "active_dbr1", U)
 docked = cell.stock(nucleus, "tfip11_ils", U)
 lariat = cell.stock(nucleus, "released_major_lariat", U)
 linear = cell.stock(nucleus, "linear_major_intron", U)
-route = IntronRelease(ils=ils, factor=tfip11, docked=docked, helicase=dhx15, lariat=lariat,
+route = IntronRelease(syf2=syf2, prp19=tetramer, ils=ils, factor=tfip11, docked=docked, helicase=dhx15, lariat=lariat,
                       hydrolase=dbr1, linear=linear, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
@@ -70,3 +73,4 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     tfip11: 1 * U, dhx15: 1 * U, dbr1: 1 * U, docked: 0 * U, lariat: 0 * U, linear: 0 * U,
 }
+
