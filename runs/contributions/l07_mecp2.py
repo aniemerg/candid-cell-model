@@ -50,5 +50,8 @@ template = BdnfTemplate(
 )
 parts: tuple[Component, ...] = (
     target, other, template, RemodelerAccess(pool=mecp2).named("mecp2_access"),
+    # MeCP2 release and SIN3A docking (l07_mecp2_sin3a) both draw on the
+    # bound promoter. Its one policy sits here with the owner.
+    RemodelerAccess(pool=repressed).named("bdnf_mecp2_access"),
     tr.MessageDecay(message=message, inactive=inactive).named("bdnf_decay"),
 )

@@ -26,6 +26,8 @@ active = cell.stock(nucleus, "inner_membrane_active_lbr", U)
 route = EnvelopeReduction(enzyme=active, substrate=triene, product=diene, donor=nadph, spent=nadp)
 parts: tuple[Component, ...] = (
     route, Access(pool=triene).named("ff_mas_access"),
+    # MeCP2 capture (l04_mecp2_lbr) and loss both draw free LBR.
+    Access(pool=active).named("inner_membrane_lbr_access"),
     synthesis(active, 0 * U / T, source="Optional signal-independent LBR cohort."),
     degradation(active, 0.05 / T, source="Borrow illustrative DHCR24 residence of 20 T."),
 )

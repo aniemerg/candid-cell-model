@@ -15,7 +15,8 @@ from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import l03_cpt2_reverse as shuttle, transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l07_chd6 import NqoSupply
-from runs.contributions.l07_cpt1a import CptSite, CptPartner
+from runs.contributions.l04_fabp1_ppara import Coactivation
+from runs.contributions.l07_cpt1a import CptSite
 from runs.contributions.l07_ncoa1 import free
 from runs.contributions.l07_ncoa2 import states
 from runs.contributions.l09_turnover import Access
@@ -38,7 +39,7 @@ parts: tuple[Component, ...] = (
     CptSite(free=receptor, vacant=site, bound=bound, opened=ac.opened, closed=ac.closed).named("cpt2_site"),
     Access(pool=bound).named("cpt2_site_access"),
     *(part for factor, held, key in ((free, first, "cpt2_ncoa1"), (states[0], second, "cpt2_ncoa2")) for part in (
-        CptPartner(available=factor, complex_site=bound, recruited=held).named(key),
+        Coactivation(reader=factor, free=bound, bound=held).named(key),
         MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                     available=held, message=message).named(key + "_output"),
     )),

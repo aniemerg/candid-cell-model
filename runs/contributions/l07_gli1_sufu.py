@@ -53,6 +53,8 @@ parts: tuple[Component, ...] = (
     GliBinding(reader=sufu, free=client, bound=retained).named("sufu_retention"),
     GliShuttle(available=client, nuclear=nuclear),
     RemodelerAccess(pool=nuclear).named("nuclear_gli1_access"),
+    # l09_gli1_pka marks SUFU-held GLI1 beside its release. One policy, published here.
+    RemodelerAccess(pool=retained).named("sufu_gli1_access"),
     GliBinding(reader=nuclear, free=vacant, bound=bound).named("gli1_intron_contact"),
     GliOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
               available=bound, message=message),
