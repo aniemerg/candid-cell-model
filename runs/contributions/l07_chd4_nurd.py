@@ -21,7 +21,8 @@ from runs import accessibility as ac
 from runs.contributions.l07_nurd_tails import hydrolysis
 from runs.contributions.l07_chahp2 import chd4
 from runs.contributions.l07_chd3 import atp_c, adp_c, phosphate_c
-from runs.contributions.l07_mbd3 import NuRDTargeting, TargetedClosure, sites
+from runs.contributions.l07_chd4_step import Chd4Closure
+from runs.contributions.l07_mbd3 import NuRDTargeting, sites
 from runs.contributions.l07_nurd_bridge import NuRDBridge, bridged
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
@@ -30,10 +31,6 @@ from runs.protein_turnover import degradation, synthesis
 
 class Chd4Assembly(NuRDBridge):
     source = "Borrow bridge ternary recruitment at 1/(U² T) and 2 T residence. No binding order inferred."
-
-
-class Chd4Closure(TargetedClosure):
-    source = "Assume shared 0.4/(U² T) MBD3 closure scale and one ATP per effective transition."
 
 
 partner = cell.stock(nucleus, "available_cdk2ap1_units", U)
