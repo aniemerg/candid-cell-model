@@ -3,6 +3,8 @@ Each occupied intermediate holds one BCD1 and one NOP58. Delivery
 returns BCD1 and leaves NOP58 with the reusable SSU processing set.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l05_fbl import active as fbl
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nop58 import nop58, u3, available
 from runs.nuclear_inventory import cell, nucleus
 
@@ -43,3 +45,36 @@ route = PreSnoRNP(factor=free, protein=nop58, loaded=loaded, precursor=u3,
                   carrier=carrier, delivered=available)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {free: 0 * U, loaded: 0 * U, carrier: 0 * U}
+
+
+class Bcd1CoreLoading(Component):
+    source = (
+        "Q9NWK9, P22087. PMID 17636026 identifies a pre-snoRNP "
+        "association, PMID 34516797 supports U3 processome membership. "
+        "Resolve the last FBL allotment before BCD1 release, with no "
+        "direct ZNHIT6-FBL contact or methylation implied. Assume "
+        "one T for each step at unit partners as in PreSnoRNP."
+    )
+    module: Stock = reads_amount(U)
+    incomplete: Stock = reads_amount(U)
+    pending: Stock = reads_amount(U)
+    fibrillarin: Stock = reads_amount(U)
+    assembled: Stock = reads_amount(U)
+    recruit = cycle(rate=route.binding * module * incomplete,
+                    per_cycle=[move(1, incomplete, pending), spend(1, module)])
+    complete = cycle(rate=route.binding * fibrillarin * pending,
+                     per_cycle=[move(1, pending, assembled), spend(1, fibrillarin)],
+                     publish_extent=True)
+
+
+# Replace some l10_nop58.u3 sets by the FBL-limited cohort.
+# Pending retains both BCD1 and NOP58. FBL stays in the reusable set.
+# Vary BCD1 and follow available sets and FBL-dependent H2A marking.
+incomplete = cell.stock(nucleus, "u3_sets_lacking_nop58_fbl", U)
+pending = cell.stock(nucleus, "znhit6_nop58_u3_lacking_fbl", U)
+parts += (
+    Access(pool=loaded).named("znhit6_nop58_access"),
+    Bcd1CoreLoading(module=loaded, incomplete=incomplete, pending=pending,
+                    fibrillarin=fbl, assembled=carrier),
+)
+start.update({incomplete: 0 * U, pending: 0 * U})
