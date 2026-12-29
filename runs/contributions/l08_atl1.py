@@ -8,6 +8,7 @@ cost. No explicit oligomer assembly, water, proton or membrane geometry.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -52,7 +53,15 @@ fusion = AtlastinFusion(pairs=pairs, open_contacts=contacts, fused=fused,
                         donor=gtp, spent=gdp, phosphate=phosphate_c)
 supply = synthesis(pairs, 0.05 * U / T, source="Net insertion of two-ATL1 capacity sets.")
 loss = degradation(pairs, 0.1 / T, source="Assume 10 T lifetime and 0.5 U steady capacity.")
-parts: tuple[Component, ...] = (supply, loss, fusion)
+parts: tuple[Component, ...] = (
+    supply, loss, fusion,
+    # Policies declared with their stocks, in this owner's file. The loss above
+    # and the HVR phosphorylation in l11b_atl1_hvr both draw on the pair
+    # equivalents; this fusion and the one for the phosphorylated state both
+    # draw on the apposed contacts, which l11b_atl1_hvr's tethering now forms.
+    Access(pool=pairs).named("er_atl1_pair_access"),
+    Access(pool=contacts).named("er_apposed_contact_access"),
+)
 # Compare a defined 0.5 U contact pulse with no contacts. Two times the
 # sum of both extents is the incremental GTP use competing with reload.
 start: dict[Stock, Quantity] = {pairs: 0.5 * U, contacts: 0.5 * U, fused: 0 * U}
