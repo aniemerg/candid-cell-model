@@ -38,6 +38,13 @@ class RalTethering(Component):
     access = share(sites, capacity=(basal + recruitment * active) * sites, grant=proportional)
 
 
+class RalGdpAccess(Component):
+    source = "Synthetic proportional allocation of RalA-GDP between exchange factors above 2/T."
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    sharing = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 gef = cell.stock(cytosol, "membrane_ralgps1", U)
 inactive = cell.stock(cytosol, "rala_gdp", U)
 active = cell.stock(cytosol, "rala_gtp", U)
@@ -45,7 +52,8 @@ exchange = RalExchange(gef=gef, inactive=inactive, active=active, donor=gtp, dis
 access = RalTethering(active=active, sites=free)
 supply = synthesis(gef, 0.05 * U / T, source="Assume net delivery balancing loss at 0.5 U.")
 loss = degradation(gef, 0.1 / T, source="Assume the same 10 T lifetime as the MCC GEF.")
-parts: tuple[Component, ...] = (exchange, access, supply, loss)
+# RALGPS1 here and Ras-recruited RGL1 in l04_rgl1_ppara both draw on RalA-GDP.
+parts: tuple[Component, ...] = (exchange, access, supply, loss, RalGdpAccess(pool=inactive).named("rala_gdp_access"))
 # Add a defined RalA cohort (e.g. 1 U inactive) to the basal route to
 # compare GTP consumption, tether extent and release of recycled exocyst.
 start: dict[Stock, Quantity] = {gef: 0.5 * U, inactive: 0 * U, active: 0 * U}

@@ -10,7 +10,7 @@ from runs.contributions.l01_niaufx import iron
 from runs.contributions.l03_cyc1 import heme
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import synthesis
 
 
 class HemeFormation(Component):
@@ -40,7 +40,8 @@ product = cell.stock(matrix, "heme_b", U)
 parts: tuple[Component, ...] = (
     HemeFormation(enzyme=active, fe=iron, ring=ring, product=product, available=heme),
     synthesis(active, 0.05 * U / T, source="Assume maintenance of one U loaded sites."),
-    degradation(active, 0.05 / T, source="Borrow 20 T matrix protein lifetime. No hour mapping."),
+    # Loss of competent sites is owned by l03_fech_bridge, where ABCB7
+    # sets how exposed FECH is. At one U ABCB7 it equals the former 0.05/T.
 )
 # At fixed apo CYC1, pulse protoporphyrin IX. Consumed rings equal
 # matrix heme remaining plus deliveries. Each costs one shared iron.

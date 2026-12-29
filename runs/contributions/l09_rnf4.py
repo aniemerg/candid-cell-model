@@ -47,6 +47,8 @@ products = cell.stock(nucleus, "pml_peptide_equivalents", U)
 route = SumoRecognition(monomer=free, client=client, dimer=active, donor=nuclear_donor, tagged=tagged)
 parts: tuple[Component, ...] = (
     route, Access(pool=free).named("rnf4_access"), Access(pool=active).named("rnf4_dimer_access"),
+    # The polySUMO client is also edited by SENP5 in l05_senp5. One policy, owned here.
+    Access(pool=client).named("polysumo_pml_access"),
     synthesis(free, 0.1 * U / T, source="Assume replacement supporting 1 U monomer."),
     degradation(free, 0.1 / T, source="Assume 10 T free lifetime and bound protection."),
     Delivery(extracted=tagged, available=nuclear_slots, occupied=occupied).named("deliver_pml"),
