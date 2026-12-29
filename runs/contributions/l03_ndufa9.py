@@ -19,7 +19,9 @@ exposed to AFG3L2 and the Q module waits again.
 Another component sees fewer sets reach ACP, l10_complex_i and NADH
 oxidation when NDUFA9 is short, with more ND1 retired. Each closed set
 keeps one NDUFA9 until the core is retired with it. NDUFA9 has no
-catalysis here, and its bound NADPH is not counted.
+catalysis here. UniProt Q16795 (2026_04, read) records one FAD bound
+per subunit and states that the subunit is believed not to take part
+in catalysis; l03_ndufa9_fad loads that flavin onto an apo cohort.
 
 Niu PMID 35579278 EV2 Tab3 row 5943: 2.35e6 copies per hepatocyte, total,
 not mapped to U. Mathieson PMID 29449567 Data 2 row 2948: half-lives
