@@ -9,7 +9,7 @@ Collapse earlier marking into the interval between joining and export.
 Use the shared KMT2A nuclear donor pool and one SAM to SAH conversion per mark.
 
 All U and T synthetic. At unit donor and enzyme, marking competes with
-1/T export as in transcription. Use effective independent export for this
+TREX-2 capture in l04_trex. Allow up to 3 U per T per unit of joined RNA for this
 rare cohort. Assume WMM renewal tenfold slower. Both templates use shared
 ribosomes with the same translation defaults. Products count equivalents.
 """
@@ -31,19 +31,14 @@ class NuclearMark(Component):
     product: Stock = reads_amount(U)
     joined: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
-    plain: Stock = reads_amount(U)
-    marked: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
-    transport = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
+    ceiling = parameter(3 / T, nonnegative=True)
     access = share(joined, capacity=ceiling * joined, grant=proportional)
     write = cycle(
         rate=activity * enzyme * donor * joined,
         per_cycle=[spend(1, donor), form(1, product), spend(1, joined), form(1, tagged)],
         publish_extent=True,
     )
-    export = flow(source=joined, target=plain, rate=transport * joined)
-    export_marked = flow(source=tagged, target=marked, rate=transport * tagged)
 
 
 class TemplateLoss(Component):
@@ -70,7 +65,7 @@ marked_bound = cell.stock(cytosol, "minor_m6a_ribosomes", U)
 plain_output = cell.stock(cytosol, "minor_plain_protein", U)
 marked_output = cell.stock(cytosol, "minor_m6a_template_protein", U)
 writer = NuclearMark(
-    enzyme=wmm, donor=sam, product=sah, joined=minor.joined, tagged=tagged, plain=plain, marked=marked,
+    enzyme=wmm, donor=sam, product=sah, joined=minor.joined, tagged=tagged,
 )
 decay = TemplateLoss(plain=plain, marked=marked)
 parts: tuple[Component, ...] = (
