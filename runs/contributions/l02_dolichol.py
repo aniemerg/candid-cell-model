@@ -50,9 +50,14 @@ class CarrierProcessing(Component):
 
 class Initiation(Component):
     source = (
-        "Human DPAGT1 UniProt H7C2L6 catalytic activity (automatic). "
-        "First transfer releases UMP, second releases UDP. Assume stable "
-        "ER DPAGT1 over this pulse and proportional donor allocation."
+        "R-HSA-446191. Human DPAGT1 SGC target enabling package "
+        "DPAGT1_TEP_datasheet_v5 p5, apparent Km about 20 micromolar "
+        "UDP-GlcNAc and 10 micromolar Dol-P in vitro. Use 10 micromolar/U "
+        "for each local effective concentration as an assumption. "
+        "Approximate independent saturation, 6/T turnover chosen to "
+        "match the previous 1 U/T at unit inputs. No minutes to T "
+        "conversion. Transfer GlcNAc-1-P and release UMP. Preserve "
+        "existing proportional donor allocation."
     )
     active: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
@@ -61,9 +66,12 @@ class Initiation(Component):
     ump: Stock = reads_amount(U)
     ceiling = parameter(4 * U / T, nonnegative=True)
     allocation = share(donor, capacity=ceiling, grant=proportional)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    activity = parameter(6 / T, nonnegative=True)
+    donor_half = parameter(2 * U, within=(0.001, 1000))
+    carrier_half = parameter(1 * U, within=(0.001, 1000))
     initiate = cycle(
-        rate=activity * active * carrier * donor,
+        rate=activity * active * carrier / (carrier_half + carrier) * donor / (donor_half + donor),
+        publish_extent=True,
         per_cycle=[spend(1, carrier), spend(1, donor), form(1, product), form(1, ump)],
     )
 
@@ -83,7 +91,11 @@ loss = degradation(dds, 0.25 / T, source="Assumed retirement of intact complex."
 extension = ChainExtension(active=dds, starter=fpp, units=ipp, chain=chain, ppi=ppi)
 processing = CarrierProcessing(active=capacity, chain=chain, carrier=dol_p)
 initiation = Initiation(active=dpagt1, carrier=dol_p, donor=g.donor, product=g.lipid, ump=ump)
-parts: tuple[Component, ...] = (supply, loss, extension, processing, initiation)
+parts: tuple[Component, ...] = (
+    supply, loss, extension, processing, initiation,
+    synthesis(dpagt1, 0.1 * U / T, source="Assume ER delivery balances 1 U DPAGT1."),
+    degradation(dpagt1, 0.1 / T, source="Borrow 10 T ALG5 lifetime."),
+)
 start: dict[Stock, Quantity] = {
     dds: 1 * U, capacity: 1 * U, dpagt1: 1 * U, fpp: 0 * U, ipp: 0 * U,
     chain: 0 * U, ppi: 0 * U, dol_p: 0 * U, ump: 0 * U,
