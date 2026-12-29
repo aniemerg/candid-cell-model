@@ -1,32 +1,33 @@
 """Human-GEM MAR00860 and MAR08262. Q9Y2C3 lists Lc3Cer as
-a B3GALT5 acceptor. Follow the Golgi-facing lipid and donor of
-l02_b4galt3 through to the Golgi type I H glycolipid. Treat the
-cytosolic label of MAR00860 as coarse. Do not spend UDP-Gal without
-its existing transport step. Assume FUT2 access in an epithelial
-cohort and keep glycolipid termini separate from l02_fut3.type1.
+a B3GALT5 acceptor. l06_abo_b already owns both Lc4Cer and type
+I H synthesis using Golgi donors. Follow those lipids through FUT3
+alpha1,4-fucosylation of GlcNAc, keeping them apart from the
+l02_fut3 termini. NBK579929, type 1 Lewis determinants.
 
-Vary B3GALT5 at matched B3GNT5 supply. Compare B4GALT3-derived
-neolacto product and FUT8 donor access. Count one ceramide through
-either branch. Each Lc4Cer costs one UDP-Gal and releases UDP.
-The H product also costs one GDP-fucose and releases GDP.
+At matched B3GNT5 and B3GALT5 compare B transferase use and FUT8
+donor access with variable FUT3. Retain one ceramide per product.
+Count one fucose on Lewis a and two on Lewis b from the original
+Lc4Cer. GDP is returned once per transfer.
 """
 from cellmodel import Component, Quantity, Stock, U
-from runs.contributions.l02_b3galt5 import LipidTransfer, b3galt5, gal, golgi_stock, udp
-from runs.contributions.l02_b4galt3 import lc3
-from runs.contributions.l02_fut3 import TypeOneH, fut2, gdp, lumen
+from runs.contributions.l02_b4galt3 import LipidSiteAccess, LipidTransfer
+from runs.contributions.l02_fut3 import fut3
+from runs.contributions.l06_abo_b import lc4, h, gdp, golgi_stock, lumen
 
 
-class LactoSeries(LipidTransfer):
+class LactoLewis(LipidTransfer):
     source = (
-        "PMID 10406968 and Q9Y2C3. Assume dilute beta1,3 transfer "
-        "at the existing Gb4 coefficient 1/(U² T). Buffer protons."
+        "Assume dilute lipid loads relative to the FUT3 1 U midpoint "
+        "and use the l06_abo_b 1/(U² T) transfer coefficient."
     )
 
 
-lc4 = golgi_stock("lc4cer")
-h = golgi_stock("type1_h_glycolipid")
+a = golgi_stock("lewis_a_lc4cer")
+b = golgi_stock("lewis_b_lc4cer")
 parts: tuple[Component, ...] = (
-    LactoSeries(active=b3galt5, donor=gal, site=lc3, product=lc4, released=udp),
-    TypeOneH(active=fut2, site=lc4, product=h, donor=lumen, released=gdp).named("lc4cer_fut2"),
+    LipidSiteAccess(lipid=lc4).named("lc4cer_access"),
+    LipidSiteAccess(lipid=h).named("fuc_lc4cer_access"),
+    LactoLewis(active=fut3, site=lc4, product=a, donor=lumen, released=gdp).named("lc4cer_lea"),
+    LactoLewis(active=fut3, site=h, product=b, donor=lumen, released=gdp).named("lc4cer_leb"),
 )
-start: dict[Stock, Quantity] = {lc4: 0 * U, h: 0 * U}
+start: dict[Stock, Quantity] = {a: 0 * U, b: 0 * U}
