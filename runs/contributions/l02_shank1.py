@@ -7,6 +7,7 @@ adapter set per receptor, not direct receptor binding. No channel flux.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -42,6 +43,7 @@ mobile, accessible, docked, retained = (
 )
 partition = PostsynapticRetention(mobile=mobile, accessible=accessible, docked=docked,
                                   tracks=filament, retained=retained)
-parts: tuple[Component, ...] = (partition,)
+# Owner policy for the adapter sets, which SHANK3 docking (l06_shank3) also takes.
+parts: tuple[Component, ...] = (partition, Access(pool=accessible).named("shank1_nmdar_sites_access"))
 # Conserved half-unit scaffold against a prospective unit receptor pulse.
 start: dict[Stock, Quantity] = {mobile: 0.5 * U, accessible: 0 * U, docked: 0 * U, retained: 0 * U}
