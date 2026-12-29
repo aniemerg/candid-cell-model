@@ -13,7 +13,9 @@ and supplies AACS from a bath pulse. Use 0.7 mM from the same
 MCT1 measurements for pyruvate. Compare LDH and MPC substrate
 as extracellular acetate rises at fixed cytosolic pyruvate.
 MAR04928 and RHEA:64721 motivate unpaired pyruvate entry
-and its reverse. A vacant opposite acid site allows a single trip
+and its reverse. MAR04976 likewise permits acetoacetate entry
+without acetate counterflow. Compare AACS use and pyruvate entry
+with empty acetate pools at varied external ketone load. A vacant opposite acid site allows a single trip
 taking one proton. Compare MPC flux with SMCT1 and MCT2 absent.
 Pyruvate entry can deplete MTHFD1 substrate via formate loss.
 Lactate from LDH can instead bring in formate. Use the l10_mct1
@@ -91,6 +93,10 @@ class PairedTrips(Component):
     _out = 1 + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
     _single = 2 * pair_rate * active * _free / _in / _out
+    ketone_entry = cycle(rate=_single * ho / (ho + 1 * U) * ko / kk,
+                         per_cycle=[move(1, ko, ki), move(1, ho, hi)], publish_extent=True)
+    ketone_exit = cycle(rate=_single * hi / (hi + 1 * U) * ki / kk,
+                        per_cycle=[move(1, ki, ko), move(1, hi, ho)], publish_extent=True)
     pyruvate_entry = cycle(rate=_single * ho / (ho + 1 * U) * po / kp,
                            per_cycle=[move(1, po, pi), move(1, ho, hi)], publish_extent=True)
     pyruvate_exit = cycle(rate=_single * hi / (hi + 1 * U) * pi / kp,
@@ -137,6 +143,7 @@ parts: tuple[Component, ...] = (
     Access(pool=matrix_butyrate).named("matrix_butyrate_access"),
     Access(pool=butyrate).named("cytosolic_butyrate_access"),
     route, Access(pool=succinate).named("cytosolic_succinate_access"),
+    Access(pool=ket_out).named("external_acetoacetate_access"),
     Access(pool=ac_out).named("external_acetate_access"),
     Access(pool=form_out).named("external_formate_access"),
 )
