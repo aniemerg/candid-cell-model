@@ -17,7 +17,7 @@ from runs.protein_turnover import degradation, synthesis
 class AnchorTransfer(Component):
     source = (
         "Reactome 99 R-HSA-9986695, PMID 36764302. Consider the retained "
-        "signal-anchor class only. Pool SRP54 and receptor alpha GTP loading "
+        "signal-anchor class only. Keep SRP54 GTP and pool receptor GTP loading "
         "with docking, then charge both hydrolyses at productive handoff. "
         "Other nucleotide states buffered. Assume 1 T for docking at unit "
         "receptor and GTP and 1 T for handoff at unit free EMC. Insertion "
@@ -37,11 +37,11 @@ class AnchorTransfer(Component):
     ceiling = parameter(4 / T, nonnegative=True)
     access = share(captured, capacity=ceiling * captured, grant=proportional)
     receptor_access = share(receptor, capacity=ceiling * receptor, grant=proportional)
-    docking = parameter(1 / (U * U * U * T), nonnegative=True)
+    docking = parameter(1 / (U * U * T), nonnegative=True)
     handoff = parameter(1 / (U * T), nonnegative=True)
     insertion = parameter(1 / T, nonnegative=True)
-    load = cycle(rate=docking * captured * receptor * donor * donor,
-                 per_cycle=[move(1, captured, loaded), spend(1, receptor), spend(2, donor)])
+    load = cycle(rate=docking * captured * receptor * donor,
+                 per_cycle=[move(1, captured, loaded), spend(1, receptor), spend(1, donor)])
     transfer = cycle(rate=handoff * loaded * insertase,
                      per_cycle=[move(1, loaded, inserting), spend(1, insertase), form(1, srp),
                                 form(1, receptor), form(2, spent), form(2, pi)], publish_extent=True)
