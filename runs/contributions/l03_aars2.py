@@ -54,6 +54,9 @@ elongation = AlaExtension(ribosomes=small, donor=charged, free=free, acceptor=ex
 loss = 0.693147 / (120.6695 * 6 * T)
 parts: tuple[Component, ...] = (
     charging, elongation, Access(pool=ala).named("matrix_alanine_access"),
+    # The cysteine and persulfidyl-cysteine extensions of l03_cars2 and
+    # l03_cars2_persulfide both lengthen this peptide tracer.
+    Access(pool=product).named("l03b_ala_extended_peptide_access"),
     synthesis(active, loss * (1 * U), source="Assume unit competent delivery balance."),
     degradation(active, loss, source="Hepatocyte AARS2 turnover proxy above."),
 )
