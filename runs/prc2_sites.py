@@ -7,7 +7,7 @@ All rates and the shared two-state representation are hypothetical.
 """
 
 from cellmodel import Component, Stock, T, U, parameter, proportional, reads_amount, share
-from runs.ezh1 import H3K27Marking
+from runs.h3k27 import H3K27Marking
 
 
 class VariantMarking(H3K27Marking):

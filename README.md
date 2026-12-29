@@ -78,6 +78,28 @@ available partners. It assumes one effective partner set per EZH1, pools all met
 and omits other writers, mark removal, site selection and transcription. The [tests](tests/test_ezh1.py)
 check the coupling and conserved amounts. They make no claim about the timing or extent of marking in a real cell.
 
+## What changes when two contributions share the same inventory?
+
+Run `uv run python -m runs.shared_cell` for the [SC01 example](runs/shared_cell.py).
+One cell holds nine amounts. The [assembly rule](runs/prc2_assembly.py) distinguishes
+two variants from [CPX-2320](https://www.ebi.ac.uk/complexportal/complex/CPX-2320)
+and [CPX-2329](https://www.ebi.ac.uk/complexportal/complex/CPX-2329). Each has its own
+free protein, accessory and assembled amount. Both draw on the same partner pool.
+The [two writers](runs/prc2_sites.py) use the [original marking rule](runs/h3k27.py)
+on the same remaining sites. The output separates cumulative marks by writer.
+
+Compare `EZH1 only` and `Both` at the same time. Adding the second supply changes
+the amount assembled by the first contribution. In `Both, writer 2 off`, the second
+complex still draws partners and cannot mark sites. The [joint checks](tests/test_shared_cell.py)
+trace these effects and count each unit once. The [inventory checks](tests/test_shared_inventory.py)
+also show why an unknown second supply cannot stand in for zero.
+
+The rosters leave multiplicities unresolved. Grouping four shared entries into one
+set and assuming both variants operate together are illustrative choices. Both use
+the same invented rates. Simultaneous requests above a ceiling share capacity in
+proportion to demand. These choices demonstrate software behavior and do not
+estimate relative activity or competition in cells.
+
 ## An answer says how far it can be trusted
 
 Every question returns one of these. The engine never returns a number it had to guess.
