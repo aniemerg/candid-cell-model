@@ -51,3 +51,29 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {free: 1 * U, staged: 0 * U, magohb: 0 * U, y14: 0 * U, pair: 0 * U}
 
+
+class MagohDelivery(Component):
+    source = (
+        "CPX-1942, PMID 12781131. One MAGOH and one Y14. Assume "
+        "the same reversible encounter and 1 T unit EIF4A3 capture "
+        "as for MAGOHB. Compare paralog delivery extents at equal "
+        "Y14. After delivery pool both as functional EJC equivalents "
+        "through residual pair release. No paralog-specific decay."
+    )
+    pair: Stock = reads_amount(U)
+    staged: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    deliver = cycle(rate=association * staged * pair,
+                    per_cycle=[move(1, pair, available), spend(1, staged)], publish_extent=True)
+
+
+magoh = cell.stock(nucleus, "available_magoh", U)
+canonical = cell.stock(nucleus, "nuclear_magoh_rbm8a", U)
+parts += (
+    Access(pool=y14).named("rbm8a_paralog_access"),
+    Access(pool=canonical).named("magoh_y14_access"),
+    CapPartner(cap=magoh, partner=y14, occupied=canonical).named("magoh_y14_pair"),
+    MagohDelivery(pair=canonical, staged=staged, available=ejc.free),
+)
+start.update({magoh: 0 * U, canonical: 0 * U})
