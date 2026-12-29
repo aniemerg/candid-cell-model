@@ -36,6 +36,33 @@ class ClientProcessing(Component):
                     publish_extent=True)
 
 
+class LargeClientProcessing(Component):
+    source = (
+        "Q9NPE2, PMID 27667664 human functional module. Assume "
+        "NGRN availability favors productive 16S handoff from "
+        "FASTKD2. No direct catalytic role or fixed six-protein "
+        "stoichiometry inferred. Use 1 U midpoint, residual 0.1/T "
+        "and matched 1/T release at 1 U NGRN. Allow competing "
+        "0.2/T body loss as for the downstream unmodified RNA."
+    )
+    factor: Stock = reads_amount(U)
+    support: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    retired: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    basal = parameter(0.1 / T, nonnegative=True)
+    gain = parameter(1.8 / T, nonnegative=True)
+    loss = parameter(0.2 / T, nonnegative=True)
+    bind = cycle(rate=association * factor * precursor,
+                 per_cycle=[spend(1, factor), spend(1, precursor), form(1, bound)])
+    release = cycle(rate=(basal + gain * support / (1 * U + support)) * bound,
+                    per_cycle=[spend(1, bound), form(1, factor), form(1, product)], publish_extent=True)
+    discard = cycle(rate=loss * bound,
+                    per_cycle=[spend(1, bound), form(1, factor), form(1, retired)], publish_extent=True)
+
+
 class GranuleAccess(Component):
     source = "Allow both unit capture rates and free turnover below a 3/T ceiling."
     factor: Stock = reads_amount(U)
@@ -93,7 +120,10 @@ factor, pre16, pre6, bound16, bound6 = (
         "fastkd2_rnr2", "fastkd2_nd6",
     )
 )
-large = ClientProcessing(factor=factor, precursor=pre16, bound=bound16, product=before).named("fastkd2_16s")
+ngrn = cell.stock(matrix, "available_matrix_ngrn", U)
+early_loss = cell.stock(matrix, "retired_pre_fastkd2_rnr2", U)
+large = LargeClientProcessing(factor=factor, support=ngrn, precursor=pre16,
+                              bound=bound16, product=before, retired=early_loss).named("fastkd2_16s")
 nd6 = ClientProcessing(factor=factor, precursor=pre6, bound=bound6, product=free).named("fastkd2_message")
 # At matched pre16 pulse, vary RPUSD4 and compare TRMT61B input.
 # FASTKD2 release equals free + protected + retired + both isomerizations.
@@ -106,11 +136,16 @@ parts: tuple[Component, ...] = (
                                enzyme=rpusd4, substrate=before, product=rrna, retired=retired),
     synthesis(rpusd4, 0.05 * U / T, source="Balance unit granule-competent enzyme."),
     degradation(rpusd4, 0.05 / T, source="Borrow RPUSD3 lifetime."),
+    Access(pool=bound16).named("fastkd2_rnr2_access"),
+    synthesis(ngrn, 0.05 * U / T, source="Assume balanced mitochondrial NGRN delivery."),
+    degradation(ngrn, 0.05 / T, source="Borrow FASTKD2 free lifetime."),
     large, nd6, GranuleAccess(factor=factor),
     synthesis(factor, 0.05 * U / T, source="Balance unit RNA-free FASTKD2 delivery."),
     degradation(factor, 0.05 / T, source="Borrow FASTK mean free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {
     ptcd1: 1 * U, protected: 0 * U, rpusd4: 1 * U, before: 0 * U, retired: 0 * U,
-    factor: 1 * U, pre16: 0 * U, pre6: 0 * U, bound16: 0 * U, bound6: 0 * U,
+    ngrn: 1 * U, early_loss: 0 * U, factor: 1 * U, pre16: 0 * U, pre6: 0 * U, bound16: 0 * U, bound6: 0 * U,
 }
+# Vary NGRN at equal 16S and ND6. Count early losses separately
+# from post-FASTKD2 retirement. Both exits return one FASTKD2.
