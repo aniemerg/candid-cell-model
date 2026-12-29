@@ -2,8 +2,10 @@
 matrix heptadecanoyl-CoA cohort without assigning a source transporter.
 Use chain ranges rather than assigning every round to MCAD. GeneReviews
 NBK6816 gives C14-C20 for VLCAD. At C13 approximate overlapping
-specificities by the longer-chain enzyme. C5 SCAD is an extrapolation
-from valeryl-CoA work in rat liver (doi:10.1515/9783111521350-074).
+specificities by the longer-chain enzyme. At C5 select human
+ACADSB per MAR03202. P45954 PMID 10832746 supports short
+straight-chain activity. Assume the same dilute ETF coefficient
+for pentanoyl as for the other odd chains, with no second SCAD flux.
 Use existing matrix FAD-loaded sites and ETF, not free FADH2.
 """
 
@@ -12,6 +14,7 @@ from runs.contributions import l03_acads as ref
 from runs.contributions.l03_long_chain import LongHydroxyTransfer, LongSplit, sites
 from runs.contributions.l03_slc25a20 import vlcad
 from runs.contributions.l10_propionyl import propionyl
+from runs.contributions.l11_acadsb import active as acadsb
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -42,7 +45,7 @@ for size, label in (
     )
     start.update({s: 0 * U for s in (chains[size], enoyl, hydroxy, keto)})
     long_chain = size >= 13
-    entry = vlcad if long_chain else ref.active if size == 5 else ref.mcad
+    entry = vlcad if long_chain else acadsb if size == 5 else ref.mcad
     middle = (
         LongHydroxyTransfer(enzyme=sites, enoyl=enoyl, hydroxy=hydroxy, keto=keto,
                             nad=ref.nad, nadh=ref.nadh)
