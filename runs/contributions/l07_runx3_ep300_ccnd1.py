@@ -92,6 +92,9 @@ parts: tuple[Component, ...] = (
     Runx3Contact(reader=p300, free=runx3, bound=paired).named("l07_runx3_ep300_contact"),
     RemodelerAccess(pool=paired).named("l07_runx3_ep300_access"),
     Runx3Acetylation(paired=paired, marked=marked, donor=donor, coa=coa).named("l07_runx3_acetylation"),
+    # Cyclin D1 displacement and the ARF promoter of l07_runx3_arf both
+    # draw the acetylated complex. Its one policy sits here with the owner.
+    RemodelerAccess(pool=marked).named("l07_runx3_acetyl_ep300_access"),
     CyclinDisplacement(marked=marked, cyclin=cyclin, displaced=displaced,
                        coactivator=p300).named("l07_runx3_ccnd1_swap"),
     Runx3Contact(reader=hdac4, free=displaced, bound=loaded).named("l07_runx3_hdac4_contact"),
