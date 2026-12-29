@@ -40,5 +40,7 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged,
                    product=receptor).named("translate_nr1h3"),
     degradation(receptor, 0.1 / T, source="Assume 10 T lifetime as for nuclear readers."),
+    # Loss and the ABCA1 corepressor hold in l04_abca1_ppara both draw on free receptor.
+    Access(pool=receptor).named("lxr_alpha_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (guide, loaded, message, bound, inactive, engaged, receptor)}
