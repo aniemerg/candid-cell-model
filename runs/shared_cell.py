@@ -10,7 +10,7 @@ from argparse import ArgumentParser
 
 from cellmodel import (
     Approximate, Component, Known, Quantity, Result, Run, Stock, T, U, compose,
-    parameter, proportional, reads_amount, run, share,
+    left_edge, parameter, proportional, reads_amount, run, share,
 )
 from runs import accessibility, acetylation, contributions, expression_inventory, methylation
 from runs.nuclear_inventory import (
@@ -83,7 +83,11 @@ def _combined() -> Run:
     return run(combined, label="Shared nucleus", start=initial, until=4 * T)
 
 
-expanded = _combined()
+# The adaptive probe can report spurious overdrafts at time zero when
+# successive empty RNA and protein pools begin to fill. Approximate only
+# this expanded scenario with rates held at each 0.01 T step's left edge.
+# Values depend on step size. This is a numerical choice, not a cell delay.
+expanded = _combined().solved_by(left_edge(0.01 * T))
 
 
 def stop_writing(at: Quantity = 4 * T) -> Run:
@@ -153,6 +157,7 @@ def main() -> None:
         "Paused": accessibility.paused, "Productive": accessibility.productive,
     }
     print("Illustrative amounts (U) and time (T). CDYL2 and BRD4 show recruited amounts.")
+    print("Approximate expanded run with a fixed left-edge step of 0.01 T.")
     print("Both stop scenarios start from the end of writing. Their clocks restart at zero.")
     print(f"{'Phase':<26} {'T':>2} " + " ".join(f"{label:>10}" for label in columns))
     for result in persistence():
