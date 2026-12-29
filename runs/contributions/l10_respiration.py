@@ -130,6 +130,10 @@ parts: tuple[Component, ...] = (
     synthesis(active_iii, iii_loss * (1 * U), source="Balance unit assembled complex III."),
     degradation(active_iii, iii_loss, source="Hepatocyte UQCR10 half-life proxy above."),
     Access(pool=active_iii).named("active_complex_iii_access"),
+    # Crista pairing above and the DNAJC30 beta-site wear step in
+    # l03b_dnajc30_atp5f1b both draw on the monomer pool, so the owner
+    # carries one allocation policy for it.
+    Access(pool=active_v).named("active_atp_synthase_access"),
 )
 start: dict[Stock, Quantity] = {
     dimer: 0 * U, row: 0 * U,
