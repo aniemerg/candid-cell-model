@@ -4,10 +4,25 @@ during cob(II)alamin off-loading from l03_mmut delivery of already
 adenosylated cofactor. The 42 and 330 micromolar GTP Km entries
 (PMIDs 28497574 and 20876572) concern GTPase assays. MMUT stimulates
 hydrolysis. Neither measures the complete repair reaction.
+
+R-HSA-3159272, two MMAA with two MMUT and adenosylcobalamin
+(Reactome release 99, propionyl-CoA catabolism). The activity that
+depends on this assembly is the mutase itself. During turnover the
+cofactor radical pair is occasionally lost, leaving cob(II)alamin on
+an inactive site. The bacterial ortholog MeaB in complex with the
+mutase slows that loss (PMID 15523652, PMID 16281286, purified
+bacterial proteins). Until now damaged sites appeared only as a
+scenario input. Here loaded sites become damaged in proportion to
+their own turnover, less so the more MMAA is available to sit on
+them. The same MMAA capacity also serves cofactor delivery in
+l03_mmut and the GTP-driven off-loading below, so guarding, loading
+and repair respond to one stock. Transfer of the bacterial effect to
+the human pair is assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_mmut import capacity, apo
+from runs.contributions.l10_propionyl import l_methylmalonyl, mmut
 from runs.contributions.l03_mto1 import gdp
 from runs.contributions.l12_mocs1 import gtp
 from runs.contributions.l10_respiration import phosphate
@@ -42,13 +57,36 @@ class MutaseOffloading(Component):
     )
 
 
+class TurnoverInactivation(Component):
+    source = (
+        "Assumed. One loaded site is lost per hundred turnovers when "
+        "unguarded, against the 0.5/(U T) conversion of l10_propionyl. "
+        "MMAA occupancy is taken as rapid with a 1 U midpoint and a "
+        "bound site is fully guarded. The substrate is not consumed "
+        "and the lost adenosyl fragment is not tracked. MMAA is read "
+        "and retained."
+    )
+    holo: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    guard: Stock = reads_amount(U)
+    damaged: Stock = reads_amount(U)
+    hazard = parameter(0.005 / (U * T), nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    inactivate = cycle(rate=hazard * holo * substrate * half / (half + guard),
+                       per_cycle=[spend(1, holo), form(1, damaged)], publish_extent=True)
+
+
 damaged = cell.stock(matrix, "cobii_mmut_sites", U)
 receiver = cell.stock(matrix, "available_mmab_acceptor_sites", U)
 occupied = cell.stock(matrix, "mmab_bound_cobii", U)
 repair = MutaseOffloading(mmaa=capacity, damaged=damaged, receiver=receiver,
                           occupied=occupied, empty=apo, fuel=gtp, spent=gdp, pi=phosphate)
-parts: tuple[Component, ...] = (repair,)
+wear = TurnoverInactivation(holo=mmut, substrate=l_methylmalonyl, guard=capacity,
+                            damaged=damaged).named("l03_mmut_turnover_inactivation")
+parts: tuple[Component, ...] = (repair, wear)
 # Move one holo site into damaged and vary GTP at fixed AdoCbl.
 # Damaged + apo + holo counts mutase sites. Damaged + occupied counts
 # the defective cofactor independently of replacement AdoCbl.
+# Lower MMAA at steady propionyl-CoA input and compare damaged sites,
+# succinyl-CoA output and GTP spent on off-loading.
 start: dict[Stock, Quantity] = {damaged: 0 * U, receiver: 1 * U, occupied: 0 * U}

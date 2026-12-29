@@ -37,8 +37,12 @@ apo = cell.stock(matrix, "apo_mmut_sites", U)
 cofactor = cell.stock(matrix, "transfer_ready_adenosylcobalamin", U)
 capacity = cell.stock(matrix, "mmaa_delivery_capacity", U)
 loading = MutaseLoading(capacity=capacity, apo=apo, cofactor=cofactor, holo=mmut)
-supply = synthesis(capacity, 0.05 * U / T, source="Assume balanced MMAA delivery at 1 U.")
-loss = degradation(capacity, 0.05 / T, source="Illustrative lifetime 20 T, slow versus loading.")
+# Mathieson PMID 29449567 Data 2 row 2684, non-dividing primary human
+# hepatocytes: MMAA 258.776 and 176.252 h, gene level. Use the mean at
+# the 10 min/T clock of l03_slc25a13. Replaces an illustrative 20 T.
+mmaa_loss = 0.693147 / (217.514 * 6 * T)
+supply = synthesis(capacity, mmaa_loss * (1 * U), source="Balance unit MMAA capacity.")
+loss = degradation(capacity, mmaa_loss, source="Hepatocyte MMAA half-life proxy above.")
 parts: tuple[Component, ...] = (loading, supply, loss)
 # Reference sites already loaded in l10_propionyl. Move 1 U from mmut to
 # apo to compare different cofactor supplies with the same total sites.
