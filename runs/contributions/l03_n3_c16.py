@@ -46,6 +46,8 @@ for size, bonds, donor, shorter, entry, enzyme in (
         cell.stock(matrix, f"{prefix}_cis_{bonds}_c{size}_coa", U)
         for prefix in ("trans_2", "hydroxy_3s", "oxo_3")
     )
+    if size == 16:
+        c16_enoyl = enoyl
     if size == 14:
         parts += (
             TrieneOxidation(enzyme=vlcad, donor=c14, product=enoyl,
