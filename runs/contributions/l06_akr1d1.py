@@ -1,0 +1,48 @@
+"""At equal CYP8B1 supply compare 5beta ketone accumulation and
+NADPH competition with ER hydroxylation. Each finished triol holds
+one C27 skeleton and costs two NADPH beyond CYP8B1. Stop before
+side-chain oxidation. No direct conversion into C24 bile acid.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l03_por import diol
+from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import synthesis, degradation
+
+
+class RingReduction(Component):
+    source = (
+        "P51857 MAR01595 RHEA:46633 PMID 7508385. PMID 24189185 "
+        "human hepatic sequential AKR1D1 5beta and AKR1C4 3alpha "
+        "reduction. Assume rapid ER-face access, l11_hsd3b7 sterol "
+        "midpoint 0.5 U and 1/T turnover, independent NADPH midpoint "
+        "1 U, buffered H+. No interconversion of epimers."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    turnover = parameter(1/T, nonnegative=True)
+    reduce_ring = cycle(rate=turnover * enzyme * substrate / (0.5*U + substrate)
+                        * donor / (1*U + donor),
+                        per_cycle=[move(1, substrate, product), move(1, donor, spent)],
+                        publish_extent=True)
+
+
+akr1d1, akr1c4, ketone, triol = stocks = tuple(cell.stock(cytosol, name, U) for name in (
+    "active_akr1d1", "active_akr1c4", "7alpha_12alpha_dihydroxy_5beta_cholestan_3_one",
+    "5beta_cholestane_3alpha_7alpha_12alpha_triol",
+))
+parts: tuple[Component, ...] = (
+    RingReduction(enzyme=akr1d1, substrate=diol, product=ketone,
+                  donor=nadph, spent=nadp).named("akr1d1_cholate_branch"),
+    RingReduction(enzyme=akr1c4, substrate=ketone, product=triol,
+                  donor=nadph, spent=nadp).named("akr1c4_cholate_branch"),
+    *(part for enzyme in (akr1d1, akr1c4) for part in (
+        synthesis(enzyme, 0 * U/T, source="Optional hepatic active AKR supply."),
+        degradation(enzyme, 0.05/T, source="Assume 20 T lifetime relative to 1 T turnover."),
+    )),
+)
+start: dict[Stock, Quantity] = {s: 0 * U for s in stocks}
