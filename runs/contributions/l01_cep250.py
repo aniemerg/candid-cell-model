@@ -58,6 +58,10 @@ parts: tuple[Component, ...] = (
     # l02_cep135_cep250 docks soluble C-NAP1 on an unmasked platform,
     # so supply contacts here instead of a preloaded anchor cohort.
     synthesis(exposed, 0 * U / T, source="Conditional mature CEP135 contact cohort. Assumed."),
+    # The unmasked contact gained a second consumer: l02b_pcm1_cep250
+    # hands satellite-borne C-NAP1 to the same platform (PMID 15659651),
+    # so it gets the one ceiling of its owner here.
+    Access(pool=exposed).named("l01_unmasked_cep135_access"),
     Access(pool=first).named("nek2_cep250_access"),
     Access(pool=second).named("nek2_p_cep250_access"),
 )
