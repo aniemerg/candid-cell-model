@@ -61,10 +61,11 @@ class FirstChainRound(Component):
     gas: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
+    to_ks = parameter(3 / T, nonnegative=True)
     internal = parameter(3 / T, nonnegative=True)
     loading = parameter(3 / (U * T), nonnegative=True)
     reduction = parameter(3 / (U * T), nonnegative=True)
-    pass_to_ks = flow(source=prior, target=ks, rate=internal * prior)
+    pass_to_ks = flow(source=prior, target=ks, rate=to_ks * prior)
     reload = cycle(rate=loading * ks * malonyl,
                    per_cycle=[move(1, ks, loaded), move(1, malonyl, coa)], publish_extent=True)
     condense = cycle(rate=internal * loaded,
@@ -117,4 +118,5 @@ for n in range(4, 17, 2):
     )
     start.update({s: 0 * U for s in states})
     prior = saturated
-parts += (FirstPalmitateRelease(occupied=prior, active=fas.active, acid=fas.palmitate),)
+palmitoyl = prior
+parts += (FirstPalmitateRelease(occupied=palmitoyl, active=fas.active, acid=fas.palmitate),)
