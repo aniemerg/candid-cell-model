@@ -51,6 +51,8 @@ parts: tuple[Component, ...] = (
                     active=active, on=gtp, off=gdp),
     Access(pool=gap).named("srgap1_access"),
     Access(pool=occupied).named("slit2_robo1_access"),
+    # l09_usp33_robo1 tags free surface ROBO1 beside SLIT2 capture. One policy, published here.
+    Access(pool=receptor).named("surface_robo1_access"),
     synthesis(gap, 0 * U / T, source="Optional neuronal adapter pulse."),
     degradation(gap, 0.1 / T, source="Match free FGD5 lifetime."),
 )
