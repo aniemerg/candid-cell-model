@@ -12,7 +12,7 @@ One additional lipid allotment per mature particle is required for
 the existing SAR1B route. Allotments count particle equivalents,
 without assigning a lipid composition. ApoB100 fate left unresolved.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l04_apobec1 import message as short
 from runs.contributions.l04_a1cf import message as long
 from runs.contributions import l11_sar1b as export, translation as tr
