@@ -5,7 +5,7 @@ association with phosphorylated Tyr1169 and phosphorylation of PLCγ
 in Flt-1-expressing NIH3T3 cells. Model one accessible site per active
 dimer. Assume direct transfer to recruited PLCγ1. This effective step
 does not distinguish intermediary kinases. Follow the first marking
-only, without phosphatases or downstream phospholipid cleavage.
+only, without phosphatases. l12_itpkb consumes lipid using the marked pool.
 """
 
 from cellmodel import (
