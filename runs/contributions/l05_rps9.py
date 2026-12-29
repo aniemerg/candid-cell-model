@@ -4,7 +4,7 @@ P46781 PMID 34516797 human processome, PMC2414277 RPS9:B23
 interaction. Count one effective NPM1 binding unit per RPS9 without
 specifying oligomer size. Assume protection while associated and
 release before incorporation. Vary NPM1 at matched RPS9, compare
-new uS17 uptake and the NMD3 route's free chaperone availability.
+new eS17 uptake and the NMD3 route's free chaperone availability.
 Track both free and bound NPM1 and count retained RPS9 by load extent.
 
 Replace equal ordinary processome capacity with optional sets below.
@@ -40,6 +40,6 @@ parts: tuple[Component, ...] = (
     Access(pool=npm1).named("shuttling_npm1_access"),
     Access(pool=free).named("rps9_access"),
     synthesis(free, 0 * U / T, source="Optional nucleolar arrival."),
-    degradation(free, 0.1 / T, source="Match orphan uS17 lifetime without mapping hepatocyte hours."),
+    degradation(free, 0.1 / T, source="Match orphan eS17 lifetime without mapping hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, held, sets, waiting)}
