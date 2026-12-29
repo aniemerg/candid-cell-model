@@ -1,0 +1,73 @@
+"""O00763 RHEA:11308, PMID 16854592. Recombinant enzyme apparent
+Km 120 micromolar ATP and 58 micromolar acetyl-CoA. PMID 10677481
+supports mitochondrial association near CPT1. Treat active ACC2 as
+biotin-loaded, citrate-permissive sites facing the cytosol. Separate
+a short-lived local product from bulk cytosolic malonyl-CoA and
+exclude matrix MCAT. No transport through the inner membrane.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l01_naa80 import donor
+from runs.contributions.l02_fasn import malonyl
+from runs.contributions.l03_bbox1 import cpt1
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l11_aqp6 import bicarbonate
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class SurfaceACC2(Component):
+    source = (
+        "Set 100 micromolar/U locally for ATP and acetyl-CoA. Assume "
+        "1 U bicarbonate half response, maximum one turnover/T and "
+        "one inhibitory site per CPT1 equivalent. Match local mixing "
+        "and capture at unit CPT1 to the 1/T release hazard. Follow "
+        "first escape to bulk only. Buffer protons."
+    )
+    enzyme: Stock = reads_amount(U)
+    acetyl: Stock = reads_amount(U)
+    carbon: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    local: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    inhibited: Stock = reads_amount(U)
+    bulk: Stock = reads_amount(U)
+    ka = parameter(1.2 * U, nonnegative=True)
+    kc = parameter(0.58 * U, nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    mixing = parameter(1 / T, nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(local, capacity=limit * local, grant=proportional)
+    carboxylate = cycle(
+        rate=turnover * enzyme * acetyl / (kc + acetyl) * atp / (ka + atp)
+             * carbon / (1 * U + carbon),
+        per_cycle=[spend(1, acetyl), spend(1, carbon), spend(1, atp),
+                   form(1, local), form(1, adp), form(1, pi)],
+        publish_extent=True,
+    )
+    bind = cycle(rate=binding * free * local,
+                 per_cycle=[spend(1, free), spend(1, local), form(1, inhibited)])
+    leave = cycle(rate=release * inhibited,
+                  per_cycle=[spend(1, inhibited), form(1, local), form(1, free)])
+    disperse = flow(source=local, target=bulk, rate=mixing * local, publish_total=True)
+
+
+active = cell.stock(cytosol, "outer_surface_active_acc2", U)
+local = cell.stock(cytosol, "nascent_acc2_malonyl_coa", U)
+bound = cell.stock(cytosol, "cpt1_malonyl_coa", U)
+route = SurfaceACC2(enzyme=active, acetyl=donor, carbon=bicarbonate, atp=atp_c, adp=adp_c,
+                    pi=phosphate_c, local=local, free=cpt1, inhibited=bound, bulk=malonyl)
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(active, 0 * U / T, source="Conditional outer-membrane ACC2 supply."),
+    degradation(active, 0.05 / T, source="Assume 20 T active residence."),
+)
+# At unit ACC2 vary mixing. CPT1 free + bound stays fixed. Local +
+# bound + cumulative dispersion counts all malonyl-CoA produced here.
+start: dict[Stock, Quantity] = {active: 0 * U, local: 0 * U, bound: 0 * U}
