@@ -73,5 +73,10 @@ displaced, primed, bound, marked, released = (
 route = CapDerepression(akt=akt, gap=gap, displaced=displaced, mtor=mtor, cap=cap,
                         primed=primed, bound=bound, marked=marked, released=released, atp=atp_c, adp=adp_c)
 # Owner policy: lysosomal return (l06_tsc_return) and 14-3-3 capture (l06_ddit4l) both take displaced TSC.
-parts: tuple[Component, ...] = (route, Access(pool=displaced).named("phospho_tsc_off_lysosome_access"))
+# mTORC1 held by TM4SF5 (l09_tm4sf5_4ebp1) also draws on both cap-bound 4E-BP1 states.
+parts: tuple[Component, ...] = (
+    route, Access(pool=displaced).named("phospho_tsc_off_lysosome_access"),
+    Access(pool=bound).named("map1b_eif4e_primed_4ebp1_access"),
+    Access(pool=marked).named("map1b_eif4e_thr70_4ebp1_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (displaced, primed, bound, marked, released)}
