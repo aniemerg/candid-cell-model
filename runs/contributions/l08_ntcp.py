@@ -38,6 +38,11 @@ TUDCA output via BSEP with equal incoming salt as external sodium
 varies. Debit two sodium ions for each NTCP event. OATP1B1 demand
 uses the same sinusoidal substrate and a separate bicarbonate pool.
 
+MAR05438. Suga Table 4 NTCP GUDCA Km 13 µM. Compare
+TUDCA partition across cytosol and canaliculus as its glycine
+counterpart occupies shared NTCP. Count the common sodium debit
+across incoming species and keep the two bile conjugates separate.
+
 For an optional hepatocyte pulse vary basolateral NTCP at fixed
 OATP1B1, BSEP and ABCA8. Compare canalicular secretion, bicarbonate
 return and Na pump demand. Track taurocholate independently in
@@ -51,6 +56,7 @@ from runs.contributions.l08_oatp1b1 import gcdca, gcdca_in
 from runs.contributions.l05_tlca import tlca
 from runs.contributions.l10_sult2a1 import glca
 from runs.contributions.l08_oatp1b1 import tudca, sinusoid
+from runs.contributions.l08_oatp1b1 import gudca, gly_in
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
@@ -86,6 +92,9 @@ class HepaticBileSymport(Component):
     tudca_i: Stock = reads_amount(U)
     tudca_o: Stock = reads_amount(U)
     tudca_half = parameter(9.53 * U, within=(0.001, 1000))
+    gudca_i: Stock = reads_amount(U)
+    gudca_o: Stock = reads_amount(U)
+    gudca_half = parameter(13 * U, within=(0.001, 1000))
     gly_half = parameter(15.8 * U, within=(0.001, 1000))
     half = parameter(19.8 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
@@ -95,7 +104,8 @@ class HepaticBileSymport(Component):
         + gcdca_o / gcdca_half
         + tlca_o / tlca_half
         + glca_o / glca_half
-        + tudca_o / tudca_half + go / gly_half
+        + tudca_o / tudca_half
+        + gudca_o / gudca_half + go / gly_half
     )
     tcdca_uptake = cycle(
         rate=_capacity * tcdca_o / tcdca_half,
@@ -117,6 +127,10 @@ class HepaticBileSymport(Component):
         rate=_capacity * tudca_o / tudca_half,
         per_cycle=[move(1, tudca_o, tudca_i), move(2, no, ni)], publish_extent=True,
     )
+    gudca_uptake = cycle(
+        rate=_capacity * gudca_o / gudca_half,
+        per_cycle=[move(1, gudca_o, gudca_i), move(2, no, ni)], publish_extent=True,
+    )
     gly_uptake = cycle(rate=_capacity * go / gly_half,
                        per_cycle=[move(1, go, gi), move(2, no, ni)], publish_extent=True)
     uptake = cycle(rate=_capacity * to / half,
@@ -133,7 +147,9 @@ parts: tuple[Component, ...] = (
                        tlca_o=tlca_in, tlca_i=tlca,
                        glca_o=glca_in, glca_i=glca,
                        tudca_o=sinusoid, tudca_i=tudca,
+                       gudca_o=gly_in, gudca_i=gudca,
                        go=gca_in, gi=gca),
+    Access(pool=gly_in).named("sinusoidal_gudca_access"),
     Access(pool=sinusoid).named("sinusoidal_tudca_access"),
     Access(pool=gcdca_in).named("sinusoidal_gcdca_access"),
     Access(pool=tcdca_in).named("sinusoidal_tcdca_access"),
