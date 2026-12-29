@@ -4,6 +4,7 @@ ATP-derived phosphate. Retain K9 methyl groups throughout this interval.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l07_setdb2 import me3
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -34,6 +35,7 @@ active = cell.stock(nucleus, "active_aurkc_incenp", U)
 dual = cell.stock(nucleus, "h3k9_me3_s10ph", U)
 parts: tuple[Component, ...] = (
     AuroraHistoneSwitch(kinase=active, tail=me3, dual=dual, donor=atp_c, spent=adp_c),
+    Access(pool=active).named("active_aurkc_incenp_access"),
     synthesis(active, 0 * U / T, source="No ongoing Aurora C complex delivery in the reference cell."),
     degradation(active, 0.05 / T, source="Borrow SETDB2 20 T complex lifetime."),
 )
