@@ -2,12 +2,12 @@
 Represent one local CpG on wrapped rDNA in an optional deacetylated
 H3K9me2 context. Only supply accessible promoter RNA in that context.
 Assume pRNA presentation on a wrapped site and recruitment of one
-DNMT3B by a NoRC-associated triplex. HDAC activity precedes the pulse.
+DNMT3B by a NoRC-associated triplex. HDAC activity is resolved in l04_norc_hdac.
 No sequence or copy specificity. Capture a pre-equipped slot with UBF
 access blocked, leaving the promoter unavailable to SL1 reloading.
 
 Model first methyl transfer only. Assume maintenance and reversal
-slower than the pulse. Compare free DNMT3B, SL1 recovery and 47S
+slower than the pulse. Compare free DNMT3B, DNA methylation and SAH
 at fixed wrapped sites with and without promoter RNA. Count held and
 marked with promoters, held with pRNA, NoRC and DNMT3B. Each mark
 consumes one SAM and produces one SAH.
@@ -15,6 +15,7 @@ consumes one SAM and produces one SAH.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l06_norc as norc, l12_dnmt3b as writer
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l04_norc_hdac import licensed
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -49,7 +50,7 @@ guide, held, marked = (
 parts: tuple[Component, ...] = (
     Access(pool=norc.active).named("norc_prna_access"),
     Access(pool=held).named("rdna_dnmt3b_access"),
-    PromoterModification(remodeler=norc.active, site=norc.opening.wrapped, guide=guide, enzyme=writer.b,
+    PromoterModification(remodeler=norc.active, site=licensed, guide=guide, enzyme=writer.b,
                          held=held, marked=marked, donor=writer.sam, spent=writer.sah),
 )
 start: dict[Stock, Quantity] = {guide: 0 * U, held: 0 * U, marked: 0 * U}
