@@ -5,14 +5,16 @@ m7GMP. NT5C3B hydrolysis removes eligibility. The UniProt 1.03 µM
 Km for m7dGMP concerns the deoxy substrate. Use illustrative 1 U
 half responses for the ribonucleotide and 2-oxoglutarate instead.
 Succinate inhibition is observed. Its competitive form and 1 U
-inhibition scale are assumptions. Buffer Fe, oxygen and protons.
+inhibition scale are assumptions. Buffer Fe and protons. Assume linear oxygen use at the 1 U reference.
 
 Supply equal cap fragments to DcpS. Compare no ALKBH6 with active
 enzyme. Free m7GMP plus m7-guanosine plus cumulative demethylation
 counts nucleotide supplied by both DcpS routes. GMP enters GUK1 and
 GMPR. Keep one formaldehyde per rescued cap nucleotide.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l02_selenbp1 import carbon as released
+from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l03_bbox1 import keto, succinate, gas
 from runs.contributions.l03_pde1a import gmp
 from runs.contributions.l04_dcps import m7gmp
@@ -29,23 +31,23 @@ class CapSalvage(Component):
     recovered: Stock = reads_amount(U)
     acceptor: Stock = reads_amount(U)
     inhibitor: Stock = reads_amount(U)
+    oxygen: Stock = reads_amount(U)
     co2: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     demethylate = cycle(
-        rate=turnover * enzyme * (cap / (1 * U + cap)) * (acceptor / (1 * U + inhibitor + acceptor)),
+        rate=turnover * enzyme * (oxygen / (1 * U)) * (cap / (1 * U + cap)) * (acceptor / (1 * U + inhibitor + acceptor)),
         per_cycle=[move(1, cap, recovered), move(1, acceptor, inhibitor),
-                   form(1, co2), form(1, released)], publish_extent=True,
+                   spend(1, oxygen), form(1, co2), form(1, released)], publish_extent=True,
     )
 
 
 enzyme = cell.stock(cytosol, "active_alkbh6", U)
-released = cell.stock(cytosol, "alkbh6_formaldehyde", U)
-start: dict[Stock, Quantity] = {enzyme: 1 * U, released: 0 * U}
+start: dict[Stock, Quantity] = {enzyme: 1 * U}
 parts: tuple[Component, ...] = (
     synthesis(enzyme, 0.1 * U / T, source="Assume replacement at 1 U cytosolic enzyme."),
     degradation(enzyme, 0.1 / T, source="Borrow DcpS 10 T lifetime."),
     RemodelerAccess(pool=m7gmp).named("m7gmp_access"),
     CapSalvage(enzyme=enzyme, cap=m7gmp, recovered=gmp, acceptor=keto,
-               inhibitor=succinate, co2=gas, released=released),
+               inhibitor=succinate, oxygen=oxygen, co2=gas, released=released),
 )
