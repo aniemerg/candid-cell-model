@@ -17,7 +17,6 @@ from runs.contributions import l04_cdh11_splicing as splice
 from runs.contributions.l07_cdh11 import CadherinMessage
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
-from runs.contributions.l07_srebp1_release import LdlrBinding
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -26,10 +25,6 @@ from runs.protein_turnover import degradation, synthesis
 def permissive(rate: Quantity, vacant: Quantity, bound: Quantity, silent: Quantity) -> Quantity:
     total = vacant + bound + silent
     return rate * ((vacant + bound) / total) if total.value else rate
-
-
-class IntronBinding(LdlrBinding):
-    source = "Assume concerted homodimer capture at 1/(U² T) and 2 T residence."
 
 
 class PrdmRecruitment(BAF45Binding):
@@ -54,7 +49,6 @@ parts: tuple[Component, ...] = (
     *(degradation(p, 0.1 / T, source="Assume ZEB2-like 10 T free lifetime.") for p in (bhlhe22, prdm8)),
     *(RemodelerAccess(pool=p).named("intron_access_" + p.key.replace(".", "_"))
       for p in (bhlhe22, prdm8, bound)),
-    IntronBinding(factor=bhlhe22, site=site, bound=bound),
     PrdmRecruitment(scaffold=bound, partner=prdm8, assembled=silent),
     IntronSilencing(incoming=primary.transcribe, vacant=site, bound=bound, silent=silent),
 )
