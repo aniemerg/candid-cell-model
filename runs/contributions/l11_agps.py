@@ -12,7 +12,7 @@ from runs.contributions.l10_dhrs7b import ketone
 from runs.contributions.l06_c24_to_c14 import acids
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import synthesis
 
 
 class SynthaseImport(ThiolaseImport):
@@ -72,10 +72,13 @@ parts: tuple[Component, ...] = (
     EtherBranch(receptor=pex7, coreceptor=pex5l, enzyme=active, ester=ester, outer=ketone,
                 alcohol=alcohol, ether=ether, acid=acid),
     synthesis(precursor, 0 * U / T, source="Optional cytosolic AGPS precursor pulse."),
-    degradation(active, 0.05 / T, source=(
-        "Borrow ACAA1 20 T active lifetime. PMID 29449567 Data 2 row "
-        "138 hepatocyte half-lives 70.346 and 67.626 h lack T mapping."
-    )),
+    # Retirement of active AGPS moved to l06b_agps_gnpat_stability, which
+    # owns it alone. The flat 0.05/T borrowed from the ACAA1 20 T active
+    # lifetime absorbed the GNPAT dependence the RCDP complementation
+    # groups show (PMID 10215861, PMID 10415121); it is now the protected
+    # limit of a partner-dependent loss. The hepatocyte half-lives of
+    # 70.346 and 67.626 h (PMID 29449567 Data 2 row 138) still lack a T
+    # mapping and are not converted there either.
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (precursor, loaded, competent, docked, imported, active, ester, alcohol, ether)
