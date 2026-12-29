@@ -98,6 +98,8 @@ parts: tuple[Component, ...] = (
                  arrived=acceptor).named("l04_apoa1_export"),
     NascentLipidation(acceptor=acceptor, primed=primed, loaded=loaded, pc=outer,
                       sterol=surface, transporter=abca1).named("l04_apoa1_lipidation"),
+    # Enrichment in l08_nascent_hdl and LCAT in l08_lcat both draw the nascent particle.
+    Access(pool=loaded).named("l04_apoa1_nascent_hdl_access"),
 )
 # Assume the DHCR7 template scale of 0.001 U. Every other state starts empty.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*nuclear, *cyt)}

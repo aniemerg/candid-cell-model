@@ -6,6 +6,10 @@ that altered dyads no longer compete with the separate BDNF promoter
 for MeCP2. PMC5604027 supports reduced reader engagement for neuronal
 hmCG. Extending exclusion to mixed dyads is an assumption. No DNA
 repair or net removal of the modified carbon during this interval.
+
+Later change (l04_mecp2_hmc, untested): hmC:mC dyads now bind MeCP2
+with a shorter residence, after PMID 23260135. Formyl and carboxyl
+dyads still do not.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_bbox1 import gas, keto, succinate
@@ -56,6 +60,8 @@ route = CytosineOxidation(active=active, methyl=full, hydroxy=hydroxy, formyl=fo
                           donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
 parts: tuple[Component, ...] = (
     route, RemodelerAccess(pool=full).named("maintained_cpg_access"),
+    # The second oxidation and MeCP2 capture (l04_mecp2_hmc) both draw hmC dyads.
+    RemodelerAccess(pool=hydroxy).named("cpg_hmc_mc_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady nuclear entry at 1 U."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime spanning the reader pulse."),
 )

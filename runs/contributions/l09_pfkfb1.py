@@ -19,7 +19,9 @@ class HepaticSwitch(Component):
         "and 1/T catalytic maxima. Assume fourfold Km increase and "
         "twofold phosphatase gain. Count one mark per active subunit, "
         "1 T modification at unit PKA and ATP, 2 T mean persistence "
-        "under excess phosphatase. Protons and water buffered."
+        "from phosphatase activity without xylulose 5-phosphate. The "
+        "PP2A part that follows that sugar is in l10_pfkfb1_pp2a. "
+        "Protons and water buffered."
     )
     kinase: Stock = reads_amount(U)
     basal: Stock = reads_amount(U)
@@ -50,6 +52,7 @@ parts: tuple[Component, ...] = (
     HepaticSwitch(kinase=pka, basal=basal, marked=marked, sugar=f6p, regulator=f26bp,
                   atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=basal).named("pfkfb1_access"),
+    Access(pool=marked).named("pka_pfkfb1_access"),
     synthesis(basal, 0 * U / T, source="Closed liver isoform pulse."),
     degradation(basal, 0.05 / T, source="Borrow PFKFB2 lifetime, marked form transiently protected."),
 )

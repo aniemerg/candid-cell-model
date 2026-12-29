@@ -36,6 +36,8 @@ active = cell.stock(lysosome, "membrane_competent_gba1", U)
 parts: tuple[Component, ...] = (
     LuminalGBA1(enzyme=active, substrate=glc_in, ceramide=lipid, glucose=lumen),
     Access(pool=glc_in).named("luminal_glccer_access"),
+    # Loss here and alpha-synuclein capture in l12b_gba1_snca both draw on it.
+    Access(pool=active).named("membrane_gba1_access"),
     synthesis(active, 0.05 * U / T, source="Match mature GALC arrival."),
     degradation(active, 0.05 / T, source="Borrow 20 T GALC lifetime."),
 )

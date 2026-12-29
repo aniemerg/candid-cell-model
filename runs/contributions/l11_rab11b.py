@@ -10,6 +10,7 @@ from cellmodel import (
 )
 from runs.contributions.l11_recycling import recycling
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -61,5 +62,7 @@ capture = MotorCapture(rab=rab, motor=free, engaged=bound)
 traffic = MotorReturn(engaged=bound, tracks=filament, delivery=recycling.restore)
 supply = synthesis(free, 0.05 * U / T, source="Net motor assembly balanced at one free U.")
 loss = degradation(free, 0.05 / T, source="Illustrative 20 T mean free motor lifetime.")
-parts: tuple[Component, ...] = (capture, traffic, supply, loss)
+# Release here and GluA1 loading in l11_myo5a_glua1 both draw on the engaged pair.
+parts: tuple[Component, ...] = (capture, traffic, supply, loss,
+                                Access(pool=bound).named("rab11b_myo5a_access"))
 start: dict[Stock, Quantity] = {rab: 1 * U, free: 1 * U, bound: 0 * U}

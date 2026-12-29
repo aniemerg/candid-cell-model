@@ -21,7 +21,10 @@ class WntProcessing(Component):
         "PMID 34315898, 2.2 angstrom human WLS-WNT3A structure. "
         "Require lipidation before effective 1:1 capture. Assume 1 T "
         "waits at unit partners, comparable with COPII capture. Lump "
-        "post-Golgi transit, client release and WLS return over 2 T."
+        "post-Golgi transit, client release and WLS return over 2 T. "
+        "The traced share, 0 unless set, leaves WLS at the surface "
+        "instead, for endocytosis and retromer return in "
+        "l11_wls_endocytosis. Client release is the same on both paths."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -35,6 +38,7 @@ class WntProcessing(Component):
     activity = parameter(1 / (U * U * T), nonnegative=True)
     binding = parameter(1 / (U * T), nonnegative=True)
     transit = parameter(0.5 / T, nonnegative=True)
+    traced = parameter(0, within=(0, 1))
     transfer = cycle(
         rate=activity * enzyme * substrate * donor,
         per_cycle=[spend(1, substrate), spend(1, donor), form(1, free), form(1, modified)],
@@ -42,7 +46,7 @@ class WntProcessing(Component):
     )
     capture = cycle(rate=binding * modified * escort,
                     per_cycle=[spend(1, modified), spend(1, escort), form(1, ready)])
-    deliver = cycle(rate=transit * arrived,
+    deliver = cycle(rate=transit * (1 - traced) * arrived,
                     per_cycle=[spend(1, arrived), form(1, outside), form(1, escort)])
 
 

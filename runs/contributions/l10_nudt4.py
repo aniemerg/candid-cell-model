@@ -9,6 +9,7 @@ Buffer metal ions, water and protons.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l11_nudt3 import product as ip5
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -30,15 +31,23 @@ class InositolPyrophosphateCycle(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
+    competitor: Stock = reads_amount(U)
     turnover = parameter(0.05 / T, nonnegative=True)
     half = parameter(0.1 * U, within=(0.001, 1000))
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
+    # Saiardi et al. 2000 J Biol Chem 275:24686 (PMID 10827188), mammalian
+    # type 1 kinase: InsP6 Km 6.7 micromolar and InsP5 Km 1.2 micromolar,
+    # competing substrates. Measured. At the 0.1 micromolar per U scale of
+    # l12_ip6k2 these are 67 U and 12 U. l10_ip6k1_ip5 carries the InsP5
+    # reaction with the same occupancy term.
+    km_six = parameter(67 * U, within=(0.001, 1000))
+    km_five = parameter(12 * U, within=(0.001, 1000))
     release = cycle(
         rate=turnover * phosphatase * ip7 / (ip7 + half),
         per_cycle=[move(1, ip7, ip6), form(1, pi)], publish_extent=True,
     )
     restore = cycle(
-        rate=activity * kinase * ip6 * atp,
+        rate=activity * kinase * ip6 * atp / (1 + ip6 / km_six + competitor / km_five),
         per_cycle=[move(1, ip6, ip7), move(1, atp, adp)], publish_extent=True,
     )
 
@@ -49,6 +58,7 @@ ip7 = cell.stock(cytosol, "inositol_5_diphosphate_pentakisphosphate", U)
 ip6 = cell.stock(cytosol, "inositol_hexakisphosphate", U)
 reaction = InositolPyrophosphateCycle(
     phosphatase=nudt4, kinase=ip6k1, ip7=ip7, ip6=ip6, atp=atp_c, adp=adp_c, pi=phosphate_c,
+    competitor=ip5,
 )
 parts: tuple[Component, ...] = (
     reaction,

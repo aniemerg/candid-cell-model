@@ -12,6 +12,7 @@ P08581 kinase activity), pooling multimerization and other sites.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l11_dab2 import pit
 from runs.expression_inventory import cytosol
@@ -68,6 +69,8 @@ hgf, srpx2, held, met, bound, marked, internal = (
 partition = GrowthFactorPartition(ligand=hgf, scaffold=srpx2, held=held, receptor=met,
                                   bound=bound, marked=marked, pit=pit, internal=internal,
                                   atp=atp_c, adp=adp_c)
-parts: tuple[Component, ...] = (partition,)
+# Free surface MET is drawn by HGF binding here and by the unliganded
+# loss added with its MeCP2-dependent supply in l07_mecp2_met.
+parts: tuple[Component, ...] = (partition, Access(pool=met).named("surface_met_access"))
 # Supply HGF and MET together and vary SRPX2. No such cohort in the reference.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (hgf, srpx2, held, met, bound, marked, internal)}
