@@ -101,6 +101,10 @@ parts: tuple[Component, ...] = (
     LipaseBridge(lipase=lipase, proteoglycan=proteoglycan, docked=docked, remnant=outside,
                  held=held, receptor=receptor, complex_=bound).named("l08b_lipc_remnant_bridge"),
     Access(pool=lipase).named("l08b_free_lipc_access"),
+    # Undocking, the catch, the handoff and the retinyl-ester capture in
+    # l08b_hspg_remnant_retinyl all draw the docked lipase. It had no
+    # allocation policy; its one policy belongs here with its declaration.
+    Access(pool=docked).named("l08b_docked_lipc_access"),
     synthesis(lipase, 0 * U / T, source="Optional secreted cohort, no LIPC message modeled."),
     degradation(lipase, 0.1 / T, source="Assume a 10 T lifetime for free lipase. Docked forms protected."),
 )
