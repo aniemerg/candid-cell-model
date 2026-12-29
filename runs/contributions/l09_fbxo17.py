@@ -32,6 +32,8 @@ tagging = Tagging(ligase=active, donor=donor, client=client, tagged=tagged).name
 parts: tuple[Component, ...] = (
     exchange, assembly, tagging,
     Access(pool=core).named("cytosolic_scf_access"), Access(pool=active).named("fbxo17_access"),
+    # l05_gskip docks eligible kinase, a second draw beside tagging.
+    Access(pool=client).named("eligible_gsk3b_access"),
     synthesis(receptor, 0.05 * U / T, source="Assume supply matching SKP2."),
     degradation(active, 0.1 / T, source="Borrow 10 T assembled lifetime from FBXL14."),
     Delivery(extracted=tagged, available=free, occupied=occupied).named("deliver_gsk3b"),
