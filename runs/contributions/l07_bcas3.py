@@ -55,5 +55,5 @@ parts: tuple[Component, ...] = (
     BcasContact(reader=chain, free=p.pcaf, bound=held).named("bcas3_pcaf_capture"),
     p.PcafAcetylation(enzyme=held, dimethyl=p.me2, donor=p.s.acetyl_coa,
                      acceptor=p.s.k9_free, marked=p.s.k9_ac, coa=p.s.coa).named("bcas3_pcaf_write"),
-    *(RemodelerAccess(pool=s).named(f"bcas3_access_{i}") for i, s in enumerate((bound, pelp1, chain, p.pcaf))),
+    *(RemodelerAccess(pool=s).named(f"bcas3_access_{i}") for i, s in enumerate((bound, pelp1, chain))),
 )
