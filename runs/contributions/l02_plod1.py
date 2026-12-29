@@ -13,8 +13,9 @@ from cellmodel import (
 )
 from runs.contributions.l02_colgalt1 import active as colgalt1
 from runs.contributions.l02_fkbp10 import immature
-from runs.contributions.l02_plod3 import Plod3Hydroxylation, active as lh3
-from runs.contributions.l02_uggt2 import donor as glucose, udp
+from runs.contributions.l02_plod3 import Plod3Hydroxylation
+from runs.contributions.l02_uggt2 import udp
+from runs.contributions.l02_lh3_donor import loaded, spent
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l05_ugt8 import donor as galactose
 from runs.contributions.l10_maoa import oxygen
@@ -38,24 +39,24 @@ class TypeOneSugars(Component):
         "and UDP-Glc through existing Golgi-independent ER allocations."
     )
     first: Stock = reads_amount(U)
-    second: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     hyl: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
     gal: Stock = reads_amount(U)
-    glc: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
     udp: Stock = reads_amount(U)
     half = parameter((18.7 / 20) * U, within=(0.001, 1000))
     galactosylation = parameter(1 / (U * T), nonnegative=True)
-    glucosylation = parameter(0.5 / (U * U * T), nonnegative=True)
+    glucosylation = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     site_access = share(hyl, capacity=limit * hyl, grant=proportional)
     gal_access = share(intermediate, capacity=limit * intermediate, grant=proportional)
     initiate = cycle(rate=galactosylation * first * hyl * gal / (half + gal),
                      per_cycle=[move(1, hyl, intermediate), move(1, gal, udp)], publish_extent=True)
-    complete = cycle(rate=glucosylation * second * intermediate * glc,
-                     per_cycle=[move(1, intermediate, ready), move(1, glc, udp)], publish_extent=True)
+    complete = cycle(rate=glucosylation * loaded * intermediate,
+                     per_cycle=[move(1, intermediate, ready), move(1, loaded, spent)], publish_extent=True)
     skip = flow(source=hyl, target=ready, rate=escape * hyl)
     skip_second = flow(source=intermediate, target=ready, rate=escape * intermediate)
 
@@ -66,8 +67,8 @@ hyl = cell.stock(cytosol, "procollagen_i_helical_hyl", U)
 intermediate = cell.stock(cytosol, "procollagen_i_helical_gal_hyl", U)
 route = HelicalHydroxylation(enzyme=active, substrate=early, ready=immature, hyl=hyl,
                             donor=keto, oxygen=oxygen, acid=succinate, gas=gas)
-sugars = TypeOneSugars(first=colgalt1, second=lh3, hyl=hyl, intermediate=intermediate,
-                       ready=immature, gal=galactose, glc=glucose, udp=udp)
+sugars = TypeOneSugars(first=colgalt1, loaded=loaded, hyl=hyl, intermediate=intermediate,
+                       ready=immature, gal=galactose, spent=spent, udp=udp)
 # PMID 29449567 Data 2 row 6634 primary hepatocyte half-lives 21.593
 # and 19.393 h are gene-level and lack a mapping to T for this cohort.
 parts: tuple[Component, ...] = (
