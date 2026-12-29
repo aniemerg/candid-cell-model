@@ -6,7 +6,6 @@ bundle composition and motility effects unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l08_dynein2 import cilium
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_tekt2 import paired
 from runs.nuclear_inventory import cell
 
@@ -32,7 +31,6 @@ class RibbonRetention(Component):
 one = cell.stock(cilium, "free_tekt1", U)
 bundle = cell.stock(cilium, "ribbon_tekt1_tekt2_tekt4", U)
 parts: tuple[Component, ...] = (
-    Access(pool=paired).named("tektin_pair_access"),
     RibbonRetention(pair=paired, one=one, bundle=bundle),
 )
 # Vary TEKT1 and follow return of TEKT2 and TEKT4 to free pools.
