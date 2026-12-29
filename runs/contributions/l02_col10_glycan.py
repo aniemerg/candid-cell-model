@@ -62,36 +62,47 @@ class CollagenCapture(Component):
 
 class TypeXCompletion(Component):
     source = (
-        "Borrow l02_colgalt1 LH3 last glucose transfer, allowing "
+        "R-HSA-8948222 motivates Gal-Hyl dissociation. Use reversible "
+        "acceptor binding for the supported glucose transfer (PMID 10934207), "
+        "without assigning disputed galactosylation to LH3. Assume donor "
+        "first and one occupied dimer per site. Assume 1/(U T) capture, "
+        "1/T off and 2/T transfer. Keep "
         "both unit demands for the earlier Hyl site. Lump remaining "
         "folding into completion for the doubly modified cohort."
     )
     loaded: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
+    engaged: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(site, capacity=limit * site, grant=proportional)
-    complete = cycle(rate=activity * loaded * intermediate,
-                     per_cycle=[move(1, intermediate, product), move(1, loaded, spent)],
+    off = parameter(1 / T, nonnegative=True)
+    transfer = parameter(2 / T, nonnegative=True)
+    capture = cycle(rate=activity * loaded * intermediate,
+                    per_cycle=[move(1, intermediate, engaged), spend(1, loaded)])
+    release = cycle(rate=off * engaged,
+                    per_cycle=[move(1, engaged, intermediate), form(1, loaded)])
+    complete = cycle(rate=transfer * engaged,
+                     per_cycle=[move(1, engaged, product), form(1, spent)],
                      publish_extent=True)
 
 
-site, bound1, bound2, intermediate, post1, post2 = (
+site, bound1, bound2, intermediate, post1, post2, engaged = (
     cell.stock(cytosol, "er_col10a1_" + label, U)
     for label in ("hyl", "hyl_colgalt1", "hyl_colgalt2", "gal_hyl",
-                  "gal_hyl_colgalt1", "gal_hyl_colgalt2")
+                  "gal_hyl_colgalt1", "gal_hyl_colgalt2", "gal_hyl_lh3_udp_glc")
 )
 shared = dict(site=site, donor=galactose, udp=udp, product=intermediate)
 parts: tuple[Component, ...] = (
     CollagenCapture(free=first, held=bound1, modified=post1, **shared).named("col10a1_colgalt1"),
     CollagenCapture(free=second, held=bound2, modified=post2, half=(33.5 / 20) * U, **shared).named("col10a1_colgalt2"),
     TypeXCompletion(loaded=loaded, site=site, intermediate=intermediate, product=folded,
-                    spent=spent),
+                    engaged=engaged, spent=spent),
 )
 # At fixed type X Hyl vary coexpressed COLGALT2 and compare free
 # COLGALT1 for type IV and X arrival in cartilage. Include each held
 # state in both enzyme and trimer totals. Two UDP per completion from Hyl.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (site, bound1, bound2, intermediate)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (site, bound1, bound2, intermediate, post1, post2, engaged)}
