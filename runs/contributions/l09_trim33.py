@@ -2,6 +2,8 @@
 with phosphorylated SMAD2 association. Model the TRIM33/USP9X
 cycle on the accessible nuclear pair from l07_rbpms, outside the
 promoter-bound fraction. Preserve both SMAD2 phosphates.
+R-HSA-870477: the modified SMAD4 stays nuclear until l09_smad4_exit
+carries it out. Export of the separated SMAD2 stays lumped here.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -18,8 +20,9 @@ from runs.protein_turnover import degradation, synthesis
 
 class SmadExchange(Component):
     source = (
-        "Assume nuclear UBE2D1 compatibility and rapid export of both "
-        "separated products. Apply cytosolic USP9X after return. "
+        "Assume nuclear UBE2D1 compatibility and rapid export of the "
+        "separated SMAD2. Modified SMAD4 is formed in the nucleus and "
+        "leaves by l09_smad4_exit. Apply cytosolic USP9X after return. "
         "Borrow 1 T transfer at unit ligase and donor and 1 T cleavage "
         "at unit hydrolase. Only unmodified SMAD4 re-enters the shared "
         "SMAD1 and SMAD2 competition."
@@ -49,11 +52,12 @@ class SmadRecovery(ReleaseReceptor):
 occupied = cell.stock(cytosol, "usp9x_monoub_smad4", U)
 active = cell.stock(nucleus, "active_trim33", U)
 modified = cell.stock(cytosol, "monoub_smad4", U)
+exiting = cell.stock(nucleus, "nuclear_monoub_smad4", U)
 parts: tuple[Component, ...] = (
     SmadExchange(ligase=active, donor=charged, discharged=site, pair=imported,
-                 phospho=dual, modified=modified),
+                 phospho=dual, modified=exiting),
     SmadRecovery(enzyme=usp9x, client=modified, bound=occupied, receptor=smad4, ub=ubiquitin),
     synthesis(active, 0.05 * U / T, source="Assume steady nuclear delivery at 0.5 U."),
     degradation(active, 0.1 / T, source="Borrow 10 T free UBE2D1 lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 0.5 * U, modified: 0 * U, occupied: 0 * U}
+start: dict[Stock, Quantity] = {active: 0.5 * U, modified: 0 * U, occupied: 0 * U, exiting: 0 * U}
