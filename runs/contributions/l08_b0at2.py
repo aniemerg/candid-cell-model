@@ -1,0 +1,46 @@
+"""MAR05315, optional neuronal SLC6A15 pulse.
+
+Compare EPRS1 supply and Na pump load during a leucine pulse with
+and without extracellular proline. Each B0AT2 uptake delivers one
+Na per amino acid and leaves chloride available for SLC6A7.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l08_prot import bath, free
+from runs.contributions.l10_nak import sodium_out, sodium_in
+from runs.contributions.l11_lat2 import leucine, outside_leu
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class NeuronalUptake(Component):
+    source = (
+        "PMID 16185194 mouse B0AT2 oocyte transport, apparent substrate "
+        "midpoints 40-200 micromolar, 1 Na per proline without Cl. "
+        "Transfer coupling to leucine and assume 100 micromolar for each "
+        "in the human cohort. Use LAT2 100 micromolar/U leucine and PROT "
+        "1 micromolar/U proline. Assume 1 U Na midpoint, 1/T turnover "
+        "and an initial inward drive at permissive voltage."
+    )
+    carrier: Stock = reads_amount(U)
+    no: Stock = reads_amount(U)
+    ni: Stock = reads_amount(U)
+    lo: Stock = reads_amount(U)
+    li: Stock = reads_amount(U)
+    po: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    kl = parameter(1 * U, within=(0.001, 1000))
+    kp = parameter(100 * U, within=(0.001, 1000))
+    _bound = turnover * carrier * no / (1 * U + no) / (1 + lo / kl + po / kp)
+    leu = cycle(rate=_bound * lo / kl, per_cycle=[move(1, lo, li), move(1, no, ni)], publish_extent=True)
+    pro = cycle(rate=_bound * po / kp, per_cycle=[move(1, po, pi), move(1, no, ni)], publish_extent=True)
+
+
+active = cell.stock(cytosol, "surface_slc6a15", U)
+parts: tuple[Component, ...] = (
+    NeuronalUptake(carrier=active, no=sodium_out, ni=sodium_in, lo=outside_leu, li=leucine, po=bath, pi=free),
+    synthesis(active, 0 * U / T, source="Optional neuronal transporter pulse."),
+    degradation(active, 0.1 / T, source="Borrow SLC6A7 10 T lifetime."),
+)
+start: dict[Stock, Quantity] = {active: 0 * U}
