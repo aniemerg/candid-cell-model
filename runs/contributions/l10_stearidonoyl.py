@@ -33,6 +33,8 @@ entry = DeltaSix(sites=er.fads2, substrate=er.ala, product=sda, donor=er.nadh,
                  spent=er.nad, oxidant=er.oxygen)
 parts: tuple[Component, ...] = (
     entry, Access(pool=er.ala).named("alpha_linolenoyl_access"),
+    # Drawn by elongation here and by CPT1 in l03_stearidonoyl.
+    Access(pool=sda).named("cytosolic_stearidonoyl_coa_access"),
     er.AdrenoylFormation(elongase=er.active, reductase=er.tecr, chain=sda, extender=er.malonyl,
                          keto=keto, free=er.coa, co2=er.gas, trans=trans, product=er.tetraene,
                          donor=er.nadph, spent=er.nadp).named("c20_4_n3_outer"),
