@@ -118,6 +118,12 @@ class CapAssembly(Component):
     rpn12: Stock = reads_amount(U)
     lid: Stock = reads_amount(U)
     base: Stock = reads_amount(U)
+    # R-HSA-9908026, PMIDs 19490896 and 19781552. Human PSMD4
+    # contacts PSMD1 and PSMD14. Assume a final stable association
+    # after base and lid join, at the same 1/(U T) rate. The base
+    # kit excludes PSMD4 and includes assembly factors implicitly.
+    precursor: Stock = reads_amount(U)
+    psmd4: Stock = reads_amount(U)
     cap: Stock = reads_amount(U)
     core: Stock = reads_amount(U)
     slots: Stock = reads_amount(U)
@@ -125,11 +131,15 @@ class CapAssembly(Component):
     finish = cycle(rate=assembly * lp2 * rpn12,
                    per_cycle=[spend(1, lp2), spend(1, rpn12), form(1, lid)])
     associate = cycle(rate=assembly * lid * base,
-                      per_cycle=[spend(1, lid), spend(1, base), form(1, cap)])
+                      per_cycle=[spend(1, lid), spend(1, base), form(1, precursor)])
+    stabilize = cycle(rate=assembly * precursor * psmd4,
+                      per_cycle=[spend(1, precursor), spend(1, psmd4), form(1, cap)])
     engage = cycle(rate=assembly * cap * core,
                    per_cycle=[spend(1, cap), spend(1, core), form(1, slots)], publish_extent=True)
 
 
+precursor = cell.stock(cytosol, "lid_bound_19s_base_precursor", U)
+psmd4 = cell.stock(cytosol, "unincorporated_psmd4", U)
 lp2, rpn12, lid, base, cap, core = (
     cell.stock(cytosol, name, U) for name in (
         "proteasome_lp2", "free_psmd8", "complete_19s_lid", "competent_19s_base",
@@ -152,7 +162,7 @@ fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
 assembly = RingBiogenesis(pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
-    CapAssembly(lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
+    CapAssembly(precursor=precursor, psmd4=psmd4, lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
     synthesis(pomp, 0.05 * U / T, source="Match one POMP per new PAC pair at basal supply."),
     degradation(pomp, 0.1 / T, source="Borrow 10 T free PAC lifetime, protect assembled POMP."),
     Access(pool=pomp).named("pomp_access"),
@@ -175,6 +185,7 @@ parts: tuple[Component, ...] = (
 # the increase in free and occupied slots when checking kit use.
 start: dict[Stock, Quantity] = {
     # For either subunit, free + available + seed + ring + licensed changes only by turnover.
+    psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0.5 * U, rpn12: 0.5 * U, base: 0.5 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
     pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
