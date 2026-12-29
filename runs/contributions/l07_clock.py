@@ -17,6 +17,7 @@ that allocation and subsequently competes for shared cytosolic ribosomes.
 from cellmodel import Component, Quantity, Stock, T, U, external, flow, function, reads_amount
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
+from runs.contributions import l07_znf704 as znf
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
@@ -49,6 +50,22 @@ class ClockOutput(Component):
     )
 
 
+class PerOutput(ClockOutput):
+    source = "PMID 32651256. Apply PER2 occupancy before the shared NAMPT control."
+    vacant: Stock = reads_amount(U)
+    blocked: Stock = reads_amount(U)
+    transcribe = flow(
+        source=external("implicit_nucleotides"), target=ClockOutput.message,
+        rate=ac.elongation.turnover * znf.remaining.of(
+            per_family.of(
+                ClockOutput.productive, ClockOutput.actb, ClockOutput.aldh2,
+                ClockOutput.activator, ClockOutput.cry, ClockOutput.per,
+            ), vacant, blocked,
+        ),
+        publish_total=True,
+    )
+
+
 clock_bmal1 = cell.stock(nucleus, "clock_bmal1", U)
 cry = cell.stock(cytosol, "clock_cry", U)
 per = cell.stock(cytosol, "clock_per", U)
@@ -60,10 +77,12 @@ def family(name: str, protein: Stock) -> tuple[Component, ...]:
     inactive = cell.stock(cytosol, name + "_inactive_mrna", U)
     engaged = cell.stock(cytosol, name + "_ribosomes", U)
     start.update({message: 0 * U, inactive: 0 * U, engaged: 0 * U})
+    output = PerOutput if protein is per else ClockOutput
+    sites = {"vacant": znf.vacant, "blocked": znf.blocked} if protein is per else {}
     return (
-        ClockOutput(
+        output(
             productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-            activator=clock_bmal1, cry=cry, per=per, message=message,
+            activator=clock_bmal1, cry=cry, per=per, message=message, **sites,
         ).named(name + "_output"),
         tr.MessageDecay(message=message, inactive=inactive).named(name + "_decay"),
         tr.Translation(message=message, free=tr.free, engaged=engaged, product=protein).named(name),
