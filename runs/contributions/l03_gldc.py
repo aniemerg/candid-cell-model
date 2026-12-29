@@ -1,7 +1,7 @@
 """P23378 RHEA:24304, human AMT P48728 and DLD P09622.
 Separate the PLP-dependent GLDC reaction, THF-dependent transfer
-and reoxidation of the H protein. Supply mature lipoylated GCSH
-separately from l03_lipt2 octanoyl GCSH pending sulfur insertion.
+and reoxidation of the H protein. Include mature lipoylated GCSH
+and new dithiol sites from l03_lias after sulfur insertion.
 Count DLD sites assigned to glycine cleavage outside other complexes.
 Water, protons and retained PLP and FAD are implicit.
 """
@@ -72,7 +72,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 # At equal SHMT2 input vary GLDC and compare ALAS1 and MTHFD2L.
-# H states sum to a constant. CO2 made equals loaded plus transfers.
+# H states gain one per LIAS event. CO2 made equals loaded plus transfers.
 start: dict[Stock, Quantity] = {
     active: 1 * U, amt: 1 * U, dld: 1 * U, oxidized: 1 * U, loaded: 0 * U, dithiol: 0 * U,
 }
