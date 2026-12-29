@@ -3,15 +3,14 @@ the long PEX5 isoform (doi:10.1038/s41436-019-0713-9). Cargo release
 precedes receptor ubiquitination (PMID 24865970). Keep recovered
 PEX5L separate from PEX5 of unspecified isoform to preserve specificity.
 
-Count active ACAA1 in subunit equivalents, absorbing processing and
-rapid assembly into delivery. Only imported material replenishes
-l08_acot4 thiolase. For sustained import supply charged donor packages
+Count imported ACAA1 in precursor subunit equivalents. TYSND1
+processing (R-HSA-9033529) precedes l08_acot4 thiolase activity. For sustained import supply charged donor packages
 and PEX26. Count membrane sites in available, cargo-docked, occupied, E2-bound,
 tagged and motor-bound forms across both receptor routes.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l08_acot4 import acaa1
+from runs.contributions.l05_catalase import peroxisome
 from runs.contributions.l08_pex5 import available
 from runs.contributions.l08_pex5l_tag import occupied
 from runs.contributions.l08_pex7 import pex7
@@ -22,7 +21,7 @@ from runs.protein_turnover import synthesis
 
 class ThiolaseImport(Component):
     source = (
-        "Assume stable productive encounters and rapid maturation after "
+        "Assume stable productive encounters and matrix release after "
         "docking. Borrow 1 T unit-input scale from PEX19 delivery. "
         "Track a closed cohort of import receptors."
     )
@@ -55,9 +54,11 @@ precursor, loaded, pex5l, competent = (
     ("acaa1_precursor", "pex7_acaa1", "pts2_pex5l", "pex5l_pex7_acaa1")
 )
 docked = cell.stock(cytosol, "acaa1_pex5l_pex7_on_site", U)
+# Retain the shared port name for AGPS. ACAA1 still needs cleavage.
+imported = cell.stock(peroxisome, "imported_pro_acaa1", U)
 route = ThiolaseImport(docked=docked, precursor=precursor, receptor=pex7, loaded=loaded, long=pex5l,
-                       competent=competent, vacant=available, occupied=occupied, mature=acaa1)
+                       competent=competent, vacant=available, occupied=occupied, mature=imported)
 supply = synthesis(precursor, 0.05 * U / T, source="Move prior mature ACAA1 supply to the precursor.")
 parts: tuple[Component, ...] = (route, supply)
 # Initial free sites permit a first cohort even before PEX26 delivery.
-start: dict[Stock, Quantity] = {docked: 0 * U, precursor: 0 * U, loaded: 0 * U, pex5l: 1 * U, competent: 0 * U}
+start: dict[Stock, Quantity] = {imported: 0 * U, docked: 0 * U, precursor: 0 * U, loaded: 0 * U, pex5l: 1 * U, competent: 0 * U}
