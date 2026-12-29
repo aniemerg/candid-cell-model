@@ -1,4 +1,4 @@
-"""An optional cytosolic InsP6 pulse can cycle through 5-IP7.
+"""The NUDT4 cytosolic InsP6 pool can cycle through 5-IP7.
 
 R03 Q9UHH9 743472 (IDA) and 743488 (TAS, R-HSA-1855224).
 PMID 18355727, NMR and mass analysis of mammalian IP6K products:
@@ -12,6 +12,7 @@ from cellmodel import (
 )
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l10_nudt4 import ip6 as six, ip7 as seven
 from runs.contributions.l11_nudt3 import enzyme as dipp1
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -36,6 +37,8 @@ class IP6Branch(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     ceiling = parameter(3 / T, nonnegative=True)
+    # IP6K1 and IP6K2 draw from a common pool, as do both DIPP enzymes.
+    precursors = share(six, capacity=ceiling * six, grant=proportional)
     access = share(seven, capacity=ceiling * seven, grant=proportional)
     first = parameter(1 / (U * U * T), nonnegative=True)
     second = parameter(0.1 / (U * U * T), nonnegative=True)
@@ -51,8 +54,6 @@ class IP6Branch(Component):
 
 
 active = cell.stock(cytosol, "active_ip6k2", U)
-six = cell.stock(cytosol, "inositol_hexakisphosphate", U)
-seven = cell.stock(cytosol, "five_pp_insp5", U)
 triple = cell.stock(cytosol, "five_ppp_insp5", U)
 branch = IP6Branch(kinase=active, hydrolase=dipp1, six=six, seven=seven, triple=triple,
                    atp=atp_c, adp=adp_c, pi=phosphate_c)
@@ -61,4 +62,4 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Balance assumed 1 U kinase."),
     degradation(active, 0.1 / T, source="Borrow illustrative DIPP1 lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, six: 0 * U, seven: 0 * U, triple: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, triple: 0 * U}
