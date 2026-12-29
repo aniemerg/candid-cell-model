@@ -10,7 +10,7 @@ and scission. No peroxisomal sites included.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_prkaa2_acc2 import active as muscle
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l05_ampk_eef2k import AMPKInput, amp
+from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l05_gamma1 import active as kinase
 from runs.contributions.l10_ampk import active as beta1
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -18,7 +18,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
-class MffMark(AMPKInput):
+class MffMark(Component):
     source = (
         "Borrow gamma1 AMP enhancement and 0.4/(U² T) basal "
         "demand per site from l05_ampk_eef2k. Pool both single "
@@ -26,25 +26,34 @@ class MffMark(AMPKInput):
         "equally accessible sites. Ignore phosphate removal."
     )
 
+    trimer: Stock = reads_amount(U)
+    kinase: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    signal: Stock = reads_amount(U)
+    boost = parameter(9, nonnegative=True)
+    activity = parameter(0.4 / (U * U * T), nonnegative=True)
+    _activation = 1 + boost * signal / (signal + 0.5 * U + atp)
+    phosphorylate = cycle(rate=activity * trimer * kinase * atp * _activation,
+                          per_cycle=[move(1, kinase, marked), move(1, atp, adp)],
+                          publish_extent=True)
 
-class MuscleMffMark(AMPKInput):
+
+class MuscleMffMark(Component):
     source = (
-        "OPM-Q9UGI9-Q9GZY8. PRKAG3 regulates the alpha2:beta2:gamma3 "
-        "trimer. Transfer by alpha2 as above is assumed. PMID 26542978 "
-        "motivates omitting direct AMP enhancement while preserving "
-        "nucleotide protection in l03_prkaa2_acc2. Use the same basal "
-        "slope as for gamma1 at each site."
+        "OPM-Q9UGI9-Q9GZY8. PMID 26542978 motivates omitting direct "
+        "AMP enhancement of gamma3. Keep upstream nucleotide protection."
     )
-
-
-class BetaOneMffMark(AMPKInput):
-    source = (
-        "OPM-Q9Y478-Q9GZY8. PRKAB1 is the scaffold. Select "
-        "the shared alpha1:beta1:gamma2 cohort, assuming that "
-        "alpha1 can reach both sites with the same basal activity. "
-        "Use the AMP enhancement from l10_prkaa1. Total cellular "
-        "beta1 abundance does not identify this active fraction."
-    )
+    trimer: Stock = reads_amount(U)
+    kinase: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    activity = parameter(0.4 / (U * U * T), nonnegative=True)
+    phosphorylate = cycle(rate=activity * trimer * kinase * atp,
+                          per_cycle=[move(1, kinase, marked), move(1, atp, adp)],
+                          publish_extent=True)
 
 
 class RecruitDrp(Component):
@@ -71,15 +80,18 @@ plain, one, two, drp1, docked = (
     )
 )
 parts: tuple[Component, ...] = (
+    # OPM-Q9Y478-Q9GZY8. Assume beta1-scaffolded alpha1 can
+    # reach both sites at the same rate as alpha2. Count the
+    # two first-site possibilities explicitly, then one remaining.
     *(kind(trimer=pool, kinase=before, marked=after, atp=atp_c, adp=adp_c,
-           signal=amp, boost=gain, activity=slope / (U * U * T)).named(label + suffix)
-      for kind, pool, gain, label in (
-          (MffMark, kinase, 9, "mff"),
-          (MuscleMffMark, muscle, 0, "gamma3_mff"),
-          (BetaOneMffMark, beta1, 9, "beta1_gamma2_mff"),
+           **inputs).named(label + suffix)
+      for kind, pool, inputs, label in (
+          (MffMark, kinase, {"signal": amp}, "mff"),
+          (MuscleMffMark, muscle, {}, "gamma3_mff"),
+          (MffMark, beta1, {"signal": amp}, "beta1_gamma2_mff"),
       )
-      for before, after, slope, suffix in (
-          (plain, one, 0.8, "_first"), (one, two, 0.4, "_second"),
+      for before, after, suffix in (
+          (plain, one, "_first_s155"), (plain, one, "_first_s172"), (one, two, "_second"),
       )),
     Access(pool=plain).named("mff_unmarked_access"),
     Access(pool=one).named("mff_single_access"),
