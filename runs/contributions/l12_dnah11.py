@@ -14,6 +14,10 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l01_dnaaf9 import DistalTransport, spent
 from runs.contributions.l01_pde6d import switch
 from runs.contributions.l08_dynein2 import cilium
+from runs.contributions.l08_kif3 import motor
+from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l11_cplane import slots
 from runs.contributions.l12_dnaaf19 import delivered
 from runs.contributions.l12_shulin import accessory, h5, shulin
 from runs.expression_inventory import cytosol
@@ -50,9 +54,11 @@ h11 = cell.stock(cytosol, "folded_dnah11", U)
 core = cell.stock(cytosol, "proximal_outer_arm_core", U)
 arm = cell.stock(cytosol, "proximal_outer_arm", U)
 packed = cell.stock(cytosol, "proximal_outer_arm_dnaaf9", U)
+train = cell.stock(cilium, "proximal_outer_arm_dnaaf9_on_ift", U)
 arrived = cell.stock(cilium, "proximal_outer_arm_dnaaf9", U)
 parts: tuple[Component, ...] = (
     ProximalPairing(common=h5, proximal=h11, matched=accessory, core=core, arm=arm, chaperone=shulin, packed=packed),
-    ProximalTransport(packed=packed, arrived=arrived, arl3=switch, spent=spent, available=delivered),
+    ProximalTransport(packed=packed, arrived=arrived, arl3=switch, spent=spent, available=delivered,
+                      kinesin=motor, slot=slots, train=train, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (h11, core, arm, packed, arrived)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (h11, core, arm, packed, train, arrived)}

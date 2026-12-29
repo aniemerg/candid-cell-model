@@ -47,7 +47,7 @@ class SetAccess(Component):
     access = share(pool, capacity=limit * pool, grant=proportional)
 
 
-accessory = cell.stock(cytosol, "ida_acd_dnali1_set", U)
+accessory = cell.stock(cytosol, "single_head_dnali1_set", U)
 parts: tuple[Component, ...] = (SetAccess(pool=accessory),)
 start: dict[Stock, Quantity] = {accessory: 0 * U}
 for gene in ("dnah12", "dnah3"):
