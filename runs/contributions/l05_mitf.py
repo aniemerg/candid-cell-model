@@ -22,9 +22,29 @@ from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
-class MitfWriter(transfer.K18Writing):
-    source = "Borrow 0.3/(U^2 T) for each writer, one acetyl-CoA to CoA per mark."
-
+class WriterBinding(Component):
+    source = (
+        "R-HSA-9926478, PMIDs 10673502 and 9223672. Resolve one "
+        "coactivator per dimer, mutually exclusive. Compare SMAD and "
+        "histone access at matched MITF supply. Count each complex in "
+        "both protein balances. Assume 1 T binding at unit partner, "
+        "1 T residence without donor and 0.3/T transfer at unit donor "
+        "as for K18. Release coactivator upon transfer."
+    )
+    enzyme: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    coa: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(1 / T, nonnegative=True)
+    activity = parameter(0.3 / (U * T), nonnegative=True)
+    bind = cycle(rate=association * enzyme * acceptor,
+                 per_cycle=[move(1, acceptor, bound), spend(1, enzyme)])
+    release = cycle(rate=off * bound, per_cycle=[move(1, bound, acceptor), form(1, enzyme)])
+    write = cycle(rate=activity * donor * bound,
+                  per_cycle=[move(1, donor, coa), move(1, bound, marked), form(1, enzyme)], publish_extent=True)
 
 class PmelBinding(Component):
     source = "Borrow SP1 kinetics, assume twofold faster escape after K206 acetylation."
@@ -59,9 +79,11 @@ free, marked, vacant, bound, occupied, rna = (cell.stock(nucleus, name, U) for n
 message, inactive, engaged, precursor = (cell.stock(cytosol, name, U) for name in (
     "pmel_mrna", "pmel_short_tail", "pmel_ribosomes", "new_pmel",
 ))
+cbp_complex = cell.stock(nucleus, "crebbp_mitf_m", U)
+ep_complex = cell.stock(nucleus, "ep300_mitf_m", U)
 parts: tuple[Component, ...] = (
-    *(MitfWriter(enzyme=e, acceptor=free, marked=marked, donor=transfer.donor, coa=transfer.coa).named(label)
-      for e, label in ((crebbp, "cbp_mitf"), (p300, "p300_mitf"))),
+    *(WriterBinding(enzyme=e, acceptor=free, bound=complex_, marked=marked, donor=transfer.donor, coa=transfer.coa).named(label)
+      for e, complex_, label in ((crebbp, cbp_complex, "cbp_mitf"), (p300, ep_complex, "p300_mitf"))),
     Access(pool=free).named("mitf_access"),
     Access(pool=vacant).named("pmel_site_access"),
     Access(pool=marked).named("mitf_k206ac_access"),
@@ -77,5 +99,5 @@ parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("pmel_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_pmel"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (free, marked, vacant, bound, occupied, rna,
+start: dict[Stock, Quantity] = {s: 0 * U for s in (cbp_complex, ep_complex, free, marked, vacant, bound, occupied, rna,
                                                 message, inactive, engaged, precursor)}
