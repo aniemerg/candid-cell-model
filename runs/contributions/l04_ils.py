@@ -8,6 +8,13 @@ cell data in PMC11139901 support DBR1 on excised lariats. Model
 exposure after disassembly without claiming obligatory order. Water
 and cofactors buffered. Stop at hydrolysis of the branch linkage.
 
+CPX-26480 and doi:10.1038/s41422-019-0143-x. CWF19L2 clamps
+the lariat in ILS1. Reserve one unit before TFIP11-assisted
+disassembly. Assume the same 1 T unit capture as TFIP11. Each
+new intron retains the upstream CDC40 until disassembly together
+with SYF2 and PRP19. Count first and docked in CWF19L2 totals.
+Compare 0.1 and 1 U CWF19L2 for free CDC40 and DBR1 supply.
+
 Use l04_dhx8 intron opportunities only. Do not repeat release of U2,
 U5 or U6, already recycled independently of the stage markers. At
 fixed upstream input vary DHX15 from 0.1 to 1 U. Follow TFIP11
@@ -17,7 +24,7 @@ is constant.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_dhx8 import ils
-from runs.contributions.l04_priming import syf2, tetramer
+from runs.contributions.l04_priming import cdc40, syf2, tetramer
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -29,6 +36,9 @@ class IntronRelease(Component):
         "R-HSA-9772351. Assume 1/T at unit partners for each step "
         "and rapid nucleotide exchange, matching the DHX8 timescale."
     )
+    cdc40: Stock = reads_amount(U)
+    cwf19: Stock = reads_amount(U)
+    first: Stock = reads_amount(U)
     syf2: Stock = reads_amount(U)
     prp19: Stock = reads_amount(U)
     ils: Stock = reads_amount(U)
@@ -44,24 +54,30 @@ class IntronRelease(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
     hydrolysis = parameter(1 / (U * T), nonnegative=True)
-    bind = cycle(rate=capture * ils * factor,
-                 per_cycle=[spend(1, factor), move(1, ils, docked)])
+    clamp = cycle(rate=capture * ils * cwf19,
+                  per_cycle=[spend(1, cwf19), move(1, ils, first)], publish_extent=True)
+    bind = cycle(rate=capture * first * factor,
+                 per_cycle=[spend(1, factor), move(1, first, docked)])
     release = cycle(
         rate=remodeling * helicase * docked * atp,
-        per_cycle=[move(1, docked, lariat), form(1, factor), form(1, syf2), form(1, prp19), move(1, atp, adp), form(1, pi)],
+        per_cycle=[move(1, docked, lariat), form(1, factor), form(1, cwf19), form(1, cdc40),
+                   form(1, syf2), form(1, prp19), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
     debranch = flow(source=lariat, target=linear,
                     rate=hydrolysis * hydrolase * lariat, publish_total=True)
 
 
+cwf19 = cell.stock(nucleus, "available_cwf19l2", U)
+first = cell.stock(nucleus, "cwf19l2_major_ils1", U)
 tfip11 = cell.stock(nucleus, "available_tfip11", U)
 dhx15 = cell.stock(nucleus, "active_dhx15", U)
 dbr1 = cell.stock(nucleus, "active_dbr1", U)
 docked = cell.stock(nucleus, "tfip11_ils", U)
 lariat = cell.stock(nucleus, "released_major_lariat", U)
 linear = cell.stock(nucleus, "linear_major_intron", U)
-route = IntronRelease(syf2=syf2, prp19=tetramer, ils=ils, factor=tfip11, docked=docked, helicase=dhx15, lariat=lariat,
+route = IntronRelease(cdc40=cdc40, cwf19=cwf19, first=first,
+                      syf2=syf2, prp19=tetramer, ils=ils, factor=tfip11, docked=docked, helicase=dhx15, lariat=lariat,
                       hydrolase=dbr1, linear=linear, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
@@ -71,6 +87,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
+    cwf19: 1 * U, first: 0 * U,
     tfip11: 1 * U, dhx15: 1 * U, dbr1: 1 * U, docked: 0 * U, lariat: 0 * U, linear: 0 * U,
 }
 
