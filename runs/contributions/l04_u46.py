@@ -13,6 +13,9 @@ timescale. No measured intracellular abundances or seconds implied.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l04_prespliceosome as prespliceosome
 from runs.nuclear_inventory import cell, nucleus
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
+from runs.protein_turnover import synthesis, degradation
 
 
 class Pairing(Component):
@@ -69,23 +72,43 @@ class SpliceDemand(Component):
 
 class ParticleReturn(Component):
     source = (
-        "CPX-26421 Description. Approximate all later transitions and particle "
-        "recovery by one 1 T mean delay, matching the assumed maturation scale. "
-        "Separate U4 exit and energy costs remain unresolved."
+        "O75643 RHEA:13065, PMID 23045696. Human Brr2 couples U4/U6 "
+        "disruption to its active helicase cassette. Pool B formation "
+        "with activation. Assume rapid U5 association, one effective "
+        "ATP per successful release, rapid nucleotide exchange and "
+        "buffered water. No microscopic ATP stoichiometry inferred."
     )
     committed: Stock = reads_amount(U)
     u4: Stock = reads_amount(U)
     u5: Stock = reads_amount(U)
     u6: Stock = reads_amount(U)
-    recovery = parameter(1 / T, nonnegative=True)
+    activated: Stock = reads_amount(U)
+    helicase: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    # Split the former 1 T delay into equal intervals at 1 U active
+    # enzyme and ATP. Compare 0.1 and 1 U helicase at matched pre-B.
+    # Include activated in U5 and U6 totals only. U4 can rejoin SART3
+    # before late recovery, and KIN17 sees activated throughput only.
+    activity = parameter(2 / (U * U * T), nonnegative=True)
+    recovery = parameter(2 / T, nonnegative=True)
+    unwind = cycle(
+        rate=activity * helicase * atp * committed,
+        per_cycle=[spend(1, committed), spend(1, atp), form(1, u4), form(1, activated),
+                   form(1, adp), form(1, phosphate)],
+        publish_extent=True,
+    )
     release = cycle(
-        rate=recovery * committed,
-        per_cycle=[spend(1, committed), form(1, u4), form(1, u5), form(1, u6)],
+        rate=recovery * activated,
+        per_cycle=[spend(1, activated), form(1, u5), form(1, u6)],
         publish_extent=True,
     )
 
 
 pre_b = cell.stock(nucleus, "pre_b_committed_particles", U)
+activated = cell.stock(nucleus, "activated_u5_u6", U)
+helicase = cell.stock(nucleus, "active_snrnp200", U)
 sart3 = cell.stock(nucleus, "sart3_free", U)
 u4 = cell.stock(nucleus, "u4_snrnp", U)
 u5 = cell.stock(nucleus, "u5_snrnp", U)
@@ -96,9 +119,15 @@ tri = cell.stock(nucleus, "u4_u6_u5", U)
 pairing = Pairing(chaperone=sart3, u6=u6, carried=carried, u4=u4, pair=pair)
 assembly = TriParticle(chaperone=sart3, pair=pair, u5=u5, tri=tri)
 demand = SpliceDemand(actb=prespliceosome.actb_a, aldh2=prespliceosome.aldh2_a, tri=tri, committed=pre_b)
-recovery = ParticleReturn(committed=pre_b, u4=u4, u5=u5, u6=u6)
-parts: tuple[Component, ...] = (pairing, assembly, demand, recovery)
+recovery = ParticleReturn(committed=pre_b, u4=u4, u5=u5, u6=u6, activated=activated,
+                          helicase=helicase, atp=atp_c, adp=adp_c, phosphate=phosphate_c)
+parts: tuple[Component, ...] = (
+    pairing, assembly, demand, recovery,
+    synthesis(helicase, 0.1 * U / T, source="Effective nuclear supply of competent Brr2."),
+    degradation(helicase, 0.1 / T, source="Borrow nuclear DDX46 mean lifetime of 10 T."),
+)
 start: dict[Stock, Quantity] = {
+    activated: 0 * U, helicase: 1 * U,
     sart3: 1 * U, u4: 1 * U, u5: 1 * U, u6: 1 * U,
     carried: 0 * U, pair: 0 * U, tri: 0 * U, pre_b: 0 * U,
 }
