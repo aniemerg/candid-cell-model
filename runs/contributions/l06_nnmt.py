@@ -6,7 +6,7 @@ move from nucleus to cytosol and then into methylated product. Each NNMT
 turn produces one SAH and removes one methyl equivalent from this budget.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l07_kmt2a as donor, l07_sirt1
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,6 +28,9 @@ class NicotinamideMethylation(Component):
     product: Stock = reads_amount(U)
     sam: Stock = reads_amount(U)
     sah: Stock = reads_amount(U)
+    # Nuclear NAMPT and export compete for the released pool.
+    ceiling = parameter(3 / T, nonnegative=True)
+    access = share(released, capacity=ceiling * released, grant=proportional)
     transit = parameter(1 / T, nonnegative=True)
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
     transfer = flow(source=released, target=nam, rate=transit * released, publish_total=True)
