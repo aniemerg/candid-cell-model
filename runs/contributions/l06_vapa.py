@@ -160,3 +160,9 @@ parts += (
     Access(pool=ready).named("mir106_risc_access"),
     Access(pool=ready17).named("mir17_risc_access"),
 )
+
+# R-HSA-8944522, PMIDs 18327259 and 20388916. Keep miR-19a
+# independent from miR-19b. A PTEN-bound unit cannot occupy VAPA
+# until release. Compare free miR-19a RISC across PTEN inputs.
+pten19, capture19 = pten_capture("mir19a", ready19)
+parts += (capture19, Access(pool=ready19).named("mir19a_risc_access"))
