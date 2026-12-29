@@ -9,7 +9,7 @@ Compare NEDD8 loading at fixed NatC and incoming E2. Track tagged,
 occupied and processed precursors alongside mature UBE2M forms.
 """
 
-from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, reads_amount, reads_flow, spend
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, reads_amount, reads_flow, spend
 from runs.contributions import l07_naa30 as nat, l09_turnover as p
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_erad import Delivery
@@ -41,6 +41,29 @@ class UBR4Commitment(Component):
     )
 
 
+class LigaseAssembly(Component):
+    source = (
+        "Q9P0J7. Human SIFI cryo-EM PDB 9D9Z, doi:10.1038/s41586-025-09074-z. "
+        "Borrow two KCMF1 per UBR4 dimer for this client. Count scaffold "
+        "in paired UBR4-calmodulin units, with exchangeable E2 implicit "
+        "in the donor package. Assume independent KCMF1 occupancy and "
+        "rapid equilibration before stable assembly. Set half occupancy "
+        "at 1 U and maximal assembly at 0.2/T to recover 0.05 U/T "
+        "at unit inputs. Retire assembled subunits together."
+    )
+    scaffold: Stock = reads_amount(U)
+    subunit: Stock = reads_amount(U)
+    complete: Stock = reads_amount(U)
+    half = parameter(1 * U, within=(0.001, 1000))
+    rate = parameter(0.2 / T, nonnegative=True)
+    assemble = cycle(
+        rate=rate * scaffold * subunit * subunit / ((half + subunit) * (half + subunit)),
+        per_cycle=[spend(1, scaffold), spend(2, subunit), form(1, complete)],
+    )
+
+
+scaffold = cell.stock(cytosol, "ubr4_calmodulin_pair", U)
+kcmf1 = cell.stock(cytosol, "available_kcmf1", U)
 active = cell.stock(cytosol, "active_ubr4_kcmf1", U)
 tagged = cell.stock(cytosol, "ubr4_tagged_ube2m", U)
 occupied = cell.stock(cytosol, "proteasome_ube2m", U)
@@ -51,7 +74,14 @@ delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_ube2m")
 parts: tuple[Component, ...] = (
     tagging, delivery, processing,
-    synthesis(active, 0.05 * U / T, source="Match illustrative NatC assembly supply."),
+    LigaseAssembly(scaffold=scaffold, subunit=kcmf1, complete=active),
+    synthesis(scaffold, 0.1 * U / T, source="Balance assembly and loss at 1 U scaffold."),
+    synthesis(kcmf1, 0.15 * U / T, source="Two copies per complex plus free loss at 1 U."),
+    degradation(scaffold, 0.05 / T, source="Assume 20 T lifetime as for assembled ligase."),
+    degradation(kcmf1, 0.05 / T, source="Assume 20 T lifetime as for assembled ligase."),
+    p.Access(pool=scaffold).named("ubr4_scaffold_access"),
+    p.Access(pool=kcmf1).named("kcmf1_access"),
     degradation(active, 0.05 / T, source="Borrow 20 T NatC lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, tagged: 0 * U, occupied: 0 * U, products: 0 * U}
+start: dict[Stock, Quantity] = {
+    scaffold: 1 * U, kcmf1: 1 * U, active: 1 * U, tagged: 0 * U, occupied: 0 * U, products: 0 * U}
