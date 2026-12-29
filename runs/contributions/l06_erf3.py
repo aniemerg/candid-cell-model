@@ -1,5 +1,5 @@
 """Move an optional ribosome pulse from translation.free into stop.
-Count stop, recruited, hydrolyzed and post in the ribosome total.
+Count stop, recruited, hydrolyzed, accommodated and post in the ribosome total.
 Compare N6AMT1 presentation at fixed eRF3-GTP with and without stop
 demand. One phosphate and one GDP-bound factor per hydrolysis.
 """
@@ -16,7 +16,7 @@ class StopHydrolysis(Component):
         "productive eRF1/eRF3 pair per stop, restricted to the methylated "
         "and hydroxylated ETF1 cohort. Assume permissive stop recognition "
         "and short closed factor pulse. Borrow 1/T steps at unit stocks "
-        "from translation and 2/T partner access. Lump GDP-factor departure "
+        "from translation and 2/T partner access. Resolve GDP-factor departure "
         "and peptide release, retaining eRF1 on post-termination ribosome."
     )
     one: Stock = reads_amount(U)
@@ -25,6 +25,7 @@ class StopHydrolysis(Component):
     pair: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
     hydrolyzed: Stock = reads_amount(U)
+    accommodated: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     post: Stock = reads_amount(U)
@@ -45,8 +46,14 @@ class StopHydrolysis(Component):
     hydrolyze = cycle(rate=turnover * recruited,
                       per_cycle=[move(1, recruited, hydrolyzed), form(1, phosphate)],
                       publish_extent=True)
-    finish = cycle(rate=release * hydrolyzed,
-                   per_cycle=[move(1, hydrolyzed, post), form(1, peptide), form(1, spent)],
+    # R-HSA-141671. PMC6813808 mammalian termination structures support
+    # departure after hydrolysis and eRF1 accommodation. Assume 1 T for
+    # departure and basal 1 T ester hydrolysis with buffered water.
+    leave = parameter(1 / T, nonnegative=True)
+    depart = cycle(rate=leave * hydrolyzed,
+                   per_cycle=[move(1, hydrolyzed, accommodated), form(1, spent)])
+    finish = cycle(rate=release * accommodated,
+                   per_cycle=[move(1, accommodated, post), form(1, peptide)],
                    publish_extent=True)
 
 
@@ -57,8 +64,9 @@ stop, recruited, hydrolyzed, spent, post, peptide = (
     )
 )
 pair = cell.stock(cytosol, "me_oh_erf1_erf3_gtp", U)
+accommodated = cell.stock(cytosol, "stop_accommodated_erf1_80s", U)
 parts: tuple[Component, ...] = (
     StopHydrolysis(one=both, three=partner, pair=pair, stop=stop, recruited=recruited, hydrolyzed=hydrolyzed,
-                   phosphate=phosphate_c, spent=spent, post=post, peptide=peptide),
+                   accommodated=accommodated, phosphate=phosphate_c, spent=spent, post=post, peptide=peptide),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (pair, stop, recruited, hydrolyzed, spent, post, peptide)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (accommodated, pair, stop, recruited, hydrolyzed, spent, post, peptide)}
