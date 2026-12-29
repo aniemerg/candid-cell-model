@@ -14,12 +14,41 @@ from cellmodel import (
 from cellmodel import move
 from runs.contributions.l05_ppp1r3e import form_a, g1p
 from runs.contributions.l10_agl import branch
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_gys1 import inhibited, g6p
 from runs.contributions.l10_glycogen import complex_gys1, udp, udp_glucose
 from runs.contributions.l10_nak import phosphate_c
-from runs.contributions.l11_gyg1 import extended
+from runs.contributions.l11_gyg1 import primed, extended
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class AllostericPrimerGrowth(Component):
+    source = (
+        "R-HSA-3322001. Apply l10_gys1 Glc6P rescue to the same "
+        "short primer cohort as l11_gyg1. Assume phosphorylated GYS1 "
+        "can use each length from G8 to G10 with a 10 U activation "
+        "midpoint (1 mM from doi:10.1038/s41594-022-00799-3 range "
+        "at 100 µM/U) and same limiting slope as free active GYS1. "
+        "Assume low end load. No Glc6P consumption. Compare GBE1 "
+        "arrival at fixed AMPK activity. Three UDP per G8 to G11."
+    )
+    marked: Stock = reads_amount(U)
+    activator: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    udp: Stock = reads_amount(U)
+    eight: Stock = reads_amount(U)
+    nine: Stock = reads_amount(U)
+    ten: Stock = reads_amount(U)
+    eleven: Stock = reads_amount(U)
+    half = parameter(10 * U, within=(0.001, 1000))
+    rate = parameter(0.5 / (U * U * T), nonnegative=True)
+    _extension = rate * marked * donor * activator / (half + activator)
+    add9 = cycle(rate=_extension * eight, per_cycle=[move(1, eight, nine), move(1, donor, udp)])
+    add10 = cycle(rate=_extension * nine, per_cycle=[move(1, nine, ten), move(1, donor, udp)])
+    add11 = cycle(rate=_extension * ten, per_cycle=[move(1, ten, eleven), move(1, donor, udp)],
+                  publish_extent=True)
 
 
 class PrimerBranch(Component):
@@ -70,6 +99,10 @@ reaction = PrimerBranch(gbe=active, synthase=complex_gys1, phosphorylase=form_a,
                         product=g1p)
 parts: tuple[Component, ...] = (
     reaction,
+    AllostericPrimerGrowth(marked=inhibited, activator=g6p, donor=udp_glucose, udp=udp,
+                           eight=primed, nine=extended, ten=ten, eleven=eleven),
+    *(Access(pool=site).named(f"gyg1_g{length}_access")
+      for length, site in ((8, primed), (9, extended), (10, ten))),
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
