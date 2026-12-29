@@ -29,6 +29,9 @@ parts: tuple[Component, ...] = (
     IgfThreeLoading(core=carrier, partner=released, bound=binary),
     AlsLoading(first=binary, second=als, pair=ternary),
     Access(pool=binary).named("igfbp3_loaded_access"),
+    # Cathepsin G cleaves the ternary complex in l08b_ctsg_igf_release,
+    # so it is drawn as well as formed. One policy, here.
+    Access(pool=ternary).named("igf1_igfbp3_als_access"),
     Access(pool=als).named("outside_als_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (carrier, binary, ternary)}
