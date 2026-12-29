@@ -83,8 +83,10 @@ bound = cell.stock(matrix, "dhtkd1_4_carboxy_1_hydroxybutyl_thdp", U)
 route = DHTKD1Cycle(intermediate=bound, e1=active, e3=dld, substrate=substrate, gas=co2,
                         oxidized=oxidized, acylated=acylated, reduced=reduced, free=coa,
                         product=glutaryl, acceptor=nad, donor=nadh)
+# DLD supply and loss moved to l03_dld, which exchanges this cohort
+# with the free matrix pool shared with BCKDH and glycine cleavage.
 parts: tuple[Component, ...] = (route, *(
-    part for enzyme in (active, dld) for part in (
+    part for enzyme in (active,) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Assume balanced import and cofactor loading."),
         degradation(enzyme, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime."),
     )

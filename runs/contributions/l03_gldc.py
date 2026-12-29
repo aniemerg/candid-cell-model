@@ -66,7 +66,9 @@ loss = 0.693147 / (220.942 * 6 * T)
 parts: tuple[Component, ...] = (
     route, synthesis(active, loss * (1 * U), source="Assume unit mature GLDC balance."),
     degradation(active, loss, source="Hepatocyte GLDC proxy above."),
-    *(p for e in (amt, dld) for p in (
+    # DLD supply and loss moved to l03_dld, which exchanges this cohort
+    # with the free matrix pool shared with BCKDH and OADH.
+    *(p for e in (amt,) for p in (
         synthesis(e, 0.05 * U / T, source="Balance unit assigned enzyme."),
         degradation(e, 0.05 / T, source="Assume 20 T mean lifetime."),
     )),
