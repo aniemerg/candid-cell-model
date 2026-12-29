@@ -33,8 +33,16 @@ class NuclearSalvage(d.DeoxycytidineRecovery):
         "coefficient with the same occupancy denominator in the dilute product "
         "limit. Illustrative sensitivity only, no measured equilibrium."
     )
+    # MAR08479 RHEA:46039. The same assumed transfer equilibrium
+    # for UTP preserves the forward ATP/UTP selectivity in reverse.
+    # Compare PKM and RNR use of UDP with varied nuclear dCMP.
     _base = d.DeoxycytidineRecovery
     bias = parameter(0.01, nonnegative=True)
+    recover_utp = cycle(
+        rate=bias * _base._shared * _base.product * _base.udp,
+        per_cycle=[move(1, _base.product, _base.nucleoside), move(1, _base.udp, _base.utp)],
+        publish_extent=True,
+    )
     recover = cycle(
         rate=bias * _base._shared * _base.product
              * _base.weight * _base.adp,
@@ -49,6 +57,7 @@ dc = cell.stock(nucleus, "deoxycytidine", U)
 recruit = Exchange(outer=d.active, inner=active).named("dck_nuclear_entry")
 parts: tuple[Component, ...] = (
     recruit,
+    d.Access(pool=d.udp).named("cytosolic_udp_access"),
     Exchange(outer=d.dc, inner=dc, entry=1 / T).named("dc_pore_exchange"),
     NuclearSalvage(enzyme=active, nucleoside=dc, product=d.dcmp,
                    guanosine=d.dg, monophosphate=d.dgmp,
