@@ -21,10 +21,10 @@ class DicarboxylateSplit(Component):
     keto: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     c2: Stock = reads_amount(U)
-    c6: Stock = reads_amount(U)
+    shorter: Stock = reads_amount(U)
     activity = parameter(1/(U*U*T), nonnegative=True)
     split = cycle(rate=activity * enzyme * keto * free,
-                  per_cycle=[move(1, keto, c2), move(1, free, c6)], publish_extent=True)
+                  per_cycle=[move(1, keto, c2), move(1, free, shorter)], publish_extent=True)
 
 
 class AdipateRelease(ThioesterHydrolysis):
@@ -39,7 +39,7 @@ keto, adipoyl, acid = (cell.stock(peroxisome, name, U) for name in (
     "3_oxosuberoyl_coa", "adipoyl_coa", "adipate",
 ))
 parts: tuple[Component, ...] = (
-    DicarboxylateSplit(enzyme=acaa1, keto=keto, free=coa, c2=acetyl, c6=adipoyl),
+    DicarboxylateSplit(enzyme=acaa1, keto=keto, free=coa, c2=acetyl, shorter=adipoyl),
     AdipateRelease(enzyme=active, substrate=adipoyl, acid=acid, coa=coa),
 )
 start: dict[Stock, Quantity] = {keto: 0 * U, adipoyl: 0 * U, acid: 0 * U}
