@@ -115,7 +115,8 @@ class Co2Maturation(Component):
     source = (
         "P00403, human COX18 transient insertase study JBC "
         "S0021925820418770. COX20 protects new CO2 during tail "
-        "translocation. Assume rapid COX18 reuse and SCO1/SCO2/COA6 "
+        "translocation. PMID 28330871 motivates transient association. "
+        "Assume one COX18 per protected chain and SCO1/SCO2/COA6 "
         "delivery from a finite IMS-facing copper reserve. Count "
         "two Cu per CuA. Assume COX20 returns upon maturation and "
         "all steps take 1 T at unit inputs, with bound COX20 protected."
@@ -123,6 +124,7 @@ class Co2Maturation(Component):
     client: Stock = reads_amount(U)
     chaperone: Stock = reads_amount(U)
     insertase: Stock = reads_amount(U)
+    translocating: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
     copper: Stock = reads_amount(U)
@@ -134,8 +136,13 @@ class Co2Maturation(Component):
     access = share(chaperone, capacity=ceiling * chaperone, grant=proportional)
     capture = cycle(rate=recruit * client * chaperone,
                     per_cycle=[spend(1, client), spend(1, chaperone), form(1, bound)])
-    orient = cycle(rate=insertion * bound * insertase,
-                   per_cycle=[spend(1, bound), form(1, exposed)])
+    passage = parameter(1 / T, nonnegative=True)
+    available = share(insertase, capacity=ceiling * insertase, grant=proportional)
+    dock = cycle(rate=insertion * bound * insertase,
+                 per_cycle=[spend(1, bound), spend(1, insertase), form(1, translocating)])
+    orient = cycle(rate=passage * translocating,
+                   per_cycle=[spend(1, translocating), form(1, exposed), form(1, insertase)],
+                   publish_extent=True)
     mature = cycle(
         rate=loading * exposed * copper * copper,
         per_cycle=[spend(1, exposed), spend(2, copper), form(1, competent), form(1, chaperone)],
@@ -149,7 +156,10 @@ cox20, cox18, protected, exposed, copper, competent = (
         "ims_copper_for_cua", "mt_co2_with_cua",
     )
 )
-maturation = Co2Maturation(client=co2, chaperone=cox20, insertase=cox18, bound=protected,
+# Include this intermediate once in each COX18, COX20 and CO2
+# balance. At low insertase compare exposure before copper use.
+passing = cell.stock(matrix, "cox18_cox20_translocating_co2", U)
+maturation = Co2Maturation(translocating=passing, client=co2, chaperone=cox20, insertase=cox18, bound=protected,
                            exposed=exposed, copper=copper, competent=competent)
 
 
@@ -198,6 +208,6 @@ start: dict[Stock, Quantity] = {
     mpp: 1 * U, processed: 0 * U, leader: 0 * U,
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
-    cox20: 1 * U, cox18: 1 * U, protected: 0 * U, exposed: 0 * U,
+    cox20: 1 * U, cox18: 1 * U, passing: 0 * U, protected: 0 * U, exposed: 0 * U,
     copper: 2 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U,
 }
