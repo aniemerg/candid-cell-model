@@ -1,13 +1,12 @@
 """Supply assembled coats to the same NPHP5 and Rabin8 branches.
 
 Compare entry under BBS9-limited and balanced pulses with preassembled
-waiting coats initially absent. Count each BBS2 in free, paired, core,
+waiting coats initially absent. Count each BBS2 in free, paired, core, newly assembled, LZTFL1-bound,
 waiting, Rabin8-bound, ciliary or receptor-bound material. Existing
 trafficking returns empty coats intact. Upstream chaperone processing
 is complete on input, with no new protein supply over this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l11_nphp5 import waiting
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -45,7 +44,8 @@ two, seven, nine, pair, core, complement = (
         "bbs2_bbs7_bbs9", "bbs1_4_5_8_18_sets",
     )
 )
+assembled = cell.stock(cytosol, "assembled_bbsome_before_gate", U)
 route = CoatAssembly(two=two, seven=seven, nine=nine, pair=pair, core=core,
-                     complement=complement, coat=waiting)
+                     complement=complement, coat=assembled)
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (two, seven, nine, pair, core, complement)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (two, seven, nine, pair, core, complement, assembled)}
