@@ -5,7 +5,7 @@ regulation. Assume rapid nucleocytosolic SAM and SAH exchange,
 buffered pH and one transfer per T at unit inputs. Compare MAOA
 oxidation at fixed DDC input and methyl donor availability for KMT2A
 as ASMT drains N-acetylserotonin. Retain one acetyl and one methyl
-group per melatonin, leaving secretion unresolved."""
+group per melatonin, with exchange handled by l05_mt1."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
