@@ -32,7 +32,6 @@ class ProtectedJoining(Component):
 
 occupied = cell.stock(nucleus, "tssc4_u5_inhibited_brr2", U)
 parts: tuple[Component, ...] = (
-    Access(pool=major.helicase).named("snrnp200_access"),
     Access(pool=occupied).named("tssc4_brr2_access"),
     # Match TSSC4:U5 capture 2/(U T), residence 2 T.
     CapPartner(cap=assembly.held, partner=major.helicase, occupied=occupied).named("tssc4_brr2"),
