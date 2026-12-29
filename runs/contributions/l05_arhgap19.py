@@ -10,7 +10,7 @@ per bound state and 0,1,2,3 phosphates for bare,S,T,ST. Each
 GAP turnover returns RhoA-GDP plus Pi, separate from Pi released
 by phosphate removal. Assume rapid mixing at mitotic entry.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_arhgap18 import membrane
 from runs.contributions.l05_mitf_ywha import AdapterBinding, gamma
 from runs.contributions.l06_ireb2 import pair
@@ -30,7 +30,6 @@ class MitoticGate(Component):
     )
     rock: Stock = reads_amount(U)
     rho: Stock = reads_amount(U)
-    resting: Stock = reads_amount(U)
     bare: Stock = reads_amount(U)
     ser: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -38,12 +37,9 @@ class MitoticGate(Component):
     pi: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     reset = parameter(0.5 / T, nonnegative=True)
-    gap = parameter(1 / (U * T), nonnegative=True)
     prime = cycle(rate=activity * rock * rho / (1 * U + rho) * bare * atp,
                   per_cycle=[move(1, bare, ser), move(1, atp, adp)], publish_extent=True)
     erase = cycle(rate=reset * ser, per_cycle=[move(1, ser, bare), form(1, pi)])
-    hydrolyze = cycle(rate=gap * (bare + ser) * rho,
-                      per_cycle=[move(1, rho, resting), form(1, pi)], publish_extent=True)
 
 
 class MitoticThreonines(Component):
@@ -74,8 +70,37 @@ bare, s, t, st, bound, protected = states = tuple(
         "free", "ps422", "pt404_pt476", "triple", "ps422_gamma", "triple_gamma",
     )
 )
+
+
+class CorticalEncounter(Component):
+    source = (
+        "Q14CB8 PMID 24259668. Select cortical RhoA, with no "
+        "RAC1 assignment. Assume one active RhoA per available "
+        "GAP and no kinase or adapter access while engaged. "
+        "Capture at 2/(U T) with 1/T escape and catalysis gives "
+        "the ARHGAP18 dilute slope of 1/(U T). Count each held "
+        "unit as GTP-loaded but unavailable for ROCK2 activation."
+    )
+    available: Stock = reads_amount(U)
+    rho: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    resting: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    capture = parameter(2 / (U * T), nonnegative=True)
+    escape = parameter(1 / T, nonnegative=True)
+    gap = parameter(1 / T, nonnegative=True)
+    bind = cycle(rate=capture * available * rho, per_cycle=[move(1, rho, held), spend(1, available)])
+    off = cycle(rate=escape * held, per_cycle=[move(1, held, rho), form(1, available)])
+    hydrolyze = cycle(rate=gap * held,
+                      per_cycle=[move(1, held, resting), form(1, available), form(1, pi)], publish_extent=True)
+
+
+engaged = cell.stock(cytosol, "arhgap19_rhoa_gtp", U)
+engaged_s = cell.stock(cytosol, "arhgap19_ps422_rhoa_gtp", U)
 parts: tuple[Component, ...] = (
-    MitoticGate(rock=kinase, rho=signal, resting=membrane, bare=bare, ser=s,
+    *(CorticalEncounter(available=x, rho=signal, held=y, resting=membrane, pi=phosphate_c)
+      .named("arhgap19_rhoa_" + label) for x, y, label in ((bare, engaged, "bare"), (s, engaged_s, "ser"))),
+    MitoticGate(rock=kinase, rho=signal, bare=bare, ser=s,
                 atp=atp_c, adp=adp_c, pi=phosphate_c),
     *(MitoticThreonines(cdk=pair, substrate=a, marked=b, atp=atp_c, adp=adp_c,
                         pi=phosphate_c, reset=k / T).named("arhgap19_cdk_" + label)
@@ -84,6 +109,7 @@ parts: tuple[Component, ...] = (
     GapDocking(factor=st, vacant=gamma, bound=protected).named("arhgap19_triple_gamma"),
     *(Access(pool=x).named("arhgap19_access_" + label) for x, label in (
         (bare, "bare"), (s, "ser"), (st, "triple"), (bound, "bound"), (protected, "protected"),
+        (engaged, "rhoa"), (engaged_s, "rhoa_ser"),
     )),
 )
-start: dict[Stock, Quantity] = {x: 0 * U for x in states}
+start: dict[Stock, Quantity] = {x: 0 * U for x in (*states, engaged, engaged_s)}
