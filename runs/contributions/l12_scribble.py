@@ -9,6 +9,7 @@ equivalents, tracking joint residence rather than a ternary molecular bond.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.destinations import filament
+from runs.contributions.l08_scrib import mobile as scrib
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -48,7 +49,6 @@ class JunctionAssembly(Component):
 
 dlg4 = cell.stock(cytosol, "dlg4", U)
 phospho_llgl2 = cell.stock(cytosol, "phospho_llgl2", U)
-scrib = cell.stock(cytosol, "scrib_mobile", U)
 mobile = cell.stock(cytosol, "dlg4_phospho_llgl2", U)
 junction = cell.stock(cytosol, "cpx6186_junction", U)
 pairing = DlgPairing(dlg=dlg4, competent=phospho_llgl2, mobile=mobile)
@@ -56,5 +56,5 @@ assembly = JunctionAssembly(tracks=filament, mobile=mobile, scaffold=scrib, anch
 parts: tuple[Component, ...] = (pairing, assembly)
 # Illustrative preloaded partners. Pairing and junction recruitment start at t=0.
 start: dict[Stock, Quantity] = {
-    dlg4: 1 * U, phospho_llgl2: 1 * U, scrib: 1 * U, mobile: 0 * U, junction: 0 * U,
+    dlg4: 1 * U, phospho_llgl2: 1 * U, mobile: 0 * U, junction: 0 * U,
 }
