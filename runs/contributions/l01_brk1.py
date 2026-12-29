@@ -7,6 +7,7 @@ Replace preloaded partner sets for this pulse.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l06_cyfip1 import partners
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -53,5 +54,6 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=wave).named("translate_wasf1"),
     BrickAssembly(trimer=trimer, chain=chain, wave=wave, abi=abi, nap=nap,
                   intermediate=intermediate, complete=partners),
+    Access(pool=abi).named("wave_available_abi1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in cohort}
