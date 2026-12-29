@@ -58,6 +58,7 @@ class StearoylExtension(Component):
                                 form(1, cofactor), form(1, gas)], publish_extent=True)
 
 
+# l04_pparg_rxra: each active or marked equivalent also holds one RXRalpha.
 active = cell.stock(nucleus, "elovl3_pparg2", U)
 marked = cell.stock(nucleus, "elovl3_sumo1_pparg2", U)
 message = cell.stock(cytosol, "elovl3_mrna", U)
