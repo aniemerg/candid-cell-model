@@ -11,7 +11,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l02_lamp2a as cma
 from runs.contributions.l05_pnpla2 import tag
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_ampk import active
+from runs.contributions.l10_alpha2 import active
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,6 +28,10 @@ class PerilipinRecognition(Component):
     covered: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
+    # R-HSA-9613513 specifies PRKAA2. Use the active alpha2-beta1-gamma3
+    # stock as a candidate, without evidence of beta or gamma selectivity.
+    # Recruitment competes with GYS1 phosphorylation by withholding kinase.
+    engaged: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -38,15 +42,23 @@ class PerilipinRecognition(Component):
     exposed: Stock = reads_amount(U)
     binding = parameter(0.2 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
-    activation = parameter(1 / (U * U * T), nonnegative=True)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
+    activation = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
     handoff = parameter(2 / T, nonnegative=True)
     bind = cycle(rate=binding * covered * carrier,
                  per_cycle=[move(1, covered, bound), spend(1, carrier)])
     detach = cycle(rate=release * bound,
                    per_cycle=[move(1, bound, covered), form(1, carrier)])
-    mark = cycle(rate=activation * kinase * bound * atp,
-                 per_cycle=[move(1, bound, marked), move(1, atp, adp)])
+    # Borrow docking and escape rates for reversible kinase encounters.
+    # Bound kinase remains protected until release or one ATP transfer.
+    recruit = cycle(rate=recruitment * bound * kinase,
+                    per_cycle=[move(1, bound, engaged), spend(1, kinase)])
+    escape = cycle(rate=release * engaged,
+                   per_cycle=[move(1, engaged, bound), form(1, kinase)])
+    mark = cycle(rate=activation * engaged * atp,
+                 per_cycle=[move(1, engaged, marked), move(1, atp, adp), form(1, kinase)],
+                 publish_extent=True)
     dock = cycle(rate=capture * marked * receptor,
                  per_cycle=[move(1, marked, ternary), spend(1, receptor), form(1, exposed)],
                  publish_extent=True)
@@ -56,17 +68,19 @@ class PerilipinRecognition(Component):
 
 covered = cell.stock(cytosol, "droplet_plin2_covered_tag", U)
 bound = cell.stock(cytosol, "droplet_plin2_hspa8_tag", U)
+engaged = cell.stock(cytosol, "droplet_plin2_hspa8_ampk_a2b1g3_tag", U)
 marked = cell.stock(cytosol, "droplet_phospho_plin2_hspa8_tag", U)
 ternary = cell.stock(cma.lysosome, "lamp2a_phospho_plin2_hspa8", U)
 docked = cell.stock(cma.lysosome, "lamp2a_phospho_plin2", U)
 route = PerilipinRecognition(
-    covered=covered, carrier=cma.hspa8, bound=bound, kinase=active, atp=atp_c, adp=adp_c,
+    covered=covered, carrier=cma.hspa8, bound=bound, engaged=engaged, kinase=active, atp=atp_c, adp=adp_c,
     marked=marked, receptor=cma.receptor, ternary=ternary, docked=docked, exposed=tag,
 )
 parts: tuple[Component, ...] = (
+    Access(pool=engaged).named("plin2_ampk_access"),
     route, Access(pool=bound).named("plin2_access"),
     Access(pool=cma.receptor).named("lamp2a_docking_access"),
 )
-# Compare auxiliary uncoating and PNPLA2 product at fixed free TAG.
-# Covered, bound and marked retain lipid. Ternary and docked hold LAMP2A.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (covered, bound, marked, ternary, docked)}
+# Compare auxilin-driven uncoating and PNPLA2 product at fixed free TAG.
+# Covered, bound, engaged and marked retain lipid. Ternary and docked hold LAMP2A.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (covered, bound, engaged, marked, ternary, docked)}
