@@ -11,6 +11,7 @@ No assumption of direct mitochondrial cofactor salvage.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_pank2 import pantothenate
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -50,8 +51,10 @@ carrier, acid, vitamin, lipoate = (
 )
 route = MultivitaminEntry(carrier=carrier, no=sodium_out, ni=sodium_in,
                           acid=acid, vitamin=vitamin, lipoate=lipoate, product=pantothenate)
+# Surface loss and the PDZD11 hold in l08b_pdzd11_smvt both draw the
+# apical carrier. Its one allocation policy belongs here.
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=carrier).named("apical_slc5a6_access"),
     synthesis(carrier, 0 * U / T, source="No insertion during the optional intestinal pulse."),
     degradation(carrier, 0.1 / T, source="Borrow SGLT1 surface residence of 10 T."),
 )
