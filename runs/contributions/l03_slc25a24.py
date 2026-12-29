@@ -1,0 +1,67 @@
+"""Q6NUK1 RHEA:65840. PMID 15123600 carrier reconstitution.
+Choose the ATP-Mg (0.2 mM) and phosphate (1.64 mM) apparent Km
+entries instead of ATP alone (0.33 mM) or AMP (0.97 mM).
+PMID 28350015 supports activation from the intermembrane face.
+Follow initial import into a matrix with available phosphate.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from runs.contributions.l01_cardiac import calcium
+from runs.contributions.l03_pdpr import mg
+from runs.contributions.l07_slc41a1 import mg_in
+from runs.contributions.l10_exchange import atp_c, atp_m
+from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l10_respiration import phosphate
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class MgATPImport(Component):
+    source = (
+        "Assume rapid IMS equilibration. Approximate transient MgATP "
+        "by ATP*Mg/(1 U + ATP + Mg), bounded by each stock. Take "
+        "1 mM/U locally. Assume half gating at unit external Ca, no "
+        "net Ca flux and one swap per T at saturation. Limit combined "
+        "cytosolic Mg removal with SLC41A1 to 2/T."
+    )
+    carrier: Stock = reads_amount(U)
+    ca: Stock = reads_amount(U)
+    external_mg: Stock = reads_amount(U)
+    internal_mg: Stock = reads_amount(U)
+    external_atp: Stock = reads_amount(U)
+    internal_atp: Stock = reads_amount(U)
+    external_pi: Stock = reads_amount(U)
+    internal_pi: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    half = parameter(0.2 * U, nonnegative=True)
+    kpi = parameter(1.64 * U, nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(external_mg, capacity=limit * external_mg, grant=proportional)
+    _complex = external_mg * external_atp / (1 * U + external_mg + external_atp)
+    exchange = cycle(
+        rate=turnover * carrier * ca / (1 * U + ca) * _complex / (half + _complex)
+             * internal_pi / (kpi + internal_pi),
+        per_cycle=[move(1, external_mg, internal_mg), move(1, external_atp, internal_atp),
+                   move(1, internal_pi, external_pi)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(matrix, "active_slc25a24", U)
+transport = MgATPImport(carrier=active, ca=calcium, external_mg=mg_in, internal_mg=mg,
+                        external_atp=atp_c, internal_atp=atp_m, external_pi=phosphate_c,
+                        internal_pi=phosphate)
+# PMID 29449567 Data 2 row 4404, primary human nondividing hepatocytes.
+# Mean of 58.946 and 50.927 h. Assume active inserted fraction
+# follows total gene product with 10 min/T locally.
+loss = 0.693147 / (54.9365 * 6 * T)
+parts: tuple[Component, ...] = (
+    transport,
+    synthesis(active, loss * (1 * U), source="Balance unit active APC1."),
+    degradation(active, loss, source="Hepatocyte half-life proxy above."),
+)
+# Compare at matched calcium with APC1 turnover disabled. Each swap
+# raises matrix adenylate inventory by one, delivering magnesium to
+# the PDPR pathway while withholding one Pi from ATP synthesis.
+start: dict[Stock, Quantity] = {active: 1 * U}
