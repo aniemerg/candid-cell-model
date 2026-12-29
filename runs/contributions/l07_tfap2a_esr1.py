@@ -37,6 +37,7 @@ from runs.contributions.l02_esr1_chaperone import receptor
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_tfap2a import dimer
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -68,6 +69,9 @@ message, inactive, engaged = cytosolic = tuple(cell.stock(cytosol, key, U) for k
 parts: tuple[Component, ...] = (
     Ap2LeaderSite(free=dimer, vacant=vacant, bound=bound, opened=ac.opened,
                   closed=ac.closed).named("l07b_esr1_ap2_binding"),
+    # Dimer release and the CITED2 and p300 dock (l07_cited2_ap2) both
+    # draw on the occupied site. Its one policy sits here with the owner.
+    Access(pool=bound).named("l07b_esr1_ap2_bound_access"),
     Esr1Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=bound, message=message).named("l07b_esr1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_esr1_message_decay"),

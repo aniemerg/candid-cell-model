@@ -38,6 +38,7 @@ from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_dlx2 import message
 from runs.contributions.l07_tfap2a import dimer
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -63,6 +64,9 @@ vacant, bound = sites = tuple(cell.stock(nucleus, key, U) for key in (
 parts: tuple[Component, ...] = (
     Ap2UpstreamElement(free=dimer, vacant=vacant, bound=bound, opened=ac.opened,
                        closed=ac.closed).named("l07b_cga_ap2_binding"),
+    # Dimer release and the CITED2 and p300 dock (l07_cited2_ap2) both
+    # draw on the occupied element. Its one policy sits here with the owner.
+    Access(pool=bound).named("l07b_cga_ap2_bound_access"),
     Ap2CgaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                  available=bound, message=message).named("l07b_cga_ap2_output"),
 )
