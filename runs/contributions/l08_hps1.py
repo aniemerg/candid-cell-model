@@ -35,6 +35,9 @@ parts: tuple[Component, ...] = (
     Access(pool=hps1).named("hps1_access"),
     Access(pool=hps4).named("hps4_access"),
     *(synthesis(p, 0 * U / T, source="Finite supplementary subunit pulse.") for p in (hps1, hps4)),
-    *(degradation(p, 0.1 / T, source="Borrow assembled BLOC-3 lifetime.") for p in (hps1, hps4)),
+    degradation(hps4, 0.1 / T, source="Borrow assembled BLOC-3 lifetime."),
+    degradation(hps1, 0.5 / T, source=(
+        "PMID 12663659 (abstract): cells without HPS4 also lack HPS1, and no "
+        "matching HPS4 loss is given for HPS1-null cells. Assume five times the HPS4 loss for free HPS1.")),
 )
 start: dict[Stock, Quantity] = {hps1: 0 * U, hps4: 0 * U}
