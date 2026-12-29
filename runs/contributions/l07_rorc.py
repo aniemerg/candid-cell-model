@@ -8,9 +8,9 @@ CLOCK dimer equivalent and assume coactivator sufficiency. Retain CRY
 blockade as a family approximation of the CRY1 reporter effect.
 
 New nuclear RORγ1 competes with RORA at the same ARNTL element.
-One receptor per occupied equivalent, with activation partners implicit.
+One receptor per occupied equivalent, requiring partners in l07_rorb.
 ARNTL completions from these mutually exclusive states enter the same
-message pool. Replacing RORA can therefore release p300 while maintaining
+message pool. Replacing RORA can therefore maintain
 transcription. Include each held promoter in its own locus balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U
@@ -58,8 +58,6 @@ parts: tuple[Component, ...] = (
     degradation(rorc, 0.25 / T, source="Assume rapid arrival and 4 T mean lifetime as for DBP."),
     RemodelerAccess(pool=rorc).named("ror_gamma1_access"),
     GammaBinding(free=rorc, vacant=bm.vacant, bound=bound, opened=ac.opened, closed=ac.closed),
-    PeripheralOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                     available=bound, message=bm.message).named("arntl_from_rorc"),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (site, active, blocked, message, inactive, engaged, rorc, bound)
