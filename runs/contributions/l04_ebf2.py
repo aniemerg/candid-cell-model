@@ -19,6 +19,7 @@ from cellmodel import Component, Quantity, Stock, T, U, external, flow, paramete
 from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, l04_pax8 as pax, l04_tead1 as sites
 from runs.contributions import l10_respiration as energy, transcription as tx, translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -63,7 +64,13 @@ supply = synthesis(active, 0 * U / T, source="Only the induced UCP1 cohort is fo
 delivery = Ucp1Supply(message=message, delivery=supply.produce)
 loss = degradation(active, 0.1 / T, source="Assume a 10 T lifetime as in l08_slc4a11.")
 leak = ThermogenicLeak(active=active, drive=energy.gradient)
-parts: tuple[Component, ...] = (occupancy, template, decay, supply, delivery, loss, leak)
+# Free EBF2 and the vacant enhancer are also drawn by the Blnc1 ribonucleoprotein
+# in l07_ebf2_blnc1, so each has its one policy here.
+parts: tuple[Component, ...] = (
+    occupancy, template, decay, supply, delivery, loss, leak,
+    Access(pool=factor).named("competent_ebf2_access"),
+    Access(pool=site).named("ucp1_enhancer_access"),
+)
 start: dict[Stock, Quantity] = {
     factor: 0 * U, site: 0.01 * U, occupied: 0 * U, message: 0 * U, inactive: 0 * U, active: 0 * U,
 }
