@@ -70,7 +70,7 @@ ppcs = cell.stock(cytosol, "active_ppcs", U)
 product = cell.stock(cytosol, "phosphopantothenoyl_cysteine", U)
 route = CoaEntry(kinase=pank3, ligase=ppcs, vitamin=pantothenate, substrate=precursor,
                  cysteine=cysteine, product=product, inhibitor=donor,
-                 atp=atp_c, adp=adp_c, amp=amp, ppi=ppi, ctp=ctp, cmp=cmp_c)
+                 atp=atp_c, adp=adp_c, amp=amp, ppi=ppi, ctp=ctp, cmp=cmp_c).named("pank3_coaentry")
 parts: tuple[Component, ...] = (
     route, Access(pool=pantothenate).named("pantothenate_access"),
     Access(pool=precursor).named("phosphopantothenate_access"),

@@ -28,6 +28,5 @@ held_bmal = cell.stock(nucleus, "id1_bmal1", U)
 parts: tuple[Component, ...] = (
     IdClockContact(scaffold=clock, partner=inhibitor, assembled=held_clock).named("id1_clock_pair"),
     IdClockContact(scaffold=arntl, partner=inhibitor, assembled=held_bmal).named("id1_bmal1_pair"),
-    RemodelerAccess(pool=clock).named("nuclear_clock_access"),
 )
 start: dict[Stock, Quantity] = {held_clock: 0 * U, held_bmal: 0 * U}

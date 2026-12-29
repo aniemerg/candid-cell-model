@@ -4,7 +4,10 @@ Compare glutamate sent to GABA versus vesicle filling at fixed GAD1.
 Count one PLP per occupied site, four carbons in GABA and one in CO2.
 Keep PLP bound over the catalytic pulse, omitting side reactions.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l02_pnpo import plp
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l08_taut import inside as gaba
@@ -44,5 +47,17 @@ holo = cell.stock(cytosol, "plp_gad2_sites", U)
 route = Gad65(apo=apo, cofactor=plp, holo=holo, substrate=glutamate, product=gaba, carbon=gas)
 supply = synthesis(apo, 0 * U / T, source="Optional assembled GAD2 site pulse.")
 loss = degradation(apo, 0.1 / T, source="Borrow GAD1 lifetime for unoccupied sites.")
-parts: tuple[Component, ...] = (route, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route, supply, loss,
+    SharedDraw(pool=apo).named("cytosol_apo_gad2_sites_shared_draw"))
 start: dict[Stock, Quantity] = {apo: 0 * U, holo: 0 * U}

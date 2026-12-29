@@ -10,6 +10,6 @@ from runs.contributions.l09_turnover import Access
 
 route = ThymidineExchange(carrier=active, tc=dttp, tm=local, cc=ctp, cm=ctp_m,
                           dc=dctp, dm=matrix_dc, uc=utp, um=matrix_utp,
-                          pc=dtdp, pm=matrix_dp)
+                          pc=dtdp, pm=matrix_dp).named("pync1_pairs_thymidineexchange")
 parts: tuple[Component, ...] = (route, Access(pool=matrix_dp).named("matrix_dtdp_access"))
 start: dict[Stock, Quantity] = {}

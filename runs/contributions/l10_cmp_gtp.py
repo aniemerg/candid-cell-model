@@ -22,6 +22,6 @@ class GuanylateTransfer(RiboPyrimidineTransfer):
 
 
 parts: tuple[Component, ...] = (
-    GuanylateTransfer(sites=cmpk1, mono=cytosolic_cmp, di=cdp, high=gtp, low=gdp),
+    GuanylateTransfer(sites=cmpk1, mono=cytosolic_cmp, di=cdp, high=gtp, low=gdp).named("cmp_gtp_guanylatetransfer"),
 )
 start: dict[Stock, Quantity] = {}

@@ -8,7 +8,10 @@ As in l03_uniporter, use cytosolic calcium for intermembrane exposure and
 bookkeep tethered sensors with the inner membrane on the matrix side.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions import l03_uniporter as m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -55,6 +58,18 @@ entry = MICU3Engagement(available=m.channels, sensor=sensor, engaged=engaged,
                         outside=m.calcium, inside=m.matrix_calcium, drive=m.gradient)
 supply = synthesis(sensor, 0 * U / T, source="Closed sensor pulse, no ongoing import.")
 loss = degradation(sensor, 0.05 / T, source="Assume 20 T free lifetime and protected bound sensor.")
-parts: tuple[Component, ...] = (entry, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (entry, supply, loss,
+    SharedDraw(pool=sensor).named("mitochondrial_matrix_micu3_available_shared_draw"))
 # Add 0.1 U sensor for a short pulse against the same 1 U channel cohort.
 start: dict[Stock, Quantity] = {sensor: 0 * U, engaged: 0 * U}

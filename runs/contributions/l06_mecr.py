@@ -44,7 +44,7 @@ mecr = cell.stock(matrix, "active_mecr", U)
 enoyl = cell.stock(matrix, "trans_2_octenoyl_acp", U)
 octanoyl = cell.stock(matrix, "octanoyl_acp", U)
 reaction = EnoylReduction(dehydratase=htd2, reductase=mecr, substrate=hydroxy,
-                          intermediate=enoyl, product=octanoyl, donor=nadph, spent=nadp)
+                          intermediate=enoyl, product=octanoyl, donor=nadph, spent=nadp).named("mecr_enoylreduction")
 parts: tuple[Component, ...] = (reaction, *(
     part for enzyme in (htd2, mecr) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Effective synthesis and matrix import."),

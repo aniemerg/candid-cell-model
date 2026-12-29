@@ -32,7 +32,6 @@ parts: tuple[Component, ...] = (
          acyl_m=cyt).named("propionylcarnitine_entry"),
     CACT(active=carrier, outer=carnitine, matrix=inner, acyl_c=cyt,
          acyl_m=ester).named("propionylcarnitine_exit"),
-    Access(pool=propionyl).named("peroxisomal_propionyl_access"),
     Access(pool=lumen).named("peroxisomal_propionylcarnitine_access"),
     Access(pool=cyt).named("cytosolic_propionylcarnitine_access"),
     Access(pool=ester).named("matrix_propionylcarnitine_access"),

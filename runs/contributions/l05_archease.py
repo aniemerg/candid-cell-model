@@ -46,7 +46,7 @@ class ActivatedLigation(Component):
 factor = cell.stock(nucleus, "available_archease", U)
 loaded = cell.stock(nucleus, "rtcb_gmp", U)
 parts: tuple[Component, ...] = (
-    Activation(factor=factor, ligase=active, product=loaded, donor=gtp, released=ppi),
+    Activation(factor=factor, ligase=active, product=loaded, donor=gtp, released=ppi).named("archease_activation"),
     synthesis(factor, 0 * U / T, source="Conditional nuclear Archease pulse for Leu."),
     degradation(factor, 0.1 / T, source="Borrow free RTCB 10 T lifetime."),
 )

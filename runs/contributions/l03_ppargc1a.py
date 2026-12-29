@@ -50,7 +50,6 @@ message, inactive, engaged, precursor = (
 parts: tuple[Component, ...] = (
     CoactivatorRenewal(factor=factor, coactivator=product, locus=locus, bound=bound,
                        message=message, precursor=precursor, imported=new),
-    Access(pool=factor).named("mef2d_access"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_ppargc1a"),
     tr.MessageDecay(message=message, inactive=inactive).named("ppargc1a_decay"),
     CoactivatorAcetylation(writer=saga, donor=acetyl_coa, acceptor=new, marked=acetyl, released=coa),

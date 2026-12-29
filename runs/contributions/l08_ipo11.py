@@ -6,7 +6,10 @@ delivery and XPOT loading at equal UBA1 substrate pulse and different
 receptor amounts. Hold the thioester intact through import. Leave
 nuclear ubiquitin transfer outside this cargo pulse.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions.l05_xpot import ran_gtp
 from runs.contributions.l09_per2 import E2Exchange
 from runs.contributions.l09_uba1 import enzyme, loaded
@@ -45,10 +48,22 @@ returning = cell.stock(nucleus, "ipo11_ran_gtp", U)
 charge = E2Exchange(donor=loaded, acceptor=idle, released=enzyme, loaded=charged).named("charge_ube2e2")
 route = DirectImport(receptor=receptor, cargo=charged, bound=bound, ran=ran_gtp,
                      delivered=delivered, returning=returning).named("ipo11_import")
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     charge, route,
     synthesis(idle, 0 * U / T, source="Supply free E2 only for the optional pulse."),
     degradation(idle, 0.1 / T, source="Assume 10 T idle lifetime as for UBA1."),
+    SharedDraw(pool=idle).named("cytosol_ube2e2_shared_draw"),
 )
 # Count one ubiquitin each in charged, bound and delivered, and one IPO11
 # in each of receptor, bound and returning. Assume stable loaded forms.

@@ -8,7 +8,10 @@ human MPC1:MPC2 as a hypothesis. Do not infer exclusivity.
 Use the CTH/SDS supply and allocation to GPT from l10_gpt_c4.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l03_bckdha import active, spent, co2, coa
 from runs.contributions.l03_pdk4 import mpc, substrate as matrix_pyruvate, ims_pyruvate as pyruvate
 from runs.contributions.l09_turnover import Access
@@ -68,7 +71,19 @@ route = PropionylArm(enzyme=active, substrate=inside, thdp=adduct, arm=arm, dith
 # At matched CTH input compare valine oxidation and PCC flux.
 # Each C4 captured gives CO2 and C3 on E1, DBT or CoA. E3 in
 # l03_bckdha returns one unit per NADH after any DBT transfer.
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     exchange, route, Access(pool=inside).named("matrix_oxobutanoate_access"),
+    SharedDraw(pool=arm).named("mitochondrial_matrix_bckdh_propionyl_dihydrolipoyl_shared_draw"),
 )
 start: dict[Stock, Quantity] = {inside: 0 * U, adduct: 0 * U, arm: 0 * U}

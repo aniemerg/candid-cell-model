@@ -43,7 +43,7 @@ active = cell.stock(peroxisome, "active_paox", U)
 fragment = cell.stock(peroxisome, "3_acetamidopropanal", U)
 parts: tuple[Component, ...] = (
     PolyamineRecovery(enzyme=active, long=acetyl_spermine, short=acetyl_spermidine,
-                      tri=spermidine, di=inside, fragment=fragment, gas=oxygen, oxidant=peroxide),
+                      tri=spermidine, di=inside, fragment=fragment, gas=oxygen, oxidant=peroxide).named("paox_polyaminerecovery"),
     Access(pool=acetyl_spermine).named("n1_acetylspermine_access"),
     synthesis(active, 0 * U / T, source="Optional mature peroxisomal enzyme pulse."),
     degradation(active, 0.05 / T, source="Borrow illustrative ACOX2 20 T residence."),

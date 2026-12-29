@@ -41,7 +41,7 @@ mobile, pair, vacant, occupied = (
     )
 )
 parts: tuple[Component, ...] = (
-    Coactivation(scaffold=esr1, partner=mobile, assembled=pair),
+    Coactivation(scaffold=esr1, partner=mobile, assembled=pair).named("ncoa5_coactivation"),
     Access(pool=pair).named("esr1_ncoa5_access"),
     MycSite(free=pair, vacant=vacant, bound=occupied, opened=ac.opened, closed=ac.closed),
     MycOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,

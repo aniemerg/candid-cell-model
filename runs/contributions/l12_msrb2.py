@@ -49,7 +49,7 @@ ready, sulfenic, damaged, repaired, reduced, oxidized, dimer = (
 )
 parts: tuple[Component, ...] = (
     MatrixRepair(ready=ready, sulfenic=sulfenic, damaged=damaged, repaired=repaired,
-                 donor=reduced, disulfide=oxidized),
+                 donor=reduced, disulfide=oxidized).named("msrb2_matrixrepair"),
     MatrixReduction(enzyme=dimer, oxidized=oxidized, reduced=reduced, nadph=nadph, nadp=nadp),
     synthesis(ready, 0.1 * U / T, source="Assume unit free steady MSRB2 after import."),
     degradation(ready, 0.1 / T, source="Borrow MSRA lifetime of 10 T."),

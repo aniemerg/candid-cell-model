@@ -76,7 +76,7 @@ parts: tuple[Component, ...] = (
     ThymicMaturation(half=half, precursor=precursor, mature=mature,
                      support=core.support, fragments=core.fragments),
     InnerAssembly(ring=core.licensed, pair=pair, early=early, b3=core.b3, pac=core.available,
-                  partial=partial, b4=core.b4, b5t=b5t, late=late, b6=core.b6, b7=core.b7, half=half),
+                  partial=partial, b4=core.b4, b5t=b5t, late=late, b6=core.b6, b7=core.b7, half=half).named("psmb11_innerassembly"),
     *(Access(pool=s).named("inner_ring_access_" + label)
       for label, s in (("licensed", core.licensed), ("b3", core.b3), ("b4", core.b4),
                        ("b6", core.b6), ("b7", core.b7))),

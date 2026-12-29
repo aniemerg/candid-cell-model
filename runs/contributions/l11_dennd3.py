@@ -42,15 +42,12 @@ class Rab12Mobilization(Component):
     removal = parameter(0.5 / T, nonnegative=True)
     exchange = parameter(1 / (U * U * T), nonnegative=True)
     hydrolysis = parameter(0.25 / T, nonnegative=True)
-    basal = parameter(0.25 / T, nonnegative=True)
-    gain = parameter(0.5 / (U * T), nonnegative=True)
     mark = cycle(rate=modification * ulk * free * atp,
                  per_cycle=[move(1, free, marked), move(2, atp, adp)])
     restore = cycle(rate=removal * marked, per_cycle=[move(1, marked, free), form(2, pi)])
     load = cycle(rate=exchange * marked * inactive * donor,
                  per_cycle=[move(1, inactive, active), move(1, donor, displaced)], publish_extent=True)
     reset = cycle(rate=hydrolysis * active, per_cycle=[move(1, active, inactive), form(1, pi)])
-    encounter = share(cargo, capacity=(basal + gain * active) * cargo, grant=proportional)
 
 
 free, marked, inactive, active = (
@@ -62,5 +59,17 @@ route = Rab12Mobilization(ulk=kinase, free=free, marked=marked, atp=atp_c, adp=a
                           inactive=inactive, active=active, cargo=closed)
 supply = synthesis(free, 0 * U / T, source="Optional DENND3 pulse only.")
 loss = degradation(free, 0.1 / T, source="Assume 10 T free lifetime, protected when modified.")
-parts: tuple[Component, ...] = (route, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route, supply, loss,
+    SharedDraw(pool=free).named("cytosol_dennd3_shared_draw"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, marked, inactive, active)}

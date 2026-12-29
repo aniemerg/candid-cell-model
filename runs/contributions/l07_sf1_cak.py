@@ -50,7 +50,7 @@ core, holo, marked, bound = (cell.stock(nucleus, key, U) for key in (
     "cak_recruitable_tfiih_core", "tfiih_cdk7_ccnh_mat1", "s203p_nr5a1", "inha_s203p_nr5a1",
 ))
 parts: tuple[Component, ...] = (
-    CoreCapture(scaffold=core, partner=cak, assembled=holo),
+    CoreCapture(scaffold=core, partner=cak, assembled=holo).named("sf1_cak_corecapture"),
     S203Transfer(enzyme=holo, before=sf.bound, after=bound, atp=atp_c, adp=adp_c),
     sf.InhaBinding(free=marked, vacant=sf.vacant, bound=bound,
                    opened=ac.opened, closed=ac.closed).named("inha_s203p_binding"),

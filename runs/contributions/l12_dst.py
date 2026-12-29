@@ -32,7 +32,6 @@ bp230, plaque, recruited, connected = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=anchored).named("beta4_anchor_access"),
-    Access(pool=surface).named("surface_col17a1_access"),
     Access(pool=plaque).named("bp180_plaque_access"),
     Access(pool=recruited).named("bp230_plaque_access"),
     PlaqueAddition(ligand=anchored, free=surface, occupied=plaque).named("dock_bp180"),

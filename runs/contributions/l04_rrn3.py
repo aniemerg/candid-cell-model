@@ -39,7 +39,6 @@ free = cell.stock(nucleus, "free_rrn3", U)
 pair = cell.stock(nucleus, "rrn3_pol_i", U)
 bound = cell.stock(nucleus, "rrn3_pol_i_sl1", U)
 parts: tuple[Component, ...] = (
-    Access(pool=pol.pol1_free).named("rrn3_pol_i_access"),
     Access(pool=pair).named("rrn3_pair_access"),
     # Assume 1 T unit-partner capture and 2 T residence as for other nuclear complexes.
     CapPartner(cap=pol.pol1_free, partner=free, occupied=pair, association=1 / (U * T)).named("rrn3_bind"),

@@ -30,7 +30,6 @@ parts: tuple[Component, ...] = (
     Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_eif4ebp1"),
     p.Process(bound=occupied, free=p.free, products=products).named("process_eif4ebp1"),
     p.Access(pool=adaptor).named("klhl25_access"),
-    p.Access(pool=free).named("unprimed_eif4ebp1_access"),
     synthesis(adaptor, 0 * U / T, source="Optional cytosolic KLHL25 supply."),
     degradation(adaptor, 0.1 / T, source="Illustrative 10 T free lifetime."),
     degradation(active, 0.1 / T, source="Assume matching whole ligase turnover."),

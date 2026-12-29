@@ -22,9 +22,7 @@ class FlavinEntry(Component):
     transporter: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     imported: Stock = reads_amount(U)
-    limit = parameter(3 / T, nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
-    partition = share(precursor, capacity=limit * precursor, grant=proportional)
     uptake = flow(source=precursor, target=imported,
                   rate=turnover * transporter * precursor / (1 * U + precursor),
                   publish_total=True)

@@ -21,6 +21,6 @@ class PropionylRelease(ThioesterHydrolysis):
 
 acid = cell.stock(peroxisome, "propionate", U)
 parts: tuple[Component, ...] = (
-    PropionylRelease(enzyme=active, substrate=propionyl, acid=acid, coa=coa),
+    PropionylRelease(enzyme=active, substrate=propionyl, acid=acid, coa=coa).named("propionate_propionylrelease"),
 )
 start: dict[Stock, Quantity] = {acid: 0 * U}

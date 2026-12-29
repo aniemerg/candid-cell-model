@@ -33,5 +33,5 @@ class WriterAssembly(Component):
 
 writer = cell.stock(nucleus, "unassembled_mettl1", U)
 reader = cell.stock(nucleus, "unassembled_wdr4", U)
-parts: tuple[Component, ...] = (WriterAssembly(writer=writer, reader=reader, pair=active),)
+parts: tuple[Component, ...] = (WriterAssembly(writer=writer, reader=reader, pair=active).named("wdr4_writerassembly"),)
 start: dict[Stock, Quantity] = {writer: 0 * U, reader: 0 * U}

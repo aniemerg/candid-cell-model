@@ -50,7 +50,7 @@ class PumDecay(Component):
 
 
 parts: tuple[Component, ...] = (
-    translate, PumCapture(cap=message, partner=factor, occupied=bound),
+    translate, PumCapture(cap=message, partner=factor, occupied=bound).named("pum2_pumcapture"),
     PumDecay(message=message, bound=bound, factor=factor, committed=committed, free=tr.free, engaged=engaged),
     Access(pool=message).named("dcun1d3_access"), Access(pool=bound).named("pum2_dcun1d3_access"),
     decay.Decapping(enzyme=decay.dcp2, capped=committed, body=decay.body, cap=decay.cap).named("dcun1d3_decapping"),

@@ -48,7 +48,7 @@ cldn8, cldn4, complexed, lumen = (
     )
 )
 parts: tuple[Component, ...] = (
-    Recruitment(scaffold=cldn8, pore=cldn4, pair=complexed),
+    Recruitment(scaffold=cldn8, pore=cldn4, pair=complexed).named("cldn8_recruitment"),
     DuctChloride(channels=complexed, docked=docked, linked=linked, lumen=lumen, serosa=chloride_out),
     *(part for protein in (cldn4, cldn8) for part in (
         synthesis(protein, 0 * U / T, source="Optional collecting duct pulse."),

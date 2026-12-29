@@ -42,7 +42,6 @@ free, pair, occupied = (
 parts: tuple[Component, ...] = (
     Access(pool=pair).named("ppih_prpf18_access"),
     Access(pool=occupied).named("prpf18_c_star_access"),
-    Access(pool=late.slu7).named("slu7_ligation_access"),
     # Match PRPF4 association scale and 4 T residence.
     CapPartner(cap=early.free, partner=free, occupied=pair, association=1 / (U * T),
                dissociation=0.25 / T).named("prpf18_ppih_capture"),

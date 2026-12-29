@@ -14,6 +14,7 @@ from runs.contributions.l02_sacs import soluble
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l04_hub_lc1 import nefm as medium
 
 
 class NeurofilamentPacking(Component):
@@ -29,9 +30,7 @@ class NeurofilamentPacking(Component):
                      per_cycle=[spend(2, pair), form(1, packed)], publish_extent=True)
 
 
-medium, pair, packed = states = tuple(cell.stock(cytosol, name, U) for name in (
-    "soluble_nefm", "nefl_nefm_dimer", "nefl_nefm_packed_tetramers",
-))
+pair, packed = states = tuple(cell.stock(cytosol, name, U) for name in ("nefl_nefm_dimer", "nefl_nefm_packed_tetramers"))
 parts: tuple[Component, ...] = (
     SkaPairing(first=soluble, second=medium, pair=pair, off=0.25 / T).named("nefl_nefm_pairing"),
     Access(pool=pair).named("nefl_nefm_dimer_access"),

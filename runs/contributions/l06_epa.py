@@ -10,6 +10,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_elovl2 import epa
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l05_acsl4_epa import acid
 
 
 class EpaRelease(OleoylHydrolysis):
@@ -28,11 +29,10 @@ class EpaActivation(ligase.ArachidonateActivation):
     )
 
 
-acid = cell.stock(cytosol, "eicosapentaenoate", U)
 parts: tuple[Component, ...] = (
     EpaRelease(enzyme=active, ester=epa, acid=acid, free=ligase.coa),
     EpaActivation(enzyme=ligase.active, acid=acid, free=ligase.coa, acyl=epa,
-                  atp=ligase.atp_c, amp=ligase.amp, ppi=ligase.ppi),
+                  atp=ligase.atp_c, amp=ligase.amp, ppi=ligase.ppi).named("epa_epaactivation"),
     Access(pool=epa).named("cytosolic_epa_coa_access"),
 )
-start: dict[Stock, Quantity] = {acid: 0 * U}
+start: dict[Stock, Quantity] = {}

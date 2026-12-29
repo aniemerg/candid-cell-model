@@ -29,8 +29,6 @@ class HistidineHydroxylation(Component):
     keto: Stock = reads_amount(U)
     succinate: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(precursor, capacity=ceiling * precursor, grant=proportional)
     activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
     mark = cycle(rate=activity * enzyme * precursor * keto * oxygen,
                  per_cycle=[move(1, precursor, marked), move(1, keto, succinate),

@@ -41,7 +41,7 @@ free, local, proximal = states = tuple(cell.stock(cytosol, name, U) for name in 
     "available_eipr1", "granule_eipr1_earp", "tgn_proximal_mature_insulin"))
 parts: tuple[Component, ...] = (
     Access(pool=earp).named("earp_cargo_choice"),
-    GranuleRecruitment(first=free, second=earp, pair=local),
+    GranuleRecruitment(first=free, second=earp, pair=local).named("eipr1_granulerecruitment"),
     CargoRetention(tether=local, proximal=proximal, retained=cargo),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

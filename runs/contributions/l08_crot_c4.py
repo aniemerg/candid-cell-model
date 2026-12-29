@@ -11,6 +11,8 @@ carrier totals. A pulse of ester can reverse the net transfer.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l10_crot import active, carnitine, coa, peroxisome
 from runs.nuclear_inventory import cell
+from runs.contributions.l08_cact_c4 import butyryl
+from runs.contributions.l08_cact_c4 import lumen as ester
 
 
 class ShortCrot(Component):
@@ -31,9 +33,7 @@ class ShortCrot(Component):
                     per_cycle=[move(1, free, donor), move(1, ester, carrier)], publish_extent=True)
 
 
-butyryl = cell.stock(peroxisome, "butyryl_coa", U)
-ester = cell.stock(peroxisome, "butyrylcarnitine", U)
 parts: tuple[Component, ...] = (
     ShortCrot(enzyme=active, donor=butyryl, free=coa, carrier=carnitine, ester=ester),
 )
-start: dict[Stock, Quantity] = {butyryl: 0 * U, ester: 0 * U}
+start: dict[Stock, Quantity] = {}

@@ -14,6 +14,8 @@ from runs.contributions.l08_taut import inside
 from runs.contributions.l10_aldh9a1 import active, tmabal, apal, reaction
 from runs.contributions.l10_grhpr import alcohol
 from runs.contributions.l10_xylulose1p import aldehyde
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
 
 
 class CytosolicGlycolate(Component):

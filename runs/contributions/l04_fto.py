@@ -37,7 +37,7 @@ reaction = RNAOxidation(
     succinate=carbon.succinate, gas=carbon.gas, released=released,
 )
 parts: tuple[Component, ...] = (
-    reaction, MarkedAccess(available=wmm.tagged),
+    reaction, 
     synthesis(active, 0.1 * U / T, source="Effective nuclear FTO delivery."),
     degradation(active, 0.1 / T, source="Assume 10 T replacement like WMM."),
 )

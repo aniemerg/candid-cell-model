@@ -47,7 +47,7 @@ product = cell.stock(matrix, "2_methyl_3_hydroxybutyryl_coa", U)
 reaction = BranchedOxidation(
     enzyme=active, substrate=precursor, acceptor=oxidized, reduced=radical,
     tiglyl=tiglyl, hydratase=echs1, product=product,
-)
+).named("acadsb_branchedoxidation")
 supply = synthesis(active, 0.05 * U / T, source="Effective FAD loading and matrix import at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assumed 20 T lifetime exceeds short acyl pulse.")
 parts: tuple[Component, ...] = (reaction, supply, loss)

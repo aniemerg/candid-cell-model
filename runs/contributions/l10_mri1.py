@@ -36,7 +36,7 @@ active = cell.stock(cytosol, "active_mri1", U)
 apip = cell.stock(cytosol, "active_apip", U)
 ketose = cell.stock(cytosol, "methylthioribulose_1_phosphate", U)
 route = MethylthioSalvage(isomerase=active, dehydratase=apip, aldose=mtr1p, ketose=ketose,
-                          diketo=precursor)
+                          diketo=precursor).named("mri1_methylthiosalvage")
 parts: tuple[Component, ...] = (
     route,
     *(part for enzyme in (active, apip) for part in (

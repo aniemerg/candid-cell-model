@@ -59,7 +59,7 @@ gef = cell.stock(cytosol, "available_arhgef2", U)
 held = cell.stock(cytosol, "capn6_lattice_arhgef2", U)
 parts: tuple[Component, ...] = (
     LatticeRetention(cap=cap, polymer=polymer, protected=protected, gef=gef, held=held,
-                     rho=signal, inactive=inactive, active=rac, donor=gtp, released=gdp),
+                     rho=signal, inactive=inactive, active=rac, donor=gtp, released=gdp).named("capn6_latticeretention"),
     synthesis(gef, 0 * U / T, source="Optional GEF-H1 pulse."),
     degradation(gef, 0.05 / T, source="Assume 20 T free lifetime, ten binding intervals."),
 )

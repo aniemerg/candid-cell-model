@@ -5,7 +5,10 @@ energy-stress pulse. Use a separate cytosol-facing membrane cohort,
 excluding MPR carriers. Hepatocyte total copies do not constrain this
 fraction. Keep the active ULK1 unit intact as an S555-ready proxy.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l09_ulk import kinase, atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,10 +49,22 @@ scaffold = cell.stock(cytosol, "ulk1_rab9a_ps179_ripk1", U)
 marked = cell.stock(cytosol, "released_rab9a_ps179", U)
 # Compare Beclin priming as Rab9 pulse varies. Include pair and scaffold
 # in both ULK1 and Rab9 totals and scaffold in RIPK1. Only free RIPK1 turns over.
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     synthesis(rip, 0.1 * U / T, source="Assume replacement balancing 1 U free RIPK1."),
     degradation(rip, 0.1 / T, source="Borrow ULK relaxation scale for free adaptor."),
     Rab9Scaffold(ulk=kinase, rab=rab, atp=atp_c, adp=adp_c, pair=pair,
                  rip=rip, scaffold=scaffold, marked=marked),
+    SharedDraw(pool=rip).named("cytosol_available_ripk1_shared_draw"),
 )
 start: dict[Stock, Quantity] = {rab: 0 * U, pair: 0 * U, rip: 1 * U, scaffold: 0 * U, marked: 0 * U}

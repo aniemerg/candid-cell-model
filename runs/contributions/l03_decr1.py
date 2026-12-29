@@ -51,7 +51,7 @@ parts: tuple[Component, ...] = (
     LcadEntry(active=lcad, donor=c10, enoyl=diene, oxidized=ref.oxidized,
               radical=ref.radical).named("lcad_n6_c10"),
     DieneReturn(reductase=active, isomerase=eci1, diene=diene, three=three,
-                two=target, donor=nadph, spent=nadp),
+                two=target, donor=nadph, spent=nadp).named("decr1_dienereturn"),
     synthesis(active, 0.05 * U / T, source="Assume balanced unit matrix DECR1 delivery."),
     degradation(active, 0.05 / T, source="Borrow ECI1 20 T lifetime."),
 )

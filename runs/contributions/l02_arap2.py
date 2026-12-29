@@ -6,7 +6,10 @@ l06_tek surface lipid pool and one lipid per recruited equivalent.
 Conserve lipid during reversible recruitment. No inferred RhoA
 turnover or specific adhesion phenotype.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l06_tek import pip3
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -43,5 +46,17 @@ mobile = cell.stock(cytosol, "mobile_arf6_gdp", U)
 route = ArfSixReset(free=free, lipid=pip3, local=local, active=active, mobile=mobile, pi=phosphate_c)
 supply = synthesis(free, 0 * U / T, source="Supply a selected free ARAP2 pulse only.")
 loss = degradation(free, 0.1 / T, source="Assume 10 T mean lifetime when unbound.")
-parts: tuple[Component, ...] = (route, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route, supply, loss,
+    SharedDraw(pool=free).named("cytosol_free_arap2_shared_draw"))
 start: dict[Stock, Quantity] = {free: 0 * U, local: 0 * U, active: 1 * U, mobile: 0 * U}

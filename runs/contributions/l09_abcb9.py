@@ -55,7 +55,7 @@ plbd1 = cell.stock(lysosome, "active_plbd1", U)
 residual = cell.stock(lysosome, "plbd1_shortened_peptides", U)
 parts: tuple[Component, ...] = (
     PeptideImport(dimer=dimer, peptide=peptide, imported=imported, plbd1=plbd1,
-                  residual=residual, leucine=lumen, atp=atp_c, adp=adp_c, pi=phosphate_c),
+                  residual=residual, leucine=lumen, atp=atp_c, adp=adp_c, pi=phosphate_c).named("abcb9_peptideimport"),
     synthesis(plbd1, 0.1 * U / T, source="Assume 1 U mature luminal enzyme at balance."),
     degradation(plbd1, 0.1 / T, source="Borrow local 10 T lifetime pending turnover data."),
     synthesis(dimer, 0.1 * U / T, source="Assume dimer delivery matching SLC38A9."),

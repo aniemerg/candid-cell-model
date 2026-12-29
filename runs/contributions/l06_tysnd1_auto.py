@@ -36,6 +36,6 @@ pair, cleared = (cell.stock(peroxisome, name, U) for name in (
     "tysnd1_fragment_pairs", "digested_tysnd1_equivalents",
 ))
 parts: tuple[Component, ...] = (
-    SelfProcessing(enzyme=active, pair=pair, protease=lon, fuel=atp, spent=adp, cleared=cleared),
+    SelfProcessing(enzyme=active, pair=pair, protease=lon, fuel=atp, spent=adp, cleared=cleared).named("tysnd1_auto_selfprocessing"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, cleared: 0 * U}

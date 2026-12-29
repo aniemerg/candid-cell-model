@@ -61,7 +61,7 @@ parts: tuple[Component, ...] = (
     Exchange(outer=d.dc, inner=dc, entry=1 / T).named("dc_pore_exchange"),
     NuclearSalvage(enzyme=active, nucleoside=dc, product=d.dcmp,
                    guanosine=d.dg, monophosphate=d.dgmp,
-                   atp=d.atp_c, adp=d.adp_c, utp=d.utp, udp=d.udp),
+                   atp=d.atp_c, adp=d.adp_c, utp=d.utp, udp=d.udp).named("nuclear_dck_nuclearsalvage"),
     d.Access(pool=d.active).named("dck_cytosol_access"),
     d.Access(pool=active).named("dck_nucleus_access"),
     d.Access(pool=dc).named("dc_nucleus_access"),

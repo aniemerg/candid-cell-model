@@ -10,6 +10,7 @@ from runs.contributions.l10_dusp7 import active
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
+from runs.contributions.l12_dusp1 import marked as local
 
 
 class NuclearErkReset(Component):
@@ -29,8 +30,6 @@ class NuclearErkReset(Component):
     enzyme: Stock = reads_amount(U)
     enhanced: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
-    substrate_access = share(bulk, capacity=ceiling * bulk, grant=proportional)
-    local_access = share(local, capacity=ceiling * local, grant=proportional)
     enzyme_access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
     factor_access = share(scaffold, capacity=ceiling * scaffold, grant=proportional)
     transit = parameter(0.5 / T, nonnegative=True)
@@ -48,10 +47,8 @@ class NuclearErkReset(Component):
                   per_cycle=[move(1, local, residual), form(1, pi)], publish_extent=True)
 
 
-vrk3, vhr, enhanced, local, residual = (
-    cell.stock(nucleus, name, U) for name in (
-        "free_vrk3", "free_dusp3", "vrk3_dusp3", "doubly_phosphorylated_erk2", "erk2_pthr_only",
-    )
+vrk3, vhr, enhanced, residual = (
+    cell.stock(nucleus, name, U) for name in ("free_vrk3", "free_dusp3", "vrk3_dusp3", "erk2_pthr_only")
 )
 route = NuclearErkReset(bulk=active, local=local, residual=residual, pi=phosphate_c,
                         scaffold=vrk3, enzyme=vhr, enhanced=enhanced)
@@ -62,4 +59,4 @@ parts: tuple[Component, ...] = (
         degradation(protein, 0.05 / T, source="Assume 20 T lifetime when free."),
     )),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (vrk3, vhr, enhanced, local, residual)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (vrk3, vhr, enhanced, residual)}

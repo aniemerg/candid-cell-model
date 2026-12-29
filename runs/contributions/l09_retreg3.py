@@ -55,7 +55,6 @@ parts: tuple[Component, ...] = (
                       recruitment=0.1 / (U * T)),
     CollagenPartition(tubules=immature, clusters=fam134a, fragments=fragment,
                       recruitment=0.1 / (U * T)).named("retreg2_capture"),
-    Access(pool=immature).named("fam134_collagen_access"),
     PatchDigestion(enzyme=proteases, cargo=delivered, products=products),
     ph.Expansion(catalyst=ph.active, cargo=fragment, charged=ph.charged,
                  lipid=ph.lipid, closed=rim).named("retreg3_expansion"),

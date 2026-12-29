@@ -31,7 +31,7 @@ class BlocAssembly(Component):
 hps1 = cell.stock(cytosol, "free_hps1", U)
 hps4 = cell.stock(cytosol, "free_hps4", U)
 parts: tuple[Component, ...] = (
-    BlocAssembly(first=hps1, fourth=hps4, assembled=bloc3),
+    BlocAssembly(first=hps1, fourth=hps4, assembled=bloc3).named("hps1_blocassembly"),
     Access(pool=hps1).named("hps1_access"),
     Access(pool=hps4).named("hps4_access"),
     *(synthesis(p, 0 * U / T, source="Finite supplementary subunit pulse.") for p in (hps1, hps4)),

@@ -41,7 +41,6 @@ parts: tuple[Component, ...] = (
            er=er_ps, patch=patch).named("wipi1_tether"),
     Access(pool=active).named("atg2a_access"),
     Access(pool=wipi1).named("wipi1_access"),
-    Access(pool=patch).named("phagophore_ps_exchange_access"),
     synthesis(wipi1, 0.1 * U / T, source="Assume supply equal to ATG2A."),
     degradation(wipi1, 0.1 / T, source="Borrow free ATG2A lifetime."),
 )

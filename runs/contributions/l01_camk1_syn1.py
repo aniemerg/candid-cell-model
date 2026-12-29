@@ -47,6 +47,6 @@ marked = cell.stock(cytosol, "syn1_pser9", U)
 bundle = cell.stock(cytosol, "syn1_pser9_actb_bundle", U)
 parts: tuple[Component, ...] = (
     SiteOne(enzyme=active, free=syn, marked=marked, bundle=bundle, actin=filament,
-            atp=atp_c, adp=adp_c),
+            atp=atp_c, adp=adp_c).named("camk1_syn1_siteone"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, bundle: 0 * U}

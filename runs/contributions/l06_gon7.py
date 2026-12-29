@@ -30,7 +30,6 @@ class Gon7Assembly(Component):
     residual = parameter((2 / 3) / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     carriers = share(substrate, capacity=limit * substrate, grant=proportional)
-    donors = share(donor, capacity=limit * donor, grant=proportional)
     assemble = cycle(rate=binding * core * gon7,
                      per_cycle=[move(1, core, pentamer), spend(1, gon7)], publish_extent=True)
     basal = cycle(rate=residual * core * substrate * donor,

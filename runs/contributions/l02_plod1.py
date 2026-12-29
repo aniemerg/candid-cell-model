@@ -9,7 +9,8 @@ the later LOX telopeptide substrate. No requirement for modification
 to permit secretion.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share,
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional,
+    reads_amount, share, spend,
 )
 from runs.contributions.l02_colgalt1 import active as colgalt1
 from runs.contributions.l02_fkbp10 import immature

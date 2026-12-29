@@ -11,7 +11,10 @@ release so the two matrix cohorts compete on equal terms for nidogen.
 Count one beta and one gamma in each intermediate, alpha from trimer
 onward and one linker per retained trimer."""
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow
@@ -61,7 +64,19 @@ reaction = Laminin211(
     retained=retained,
     nidogen=nidogen,
 )
-parts: tuple[Component, ...] = (reaction, )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (reaction,
+    SharedDraw(pool=beta).named("cytosol_er_lamb1_shared_draw"), )
 start: dict[Stock, Quantity] = {
     alpha: 0 * U,
     beta: 0 * U,

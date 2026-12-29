@@ -55,7 +55,7 @@ adaptor = cell.stock(cytosol, "available_gabarap", U)
 first = cell.stock(cytosol, "kif5a_gabarap_cpx2167", U)
 second = cell.stock(cytosol, "kif5a_gabarap_cpx8721", U)
 parts: tuple[Component, ...] = (
-    MotorAccess(motor=motor, adaptor=adaptor),
+    MotorAccess(motor=motor, adaptor=adaptor).named("kif5a_motoraccess"),
     *(ReceptorTransit(motor=motor, adaptor=adaptor, waiting=route.golgi, carrier=carrier,
                       surface=route.closed, atp=atp_c, adp=adp_c, pi=phosphate_c).named(label)
       for route, carrier, label in ((a1, first, "kif5a_2167"), (a3, second, "kif5a_8721"))),

@@ -52,7 +52,6 @@ route = Sgk1Protection(kinase=active, free=ligase, adaptor=ywhab, held=protected
                        donor=atp_c, spent=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
-    Access(pool=ywhab).named("ywhab_access"),
     synthesis(active, 0 * U / T, source="Optional pulse of mature active kinase."),
     degradation(active, 0.1 / T, source="Borrow SGK3 mean lifetime of 10 T."),
 )

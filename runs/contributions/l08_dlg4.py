@@ -52,7 +52,7 @@ surface = cell.stock(cytosol, "unbound_surface_nr2b", U)
 retained = cell.stock(cytosol, "dlg4_retained_nr2b", U)
 internal = cell.stock(cytosol, "endosomal_nr2b", U)
 retention = PostsynapticRetention(delivered=distal, scaffold=dlg4, exposed=surface,
-                                  bound=retained, internal=internal)
+                                  bound=retained, internal=internal).named("dlg4_postsynapticretention")
 recycling = EndocyticRecycling(inside=internal, exposed=surface).named("nr2b_recycling")
 parts: tuple[Component, ...] = (retention, recycling)
 # Count retained once in each DLG4 and NR2B balance. Surface abundance

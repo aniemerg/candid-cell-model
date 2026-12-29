@@ -34,6 +34,6 @@ class RingExchange(Component):
 
 adaptor = cell.stock(cytosol, "rpap3_pih1d1_pair", U)
 complexed = cell.stock(cytosol, "r2tp_single_ring", U)
-binding = RingExchange(free=ring, adaptor=adaptor, complexed=complexed)
+binding = RingExchange(free=ring, adaptor=adaptor, complexed=complexed).named("ruvbl_ringexchange")
 parts: tuple[Component, ...] = (binding,)
 start: dict[Stock, Quantity] = {adaptor: 0 * U, complexed: 0 * U}

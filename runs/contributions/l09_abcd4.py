@@ -85,7 +85,7 @@ route = CobalaminExport(carrier=active, lumen=vitamin, exported=exported, atp=at
                         adp=adp_c, pi=phosphate_c, acceptor=acceptor, complexed=bound)
 parts: tuple[Component, ...] = (
     route, Access(pool=acceptor).named("mmachc_access"),
-    EscortDelivery(precursor=precursor, escort=escort, paired=paired, carrier=active),
+    EscortDelivery(precursor=precursor, escort=escort, paired=paired, carrier=active).named("abcd4_escortdelivery"),
     Access(pool=paired).named("lmbrd1_abcd4_access"),
     degradation(active, 0.1 / T, source="Retain previous 10 T lysosomal lifetime."),
     *(Access(pool=s).named(key) for s, key in (

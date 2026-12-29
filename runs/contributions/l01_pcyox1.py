@@ -31,8 +31,6 @@ class PrenylOxidation(Component):
     outside: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     export = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(gas, capacity=ceiling * gas, grant=proportional)
     cleave = cycle(
         rate=activity * enzyme * substrate * gas,
         per_cycle=[spend(1, substrate), spend(1, gas), form(1, amino), form(1, aldehyde), form(1, lumen)],

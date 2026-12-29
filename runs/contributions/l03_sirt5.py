@@ -4,7 +4,10 @@ charge-mimic activity motivate conditional inhibition. Neither
 human occupancy nor full inhibition is established by that assay.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l06_ldh4 import nad
 from runs.contributions.l06_nnmt import nicotinamide
 from runs.contributions.l10_gapdh import gapdh
@@ -39,11 +42,23 @@ blocked = cell.stock(cytosol, "malonyl_gapdh", U)
 acyl = cell.stock(cytosol, "o_malonyl_adp_ribose", U)
 route = Demalonylation(enzyme=active, blocked=blocked, active=gapdh, donor=nad,
                        released=nicotinamide, acyl=acyl)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Balance unit cytosolic SIRT5 supply."),
     degradation(active, 0.05 / T, source="Borrow active GAPDH lifetime of 20 T."),
     degradation(blocked, 0.05 / T, source="Assume equal loss for marked cohort with adduct."),
+    SharedDraw(pool=blocked).named("cytosol_malonyl_gapdh_shared_draw"),
 )
 # Replace half of initial GAPDH by blocked. Compare SIRT5 activity
 # at limiting NAD. Each recovery supplies one NNMT substrate but

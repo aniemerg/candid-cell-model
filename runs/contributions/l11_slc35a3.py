@@ -35,7 +35,7 @@ class GlcnacExchange(Component):
 
 
 active = cell.stock(cytosol, "golgi_active_slc35a3", U)
-route = GlcnacExchange(carrier=active, substrate=donor, incoming=lumen, counterion=counter, released=ump)
+route = GlcnacExchange(carrier=active, substrate=donor, incoming=lumen, counterion=counter, released=ump).named("slc35a3_glcnacexchange")
 supply = synthesis(active, 0 * U / T, source="Optional cohort beyond existing carrier capacity.")
 loss = degradation(active, 0.1 / T, source="Borrow SLC35A5 illustrative 10 T residence.")
 parts: tuple[Component, ...] = (route, supply, loss)

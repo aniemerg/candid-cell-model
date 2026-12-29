@@ -48,7 +48,7 @@ class RibitolSupply(Component):
 ribitol = cell.stock(cytosol, "free_ribitol", U)
 fggy = cell.stock(cytosol, "active_fggy", U)
 route = RibitolSupply(reductase=enzyme, kinase=fggy, ribose=ribose, polyol=ribitol,
-                      phosphorylated=substrate, reduced=nadph, oxidized=nadp, atp=atp_c, adp=adp_c)
+                      phosphorylated=substrate, reduced=nadph, oxidized=nadp, atp=atp_c, adp=adp_c).named("fggy_ribitolsupply")
 parts: tuple[Component, ...] = (
     route,
     synthesis(fggy, 0.05 * U / T, source="Assume balanced production at unit kinase."),

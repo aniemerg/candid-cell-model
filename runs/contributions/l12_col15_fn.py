@@ -23,6 +23,6 @@ class FibronectinCapture(FibulinContact):
 retained = cell.stock(cytosol, "intact_col15a1_fibronectin", U)
 parts: tuple[Component, ...] = (
     Access(pool=intact).named("intact_col15a1_access"),
-    FibronectinCapture(core=intact, partner=free, bound=retained),
+    FibronectinCapture(core=intact, partner=free, bound=retained).named("col15_fn_fibronectincapture"),
 )
 start: dict[Stock, Quantity] = {retained: 0 * U}

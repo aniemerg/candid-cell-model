@@ -58,7 +58,7 @@ nascent, acetylated, sys1, docked = (
     )
 )
 parts: tuple[Component, ...] = (
-    Acetylation(enzyme=natc, precursor=nascent, acetyl=donor, product=acetylated, spent=coa),
+    Acetylation(enzyme=natc, precursor=nascent, acetyl=donor, product=acetylated, spent=coa).named("sys1_acetylation"),
     SysRecruitment(sites=sys1, soluble=acetylated, docked=docked, active=upstream,
                    donor=gtp, displaced=gdp, pi=phosphate_c),
 )

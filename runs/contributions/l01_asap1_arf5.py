@@ -31,8 +31,6 @@ class Arf5GAP(Component):
     bound: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(active, capacity=limit * active, grant=proportional)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     hydrolysis = parameter(1 / (U * T), nonnegative=True)

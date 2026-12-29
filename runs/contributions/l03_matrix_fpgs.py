@@ -91,7 +91,6 @@ parts: tuple[Component, ...] = (
     MatrixLigation(enzyme=active, donor=glutamate, one=dhf, two=two, three=three, four=four,
                    f1=formyl, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6, f7=f7,
                    five=five, six=six, seven=seven, atp=atp_m, adp=adp_m, pi=phosphate),
-    Access(pool=formyl).named("matrix_ten_formyl_thf_access"),
     synthesis(active, 0.05 * U / T, source="Assume balanced import at one U matrix sites."),
     degradation(active, 0.05 / T, source="Borrow cytosolic FPGS free lifetime."),
 )

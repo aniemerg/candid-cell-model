@@ -64,6 +64,18 @@ sec22b = cell.stock(cytosol, "available_sec22b", U)
 complete = cell.stock(cytosol, "bet1_complete_sets", U)
 assembly = EarlySecretorySnares(bet1=free, partners=partners, q=q, sec22b=sec22b, complete=complete)
 arrival = GolgiEntry(sets=complete, cargo=outbound)
-parts: tuple[Component, ...] = (assembly, arrival)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (assembly, arrival,
+    SharedDraw(pool=q).named("cytosol_early_secretory_q_set_shared_draw"))
 # Synthetic synchronized assembly from one equivalent of each partner.
 start: dict[Stock, Quantity] = {free: 1 * U, partners: 1 * U, q: 0 * U, sec22b: 1 * U, complete: 0 * U}

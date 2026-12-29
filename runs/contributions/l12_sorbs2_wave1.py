@@ -41,6 +41,6 @@ held = cell.stock(cytosol, "nargbp2_wave1_complex", U)
 parts: tuple[Component, ...] = (
     ArgBinding(first=free, second=wrc, pair=held).named("nargbp2_wave1"),
     Access(pool=held).named("nargbp2_wave1_access"),
-    ScaffoldPartition(mobile=free, pair=pair, held=held, rac=active, product=engaged),
+    ScaffoldPartition(mobile=free, pair=pair, held=held, rac=active, product=engaged).named("sorbs2_wave1_scaffoldpartition"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, held: 0 * U}

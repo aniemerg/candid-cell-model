@@ -51,6 +51,18 @@ folding = NoaFolding(factor=noa, client=client, bound=bound, partner=mt.factor,
                      joint=joint, downstream=mt.bound)
 supply = synthesis(noa, 0.025 * U / T, source="Assume balanced import at 0.25 U free NOA1.")
 loss = degradation(noa, 0.1 / T, source="Borrow l06_mterf4 free protein lifetime of 10 T.")
-parts: tuple[Component, ...] = (folding, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (folding, supply, loss,
+    SharedDraw(pool=noa).named("mitochondrial_matrix_active_noa1_shared_draw"))
 # Match the illustrative METTL17 capacity. No extra particles until supplied.
 start: dict[Stock, Quantity] = {noa: 0.25 * U, client: 0 * U, bound: 0 * U, joint: 0 * U}

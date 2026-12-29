@@ -35,6 +35,6 @@ pit = cell.stock(cytosol, "numb_p120_cdh1_ctnnb1_pit", U)
 vesicle = cell.stock(cytosol, "internal_p120_cdh1_ctnnb1", U)
 parts: tuple[Component, ...] = (
     Access(pool=numb).named("numb_p72_access"),
-    CadherinEntry(adaptor=numb, surface=sites, pit=pit, vesicle=vesicle),
+    CadherinEntry(adaptor=numb, surface=sites, pit=pit, vesicle=vesicle).named("numb_cadherinentry"),
 )
 start: dict[Stock, Quantity] = {pit: 0 * U, vesicle: 0 * U}

@@ -349,7 +349,7 @@ route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bic
                       tcdca_bath=tcdca_in, tcdca_acid=tcdca,
                       gcdca_bath=gcdca_in, gcdca_acid=gcdca,
                       tdca_bath=tdca_in, tdca_acid=tdca,
-                      ga_bath=gca_in, ga_acid=gca, ca_bath=ca_in, ca_acid=cholate)
+                      ga_bath=gca_in, ga_acid=gca, ca_bath=ca_in, ca_acid=cholate).named("oatp1b1_pigmentcapture")
 parts: tuple[Component, ...] = (
     route,
     Access(pool=dheas_out).named("external_dheas_access"),

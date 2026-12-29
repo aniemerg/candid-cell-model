@@ -69,7 +69,7 @@ free, er, bound, bulk, outbound, selected, traveling, arrived, golgi, outside = 
 empty, one, pair = (cell.stock(cytosol, name, U) for name in (
     "golgi_unloaded_yipf6", "golgi_yipf1", "golgi_yipf1_yipf6"))
 parts: tuple[Component, ...] = (
-    GolgiRetention(first=one, second=empty, pair=pair, off=0.2 / T),
+    GolgiRetention(first=one, second=empty, pair=pair, off=0.2 / T).named("yipf6_golgiretention"),
     Access(pool=empty).named("golgi_yipf6_access"),
     FgfSorting(receptor=free, empty=empty, cargo=er, bound=bound, arrived=arrived, golgi=golgi),
     coat.Budding(cargo=er, capacity=coat.free, loaded=bulk, outbound=outbound, arrived=golgi).named("fgf21_bulk"),

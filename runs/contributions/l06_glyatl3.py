@@ -35,7 +35,7 @@ class OleoylTransfer(Component):
 active = cell.stock(cytosol, "active_glyatl3", U)
 amide = cell.stock(cytosol, "n_oleoylglycine", U)
 parts: tuple[Component, ...] = (
-    OleoylTransfer(enzyme=active, acyl=oleoyl, amino=glycine, product=amide, cofactor=coa),
+    OleoylTransfer(enzyme=active, acyl=oleoyl, amino=glycine, product=amide, cofactor=coa).named("glyatl3_oleoyltransfer"),
     synthesis(active, 0 * U / T, source="Optional cytosol-accessible human cohort."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime as for GLYAT."),
 )

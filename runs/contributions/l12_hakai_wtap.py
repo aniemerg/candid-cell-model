@@ -37,7 +37,6 @@ hakai = cell.stock(nucleus, "nuclear_hakai_units", U)
 held = cell.stock(nucleus, "hakai_wtap_virma_before_mettl", U)
 parts: tuple[Component, ...] = (
     Access(pool=scaffold).named("wtap_virma_partition"),
-    Access(pool=catalytic).named("mettl3_14_partition"),
     HakaiAssembly(accessory=scaffold, hakai=hakai, held=held, pair=catalytic, ready=ready),
 )
 start: dict[Stock, Quantity] = {hakai: 0 * U, held: 0 * U}

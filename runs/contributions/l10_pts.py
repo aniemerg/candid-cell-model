@@ -11,7 +11,9 @@ through each occupied site. Include both occupied pools alongside free
 and GFRP-bound sites. Assume only free sites retire or bind regulator.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend,
+)
 from runs.contributions.l05_lss import formate
 from runs.contributions.l05_spr import precursor
 from runs.contributions.l09_prune1 import p3

@@ -47,7 +47,7 @@ rgmb, pair, bridge = (cell.stock(cytosol, name, U) for name in (
     "surface_rgmb", "neo1_rgmb", "bmp2_two_neo1_rgmb"))
 parts: tuple[Component, ...] = (
     Precontact(first=neo, second=rgmb, pair=pair, off=1 / T),
-    DimerPresentation(pair=pair, ligand=bmp2, bridge=bridge, receptor=free, active=bound),
+    DimerPresentation(pair=pair, ligand=bmp2, bridge=bridge, receptor=free, active=bound).named("rgmb_dimerpresentation"),
     Access(pool=pair).named("rgmb_pair_access"),
     Access(pool=bridge).named("rgmb_bridge_access"),
 )

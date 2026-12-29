@@ -36,7 +36,7 @@ adaptor, active, tagged, busy, products = states = tuple(cell.stock(cytosol, lab
     "available_daam2", "daam2_nedd4", "tagged_gsn", "proteasome_gsn", "gsn_peptide_equivalents",
 ))
 parts: tuple[Component, ...] = (
-    DaamRecruitment(receptor=adaptor, sites=nedd4, occupied=active),
+    DaamRecruitment(receptor=adaptor, sites=nedd4, occupied=active).named("daam2_gsn_daamrecruitment"),
     Access(pool=gsn).named("cytosolic_gelsolin_access"),
     Tagging(ligase=active, donor=donor, client=gsn, tagged=tagged).named("tag_gsn"),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_gsn"),

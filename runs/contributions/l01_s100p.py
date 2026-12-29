@@ -37,6 +37,6 @@ tail = cell.stock(cytosol, "myh9_exposed_tail", U)
 occupied = cell.stock(cytosol, "myh9_s100p_dimer", U)
 parts: tuple[Component, ...] = (
     Access(pool=sensor).named("s100p_dimer_access"),
-    TailCapture(ca=calcium, dimer=sensor, site=tail, bound=occupied),
+    TailCapture(ca=calcium, dimer=sensor, site=tail, bound=occupied).named("s100p_tailcapture"),
 )
 start: dict[Stock, Quantity] = {tail: 0 * U, occupied: 0 * U}

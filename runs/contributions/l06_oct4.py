@@ -49,7 +49,7 @@ message, occupied, engaged, loaded, dhx9 = (cell.stock(cytosol, key, U) for key 
 oct4 = cell.stock(nucleus, "free_oct4a", U)
 parts: tuple[Component, ...] = (
     AssistedInitiation(factor=lin.factor, message=message, occupied=occupied, helicase=dhx9,
-                       ribosome=tr.free, engaged=engaged, atp=atp_c, adp=adp_c, pi=phosphate_c),
+                       ribosome=tr.free, engaged=engaged, atp=atp_c, adp=adp_c, pi=phosphate_c).named("oct4_assistedinitiation"),
     lin.Access(pool=occupied).named("lin28a_oct4_access"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=oct4).named("translate_oct4"),
     tr.Translation(message=occupied, free=tr.free, engaged=loaded, product=oct4).named("translate_bound_oct4"),

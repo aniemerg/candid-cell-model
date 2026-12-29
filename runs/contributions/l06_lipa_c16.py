@@ -34,7 +34,6 @@ bound = cell.stock(cytosol, "msr1_oxldl_c16", U)
 ester = cell.stock(ldl.lysosome, "cholesteryl_palmitate", U)
 parts: tuple[Component, ...] = (
     ldl.Scavenging(particle=particle, receptor=ldl.receptor, bound=bound, ester=ester).named("msr1_c16"),
-    Access(pool=ldl.receptor).named("surface_msr1_access"),
     Access(pool=bound).named("msr1_c16_access"),
     PalmitateSalvage(enzyme=ldl.lipa, substrate=ester, sterol=ldl.sterol, acid=lipid),
 )

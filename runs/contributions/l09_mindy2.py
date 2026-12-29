@@ -6,7 +6,10 @@ versus endo cleavage. Use the five-unit chain itself as the substrate.
 No particular endogenous protein is assumed to carry such a chain.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions.l09_uba6 import ubiquitin
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -35,11 +38,23 @@ class Trimming(Component):
 active = cell.stock(nucleus, "active_mindy2", U)
 penta = cell.stock(nucleus, "k48_pentaubiquitin", U)
 tetra = cell.stock(nucleus, "k48_tetraubiquitin", U)
-trimming = Trimming(active=active, penta=penta, tetra=tetra, free=ubiquitin)
+trimming = Trimming(active=active, penta=penta, tetra=tetra, free=ubiquitin).named("mindy2_trimming")
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     trimming,
     synthesis(active, 0.1 * U / T, source="Assume replacement at unit active enzyme."),
     degradation(active, 0.1 / T, source="Borrow UCHL3 synthetic 10 T lifetime."),
+    SharedDraw(pool=tetra).named("nucleus_k48_tetraubiquitin_shared_draw"),
 )
 # For a pentamer pulse count 5*penta + 4*tetra + cut.extent before
 # pooling monomers for UCHL1 retention, UBA6 and nuclear RAD6A use.

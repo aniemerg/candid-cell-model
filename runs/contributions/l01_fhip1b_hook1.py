@@ -43,7 +43,6 @@ hook = next(s for s in assembly.start if s.key.endswith(".available_hook1_dimer"
 active = cell.stock(cytosol, "fts_fhip1b_hook1", U)
 loaded = cell.stock(cytosol, "fts_fhip1b_hook1_motor_cargo", U)
 parts: tuple[Component, ...] = (
-    Access(pool=hook).named("hook1_dimer_access"),
     assembly.HookCommitment(core=pair, adaptor=hook, active=active).named("hook1_fhip1b_commitment"),
     EarlyEndosomeLoading(cargo=cargo, adaptor=active, motor=dynein, scaffold=dynactin, occupied=loaded),
     EarlyEndosomeArrival(occupied=loaded, adaptor=active, motor=dynein, scaffold=dynactin,

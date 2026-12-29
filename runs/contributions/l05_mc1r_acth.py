@@ -49,7 +49,6 @@ reaction = CorticotropinCapture(
 )
 parts: tuple[Component, ...] = (reaction, 
     Access(pool=mc1r).named("mc1r_access"),
-    Access(pool=ligand).named("outside_acth_access"),
 )
 start: dict[Stock, Quantity] = {
     held: 0 * U,

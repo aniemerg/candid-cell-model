@@ -36,7 +36,7 @@ class RingOpening(Component):
 
 
 active = cell.stock(cytosol, "active_haao", U)
-reaction = RingOpening(sites=active, substrate=product, gas=oxygen, opened=acms)
+reaction = RingOpening(sites=active, substrate=product, gas=oxygen, opened=acms).named("haao_ringopening")
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),

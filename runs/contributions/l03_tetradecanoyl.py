@@ -19,7 +19,6 @@ parts: tuple[Component, ...] = (
     AcylPassage(channel=carrier, enzyme=cpt2, outer=carnitine, inner=inner,
                 ec=ester_c, em=ester_m, free=coa, acyl=c14).named("c14_passage"),
     Access(pool=ester_m).named("matrix_tetradecanoylcarnitine_access"),
-    Access(pool=c14).named("matrix_tetradecanoyl_coa_access"),
 )
 # C16 shortening can now return C14 through CPT2, freeing one CoA
 # and withholding seven acetyl groups from full oxidation.

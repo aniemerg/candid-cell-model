@@ -39,7 +39,7 @@ states = tuple(cell.stock(cytosol, f"eef1a1_k79_me{i}", U) for i in range(4))
 bare, mono, di, tri = states
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, *states)}
 parts: tuple[Component, ...] = (
-    K79Transfer(enzyme=active, zero=bare, mono=mono, di=di, tri=tri, donor=sam, spent=sah),
+    K79Transfer(enzyme=active, zero=bare, mono=mono, di=di, tri=tri, donor=sam, spent=sah).named("eef1akmt1_k79transfer"),
     *(K79Exit(precursor=s, free=k318).named(f"eef1a1_k79_exit_{i}") for i, s in enumerate(states)),
     *(RemodelerAccess(pool=s).named(f"eef1a1_k79_access_{i}") for i, s in enumerate(states[:3])),
     pt.synthesis(active, 0 * U / T, source="Optional EEF1AKMT1 pulse."),

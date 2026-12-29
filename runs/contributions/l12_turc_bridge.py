@@ -34,6 +34,6 @@ class AccessoryReservation(Component):
 mzt1 = cell.stock(cytosol, "free_mzt1", U)
 mzt2 = cell.stock(cytosol, "mzt2a_b_ring_sets", U)
 parts: tuple[Component, ...] = (
-    AccessoryReservation(actin=actb_protein, mzt1=mzt1, mzt2=mzt2, ready=accessory),
+    AccessoryReservation(actin=actb_protein, mzt1=mzt1, mzt2=mzt2, ready=accessory).named("turc_bridge_accessoryreservation"),
 )
 start: dict[Stock, Quantity] = {mzt1: 0 * U, mzt2: 0 * U}

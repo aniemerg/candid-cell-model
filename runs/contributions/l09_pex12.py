@@ -42,7 +42,7 @@ pex2, pex10, pex12, channel, dock = (
     for name in ("free_pex2", "free_pex10", "free_pex12", "ring_channel", "free_pex13_14")
 )
 parts: tuple[Component, ...] = (
-    ChannelAssembly(pex2=pex2, pex10=pex10, pex12=pex12, channel=channel, dock=dock, site=available),
+    ChannelAssembly(pex2=pex2, pex10=pex10, pex12=pex12, channel=channel, dock=dock, site=available).named("pex12_channelassembly"),
     Access(pool=channel).named("pex_ring_channel_access"),
 )
 # Stable structural subunits over a short assembly pulse.

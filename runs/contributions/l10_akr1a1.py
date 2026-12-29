@@ -39,6 +39,6 @@ class TrioseExchange(Component):
 
 
 route = TrioseExchange(enzyme=akr, competitor=acid, sugar=glyceraldehyde,
-                       alcohol=glycerol, reduced=nadph, oxidized=nadp)
+                       alcohol=glycerol, reduced=nadph, oxidized=nadp).named("akr1a1_trioseexchange")
 parts: tuple[Component, ...] = (route, Access(pool=glyceraldehyde).named("glyceraldehyde_access"))
 start: dict[Stock, Quantity] = {}

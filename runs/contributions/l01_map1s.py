@@ -46,7 +46,6 @@ held = cell.stock(cytosol, "map1s_closed_lc3_carrier", U)
 parts: tuple[Component, ...] = (
     MapDelivery(adaptor=adaptor, tracks=polymer, carrier=ph.closed, held=held, snare=ph.ready,
                 slot=ph.lys.ready, cis=ph.cis, spent=ph.lys.spent, received=ph.delivered, surface=ph.outer),
-    Access(pool=ph.closed).named("map1s_carrier_access"),
     Access(pool=held).named("map1s_delivery_access"),
 )
 start: dict[Stock, Quantity] = {adaptor: 0 * U, held: 0 * U}

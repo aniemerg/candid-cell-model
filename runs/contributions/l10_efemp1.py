@@ -53,6 +53,5 @@ parts: tuple[Component, ...] = (
                  docked=docked, delivered=gef, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=bound).named("efemp1_egfr_access"),
     Access(pool=pair).named("efemp1_egfr_pair_access"),
-    Access(pool=soluble).named("egfr_grb2_sos1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

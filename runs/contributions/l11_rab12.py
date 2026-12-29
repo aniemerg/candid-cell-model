@@ -31,5 +31,5 @@ class ReceptorSorting(Component):
 
 
 terminal = cell.stock(lysosome, "lysosomal_tfrc_apo", U)
-parts: tuple[Component, ...] = (ReceptorSorting(erc=waiting, rab=active, terminal=terminal),)
+parts: tuple[Component, ...] = (ReceptorSorting(erc=waiting, rab=active, terminal=terminal).named("rab12_receptorsorting"),)
 start: dict[Stock, Quantity] = {terminal: 0 * U}

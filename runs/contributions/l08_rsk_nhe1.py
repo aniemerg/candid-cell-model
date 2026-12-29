@@ -59,6 +59,6 @@ parts: tuple[Component, ...] = (
     Access(pool=marked).named("exposed_nhe1_s703_access"),
     nhe.SurfaceExchange(carrier=marked, ni=nhe.sodium_in, no=nhe.sodium_out,
                         hi=nhe.h_in, ho=nhe.h_out).named("unbound_nhe1_s703"),
-    ProtectedExchange(carrier=held, ni=nhe.sodium_in, no=nhe.sodium_out, hi=nhe.h_in, ho=nhe.h_out),
+    ProtectedExchange(carrier=held, ni=nhe.sodium_in, no=nhe.sodium_out, hi=nhe.h_in, ho=nhe.h_out).named("rsk_nhe1_protectedexchange"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, held: 0 * U}

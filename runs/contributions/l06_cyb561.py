@@ -28,6 +28,6 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0 * U/T, source="Optional mature chromaffin granule CYB561 supply."),
     degradation(active, 0.1/T, source="Borrow CYB561D2 10 T lifetime."),
     GranuleRecovery(enzyme=active, donor=inside, spent=radical, acceptor=acceptor,
-                    recovered=reduced, dha=oxidized),
+                    recovered=reduced, dha=oxidized).named("cyb561_granulerecovery"),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, acceptor: 0 * U}

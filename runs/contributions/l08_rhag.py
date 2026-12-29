@@ -4,7 +4,10 @@ cells. Model only neutral CH3NH2 passage, without assigning an obligatory
 counter-ion or excluding charged transport. Count accessible neutral base.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l08_zinc import acid, lysosome
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -43,6 +46,18 @@ bound = cell.stock(lysosome, "trapped_methylammonium", U)
 route = Methylamine(channel=rhag, bath=bath, free=free, protons=acid, bound=bound)
 supply = synthesis(rhag, 0.1 * U / T, source="Assume 1 U active steady surface capacity.")
 loss = degradation(rhag, 0.1 / T, source="Assumed 10 T mean lifetime as in TauT.")
-parts: tuple[Component, ...] = (route, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route, supply, loss,
+    SharedDraw(pool=free).named("cytosol_neutral_methylamine_shared_draw"))
 # Pulse bath explicitly. Include bound in both amine and proton balances.
 start: dict[Stock, Quantity] = {rhag: 1 * U, bath: 0 * U, free: 0 * U, bound: 0 * U}

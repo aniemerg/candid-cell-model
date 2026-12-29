@@ -64,7 +64,7 @@ receptor = cell.stock(cytosol, "surface_nf186", U)
 occupied = cell.stock(cytosol, "surface_nf186_gldn", U)
 clustered = cell.stock(cytosol, "surface_nf186_gldn_nav16", U)
 parts: tuple[Component, ...] = (
-    GlialContact(shed=shed, ligand=ligand, receptor=receptor, occupied=occupied),
+    GlialContact(shed=shed, ligand=ligand, receptor=receptor, occupied=occupied).named("gldn_glialcontact"),
     ChannelLocation(
         occupied=occupied, ready=nav.ready, opened=nav.opened, late=nav.late, clustered=clustered,
     ),

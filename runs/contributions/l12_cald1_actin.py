@@ -34,7 +34,7 @@ class Patch(Component):
 patch = cell.stock(cytosol, "cald1_seven_actb", U)
 ternary = cell.stock(cytosol, "cald1_seven_actb_cam_ca4", U)
 parts: tuple[Component, ...] = (
-    Patch(actin=filament, protein=plain, complex_=patch),
+    Patch(actin=filament, protein=plain, complex_=patch).named("cald1_actin_patch"),
     Access(pool=patch).named("cald1_patch_access"),
     CaldesmonContact(client=patch, cam=repaired, ca=calcium, bound=ternary).named("actin_cald1_cam"),
 )

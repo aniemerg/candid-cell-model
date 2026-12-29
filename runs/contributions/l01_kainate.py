@@ -59,7 +59,7 @@ pair, er, loaded, outbound, golgi, closed, conducting, inactive = (
     cell.stock(cytosol, "gluk24_" + stage, U)
     for stage in ("pair", "tetramer", "loaded", "outbound", "golgi", "closed", "open", "inactive")
 )
-assembly = KainateAssembly(k2=k2, k4=k4, pair=pair, channel=er)
+assembly = KainateAssembly(k2=k2, k4=k4, pair=pair, channel=er).named("kainate_kainateassembly")
 export = coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
                       arrived=golgi).named("gluk24_export")
 dispatch = coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("gluk24_dispatch")

@@ -25,7 +25,7 @@ class MatrixSalvage(InternalSalvage):
 
 active = cell.stock(matrix, "matrix_active_btd", U)
 parts: tuple[Component, ...] = (
-    MatrixSalvage(enzyme=active, conjugate=biocytin, vitamin=biotin, amino=lysine),
+    MatrixSalvage(enzyme=active, conjugate=biocytin, vitamin=biotin, amino=lysine).named("matrix_btd_matrixsalvage"),
     degradation(active, 0.05 / T, source="Assume PCCB-like 20 T free enzyme lifetime."),
 )
 # Hold PCC breakdown and apo PCCA input fixed. Vary accessible BTD

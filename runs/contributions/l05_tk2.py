@@ -13,7 +13,10 @@ as products, keeping matrix dTMP separate from cytosolic TYMS output.
 No feedback from subsequent phosphorylation or nucleotide import.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -66,6 +69,18 @@ salvage = MitochondrialTk2(
 )
 supply = synthesis(active, 0.01 * U / T, source="Effective production and import for 0.1 U TK2.")
 loss = degradation(active, 0.1 / T, source="Assume slow loss relative to turnover, 10 T lifetime.")
-parts: tuple[Component, ...] = (salvage, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (salvage, supply, loss,
+    SharedDraw(pool=dcmp).named("mitochondrial_matrix_dcmp_shared_draw"))
 # Explicit nucleoside pulses only. No previously phosphorylated cohort.
 start: dict[Stock, Quantity] = {active: 0.1 * U, dt: 0 * U, dc: 0 * U, dtmp: 0 * U, dcmp: 0 * U}

@@ -73,6 +73,6 @@ parts: tuple[Component, ...] = (
                 full=bound, partial=held, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("kcnj16_decay"),
     tr.Translation(message=message, free=tr.free, engaged=busy, product=chain).named("translate_kcnj16"),
-    KirDelivery(nascent=chain, available=five),
+    KirDelivery(nascent=chain, available=five).named("hnf1b_kirdelivery"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*nuclear, *cyt)}

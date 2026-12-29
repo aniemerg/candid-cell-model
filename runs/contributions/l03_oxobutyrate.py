@@ -13,6 +13,8 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_propionyl import propionyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.contributions.l03_bckdh_c4 import arm
+from runs.contributions.l03_bckdh_c4 import inside as keto
 
 
 class C4Exchange(Component):
@@ -40,9 +42,7 @@ class C4Decarboxylation(MatrixLeucineOxidation):
     )
 
 
-keto = cell.stock(matrix, "oxobutanoate", U)
 adduct = cell.stock(matrix, "bckdh_1_hydroxypropyl_thdp", U)
-arm = cell.stock(matrix, "bckdh_propionyl_dihydrolipoyl", U)
 parts: tuple[Component, ...] = (
     C4Exchange(carrier=mpc, outer=ketoacid, inner=keto, pyr_c=pyruvate, pyr_m=substrate),
     Access(pool=keto).named("matrix_oxobutanoate_access"),
@@ -51,4 +51,4 @@ parts: tuple[Component, ...] = (
 )
 # CTH and SDS supply C4. Each completed BCKDH passage supplies one
 # C3 for PCC, one CO2 and a reduced DBT arm for DLD or reacylation.
-start: dict[Stock, Quantity] = {keto: 0 * U, adduct: 0 * U, arm: 0 * U}
+start: dict[Stock, Quantity] = {adduct: 0 * U}

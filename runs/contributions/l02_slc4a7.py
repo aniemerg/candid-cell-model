@@ -39,7 +39,7 @@ class BaseExchange(Component):
 
 carrier = cell.stock(cytosol, "surface_slc4a7", U)
 outside = cell.stock(cytosol, "bicarbonate_outside", U)
-route = BaseExchange(carrier=carrier, na_i=sodium_in, na_o=sodium_out, base_i=bicarbonate, base_o=outside)
+route = BaseExchange(carrier=carrier, na_i=sodium_in, na_o=sodium_out, base_i=bicarbonate, base_o=outside).named("slc4a7_baseexchange")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0.1 * U / T, source="Assume balanced insertion at 1 U."),

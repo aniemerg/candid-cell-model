@@ -65,7 +65,7 @@ cyt = cell.stock(cytosol, "acetylcarnitine", U)
 parts: tuple[Component, ...] = (
     PeroxisomalBuffer(enzyme=active, donor=acetyl, carnitine=local, ester=ester, free=coa),
     FreeCarnitinePassage(cytosolic=carnitine, lumen=local),
-    EsterReturn(inside=ester, outside=cyt, free_in=local, free_out=carnitine),
+    EsterReturn(inside=ester, outside=cyt, free_in=local, free_out=carnitine).named("perox_crat_esterreturn"),
     Access(pool=coa).named("peroxisomal_coa_access"),
     Access(pool=local).named("peroxisomal_carnitine_access"),
     Access(pool=ester).named("peroxisomal_acetylcarnitine_access"),

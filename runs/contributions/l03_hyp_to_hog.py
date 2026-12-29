@@ -53,7 +53,7 @@ class HydroxyglutamateTransfer(Component):
 aldehyde = cell.stock(matrix, "hydroxyglutamate_semialdehyde", U)
 hydroxy = cell.stock(matrix, "erythro_4_hydroxyglutamate", U)
 parts: tuple[Component, ...] = (
-    RingOpening(cyclic=product, open_chain=aldehyde),
+    RingOpening(cyclic=product, open_chain=aldehyde).named("hyp_to_hog_ringopening"),
     Access(pool=aldehyde).named("hydroxy_semialdehyde_access"),
     HydroxySemialdehyde(enzyme=active, precursor=aldehyde, oxidized=nad, reduced=nadh, product=hydroxy),
     HydroxyglutamateTransfer(enzyme=got2, amino=hydroxy, keto=alpha_ketoglutarate,

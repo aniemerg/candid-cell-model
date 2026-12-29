@@ -34,6 +34,6 @@ class RetinolOxidation(Component):
     )
 
 
-route = RetinolOxidation(enzyme=active, alcohol=retinol, aldehyde=retinal, oxidized=nadp, reduced=nadph)
+route = RetinolOxidation(enzyme=active, alcohol=retinol, aldehyde=retinal, oxidized=nadp, reduced=nadph).named("rdh12_return_retinoloxidation")
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {}

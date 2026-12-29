@@ -22,5 +22,5 @@ class MatrixRecruitment(SkaPairing):
 
 
 docked = cell.stock(cytosol, "five_marks_gorasp1_golga2_rab1a_gtp_plk1", U)
-parts: tuple[Component, ...] = (MatrixRecruitment(first=product, second=free, pair=docked),)
+parts: tuple[Component, ...] = (MatrixRecruitment(first=product, second=free, pair=docked).named("golgi_plk1_matrixrecruitment"),)
 start: dict[Stock, Quantity] = {docked: 0 * U}

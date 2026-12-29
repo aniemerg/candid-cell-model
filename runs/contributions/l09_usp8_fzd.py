@@ -41,7 +41,7 @@ class FrizzledClearance(Component):
 held = cell.stock(cytosol, "usp8_wnt3a_ub_fzd_lrp6", U)
 detached = cell.stock(cytosol, "fzd_detached_ubiquitin_packages", U)
 parts: tuple[Component, ...] = (
-    FrizzledContact(inhibitor=enzyme, partner=marked, bound=held),
+    FrizzledContact(inhibitor=enzyme, partner=marked, bound=held).named("usp8_fzd_frizzledcontact"),
     FrizzledClearance(held=held, enzyme=enzyme, restored=engaged, detached=detached),
     Access(pool=enzyme).named("usp8_free_access"),
     Access(pool=marked).named("ub_fzd_lrp6_access"),
