@@ -45,13 +45,14 @@ class FourExtensions(Component):
     third_b: Stock = reads_amount(U)
     third_c: Stock = reads_amount(U)
     third_d: Stock = reads_amount(U)
+    extra: Stock = reads_amount(U)
     glu: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _other = other_a + other_b + other_c + other_d + third_a + third_b + third_c + third_d
-    _rate = (turnover * enzyme / (1 * U + one + two + three + four + _other)
+    _rate = (turnover * enzyme / (1 * U + one + two + three + four + _other + extra)
              * glu / (1 * U + glu) * atp / (1 * U + atp))
     add_2 = cycle(rate=_rate * one, per_cycle=[
         move(1, one, two), spend(1, glu), move(1, atp, adp), form(1, pi),
@@ -110,20 +111,43 @@ class PentaglutamateDonation(GarFormylation):
     )
 
 
-formyl = tuple(cell.stock(cytosol, f"ten_formyl_thf_glu{n}", U) for n in range(2, 6))
-formyl_extension = FourExtensions(
+class FormylExtensions(FourExtensions):
+    source = (
+        "MAR07910. Apply the same 1 U midpoint to the fifth acceptor "
+        "in the common site denominator. Spend one further glutamate "
+        "and ATP if GART has not yet removed the formyl carbon."
+    )
+    six: Stock = reads_amount(U)
+    add_6 = cycle(rate=FourExtensions._rate * FourExtensions.five, per_cycle=[
+        move(1, FourExtensions.five, six), spend(1, FourExtensions.glu),
+        move(1, FourExtensions.atp, FourExtensions.adp), form(1, FourExtensions.pi),
+    ], publish_extent=True)
+
+
+class HexaglutamateDonation(GarFormylation):
+    source = (
+        "Assume unchanged dilute GART activity 1/(U² T) for Glu6, "
+        "returning THF-Glu6 to the reversible SHMT1 route."
+    )
+
+
+formyl = tuple(cell.stock(cytosol, f"ten_formyl_thf_glu{n}", U) for n in range(2, 7))
+formyl_extension = FormylExtensions(
+    extra=formyl[3], six=formyl[4],
     enzyme=active, one=donor, two=formyl[0], three=formyl[1], four=formyl[2], five=formyl[3],
     other_a=extended, other_b=thf3, other_c=thf4, other_d=thf5,
     third_a=dhf, third_b=tails[0], third_c=tails[1], third_d=tails[2],
     glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c,
 ).named("ten_formyl_extensions")
 extension = FourExtensions(
+    extra=formyl[3],
     enzyme=active, one=dhf, two=tails[0], three=tails[1], four=tails[2], five=tails[3],
     third_a=donor, third_b=formyl[0], third_c=formyl[1], third_d=formyl[2],
     other_a=extended, other_b=thf3, other_c=thf4, other_d=thf5,
     glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c,
 ).named("dhf_extensions")
 elongate = FourExtensions(
+    extra=formyl[3],
     enzyme=active, one=extended, two=thf3, three=thf4, four=thf5, five=thf6,
     third_a=donor, third_b=formyl[0], third_c=formyl[1], third_d=formyl[2],
     other_a=dhf, other_b=tails[0], other_c=tails[1], other_d=tails[2],
@@ -135,5 +159,7 @@ parts: tuple[Component, ...] = (
     extension, recovery, elongate, exchange, Access(pool=dhf).named("cytosolic_dhf_access"),
     formyl_extension, Access(pool=gar).named("glycinamide_ribonucleotide_access"),
     PentaglutamateDonation(enzyme=gart, gar=gar, donor=formyl[3], thf=thf5, product=fgar),
+    Access(pool=formyl[3]).named("formyl_pentaglutamate_access"),
+    HexaglutamateDonation(enzyme=gart, gar=gar, donor=formyl[4], thf=thf6, product=fgar),
 )
 start: dict[Stock, Quantity] = {pool: 0 * U for pool in (*tails, *formyl, thf3, thf4, thf5, thf6, methylene6)}
