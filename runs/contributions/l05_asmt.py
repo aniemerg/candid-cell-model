@@ -15,6 +15,7 @@ from cellmodel import move, share, proportional
 from runs.contributions.l10_maoa import serotonin
 from runs.contributions.l01_naa80 import donor, coa
 from runs.contributions.l07_kmt2a import sam, sah
+from runs.contributions.l09_turnover import Access
 
 
 class PinealTransfers(Component):
@@ -60,7 +61,7 @@ parts: tuple[Component, ...] = (reaction, *(
         synthesis(enzyme, 0 * U / T, source="No sustained supply in the conditional pulse."),
         degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
     )
-))
+), Access(pool=intermediate).named("n_acetylserotonin_access"))  # ASMT and l10_spr_nas both draw on it.
 start: dict[Stock, Quantity] = {
     aanat: 0 * U,
     asmt: 0 * U,

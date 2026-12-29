@@ -16,6 +16,7 @@ from runs.protein_turnover import degradation, synthesis
 from cellmodel import proportional, share
 from runs.contributions.l10_cyclase import gtp, cgmp
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 
 
 class ANPCyclase(Component):
@@ -61,7 +62,11 @@ parts: tuple[Component, ...] = (reaction, *(
         synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
         degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
     )
-))
+),
+    # Mature ANP is drawn by NPR1 here and by the NPR3 clearance route in
+    # l06_npr3. Its one policy sits here with its owner.
+    Access(pool=anp).named("mature_anp_outside_access"),
+)
 start: dict[Stock, Quantity] = {
     anp: 0 * U,
     dimer: 1 * U,

@@ -37,6 +37,8 @@ rho, primed, moving, peripheral = states = tuple(
 parts: tuple[Component, ...] = (
     Access(pool=free).named("er_ktn1_access"),
     Access(pool=primed).named("rhog_ktn1_access"),
+    # Kinectin here and DOCK5/ELMO1 in l08_dock5 both draw RhoG-GTP.
+    Access(pool=rho).named("rhog_gtp_access"),
     KtnRho(scaffold=free, partner=rho, assembled=primed),
     ErTransit(docked=primed, light=chain, motor=mobile, moving=moving, track=polymer,
               peripheral=peripheral, adaptor=rho, atp=atp_c, adp=adp_c, pi=phosphate_c),

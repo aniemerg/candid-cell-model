@@ -33,6 +33,8 @@ active = cell.stock(cytosol, "membrane_active_ptprz1", U)
 parts: tuple[Component, ...] = (
     ExposedTyrosine(enzyme=active, substrate=marked, product=gap, phosphate=phosphate_c),
     Access(pool=marked).named("arhgap35_py1105_access"),
+    # Loss here and pleiotrophin occupancy in l02_sdc3_ptn both draw on active PTPRZ1.
+    Access(pool=active).named("membrane_active_ptprz1_access"),
     synthesis(active, 0 * U / T, source="Optional membrane receptor input."),
     degradation(active, 0.1 / T, source="Borrow ABL2 active lifetime of 10 T."),
 )

@@ -12,6 +12,7 @@ release remain in l01_actc1. Total CFL2 is fixed for this short pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l01_actc1 import mature, monomer
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l12_rock2 import activated
 from runs.expression_inventory import cytosol
@@ -46,5 +47,7 @@ released = cell.stock(cytosol, "adp_actc1", U)
 parts: tuple[Component, ...] = (
     MuscleCofilin(free=free, marked=marked, kinase=activated, polymer=mature, released=released,
                   recharged=monomer, atp=atp_c, adp=adp_c),
+    # LIMK1 marking here and muscle LIM protein pairing (l01b_csrp3_cfl2) both draw on free CFL2.
+    Access(pool=free).named("free_cfl2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, marked, released)}
