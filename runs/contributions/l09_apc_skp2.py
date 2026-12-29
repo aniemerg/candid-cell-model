@@ -1,5 +1,6 @@
 """R-HSA-188191 and doi:10.1038/nature02381. Late mitotic exit
-window only. Assume rapid access of the existing APC and E2 pools to
+window only. Model direct recognition of free SKP2 separately
+from the RB1-assisted route in l09_skp2_apc. Assume rapid access of the existing APC and E2 pools to
 nuclear SKP2. Restrict recognition to free receptor as for FBXW2,
 with CKS1 availability implicit. Follow p27 commitment at fixed SKP2
 input and varied FZR1. Each stage holds one APC, one SKP2 and i Ub.
@@ -29,6 +30,6 @@ parts: tuple[Component, ...] = (
     Access(pool=stages[0]).named("apc_skp2_access"),
     *(Skp2Transfer(current=stages[i], product=stages[i+1],
                    charged=apc.charged_s if i else apc.charged_c, idle=apc.ube2s if i else apc.ube2c)
-      .named(f"apc_skp2_add_{i+1}") for i in range(4)),
+      .named(f"apc_free_skp2_add_{i+1}") for i in range(4)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in stages}
