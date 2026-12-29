@@ -25,6 +25,7 @@ class HepaticALA(Component):
         "Charge one ATP as lower bound per degradation."
     )
     enzyme: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     amino: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
@@ -38,11 +39,20 @@ class HepaticALA(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    turnover = parameter(1 / T, nonnegative=True)
+    turnover = parameter(2 / T, nonnegative=True)
+    decarboxylation = parameter(2 / T, nonnegative=True)
     loss = parameter(0.1 / (U * T), nonnegative=True)
     condense = cycle(
         rate=turnover * enzyme * donor / (0.31 * U + donor) * amino / (1 * U + amino),
-        per_cycle=[spend(1, donor), spend(1, amino), form(1, free), form(1, gas), form(1, made)],
+        per_cycle=[spend(1, donor), spend(1, amino), form(1, free), move(1, enzyme, intermediate)],
+        publish_extent=True,
+    )
+    # MAR04657 and PMC2895239. Keep PLP-bound 2-amino-3-oxoadipate
+    # on ALAS1 after CoA departure. Assume two half-T waits at
+    # saturation to preserve 1/T overall. Protect occupied sites.
+    decarboxylate = cycle(
+        rate=decarboxylation * intermediate,
+        per_cycle=[move(1, intermediate, enzyme), form(1, gas), form(1, made)],
         publish_extent=True,
     )
     # R-HSA-9838035 PMID 27496948, heme-sensitive ClpXP recruitment
@@ -68,11 +78,12 @@ class HepaticALA(Component):
     )
 
 
+intermediate = cell.stock(matrix, "alas1_plp_2_amino_3_oxoadipate", U)
 active = cell.stock(matrix, "active_plp_alas1", U)
 lon = cell.stock(matrix, "active_lonp1", U)
 clpp = cell.stock(matrix, "free_clpp_barrel", U)
 held = cell.stock(matrix, "clpxp_bound_alas1", U)
-route = HepaticALA(enzyme=active, donor=ala.succinyl, amino=ala.glycine, free=ala.coa,
+route = HepaticALA(enzyme=active, intermediate=intermediate, donor=ala.succinyl, amino=ala.glycine, free=ala.coa,
                    gas=ala.co2, made=ala.made, heme=product, protease=lon,
                    atp=atp_m, adp=adp_m, pi=phosphate, ring=clpx, barrel=clpp, held=held)
 parts: tuple[Component, ...] = (
@@ -80,10 +91,10 @@ parts: tuple[Component, ...] = (
     Access(pool=active).named("free_alas1_access"), Access(pool=clpp).named("clpp_access"),
     synthesis(clpp, 0.05 * U / T, source="Balance unit matrix barrel supply."),
     degradation(clpp, 0.05 / T, source="Borrow CLPX free lifetime of 20 T."),
-    synthesis(active, 0.1 * U / T, source="Balance unit ALAS1 at high ATP without heme."),
+    synthesis(active, 0.1 * U / T, source="Basal supply only. Inducible increment in l03_alas1_promoter."),
     synthesis(lon, 0.05 * U / T, source="Assume unit assembled matrix protease."),
     degradation(lon, 0.05 / T, source="Assume 20 T mean lifetime."),
 )
 # At fixed substrate supply vary PPIX. Each extra ALAS1 retirement
 # removes one site. Both ALAS isoforms supply two ALA per PBG.
-start: dict[Stock, Quantity] = {active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {intermediate: 0 * U, active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U}
