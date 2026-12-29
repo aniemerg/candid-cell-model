@@ -14,7 +14,7 @@ from runs.contributions.l02_col2a1 import fibril
 from runs.contributions.l02_mmp14 import fragments
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class CollagenaseThreeAccess(Component):
@@ -50,7 +50,6 @@ ii = cell.stock(cytosol, "matrix_type_ii_fragment_sets", U)
 iii = cell.stock(cytosol, "matrix_type_iii_fragment_sets", U)
 parts: tuple[Component, ...] = (
     CollagenaseThreeAccess(enzyme=active, two=fibril),
-    synthesis(active, 0 * U / T, source="Optional processed extracellular MMP13 pulse."),
     degradation(active, 0.05 / T, source="Use MMP1 free 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, ii: 0 * U, iii: 0 * U}
