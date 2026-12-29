@@ -40,12 +40,15 @@ class Exonuclease(Component):
     enzyme: Stock = reads_amount(U)
     body: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
+    cut_body: Stock = reads_amount(U)
+    cut_cleared: Stock = reads_amount(U)
     cleared: Stock = reads_amount(U)
     fragments: Stock = reads_amount(U)
     activity = parameter(0.5 / T, nonnegative=True)
-    _common = activity * enzyme / (body + fragment + 1 * U)
+    _common = activity * enzyme / (body + fragment + cut_body + 1 * U)
     digest = flow(source=body, target=cleared, rate=_common * body, publish_total=True)
     trim = flow(source=fragment, target=fragments, rate=_common * fragment, publish_total=True)
+    clear_cut = flow(source=cut_body, target=cut_cleared, rate=_common * cut_body, publish_total=True)
 
 
 dcp2 = cell.stock(cytosol, "active_dcp2", U)
@@ -54,8 +57,11 @@ body = cell.stock(cytosol, "nmd_decapped_body", U)
 cap = cell.stock(cytosol, "m7gdp", U)
 cleared = cell.stock(cytosol, "nmd_cleared_bodies", U)
 fragments = cell.stock(cytosol, "endov_cleared_downstream", U)
+smg6_body = cell.stock(cytosol, "smg6_downstream", U)
+smg6_cleared = cell.stock(cytosol, "smg6_cleared_downstream", U)
 decapping = Decapping(enzyme=dcp2, capped=nmd.committed, body=body, cap=cap)
-clearance = Exonuclease(enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
+clearance = Exonuclease(cut_body=smg6_body, cut_cleared=smg6_cleared,
+                        enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
 parts: tuple[Component, ...] = (
     decapping, clearance,
     *(part for enzyme in (dcp2, xrn1) for part in (
@@ -64,5 +70,6 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
+    smg6_body: 0 * U, smg6_cleared: 0 * U,
     dcp2: 1 * U, xrn1: 1 * U, body: 0 * U, cap: 0 * U, cleared: 0 * U, fragments: 0 * U,
 }
