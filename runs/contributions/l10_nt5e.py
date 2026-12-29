@@ -7,9 +7,12 @@ dTMP. Assume buffered water and permissive metal loading.
 MAR04179. ENTPD8 supplies external CMP, which competes for the same
 sites. Count three external Pi for each CTP fully converted through
 CDP and CMP to free cytidine before any import.
+MAR04450 RHEA:27715. A bath GMP pulse limits AMP access while
+supplying guanosine to CNT2. One phosphate released per nucleoside.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_plpp3 import phosphate
+from runs.contributions.l08_cnt2 import bath as guanosine
 from runs.contributions.l09_ada2 import adenosine, outside as inosine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -30,6 +33,8 @@ class EctoNucleotidase(Component):
     imp: Stock = reads_amount(U)
     cmp: Stock = reads_amount(U)
     cytidine: Stock = reads_amount(U)
+    gmp: Stock = reads_amount(U)
+    guanosine: Stock = reads_amount(U)
     ino: Stock = reads_amount(U)
     flavin: Stock = reads_amount(U)
     mononucleotide: Stock = reads_amount(U)
@@ -39,25 +44,26 @@ class EctoNucleotidase(Component):
     turnover = parameter(1 / T, nonnegative=True)
     _a = amp / (0.0105 * U)
     _t = dtmp / (0.008 * U)
-    # Human CD73, "Substrate binding modes of purine and pyrimidine
-    # nucleotides" Table S1. Use IMP 39 relative to AMP 100 as an
-    # activity proxy at the same assumed midpoint, not a kcat fit.
+    # PMC8677862 human CD73 panel at 1 mM. Use relative activities
+    # for GMP, IMP, CMP and dTMP as turnover proxies. Assume the AMP
+    # midpoint for ribonucleotides pending matched saturation curves.
     _i = imp / (0.0105 * U)
+    _g = gmp / (0.0105 * U)
     # PMC9694112 Table 1 human soluble CD73 FAD Km 18.4 µM.
     # Use the RFVT2 1 µM/U flavin convention. Borrow the ratio
     # of FAD and AMP Vmax (12.3 and 188 nmol/min/mg protein).
     # Resolve AMP release before the rapid second cut.
     _f = flavin / (18.4 * U)
-    # RHEA:29368. PMC8677862 measured human CD73 activity at 1 mM
-    # CMP. Assume AMP midpoint and half AMP maximum pending matched
-    # saturation curves. Use the same study's relative dTMP activity.
+    # RHEA:29368.
     _c = cmp / (0.0105 * U)
-    _rate = turnover * enzyme / (1 + _a + _t + _i + _f + _c)
-    release_cytidine = cycle(rate=0.5 * _rate * _c,
+    _rate = turnover * enzyme / (1 + _a + _t + _i + _f + _c + _g)
+    release_guanosine = cycle(rate=0.332 * _rate * _g,
+                              per_cycle=[move(1, gmp, guanosine), form(1, pi)], publish_extent=True)
+    release_cytidine = cycle(rate=0.734 * _rate * _c,
                              per_cycle=[move(1, cmp, cytidine), form(1, pi)], publish_extent=True)
     split_fad = cycle(rate=(12.3 / 188) * _rate * _f,
                       per_cycle=[move(1, flavin, mononucleotide), form(1, amp)], publish_extent=True)
-    release_inosine = cycle(rate=0.39 * _rate * _i,
+    release_inosine = cycle(rate=0.403 * _rate * _i,
                              per_cycle=[move(1, imp, ino), form(1, pi)], publish_extent=True)
     purine = cycle(rate=_rate * _a, per_cycle=[move(1, amp, ado), form(1, pi)], publish_extent=True)
     pyrimidine = cycle(rate=0.494 * _rate * _t, per_cycle=[move(1, dtmp, dt), form(1, pi)], publish_extent=True)
@@ -69,11 +75,13 @@ dtmp = cell.stock(cytosol, "dtmp_outside", U)
 dt = cell.stock(cytosol, "thymidine_outside", U)
 imp = cell.stock(cytosol, "imp_outside", U)
 cmp = cell.stock(cytosol, "cmp_outside", U)
+gmp = cell.stock(cytosol, "gmp_outside", U)
 cytidine = cell.stock(cytosol, "cytidine_outside", U)
 fad = cell.stock(cytosol, "fad_outside", U)
 fmn = cell.stock(cytosol, "fmn_outside", U)
 reaction = EctoNucleotidase(enzyme=active, amp=amp, dtmp=dtmp, ado=adenosine, dt=dt, pi=phosphate,
                             cmp=cmp, cytidine=cytidine,
+                            gmp=gmp, guanosine=guanosine,
                             flavin=fad, mononucleotide=fmn,
                             imp=imp, ino=inosine)
 parts: tuple[Component, ...] = (
@@ -82,4 +90,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T surface lifetime including shedding."),
 )
 start: dict[Stock, Quantity] = {active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
-start.update({fad: 0 * U, fmn: 0 * U, cmp: 0 * U, cytidine: 0 * U})
+start.update({fad: 0 * U, fmn: 0 * U, cmp: 0 * U, cytidine: 0 * U, gmp: 0 * U})
