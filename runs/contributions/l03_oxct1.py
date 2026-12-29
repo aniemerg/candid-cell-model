@@ -45,7 +45,6 @@ route = KetoneActivation(resting=active, bound=held, donor=succinyl, spent=succi
 # this pulse. No quantitative abundance transfer.
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("oxct1_free_access"),
-    Access(pool=acetoacetate).named("matrix_acetoacetate_access"),
     degradation(active, 0.05 / T, source="Borrow OXCT2 resting lifetime of 20 T."),
 )
 # Compare SUCLA2 ATP production over a unit OXCT1 pulse. Succinate
