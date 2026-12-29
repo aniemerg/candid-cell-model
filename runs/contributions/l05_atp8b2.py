@@ -14,6 +14,7 @@ from runs.protein_turnover import degradation, synthesis
 from cellmodel import flow
 from runs.contributions import l11_copii as coat
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 
 
@@ -53,7 +54,8 @@ transport = SurfaceFlip(golgi=golgi, active=active, outer=outer, inner=inner,
                         atp=atp_c, adp=adp_c, pi=phosphate_c)
 supply = synthesis(er, 0.05 * U / T, source="Assume slow provision of assembled ER complexes.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T surface lifetime after arrival.")
-parts: tuple[Component, ...] = (export, transport, supply, loss)
+# ABCA1, ABCB4, PLD2 and scramblases draw on inner PC together. The owner divides it.
+parts: tuple[Component, ...] = (export, transport, supply, loss, Access(pool=inner).named("inner_pc_access"))
 # Track a synthetic external PC pulse and only newly supplied pumps.
 start: dict[Stock, Quantity] = {
     er: 0 * U, loaded: 0 * U, outbound: 0 * U, golgi: 0 * U, active: 0 * U,

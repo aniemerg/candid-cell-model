@@ -48,5 +48,7 @@ parts: tuple[Component, ...] = (
     TcfOccupancy(inhibitor=vacant, partner=tcf, bound=site),
     Access(pool=site).named("tbl_wnt_tcf_access"),
     TblRecruitment(site=site, beta=client, adaptor=adaptor, held=held),
+    # The Wnt site and the ABCB4 PPARA site in l04_abcb4_ppara draw on one adaptor pool.
+    Access(pool=adaptor).named("tbl1x_tbl1xr1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

@@ -25,9 +25,10 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs import accessibility as ac
 from runs.contributions import l04_mir144 as route, l06_secretory as entry
 from runs.contributions import transcription as tx, translation as tr
+from runs.contributions.l04_fabp1_ppara import Coactivation
 from runs.contributions.l04_mir613 import receptor as lxr
 from runs.contributions.l04_mnt import MNTTemplate
-from runs.contributions.l07_cpt1a import CptPartner, CptSite
+from runs.contributions.l07_cpt1a import CptSite
 from runs.contributions.l07_ncoa1 import free as ncoa1
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_ppara import ncor, receptor
@@ -72,7 +73,7 @@ parts: tuple[Component, ...] = (
                     held=repressed).named("l04_abca1_lxr_ncor1_hold"),
     Access(pool=site).named("l04_abca1_gene_access"),
     Access(pool=bound).named("l04_abca1_ppara_access"),
-    CptPartner(available=ncoa1, complex_site=bound, recruited=active).named("l04_abca1_coactivate"),
+    Coactivation(reader=ncoa1, free=bound, bound=active).named("l04_abca1_coactivate"),
     AbcaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=active, message=message).named("l04_abca1_induced_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04_abca1_induced_decay"),
