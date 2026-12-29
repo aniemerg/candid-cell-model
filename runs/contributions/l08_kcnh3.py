@@ -5,9 +5,8 @@ finite neuronal cohort only. Compare early and late K supply to the
 pump at b=1 and b=4 with the same K distribution. Count tetramers
 across three states and potassium across both sides. No renewal.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l08_glut1 import downhill
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import potassium_in, potassium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,9 +45,11 @@ ready, opened, inactive = (
 route = ElkTwo(ready=ready, opened=opened, inactive=inactive, inside=potassium_in, outside=potassium_out)
 
 
-class GateAccess(Access):
+class GateAccess(Component):
     source = "Allow the full 4/T closing plus 4/T inactivation envelope."
+    pool: Stock = reads_amount(U)
     ceiling = parameter(8 / T, nonnegative=True)
+    sharing = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
 parts: tuple[Component, ...] = (route, GateAccess(pool=opened).named("kcnh3_open_access"))
