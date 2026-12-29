@@ -10,7 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l08_zinc import lysosome
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
-from cellmodel import move, share, proportional
+from cellmodel import move
 from runs.nuclear_inventory import nucleus
 from runs.contributions.l08_zinc import acid, displaced
 from runs.contributions.l01_nans import neu5ac
@@ -32,8 +32,7 @@ class SialicSalvage(Component):
     ppi: Stock = reads_amount(U)
     transport = parameter(0.5 / (U * U * T), nonnegative=True)
     activation = parameter(1 / (U * U * T), nonnegative=True)
-    ceiling = parameter(1 / T, nonnegative=True)
-    access = share(acid, capacity=ceiling * acid, grant=proportional)
+    # l11_znt4.ZincAccess allocates the shared lysosomal proton stock.
     export = cycle(
         rate=transport * carrier * lumen * acid,
         per_cycle=[move(1, lumen, free), move(1, acid, displaced)],
