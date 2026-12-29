@@ -3,10 +3,11 @@
 R03 packet fields below motivate directions only. All rates and pools are
 synthetic. Access partitions chromatin independently of histone state. These
 are population averages without site matching. Remodeler supply, ATP and
-elongation factors are implicit. Reading a signal does not sequester it.
+most elongation factors are implicit. Reading a signal does not sequester it.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
+from runs.contributions.l07_cdk9 import active_t2b, t2b_fraction
 from runs.nuclear_inventory import acetylated, brd4_bound, cell, h2aub, nucleus
 
 
@@ -86,11 +87,17 @@ class Elongation(Component):
     paused: Stock = reads_amount(U)
     productive: Stock = reads_amount(U)
 
+    # CPX-322. Lump phosphorylation and release into one low-substrate
+    # step with buffered ATP. See l07_cdk9 for the reference partition.
+    kinase: Stock = reads_amount(U)
+    relative_activity = parameter(1 / U, nonnegative=True)
     basal = parameter(0.2 / T, nonnegative=True)
     enhancement = parameter(1 / (U * T), nonnegative=True)
     turnover = parameter(0.5 / T, nonnegative=True)
     release = flow(
-        source=paused, target=productive, rate=(basal + enhancement * recruited) * paused,
+        source=paused, target=productive,
+        rate=(basal * ((1 - t2b_fraction) + relative_activity * kinase)
+              + enhancement * recruited) * paused,
         publish_total=True,
     )
     recycle = flow(
@@ -107,7 +114,9 @@ productive = cell.stock(nucleus, "productive_pol_ii", U)
 opening = Opening(acetyl=acetylated, recruited=brd4_bound, closed=closed, opened=opened)
 compaction = Compaction(ubiquitinated=h2aub, closed=closed, opened=opened)
 pausing = Pausing(closed=closed, opened=opened, free=free, paused=paused)
-elongation = Elongation(recruited=brd4_bound, free=free, paused=paused, productive=productive)
+elongation = Elongation(
+    recruited=brd4_bound, free=free, paused=paused, productive=productive, kinase=active_t2b,
+)
 
 parts: tuple[Component, ...] = (opening, compaction, pausing, elongation)
 start: dict[Stock, Quantity] = {
