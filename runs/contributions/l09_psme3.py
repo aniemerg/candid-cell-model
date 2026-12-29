@@ -13,6 +13,20 @@ from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
 
 
+class GammaAssembly(Component):
+    source = (
+        "R-HSA-9908723, PMID 35858375. Seven PSME3 per REGγ ring. "
+        "Pool fast intermediate steps into first-order completion "
+        "on a 1 T scale for assembly-competent subunits. Divide by "
+        "seven for ring flux. Free ring turnover retires all seven."
+    )
+    subunit: Stock = reads_amount(U)
+    ring: Stock = reads_amount(U)
+    completion = parameter(1 / T, nonnegative=True)
+    assemble = cycle(rate=completion * subunit / 7,
+                     per_cycle=[spend(7, subunit), form(1, ring)], publish_extent=True)
+
+
 class CapExchange(Component):
     source = (
         "P61289. Count assembled rings, one per dedicated core. Assume "
@@ -35,6 +49,7 @@ class CapExchange(Component):
                     per_cycle=[spend(1, client), spend(1, capped), form(1, busy)])
 
 
+subunit = cell.stock(nucleus, "assembly_ready_psme3", U)
 ring = cell.stock(nucleus, "free_psme3_rings", U)
 capped = cell.stock(nucleus, "psme3_capped_cores", U)
 client = cell.stock(nucleus, "unbound_p21", U)
@@ -45,11 +60,12 @@ processing = Process(bound=busy, free=capped, products=products).named("process_
 parts: tuple[Component, ...] = (
     exchange, processing, Access(pool=ring).named("psme3_access"),
     Access(pool=capped).named("psme3_core_access"),
-    synthesis(ring, 0.025 * U / T, source="Illustrative assembly maintaining 0.25 U idle rings."),
+    GammaAssembly(subunit=subunit, ring=ring),
+    synthesis(subunit, 0.175 * U / T, source="Seven subunits per original 0.025 U/T ring supply."),
     degradation(ring, 0.1 / T, source="Assume 10 T idle lifetime, bound rings protected."),
 )
 # Synthetic pulse. Capped plus busy counts cores withheld from DAXX
 # processing. Client plus busy plus products recovers the p21 pulse.
 start: dict[Stock, Quantity] = {
-    ring: 0.25 * U, capped: 0 * U, client: 0.5 * U, busy: 0 * U, products: 0 * U,
+    subunit: 0.175 * U, ring: 0.25 * U, capped: 0 * U, client: 0.5 * U, busy: 0 * U, products: 0 * U,
 }
