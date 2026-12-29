@@ -8,7 +8,7 @@ clamp of l05_girk. K loss increases substrate for the shared Na/K pump.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l10_nak import potassium_in, potassium_out, sodium_in
-from runs.contributions.l10_synj2 import pip2
+from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l11_gnao1 import partner
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
