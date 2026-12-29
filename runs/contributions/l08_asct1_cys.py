@@ -19,6 +19,11 @@ Account for each cytosolic Cys lost in the outside pool or LAT2
 return. Assume equal entry efficiencies for serine and alanine
 in the dilute external substrate limit.
 
+MAR05644. doi:10.1152/physrev.00001.2024 lists L-threonine
+among system ASC substrates. Borrow the serine scale for Thr
+on the inner face. Compare YRDC demand met at fixed threonine
+input. One Thr goes to the SNAT2 bath per paired serine entry.
+
 Take the existing alanine/serine rates first and allocate their
 unoccupied fraction on the respective serine face to competing substrates.
 With these assumptions each orientation remains bounded by the
@@ -27,6 +32,7 @@ carrier insertion and loss, not total liver protein abundance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_asct1 import active, serine, outside, lat, pump
+from runs.contributions.l06_snat2 import thr, outside as thr_out
 from runs.contributions.l08_lat2_gly import cysteine, cys_o
 from runs.contributions.l09_turnover import Access
 
@@ -52,13 +58,19 @@ class AsctCysteine(Component):
     no: Stock = reads_amount(U)
     hi: Stock = reads_amount(U)
     ho: Stock = reads_amount(U)
+    ti: Stock = reads_amount(U)
+    to: Stock = reads_amount(U)
     kh = parameter(0.0171 * U, within=(0.001, 1000))
     half = parameter(0.077 * U, within=(0.001, 1000))
     efficiency = parameter(0.1 / (U * U * T), nonnegative=True)
     _drive = efficiency * carrier * no
-    _entry = _drive / (1 + ci / half + hi / kh) * (0.077 * U) / (si + 0.077 * U)
+    _entry = _drive / (1 + ci / half + ti / half + hi / kh) * (0.077 * U) / (si + 0.077 * U)
     _in = _entry * ao
     _out = _drive * ai / (1 + co / half + ho / kh) * (0.077 * U) / (so + 0.077 * U)
+    send_thr = cycle(
+        rate=_entry * so * ti / half,
+        per_cycle=[move(1, so, si), move(1, ti, to), move(1, no, ni)], publish_extent=True,
+    )
     take_serine = cycle(
         rate=_entry * so * ci / half,
         per_cycle=[move(1, so, si), move(1, ci, co), move(1, no, ni)], publish_extent=True,
@@ -85,6 +97,6 @@ hyp = cell.stock(cytosol, "trans_4_hydroxyproline", U)
 hyp_out = cell.stock(cytosol, "outside_trans_4_hydroxyproline", U)
 route = AsctCysteine(carrier=active, ai=lat.alanine, ao=lat.outside_ala, ci=cysteine, co=cys_o,
                      si=serine, so=outside, ni=pump.sodium_in, no=pump.sodium_out,
-                     hi=hyp, ho=hyp_out)
+                     hi=hyp, ho=hyp_out, ti=thr, to=thr_out)
 parts: tuple[Component, ...] = (route, Access(pool=cys_o).named("external_reduced_cysteine"))
 start: dict[Stock, Quantity] = {hyp: 0 * U, hyp_out: 0 * U}
