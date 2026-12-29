@@ -15,6 +15,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, l04_pax8 as pax, l04_tead1 as sites
 from runs.contributions import l09_skp2 as scf, transcription as tx, translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import Synthesis
@@ -45,7 +46,12 @@ template = Skp2Template(
 decay = tr.MessageDecay(message=message, inactive=inactive).named("skp2_decay")
 supply, = (part for part in scf.parts if isinstance(part, Synthesis) and part.protein.key == scf.receptor.key)
 delivery = Skp2Delivery(message=message, delivery=supply.produce)
-parts: tuple[Component, ...] = (occupancy, template, decay, delivery)
+# One policy for competent FOXM1, taken by promoter binding here and by
+# PP2A B55 dephosphorylation (l06_foxm1_pp2a).
+parts: tuple[Component, ...] = (
+    occupancy, template, decay, delivery,
+    Access(pool=factor).named("competent_foxm1_access"),
+)
 start: dict[Stock, Quantity] = {
     factor: 0 * U, site: 0.01 * U, occupied: 0 * U, message: 0 * U, inactive: 0 * U,
 }
