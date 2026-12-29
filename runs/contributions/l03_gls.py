@@ -9,7 +9,10 @@ EARS2 and GLUD1 see the same product. Supply matrix glutamine directly
 without assigning a transporter or coexpressing hepatic CPS1 by default.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
+    reads_amount, share, spend,
+)
 from runs.contributions import translation as tr
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_ears2 import glutamate
@@ -40,17 +43,41 @@ class KidneyGlutaminase(Component):
     )
 
 
+class MatrixImport(Component):
+    source = (
+        "Completed KGA is a cytosolic precursor until it enters the "
+        "matrix. Assume first-order entry at 4/T, fast against the 1 T "
+        "completion step, so an uncontested pulse arrives almost as it "
+        "did when translation fed the matrix directly. Translocase "
+        "capacity, membrane potential, ATP and presequence removal are "
+        "implicit. The precursor carries its one policy here because "
+        "import and caytaxin capture in l12b_gls_atcay both draw on it: "
+        "proportional grants under eight pool turnovers per T, "
+        "illustrative, binding only when combined demand exceeds it."
+    )
+    precursor: Stock = reads_amount(U)
+    sites: Stock = reads_amount(U)
+    entry = parameter(4 / T, nonnegative=True)
+    ceiling = parameter(8 / T, nonnegative=True)
+    access = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    arrive = flow(source=precursor, target=sites, rate=entry * precursor, publish_total=True)
+
+
 message = cell.stock(cytosol, "gls_kga_mrna", U)
 engaged = cell.stock(cytosol, "gls_kga_ribosomes", U)
+precursor = cell.stock(cytosol, "gls_kga_precursor", U)
 active = cell.stock(matrix, "gls_kga_sites", U)
 glutamine = cell.stock(matrix, "glutamine", U)
-# One catalytic subunit per completed translation. Import and association assumed fast.
+# One catalytic subunit per completed translation. Association assumed fast.
 production = tr.Translation(message=message, free=tr.free, engaged=engaged,
-                            product=active).named("translate_kga")
+                            product=precursor).named("translate_kga")
+entry = MatrixImport(precursor=precursor, sites=active).named("import_kga")
 reaction = KidneyGlutaminase(enzyme=active, substrate=glutamine, activator=phosphate,
                              amino=glutamate, nitrogen=ammonium)
 parts: tuple[Component, ...] = (
-    production, reaction,
+    production, entry, reaction,
     degradation(active, 0.05 / T, source="Borrow GLUD1 lifetime of 20 T."),
 )
-start: dict[Stock, Quantity] = {message: 0 * U, engaged: 0 * U, active: 0 * U, glutamine: 0 * U}
+start: dict[Stock, Quantity] = {
+    message: 0 * U, engaged: 0 * U, precursor: 0 * U, active: 0 * U, glutamine: 0 * U,
+}
