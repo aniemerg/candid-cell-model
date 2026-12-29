@@ -110,9 +110,55 @@ class RingBiogenesis(Component):
         rate=capture * supported * pomp,
         per_cycle=[spend(1, supported), spend(1, pomp), form(1, licensed)],
     )
-    extend = cycle(
-        rate=completion * licensed * beta,
-        per_cycle=[spend(1, licensed), spend(1, beta), form(1, chaperone), form(1, half)],
+    # R-HSA-9907898. Select mammalian order in PMC11113775.
+    # Use beta3 entry for PAC3:PAC4 release per human structural
+    # model doi:10.1038/s41467-024-52513-0. b numbers denote ring
+    # positions. Each includes its propeptide where applicable.
+    # Unpack the optional kit as a bookkeeping step at 1/T, then
+    # borrow the old encounter rate for each separate incorporation.
+    b2: Stock = reads_amount(U)
+    b3: Stock = reads_amount(U)
+    b4: Stock = reads_amount(U)
+    b5: Stock = reads_amount(U)
+    b6: Stock = reads_amount(U)
+    b1: Stock = reads_amount(U)
+    b7: Stock = reads_amount(U)
+    through_b2: Stock = reads_amount(U)
+    through_b3: Stock = reads_amount(U)
+    through_b4: Stock = reads_amount(U)
+    through_b5: Stock = reads_amount(U)
+    through_b6: Stock = reads_amount(U)
+    through_b1: Stock = reads_amount(U)
+    unpacking = parameter(1 / T, nonnegative=True)
+    unpack = cycle(rate=unpacking * beta,
+                   per_cycle=[spend(1, beta), form(1, b2), form(1, b3), form(1, b4), form(1, b5), form(1, b6), form(1, b1), form(1, b7)])
+    load_b2 = cycle(
+        rate=completion * licensed * b2,
+        per_cycle=[spend(1, licensed), spend(1, b2), form(1, through_b2)],
+    )
+    load_b3 = cycle(
+        rate=completion * through_b2 * b3,
+        per_cycle=[spend(1, through_b2), spend(1, b3), form(1, through_b3), form(1, chaperone)],
+    )
+    load_b4 = cycle(
+        rate=completion * through_b3 * b4,
+        per_cycle=[spend(1, through_b3), spend(1, b4), form(1, through_b4)],
+    )
+    load_b5 = cycle(
+        rate=completion * through_b4 * b5,
+        per_cycle=[spend(1, through_b4), spend(1, b5), form(1, through_b5)],
+    )
+    load_b6 = cycle(
+        rate=completion * through_b5 * b6,
+        per_cycle=[spend(1, through_b5), spend(1, b6), form(1, through_b6)],
+    )
+    load_b1 = cycle(
+        rate=completion * through_b6 * b1,
+        per_cycle=[spend(1, through_b6), spend(1, b1), form(1, through_b1)],
+    )
+    load_b7 = cycle(
+        rate=completion * through_b1 * b7,
+        per_cycle=[spend(1, through_b1), spend(1, b7), form(1, half)],
     )
     join = cycle(
         rate=pairing * half * half,
@@ -201,7 +247,22 @@ licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
 preholo = cell.stock(cytosol, "standard_preholoproteasome", U)
 supported = cell.stock(cytosol, "pac12_pac34_alpha_ring", U)
-assembly = RingBiogenesis(supported=supported, preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
+b2 = cell.stock(cytosol, "core_assembly_b2", U)
+b3 = cell.stock(cytosol, "core_assembly_b3", U)
+b4 = cell.stock(cytosol, "core_assembly_b4", U)
+b5 = cell.stock(cytosol, "core_assembly_b5", U)
+b6 = cell.stock(cytosol, "core_assembly_b6", U)
+b1 = cell.stock(cytosol, "core_assembly_b1", U)
+b7 = cell.stock(cytosol, "core_assembly_b7", U)
+through_b2 = cell.stock(cytosol, "core_assembly_through_b2", U)
+through_b3 = cell.stock(cytosol, "core_assembly_through_b3", U)
+through_b4 = cell.stock(cytosol, "core_assembly_through_b4", U)
+through_b5 = cell.stock(cytosol, "core_assembly_through_b5", U)
+through_b6 = cell.stock(cytosol, "core_assembly_through_b6", U)
+through_b1 = cell.stock(cytosol, "core_assembly_through_b1", U)
+assembly = RingBiogenesis(b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, b1=b1, b7=b7,
+                          through_b2=through_b2, through_b3=through_b3, through_b4=through_b4, through_b5=through_b5, through_b6=through_b6, through_b1=through_b1,
+                          supported=supported, preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
     OuterPair(pac3=pac1, pac4=pac2, pair=support),
@@ -230,8 +291,9 @@ parts: tuple[Component, ...] = (
 # 0.5 U cores, matched by finite cap inputs. Count new cores plus
 # the increase in free and occupied slots when checking kit use.
 start: dict[Stock, Quantity] = {
+    **{s: 0 * U for s in (b2, b3, b4, b5, b6, b1, b7, through_b2, through_b3, through_b4, through_b5, through_b6, through_b1)},
     pac1: 0.5 * U, pac2: 0.5 * U, support: 0.5 * U,
-    # For either PAC3:PAC4 subunit, free + available + seed + ring + supported + licensed changes only by turnover.
+    # For either PAC3:PAC4 subunit, free + available + seed + ring + supported + licensed + through_b2 changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0 * U, rpn12: 0.5 * U, base: 0 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
     supported: 0 * U, preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
