@@ -6,9 +6,11 @@ of 81 µM from PMID 17095758. At the CD73 bath scale 1 mM/U, ATP
 competes with P2X and ADP can exchange between two ectonucleotidases.
 Each AMP formed through both cuts returns two extracellular phosphate
 units. No cytosolic ATP draw. Buffer water and protons.
+RHEA:19014 dTTP entry feeds the CD73 and CNT1 route. Count
+three outside Pi per dTTP fully converted to thymidine before uptake.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_p2rx1 import atp
 from runs.contributions.l06_plpp3 import phosphate
 from runs.contributions.l09_turnover import Access
