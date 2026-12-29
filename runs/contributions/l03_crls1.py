@@ -10,6 +10,7 @@ from runs.contributions.l01_serac1 import donor
 from runs.contributions.l03_pdpr import mg
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l03_slc25a36 import ctp_m
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -41,6 +42,9 @@ pa = cell.stock(matrix, "inner_membrane_phosphatidate", U)
 route = MembraneCytidylylation(enzyme=active, lipid=pa, cofactor=mg, nucleotide=ctp_m,
                                 activated=donor, released=ppi)
 parts: tuple[Component, ...] = (
+    # Cytidylylation here and UQCC3 lipid binding in l03_uqcc6 both draw
+    # on inner membrane phosphatidate.
+    Access(pool=pa).named("inner_membrane_phosphatidate_access"),
     route,
     synthesis(active, 0.05 * U / T, source="Assume delivery balanced at unit TAMM41."),
     degradation(active, 0.05 / T, source="Borrow CRLS1 lifetime of 20 T."),

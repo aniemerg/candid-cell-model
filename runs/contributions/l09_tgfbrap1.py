@@ -46,6 +46,9 @@ parts: tuple[Component, ...] = (
     SmadDelivery(free=vps3, partner=vps8, tether=tether, signal=active, cargo=smad4,
                  held=held, acceptor=dual, product=bound).named("trap1_smad_delivery"),
     Access(pool=vps3).named("tgfbrap1_access"),
+    # The dimeric tether assembly here and the CORVET hexamer of
+    # l11b_corvet both draw on unpaired VPS8.
+    Access(pool=vps8).named("unpaired_vps8_access"),
     Access(pool=held).named("tgfbrap1_smad4_access"),
     Access(pool=dual).named("dual_p_smad2_access"),
 )

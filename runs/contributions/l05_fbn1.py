@@ -11,6 +11,7 @@ fragment for each cleaved chain including deposited material.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, form, parameter, reads_amount
 from runs.contributions.l02_col23_surface import enzyme
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_gas6 import GlaProcessing
 from runs.contributions.l12_fbn1 import sites
 from runs.expression_inventory import cytosol
@@ -44,5 +45,10 @@ amino = cell.stock(cytosol, "matrix_fbn1_amino_sites", U)
 parts: tuple[Component, ...] = (
     FibrillinCleavage(pro=pro, enzyme=enzyme, held=held, mature=mature, peptide=fragment),
     MicrofibrilEntry(chain=mature, exposed=sites, amino=amino),
+    # These N-terminal sites are claimed by MFAP2 and fibulin-2 (l05_mfap2,
+    # l01_fbln2_fbn1), by ADAMTSL4, ADAMTSL6 and ADAMTS10, and now by
+    # fibulin-5 (l12b_fbn1_fbln5), with no allocation policy among them.
+    # Add the one policy here, in the owner's file, at two uses per T.
+    Access(pool=amino).named("matrix_fbn1_amino_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (pro, held, mature, fragment, amino)}
