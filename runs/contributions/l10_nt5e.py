@@ -26,6 +26,8 @@ class EctoNucleotidase(Component):
     dtmp: Stock = reads_amount(U)
     imp: Stock = reads_amount(U)
     ino: Stock = reads_amount(U)
+    flavin: Stock = reads_amount(U)
+    mononucleotide: Stock = reads_amount(U)
     ado: Stock = reads_amount(U)
     dt: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
@@ -36,7 +38,14 @@ class EctoNucleotidase(Component):
     # nucleotides" Table S1. Use IMP 39 relative to AMP 100 as an
     # activity proxy at the same assumed midpoint, not a kcat fit.
     _i = imp / (0.0105 * U)
-    _rate = turnover * enzyme / (1 + _a + _t + _i)
+    # PMC9694112 Table 1 human soluble CD73 FAD Km 18.4 µM.
+    # Use the RFVT2 1 µM/U flavin convention. Borrow the ratio
+    # of FAD and AMP Vmax (12.3 and 188 nmol/min/mg protein).
+    # Resolve AMP release before the rapid second cut.
+    _f = flavin / (18.4 * U)
+    _rate = turnover * enzyme / (1 + _a + _t + _i + _f)
+    split_fad = cycle(rate=(12.3 / 188) * _rate * _f,
+                      per_cycle=[move(1, flavin, mononucleotide), form(1, amp)], publish_extent=True)
     release_inosine = cycle(rate=0.39 * _rate * _i,
                              per_cycle=[move(1, imp, ino), form(1, pi)], publish_extent=True)
     purine = cycle(rate=_rate * _a, per_cycle=[move(1, amp, ado), form(1, pi)], publish_extent=True)
@@ -48,7 +57,10 @@ amp = cell.stock(cytosol, "amp_outside", U)
 dtmp = cell.stock(cytosol, "dtmp_outside", U)
 dt = cell.stock(cytosol, "thymidine_outside", U)
 imp = cell.stock(cytosol, "imp_outside", U)
+fad = cell.stock(cytosol, "fad_outside", U)
+fmn = cell.stock(cytosol, "fmn_outside", U)
 reaction = EctoNucleotidase(enzyme=active, amp=amp, dtmp=dtmp, ado=adenosine, dt=dt, pi=phosphate,
+                            flavin=fad, mononucleotide=fmn,
                             imp=imp, ino=inosine)
 parts: tuple[Component, ...] = (
     reaction,
@@ -56,3 +68,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T surface lifetime including shedding."),
 )
 start: dict[Stock, Quantity] = {active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
+start.update({fad: 0 * U, fmn: 0 * U})
