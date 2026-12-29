@@ -5,8 +5,7 @@ with 1 U corresponding to 1 micromolar and a local scale of 100 s per T.
 These are illustrative conversions, not a calibration of the common cell.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions import translation as tr
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -43,23 +42,22 @@ class Decoding(Component):
         "Increased occupancy at Q-decoded codons during queuine depletion "
         "motivates slower transit for a sensitive cohort. No stall or "
         "damage assigned. Assume a single limiting decoding step before "
-        "completion, rapid tRNA recharge and synthetic relative rates. "
+        "translocation, rapid tRNA recharge and synthetic relative rates. "
         "No specific dependence assigned to ACTB or ALDH2."
     )
     engaged: Stock = reads_amount(U)
     unmodified: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
-    free: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
     slow = parameter(0.5 / (U * T), nonnegative=True)
     fast = parameter(0.8 / (U * T), nonnegative=True)
-    finish = cycle(
-        rate=engaged * (slow * unmodified + fast * modified),
-        per_cycle=[spend(1, engaged), form(1, free), form(1, product)],
-        publish_extent=True,
+    decode = flow(
+        source=engaged, target=ready,
+        rate=engaged * (slow * unmodified + fast * modified), publish_total=True,
     )
 
 
+ready = cell.stock(cytosol, "q_sensitive_pretranslocation", U)
 tgt = cell.stock(cytosol, "active_human_tgt", U)
 queuine = cell.stock(cytosol, "queuine", U)
 guanine = cell.stock(cytosol, "tgt_released_guanine", U)
@@ -68,10 +66,10 @@ q34 = cell.stock(cytosol, "his_asn_q34_trna", U)
 engaged = cell.stock(cytosol, "q_sensitive_engaged", U)
 product = cell.stock(cytosol, "q_sensitive_product", U)
 tgt_exchange = BaseExchange(enzyme=tgt, base=queuine, substrate=g34, modified=q34, displaced=guanine)
-decoding = Decoding(engaged=engaged, unmodified=g34, modified=q34, free=tr.free, product=product)
+decoding = Decoding(engaged=engaged, unmodified=g34, modified=q34, ready=ready)
 parts: tuple[Component, ...] = (tgt_exchange, decoding)
 # Synthetic pulse, initially all G34. No extra ribosomes in the reference run.
 start: dict[Stock, Quantity] = {
     tgt: 0.1 * U, queuine: 0.5 * U, guanine: 0 * U, g34: 1 * U, q34: 0 * U,
-    engaged: 0 * U, product: 0 * U,
+    engaged: 0 * U, ready: 0 * U, product: 0 * U,
 }
