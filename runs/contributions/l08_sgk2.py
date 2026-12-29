@@ -11,6 +11,7 @@ states. Count one phosphate in each committed complex until delivery.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_mast2 import carrier
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -46,6 +47,7 @@ route = Nhe3Recruitment(kinase=active, reserve=reserve, committed=committed,
                         surface=carrier, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=reserve).named("nhe3_reserve_access"),
     synthesis(active, 0 * U / T, source="Optional kinase cohort."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime as for MAST2."),
 )
