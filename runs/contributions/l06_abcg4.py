@@ -8,6 +8,7 @@ not new particles. Follow competing ATP demand and PLTP occupancy.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.l03_osbpl2 import surface
 from runs.contributions.l08_ildr1 import hdl
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -53,6 +54,8 @@ transfer = SterolTransfer(active=active, membrane=surface, exposed=exposed, acce
                           cargo=cargo, atp=atp_c, adp=adp_c, phosphate=phosphate_c).named("abcg4_steroltransfer")
 parts: tuple[Component, ...] = (
     transfer,
+    # SR-BI return in l11_scarb1 and LCAT in l08_lcat both draw HDL free cholesterol.
+    Access(pool=cargo).named("hdl_cholesterol_tracer_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady effective assembly and surface delivery."),
     degradation(active, 0.05 / T, source="Borrow ORP2 illustrative 20 T lifetime."),
 )

@@ -24,6 +24,19 @@ MFSD2A substrate of l12_mfsd2a. A cholesterol-rich particle keeps
 its second cholesterol, which joins the HDL free cholesterol
 tracer of l06_abcg4.
 
+R-HSA-266315. LCAT also binds spherical HDL. The same free enzyme
+docks on an offered HDL particle and, while bound, esterifies HDL
+free cholesterol, the tracer that ABCG1, ABCG4 and SR-BI load, into
+HDL cholesteryl oleate. SR-BI returns free cholesterol from HDL to
+the cell surface but not ester in l11_scarb1, so esterification
+lowers that return and raises what CETP and SR-BI selective uptake
+can take. Docking spends one offered particle, as CETP docking
+does, so LCAT also competes with SR-BI, PLTP and CETP for HDL.
+Free LCAT limits the step when HDL is plentiful. HDL
+phosphatidylcholine is not a tracked amount on spherical HDL, so
+its use and the lysophosphatidylcholine it would yield are both
+left out there. They are unknown, not zero.
+
 One esterification per particle unit stands for the many that
 build a core, and fusion of discs is not resolved. The acyl donor
 is read as 1-palmitoyl-2-oleoyl phosphatidylcholine to match the
@@ -32,11 +45,12 @@ optional secreted cohort, zero by default. Zero is a default, not
 a measurement. All particles here carry apoA-I, so activation is
 not a separate state.
 
-Compare offered HDL, HDL ester and SR-BI ester uptake at equal
-ABCA1 lipidation across LCAT supply. Count LCAT in free and both
-bound forms. Implemented, not exercised.
+Compare offered HDL, HDL ester, SR-BI ester uptake and SR-BI
+free cholesterol return at equal ABCA1 lipidation across LCAT
+supply. Count LCAT in free and the three bound forms, and HDL
+particles in offered and LCAT-bound. Implemented, not exercised.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_apoa1_ppara import loaded as nascent
 from runs.contributions.l06_abcg4 import cargo as hdl_free_cholesterol
 from runs.contributions.l08_ildr1 import hdl
@@ -104,7 +118,35 @@ class RichMaturation(Component):
                      publish_extent=True)
 
 
+class SphericalEsterification(Component):
+    source = (
+        "PMID 9829992 for reversible binding to HDL. Borrow the "
+        "1/(U T) docking and 1/T residence that l10_cetp uses for a "
+        "protein on a spherical particle. Assume 1/T esterification "
+        "per bound enzyme at saturating HDL free cholesterol with a "
+        "1 U midpoint. One cholesterol gives one cholesteryl ester. "
+        "The acyl donor is untracked HDL phosphatidylcholine. The "
+        "enzyme is retained and leaves with the particle intact."
+    )
+    enzyme: Stock = reads_amount(U)
+    particle: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    sterol: Stock = reads_amount(U)
+    ester: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    catalytic = parameter(1 / T, nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    bind = cycle(rate=association * enzyme * particle,
+                 per_cycle=[move(1, enzyme, held), spend(1, particle)])
+    unbind = cycle(rate=release * held,
+                   per_cycle=[move(1, held, enzyme), form(1, particle)])
+    esterify = flow(source=sterol, target=ester,
+                    rate=catalytic * held * sterol / (half + sterol), publish_total=True)
+
+
 enzyme = cell.stock(cytosol, "outside_free_lcat", U)
+on_sphere = cell.stock(cytosol, "lcat_spherical_hdl", U)
 on_nascent = cell.stock(cytosol, "lcat_nascent_hdl", U)
 on_rich = cell.stock(cytosol, "lcat_cholesterol_rich_nascent_hdl", U)
 parts: tuple[Component, ...] = (
@@ -112,8 +154,11 @@ parts: tuple[Component, ...] = (
                       ester=hdl_ester, lyso=outside_lpc).named("l08_lcat_nascent_hdl"),
     RichMaturation(enzyme=enzyme, particle=rich, held=on_rich, matured=hdl, ester=hdl_ester,
                    lyso=outside_lpc, spare=hdl_free_cholesterol).named("l08_lcat_rich_nascent_hdl"),
+    SphericalEsterification(enzyme=enzyme, particle=hdl, held=on_sphere,
+                            sterol=hdl_free_cholesterol,
+                            ester=hdl_ester).named("l08_lcat_spherical_hdl"),
     Access(pool=enzyme).named("l08_free_lcat_access"),
     synthesis(enzyme, 0 * U / T, source="Optional secreted LCAT arrival. Zero is a default."),
     degradation(enzyme, 0.1 / T, source="Assume 10 T clearance of free LCAT. Bound enzyme protected."),
 )
-start: dict[Stock, Quantity] = {enzyme: 0 * U, on_nascent: 0 * U, on_rich: 0 * U}
+start: dict[Stock, Quantity] = {enzyme: 0 * U, on_nascent: 0 * U, on_rich: 0 * U, on_sphere: 0 * U}
