@@ -16,6 +16,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus, nurd
 
@@ -58,4 +59,7 @@ template = EgfrTemplate(
 )
 parts: tuple[Component, ...] = (
     binding, template, tr.MessageDecay(message=message, inactive=inactive).named("egfr_decay"),
+    # ZGPAT repression here and the TFAP2C dimer of l04_egfr_tfap2c both
+    # draw the vacant promoter, so its one policy sits here with the owner.
+    RemodelerAccess(pool=available).named("available_egfr_promoter_access"),
 )
