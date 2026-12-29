@@ -31,9 +31,12 @@ class ProgenitorOpening(neuronal.NeuronalOpening):
 
 
 actl6a = cell.stock(nucleus, "free_actl6a", U)
+# A free PHF10 can enter esBAF. The complete progenitor complement
+# cannot donate this subunit without first releasing its scaffold.
+free_phf10 = cell.stock(nucleus, "free_phf10", U)
 phf10 = cell.stock(nucleus, "phf10_progenitor_sets", U)
 npbaf = cell.stock(nucleus, "progenitor_smarca2_baf", U)
-start: dict[Stock, Quantity] = {actl6a: 0 * U, phf10: 0 * U, npbaf: 0 * U}
+start: dict[Stock, Quantity] = {free_phf10: 0 * U, actl6a: 0 * U, phf10: 0 * U, npbaf: 0 * U}
 assembly = ProgenitorAssembly(complement=phf10, actin_like=actl6a, motor=smarca2, assembled=npbaf)
 opening = ProgenitorOpening(
     enzyme=npbaf, closed=ac.closed, opened=ac.opened, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
