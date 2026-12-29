@@ -14,7 +14,7 @@ from runs.contributions.l02_uggt2 import ump_er
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l02_glycan import donor
 from runs.contributions.l03_gale import enzyme
-from runs.contributions.l10_pomgnt2 import galnac
+from runs.contributions.l10_pomgnt2 import galnac, glcnac
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -29,6 +29,7 @@ class UroneTransport(Component):
     active: Stock = reads_amount(U)
     epimerase: Stock = reads_amount(U)
     glcnac: Stock = reads_amount(U)
+    glcnac_er: Stock = reads_amount(U)
     galnac_c: Stock = reads_amount(U)
     galnac_er: Stock = reads_amount(U)
     source_sugar: Stock = reads_amount(U)
@@ -38,7 +39,7 @@ class UroneTransport(Component):
     limit = parameter(2 * U / T, nonnegative=True)
     access = share(counter, capacity=limit, grant=proportional)
     # Hum Mol Genet 28:3543 (2019) in vitro SLC35D1 Km 6 µM UDP-GlcA
-    # versus 27–37 µM group including UDP-GalNAc. Use only ~5-fold
+    # versus 27–37 µM UDP-HexNAc group. Use only ~5-fold
     # ratio. Assume equal turnover, 1 U GlcA half scale, one common site.
     half = parameter(1 * U, within=(0.001, 1000))
     activity = parameter(2 / (U * T), nonnegative=True)
@@ -47,8 +48,14 @@ class UroneTransport(Component):
     sugars = share(galnac_c, capacity=availability * galnac_c, grant=proportional)
     forward = flow(source=glcnac, target=galnac_c, rate=epimerize * epimerase * glcnac)
     reverse = flow(source=galnac_c, target=glcnac, rate=epimerize * epimerase * galnac_c)
+    # R-HSA-8879117. Deliver UDP-GlcNAc to the same lumen as
+    # POMGNT2. Equal apparent affinity within the measured group.
     _weighted = galnac_c * 0.2
-    _rate = activity * active * counter / (half + source_sugar + _weighted)
+    _glucose = glcnac * 0.2
+    _rate = activity * active * counter / (half + source_sugar + _weighted + _glucose)
+    prime = cycle(rate=_rate * _glucose,
+                  per_cycle=[move(1, glcnac, glcnac_er), move(1, counter, returned)],
+                  publish_extent=True)
     replenish = cycle(rate=_rate * _weighted,
                       per_cycle=[move(1, galnac_c, galnac_er), move(1, counter, returned)],
                       publish_extent=True)
@@ -60,7 +67,7 @@ class UroneTransport(Component):
 galnac_c = cell.stock(cytosol, "udp_galnac", U)
 active = cell.stock(cytosol, "er_slc35d1", U)
 lumen = cell.stock(cytosol, "er_luminal_udp_glucuronate", U)
-route = UroneTransport(active=active, epimerase=enzyme, glcnac=donor,
+route = UroneTransport(active=active, epimerase=enzyme, glcnac=donor, glcnac_er=glcnac,
                        galnac_c=galnac_c, galnac_er=galnac,
                        source_sugar=uronate, lumen=lumen, counter=ump_er, returned=ump)
 supply = synthesis(active, 0 * U / T, source="Optional active transporter pulse only.")
