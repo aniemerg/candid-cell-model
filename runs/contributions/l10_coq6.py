@@ -33,7 +33,6 @@ class CoqHydroxylation(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     ceiling = parameter(1 / T, nonnegative=True)
     access = share(oxidant, capacity=ceiling * oxidant, grant=proportional)
-    reducing_access = share(donor, capacity=ceiling * donor, grant=proportional)
     hydroxylate = cycle(
         rate=activity * active * substrate * oxidant * donor,
         per_cycle=[spend(1, substrate), spend(1, oxidant), spend(1, donor),
