@@ -1,5 +1,11 @@
 """O60568 RHEA:16569. Hydroxylate a lysine before P3H2 acts on proline.
 
+R-HSA-8948232. Resolve product release from free LH3 or LH1 after
+hydroxylation, assuming a 0.5 T residence as for COLGALT. Count one
+enzyme and one chain equivalent per post-catalytic complex. Retention
+withholds LH3 from UDP-glucose loading and LH1 from SC65. Only free
+hydroxylysine-bearing chains are eligible for galactosylation.
+
 PMIDs 11956192, 9724729 report apparent 2-oxoglutarate Km 100 µM
 for lysyl hydroxylation. The UDP-galactose value describes a different
 activity. See doi:10.1038/s41467-025-57768-9 for distinct collagen
@@ -27,6 +33,7 @@ class Plod3Hydroxylation(Component):
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
+    post: Stock = reads_amount(U)
     hyl: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     oxygen: Stock = reads_amount(U)
@@ -35,22 +42,26 @@ class Plod3Hydroxylation(Component):
     half = parameter(1 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
+    release = parameter(2 / T, nonnegative=True)
     hydroxylate = cycle(
         rate=activity * enzyme * substrate * oxygen * donor / (half + donor),
-        per_cycle=[move(1, substrate, hyl), move(1, donor, acid),
+        per_cycle=[move(1, substrate, post), spend(1, enzyme), move(1, donor, acid),
                    spend(1, oxygen), form(1, gas)],
         publish_extent=True,
     )
+    separate = cycle(rate=release * post,
+                     per_cycle=[move(1, post, hyl), form(1, enzyme)], publish_extent=True)
     bypass = flow(source=substrate, target=ready, rate=escape * substrate, publish_total=True)
 
 
 active = collagen("er_active_plod3")
 early = collagen("er_early_alpha5_lys")
+post = collagen("er_lh3_alpha5_hyl")
 hyl = collagen("er_early_alpha5_hyl")
 parts: tuple[Component, ...] = (
-    Plod3Hydroxylation(enzyme=active, substrate=early, ready=nascent, hyl=hyl,
+    Plod3Hydroxylation(enzyme=active, substrate=early, ready=nascent, hyl=hyl, post=post,
                        donor=keto, oxygen=oxygen, acid=succinate, gas=gas),
     synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U active."),
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T ER lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, hyl: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, post: 0 * U, early: 0 * U, hyl: 0 * U}
