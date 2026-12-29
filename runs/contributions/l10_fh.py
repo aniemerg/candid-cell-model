@@ -1,7 +1,7 @@
 """Human-GEM MAR04408. Select cytosolic P07954 sites only.
 ASL and adenylosuccinate cleavage supply fumarate. Malate feeds ME1,
 MDH1 and mitochondrial exchange. Count one C4 dicarboxylate per turn
-with buffered water. In the isolated unsupply-limited pair the net
+with buffered water. In isolation before allocation the net
 rate changes sign at malate/fumarate = 4.4 with equal volume scaling.
 """
 
