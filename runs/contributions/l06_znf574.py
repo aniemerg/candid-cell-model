@@ -7,7 +7,7 @@ become initiation competent simply because recognition is slow. Neither
 ordinary occupancy nor the separate translation stall route implies damage.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l06_gtpbp4 as late, l09_turnover as proteasome, l10_cyclase
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -34,8 +34,7 @@ class AssemblySurveillance(Component):
     free: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     remnant: Stock = reads_amount(U)
-    ceiling = parameter(3 / T, nonnegative=True)
-    access = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    # l04_ddx55 allocates the shared GTPBP4-bound particles.
     challenge = parameter(0 / (U * T), nonnegative=True)
     # Compare 1/(U T) challenge with basal late release. Each clearance
     # step runs at 1/T at 0.5 U partner, near proteasome turnover.
