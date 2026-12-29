@@ -49,3 +49,16 @@ start: dict[Stock, Quantity] = {
     amino: 0 * U,
     tail: 0 * U,
 }
+
+class CleavedSppContact(MatrixContact):
+    source = __doc__
+
+
+for label, receptor in (("a9", attached), ("a4", engaged)):
+    held = cell.stock(cytosol, f"thrombin_spp1_{label}_beta1_talin", U)
+    start[held] = 0 * U
+    parts += (
+        CleavedSppContact(receptor=receptor, matrix=amino, bound=held).named(
+            f"cleaved_spp1_{label}"
+        ),
+    )
