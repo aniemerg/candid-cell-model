@@ -14,7 +14,7 @@ Unused weight stays with untracked genes. This changes the demand within
 that allocation and subsequently competes for shared cytosolic ribosomes.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, external, flow, function, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, external, flow, function, reads_amount
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions import l07_znf704 as znf
@@ -53,18 +53,16 @@ class ClockOutput(Component):
 
 
 class PerOutput(ClockOutput):
-    source = "PMIDs 32651256 and 10848603. Assume DBP half activation at 10% of DBP template scale."
-    dbp: Stock = reads_amount(U)
-    half = parameter(0.0001 * U, within=(0.00000001, 1000))
+    source = "PMID 32651256. Resolve only PER2 here. PER1 and PER3 have separate messages."
     vacant: Stock = reads_amount(U)
     blocked: Stock = reads_amount(U)
     transcribe = flow(
         source=external("implicit_nucleotides"), target=ClockOutput.message,
-        rate=ac.elongation.turnover * dbox.with_per1.of(
+        rate=ac.elongation.turnover * dbox.per2_weight.of(
             per_family.of(
                 ClockOutput.productive, ClockOutput.actb, ClockOutput.aldh2,
                 ClockOutput.activator, ClockOutput.cry, ClockOutput.per,
-            ), ClockOutput.productive, ClockOutput.actb, ClockOutput.aldh2, dbp, half, vacant, blocked,
+            ), vacant, blocked,
         ),
         publish_total=True,
     )
@@ -82,7 +80,7 @@ def family(name: str, protein: Stock) -> tuple[Component, ...]:
     engaged = cell.stock(cytosol, name + "_ribosomes", U)
     start.update({message: 0 * U, inactive: 0 * U, engaged: 0 * U})
     output = PerOutput if protein is per else ClockOutput
-    sites = {"dbp": dbox.dbp, "vacant": znf.vacant, "blocked": znf.blocked} if protein is per else {}
+    sites = {"vacant": znf.vacant, "blocked": znf.blocked} if protein is per else {}
     return (
         output(
             productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
