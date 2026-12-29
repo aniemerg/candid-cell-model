@@ -11,6 +11,7 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_itpa import active, ppi, itp
 from runs.contributions.l10_srd5a3 import cdp, ctp
 from runs.contributions.l10_nuclear_dtymk import DtymkPartition
+from runs.contributions.l10_pyruvate import dgdp, dgtp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -58,8 +59,17 @@ class NuclearNmeExchange(Component):
     cd: Stock = reads_amount(U)
     td: Stock = reads_amount(U)
     tt: Stock = reads_amount(U)
+    gd: Stock = reads_amount(U)
+    gt: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _rate = turnover * sites / (1 * U + atp + adp + it + idp + ct + cd + td + tt) / (1 * U)
+    _bound = atp + adp + it + idp + ct + cd + td + tt + gd + gt
+    _rate = turnover * sites / (1 * U + _bound) / (1 * U)
+    # MAR07888. PKLR and nuclear NME compete for GUK1 product.
+    # Count dGDP + dGTP through both directions, excluding matrix stocks.
+    charge_g = cycle(rate=_rate * atp * gd,
+                     per_cycle=[move(1, atp, adp), move(1, gd, gt)], publish_extent=True)
+    return_g = cycle(rate=_rate * adp * gt,
+                     per_cycle=[move(1, adp, atp), move(1, gt, gd)], publish_extent=True)
     charge_i = cycle(rate=_rate * atp * idp,
                      per_cycle=[move(1, atp, adp), move(1, idp, it)], publish_extent=True)
     return_i = cycle(rate=_rate * adp * it,
@@ -80,7 +90,7 @@ local = cell.stock(nucleus, "active_nme_ndpk", U)
 dimp, didp, ditp = (cell.stock(cytosol, name, U) for name in ("dimp", "didp", "ditp"))
 partition = NmePartition(free=kinase, local=local)
 route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp,
-                           ct=ctp, cd=cdp, td=dtdp, tt=dttp)
+                           ct=ctp, cd=cdp, td=dtdp, tt=dttp, gd=dgdp, gt=dgtp)
 parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
