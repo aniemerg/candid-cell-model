@@ -7,6 +7,7 @@ PIP3 retains the PIP2 lipid backbone and one additional phosphate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l12_pdgfra import free as mobile
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -55,14 +56,13 @@ class Tie2Signal(Component):
 
 stimulated = cell.stock(cytosol, "active_surface_tek", U)
 phosphorylated = cell.stock(cytosol, "phosphorylated_tek", U)
-mobile = cell.stock(cytosol, "available_p85_p110", U)
 docked = cell.stock(cytosol, "tek_p85_p110", U)
 pip3 = cell.stock(cytosol, "surface_pi345p3", U)
 path = Tie2Signal(stimulated=stimulated, phosphorylated=phosphorylated, mobile=mobile, docked=docked,
                   lipid=pip2, product=pip3, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (path,)
-# Stable complexes, synthetic binding half point 0.25 U at the initial
-# mobile kinase amount. Transfer times of 1 T at unit inputs.
+# Stable complexes, synthetic binding half point 0.25 U for the shared
+# mobile class IA kinase. Transfer times of 1 T at unit inputs.
 start: dict[Stock, Quantity] = {
-    stimulated: 0 * U, phosphorylated: 0 * U, mobile: 0.25 * U, docked: 0 * U, pip3: 0 * U,
+    stimulated: 0 * U, phosphorylated: 0 * U, docked: 0 * U, pip3: 0 * U,
 }
