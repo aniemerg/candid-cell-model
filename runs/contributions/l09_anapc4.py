@@ -7,7 +7,7 @@ Use nuclear UBC9 only in a post-envelope-breakdown window.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l08_mad2l1 import checkpoint
-from runs.contributions.l09_securin import MitoticTagging, active, paired, donor, free, associated, tagged
+from runs.contributions.l09_securin import securin_capture, active, free, associated
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_sumo2 import charged, free as ubc9
 from runs.expression_inventory import cytosol
@@ -45,12 +45,13 @@ held = cell.stock(cytosol, "apc4_k772_sumo2_cdc20_mcc", U)
 # Each marked complex retains one SUMO2 and one APC-bound CDC20.
 # Held adds the second CDC20 inside MCC. Match basal securin rates.
 route = Apc4Mark(ligase=active, donor=charged, idle=ubc9, marked=marked, mcc=checkpoint, held=held)
+securin_parts, extra = securin_capture(marked, "sumo_apc4")
 parts: tuple[Component, ...] = (
     route,
     Access(pool=checkpoint).named("mcc_apc4_access"),
     Access(pool=free).named("free_securin_access"),
     Access(pool=associated).named("associated_securin_access"),
-    MitoticTagging(ligase=marked, opposed=paired, donor=donor, free=free,
-                   associated=associated, tagged=tagged).named("sumo_apc4_securin"),
+    Access(pool=marked).named("sumo_apc4_cdc20_access"),
+    *securin_parts,
 )
-start: dict[Stock, Quantity] = {marked: 0 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {**extra, marked: 0 * U, held: 0 * U}

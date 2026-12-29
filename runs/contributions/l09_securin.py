@@ -21,29 +21,27 @@ from runs.protein_turnover import degradation
 
 class MitoticTagging(Component):
     source = (
-        "CPX-6087 GO:0031145. At 0.5 U paired domains, 1 U active APC/C "
-        "and 1 U precharged donor packages, assume mean 1 T for free "
-        "securin and twice as long for associated securin. These are "
-        "effective times, not measured mitotic kinetics."
+        "R-HSA-174121 PMID 12070128. At 0.5 U paired domains borrow "
+        "cyclin capture 1/(U T) and escape 0.5/T. Assume half capture "
+        "for separase-associated securin. One donor package per commitment "
+        "at FEM1A unit transfer rate. Release the original APC form."
     )
     ligase: Stock = reads_amount(U)
     opposed: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
-    free: Stock = reads_amount(U)
-    associated: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
-    activity = parameter(2 / (U * U * U * T), nonnegative=True)
-    protection = parameter(0.5, within=(0, 1))
-    tag_free = cycle(
-        rate=activity * opposed * ligase * donor * free,
-        per_cycle=[spend(1, free), spend(1, donor), form(1, tagged)],
-        publish_extent=True,
-    )
-    tag_associated = cycle(
-        rate=protection * activity * opposed * ligase * donor * associated,
-        per_cycle=[spend(1, associated), spend(1, donor), form(1, tagged)],
-        publish_extent=True,
-    )
+    capture = parameter(2 / (U * U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    dock = cycle(rate=capture * opposed * ligase * client,
+                 per_cycle=[spend(1, ligase), spend(1, client), form(1, bound)])
+    abort = cycle(rate=escape * bound,
+                  per_cycle=[spend(1, bound), form(1, ligase), form(1, client)])
+    commit = cycle(rate=transfer * bound * donor,
+                   per_cycle=[spend(1, bound), spend(1, donor), form(1, ligase), form(1, tagged)],
+                   publish_extent=True)
 
 
 active = cell.stock(cytosol, "competent_apc_cdc20", U)
@@ -54,13 +52,27 @@ occupied = cell.stock(cytosol, "proteasome_securin", U)
 products = cell.stock(cytosol, "securin_peptide_equivalents", U)
 # l09_cdc27 now supplies assembled APC/C via free CDC20.
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime before optional FZR1 exchange.")
-tagging = MitoticTagging(ligase=active, opposed=paired, donor=donor,
-                         free=free, associated=associated, tagged=tagged)
+
+
+def securin_capture(ligase, label):
+    steps = []
+    initial = {}
+    for name, client, scale in (("free", free, 2), ("associated", associated, 1)):
+        key = label + "_" + name + "_securin"
+        bound = cell.stock(cytosol, key, U)
+        initial[bound] = 0 * U
+        steps.append(p.Access(pool=bound).named(key + "_access"))
+        steps.append(MitoticTagging(ligase=ligase, opposed=paired, donor=donor, client=client,
+                                   bound=bound, tagged=tagged, capture=scale / (U * U * T)).named(key))
+    return tuple(steps), initial
+
+
+tagging, extra = securin_capture(active, "apc_cdc20")
 delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_securin")
 processing = p.Process(bound=occupied, free=p.free, products=products).named("process_securin")
-parts: tuple[Component, ...] = (loss, tagging, delivery, processing)
+parts: tuple[Component, ...] = (loss, *tagging, delivery, processing)
 # No opposed pairs initially. Tagging waits for the shared attachment model.
 start: dict[Stock, Quantity] = {
-    active: 1 * U, free: 0.8 * U, associated: 0.2 * U, tagged: 0 * U,
+    **extra, active: 1 * U, free: 0.8 * U, associated: 0.2 * U, tagged: 0 * U,
     occupied: 0 * U, products: 0 * U,
 }
