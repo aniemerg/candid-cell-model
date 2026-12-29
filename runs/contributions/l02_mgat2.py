@@ -4,26 +4,15 @@ Follow the structural assignment rather than the event title.
 GlcNAc on the alpha1,3 arm licenses addition of beta1,2 GlcNAc
 to the alpha1,6 arm after MAN2A1 has removed two mannoses.
 Follow a Golgi cohort without prior core fucose. Hold Zn, Mn,
-water and pH permissive. Combine both hydrolyses per completion.
+water and pH permissive. See R-HSA-975814 for both hydrolases.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l02_man2a import MedialMannosidase, MedialAccess, alternate, bound, other
 from runs.contributions.l02_fut8 import g0
 from runs.contributions.l02_mgat4b import GnTIVb
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
 from runs.contributions.l11_slc35a5 import lumen
 from runs.protein_turnover import degradation, synthesis
-
-
-class MedialMannosidase(Component):
-    source = "Use GnT-V illustrative unit acceptor midpoint and one completed glycan per enzyme per T."
-    enzyme: Stock = reads_amount(U)
-    five: Stock = reads_amount(U)
-    three: Stock = reads_amount(U)
-    mannose: Stock = reads_amount(U)
-    half = parameter(1 * U, within=(0.001, 1000))
-    turnover = parameter(1 / T, nonnegative=True)
-    trim = cycle(rate=turnover * enzyme * five / (half + five),
-                 per_cycle=[move(1, five, three), form(2, mannose)], publish_extent=True)
 
 
 class GnTII(GnTIVb):
@@ -40,7 +29,9 @@ mannose = golgi_stock("mannose")
 hydrolase = golgi_stock("active_man2a1")
 active = golgi_stock("active_mgat2")
 parts: tuple[Component, ...] = (
-    MedialMannosidase(enzyme=hydrolase, five=five, three=three, mannose=mannose),
+    MedialAccess(glycan=five),
+    MedialMannosidase(enzyme=hydrolase, five=five, four=bound, three=three, mannose=mannose).named("man2a1_trim"),
+    MedialMannosidase(enzyme=alternate, five=five, four=other, three=three, mannose=mannose).named("man2a2_trim"),
     GnTII(active=active, donor=lumen, substrate=three, product=g0, released=udp, ks=1 * U),
     *(part for protein in (hydrolase, active) for part in (
         synthesis(protein, 0.05 * U / T, source="Balance unit Golgi enzyme as for FUT8."),
