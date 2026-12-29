@@ -13,6 +13,7 @@ from cellmodel import (
 )
 from runs.contributions.l02_plod1 import active, early, hyl
 from runs.contributions.l03_bbox1 import gas, keto, succinate
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -57,5 +58,8 @@ bound = cell.stock(cytosol, "er_p3h3_sc65_lh1", U)
 parts: tuple[Component, ...] = (
     Sc65Recruitment(scaffold=scaffold, free=active, held=bound, substrate=early,
                     product=hyl, oxygen=oxygen, keto=keto, acid=succinate, gas=gas),
+    # l02_p3h4 pairs and separates the scaffold, so LH1 capture is no
+    # longer its only draw.
+    Access(pool=scaffold).named("er_p3h3_sc65_access"),
 )
 start: dict[Stock, Quantity] = {scaffold: 0 * U, bound: 0 * U}
