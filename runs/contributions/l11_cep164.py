@@ -36,7 +36,7 @@ class CiliaryVesicle(Component):
     release = parameter(1 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    targeting_access = share(targeting, capacity=ceiling * targeting, grant=proportional)
+    # l05_aatk shares targeting Rab11A with GAP and FIP3 recruitment.
     carriers = share(mobile, capacity=ceiling * mobile, grant=proportional)
     sites = share(site, capacity=ceiling * site, grant=proportional)
     recruit = cycle(rate=binding * origin * mobile * targeting,
