@@ -1,33 +1,71 @@
-"""R-HSA-8943040. PMID 18719106 supports polyubiquitinated PCNA.
-Continue the stepwise alternative in l09_hltf with purified-system
-caveat PMID 22904075. Assume HLTF can rebind a K63 product of
-either ligase. Stop counting at tetra-Ub as a finite pulse boundary.
-No chain-length threshold or repair outcome inferred. Compare the
-remaining charged UBC13 for initial extensions at fixed RAD18 supply.
+"""R-HSA-8943003 and R-HSA-8943040. PMIDs 17108083 and 18316726
+support SHPRH and HLTF polyubiquitination. Each curated reaction
+counts one donor in the initial complex plus eight more and releases
+nine UBE2N:UBE2V2 pairs. Follow this bookkeeping convention without
+asserting an observed uniform chain length. Compare continued
+occupancy against the existing single extension and release branches.
 """
-from cellmodel import Component, Quantity, Stock, U
-from runs.contributions import l09_hltf as h
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions import l09_hltf as h, l09_shprh as s
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
-class RepeatClampExtension(h.ClampExtension):
+class RetainedClamp(Component):
     source = (
-        "Assume distributive addition with RAD18:UBE2B recruitment "
-        "as for the first transfer. Borrow 1 T association at unit "
-        "inputs and 1/T transfer independent of current chain length. "
-        "Each intermediate holds the incoming Ub plus prior chain."
+        "Assume competition with immediate release on a 1 T scale. "
+        "Transfer the already bound donor and retain both ligase and "
+        "RAD18:UBE2B. Use the same residence for either ligase."
     )
+    initial: Stock = reads_amount(U)
+    retained: Stock = reads_amount(U)
+    idle: Stock = reads_amount(U)
+    activity = parameter(1 / T, nonnegative=True)
+    begin = cycle(rate=activity * initial,
+                  per_cycle=[move(1, initial, retained), form(1, idle)])
 
 
-tri = cell.stock(nucleus, "k63_triub_k164_pcna", U)
-tetra = cell.stock(nucleus, "k63_tetraub_k164_pcna", U)
-third = cell.stock(nucleus, "hltf_diub_pcna_rad18_ubc13_ub", U)
-fourth = cell.stock(nucleus, "hltf_triub_pcna_rad18_ubc13_ub", U)
-parts: tuple[Component, ...] = (
-    RepeatClampExtension(ligase=h.hltf, partner=h.partner, charged=h.charged, empty=h.empty,
-                         ring=h.marked, bound=third, marked=tri).named("hltf_add_third"),
-    RepeatClampExtension(ligase=h.hltf, partner=h.partner, charged=h.charged, empty=h.empty,
-                         ring=tri, bound=fourth, marked=tetra).named("hltf_add_fourth"),
+class RepeatTransfer(Component):
+    source = (
+        "Resolve each additional K63 transfer at 1/T with unit "
+        "charged donor as for the first. Count chain length per "
+        "retained PCNA trimer at one K164 site."
+    )
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    idle: Stock = reads_amount(U)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    extend = cycle(rate=transfer * substrate * charged,
+                   per_cycle=[move(1, substrate, product), move(1, charged, idle)])
+
+
+class ReleaseClamp(Component):
+    source = "Assume 1 T final dissociation independent of remaining donor supply."
+    retained: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    partner: Stock = reads_amount(U)
+    ligase: Stock = reads_amount(U)
+    rate_constant = parameter(1 / T, nonnegative=True)
+    release = cycle(rate=rate_constant * retained,
+                    per_cycle=[spend(1, retained), form(1, product), form(1, partner), form(1, ligase)],
+                    publish_extent=True)
+
+
+product = cell.stock(nucleus, "pcna_k164_k63_10ub", U)
+routes = (("hltf", h.hltf, h.bound), ("shprh", s.active, s.bound))
+# Each stage holds one ligase, one RAD18 pair and n ubiquitins on PCNA.
+held = {(name, n): cell.stock(nucleus, f"{name}_rad18_pcna_{n}ub", U)
+        for name, _, _ in routes for n in range(2, 11)}
+parts: tuple[Component, ...] = tuple(
+    component for name, ligase, initial in routes for component in (
+        Access(pool=initial).named(name + "_clamp_access"),
+        RetainedClamp(initial=initial, retained=held[name, 2], idle=h.empty).named(name + "_retain"),
+        *(RepeatTransfer(substrate=held[name, n], product=held[name, n + 1],
+                         charged=h.charged, idle=h.empty).named(f"{name}_pcna_add_{n+1}")
+          for n in range(2, 10)),
+        ReleaseClamp(retained=held[name, 10], product=product, partner=h.partner,
+                     ligase=ligase).named(name + "_release_pcna"),
+    )
 )
-# Additional Ub balance is 3*(tri + third) + 4*(tetra + fourth).
-start: dict[Stock, Quantity] = {s: 0 * U for s in (tri, tetra, third, fourth)}
+start: dict[Stock, Quantity] = {product: 0 * U, **{v: 0 * U for v in held.values()}}
