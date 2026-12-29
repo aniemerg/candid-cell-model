@@ -163,6 +163,10 @@ message, inactive, busy, new, product, signal = cytosolic = tuple(
 # spenders, so it is the only one that takes a policy in this file.
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=loaded).named("l07b_vgf_loaded_access"),
+    # The vacant cohort is now drawn by CRE loading and by the REST
+    # silencer element of l04b_vgf_rest, so its one policy sits here with
+    # the declaration.
+    RemodelerAccess(pool=vacant).named("l07b_vgf_vacant_access"),
     VgfCreLoading(free=creb.marked, vacant=vacant, bound=loaded, opened=ac.opened,
                   closed=ac.closed).named("l07b_vgf_cre_loading"),
     VgfGsgElement(reader=mobile, free=loaded, bound=amplified).named("l07b_vgf_gsg_element"),
