@@ -36,6 +36,11 @@ factor = cell.stock(cytosol, "available_lmod3", U)
 parts: tuple[Component, ...] = (
     SkeletalNucleation(factor=factor, atp_actin=loaded, adp_polymer=retained, pi=phosphate_c),
     Access(pool=loaded).named("acta1_atp_access"),
+    # The client pool gained a second consumer: l01b_klhl40_lmod3 holds
+    # LMOD3 in a KLHL40 complex that this loss does not reach. The
+    # ceiling is declared once here in the owner's file, so retirement
+    # and that capture share the pool.
+    Access(pool=factor).named("available_lmod3_access"),
     synthesis(factor, 0 * U / T, source="Conditional skeletal muscle LMOD3 pulse."),
     degradation(factor, 0.05 / T, source="Assume 20 T persistence relative to scaffold release."),
 )
