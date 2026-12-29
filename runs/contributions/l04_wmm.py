@@ -21,7 +21,7 @@ from runs.contributions import l04_minor_activation as minor, translation as tr
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class NuclearMark(Component):
@@ -71,7 +71,6 @@ writer = NuclearMark(
 decay = TemplateLoss(plain=plain, marked=marked)
 parts: tuple[Component, ...] = (
     writer, decay,
-    synthesis(wmm, 0.1 * U / T, source="Effective production and assembly of nuclear WMM."),
     degradation(wmm, 0.1 / T, source="Synthetic first-order WMM retirement."),
     tr.Translation(message=plain, free=tr.free, engaged=plain_bound, product=plain_output).named("minor_plain"),
     tr.Translation(message=marked, free=tr.free, engaged=marked_bound, product=marked_output).named("minor_m6a"),
