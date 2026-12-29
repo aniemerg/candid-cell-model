@@ -20,8 +20,9 @@ DVL2 phosphorylation has no stock and is not resolved. SMURF2 is not
 included. Tagging releases SMURF1, PARD6A and DVL2 intact.
 
 Reuse competes with commitment at both contacts: the pair can part
-and the complex can fall back to the pair. Tagged PRICKLE1 is held
-for proteasomal loss (R-HSA-4608855), which is not built here.
+and the complex can fall back to the pair. Tagged PRICKLE1 leaves on
+the shared cytosolic proteasome in l09_prickle1_proteasome
+(R-HSA-4608855), which owns that step and adds no pool here.
 
 Compare, at equal DVL2 and FZD6, FZD6:DVL2 and PIP5K1B pairing across
 PRICKLE1 pulses with and without PARD6A, and the SMURF1 left for
