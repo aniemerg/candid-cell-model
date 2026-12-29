@@ -9,7 +9,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l03_trnt1 as ends
 from runs.contributions.l03_fastkd2 import pre6
 from runs.contributions.l03_mto1 import precursor
-from runs.contributions.l03_prorp import LeaderRelease, active, prorp, sdr5c1, primary, rna19, precursor as lys
+from runs.contributions.l03_prorp import LeaderRelease, paired, prorp, primary, rna19, precursor as lys
 from runs.contributions.l03_rna19 import TrailerRelease, elac2
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -25,7 +25,7 @@ leader, joined, cut, first, second = (
 # one FASTKD2 client independently of CTP status. Each complete
 # Glu end costs two CTP and one ATP before wobble modification.
 parts: tuple[Component, ...] = (
-    LeaderRelease(reader=active, partner=sdr5c1, nuclease=prorp, precursor=primary,
+    LeaderRelease(reader=paired, nuclease=prorp, precursor=primary,
                   competitor1=rna19, competitor2=lys, leader=leader, trimmed=joined).named("light_glu_first_cut"),
     TrailerRelease(enzyme=elac2, joined=joined, trna=cut, message=pre6).named("light_glu_second_cut"),
     ends.MatrixEndCompletion(enzyme=ends.active, initial=cut, first=first, second=second,
