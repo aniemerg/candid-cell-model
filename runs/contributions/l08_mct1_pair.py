@@ -1,4 +1,4 @@
-"""Human-GEM MAR06031 and MAR06001. PMID 22878645, expressed MCT1 transports
+"""Human-GEM MAR06031, MAR06001 and MAR06015. PMID 22878645, expressed MCT1 transports
 both acetate and formate in oocytes. This does not establish an
 obligatory exchange. Approximate a pair of opposite proton-coupled
 trips as a single event, cancelling the proton movements. Omit
@@ -9,7 +9,9 @@ is separately conserved between cytosol and bath.
 For acetoacetate use the midpoint of the reported MCT1
 oocyte range 4-6 mM (Bröer et al., 1998) at assumed 1 mM/U.
 Acetoacetate competes with formate for paired acetate transport
-and supplies AACS from a bath pulse.
+and supplies AACS from a bath pulse. Use 0.7 mM from the same
+MCT1 measurements for pyruvate. Compare LDH and MPC substrate
+as extracellular acetate rises at fixed cytosolic pyruvate.
 
 Use existing MCT1 amounts and lifetime. Whole hepatocyte copies
 do not specify the fraction in an active surface complex.
@@ -20,6 +22,7 @@ from runs.contributions.l05_lss import formate
 from runs.contributions.l06_acy1 import acetate
 from runs.contributions.l07_aacs import acetoacetate
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l11_smct1 import outside as pyr_out, pyruvate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -42,13 +45,22 @@ class PairedTrips(Component):
     fo: Stock = reads_amount(U)
     ki: Stock = reads_amount(U)
     ko: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    po: Stock = reads_amount(U)
+    kp = parameter(0.7 * U, within=(0.001, 1000))
     kk = parameter(5 * U, within=(0.001, 1000))
     pair_rate = parameter(1 / T, nonnegative=True)
     ka = parameter(1 * U, within=(0.001, 1000))
     kf = parameter(10 * U, within=(0.001, 1000))
     _free = (1 * U + hi + ho) / (1 * U + hi + ho + (hi * li + ho * lo) / (1 * U))
     _ready = pair_rate * active * _free * hi / (hi + 1 * U) * ho / (ho + 1 * U)
-    _scale = _ready / (1 + ai / ka + fi / kf + ki / kk) / (1 + ao / ka + fo / kf + ko / kk)
+    _in = 1 + ai / ka + fi / kf + ki / kk + pi / kp
+    _out = 1 + ao / ka + fo / kf + ko / kk + po / kp
+    _scale = _ready / _in / _out
+    take_pyruvate = cycle(rate=_scale * ai / ka * po / kp,
+                          per_cycle=[move(1, ai, ao), move(1, po, pi)], publish_extent=True)
+    give_pyruvate = cycle(rate=_scale * ao / ka * pi / kp,
+                          per_cycle=[move(1, ao, ai), move(1, pi, po)], publish_extent=True)
     take_ketone = cycle(rate=_scale * ai / ka * ko / kk,
                         per_cycle=[move(1, ai, ao), move(1, ko, ki)], publish_extent=True)
     give_ketone = cycle(rate=_scale * ao / ka * ki / kk,
@@ -63,6 +75,7 @@ ac_out = cell.stock(cytosol, "acetate_outside", U)
 form_out = cell.stock(cytosol, "formate_outside", U)
 ket_out = cell.stock(cytosol, "acetoacetate_outside", U)
 route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_in, ho=mct.h_out,
-                    ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out)
+                    ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out,
+                    pi=pyruvate, po=pyr_out)
 parts: tuple[Component, ...] = (route, Access(pool=ac_out).named("external_acetate_access"))
 start: dict[Stock, Quantity] = {ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
