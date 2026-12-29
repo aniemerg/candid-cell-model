@@ -6,17 +6,18 @@ synthetic GlcNAc-PP-dolichol in the LC/MS assay (PMID 36200043,
 https://pubmed.ncbi.nlm.nih.gov/36200043/) supports active ALG13 isoform
 2 with ALG14. Count preassembled active dimers, not total ALG13.
 
-Fixed enzyme cohorts approximate negligible turnover over the pulse.
-Both rates are assumed low-substrate amount products. At 1 U per reactant
-each processes 1 U/T initially, resolving transfer and reuse on the shared
-4 T interval. No conversion to concentrations or experimental seconds.
-The initial empty lipid cohort excludes this pulse from baseline demand.
+Q9NP73, PMID 36200043. Apparent acceptor Km 94.1 µM at pH 7.5
+and 37 °C for GlcNAc-PP-dolichol. Membrane accessibility and amount
+conversion unresolved. Use 1 U as the illustrative half scale and
+keep UDP-GlcNAc dilute. Match the earlier 1 U/T rate at unit inputs.
+Product feeds l11_alg1. NDPK turnover remains in l12_nme1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class SecondTransfer(Component):
@@ -29,9 +30,10 @@ class SecondTransfer(Component):
     acceptor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     udp: Stock = reads_amount(U)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    activity = parameter(2 / (U * T), nonnegative=True)
     transfer = cycle(
-        rate=activity * enzyme * donor * acceptor,
+        rate=activity * enzyme * donor * acceptor / (half + acceptor),
         per_cycle=[spend(1, donor), spend(1, acceptor), form(1, product), form(1, udp)],
         publish_extent=True,
     )
@@ -67,7 +69,11 @@ kinase = cell.stock(cytosol, "active_ndpk", U)
 
 transfer = SecondTransfer(enzyme=dimer, donor=donor, acceptor=lipid, product=ready, udp=udp)
 reuse = UridineRecharge(enzyme=kinase, udp=udp, utp=utp, atp=atp_c, adp=adp_c)
-parts: tuple[Component, ...] = (transfer, reuse)
+parts: tuple[Component, ...] = (
+    transfer, reuse,
+    synthesis(dimer, 0.05 * U / T, source="Assume assembly balancing 1 U dimer."),
+    degradation(dimer, 0.05 / T, source="Borrow ALG1 effective 20 T lifetime."),
+)
 start: dict[Stock, Quantity] = {
     dimer: 1 * U, donor: 1 * U, lipid: 0 * U, ready: 0 * U,
     udp: 0 * U, utp: 0 * U, kinase: 1 * U,
