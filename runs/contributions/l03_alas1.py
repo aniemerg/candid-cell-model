@@ -7,6 +7,8 @@ accessible heme. PBG connects to PPIX via l10_urod, l03_cpox and l03_ppox.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l03_alas2 as ala
+from runs.contributions.l02_clpx import active as clpx
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_fech import product
 from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.contributions.l10_respiration import phosphate
@@ -19,7 +21,7 @@ class HepaticALA(Component):
     source = (
         "Borrow ALAS2 0.31 U succinyl-CoA and 1 U glycine midpoints "
         "and 1/T turnover. Assume basal loss 0.1/T at unit LONP1 and "
-        "saturating ATP, doubling at 1 U heme. Buffer protons and water. "
+        "saturating ATP. Model heme feedback via ClpXP. Buffer protons and water. "
         "Charge one ATP as lower bound per degradation."
     )
     enzyme: Stock = reads_amount(U)
@@ -30,6 +32,9 @@ class HepaticALA(Component):
     made: Stock = reads_amount(U)
     heme: Stock = reads_amount(U)
     protease: Stock = reads_amount(U)
+    ring: Stock = reads_amount(U)
+    barrel: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
@@ -40,23 +45,45 @@ class HepaticALA(Component):
         per_cycle=[spend(1, donor), spend(1, amino), form(1, free), form(1, gas), form(1, made)],
         publish_extent=True,
     )
+    # R-HSA-9838035 PMID 27496948, heme-sensitive ClpXP recruitment
+    # to ALAS1 in human hepatic cells. Resolve this feedback instead
+    # of applying a second heme multiplier to LONP1. Assume one CLPX
+    # ring on one CLPP barrel. Ignore heme depletion. At unit heme
+    # and protease, capture at 0.1/T matches prior incremental loss.
+    binding = parameter(0.2 / (U * U * T), nonnegative=True)
+    processing = parameter(1 / T, nonnegative=True)
+    recruit = cycle(
+        rate=binding * enzyme * ring * barrel * heme / (1 * U + heme),
+        per_cycle=[spend(1, enzyme), spend(1, ring), spend(1, barrel), form(1, held)],
+        publish_extent=True,
+    )
+    digest = cycle(
+        rate=processing * held * atp / (1 * U + atp),
+        per_cycle=[spend(1, held), form(1, ring), form(1, barrel), move(1, atp, adp), form(1, pi)],
+        publish_extent=True,
+    )
     retire = cycle(
-        rate=loss * protease * enzyme * atp / (1 * U + atp) * (1 + 2 * heme / (1 * U + heme)),
+        rate=loss * protease * enzyme * atp / (1 * U + atp),
         per_cycle=[spend(1, enzyme), move(1, atp, adp), form(1, pi)], publish_extent=True,
     )
 
 
 active = cell.stock(matrix, "active_plp_alas1", U)
 lon = cell.stock(matrix, "active_lonp1", U)
+clpp = cell.stock(matrix, "free_clpp_barrel", U)
+held = cell.stock(matrix, "clpxp_bound_alas1", U)
 route = HepaticALA(enzyme=active, donor=ala.succinyl, amino=ala.glycine, free=ala.coa,
                    gas=ala.co2, made=ala.made, heme=product, protease=lon,
-                   atp=atp_m, adp=adp_m, pi=phosphate)
+                   atp=atp_m, adp=adp_m, pi=phosphate, ring=clpx, barrel=clpp, held=held)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=active).named("free_alas1_access"), Access(pool=clpp).named("clpp_access"),
+    synthesis(clpp, 0.05 * U / T, source="Balance unit matrix barrel supply."),
+    degradation(clpp, 0.05 / T, source="Borrow CLPX free lifetime of 20 T."),
     synthesis(active, 0.1 * U / T, source="Balance unit ALAS1 at high ATP without heme."),
     synthesis(lon, 0.05 * U / T, source="Assume unit assembled matrix protease."),
     degradation(lon, 0.05 / T, source="Assume 20 T mean lifetime."),
 )
 # At fixed substrate supply vary PPIX. Each extra ALAS1 retirement
 # removes one site. Both ALAS isoforms supply two ALA per PBG.
-start: dict[Stock, Quantity] = {active: 1 * U, lon: 1 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U}
