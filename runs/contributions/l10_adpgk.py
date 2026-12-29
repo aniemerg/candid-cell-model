@@ -21,9 +21,13 @@ from runs.protein_turnover import degradation, synthesis
 
 class LuminalPartition(Component):
     source = (
-        "Forward pulse before further ER ATP use or glucose 6-phosphate clearance. "
-        "Assume equal initial hazards at 1 U substrates and enzymes, limited "
-        "to one luminal ADP pool per T. Mg and proton activities buffered."
+        "R-HSA-5696021, PMID 26555263 Fig 8 recombinant human ADPGK. "
+        "Apparent Km and substrate Ki (mM) glucose 0.48 and 2.9, "
+        "MgADP 0.56 and 9.1, competitive AMP Ki 0.50. Assume "
+        "1 mM/U locally, MgADP approximated by luminal ADP with Mg "
+        "buffered. Multiply separate response curves as a hypothesis. "
+        "Synthetic scale retains equal initial AXER and kinase hazards "
+        "at unit substrates and enzymes without AMP. Cap ADP at 1/T."
     )
     kinase: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
@@ -38,8 +42,16 @@ class LuminalPartition(Component):
     exchange = parameter(0.5 / (U * U * T), nonnegative=True)
     ceiling = parameter(1 / T, nonnegative=True)
     access = share(donor, capacity=ceiling * donor, grant=proportional)
+    km_glc = parameter(0.48 * U, within=(0.001, 1000))
+    ki_glc = parameter(2.9 * U, within=(0.001, 1000))
+    km_adp = parameter(0.56 * U, within=(0.001, 1000))
+    ki_adp = parameter(9.1 * U, within=(0.001, 1000))
+    ki_amp = parameter(0.50 * U, within=(0.001, 1000))
+    _sugar = sugar / (km_glc + sugar + sugar * sugar / ki_glc)
+    _nucleotide = donor / (km_adp * (1 + amp / ki_amp) + donor + donor * donor / ki_adp)
+    _reference = ((1.48 + 1 / 2.9) * (1.56 + 1 / 9.1)) * U * U
     phosphorylate = cycle(
-        rate=activity * kinase * donor * sugar,
+        rate=activity * kinase * _reference * _sugar * _nucleotide,
         per_cycle=[spend(1, sugar), spend(1, donor), form(1, product), form(1, amp)],
         publish_extent=True,
     )
