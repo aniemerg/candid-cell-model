@@ -379,6 +379,8 @@ class Engine:
         )
         self.pooled = self._pooled()
         self._group_reads: dict[int, frozenset[str]] = {}
+        self._related: dict[str, frozenset[str]] = {}
+        """For a rate, itself, the stocks it draws on and everyone it is pooled with."""
         """What each group of pooled claimants reads, by the identity of its member set."""
         self.depends = {key: self._depends(key) for key in self.effects}
         self.event_sets = {e.key: tuple(a.fact for a in e.sets) for e in self.events}
@@ -1336,9 +1338,13 @@ class Engine:
             r for r in reads if snapshot is not None and r in self.recovered and r not in snapshot
         )
         # A finding about anyone this rate shares a stock with, or about the stock, explains it.
-        related = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
-        if source in self.pooled:
-            related.update(self.pooled[source][0])
+        related = self._related.get(source)
+        if related is None:
+            # Worked out once for each rate: a run that loses many amounts asks again and again.
+            found = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
+            if source in self.pooled:
+                found.update(self.pooled[source][0])
+            related = self._related[source] = frozenset(found)
         asked = [f for f in branch.findings if related.intersection(f.where)]
         if asked:
             why, needs = f"{asked[0].question} {asked[0].because}", asked[0].needed

@@ -17,7 +17,8 @@ from runs.protein_turnover import degradation, synthesis
 
 @function(units_of="source")
 def downhill(source: Quantity, destination: Quantity) -> Quantity:
-    return source - destination if source.value > destination.value else 0 * U
+    # Zero in the caller's own unit: some callers compare ratios or products, not amounts in U.
+    return source - destination if source.value > destination.value else source * 0
 
 
 class ConstitutiveGlucose(Component):
