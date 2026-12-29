@@ -42,8 +42,14 @@ class RedoxRetinolOxidation(Component):
         "1 mM/U. Assume equal maximal turnover with mutually exclusive "
         "alcohol binding as motivated by PMC2884996. Total hepatocyte "
         "copies (PMID 35579278) do not resolve active beta1 dimers. "
-        "RHEA:55937 assume parent retinol affinity for its 4-OH "
-        "derivative. Keep the resulting C20 aldehyde distinct."
+        "RHEA:55937 and 60633. P00325 PMID 15369820 beta1 apparent "
+        "Km values 4 µM for 4-hydroxyretinol and 25 µM for "
+        "4-oxoretinal reduction. Assume 10 µM/U free retinoid "
+        "and parent retinol midpoint for 4-oxoretinol. MAR20068 "
+        "supplies oxidation direction, assay supports reduction. "
+        "Assume equal turnover in both directions. Compare net "
+        "4-oxo alcohol supply from a finite 4-oxo aldehyde pulse "
+        "against ethanol use. No implicit conversion of 4-OH to 4-oxo."
     )
     enzyme: Stock = reads_amount(U)
     alcohol: Stock = reads_amount(U)
@@ -54,11 +60,28 @@ class RedoxRetinolOxidation(Component):
     short: Stock = reads_amount(U)
     hydroxy: Stock = reads_amount(U)
     hydroxy_aldehyde: Stock = reads_amount(U)
+    oxo: Stock = reads_amount(U)
+    oxo_aldehyde: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _retinol = alcohol / (1 * U)
     _ethanol = c2 / (0.05 * U)
-    _oh = hydroxy / (1 * U)
-    _sites = turnover * enzyme * oxidized / (1 * U + oxidized + reduced) / (1 + _retinol + _ethanol + _oh)
+    _oh = hydroxy / (0.4 * U)
+    _ketol = oxo / (1 * U)
+    _oxo_aldehyde = oxo_aldehyde / (2.5 * U)
+    _available = turnover * enzyme / (1 * U + oxidized + reduced) / (
+        1 + _retinol + _ethanol + _oh + _ketol + _oxo_aldehyde
+    )
+    _sites = _available * oxidized
+    oxidize_oxo = cycle(
+        rate=_sites * _ketol,
+        per_cycle=[move(1, oxo, oxo_aldehyde), move(1, oxidized, reduced)],
+        publish_extent=True,
+    )
+    reduce_oxo = cycle(
+        rate=_available * reduced * _oxo_aldehyde,
+        per_cycle=[move(1, oxo_aldehyde, oxo), move(1, reduced, oxidized)],
+        publish_extent=True,
+    )
     oxidize_oh = cycle(
         rate=_sites * _oh,
         per_cycle=[move(1, hydroxy, hydroxy_aldehyde), move(1, oxidized, reduced)],
@@ -81,7 +104,10 @@ ethanol = cell.stock(cytosol, "ethanol", U)
 cyp = cell.stock(cytosol, "er_active_cyp26a1", U)
 hydroxy = cell.stock(cytosol, "all_trans_4_hydroxyretinol", U)
 hydroxy_aldehyde = cell.stock(cytosol, "all_trans_4_hydroxyretinal", U)
+oxo = cell.stock(cytosol, "all_trans_4_oxoretinol", U)
+oxo_aldehyde = cell.stock(cytosol, "all_trans_4_oxoretinal", U)
 route = RedoxRetinolOxidation(
+    oxo=oxo, oxo_aldehyde=oxo_aldehyde,
     hydroxy=hydroxy, hydroxy_aldehyde=hydroxy_aldehyde,
     c2=ethanol, short=acetaldehyde,
     enzyme=active, alcohol=retinol, aldehyde=retinal, oxidized=nad, reduced=nadh,
@@ -96,5 +122,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow ADH1A active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (active, ethanol, cyp, hydroxy, hydroxy_aldehyde)
+    s: 0 * U for s in (active, ethanol, cyp, hydroxy, hydroxy_aldehyde, oxo, oxo_aldehyde)
 }
