@@ -16,6 +16,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l01_knl import attached
 from runs.contributions.l01_stag2 import retained, paired
 from runs.contributions.l06_ireb2 import pair
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -62,5 +63,7 @@ free, primed, protected = (
 parts: tuple[Component, ...] = (
     CohesionProtection(kinase=pair, free=free, primed=primed, available=retained,
                        protected=protected, sites=attached, paired=paired, atp=atp_c, adp=adp_c),
+    # Priming here and by cyclin A2-CDK1 in l10_ccna_sgo1 both draw on unprimed units.
+    Access(pool=free).named("mitotic_sgo1_pp2a_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, primed: 0 * U, protected: 0 * U}
