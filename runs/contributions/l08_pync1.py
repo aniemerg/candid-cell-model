@@ -1,0 +1,44 @@
+"""Human-GEM MAR08301 with an explicit counter-substrate.
+
+Compare mitochondrial RNA extension at fixed SLC25A36 supply and
+varied NME4 output. One dTTP entering removes one matrix CTP. Sum
+dTTP across both sides, accounting for cytosolic kinase fluxes.
+The two triphosphates carry equal assumed charge. Outer membrane
+access equilibrates rapidly as in l03_nme4.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l01_dctd import dttp
+from runs.contributions.l03_slc25a36 import ctp, ctp_m
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class ThymidineExchange(Component):
+    source = (
+        "PMID 25320081 human recombinant SLC25A33 reconstitution "
+        "supports obligate pyrimidine di- and triphosphate exchange. "
+        "Select dTTP against CTP. Assume equal effective volumes, "
+        "1 U binding scales and 1/T maximum as in l08_pync2. "
+        "Resolve only heterologous exchange."
+    )
+    carrier: Stock = reads_amount(U)
+    tc: Stock = reads_amount(U)
+    tm: Stock = reads_amount(U)
+    cc: Stock = reads_amount(U)
+    cm: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    _rate = turnover * carrier / (half + tc + cc) / (half + tm + cm)
+    enter = cycle(rate=_rate * tc * cm, per_cycle=[move(1, tc, tm), move(1, cm, cc)], publish_extent=True)
+    leave = cycle(rate=_rate * tm * cc, per_cycle=[move(1, tm, tc), move(1, cc, cm)], publish_extent=True)
+
+
+active = cell.stock(matrix, "inner_membrane_slc25a33", U)
+local = cell.stock(matrix, "dttp", U)
+parts: tuple[Component, ...] = (
+    ThymidineExchange(carrier=active, tc=dttp, tm=local, cc=ctp, cm=ctp_m),
+    synthesis(active, 0.05 * U / T, source="Assume import and insertion sustain 1 U."),
+    degradation(active, 0.05 / T, source="Assume 20 T residence of mature sites."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U, local: 0 * U}
