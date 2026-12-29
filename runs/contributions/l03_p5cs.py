@@ -123,7 +123,9 @@ loaded = cell.stock(matrix, "aldh18a1_glutamyl_5_phosphate", U)
 p5cs = P5CSSynthesis(active=active, loaded=loaded, amino=glutamate, product=semialdehyde,
                      atp=atp_m, adp=adp_m, pi=phosphate, reduced=nadph, oxidized=nadp)
 uptake = PamEntry(precursor=precursor, free=slots, held=held).named("p5cs_pam")
-translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound,
+# Test slow spontaneous ADP release for this cargo alone.
+# l03_grpel1 adds explicit exchange. Other cargos retain lumped release.
+translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound, release=0.1 / T,
                              imported=active, atp=atp_m, adp=adp_m, pi=phosphate)
 supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
 parts: tuple[Component, ...] = (
