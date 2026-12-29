@@ -1,42 +1,81 @@
-"""A nuclear polyadenylated PROMPT cohort competing with NEXT.
+"""Nuclear polyadenylated PROMPTs compete with NEXT for exosome.
 
-R-HSA-9933585, human nuclear RNA studies PMID 27871484 and 32075771.
-Represent PABPN1 occupancy by one binding unit per poly(A) tail.
-The adaptor is a functional ZFC3H1:MTR4 PAXT unit with ZC3H3,
-RBM and reader availability buffered. Start after polyadenylation,
-assuming writer exchange rapid. Assume CBCA dissociates on release.
-When supplying cargo count one CBC and one SRRT per input, as for
-NEXT. Include tethered and docked RNA in these totals. Only docked
-RNA sequesters RRP6 from spacer disposal and short RNA turnover.
+R-HSA-9933559/9933585 and human nuclear studies PMIDs 27871484,
+32075771. PABPN1 occupies the tail before recruitment. Human PAXT
+proteomics (NAR 48:2518, 2020) support ZC3H3 and RBM26/27 involvement.
+Count one functional complement of these proteins per ZFC3H1:MTR4
+connection on RNA. No subunit copy numbers inferred. Assume PAPOLG
+and YTHDC contacts exchange rapidly and their binding is permissive.
+
+One CBC and SRRT in every input through digestion. Count one PABPN1
+from coating onwards and one PAXT and accessory set from tethering
+until release. Only docked RNA holds RRP6. PABPN1 waiting on RNA is
+unavailable for the PAPOLA extension step. Assume rapid CBCA breakup
+after digestion and buffered helicase work as for NEXT.
 """
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_next as short, l04_zcchc7 as spacer, l09_srrt as cap
 from runs.contributions.l05_cap import CapAccess
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
 
-class PaxtTargeting(short.NextTargeting):
-    source = (
-        "R-HSA-9933585. Use PABPN1 as the bridge and assume the same 1 T "
-        "per stage at unit partners as NEXT, including buffered helicase work."
+class PaxtTargeting(Component):
+    source = "Borrow 1 T per stage at unit partners from NEXT. Assume 2 T PABPN1 residence."
+    cargo: Stock = reads_amount(U)
+    bridge: Stock = reads_amount(U)
+    coated: Stock = reads_amount(U)
+    adaptor: Stock = reads_amount(U)
+    accessory: Stock = reads_amount(U)
+    tethered: Stock = reads_amount(U)
+    exosome: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    cbc: Stock = reads_amount(U)
+    srrt: Stock = reads_amount(U)
+    digested: Stock = reads_amount(U)
+    remnant: Stock = reads_amount(U)
+    bind = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    tether = parameter(1 / (U * U * T), nonnegative=True)
+    coat = cycle(rate=bind * cargo * bridge,
+                 per_cycle=[move(1, cargo, coated), spend(1, bridge)])
+    detach = cycle(rate=off * coated, per_cycle=[move(1, coated, cargo), form(1, bridge)])
+    assemble = cycle(
+        rate=tether * coated * adaptor * accessory,
+        per_cycle=[move(1, coated, tethered), spend(1, adaptor), spend(1, accessory)],
+        publish_extent=True,
+    )
+    dock = cycle(
+        rate=short.route.recruit * tethered * exosome,
+        per_cycle=[move(1, tethered, docked), spend(1, exosome)], publish_extent=True,
+    )
+    digest = cycle(
+        rate=short.route.clearance * docked,
+        per_cycle=[move(1, docked, digested), form(1, exosome), form(1, bridge), form(1, adaptor),
+                   form(1, accessory), form(1, cbc), form(1, srrt), form(1, remnant)],
+        publish_extent=True,
     )
 
 
 cargo = cell.stock(nucleus, "cbca_polyadenylated_prompt", U)
 pabpn1 = cell.stock(nucleus, "free_pabpn1", U)
+coated = cell.stock(nucleus, "pabpn1_cbca_prompt", U)
+accessory = cell.stock(nucleus, "available_zc3h3_rbm26_rbm27_sets", U)
 adaptor = cell.stock(nucleus, "active_paxt_connection", U)
 tethered = cell.stock(nucleus, "paxt_pabpn1_cbca_prompt", U)
 docked = cell.stock(nucleus, "exosome_paxt_pabpn1_cbca_prompt", U)
 route = PaxtTargeting(
-    cargo=cargo, bridge=pabpn1, adaptor=adaptor, tethered=tethered, exosome=spacer.rrp6,
-    docked=docked, cbc=cap.free, srrt=cap.srrt, digested=short.digested, remnant=short.remnant,
+    cargo=cargo, bridge=pabpn1, coated=coated, accessory=accessory, adaptor=adaptor,
+    tethered=tethered, exosome=spacer.rrp6, docked=docked, cbc=cap.free, srrt=cap.srrt,
+    digested=short.digested, remnant=short.remnant,
 )
 parts: tuple[Component, ...] = (
     route, CapAccess(cap=adaptor).named("paxt_free_access"),
+    CapAccess(cap=coated).named("paxt_coated_access"),
     synthesis(adaptor, 0.1 * U / T, source="Assume balanced supply of assembled PAXT."),
     degradation(adaptor, 0.1 / T, source="Borrow 10 T free NEXT lifetime."),
 )
 start: dict[Stock, Quantity] = {
     cargo: 0 * U, pabpn1: 1 * U, adaptor: 1 * U, tethered: 0 * U, docked: 0 * U,
+    coated: 0 * U, accessory: 1 * U,
 }
