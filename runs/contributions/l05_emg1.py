@@ -17,8 +17,11 @@ a delay conditional on an independently chosen transit rate.
 
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount,
-    spend,
+    spend, move,
 )
+from runs.contributions.l06_dhx37 import utp14a
+from runs.contributions.l07_kmt2a import sam, sah
+from runs.contributions.l09_turnover import Access
 from runs import protein_turnover as pt
 from runs.contributions import l05_processome as ssu
 from runs.nuclear_inventory import cell, nucleus
@@ -28,7 +31,7 @@ class Emg1Modification(Component):
     source = (
         "Q92979 GO:0070037. Spend one SAM per modified particle, release "
         "one SAH, omit proton. Assume low substrate encounter kinetics. "
-        "At 1 U SAM and 0.25 U enzyme the rate coefficient is 0.5/T, "
+        "At 4 U shared SAM and 0.25 U enzyme the rate coefficient is 0.5/T, "
         "half the ordinary transit rate. All scales are illustrative."
     )
     active: Stock = reads_amount(U)
@@ -38,7 +41,7 @@ class Emg1Modification(Component):
     modified: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
     eligible = parameter(1, within=(0, 1))
-    activity = parameter(2 / (U * U * T), nonnegative=True)
+    activity = parameter(0.5 / (U * U * T), nonnegative=True)
     transit = parameter(1 / T, nonnegative=True)
     # l06_riok2 owns the shared 4/T pre-40S allocation.
     methylate = cycle(
@@ -50,14 +53,45 @@ class Emg1Modification(Component):
 
 
 active = cell.stock(nucleus, "active_emg1", U)
-sam = cell.stock(nucleus, "sam", U)
-sah = cell.stock(nucleus, "sah", U)
+unlocalized = cell.stock(nucleus, "nucleoplasmic_emg1", U)
+partners = cell.stock(nucleus, "nop14_noc4l_recruitment_sets", U)
+occupied = cell.stock(nucleus, "nop14_noc4l_utp14a_emg1", U)
 modified = cell.stock(nucleus, "pre_40s_methylated_psi1248", U)
-supply = pt.synthesis(active, 0.025 * U / T, source="Assume active nuclear supply of 0.025 U/T.")
+supply = pt.synthesis(unlocalized, 0.025 * U / T, source="Assume active nuclear supply of 0.025 U/T.")
 loss = pt.degradation(active, 0.1 / T, source="Balance supply at an illustrative 0.25 U.")
 emg1 = Emg1Modification(
     active=active, donor=sam, spent=sah, precursor=ssu.immature, modified=modified, mature=ssu.mature,
 )
-parts: tuple[Component, ...] = (supply, loss, emg1)
-# Only follow supplied SAM pulses. No estimate of total endogenous SAM.
-start: dict[Stock, Quantity] = {active: 0.25 * U, sam: 0 * U, sah: 0 * U, modified: 0 * U}
+
+
+class NucleolarEntry(Component):
+    source = (
+        "PMID 27798105. Human EMG1 requires a nucleolar NOP14, NOC4L "
+        "and UTP14A subcomplex. Assume a transient delivery encounter "
+        "releasing factors before the catalytic window. No pairwise "
+        "affinity inferred. Borrow 1/T capture at unit EMG1, one set "
+        "and 0.25 U UTP14A, then 1 T residence. Vary sets and compare "
+        "DHX37 priming and SNORA13 methylation. Count an occupied set "
+        "in EMG1 and UTP14A totals. Loss restricted to localized EMG1."
+    )
+    cargo: Stock = reads_amount(U)
+    sets: Stock = reads_amount(U)
+    adaptor: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    localized: Stock = reads_amount(U)
+    assembly = parameter(4 / (U * U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    recruit = cycle(rate=assembly * cargo * sets * adaptor,
+                    per_cycle=[move(1, cargo, bound), spend(1, sets), spend(1, adaptor)])
+    deliver = cycle(rate=release * bound,
+                    per_cycle=[move(1, bound, localized), form(1, sets), form(1, adaptor)],
+                    publish_extent=True)
+
+
+entry = NucleolarEntry(cargo=unlocalized, sets=partners, adaptor=utp14a,
+                       bound=occupied, localized=active)
+parts: tuple[Component, ...] = (supply, loss, emg1, entry)
+# Pre-existing localized pool. Route only fresh imports through recruitment.
+start: dict[Stock, Quantity] = {
+    active: 0.25 * U, partners: 1 * U, occupied: 0 * U, unlocalized: 0 * U, modified: 0 * U,
+}
