@@ -10,7 +10,7 @@ first turnover. Empty matrix SAM and SAH together would preclude exchange.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l03_mettl8 as inside, l07_kmt2a as outside
-from runs.contributions.l03_timm9 import slots, TIMCarrierDelivery
+from runs.contributions.l03_timm9 import slots, TIMCarrierDelivery, timm22
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -57,7 +57,9 @@ held = cell.stock(matrix, "tim_bound_slc25a26", U)
 active = cell.stock(matrix, "active_slc25a26", U)
 exchange = MatrixSAMImport(carrier=active, outside_sam=outside.sam, outside_sah=outside.sah,
                            inside_sam=inside.sam, inside_sah=inside.sah)
-delivery = TIMCarrierDelivery(free=slots, client=precursor, held=held, inserted=active).named("samc_delivery")
+engaged = cell.stock(matrix, "timm22_slc25a26", U)
+delivery = TIMCarrierDelivery(free=slots, client=precursor, held=held, gate=timm22,
+                              engaged=engaged, inserted=active).named("samc_delivery")
 supply = synthesis(precursor, 0.05 * U / T, source="Keep existing source rate at TOM presentation.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative SLC25A1 20 T lifetime.")
 parts: tuple[Component, ...] = (exchange, supply, loss, delivery, access)
@@ -65,4 +67,4 @@ parts: tuple[Component, ...] = (exchange, supply, loss, delivery, access)
 # both charged and uncharged modified Thr tRNA in the methyl balance.
 # Extra precursor delays SLC25A20 replacement. Include both held states
 # in the small Tim balance and begin the added route with no cargo.
-start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, held: 0 * U, engaged: 0 * U}
