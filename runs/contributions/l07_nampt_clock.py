@@ -1,0 +1,61 @@
+"""BMAL1 K538 acetylation on an optional NAMPT promoter subset.
+
+R-HSA-9961796 infers the human transfer from mouse work (PMID
+18075593, PMID 19299583). Count only the BMAL1 S90 and CLOCK
+T451/T461/S440/S441 phosphorylated fraction as eligible upon binding.
+No additional phosphate or kinase flux. Reuse the intradimer cycle
+with the existing CRY, donor and SIRT1 pools. The site cohort samples
+the l04_bmal1 NAMPT allocation. No second RNA source. Free repressors
+already affect all targets. Only promoter-bound CRY adds local exclusion.
+
+With 0.001 U eligible sites and fixed PRPP compare finite acetyl-CoA
+with zero transfer. Follow promoter CRY, NAMPT RNA, NMN and NAD return
+to SIRT1. Total sites are conserved. Count all occupied forms in the
+dimer balance and blocked also in CRY. One full acetylation/reset
+spends one acetyl-CoA and one NAD. No period inferred.
+"""
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, function, reads_amount, reads_flow
+from runs.contributions import l07_clock as c, l07_clockac as ca, l07_sirt1 as s
+from runs.contributions.l04_bmal1 import allocation
+from runs.contributions.l07_pbaf import RemodelerAccess
+from runs.nuclear_inventory import cell, nucleus
+
+
+@function(units_of="baseline")
+def unblocked(baseline: Quantity, available: Quantity, blocked: Quantity) -> Quantity:
+    total = available + blocked
+    return baseline * (available / total) if total.value else baseline
+
+
+class NamptExclusion(Component):
+    source = (
+        "R-HSA-9961796. Assume the sampled blocked fraction proportionally "
+        "reduces the existing NAMPT share. Zero sites restores the original rate."
+    )
+    template: Flow = reads_flow(U / T)
+    site: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
+    blocked: Stock = reads_amount(U)
+    attenuate = control(target=template, replace=unblocked.of(
+        template.baseline, site + occupied + modified, blocked,
+    ))
+
+
+site, occupied, modified, blocked = (
+    cell.stock(nucleus, f"nampt_clock_{state}", U) for state in ("site", "bound", "k538ac", "cry")
+)
+start: dict[Stock, Quantity] = {stock: 0 * U for stock in (site, occupied, modified, blocked)}
+writer = ca.ClockTransfer(occupied=occupied, modified=modified, substrate=ca.donor,
+                          product=ca.coa).named("nampt_clock_transfer")
+parts: tuple[Component, ...] = (
+    ca.ClockSite(reader=c.clock_bmal1, free=site, bound=occupied).named("nampt_clock_binding"),
+    writer,
+    ca.ClockRepression(reader=c.cry, free=modified, bound=blocked).named("nampt_clock_cry"),
+    ca.ClockReset(enzyme=s.sirt1, modified=modified, available=occupied, cofactor=s.nad,
+                  released=s.nicotinamide, acetyl_product=s.acetyl_adpr).named("nampt_clock_reset"),
+    RemodelerAccess(pool=occupied).named("nampt_clock_access"),
+    RemodelerAccess(pool=modified).named("nampt_clock_ac_access"),
+    NamptExclusion(template=allocation.transcribe, site=site, occupied=occupied,
+                   modified=modified, blocked=blocked),
+)
