@@ -14,7 +14,7 @@ At matched substrate compare 0.1 and 1 U ZC3H18. Track availability
 of RRP6 for 5'ETS disposal and return of CBC and SRRT for cap capture.
 Substrate plus tethered plus docked plus digested is constant. Count
 one exosome in docked and one bridge and NEXT in both complexes.
-Digest units include cap remnants. No claim about monomer yields.
+Digest units count bodies. Track residual caps separately.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l09_srrt as cap, l04_zcchc7 as spacer
@@ -37,6 +37,7 @@ class NextTargeting(Component):
     cbc: Stock = reads_amount(U)
     srrt: Stock = reads_amount(U)
     digested: Stock = reads_amount(U)
+    remnant: Stock = reads_amount(U)
     tether = parameter(1 / (U * U * T), nonnegative=True)
     recruit = parameter(1 / (U * T), nonnegative=True)
     clearance = parameter(1 / T, nonnegative=True)
@@ -52,7 +53,7 @@ class NextTargeting(Component):
     digest = cycle(
         rate=clearance * docked,
         per_cycle=[spend(1, docked), form(1, exosome), form(1, bridge), form(1, adaptor),
-                   form(1, cbc), form(1, srrt), form(1, digested)],
+                   form(1, cbc), form(1, srrt), form(1, digested), form(1, remnant)],
         publish_extent=True,
     )
 
@@ -63,16 +64,17 @@ adaptor = cell.stock(nucleus, "active_next_complex", U)
 tethered = cell.stock(nucleus, "next_zc3h18_cbca_prompt", U)
 docked = cell.stock(nucleus, "exosome_next_cbca_prompt", U)
 digested = cell.stock(nucleus, "digested_prompt_equivalents", U)
+remnant = cell.stock(nucleus, "residual_short_caps", U)
 route = NextTargeting(cargo=cargo, bridge=bridge, adaptor=adaptor, tethered=tethered,
                       exosome=spacer.rrp6, docked=docked, cbc=cap.free, srrt=cap.srrt,
-                      digested=digested)
+                      digested=digested, remnant=remnant)
 parts: tuple[Component, ...] = (
     route,
     synthesis(adaptor, 0.1 * U / T, source="Effective supply of assembled NEXT."),
     degradation(adaptor, 0.1 / T, source="Borrow RRP6 10 T lifetime for free NEXT."),
 )
 start: dict[Stock, Quantity] = {
-    cargo: 0 * U, bridge: 1 * U, adaptor: 1 * U, tethered: 0 * U, docked: 0 * U, digested: 0 * U,
+    cargo: 0 * U, bridge: 1 * U, adaptor: 1 * U, tethered: 0 * U, docked: 0 * U, digested: 0 * U, remnant: 0 * U,
 }
 
 
