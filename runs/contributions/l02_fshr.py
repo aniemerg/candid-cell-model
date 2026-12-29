@@ -5,15 +5,31 @@ P23945-1 chains. Test just that preassembled trimeric receptor cohort.
 Exclude soluble isoforms. The 2.82 Å active full-length structure with
 FSH and an allosteric ligand (doi:10.1038/s41467-023-36170-3) supports
 Gs coupling despite the packet's Gi description. It does not establish
-this receptor stoichiometry or any rate. Use a supplied extracellular
-ligand pool, separate from Golgi cargo in the gonadotrope scenario.
+this receptor stoichiometry or any rate. PMID 20403589 supports predominantly
+constitutive FSH release. Use the same extracellular accounting unit
+for output in gonadotropes and input in receptor-positive cells. Keep
+FSHR absent in the producer and CGA absent in the recipient. No
+autocrine loop or endocrine transport time is assumed.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions import l12_adrb2 as gs
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l11_gnao1 import partner
+from runs.contributions.l09_cga import fsh_states
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+
+
+class FshDispatch(Component):
+    source = (
+        "P01225. Export one intact CGA:FSHB pair, borrowing 2 T Golgi "
+        "transit from SurfaceDelivery. Assume completed glycosylation, "
+        "no differential clearance or LH-like storage."
+    )
+    golgi: Stock = reads_amount(U)
+    outside: Stock = reads_amount(U)
+    rate_constant = parameter(0.5 / T, nonnegative=True)
+    secrete = flow(source=golgi, target=outside, rate=rate_constant * golgi, publish_total=True)
 
 
 class SurfaceEngagement(Component):
@@ -54,7 +70,8 @@ ligand = cell.stock(cytosol, "external_fsh", U)
 occupied = cell.stock(cytosol, "bound_cpx26649", U)
 route = SurfaceEngagement(receptor=receptor, ligand=ligand, occupied=occupied, trimer=gs.trimer,
                           active=gs.active, partners=partner, donor=gtp, released=gdp)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (route, FshDispatch(golgi=fsh_states[-1], outside=ligand))
+# Include ligand and occupied in both CGA and FSHB totals.
 # At fixed Gs and beta-gamma inputs compare cyclase extent with or without
 # ligand. Three times receptor plus three times occupied counts chains.
 start: dict[Stock, Quantity] = {receptor: 0 * U, ligand: 0 * U, occupied: 0 * U}
