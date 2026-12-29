@@ -1,0 +1,76 @@
+"""One optional pulse of receptor-clustered cytosolic cargo.
+
+R03 CPX-356 Description and Complex properties (orthology inference).
+Count active ATG12–ATG5 conjugates recruited with ATG16L1. Cytosolic
+stocks index membrane faces and cumulative cargo crossing into lysosomes.
+Keep this pulse distinct from the effective ferritin recovery pathway.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions import l11_cog as g
+from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class Expansion(Component):
+    source = (
+        "PMC8064641, mammalian reconstitution with clustered ubiquitin model "
+        "cargo on giant vesicles. Borrow cargo-dependent LC3 lipidation only. "
+        "Track precharged LC3 on ATG3, so upstream ATP use precedes this pulse. "
+        "One unit each of charged LC3 and PE per cargo patch by normalization. "
+        "Assume closure follows lipidation immediately, carrying LC3-PE with "
+        "the cargo. Unit input stocks give a characteristic time of 1 T."
+    )
+    catalyst: Stock = reads_amount(U)
+    cargo: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    lipid: Stock = reads_amount(U)
+    closed: Stock = reads_amount(U)
+    coupling = parameter(1 / (U * U * U * T), nonnegative=True)
+    seal = cycle(
+        rate=coupling * catalyst * cargo * charged * lipid,
+        per_cycle=[spend(1, cargo), spend(1, charged), spend(1, lipid), form(1, closed)],
+        publish_extent=True,
+    )
+
+
+class AutophagicDelivery(Component):
+    source = (
+        "Itakura et al. PMID 23217709, STX17 recruitment to completed "
+        "autophagosomes and interaction with SNAP29 and VAMP8. Only closed "
+        "carriers use route-specific SNARE sets. Borrow the illustrative "
+        "Golgi pairing scale. Count arrival before lysosomal hydrolysis."
+    )
+    closed: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    cis: Stock = reads_amount(U)
+    delivered: Stock = reads_amount(U)
+    pairing = parameter(2 / (U * T), nonnegative=True)
+    fuse = cycle(
+        rate=pairing * closed * ready,
+        per_cycle=[spend(1, closed), spend(1, ready), form(1, delivered), form(1, cis)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(cytosol, "active_atg12_atg5_atg16l1", U)
+cargo = cell.stock(cytosol, "clustered_autophagy_cargo", U)
+charged = cell.stock(cytosol, "atg3_charged_lc3", U)
+lipid = cell.stock(cytosol, "phagophore_pe", U)
+closed = cell.stock(cytosol, "closed_lc3_pe_carriers", U)
+delivered = cell.stock(cytosol, "lysosome_delivered_cargo", U)
+ready = cell.stock(cytosol, "autophagosome_ready_snares", U)
+cis = cell.stock(cytosol, "autophagosome_cis_snares", U)
+supply = synthesis(active, 0.1 * U / T, source="Assume assembly replaces loss at 1 U.")
+loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slower than patch closure.")
+expansion = Expansion(catalyst=active, cargo=cargo, charged=charged, lipid=lipid, closed=closed)
+fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered)
+reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).named("autophagy_nsf")
+parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse)
+# Synthetic one-patch supplies, no pulse by default and limited fusion sets.
+start: dict[Stock, Quantity] = {
+    active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
+    closed: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
+}
