@@ -10,11 +10,17 @@ residual sites, retaining the cationic histidine pulse convention.
 Compare HARS1 charging and Na pump demand at matched histidine supply
 with varied glutamine outside. Per entry count one bath histidine,
 two Na and one chloride transferred to cytosol.
+MAR09601 adds beta-alanine with the same ion coupling. Compare
+HARS1 and CARNS1 as external CNDP1 releases both competing products.
+Count each imported beta-alanine separately from PAT1 influx.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_aspg import asn
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l05_cndp1 import beta as beta_out
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_upb1 import beta
 from runs.contributions.l05_snat1 import outside
 from runs.contributions.l06_slc6a14 import carrier, chloride_out, chloride_in
 from runs.contributions.l08_snat5 import bath, his
@@ -40,6 +46,11 @@ class HistidineEntry(Component):
     ci: Stock = reads_amount(U)
     ao: Stock = reads_amount(U)
     ai: Stock = reads_amount(U)
+    bo: Stock = reads_amount(U)
+    bi: Stock = reads_amount(U)
+    # Human SLC6A14 in oocytes, Fig 3 doi:10.1113/jphysiol.2008.154500
+    # beta-alanine Km 2.1 ± 0.9 mM at PAT1's assumed 0.1 mM/U.
+    kb = parameter(21 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.3 * U, within=(0.001, 1000))
     _residual = surface * (0.3 * U) / (0.3 * U + gln)
@@ -61,6 +72,6 @@ class HistidineEntry(Component):
 asn_out = cell.stock(cytosol, "outside_asparagine", U)
 parts: tuple[Component, ...] = (
     HistidineEntry(surface=carrier, gln=outside, external=bath, internal=his,
-                   no=sodium_out, ni=sodium_in, co=chloride_out, ci=chloride_in, ao=asn_out, ai=asn),
+                   bo=beta_out, bi=beta, no=sodium_out, ni=sodium_in, co=chloride_out, ci=chloride_in, ao=asn_out, ai=asn),
 )
 start: dict[Stock, Quantity] = {asn_out: 0 * U}
