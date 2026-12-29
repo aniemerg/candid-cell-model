@@ -24,7 +24,9 @@ leaves less free promoter, so less BDNF message is templated. Sum
 free + held (here and elsewhere) for SMRT-HDAC3, and occupied + held
 for MeCP2-bound sites.
 
-Assumed. The competent fraction is 1. Lower it to represent Thr308
+Assumed. At BDNF the SIN3A set of l07_mecp2_sin3a docks on the same
+MeCP2-bound promoters, and one site holds one corepressor or the
+other. The competent fraction is 1. Lower it to represent Thr308
 phosphorylation, whose kinase input is not modeled. Equal contact
 values at both site types. Measured context, not mapped to T or U:
 hepatocyte TBL1XR1 6.6e4 copies per cell (Niu et al. 2022, PMID
