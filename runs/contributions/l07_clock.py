@@ -8,7 +8,8 @@ alone. This is a feedback transient without a calibrated circadian period.
 
 The extra CLOCK cohort starts absent. Supply 1 U nuclear CLOCK–BMAL1 to
 represent an active phase. Treat its total as stable during 4 T. Both target
-families split a fraction of the existing 1 U other-gene weight equally.
+families split at most 0.25 U of the existing 1 U other-gene weight,
+reserving the remaining 0.75 U for other promoter cohorts.
 Unused weight stays with untracked genes. This changes the demand within
 that allocation and subsequently competes for shared cytosolic ribosomes.
 """
@@ -27,7 +28,7 @@ def per_family(productive: Quantity, actb: Quantity, aldh2: Quantity,
     # Assume half activation at 1 U. Each 0.01 U is one feedback scale
     # (one percent of total ribosomes), for a low-copy regulatory cohort.
     # Cytosolic protein equivalents proxy a rapidly equilibrating nuclear fraction.
-    other = productive * (1 * U / (actb + aldh2 + 1 * U))
+    other = productive * (0.25 * U / (actb + aldh2 + 1 * U))
     inhibition = 100 * cry * ((0.01 * U + per) / (0.01 * U))
     return other * (activator / (activator + 1 * U + inhibition)) / 2
 
