@@ -6,7 +6,7 @@ lumen to cytosol per uptake and count tryptophan across filtrate,
 cytosol, charged forms and the distinct basolateral bath.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
-from runs.contributions.l01_cldn19 import lumen
+from runs.contributions.l08_smct2 import na as lumen
 from runs.contributions.l06_wars1 import trp
 from runs.contributions.l10_nak import sodium_in
 from runs.expression_inventory import cytosol
