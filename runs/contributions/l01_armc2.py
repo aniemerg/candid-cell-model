@@ -1,7 +1,7 @@
 """Optional growing motile cilium. Replace preloaded undocked sets with
-cytosolic RS1 and RS2 and complementary ciliary RS3. Compare delivery
-at fixed spokes and different ARMC2. Count one RS1 in each train,
-delivered RS1, completed set and installed repeat. Each occupied train
+cytosolic RS1, RS2 and RS3. Compare delivery at fixed spokes and
+different ARMC2. Count each spoke in its train, delivered pool,
+matched intermediates, completed sets and installed repeats. Each train
 holds one adapter until release and one motor and launch equivalent.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
@@ -18,7 +18,9 @@ from runs.protein_turnover import degradation, synthesis
 
 class SpokeTrain(Component):
     source = (
-        "R-HSA-9995385, R-HSA-9995388. PMID 34982025, Chlamydomonas ARMC2 and RSP3 "
+        "R-HSA-9995385, R-HSA-9995388, R-HSA-9995391. Assume common "
+        "adapter access for all three human cargoes. RS3 specificity "
+        "is uncertain. PMID 34982025, Chlamydomonas ARMC2 and RSP3 "
         "cotransport and mostly diffusive adapter return. Assume conserved "
         "loading and 2 T effective return (twice outbound duration). "
         "Borrow l01_dnah7 launch, ATP budget and travel at unit inputs. "
@@ -77,6 +79,8 @@ second = cell.stock(cytosol, "assembled_radial_spoke_2", U)
 train2 = cell.stock(cilium, "armc2_rs2_train", U)
 two = cell.stock(cilium, "delivered_rs2", U)
 three = cell.stock(cilium, "delivered_rs3", U)
+third = cell.stock(cytosol, "assembled_radial_spoke_3", U)
+train3 = cell.stock(cilium, "armc2_rs3_train", U)
 
 
 def shipment(source, vehicle, product, name):
@@ -89,11 +93,13 @@ parts: tuple[Component, ...] = (
     AdapterReturn(adapter=adapter, returning=returning),
     shipment(cargo, train, one, "rs1_delivery"),
     shipment(second, train2, two, "rs2_delivery"),
+    shipment(third, train3, three, "rs3_delivery"),
     SpokeMatch(one=two, pair=three, complete=pair).named("match_rs2_rs3"),
     SpokeMatch(one=one, pair=pair, complete=incoming).named("complete_spoke_set"),
     synthesis(adapter, 0 * U / T, source="Optional motile cilium assembly pulse."),
     degradation(adapter, 0.05 / T, source="Assume free lifetime tenfold return time."),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (adapter, cargo, train, returning, one, pair, second, train2, two, three)
+    s: 0 * U for s in (adapter, cargo, train, returning, one, pair, second, train2, two,
+                       third, train3, three)
 }
