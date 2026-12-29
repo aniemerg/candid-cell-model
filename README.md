@@ -55,6 +55,29 @@ From a shell, name a module and a run. `python -m runs` is `python -m cellmodel`
 uv run python -m runs examples.ch17_marker.run first_start
 ```
 
+## How does assembly change a second component?
+
+Run `uv run python -m runs.ezh1` for an independent [worked example](runs/ezh1.py) and three controls.
+The biological premise is that EZH1 can act in PRC2 to methylate histone H3 at lysine 27
+([UniProt Q92800](https://www.uniprot.org/uniprotkb/Q92800/entry), [Shen et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC2630502/)).
+[Complex Portal CPX-2320](https://www.ebi.ac.uk/complexportal/complex/CPX-2320) is one example of an EZH1-containing complex.
+
+The cell owns five amounts. Assembly moves free EZH1 and one lumped set of partners into PRC2.
+Release returns both. The chromatin component reads the changing amount of assembled PRC2
+and moves H3K27 sites from unmarked to methylated. Each complex can act repeatedly.
+
+| Starting condition or change | Free EZH1 at 4 T | EZH1 in PRC2 at 4 T | Marked sites at 4 T |
+| --- | ---: | ---: | ---: |
+| 1 U each of free EZH1 and partners, 4 U unmarked | 0.5009 | 0.4991 | 2.3014 |
+| No EZH1 | 0 | 0 | 0 |
+| No partners | 1 | 0 | 0 |
+| Marking activity set to zero | 0.5009 | 0.4991 | 0 |
+
+All numbers and rate laws are illustrative. The example uses abstract units and a single pool of
+available partners. It assumes one effective partner set per EZH1, pools all methylated states,
+and omits other writers, mark removal, site selection and transcription. The [tests](tests/test_ezh1.py)
+check the coupling and conserved amounts. They make no claim about the timing or extent of marking in a real cell.
+
 ## An answer says how far it can be trusted
 
 Every question returns one of these. The engine never returns a number it had to guess.
