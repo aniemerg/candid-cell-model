@@ -13,6 +13,7 @@ No cardiac motor output from these skeletal units.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_cardiac import CardiacGate, calcium
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l01_tnni3 import TroponinAssembly, c
 from runs.contributions.l12_acta1 import retained
 from runs.expression_inventory import cytosol
@@ -51,5 +52,9 @@ parts: tuple[Component, ...] = (
     TroponinAssembly(calcium_sensor=c, inhibitor=i, anchor=t, pair=pair, trimer=trimer).named("slow_tnn"),
     SlowDecoration(sensor=c, actin=retained, tpm=tpm, tnn=trimer, closed=closed),
     SlowGate(calcium=calcium, closed=closed, permissive=opened),
+    # Thin-filament decoration here and the TMOD1 N-terminal contact in
+    # l12b_tmod1_tpm3 both claim these dimers, which carried no allocation
+    # policy. Add the one policy here, in the owner's file, at two uses per T.
+    Access(pool=tpm).named("skeletal_tpm3_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
