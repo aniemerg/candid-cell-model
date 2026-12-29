@@ -40,6 +40,8 @@ inactive = cell.stock(cytosol, "inactive_smad6_mrna", U)
 engaged = cell.stock(cytosol, "smad6_ribosomes", U)
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=bound).named("smad1_smad4_cbp_access"),
+    # The CBP complex here and RUNX2 (l04_smad6_runx2) both draw the vacant promoter.
+    RemodelerAccess(pool=vacant).named("available_smad6_promoter_access"),
     InhibitorPromoter(free=bound, vacant=vacant, bound=occupied, opened=ac.opened, closed=ac.closed),
     InhibitorOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                     available=occupied, message=message),

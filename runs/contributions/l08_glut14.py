@@ -10,6 +10,7 @@ DHA when following vitamin redistribution.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l02_clic1 import dha
 from runs.contributions.l08_trarg1 import glucose, outside
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -39,6 +40,8 @@ external = cell.stock(cytosol, "external_dehydroascorbate", U)
 route = Glut14(carrier=active, go=outside, gi=glucose, oxidized_out=external, oxidized_in=dha)
 parts: tuple[Component, ...] = (
     route,
+    # External DHA has a second draw from surface GLUT1 in l09_glut1_dha. One policy, here.
+    Access(pool=external).named("l09b_external_dehydroascorbate_access"),
     synthesis(active, 0 * U / T, source="Optional GLUT14-positive surface cohort."),
     degradation(active, 0.1 / T, source="Borrow GLUT10 illustrative 10 T residence."),
 )

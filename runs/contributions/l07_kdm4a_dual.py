@@ -14,6 +14,7 @@ count 2-oxoglutarate use and formaldehyde production by KDM4A.
 from cellmodel import Component, Quantity, Stock
 from runs.contributions import l03_bbox1 as carbon, l07_kdm4a as k36
 from runs.contributions.l07_kdm4b import DualDemethylase, me1, me2, me3
+from runs.contributions.l08_nadc3 import l2hg
 
 
 class Kdm4aCompetition(DualDemethylase):
@@ -27,6 +28,8 @@ erase = Kdm4aCompetition(
     enzyme=k36.kdm4a, tri9=me3, di9=me2, mono9=me1,
     tri36=k36.me3, di36=k36.me2, mono36=k36.me1,
     keto=carbon.keto, succinate=carbon.succinate, gas=carbon.gas, carbon=k36.released,
+    # L-2-hydroxyglutarate inhibits KDM4A as it does KDM4B (see l07_kdm4b).
+    inhibitor=l2hg,
 )
 parts: tuple[Component, ...] = (erase,)
 start: dict[Stock, Quantity] = {}
