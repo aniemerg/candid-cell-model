@@ -8,6 +8,7 @@ reduction of 7-DHC to cholesterol. Exclude the desmosterol branch.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -47,7 +48,12 @@ sc5d, dhcr7, lathosterol, dhc, cholesterol, reduced, oxidized = (
 )
 route = SterolCompletion(sc5d=sc5d, dhcr7=dhcr7, substrate=lathosterol, intermediate=dhc,
                          product=cholesterol, reduced=reduced, oxidized=oxidized, donor=nadph, spent=nadp)
-parts: tuple[Component, ...] = (route,) + tuple(
+# SOAT1 in l01_soat1, SOAT2 in l08b_soat2, sulfation and the sterol
+# transfer routes all spend the accessible cholesterol declared here,
+# and NPC1L1 fills it. It carried no allocation policy, so those
+# simultaneous draws were unbounded; its one policy belongs here.
+parts: tuple[Component, ...] = (route, Access(pool=cholesterol).named(
+    "er_accessible_cholesterol_access"),) + tuple(
     part for stock in (sc5d, dhcr7)
     for part in (synthesis(stock, 0.1 * U / T, source="Assumed steady delivery at 1 U."),
                  degradation(stock, 0.1 / T, source="Assume 10 T mean active lifetime."))

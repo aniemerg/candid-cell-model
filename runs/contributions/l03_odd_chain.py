@@ -13,6 +13,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l03_acads as ref
 from runs.contributions.l03_long_chain import LongHydroxyTransfer, LongSplit, sites
 from runs.contributions.l03_slc25a20 import vlcad
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_propionyl import propionyl
 from runs.contributions.l11_acadsb import active as acadsb
 from runs.expression_inventory import matrix
@@ -45,6 +46,9 @@ for size, label in (
     )
     if size == 17:
         c17_enoyl = enoyl
+    if size == 5:
+        # Named so l03_pentanoyl_alternatives can reach the C5 pools.
+        c5_enoyl = enoyl
     start.update({s: 0 * U for s in (chains[size], enoyl, hydroxy, keto)})
     long_chain = size >= 13
     entry = vlcad if long_chain else acadsb if size == 5 else ref.mcad
@@ -63,6 +67,12 @@ for size, label in (
         split(enzyme=sites if long_chain else ref.acaa2, c8=keto, free=ref.coa,
               c6=chains[size - 2], c2=ref.acetyl_coa).named(f"odd_c{size}_split"),
     )
+pentanoyl = chains[5]
+parts += (
+    # ACADSB here and the ACADS and IVD limbs of l03_pentanoyl_alternatives
+    # all draw on pentanoyl-CoA.
+    Access(pool=pentanoyl).named("l03b_matrix_pentanoyl_access"),
+)
 # Compare ETF availability at fixed chains[17]. Full passage consumes
 # seven CoA, reduces fourteen ETF and seven NAD+, and supplies seven
 # C2 to citrate synthase plus one C3 to propionyl-CoA carboxylase.

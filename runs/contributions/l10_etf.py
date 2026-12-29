@@ -95,6 +95,11 @@ parts: tuple[Component, ...] = (
     Access(pool=etfdh).named("active_etfdh_access"),
     synthesis(etfdh, etfdh_loss * (1 * U), source="Balance 1 U holoenzyme at the measured loss."),
     degradation(etfdh, etfdh_loss, source="Measured hepatocyte half-life, PMID 29449567 row 1519."),
+    # Every acyl-CoA dehydrogenase and matrix flavin dehydrogenase in this
+    # cell reduces this pool: MCAD here, IVD, ACADS, ACAD8, ACADSB, the odd
+    # chains, D2HGDH and the C5 alternatives of l03_pentanoyl_alternatives.
+    # One published split for all of them, at the usual two pools per T.
+    Access(pool=oxidized).named("l03b_oxidized_etf_access"),
 )
 # Start with fully oxidized ETF and no product in the tracked C8 cohort.
 start: dict[Stock, Quantity] = {

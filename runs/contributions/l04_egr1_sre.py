@@ -44,6 +44,7 @@ from runs import accessibility as ac
 from runs.contributions import l04_egr1_auto as own, l06_creb1 as creb, l07_srf_s103 as srf, transcription as tx
 from runs.contributions.l04_adarb2 import targets
 from runs.contributions.l07_cdh1 import OccupiedCadherin
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -91,5 +92,8 @@ parts: tuple[Component, ...] = (
     InducedOutput(bound=loaded, opened=ac.opened, closed=ac.closed, productive=ac.productive,
                   actb=tx.actb_available, aldh2=tx.aldh2_available,
                   rna=targets["egr1"][0]).named("l04_egr1_sre_output"),
+    # Release here and the ternary factor contact of l04_egr1_elk1 both
+    # draw the loaded promoter, so its one policy sits here with the owner.
+    RemodelerAccess(pool=loaded).named("l04_egr1_sre_loaded_access"),
 )
 start: dict[Stock, Quantity] = {loaded: 0 * U}
