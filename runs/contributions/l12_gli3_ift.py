@@ -33,6 +33,8 @@ distal = cell.stock(cilium, "tip_sufu_gli3", U)
 parts: tuple[Component, ...] = (
     Gli2Retention(first=sufu, second=mobile, pair=basal).named("gli3_retention"),
     Access(pool=basal).named("sufu_gli3_access"),
+    # SMO-dependent split and KIF7 docking (l02_kif7_sufu) both draw on the tip complex.
+    Access(pool=distal).named("tip_sufu_gli3_access"),
     Gli3Transit(basal=basal, distal=distal, capacity=slots, motor=motor,
                 atp=atp_c, adp=adp_c, pi=phosphate_c, free=smo, engaged=occupied,
                 released=gli3, inhibitor=sufu),

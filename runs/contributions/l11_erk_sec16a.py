@@ -6,6 +6,7 @@ releases one phosphate on completion or failed recruitment.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.l08_sec16b import sec16a
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_dusp7 import active
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -49,5 +50,7 @@ marked = cell.stock(cytosol, "erk_phospho_sec16a", U)
 parts: tuple[Component, ...] = (
     ExitRecruitment(kinase=active, mobile=mobile, marked=marked, localized=sec16a,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
+    # ERK marking here and SAR1-dependent docking in l09_sar1a_sec16a both spend this pool.
+    Access(pool=mobile).named("mobile_sec16a_access"),
 )
 start: dict[Stock, Quantity] = {mobile: 0 * U, marked: 0 * U}

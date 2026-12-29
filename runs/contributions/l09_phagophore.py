@@ -122,6 +122,8 @@ reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).name
 parts: tuple[Component, ...] = (
     supply, loss, expansion, closure, fusion, reuse, access,
     Access(pool=atg3).named("atg3_access"),
+    # ESCRT-III closure here and the TBC1D15 bridge (l06_tbc1d15_lc3) both take open carriers.
+    Access(pool=rim).named("open_lc3_pe_carrier_access"),
     synthesis(atg3, 0.1 * U / T, source="Assume the free ATG10 replacement flux."),
     degradation(atg3, 0.1 / T, source="Borrow ATG10 free lifetime, charged pool protected."),
 )
