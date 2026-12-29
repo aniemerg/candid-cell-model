@@ -8,7 +8,7 @@ equivalents without fixing their ratio. Buffer protons.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l05_aldh4a1 import p5c as semialdehyde
@@ -49,27 +49,52 @@ class PamEntry(Component):
         "recognition). Assume ALDH18A1 follows this general matrix route. "
         "Index the IMS face and inner membrane under matrix as in l03_timm9. "
         "One precursor per preassembled TIMM23-PAM slot. Assume 1 T for "
-        "capture at unit capacity, 1 T for pooled translocation, processing "
-        "and assembly at reference 3 U ATP. One ATP per tracked motor "
-        "cycle is a lower bound. Assume permissive membrane potential."
+        "capture at unit capacity and permissive membrane potential."
     )
     precursor: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    capture = cycle(rate=association * precursor * free,
+                    per_cycle=[spend(1, precursor), spend(1, free), form(1, held)])
+
+
+class MatrixMotor(Component):
+    source = (
+        "R-HSA-1299475 and PMID 18678864 support an ATP-dependent "
+        "mtHSP70 import motor by yeast analogy. Assume one representative "
+        "HSPA9 ATP cycle per cargo as a lower bound. Release pore at "
+        "translocation. Count ADP in motor until exchange, folding and "
+        "processing are complete. Assign one T each at unit motor and "
+        "3 U ATP. Free motor alone is subject to turnover."
+    )
+    held: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    motor: Stock = reads_amount(U)
+    complexed: Stock = reads_amount(U)
     imported: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    association = parameter(1 / (U * T), nonnegative=True)
-    transfer = parameter(0.333333 / (U * T), nonnegative=True)
-    capture = cycle(rate=association * precursor * free,
-                    per_cycle=[spend(1, precursor), spend(1, free), form(1, held)])
-    deliver = cycle(rate=transfer * held * atp,
-                    per_cycle=[spend(1, held), spend(1, atp), form(1, free),
-                               form(1, imported), form(1, adp), form(1, pi)],
-                    publish_extent=True)
+    transfer = parameter(1 / (3 * U * U * T), nonnegative=True)
+    release = parameter(1 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(motor, capacity=ceiling * motor, grant=proportional)
+    pull = cycle(
+        rate=transfer * held * atp * motor,
+        per_cycle=[spend(1, held), spend(1, atp), spend(1, motor),
+                   form(1, free), form(1, complexed), form(1, pi)],
+        publish_extent=True,
+    )
+    finish = cycle(
+        rate=release * complexed,
+        per_cycle=[spend(1, complexed), form(1, imported), form(1, motor), form(1, adp)],
+        publish_extent=True,
+    )
 
 
+motor = cell.stock(matrix, "free_hspa9", U)
+bound = cell.stock(matrix, "hspa9_adp_aldh18a1", U)
 slots = cell.stock(matrix, "free_timm23_pam", U)
 precursor = cell.stock(matrix, "ims_aldh18a1_precursor", U)
 held = cell.stock(matrix, "timm23_pam_aldh18a1", U)
@@ -78,15 +103,22 @@ nadph = cell.stock(matrix, "nadph", U)
 nadp = cell.stock(matrix, "nadp", U)
 p5cs = P5CSSynthesis(active=active, amino=glutamate, product=semialdehyde,
                      atp=atp_m, adp=adp_m, pi=phosphate, reduced=nadph, oxidized=nadp)
-uptake = PamEntry(precursor=precursor, free=slots, held=held, imported=active,
-                  atp=atp_m, adp=adp_m, pi=phosphate).named("p5cs_pam")
+uptake = PamEntry(precursor=precursor, free=slots, held=held).named("p5cs_pam")
+translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound,
+                             imported=active, atp=atp_m, adp=adp_m, pi=phosphate)
 supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
 loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow versus charging.")
-parts: tuple[Component, ...] = (p5cs, supply, loss, uptake)
+parts: tuple[Component, ...] = (
+    p5cs, supply, loss, uptake, translocation,
+    synthesis(motor, 0.05 * U / T, source="Assume import balances free motor at unit amount."),
+    degradation(motor, 0.05 / T, source="Borrow P5CS functional lifetime 20 T."),
+)
 # One reducing equivalent per 1 U glutamate pulse. Compare EARS2 direct
 # charging at fixed input with and without P5CS catalytic activity.
 start: dict[Stock, Quantity] = {
     # At reduced slots expect less replacement. Free plus held stays fixed.
+    # Include bound once each for motor, P5CS and adenylate balances.
+    motor: 1 * U, bound: 0 * U,
     slots: 1 * U, precursor: 0 * U, held: 0 * U,
     active: 1 * U, nadph: 1 * U, nadp: 0 * U,
 }
