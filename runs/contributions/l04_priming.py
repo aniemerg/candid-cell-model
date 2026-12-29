@@ -32,10 +32,12 @@ class CatalyticPriming(Component):
     waiting: Stock = reads_amount(U)
     # CPX-26450, PMID 39068178. One DHX16 and one AQR per B-act-II.
     # Pool the other resident proteins in the incoming stage equivalent.
-    # Hold AQR until branch exposure. Assume PRP2 release immediately
-    # after its own remodeling step. With limited DHX16, compare minor
-    # activation at equal major input. Include assembled in both enzyme
-    # totals and intermediate in AQR. Only free enzymes turn over.
+    # Hold AQR until branch exposure. CPX-26458, PMID 39068178 retain
+    # PRP2 and Aquarius in post-B-act. Assume both return upon branch
+    # exposure. Include assembled, late, fourth and intermediate in
+    # both enzyme totals. Only free enzymes turn over. Slower opening
+    # then restricts free DHX16 for minor activation even after the
+    # first ATP transfer. Compare free pools at fixed major input.
     # CPX-26451, PMID 39068178. One CDC40 (PRP17) joins the
     # PRP2-AQR particle. Buffer other incoming NTC partners. Assume
     # continuous occupancy to DHX8 release. Count one CDC40 in each
@@ -85,12 +87,12 @@ class CatalyticPriming(Component):
                      per_cycle=[spend(1, late), spend(1, syf2), spend(1, prp19), form(1, fourth)])
     prime = cycle(
         rate=remodeling * fourth * atp * (cofactor + relative * modified) / (1 * U),
-        per_cycle=[spend(1, fourth), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
+        per_cycle=[spend(1, fourth), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
         publish_extent=True,
     )
     expose_branch = cycle(
         rate=opening * intermediate * atp,
-        per_cycle=[spend(1, intermediate), form(1, aquarius), spend(1, atp), form(1, adp),
+        per_cycle=[spend(1, intermediate), form(1, prp2), form(1, aquarius), spend(1, atp), form(1, adp),
                    form(1, phosphate), form(1, competent)],
         publish_extent=True,
     )
@@ -133,3 +135,4 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {cdc40: 1 * U, late: 0 * U, assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
 start.update({syf2: 1 * U, tetramer: 1 * U, fourth: 0 * U})
+
