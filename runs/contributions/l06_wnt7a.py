@@ -5,6 +5,8 @@ free, inactive, protected, captured and committed ligand. Each
 commitment retains FZD4 and LRP6 and releases accessory factors.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l06_dvl3 import dvl3
+from runs.contributions.l06_cdk14 import axin
 from runs.contributions.l06_ndp import surface, receptor, client, primed, atp_c, adp_c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -28,6 +30,14 @@ class WntSevenDelivery(Component):
     fzd: Stock = reads_amount(U)
     lrp: Stock = reads_amount(U)
     captured: Stock = reads_amount(U)
+    # OPR-Q9ULV1-O75581, PMID 18077588. Apply the FZD-Dvl-Axin
+    # recruitment mechanism to occupied FZD4, selecting DVL3 as
+    # in l09_pdzrn3. Count one of each scaffold until priming,
+    # then release for competition with APC and later Axin capture.
+    # Compare DVL3 sorting across WNT7A input.
+    dvl: Stock = reads_amount(U)
+    scaffold: Stock = reads_amount(U)
+    presented: Stock = reads_amount(U)
     kinase: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -43,9 +53,14 @@ class WntSevenDelivery(Component):
     escape = cycle(rate=release * protected, per_cycle=[move(1, protected, ligand), form(1, reck)])
     assemble = cycle(rate=assembly * protected * fzd * lrp * helper,
                      per_cycle=[move(1, protected, captured), spend(1, fzd), spend(1, lrp), spend(1, helper)])
-    prime = cycle(rate=activity * kinase * captured * atp,
-                  per_cycle=[move(1, captured, product), move(1, atp, adp), form(1, helper), form(1, reck)],
-                  publish_extent=True)
+    recruitment = parameter(1 / (U * U * T), nonnegative=True)
+    recruit = cycle(rate=recruitment * captured * dvl * scaffold,
+                    per_cycle=[move(1, captured, presented), spend(1, dvl), spend(1, scaffold)])
+    detach = cycle(rate=release * presented,
+                   per_cycle=[move(1, presented, captured), form(1, dvl), form(1, scaffold)])
+    prime = cycle(rate=activity * kinase * presented * atp,
+                  per_cycle=[move(1, presented, product), move(1, atp, adp), form(1, helper),
+                             form(1, reck), form(1, dvl), form(1, scaffold)], publish_extent=True)
 
 
 outside, inactive, reck, protected, helper, captured = (
@@ -54,10 +69,12 @@ outside, inactive, reck, protected, helper, captured = (
         "reck_wnt7a_gpr124_fzd4_lrp6",
     )
 )
+presented = cell.stock(cytosol, "wnt7a_fzd4_lrp6_dvl3_axin", U)
 parts: tuple[Component, ...] = (
     Access(pool=protected).named("reck_wnt7a_access"),
     WntSevenDelivery(ligand=outside, inactive=inactive, reck=reck, protected=protected, helper=helper,
+                     dvl=dvl3, scaffold=axin, presented=presented,
                      fzd=surface, lrp=receptor, captured=captured, kinase=client,
                      product=primed, atp=atp_c, adp=adp_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (outside, inactive, reck, protected, helper, captured)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (outside, inactive, reck, protected, helper, captured, presented)}
