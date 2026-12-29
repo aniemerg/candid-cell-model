@@ -9,6 +9,13 @@ claiming dominant activity. Use l08_fabp1 palmitate passage and
 competition with ACSL1. Compare CPT1 substrate during a mixed
 pulse. Sum palmitate and palmitoyl-CoA separately from C18:1.
 
+MAR07155 represents free oleate despite the title. Use the cytosolic
+ER interface for delivery. PDB 1LFO resolves two oleates in rat
+FABP1. Assume the same stoichiometry in human with sequential
+loading and unloading at either face of the diffusion path. Count
+two oleates on the fully loaded carrier. The fixed FABP1 cohort
+can bind palmitate or oleate, omitting mixed complexes.
+
 At matched bath pulse compare LPC acylation and UCP4 ligand as
 FATP4 increases. Sum oleate on both sides plus oleoyl-CoA, adding
 LIPE and SCD5 input and accounting for downstream consumption.
@@ -19,10 +26,36 @@ from runs.contributions.l01_lipe import oleate
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_scd5 import coa, oleoyl
 from runs.contributions.l05_pnpla2 import acyl_c, palmitate
+from runs.contributions.l08_fabp1 import apo
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class OleateDelivery(Component):
+    source = (
+        "Borrow palmitate binding and dissociation scales on both "
+        "sides, with rapid carrier diffusion and equal accessible "
+        "volumes. Free oleate can also reach FATP4 directly. No "
+        "translocation of FABP1 across the ER membrane."
+    )
+    free: Stock = reads_amount(U)
+    local: Stock = reads_amount(U)
+    empty: Stock = reads_amount(U)
+    one: Stock = reads_amount(U)
+    two: Stock = reads_amount(U)
+    bind = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.25 / T, nonnegative=True)
+    first = cycle(rate=bind * free * empty, per_cycle=[move(1, empty, one), spend(1, free)])
+    second = cycle(rate=bind * free * one, per_cycle=[move(1, one, two), spend(1, free)])
+    back_one = cycle(rate=off * one, per_cycle=[move(1, one, empty), form(1, free)])
+    back_two = cycle(rate=2 * off * two, per_cycle=[move(1, two, one), form(1, free)])
+    load_er = cycle(rate=bind * local * empty, per_cycle=[move(1, empty, one), spend(1, local)])
+    reload_er = cycle(rate=bind * local * one, per_cycle=[move(1, one, two), spend(1, local)])
+    give_one = cycle(rate=off * one, per_cycle=[move(1, one, empty), form(1, local)], publish_extent=True)
+    give_two = cycle(rate=2 * off * two, per_cycle=[move(1, two, one), form(1, local)], publish_extent=True)
 
 
 class OleateTrapping(Component):
@@ -40,6 +73,7 @@ class OleateTrapping(Component):
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
+    local: Stock = reads_amount(U)
     palm: Stock = reads_amount(U)
     palm_coa: Stock = reads_amount(U)
     # Assume equal 1 U acid midpoints and retain the ACSL1 dilute
@@ -49,7 +83,12 @@ class OleateTrapping(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     inward = flow(source=bath, target=acid, rate=passage * bath, publish_total=True)
     outward = flow(source=acid, target=bath, rate=passage * acid, publish_total=True)
-    _capacity = activity * ligase * free * donor * half / (half + acid + palm)
+    _capacity = activity * ligase * free * donor * half / (half + acid + palm + local)
+    trap_local = cycle(
+        rate=_capacity * local,
+        per_cycle=[move(1, free, ester), spend(1, local), move(1, donor, released), form(1, phosphate)],
+        publish_extent=True,
+    )
     trap_palm = cycle(
         rate=_capacity * palm,
         per_cycle=[move(1, free, palm_coa), spend(1, palm), move(1, donor, released), form(1, phosphate)],
@@ -62,17 +101,25 @@ class OleateTrapping(Component):
     )
 
 
+one = cell.stock(cytosol, "fabp1_one_oleate", U)
+two = cell.stock(cytosol, "fabp1_two_oleates", U)
+local = cell.stock(cytosol, "er_surface_oleate", U)
 active = cell.stock(cytosol, "er_fatp4", U)
 outside = cell.stock(cytosol, "outside_oleate", U)
 route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester=oleoyl,
-                       donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c)
+                       donor=atp_c, released=amp, phosphate=ppi, palm=palmitate, palm_coa=acyl_c, local=local)
 # PMID 29449567 Data 2 row 4415, 55.11 and 55.325 h total protein
 # in nondividing hepatocytes. Borrow the local 10 min/T convention
 # of l03_cpt2_reverse for the mature ER cohort only.
 loss = 0.693147 / (55.2175 * 6 * T)
 parts: tuple[Component, ...] = (
     route,
+    OleateDelivery(free=oleate, local=local, empty=apo, one=one, two=two),
+    Access(pool=apo).named("free_fabp1_access"),
+    Access(pool=one).named("fabp1_one_oleate_access"),
+    Access(pool=two).named("fabp1_two_oleates_access"),
+    Access(pool=local).named("er_surface_oleate_access"),
     synthesis(active, 0 * U / T, source="Optional pulse of pre-existing ER FATP4."),
     degradation(active, loss, source="Hepatocyte proxy as above."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U}
+start: dict[Stock, Quantity] = {one: 0 * U, two: 0 * U, local: 0 * U, active: 0 * U, outside: 0 * U}
