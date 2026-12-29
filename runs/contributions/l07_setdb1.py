@@ -10,11 +10,12 @@ averaging over the independent K4 and K27 states on the same cohort.
 Move 1 U from l07_saga.k9_free into soluble to represent incoming tails
 within the original 4 U. Supply 0.5 U SAGA donor. Compare active and
 inactive SETDB1 at equal abundance via K9ac, BRD4 and K4me2. Include
-soluble and me1 in the K9 balance. Omit further methylation here.
+soluble and the KDM3A methyl states in the K9 balance.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
+from runs.contributions.l02_kdm3a import me1
 from runs.contributions.l07_kmt2a import sah, sam
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_saga import k9_free
@@ -47,8 +48,7 @@ class K9Deposition(Component):
 
 setdb1 = cell.stock(nucleus, "active_setdb1_caf1", U)
 soluble = cell.stock(nucleus, "soluble_h3k9_me0", U)
-me1 = cell.stock(nucleus, "h3k9_me1", U)
-start: dict[Stock, Quantity] = {setdb1: 1 * U, soluble: 0 * U, me1: 0 * U}
+start: dict[Stock, Quantity] = {setdb1: 1 * U, soluble: 0 * U}
 writer = K9Deposition(
     enzyme=setdb1, soluble=soluble, donor=sam, spent=sah, unmodified=k9_free, modified=me1,
 )
