@@ -29,8 +29,26 @@ Free RNF146 is the partner that becomes limiting: tagging can no
 longer exceed the docked amount, so a PAR-AXIN pulse above the RNF146
 supply waits in the polymer stock and proteasome delivery of AXIN
 saturates. Docked RNF146 is also shielded from its own first-order
-loss. Tankyrase stays a retained catalyst outside the held complex,
-as in the ribosylation step. Implemented without execution.
+loss. Tankyrase is not part of the RNF146-held complex here: it has
+left PAR-AXIN after the second unit. Implemented without execution.
+
+Reactome R-HSA-3640862 (release 99, Reaction, cytosol): TNKS1 or
+TNKS2 binds AXIN before R-HSA-3640858 modifies it. PMID 19759537
+(SW480 and HEK293 cells, two-hybrid and pulldown): both tankyrases
+bind a short conserved N-terminal segment of AXIN1 and AXIN2, the
+tankyrase-binding domain. No affinity or rate is taken from it. So
+ribosylation is no longer a lumped encounter: tankyrase holds one
+AXIN, adds each unit to the held AXIN and is released after the
+second. This replaces the earlier assumption that AXIN leaves the
+mobile pool only on first modification. It now leaves on binding and
+can return unmodified.
+
+Free tankyrase is the partner that becomes limiting. Ribosylation
+saturates at the tankyrase amount when mobile AXIN is in excess, and
+held tankyrase is shielded from self-marking in l09_rnf146_tnks and
+from first-order loss. Held AXIN is unavailable to LRP6 capture and
+the destruction complex while it waits. Count AXIN and tankyrase in
+the two held stocks as well.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -47,25 +65,44 @@ from runs.nuclear_inventory import cell
 
 class AxinRibosylation(Component):
     source = (
-        "O95271. Assume equal dilute initiation and extension rates "
-        "of 0.5/T at 1 U enzyme and NAD, borrowing SIRT1 donor scale. "
-        "Protons implicit. One active TNKS unit per catalytic site."
+        "O95271. R-HSA-3640862 then R-HSA-3640858, PMID 19759537. "
+        "Assumed, replaceable values: 1:1 binding at 1/(U T) with "
+        "2 T residence, and equal initiation and extension at "
+        "0.5/(U T) of NAD per held unit, borrowing SIRT1 donor "
+        "scale. At unit NAD and dilute pools this reproduces the "
+        "former lumped 0.5/(U² T). Protons implicit. One active "
+        "TNKS unit per catalytic site, released after the second "
+        "unit or on escape. A mono-modified AXIN that escapes can "
+        "be picked up again by either tankyrase."
     )
     enzyme: Stock = reads_amount(U)
     mobile: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    held_first: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
     polymer: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    activity = parameter(0.5 / (U * U * T), nonnegative=True)
+    association = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(0.5 / T, nonnegative=True)
+    activity = parameter(0.5 / (U * T), nonnegative=True)
+    bind = cycle(rate=association * enzyme * mobile,
+                 per_cycle=[move(1, mobile, held), spend(1, enzyme)], publish_extent=True)
+    unbind = cycle(rate=release * held,
+                   per_cycle=[move(1, held, mobile), form(1, enzyme)])
     initiate = cycle(
-        rate=activity * enzyme * mobile * substrate,
-        per_cycle=[move(1, mobile, first), move(1, substrate, product)], publish_extent=True,
+        rate=activity * held * substrate,
+        per_cycle=[move(1, held, held_first), move(1, substrate, product)], publish_extent=True,
     )
     extend = cycle(
-        rate=activity * enzyme * first * substrate,
-        per_cycle=[move(1, first, polymer), move(1, substrate, product)], publish_extent=True,
+        rate=activity * held_first * substrate,
+        per_cycle=[move(1, held_first, polymer), form(1, enzyme), move(1, substrate, product)],
+        publish_extent=True,
     )
+    escape_first = cycle(rate=release * held_first,
+                         per_cycle=[move(1, held_first, first), form(1, enzyme)])
+    rebind_first = cycle(rate=association * enzyme * first,
+                         per_cycle=[move(1, first, held_first), spend(1, enzyme)])
 
 
 class AxinCommitment(Component):
@@ -98,6 +135,9 @@ class AxinCommitment(Component):
 
 tnks = cell.stock(cytosol, "active_tnks", U)
 ligase = cell.stock(cytosol, "active_rnf146", U)
+# One TNKS on one AXIN, before and after the first ADP-ribose.
+held = cell.stock(cytosol, "tnks_axin", U)
+held_mono = cell.stock(cytosol, "tnks_axin_mono_adpr", U)
 mono = cell.stock(cytosol, "axin_mono_adpr", U)
 poly = cell.stock(cytosol, "axin_di_adpr", U)
 # One RNF146 on one two-unit PAR-AXIN. Counts in both AXIN and RNF146 totals.
@@ -106,15 +146,17 @@ tagged = cell.stock(cytosol, "tagged_axin_di_adpr", U)
 occupied = cell.stock(cytosol, "proteasome_axin_di_adpr", U)
 retired = cell.stock(cytosol, "retired_axin_di_adpr", U)
 start: dict[Stock, Quantity] = {stock: 0 * U for stock in (
-    tnks, ligase, mono, poly, docked, tagged, occupied, retired)}
+    tnks, ligase, held, held_mono, mono, poly, docked, tagged, occupied, retired)}
 writer = AxinRibosylation(
-    enzyme=tnks, mobile=axin, first=mono, polymer=poly, substrate=nad, product=nicotinamide,
+    enzyme=tnks, mobile=axin, held=held, held_first=held_mono, first=mono, polymer=poly,
+    substrate=nad, product=nicotinamide,
 )
 parts: tuple[Component, ...] = (
     writer, AxinCommitment(ligase=ligase, client=poly, bound=docked, donor=donor, tagged=tagged),
     # Free RNF146 is now drawn by docking and by its first-order loss.
     Access(pool=ligase).named("l09b_rnf146_access"),
-    # Active TNKS has a second draw from self-marking in l09_rnf146_tnks. One policy, here.
+    # Active TNKS is drawn by AXIN binding, its first-order loss and self-marking
+    # in l09_rnf146_tnks. One policy, here.
     Access(pool=tnks).named("l09b_active_tnks_access"),
     Delivery(extracted=tagged, available=free, occupied=occupied).named("deliver_axin"),
     # l09_usp34_par_axin strips the RNF146 tag beside proteasome delivery. One policy, here.
