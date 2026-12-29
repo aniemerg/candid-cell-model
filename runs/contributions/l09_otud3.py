@@ -29,8 +29,8 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T lifetime from AMSH-LP with bound protection."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
-for linkage in ("k6", "k11"):
-    chain = cell.stock(cytosol, f"free_{linkage}_diub", U)
+dimers = {linkage: cell.stock(cytosol, f"free_{linkage}_diub", U) for linkage in ("k6", "k11")}
+for linkage, chain in dimers.items():
     bound = cell.stock(cytosol, f"otud3_{linkage}_diub", U)
     parts += (
         OtuDimerCleavage(enzyme=active, chain=chain, bound=bound,
