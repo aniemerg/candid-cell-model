@@ -41,6 +41,7 @@ class Patch(Component):
     )
     scaffold: Stock = reads_amount(U)
     primed: Stock = reads_amount(U)
+    enhanced: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
@@ -57,8 +58,19 @@ class Patch(Component):
         rate=association * scaffold * primed,
         per_cycle=[spend(1, scaffold), spend(1, primed), form(1, recruited)],
     )
+    # O75385, PMID 27938392. ATG14 Ser29 phosphorylation increases
+    # VPS34 activity in mammalian models. Assume one resident active
+    # ULK1 per patch acts in cis, 1 T at unit ATP. Assume twofold
+    # enhancement and excess phosphatase with 2 T mean persistence.
+    marking = parameter(1 / (U * T), nonnegative=True)
+    gain = parameter(2, nonnegative=True)
+    reset = parameter(0.5 / T, nonnegative=True)
+    modify = cycle(rate=marking * recruited * atp,
+                   per_cycle=[spend(1, recruited), spend(1, atp), form(1, enhanced), form(1, adp)])
+    relax = cycle(rate=reset * enhanced,
+                  per_cycle=[spend(1, enhanced), form(1, recruited), form(1, phosphate)])
     phosphorylate = cycle(
-        rate=activity * recruited * pi * atp,
+        rate=activity * (recruited + gain * enhanced) * pi * atp,
         per_cycle=[spend(1, pi), spend(1, atp), form(1, pi3p), form(1, adp)],
         publish_extent=True,
     )
@@ -70,8 +82,17 @@ class Patch(Component):
     )
 
 
+    # Both Beclin and ATG14 phosphates return on stimulated patch turnover.
+    load_enhanced = cycle(
+        rate=loading * enhanced * pi3p * client,
+        per_cycle=[spend(1, enhanced), spend(1, pi3p), spend(1, client),
+                   form(1, scaffold), form(1, site), form(2, phosphate), form(1, clustered)],
+    )
+
+
+enhanced = cell.stock(cytosol, "ulk1_bound_p_atg14_pi3kc3_c1", U)
 # Cytosolic leaflet, with no entry into the ER lumen. Include both
-# surface and recruited stocks in the ULK balance. Priming phosphate
+# surface and both recruited states in the ULK balance. Priming phosphate
 # returns on patch recycling, independently of lipid incorporation.
 surface = cell.stock(cytosol, "er_face_active_ulk1_complex", U)
 recruited = cell.stock(cytosol, "scaffold_bound_pi3kc3_c1", U)
@@ -81,15 +102,18 @@ pi3p = cell.stock(cytosol, "initiation_patch_pi3p", U)
 # and client together. l09_wipi2 moves the lipid to incorporated.
 waiting = cell.stock(cytosol, "pi3p_loaded_cargo_patch", U)
 incorporated = cell.stock(cytosol, "loaded_membrane_pi3p", U)
-patch = Patch(scaffold=surface, phosphate=phosphate_c, primed=u.primed, recruited=recruited, site=u.site,
+patch = Patch(enhanced=enhanced, scaffold=surface, phosphate=phosphate_c, primed=u.primed, recruited=recruited, site=u.site,
               pi=pi, pi3p=pi3p, client=u.client, clustered=waiting,
               atp=atp_c, adp=adp_c)
 # Only free scaffold enters the NEDD4L route. The finite preassembled site
 # cohort has no replenishment during the pulse. PI + PI3P + loaded patches + incorporated
 # stays fixed when comparing association rates at equal initial lipid.
 parts: tuple[Component, ...] = (
+    p.Access(pool=recruited).named("basal_atg14_access"),
+    p.Access(pool=enhanced).named("phospho_atg14_access"),
+    p.Access(pool=u.client).named("bulk_autophagy_client_access"),
     p.Access(pool=u.kinase).named("ulk_access"),
     p.Access(pool=surface).named("er_ulk_access"),
     SurfaceExchange(soluble=u.kinase, surface=surface), patch,
 )
-start: dict[Stock, Quantity] = {waiting: 0 * U, surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
+start: dict[Stock, Quantity] = {enhanced: 0 * U, waiting: 0 * U, surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
