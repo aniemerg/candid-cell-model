@@ -151,11 +151,43 @@ cox20, cox18, protected, exposed, copper, competent = (
 )
 maturation = Co2Maturation(client=co2, chaperone=cox20, insertase=cox18, bound=protected,
                            exposed=exposed, copper=copper, competent=competent)
-modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=competent, co3=co3,
+
+
+class Co3Module(Component):
+    source = (
+        "Human complex IV, Mol Cell Proteomics S1535947620349781. "
+        "HIGD2A supports COX3 module biogenesis. Assume one transient "
+        "assembly site per newly translated CO3 and protection while "
+        "bound. Before capture, permit orphan loss at the mature "
+        "oxidase retirement rate. Choose 1 T capture and handoff "
+        "at unit factor, with paired exits capped at 2/T."
+    )
+    factor: Stock = reads_amount(U)
+    client: Stock = reads_amount(U)
+    protected: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
+    handoff = parameter(1 / T, nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(factor, capacity=limit * factor, grant=proportional)
+    exits = share(client, capacity=limit * client, grant=proportional)
+    protect = cycle(rate=recruitment * client * factor,
+                    per_cycle=[spend(1, client), spend(1, factor), form(1, protected)])
+    release = cycle(rate=handoff * protected,
+                    per_cycle=[spend(1, protected), form(1, factor), form(1, ready)],
+                    publish_extent=True)
+
+
+higd2a = cell.stock(matrix, "available_higd2a", U)
+occupied = cell.stock(matrix, "higd2a_occupied_co3", U)
+ready3 = cell.stock(matrix, "mt_co3_ready_for_assembly", U)
+third = Co3Module(factor=higd2a, client=co3, protected=occupied, ready=ready3)
+modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=competent, co3=ready3,
                          first=first, second=second, matched=precursor)
 parts: tuple[Component, ...] = (
-    route, cleavage, modules, maturation,
-    *(part for e in (mpp, cox20, cox18) for part in (
+    route, cleavage, modules, maturation, third,
+    degradation(co3, 0.2 / T, source="Assume 5 T mean orphan lifetime before HIGD2A capture."),
+    *(part for e in (mpp, cox20, cox18, higd2a) for part in (
         synthesis(e, 0.05 * U / T, source="Assume delivery maintains unit free assembly factor."),
         degradation(e, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
     )),
@@ -167,5 +199,5 @@ start: dict[Stock, Quantity] = {
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
     cox20: 1 * U, cox18: 1 * U, protected: 0 * U, exposed: 0 * U,
-    copper: 2 * U, competent: 0 * U,
+    copper: 2 * U, competent: 0 * U, higd2a: 1 * U, occupied: 0 * U, ready3: 0 * U,
 }
