@@ -8,6 +8,7 @@ No distinct de novo nucleation event.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_ckap5 import ckap5, soluble, polymer
 from runs.contributions.l01_clasp1 import protected
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -40,5 +41,7 @@ engaged = cell.stock(cytosol, "tip_slain2_ckap5", U)
 parts: tuple[Component, ...] = (
     SlainPolymerase(factor=factor, cue=protected, enzyme=ckap5, engaged=engaged,
                     dimer=soluble, lattice=polymer),
+    # l01_clip1_slain2 draws the same free SLAIN2 at CLIP-170 ends.
+    Access(pool=factor).named("interphase_slain2_access"),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, engaged: 0 * U}
