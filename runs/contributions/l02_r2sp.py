@@ -53,6 +53,8 @@ parts: tuple[Component, ...] = (
     Access(pool=client).named("ppfia2_survival"),
     LiprinMaturation(machine=paired, client=client, occupied=occupied, mature=mature),
     CaskCompetition(receptor=cask, matrix=mature, bound=bound).named("cask_liprin_alpha2"),
+    # CASK here and arriving KIF1A carriers (l01b_ppfia2_kif1a) both draw on competent liprin.
+    Access(pool=mature).named("competent_ppfia2_access"),
     synthesis(client, 0 * U/T, source="Optional PPFIA2 pulse."),
     degradation(client, 0.5/T, source=LiprinMaturation.source),
 )
