@@ -5,7 +5,7 @@ MCAD only. Compare with other ETF-dependent donors absent to
 avoid inferring their response from the MCAD experiment.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, spend, move, parameter, reads_amount
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l09_turnover import Access
 from runs.contributions import l10_etf as etf
@@ -40,9 +40,24 @@ radical = cell.stock(matrix, "etf_semiquinone_beta_6me", U)
 route = ETFModification(writer=active, donor=sam, released=sah, substrate=etf.oxidized, product=marked)
 # Reported inhibition motivates a sensitivity case of half the
 # unmarked MCAD coefficient. Assume unchanged ETFDH turnover.
-accept = etf.ETFReduction(
+class ModifiedAcceptor(Component):
+    source = "PMC4281744, illustrative 50% of the MCAD slope in l10_etf."
+    active: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    enoyl: Stock = reads_amount(U)
+    oxidized: Stock = reads_amount(U)
+    radical: Stock = reads_amount(U)
+    activity = parameter(0.1 / (U * U * T), nonnegative=True)
+    accept = cycle(
+        rate=activity * active * donor * oxidized,
+        per_cycle=[spend(1, donor), spend(2, oxidized), form(1, enoyl), form(2, radical)],
+        publish_extent=True,
+    )
+
+
+accept = ModifiedAcceptor(
     active=etf.mcad, donor=etf.octanoyl, enoyl=etf.octenoyl, oxidized=marked,
-    radical=radical, activity=0.1 / (U * U * T),
+    radical=radical,
 ).named("marked_etf_accept")
 deliver = etf.ETFDehydrogenase(
     active=etf.etfdh, radical=radical, oxidized=marked, q=ubiquinone, qh2=ubiquinol,
@@ -53,5 +68,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assume NSUN4-like 20 T mean lifetime."),
 )
 # At fixed octanoyl input compare unit writer vs absence. Total ETF
-# across all four states stays fixed. Marked ETF equals SAH here / 6.
+# across all four states increases by new ETF assembly. Marked ETF equals SAH here / 6.
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U, radical: 0 * U}
