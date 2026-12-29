@@ -24,6 +24,8 @@ parts: tuple[Component, ...] = (
     SecondTankyrase(enzyme=active, mobile=axin, first=mono, polymer=poly,
                     substrate=nad, product=nicotinamide),
     Access(pool=mono).named("mono_adpr_axin_access"),
+    # Active TNKS2 has a second draw from self-marking in l09_rnf146_tnks. One policy, here.
+    Access(pool=active).named("l09b_active_tnks2_access"),
     synthesis(active, 0 * U / T, source="Optional cytosolic TNKS2 pulse."),
     degradation(active, 0.1 / T, source="Borrow TNKS1 effective 10 T lifetime."),
 )
