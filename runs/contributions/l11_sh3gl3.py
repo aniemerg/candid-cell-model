@@ -31,6 +31,8 @@ class EndophilinCapture(Component):
     competent = parameter(0.5, within=(0, 1))
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(sites, capacity=ceiling * sites, grant=proportional)
+    # Pairing here and SH3D19 capture in l12b_sh3d19_sh3gl1 both draw on free SH3GL1.
+    a2_access = share(a2, capacity=ceiling * a2, grant=proportional)
     associate = cycle(
         rate=binding * a3 * a2, per_cycle=[spend(1, a3), spend(1, a2), form(1, pair)],
     )
