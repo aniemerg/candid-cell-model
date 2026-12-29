@@ -61,6 +61,13 @@ class CarnitineShuttle(Component):
     rate = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(free_m, capacity=ceiling * free_m, grant=proportional)
+    # The cytosolic palmitoyl-CoA this cohort loads onto carnitine is spent by
+    # many other components as well: AWAT2's retinoid and acylglycerol arms
+    # (l11_awat2, l10_awat2_cis, l10_awat2_mag), the thioesterases and the
+    # palmitoyl transferases among them. It is declared here, so its one
+    # allocation policy belongs here, on the same synthetic 2/T ceiling and
+    # proportional grant as the matrix CoA above.
+    cytosolic_acyl_access = share(acyl_c, capacity=ceiling * acyl_c, grant=proportional)
     muscle_fraction = parameter(0.0, within=(0, 1))
     carnitine_half = parameter(0.666 * U, within=(0.001, 1000))
     _muscle = muscle_fraction * (carnitine_half + 1 * U) / (carnitine_half + outer)
