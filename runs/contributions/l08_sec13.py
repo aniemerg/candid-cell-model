@@ -8,6 +8,7 @@ is an assumption. Pre-existing GATOR2 retains its own SEC13.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_ran_nup import accessible
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -42,7 +43,12 @@ sec13 = cell.stock(cytosol, "free_sec13", U)
 edge = cell.stock(cytosol, "sec31a_dimer_coat_sets", U)
 y_set = cell.stock(cytosol, "nup96_y_sets_without_sec13", U)
 route = Sec13Partition(sec13=sec13, edge=edge, y_set=y_set, coat=free, y=accessible)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (
+    route,
+    # p125A in l11_sec23ip_edge holds these same SEC31A dimer sets before
+    # completion, beside the bare completion here. One policy, owned here.
+    Access(pool=edge).named("sec31a_dimer_coat_sets_access"),
+)
 # Vary Y sets with equal ER cargo, SEC13 and edge. Follow Golgi delivery.
 # SEC13 depletion equals twice edge completions plus Y completions.
 start: dict[Stock, Quantity] = {sec13: 0 * U, edge: 0 * U, y_set: 0 * U}
