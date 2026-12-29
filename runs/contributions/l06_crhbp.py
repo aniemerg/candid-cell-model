@@ -1,8 +1,8 @@
 """P24387. At matched extracellular UCN1 and UCN2 vary CRHBP
 and compare CRHR2 occupancy and Gs turnover. Follow UCN1 through
 free, carrier-bound, receptor-bound, internal and deposited states.
-Optional CRH competes for binding sites only in a CRHR1-free pulse
-with negligible direct CRHR2 response to CRH. No hormone clearance.
+For a carrier-only comparison omit CRH or use the CRHR1-free limit
+with low free CRH relative to its CRHR2 midpoint. No hormone clearance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l09_turnover import Access
