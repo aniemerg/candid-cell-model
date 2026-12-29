@@ -1,4 +1,4 @@
-"""Human-GEM MAR06031, MAR06001 and MAR06015. PMID 22878645, expressed MCT1 transports
+"""Human-GEM MAR06031, MAR06001 MAR06015 and MAR06016. PMID 22878645, expressed MCT1 transports
 both acetate and formate in oocytes. This does not establish an
 obligatory exchange. Approximate a pair of opposite proton-coupled
 trips as a single event, cancelling the proton movements. Omit
@@ -12,6 +12,7 @@ Acetoacetate competes with formate for paired acetate transport
 and supplies AACS from a bath pulse. Use 0.7 mM from the same
 MCT1 measurements for pyruvate. Compare LDH and MPC substrate
 as extracellular acetate rises at fixed cytosolic pyruvate.
+Pyruvate entry can also deplete MTHFD1 substrate via formate loss.
 
 Use existing MCT1 amounts and lifetime. Whole hepatocyte copies
 do not specify the fraction in an active surface complex.
@@ -57,6 +58,10 @@ class PairedTrips(Component):
     _in = 1 + ai / ka + fi / kf + ki / kk + pi / kp
     _out = 1 + ao / ka + fo / kf + ko / kk + po / kp
     _scale = _ready / _in / _out
+    give_formate = cycle(rate=_scale * fi / kf * po / kp,
+                         per_cycle=[move(1, fi, fo), move(1, po, pi)], publish_extent=True)
+    take_formate = cycle(rate=_scale * fo / kf * pi / kp,
+                         per_cycle=[move(1, fo, fi), move(1, pi, po)], publish_extent=True)
     take_pyruvate = cycle(rate=_scale * ai / ka * po / kp,
                           per_cycle=[move(1, ai, ao), move(1, po, pi)], publish_extent=True)
     give_pyruvate = cycle(rate=_scale * ao / ka * pi / kp,
@@ -77,5 +82,8 @@ ket_out = cell.stock(cytosol, "acetoacetate_outside", U)
 route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_in, ho=mct.h_out,
                     ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out,
                     pi=pyruvate, po=pyr_out)
-parts: tuple[Component, ...] = (route, Access(pool=ac_out).named("external_acetate_access"))
+parts: tuple[Component, ...] = (
+    route, Access(pool=ac_out).named("external_acetate_access"),
+    Access(pool=form_out).named("external_formate_access"),
+)
 start: dict[Stock, Quantity] = {ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
