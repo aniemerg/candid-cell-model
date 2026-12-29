@@ -39,6 +39,9 @@ kit = cell.stock(cytosol, "apc_kit_except_cdc27", U)
 ready = cell.stock(cytosol, "apc_before_cdc20", U)
 parts: tuple[Component, ...] = (
     APCLoading(dimer=dimer, kit=kit, ready=ready, coactivator=cdc20, competent=active),
+    # One policy for the coactivator-free core, taken by CDC20 loading here,
+    # by APC1 priming (l09_anapc1) and by direct Cdh1 loading (l06_apc_fzr1).
+    Access(pool=ready).named("apc_before_cdc20_access"),
     *(synthesis(s, 0.1 * U / T, source="Replace 0.1 U/T intact supply with stoichiometric inputs.")
       for s in (dimer, cdc20)),
 )
