@@ -10,7 +10,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l01_dnah7 import InnerArmDelivery, motor as kinesin, slots, atp_c, adp_c, phosphate_c
 from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l12_dnah2 import loaded
-from runs.contributions.l12_spokes import motor
+
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -33,7 +33,7 @@ class I1Entry(InnerArmDelivery):
     source = (
         "Assume one assembled I1 per shared KIF3 and IFT slot. Borrow "
         "DNAH7 loading and transit in 1 T each at unit partners with "
-        "one effective ATP charge. Pool final docking with unloading. "
+        "one effective ATP charge. Resolve docking in l12_tether. "
         "Retirement and beat demand remain in l12_spokes."
     )
 
@@ -41,8 +41,9 @@ class I1Entry(InnerArmDelivery):
 lights = cell.stock(cytosol, "i1_light_chain_sets", U)
 assembled = cell.stock(cytosol, "complete_i1_before_ift", U)
 train = cell.stock(cilium, "i1_arm_on_ift", U)
+arrived = cell.stock(cilium, "i1_arm_unloaded", U)
 finish = FinishI1(core=loaded, lights=lights, assembled=assembled)
-entry = I1Entry(cargo=assembled, kinesin=kinesin, slot=slots, loaded=train, delivered=motor,
+entry = I1Entry(cargo=assembled, kinesin=kinesin, slot=slots, loaded=train, delivered=arrived,
                 atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (finish, entry)
 # At matched DNAH2 compare DNAH7 delivery across light-chain inputs.
