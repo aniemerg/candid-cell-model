@@ -1,7 +1,9 @@
 """Compare available BET1L for AP5 retrieval and COG fusion.
 
 Vary Rab6A at matched retrograde carrier input. Count each reserved
-state as one COG, one GTP-Rab6A and one ready SNARE set. Completion
+and trans state as one COG, one GTP-Rab6A and one SNARE set. Trans
+also retains one retrograde vesicle. Compare available BICD2 cargo
+at equal capture with varying fusion delay. Completion
 returns COG and Rab6A while the consumed set becomes cis and must
 pass through NSF before its BET1L can redistribute.
 """
@@ -20,7 +22,10 @@ class CogReservation(Component):
         "with Rab6A on COG6. Reserve one compatible STX5, GOSR1, "
         "palmitoylated YKT6 and BET1L capacity set before carrier "
         "arrival, without requiring direct contact with every chain. "
-        "Lump capture and fusion at COG 1 T unit capture. Assume 2 T "
+        "R-HSA-8847635 separate trans pairing on vesicle capture "
+        "from subsequent cis conversion at membrane merger. Borrow "
+        "COG 1 T unit capture and 1 T fusion delay, assuming stable "
+        "pairing and retention of the tether until fusion. Assume 2 T "
         "reservation, 1 T binding and two pools/T access. Use existing "
         "complex counts, as total hepatocyte protein measurements omit "
         "the compatible fraction."
@@ -29,6 +34,7 @@ class CogReservation(Component):
     ready: Stock = reads_amount(U)
     reserved: Stock = reads_amount(U)
     mobile: Stock = reads_amount(U)
+    trans: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
     cis: Stock = reads_amount(U)
     cog: Stock = reads_amount(U)
@@ -38,18 +44,22 @@ class CogReservation(Component):
     binding = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     transit = parameter(1 / (U * T), nonnegative=True)
+    merger = parameter(1 / T, nonnegative=True)
     reserve = cycle(rate=binding * tether * ready,
                     per_cycle=[move(1, tether, reserved), spend(1, ready)])
     leave = cycle(rate=release * reserved,
                   per_cycle=[move(1, reserved, tether), form(1, ready)])
-    fuse = cycle(rate=transit * reserved * mobile,
-                 per_cycle=[move(1, reserved, cis), move(1, mobile, delivered),
+    pair = cycle(rate=transit * reserved * mobile,
+                 per_cycle=[move(1, reserved, trans), spend(1, mobile)], publish_extent=True)
+    fuse = cycle(rate=merger * trans,
+                 per_cycle=[move(1, trans, cis), form(1, delivered),
                             form(1, cog), form(1, rab)], publish_extent=True)
 
 
 reserved = cell.stock(cytosol, "cog_rab6a_stx5_reserved_set", U)
+trans = cell.stock(cytosol, "cog_rab6a_trans_snare_vesicle", U)
 parts: tuple[Component, ...] = (
     CogReservation(tether=bound, ready=ready, reserved=reserved, mobile=mobile,
-                   delivered=delivered, cis=cis, cog=cog, rab=rab),
+                   trans=trans, delivered=delivered, cis=cis, cog=cog, rab=rab),
 )
-start: dict[Stock, Quantity] = {reserved: 0 * U}
+start: dict[Stock, Quantity] = {reserved: 0 * U, trans: 0 * U}
