@@ -7,7 +7,7 @@ buffered matrix conditions. No substrate channeling assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l03_acat1 import active, acetoacetyl, coa, acetyl_coa
+from runs.contributions.l03_acat1 import active, branched, acetoacetyl, coa, acetyl_coa
 
 
 class MatrixCondensation(Component):
@@ -20,16 +20,17 @@ class MatrixCondensation(Component):
     acetyl: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     keto: Stock = reads_amount(U)
+    branched: Stock = reads_amount(U)
     k = parameter(1 / T, nonnegative=True)
     ratio = parameter(0.000011, nonnegative=True)
     condense = cycle(
-        rate=k * tetramer * ratio * acetyl * acetyl / ((1 * U + keto) * (1 * U + free)),
+        rate=k * tetramer * ratio * acetyl * acetyl / ((1 * U + keto + branched) * (1 * U + free)),
         per_cycle=[spend(2, acetyl), form(1, keto), form(1, free)], publish_extent=True,
     )
 
 
 parts: tuple[Component, ...] = (
-    MatrixCondensation(tetramer=active, acetyl=acetyl_coa, free=coa, keto=acetoacetyl),
+    MatrixCondensation(tetramer=active, acetyl=acetyl_coa, free=coa, keto=acetoacetyl, branched=branched),
 )
 # At fixed acetyl supply vary HMGCS2 removal of the C4 product.
 # Two thioesters become one thioester and one available CoA.
