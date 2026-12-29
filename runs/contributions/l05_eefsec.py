@@ -16,8 +16,12 @@ GSR and cytosolic peroxide demand alongside PRDX1.
 R-HSA-5333615, PMID 35709277. Count one EEFSEC and GTP in each
 ternary and docked state. Hydrolysis releases Pi and GDP-bound
 factor before accommodation. The accepted particle holds tRNA
-through peptide transfer. Assume rapid loading of GTP with charged
-tRNA, and 2/T docking at unit ribosomes and 2/T hydrolysis.
+through peptide transfer. R-HSA-2408509
+(PMIDs 10970870, 11265756) places charged RNA on EEFSEC:GTP.
+Human nucleotide binding assays PMID 27708257 support similar
+GDP and GTP affinities. Assume equal 2/(U T) association and
+2/T departure, with both nucleotide-bound states protected.
+At 1 U EEFSEC:GTP use 1/T tRNA capture. Assume 2/T docking at unit ribosomes and 2/T hydrolysis.
 Track one GDP until release (assume 2/T without a specific GEF).
 Protect occupied factor from retirement. No abortive events.
 """
@@ -44,6 +48,7 @@ class SecDelivery(Component):
     )
     synthase: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     ternary: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     accepted: Stock = reads_amount(U)
@@ -60,7 +65,8 @@ class SecDelivery(Component):
     gdp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
-    delivery = parameter(1 / (U * U * T), nonnegative=True)
+    nucleotide = parameter(2 / (U * T), nonnegative=True)
+    delivery = parameter(1 / (U * T), nonnegative=True)
     docking = parameter(2 / (U * T), nonnegative=True)
     hydrolysis = parameter(2 / T, nonnegative=True)
     accommodation = parameter(2 / T, nonnegative=True)
@@ -70,8 +76,14 @@ class SecDelivery(Component):
     completion = parameter(1 / T, nonnegative=True)
     prepare = cycle(rate=transfer * synthase * precursor * donor,
                     per_cycle=[move(1, precursor, charged), spend(1, donor), form(2, pi)], publish_extent=True)
-    load = cycle(rate=delivery * factor * charged * gtp,
-                 per_cycle=[spend(1, factor), spend(1, charged), spend(1, gtp), form(1, ternary)])
+    allocation = share(primed, capacity=ceiling * primed, grant=proportional)
+    prime = cycle(rate=nucleotide * factor * gtp,
+                  per_cycle=[spend(1, factor), spend(1, gtp), form(1, primed)])
+    unprime = cycle(rate=off * primed, per_cycle=[move(1, primed, factor), form(1, gtp)])
+    rebind = cycle(rate=nucleotide * factor * gdp,
+                   per_cycle=[spend(1, factor), spend(1, gdp), form(1, spent)])
+    load = cycle(rate=delivery * primed * charged,
+                 per_cycle=[move(1, primed, ternary), spend(1, charged)], publish_extent=True)
     dock = cycle(rate=docking * ternary * waiting,
                  per_cycle=[spend(1, ternary), spend(1, waiting), form(1, docked)])
     hydrolyze = cycle(rate=hydrolysis * docked,
@@ -105,12 +117,13 @@ sepsecs, eefsec, donor, charged, returned, waiting, engaged, gpx1 = (
         "free_trna_sec", "gpx1_secisbp2_waiting_80s", "gpx1_after_sec_80s", "active_gpx1_sites",
     )
 )
+primed = cell.stock(cytosol, "eefsec_gtp", U)
 ternary = cell.stock(cytosol, "eefsec_gtp_sec_trna", U)
 docked = cell.stock(cytosol, "gpx1_eefsec_gtp_sec_trna_80s", U)
 accepted = cell.stock(cytosol, "gpx1_sec_trna_80s", U)
 spent = cell.stock(cytosol, "eefsec_gdp", U)
 route = SecDelivery(synthase=sepsecs, factor=eefsec, precursor=phosphoseryl, donor=donor,
-                    ternary=ternary, docked=docked, accepted=accepted, spent=spent,
+                    primed=primed, ternary=ternary, docked=docked, accepted=accepted, spent=spent,
                     charged=charged, returned=returned, waiting=waiting, engaged=engaged,
                     ribosome=free, product=gpx1, gtp=gtp, gdp=gdp, pi=phosphate_c)
 reduction = GlutathionePeroxidase(enzyme=gpx1, peroxide=cytosolic, reduced=gsh, oxidized=gssg)
@@ -122,7 +135,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
-    ternary: 0 * U, docked: 0 * U, accepted: 0 * U, spent: 0 * U,
+    primed: 0 * U, ternary: 0 * U, docked: 0 * U, accepted: 0 * U, spent: 0 * U,
     sepsecs: 1 * U, eefsec: 1 * U, donor: 0 * U, charged: 0 * U, returned: 0 * U,
     waiting: 0 * U, engaged: 0 * U, gpx1: 0 * U,
 }
