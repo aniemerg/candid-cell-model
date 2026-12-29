@@ -14,7 +14,7 @@ from runs.protein_turnover import synthesis, degradation
 
 class LrpPriming(Component):
     source = (
-        "PMID 19801552 cell cycle control of LRP6 phosphorylation by "
+        "doi:10.1016/j.devcel.2009.11.006 cell cycle control of LRP6 phosphorylation by "
         "cyclin Y with CDK14. Restrict to occupied surface complexes, "
         "assuming membrane access of fresh cyclin. doi:10.1038/nature04185 "
         "supports dual phosphorylation and Axin binding. Assume CDK14 "
