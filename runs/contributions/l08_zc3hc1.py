@@ -11,6 +11,7 @@ No direct modification of MAD2 by TPR. Keep the KMN pulse absent here.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, proportional, share, parameter, reads_amount, spend
 from runs.contributions.l08_mad1l1 import cdc20, substrate
 from runs.contributions.l08_mad2l1 import pair
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -66,7 +67,12 @@ route = BasketCheckpoint(docked=docked, anchor=anchor, linker=linker, primed=pri
                          extended=extended, template=template, mad=substrate, cdc=cdc20, product=pair)
 supply = synthesis(template, 0 * U / T, source="Supply a finite premitotic template pulse.")
 loss = degradation(template, 0.1 / T, source="Borrow kinetochore template lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+# Detachment here and the kinetochore relocation in
+# l05b_mad1_kinetochore both spend the docked platform, so it needs one
+# ceiling, declared with the stock.
+parts: tuple[Component, ...] = (
+    route, supply, loss, Access(pool=docked).named("basket_mad1_mad2_access"),
+)
 # Vary linker at equal sites, template and substrates. Count two TPR
 # units per extended site and one each in primary, primed and mobile.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (anchor, linker, primed, mobile, extended, template, docked)}

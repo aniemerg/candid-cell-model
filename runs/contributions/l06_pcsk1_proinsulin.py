@@ -15,9 +15,10 @@ protease compatible only with the intragranular environment.
 The cell had soluble and zinc-bound proinsulin in the immature granule
 (l08_znt8) and, separately, an interior insulin reserve with no source
 (l11_kif5_insulin). The shared PC1/3 pool of l02_trh now joins them.
-It cuts soluble granule proinsulin at the B-C junction; PC2, the shared
-granule enzyme of l02_gcg, then cuts the split intermediate at the C-A
-junction (R-HSA-9023178), and the product enters the reserve
+It cuts soluble granule proinsulin at the B-C junction; the split
+intermediate is then cut at the C-A junction (R-HSA-9023178) by either
+PC1/3 or the shared granule PC2 of l02_gcg, and the product enters the
+reserve
 that kinesin-1, MYRIP and SNARE fusion already carry to the outside
 pool the insulin receptor reads. The enzyme is read and retained.
 
@@ -49,12 +50,17 @@ class ProinsulinConversion(Component):
         "1/T turnover at 1 U enzyme with a 1 U half-saturation shared by "
         "both proinsulin forms. Junction order from PMIDs 1528899 and "
         "3283564, with the second cut assumed half as fast as the first. "
-        "R-HSA-9023178 and PMIDs 7626024 and 8916141 assign that second "
-        "cut, at the C-A junction, to PC2 rather than PC1/3, so it now "
-        "reads the shared granule PC2 pool of l02_gcg, which l05_pcsk2_sst "
-        "also uses for a product of another islet cell type: this cell "
-        "keeps one PC2 pool across them. Both cuts keep the same law, "
-        "since no measurement here separates the two enzymes' rates. "
+        "The evidence on the second cut conflicts and both sides are "
+        "kept: R-HSA-9023178 with PMIDs 7626024 and 8916141 assigns the "
+        "C-A junction to PC2, while PMID 32291281 above reports human "
+        "beta cells processing proinsulin with PC1/3 and not PC2. So "
+        "the second cut reads both enzymes additively, the shared "
+        "granule PC2 pool of l02_gcg (also used by l05_pcsk2_sst for a "
+        "product of another islet cell type, this cell keeping one PC2 "
+        "pool across them) and the PC1/3 that makes the first cut. "
+        "Either enzyme alone can finish the conversion, and the "
+        "additive form is the replaceable assumption; no measurement "
+        "here separates their rates. "
         "Acid dependence from PMID 3283564 as a nondepleting gate on the "
         "l08_znt8 granule proton pool with an assumed 1 U midpoint, so "
         "the default 2 U gives two thirds of the full rate. Granule "
@@ -74,7 +80,7 @@ class ProinsulinConversion(Component):
     second = parameter(0.5, within=(0, 1))
     _gate = protons / (acid_half + protons) / (half + precursor + split)
     _rate = turnover * enzyme * _gate
-    _second_rate = turnover * second_enzyme * _gate
+    _second_rate = turnover * (enzyme + second_enzyme) * _gate
     first_cut = cycle(rate=_rate * precursor,
                       per_cycle=[move(1, precursor, split), form(2, residues)], publish_extent=True)
     second_cut = cycle(rate=second * _second_rate * split,
@@ -90,8 +96,8 @@ parts: tuple[Component, ...] = (
                          connecting=connecting, residues=residues).named("l06_pcsk1_proinsulin_conversion"),
 )
 # Compare the insulin reserve, outside insulin and INSR occupancy at a matched
-# proinsulin cohort across PC1/3, PC2 and granule V-ATPase inputs. With PC2 at
-# zero the split intermediate accumulates instead of maturing. Proinsulin in
+# proinsulin cohort across PC1/3, PC2 and granule V-ATPase inputs. With both
+# convertases at zero the split intermediate accumulates instead of maturing. Proinsulin in
 # soluble, hexamer and split forms plus reserve and later insulin states
 # counts every exported chain once.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

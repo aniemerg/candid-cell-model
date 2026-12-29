@@ -11,6 +11,7 @@ Keep RNF152 monoubiquitinated GDP-Rheb distinct.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
 from runs.contributions import l06_gator as rag
 from runs.contributions.l09_rheb import loaded
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -45,6 +46,11 @@ editor, modified, chains = (cell.stock(cytosol, name, U) for name in
 parts: tuple[Component, ...] = (
     RhebEditing(editor=editor, modified=modified, plain=loaded, chains=chains,
                 soluble=rag.soluble, surface=rag.active, rag_gtp=rag.gtp),
+    # The cohort is now also spent by the VCP contact of l06b_atxn3_vcp,
+    # R-HSA-5688834, so this pool and its retirement below have more than
+    # one claimant and it needs one shared ceiling, declared with the
+    # stock. No import of that module is added here.
+    Access(pool=editor).named("lysosome_active_atxn3_access"),
     synthesis(editor, 0 * U / T, source="Optional accessible lysosomal pulse."),
     degradation(editor, 0.1 / T, source="Assume 10 T residence in active cohort."),
 )

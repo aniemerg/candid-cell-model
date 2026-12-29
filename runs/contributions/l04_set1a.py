@@ -172,6 +172,10 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=catalytic).named("l04_free_setd1a_access"),
     RemodelerAccess(pool=cxxc1).named("l04_free_cxxc1_access"),
     RemodelerAccess(pool=core).named("l04_setd1a_core_access"),
+    # The complete SET1A complex is now drawn by its own undocking and by
+    # the HCF-1 contact of l04b_hcfc1_set1a, so its one policy sits here
+    # with the declaration.
+    RemodelerAccess(pool=complete).named("l04_setd1a_complete_access"),
     # The SET1B arm. PMID 17355966: the same five non-catalytic
     # components and the same H3K4 trimethylation, so the same classes
     # and rates with SETD1B in place of SETD1A.
