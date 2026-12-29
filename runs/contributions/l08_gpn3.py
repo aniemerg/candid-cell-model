@@ -8,6 +8,7 @@ support a productive role but leave ordering relative to RPAP3 open.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_rpap3 import pol_sets
+from runs.contributions.l08_gpn1 import pair as dimer
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -41,7 +42,6 @@ class GpnPreparation(Component):
 
 one = cell.stock(cytosol, "free_gpn1", U)
 three = cell.stock(cytosol, "free_gpn3", U)
-dimer = cell.stock(cytosol, "active_gpn1_gpn3", U)
 waiting = cell.stock(cytosol, "pol_ii_prior_to_gpn", U)
 route = GpnPreparation(one=one, three=three, dimer=dimer, waiting=waiting,
                        prepared=pol_sets, gtp=gtp, gdp=gdp, pi=phosphate_c)
@@ -49,9 +49,9 @@ parts: tuple[Component, ...] = (
     route,
     *(synthesis(s, 0 * U / T, source="Finite precursor pulse, no continuing supply.")
       for s in (one, three)),
-    *(degradation(s, 0.05 / T, source="Assume 20 T lifetime including paired state.")
-      for s in (one, three, dimer)),
+    *(degradation(s, 0.05 / T, source="Assume 20 T lifetime before pairing.")
+      for s in (one, three)),
 )
 # At equal waiting sets and PAQosome vary GPN3 and follow nuclear Pol II.
 # Each preparation moves one client and releases one GDP and phosphate.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (one, three, dimer, waiting)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (one, three, waiting)}
