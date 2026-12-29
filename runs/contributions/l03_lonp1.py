@@ -13,34 +13,39 @@ from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
 
-class LonCapture(Component):
-    source = (
-        "Assume one client per LONP1 assembly. At unit protease "
-        "and high ATP half of captures progress to loss, matching "
-        "the previous effective 0.05/T. Charge a minimum one ATP "
-        "per degraded protein equivalent. Buffer water and protons."
-    )
-    protease: Stock = reads_amount(U)
-    client: Stock = reads_amount(U)
-    held: Stock = reads_amount(U)
-    retired: Stock = reads_amount(U)
-    atp: Stock = reads_amount(U)
-    adp: Stock = reads_amount(U)
-    pi: Stock = reads_amount(U)
-    binding = parameter(0.1 / (U * T), nonnegative=True)
-    release = parameter(1 / T, nonnegative=True)
-    digestion = parameter(1 / T, nonnegative=True)
-    capture = cycle(rate=binding * protease * client,
-                    per_cycle=[spend(1, protease), move(1, client, held)])
-    return_client = cycle(rate=release * held,
-                          per_cycle=[move(1, held, client), form(1, protease)])
-    digest = cycle(
-        rate=digestion * held * atp / (1 * U + atp),
-        per_cycle=[move(1, held, retired), form(1, protease), move(1, atp, adp), form(1, pi)],
-        publish_extent=True,
-    )
+def lon_model(coefficient):
+    class LonCapture(Component):
+        source = (
+            "Assume one client per LONP1 assembly. At unit protease "
+            "and high ATP half of captures progress to loss, matching "
+            "half the unit-protease capture rate. Charge a minimum one ATP "
+            "per degraded protein equivalent. Buffer water and protons."
+        )
+        protease: Stock = reads_amount(U)
+        client: Stock = reads_amount(U)
+        held: Stock = reads_amount(U)
+        retired: Stock = reads_amount(U)
+        atp: Stock = reads_amount(U)
+        adp: Stock = reads_amount(U)
+        pi: Stock = reads_amount(U)
+        binding = parameter(coefficient, nonnegative=True)
+        release = parameter(1 / T, nonnegative=True)
+        digestion = parameter(1 / T, nonnegative=True)
+        capture = cycle(rate=binding * protease * client,
+                        per_cycle=[spend(1, protease), move(1, client, held)])
+        return_client = cycle(rate=release * held,
+                              per_cycle=[move(1, held, client), form(1, protease)])
+        digest = cycle(
+            rate=digestion * held * atp / (1 * U + atp),
+            per_cycle=[move(1, held, retired), form(1, protease), move(1, atp, adp), form(1, pi)],
+            publish_extent=True,
+        )
 
 
+    return LonCapture
+
+
+LonCapture = lon_model(0.1 / (U * T))
 held = cell.stock(matrix, "lonp1_bound_aldh18a1", U)
 retired = cell.stock(matrix, "retired_aldh18a1", U)
 route = LonCapture(protease=lon, client=active, held=held, retired=retired,
