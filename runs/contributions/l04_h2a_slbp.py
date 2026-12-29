@@ -51,6 +51,9 @@ class H2AProcessing(Component):
     factors = share(factor, capacity=ceiling * factor, grant=proportional)
     additional: Stock = reads_amount(U)
     nuclease: Stock = reads_amount(U)
+    engaged: Stock = reads_amount(U)
+    direct_engaged: Stock = reads_amount(U)
+    choices = share(recruited, capacity=ceiling * recruited, grant=proportional)
     mature: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
@@ -64,7 +67,13 @@ class H2AProcessing(Component):
     # Assume one T for recruitment at unit partners, then the H4 rate
     # at unit U7 since each recruited complex already carries one U7.
     docking = parameter(1 / (U * U * T), nonnegative=True)
-    cleavage = parameter(1 / (U * T), nonnegative=True)
+    # Q9UKF6, PMID 32029631. Count one active CPSF73 cleavage module
+    # on each engaged U7 complex, with or without SLBP. Include both
+    # states in U7, ZFP100, H2A and enzyme totals but only engaged in
+    # SLBP. Split the 1 T unit-pool delay equally. At fixed U7 compare
+    # 0.1 and 1 U H2A for competing H4 and nuclear CPSF assembly.
+    recruitment = parameter(2 / (U * T), nonnegative=True)
+    cleavage = parameter(2 / T, nonnegative=True)
     # PMID 30507380 proposes S-phase histone pre-mRNA cleavage by
     # MBLAC1. Human U7 structures (PMID 32029631) support CPSF73.
     # Optional effective contribution on the same presented H2A RNA,
@@ -93,15 +102,24 @@ class H2AProcessing(Component):
         per_cycle=[spend(1, particle), spend(1, bridge), spend(1, precursor), form(1, direct)],
         publish_extent=True,
     )
+    bind_direct = cycle(rate=recruitment * nuclease * direct,
+                        per_cycle=[spend(1, nuclease), spend(1, direct), form(1, direct_engaged)])
+    bind_recruited = cycle(rate=recruitment * nuclease * recruited,
+                           per_cycle=[spend(1, nuclease), spend(1, recruited), form(1, engaged)])
     cut = cycle(
-        rate=cleavage * nuclease * direct,
-        per_cycle=[spend(1, direct), form(1, bare), form(1, fragment),
+        rate=cleavage * direct_engaged,
+        per_cycle=[spend(1, direct_engaged), form(1, nuclease), form(1, bare), form(1, fragment),
                    form(1, particle), form(1, bridge)],
     )
     recover = cycle(rate=association * bare * factor,
                     per_cycle=[spend(1, bare), spend(1, factor), form(1, mature)])
     process = cycle(
-        rate=(cleavage * nuclease + alternate * additional) * recruited,
+        rate=cleavage * engaged,
+        per_cycle=[spend(1, engaged), form(1, nuclease), form(1, mature), form(1, fragment),
+                   form(1, particle), form(1, bridge)], publish_extent=True,
+    )
+    alternate_cut = cycle(
+        rate=alternate * additional * recruited,
         per_cycle=[spend(1, recruited), form(1, mature), form(1, fragment),
                    form(1, particle), form(1, bridge)],
     )
@@ -119,6 +137,8 @@ class H2AProcessing(Component):
 mblac1 = cell.stock(nucleus, "active_mblac1", U)
 bridge = cell.stock(nucleus, "free_znf473", U)
 recruited = cell.stock(nucleus, "u7_znf473_slbp_h2a", U)
+complexed = cell.stock(nucleus, "cpsf73_u7_slbp_h2a", U)
+direct_engaged = cell.stock(nucleus, "cpsf73_u7_h2a", U)
 direct = cell.stock(nucleus, "u7_znf473_h2a_without_slbp", U)
 bare = cell.stock(nucleus, "cleaved_h2a_without_slbp", U)
 slbp = cell.stock(nucleus, "free_slbp", U)
@@ -135,6 +155,7 @@ protein = cell.stock(cytosol, "new_soluble_canonical_h2a", U)
 parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
                   bridge=bridge, recruited=recruited, direct=direct, bare=bare,
+                  engaged=complexed, direct_engaged=direct_engaged,
                   additional=mblac1, nuclease=cpsf.enzyme, mature=mature, fragment=fragment, receptor=tap.pair,
                   resident=resident, primed=primed, docked=docked,
                   loaded=loaded, template=template, inactive=inactive),
@@ -145,6 +166,7 @@ parts: tuple[Component, ...] = (
     degradation(protein, 0.1 / T, source="Borrow soluble H4 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
+    complexed: 0 * U, direct_engaged: 0 * U,
     direct: 0 * U, bare: 0 * U,
     mblac1: 0 * U, bridge: 1 * U, recruited: 0 * U,
     slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
