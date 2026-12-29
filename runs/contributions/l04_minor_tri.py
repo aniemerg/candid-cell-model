@@ -5,7 +5,8 @@ Mol Cell Biol 22:3219–3229 (2002), human nuclear extract sedimentation
 and immunodepletion, support U4atac/U6atac joining U5 through a shared
 61K factor. Assume this factor is available. Count one intact minor pair
 and one shared U5 equivalent per particle. U5 conservation now includes
-the minor tri-particle alongside free, major tri-particle and major pre-B.
+the minor tri-particle and committed minor pre-B and B alongside free
+U5 and all major and minor U5-bearing intermediates.
 
 The small pair pool (1% of the starting major U4 pool) illustrates low
 availability. It is not an estimate from intron frequency. Assume the
