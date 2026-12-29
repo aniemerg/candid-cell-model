@@ -33,7 +33,7 @@ class BaseRecovery(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(saturated, capacity=ceiling * saturated, grant=proportional)
     turnover = parameter(2 / T, nonnegative=True)
-    half = parameter(1 * U, positive=True)
+    half = parameter(1 * U, within=(0.001, 1000))
     recover_dha = cycle(
         rate=turnover * enzyme * saturated / (half + saturated + unsaturated),
         per_cycle=[spend(1, saturated), form(1, dha), form(1, pi)],
