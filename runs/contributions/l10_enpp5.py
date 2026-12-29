@@ -4,6 +4,7 @@ as one AMP and one NMN. No cytosolic nucleotide access despite the
 shared outside-stock naming convention. Buffer water and protons.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nt5e import amp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -31,8 +32,11 @@ active = cell.stock(cytosol, "surface_enpp5_sites", U)
 nad = cell.stock(cytosol, "nad_outside", U)
 nmn = cell.stock(cytosol, "nmn_outside", U)
 route = EctoNadCleavage(enzyme=active, nad=nad, nmn=nmn, amp=amp)
+# Outside NAD+ is now contested: CD73 cuts it as well, in l05b_nt5e_nad
+# (R-HSA-8940070), so the pool needs the one share policy it lacked. It
+# is declared here, with the stock.
 parts: tuple[Component, ...] = (
-    route,
+    route, Access(pool=nad).named("nad_outside_access"),
     synthesis(active, 0.05 * U / T, source="Assume balanced surface delivery at 1 U."),
     degradation(active, 0.05 / T, source="Assume 20 T surface lifetime beyond bath pulse."),
 )
