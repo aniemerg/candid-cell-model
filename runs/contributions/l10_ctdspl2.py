@@ -3,6 +3,9 @@ to marked. Increasing SCP4 competes with YWHAZ for this cohort and
 returns available FOXO3 to the CAT expression branch. Count marked,
 available and exported FOXO3 once each. Subsequent background cycles
 retain l04_foxo3's implicit marking and resetting.
+
+Later change (l04_akt_foxo, untested): nuclear AKT1 now makes the
+pSer253 form from available FOXO3, so the pulse has a source.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_foxo3 import foxo3, ywhaz, bound
