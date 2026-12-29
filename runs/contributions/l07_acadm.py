@@ -46,6 +46,13 @@ message, inactive, engaged, precursor = (
     cell.stock(cytosol, "acadm_" + key, U) for key in ("mrna", "inactive", "ribosomes", "precursor")
 )
 chain = cell.stock(matrix, "folded_acadm_chain", U)
+# Measured: non-dividing primary human hepatocyte ACADM half-lives 227.889
+# and 268.583 h (Mathieson et al., PMID 29449567, row 45, gene-level).
+# Mean on a 10 min per T clock, half-life about 1490 T. This replaces a
+# zero loss. The only supply is the conditional ACADM message above, so
+# without it the 1 U start of l10_etf declines by about 0.05% per T. The
+# constitutive ACADM supply of a resting hepatocyte is unresolved here.
+loss = 0.693147 / (248.236 * 6 * T)
 parts: tuple[Component, ...] = (
     AcadmResponse(factor=receptor, coactivator=product, locus=locus, bound=bound,
                   message=message, precursor=precursor, imported=chain),
@@ -54,7 +61,7 @@ parts: tuple[Component, ...] = (
     McadMaturation(chain=chain, active=mcad),
     # ERRalpha here and PPARA in l04_acadm_ppara draw on one vacant element.
     Access(pool=locus).named("acadm_element_access"),
-    pt.degradation(mcad, 0 / T, source="Preserve short ETF pulse. Assume 0.05/T for a sustained comparison."),
+    pt.degradation(mcad, loss, source="Measured hepatocyte half-life, PMID 29449567 row 45."),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (locus, bound, message, inactive, engaged, precursor, chain)
