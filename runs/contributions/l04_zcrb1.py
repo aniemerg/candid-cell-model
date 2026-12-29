@@ -28,10 +28,20 @@ free = cell.stock(nucleus, "free_zcrb1", U)
 # factors are supplied as closed pulses on this assembly interval.
 before25 = cell.stock(nucleus, "minor_u11_before_25k_35k", U)
 snrnp25 = cell.stock(nucleus, "free_snrnp25", U)
+# Q9UDW3, PMID 15146077. Resolve one 20K per di-particle
+# in a cohort lacking both 20K and 31K. Treat the order as an
+# approximation rather than a measured dependence. Hold 20K
+# through recycling. Follow remaining free 31K and ZRSR2 usage
+# at matched incomplete input and different ZMAT5 supplies.
+before20 = cell.stock(nucleus, "minor_di_before_20k_31k", U)
+zmat5 = cell.stock(nucleus, "free_zmat5", U)
 parts: tuple[Component, ...] = (
+    RecognitionCompletion(partial=before20, factor=zmat5, complete=partial).named("minor_20k"),
     RecognitionCompletion(partial=partial, factor=free, complete=recognition).named("minor_31k"),
     RecognitionCompletion(partial=before25, factor=snrnp25, complete=before35).named("minor_25k"),
 )
 start: dict[Stock, Quantity] = {partial: 0 * U, free: 0 * U}
 
 start.update({before25: 0 * U, snrnp25: 0 * U})
+
+start.update({before20: 0 * U, zmat5: 0 * U})
