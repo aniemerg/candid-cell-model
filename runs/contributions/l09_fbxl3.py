@@ -42,7 +42,7 @@ class CryRecognition(PerRecognition):
     source = (
         "R-HSA-9932535. Borrow l09_btrc one-client recognition, dissociation "
         "and single donor package scales for nuclear SCF-FBXL3. Retain the "
-        "phosphate in peptide products. No competing FBXL21 assumed."
+        "phosphate in peptide products. FBXL21 competes in l09_fbxl21."
     )
 
 
