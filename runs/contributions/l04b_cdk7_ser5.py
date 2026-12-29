@@ -67,6 +67,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, function, move, parameter, reads_amount, spend,
 )
 from runs import accessibility as ac, protein_turnover as pt
+from runs.contributions import l09_turnover as p
 from runs.contributions.l07_cdk13 import unlabelled
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -113,10 +114,13 @@ cak = cell.stock(nucleus, "active_cdk7_ccnh_mnat1", U)
 labelled = cell.stock(nucleus, "productive_ctd_cdk7_ser5p", U)
 # The productive polymerase pool, the adenylates and the phosphate pool
 # each keep the one policy published with their owners. The kinase is
-# drawn only by its own loss and the label cohort only by its clearance.
+# drawn only by its own loss. The label cohort is drawn by its clearance
+# and by capping enzyme docking in l04b_rngtt_cap, so its one policy is
+# published here with the declaration.
 parts: tuple[Component, ...] = (
     CtdSerFive(kinase=cak, productive=ac.productive, labelled=labelled,
                atp=atp_c, adp=adp_c, pi=phosphate_c).named("l04b_ctd_ser5_marking"),
+    p.Access(pool=labelled).named("l04b_ctd_ser5p_access"),
     pt.synthesis(cak, 0.1 * U / T, source="Borrow the l07_cdk13 assumption that assembly replaces losses."),
     pt.degradation(cak, 0.1 / T, source="Borrow the synthetic 10 T active lifetime of l07_cdk13."),
 )
