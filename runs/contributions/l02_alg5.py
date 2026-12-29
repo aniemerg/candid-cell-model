@@ -24,9 +24,13 @@ from runs.protein_turnover import degradation, synthesis
 
 class LloTransport(Component):
     source = (
-        "Assume 1 T net translocation at unit RFT1 and a separate "
-        "1 T effective Dol-P-Glc wait. Ignore reverse passage during "
-        "the synthesis pulse. Match DPAGT1 dilute donor kinetics."
+        "R-HSA-446212, PMC5127727 bidirectional ATP-independent "
+        "glycolipid flipping, doi:10.1038/s41467-024-48999-3 "
+        "reconstituted RFT1. Select its contribution with equal "
+        "effective leaflet capacities and symmetric 1/(U T) exchange. "
+        "At equal Man5 pools gross fluxes cancel. ALG3 consumption "
+        "maintains net inward transfer. Count Man5 across leaflets. "
+        "Hold Dol-P-Glc transport at a separate 1 T effective wait."
     )
     enzyme: Stock = reads_amount(U)
     flippase: Stock = reads_amount(U)
@@ -41,10 +45,12 @@ class LloTransport(Component):
     transport = parameter(1 / T, nonnegative=True)
     flip = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(3 / T, nonnegative=True)
+    acceptor_access = share(acceptor, capacity=limit * acceptor, grant=proportional)
     donors = share(inside, capacity=limit * inside, grant=proportional)
     charge = cycle(rate=synthesis_rate * enzyme * carrier * sugar,
                    per_cycle=[move(1, carrier, loaded), move(1, sugar, spent)], publish_extent=True)
     enter = flow(source=loaded, target=inside, rate=transport * loaded, publish_total=True)
+    return_m5 = flow(source=acceptor, target=m5, rate=flip * flippase * acceptor, publish_total=True)
     deliver = flow(source=m5, target=acceptor, rate=flip * flippase * m5, publish_total=True)
 
 
