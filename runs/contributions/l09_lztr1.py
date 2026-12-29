@@ -1,5 +1,5 @@
 """Q8N653. Dharmaiah et al. structural series including PDB
-9MF1 and human RIT1 turnover doi:10.1126/science.aav1446.
+9MF1 and human RIT1 turnover doi:10.1126/science.aav1444.
 Use the GDP products of existing RIT1 and MRAS hydrolysis.
 Assume access to the same endomembrane pool. Model MRAS binding
 only as a competitor during the RIT1 pulse. GTP-bound forms
