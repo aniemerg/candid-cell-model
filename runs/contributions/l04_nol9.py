@@ -10,13 +10,15 @@ the kinase requirement from upstream structural and transport roles.
 
 Replace direct entry from the TEX10 cleavage flux with a 5'-OH
 intermediate. Compare 0.1 and 1 U NOL9 at positive TEX10 and matched
-precursor. Track eL31/uL15 assembly. Both intermediates retain one
+precursor. Track eL31/uL15 assembly. All intermediates retain one
 large-subunit coding set. The transferred phosphate leaves with the
 first excised spacer nucleotide. Other trimmed bases and water implicit.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter, reads_amount, reads_flow
 from runs.contributions import l05_tex10 as rix, l05_processome as ssu
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l04_zcchc7 import rrp6
+from runs.contributions.l05_eri1 import eri1
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -56,9 +58,10 @@ xrn2 = cell.stock(nucleus, "active_xrn2", U)
 hydroxyl = cell.stock(nucleus, "its2_cleaved_5oh", U)
 phosphorylated = cell.stock(nucleus, "its2_cleaved_5p", U)
 excised = cell.stock(nucleus, "its2_first_nucleotide", U)
+pending = cell.stock(nucleus, "trimmed_28s_with_12s", U)
 route = Its2EndProcessing(direct=rix.reaction.cut, substrate=ssu.remainder, rixosome=rix.active,
                           kinase=nol9, nuclease=xrn2, hydroxyl=hydroxyl, phosphorylated=phosphorylated,
-                          trimmed=rix.processed, excised=excised, atp=atp_c, adp=adp_c)
+                          trimmed=pending, excised=excised, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     route,
     *(rule for enzyme in (nol9, xrn2) for rule in (
@@ -67,5 +70,40 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
-    nol9: 1 * U, xrn2: 1 * U, hydroxyl: 0 * U, phosphorylated: 0 * U, excised: 0 * U,
+    pending: 0 * U, nol9: 1 * U, xrn2: 1 * U, hydroxyl: 0 * U, phosphorylated: 0 * U, excised: 0 * U,
 }
+
+
+class TwelveSTrimming(Component):
+    source = (
+        "R-HSA-6791218, human exosome studies PMIDs 17412707 and "
+        "20531386. Assume DIS3, C1D, MPP6, MTR4 and ISG20L2 permissive "
+        "with shared EXOSC10-containing exosome. Borrow terminal ERI1 "
+        "trimming from mouse as in l05_eri1. Resolve 12S after 28S "
+        "for bookkeeping, without inferring obligatory order. Retain "
+        "both RNAs together throughout. Count one exosome per occupied "
+        "pair. Assume 1 T steps at unit exosome and 0.25 U ERI1."
+    )
+    precursor: Stock = reads_amount(U)
+    exosome: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
+    nuclease: Stock = reads_amount(U)
+    finished: Stock = reads_amount(U)
+    capture = parameter(1 / (U * T), nonnegative=True)
+    trimming = parameter(1 / T, nonnegative=True)
+    final = parameter(4 / (U * T), nonnegative=True)
+    bind = cycle(rate=capture * precursor * exosome,
+                 per_cycle=[move(1, precursor, occupied), spend(1, exosome)])
+    shorten = cycle(rate=trimming * occupied,
+                    per_cycle=[move(1, occupied, intermediate), form(1, exosome)])
+    # Excised spacer residues leave the pair inventory.
+    mature = flow(source=intermediate, target=finished,
+                  rate=final * nuclease * intermediate, publish_total=True)
+
+
+occupied = cell.stock(nucleus, "exosome_12s_with_28s", U)
+intermediate = cell.stock(nucleus, "extended_58s_with_28s", U)
+parts += (TwelveSTrimming(precursor=pending, exosome=rrp6, occupied=occupied,
+                          intermediate=intermediate, nuclease=eri1, finished=rix.processed),)
+start.update({occupied: 0 * U, intermediate: 0 * U})
