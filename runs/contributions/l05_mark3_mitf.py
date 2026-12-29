@@ -39,6 +39,8 @@ parts: tuple[Component, ...] = (
     MitfReset(marked=marked, free=locus.chain, pi=phosphate_c),
     Access(pool=locus.chain).named("mitf_chain_access"),
     Access(pool=marked).named("mitf_p173_access"),
+    # l02_mark3_ywhag also moves active MARK3 to the plasma membrane.
+    Access(pool=enzyme).named("active_mark3_access"),
     synthesis(enzyme, 0 * U / T, source="Optional active cytoplasmic MARK3 supply."),
     degradation(enzyme, 0.05 / T, source="Assume lifetime ten times the 2 T adapter residence."),
 )
