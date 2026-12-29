@@ -50,7 +50,5 @@ parts: tuple[Component, ...] = (
     motor.Chd4Closure(enzyme=localized, accessible=ac.opened, occluded=ac.closed, atp=motor.atp_c,
                       adp=motor.adp_c, pi=motor.phosphate_c).named("sumo_chd4_closure"),
     *(RemodelerAccess(pool=s).named("access_" + s.key.replace(".", "_")) for s in (bridged, assembled)),
-    *(Deacetylation(catalyst=s, substrate=acetylated, recovered=unmarked).named(
-        "erase_" + s.key.replace(".", "_")) for s in (bridged, assembled, localized)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (tagged, bridged, assembled, localized)}
