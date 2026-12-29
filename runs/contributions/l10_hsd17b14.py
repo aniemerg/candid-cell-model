@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l09_fuca1 import cyt as fucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -19,7 +20,7 @@ from runs.protein_turnover import degradation, synthesis
 class FucoseOxidation(Component):
     source = (
         "Forward pulse with finite free sugar. Assume low NAD+ dependence "
-        "and half saturation at half the pulse, giving 0.5 U/T initially "
+        "and half saturation at half the pulse, giving 0.5 U/T at unit sugar "
         "at unit enzyme and NAD+. No absolute assay rates transferred."
     )
     enzyme: Stock = reads_amount(U)
@@ -37,13 +38,12 @@ class FucoseOxidation(Component):
 
 
 active = cell.stock(cytosol, "active_hsd17b14", U)
-fucose = cell.stock(cytosol, "free_l_fucose", U)
 lactone = cell.stock(cytosol, "l_fucono_1_5_lactone", U)
 reaction = FucoseOxidation(enzyme=active, sugar=fucose, lactone=lactone, oxidized=nad, reduced=nadh)
-# Synthetic free sugar pulse, no preexisting product.
+# FUOM carries the synthetic free sugar pulse. FUCA1 owns the shared beta substrate.
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, fucose: 1 * U, lactone: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, lactone: 0 * U}
