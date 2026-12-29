@@ -3,7 +3,7 @@ supports electroneutral 1 Ca/2 H exchange. Proteoliposome uptake
 Km 27 micromolar and Vmax 21 pmol/s/microgram (UniProt O95202).
 These characterize transport into liposomes. Do not assign absolute
 mitochondrial capacity from protein mass or infer physiological direction.
-Use the cytosolic pool for the rapidly equilibrating IMS face.
+Use the shared IMS pool supplied by VDAC pores.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount

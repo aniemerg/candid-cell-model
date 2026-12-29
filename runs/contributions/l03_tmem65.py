@@ -3,7 +3,7 @@ through mitochondrial TMEM65 separately from SLC8B1 H/Ca exchange.
 Borrow the 3 Na per Ca electrogenic case from the mammalian
 energy budget doi:10.1152/ajpcell.90010.2026. Coupling ratio
 for isolated TMEM65 is uncertain. Limit to polarized forward
-efflux with rapid IMS equilibration and initially low matrix Na.
+efflux with rapid IMS sodium equilibration and initially low matrix Na.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l03_uniporter import matrix_calcium, calcium, gradient
