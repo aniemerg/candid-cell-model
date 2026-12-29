@@ -90,7 +90,10 @@ class CisCarrierTether(Component):
 class CisBundleDisassembly(Component):
     source = (
         "R-HSA-6809014 cis-Golgi STX5, GOSR2, BET1, SEC22B bundle with "
-        "NSF and SNAPs. PMID 8221884 SNAP and NSF bind assembled SNAREs "
+        "NSF and SNAPs, and R-HSA-6809015 its ATP-driven dissociation, "
+        "the reset below, which empties the 20S-like particle pool and "
+        "frees NSF, alpha-SNAP and the three SNARE pools for reuse. "
+        "PMID 8221884 SNAP and NSF bind assembled SNAREs "
         "and ATP hydrolysis takes them apart. Reuse the l11_golgi_nsf "
         "law and values: three alpha-SNAP in one cooperative 1/T "
         "loading step at 3 U free adaptor, 2 T primed residence, 1 T "
