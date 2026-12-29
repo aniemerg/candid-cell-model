@@ -54,6 +54,8 @@ motor, light, ready, cargo, moving, tip = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=motor).named("myo7b_access"),
+    # MYO7A in l02_myo7a_calml4 loads the same light chain.
+    Access(pool=light).named("calml4_light_chain_access"),
     Access(pool=ready).named("myo7b_calml4_access"),
     MicrovillarDelivery(motor=motor, light=light, ready=ready, cargo=cargo, track=filament,
                         moving=moving, tip=tip, atp=atp_c, adp=adp_c, pi=phosphate_c),
