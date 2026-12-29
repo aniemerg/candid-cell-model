@@ -9,6 +9,7 @@ loading. Track cluster equivalents and proteins, omitting ligand chemistry.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -45,7 +46,8 @@ supply = tr.Translation(
 ).named("translate_ciapin1")
 decay = tr.MessageDecay(message=message, inactive=inactive).named("ciapin1_decay")
 loading = AnamorsinMaturation(donor=donor, discharged=discharged, apo=apo, holo=holo)
-parts: tuple[Component, ...] = (supply, decay, loading)
+# l03_cia_coupling also spends loaded donor, to fuse its two clusters.
+parts: tuple[Component, ...] = (supply, decay, loading, Access(pool=donor).named("cpx6861_donor_access"))
 # A pulse of message competes for shared ribosomes when supplied. The
 # assumed 0.5 U of donor carries 1 U of cluster equivalents in total.
 start: dict[Stock, Quantity] = {
