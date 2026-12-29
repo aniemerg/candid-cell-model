@@ -11,6 +11,7 @@ execution and has not been exercised.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_insr import internal, receptor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_nhe6 import protons
 from runs.expression_inventory import cytosol
@@ -66,5 +67,7 @@ route = ReceptorReset(enzyme=active, inhibited=inhibited, marked=internal, reset
                       retained=retained, pi=phosphate_c, acid=protons)
 supply = synthesis(active, 0 * U / T, source="Optional ER phosphatase pulse.")
 loss = degradation(active, 0.1 / T, source="Borrow PTPRF assumed 10 T lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+# l02_ptpn1_bcar1 docks the same phosphatase on p130Cas.
+parts: tuple[Component, ...] = (route, supply, loss,
+                               Access(pool=active).named("er_active_ptpn1_access"))
 start: dict[Stock, Quantity] = {active: 0 * U, inhibited: 0 * U, reset: 0 * U, retained: 0 * U}
