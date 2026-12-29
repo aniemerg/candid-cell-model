@@ -13,7 +13,7 @@ from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import degradation
 
 
 class Engagement(Component):
@@ -54,7 +54,6 @@ engage = Engagement(ligase=ligase, factor=factor, single=single, double=double,
                     package=donor, tagged=tagged)
 parts: tuple[Component, ...] = (
     engage, p.Access(pool=ligase).named("keap1_access"), p.Access(pool=single).named("keap1_open_access"),
-    synthesis(ligase, 0.05 * U / T, source="Assume supply replacing 0.5 U idle assembly."),
     degradation(ligase, 0.1 / T, source="Assume 10 T free lifetime as for FEM1A."),
     Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_nfe2l2"),
     p.Process(bound=occupied, free=p.free, products=products).named("process_nfe2l2"),
