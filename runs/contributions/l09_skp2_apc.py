@@ -1,4 +1,6 @@
-"""R-HSA-9686969 and PMID 17187060. Follow the nuclear SKP2
+"""R-HSA-9686980 and R-HSA-9686969. PMIDs 15469821 and 17187060.
+Count prebound in RB1 and SKP2 even without APC/C recruitment.
+Assume binding precedes APC/C contact and excludes SCF assembly. Follow the nuclear SKP2
 cohort before SCF assembly. Assume rapid nuclear access of existing
 competent phospho-APC/C:Cdh1 and E2 pools in late mitosis. No
 additional enzyme supply. Compare p27 tagging, RB1 availability
@@ -20,23 +22,28 @@ from runs.nuclear_inventory import cell, nucleus
 
 class RbPresentation(Component):
     source = (
-        "Assume cooperative capture at unit inputs over 1 T with "
+        "Assume each encounter at unit inputs over 1 T with "
         "2 T residence before initiation. Release both partners 1 T "
         "after the third Ub. Interpret CKS1 as available in trans."
     )
     rb: Stock = reads_amount(U)
     apc: Stock = reads_amount(U)
     client: Stock = reads_amount(U)
+    prebound: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
     completed: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
-    on = parameter(1 / (U * U * T), nonnegative=True)
+    on = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
-    bind = cycle(rate=on * rb * apc * client,
-                 per_cycle=[move(1, client, held), spend(1, rb), spend(1, apc)])
+    bind = cycle(rate=on * rb * client,
+                 per_cycle=[move(1, client, prebound), spend(1, rb)])
+    unbind = cycle(rate=off * prebound,
+                   per_cycle=[move(1, prebound, client), form(1, rb)])
+    recruit = cycle(rate=on * apc * prebound,
+                    per_cycle=[move(1, prebound, held), spend(1, apc)], publish_extent=True)
     escape = cycle(rate=off * held,
-                   per_cycle=[move(1, held, client), form(1, rb), form(1, apc)])
+                   per_cycle=[move(1, held, prebound), form(1, apc)])
     separate = cycle(rate=release * completed,
                      per_cycle=[move(1, completed, tagged), form(1, rb), form(1, apc)])
 
@@ -56,13 +63,15 @@ class Skp2Addition(Component):
                 per_cycle=[move(1, current, product), move(1, charged, idle)], publish_extent=True)
 
 
+prebound = cell.stock(nucleus, "rb1_bound_skp2", U)
 stages = tuple(cell.stock(nucleus, f"rb1_apc_fzr1_skp2_ub{i}", U) for i in range(4))
 tagged, busy, retired = tuple(cell.stock(nucleus, name, U) for name in (
     "apc_triub_skp2", "proteasome_apc_skp2", "apc_skp2_peptide_units",
 ))
 parts: tuple[Component, ...] = (
-    RbPresentation(rb=rb1, apc=active, client=receptor, held=stages[0],
+    RbPresentation(rb=rb1, apc=active, client=receptor, prebound=prebound, held=stages[0],
                    completed=stages[3], tagged=tagged),
+    Access(pool=prebound).named("rb1_skp2_recruit_access"),
     Access(pool=stages[0]).named("rb1_skp2_escape_access"),
     *(Skp2Addition(current=stages[i], product=stages[i + 1], charged=charged_s if i else charged_c,
                    idle=ube2s if i else ube2c).named(f"apc_skp2_add_{i + 1}") for i in range(3)),
@@ -70,4 +79,4 @@ parts: tuple[Component, ...] = (
     TriUbDisposal(occupied=busy, free=nuclear_slots, ub=ubiquitin, peptides=retired)
     .named("digest_apc_skp2"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (*stages, tagged, busy, retired)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*stages, prebound, tagged, busy, retired)}
