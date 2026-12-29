@@ -80,7 +80,7 @@ check the coupling and conserved amounts. They make no claim about the timing or
 
 ## What changes when two contributions share the same inventory?
 
-Run `uv run python -m runs.shared_cell` for the [SC01 example](runs/shared_cell.py).
+Run `uv run python -m runs.shared_cell --sc01` for the [SC01 example](runs/shared_cell.py).
 One cell holds nine amounts. The [assembly rule](runs/prc2_assembly.py) distinguishes
 two variants from [CPX-2320](https://www.ebi.ac.uk/complexportal/complex/CPX-2320)
 and [CPX-2329](https://www.ebi.ac.uk/complexportal/complex/CPX-2329). Each has its own
@@ -99,6 +99,28 @@ set and assuming both variants operate together are illustrative choices. Both u
 the same invented rates. Simultaneous requests above a ceiling share capacity in
 proportion to demand. These choices demonstrate software behavior and do not
 estimate relative activity or competition in cells.
+
+## What persists after PRC2 writing stops?
+
+Run `uv run python -m runs.shared_cell`. The [shared entry point](runs/shared_cell.py)
+starts with the SC01 inventory and adds [mark turnover](runs/methylation.py),
+[acetylation and reader recruitment](runs/acetylation.py), and
+[chromatin accessibility and polymerase turnover](runs/accessibility.py).
+The Python entry point for the full run is `runs.shared_cell.expanded`.
+
+The first interval runs for four abstract time units. Both later intervals
+start from the same 26 computed amounts with both PRC2 writers off. One
+retains methyl erasure and the other disables it. Time and cumulative
+flow totals restart at zero. Compare the two intervals at the same elapsed
+time to see how replacing one mark affects access and productive Pol II.
+
+In this example H3K27 methylation falls while the H2A mark continues to
+accumulate. The H2A writer retains a basal contribution and acts on a
+separate pool with its own removal process. The [interval test](tests/test_shared_intervals.py)
+checks the shared starting state and downstream response. Rates, pooled
+marks, reader competition and accessibility links are illustrative. Productive
+Pol II is a stock in the model. The simulation does not predict gene-specific
+RNA output.
 
 ## An answer says how far it can be trusted
 

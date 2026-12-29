@@ -1,15 +1,18 @@
-"""One illustrative nuclear inventory, two PRC2 variants and one chromatin pool.
+"""One illustrative nuclear inventory from PRC2 assembly to Pol II recycling.
 
 Run with python -m runs.shared_cell. U and T are arbitrary units.
-The identities come from Q92800 and Complex Portal CPX-2320 / CPX-2329.
+Use --sc01 for the original example. Sources are given with each component.
 Coexistence, shared material, stoichiometry, allocation and rates are assumptions.
 No measurements, cell type, genomic locations or expression outcomes are implied.
 """
 
+from argparse import ArgumentParser
+
 from cellmodel import (
-    Approximate, Component, Known, Quantity, Run, Stock, T, U, compose,
+    Approximate, Component, Known, Quantity, Result, Run, Stock, T, U, compose,
     parameter, proportional, reads_amount, run, share,
 )
+from runs import accessibility, acetylation, methylation
 from runs.nuclear_inventory import (
     acetylated as acetylated, bound1 as bound1, bound2 as bound2, brd4_bound as brd4_bound,
     cell as cell, free1 as free1, free2 as free2, h2a as h2a, h2aub as h2aub, marked as marked,
@@ -62,10 +65,7 @@ second_inactive = both.with_parameters(
 
 def _combined() -> Run:
     """Wire every active component to one cell. A missing initial value is an error."""
-    from importlib import import_module
-    from importlib.util import find_spec
-    names = ("runs.methylation", "runs.acetylation", "runs.accessibility")
-    modules = [import_module(name) for name in names if find_spec(name)]
+    modules = (methylation, acetylation, accessibility)
     parts = [part for module in modules for part in module.parts]
     combined = compose(cell, *core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
@@ -92,7 +92,12 @@ def stop_writing(at: Quantity = 4 * T) -> Run:
     Only continuous stocks carry state here. Elapsed time and cumulative totals
     restart at zero. An unresolved state cannot seed a restart.
     """
-    previous = expanded.execute(until=at)
+    return _stop_after(expanded.execute(until=at))
+
+
+def _stop_after(previous: Result) -> Run:
+    if previous.run.model is not expanded.model:
+        raise ValueError("Expected the expanded cell")
     if previous.status != "settled":
         raise ValueError(f"Cannot restart from {previous.status} state")
     amounts: dict[str, Quantity] = {}
@@ -101,7 +106,7 @@ def stop_writing(at: Quantity = 4 * T) -> Run:
         if not isinstance(answer, (Known, Approximate)) or not isinstance(answer.value, Quantity):
             raise ValueError(f"Cannot carry {key} forward: {answer}")
         amounts[key] = answer.value
-    return expanded.changing(amounts, label="End of writing").with_parameters(
+    return previous.run.changing(amounts, label="End of writing").with_parameters(
         {mark1.activity: 0 / (U * T), mark2.activity: 0 / (U * T)},
         label="PRC2 writing stopped",
     )
@@ -126,12 +131,41 @@ def sc01() -> None:
             print(f"{plan.label:<19} {t:2}  " + " ".join(row))
 
 
+def persistence() -> tuple[Result, Result, Result]:
+    """Start both comparison intervals from the very same computed inventory."""
+    writing = expanded.execute()
+    stopped = _stop_after(writing)
+    retained = stopped.with_parameters(
+        {methylation.eraser.activity: 0 / T}, label="PRC2 and erasure stopped"
+    )
+    return writing, stopped.execute(), retained.execute()
+
+
 def main() -> None:
-    for plan in (expanded, stop_writing()):
-        result = plan.execute()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--sc01", action="store_true", help="print the original two-writer comparison")
+    if parser.parse_args().sc01:
+        sc01()
+        return
+    columns = {
+        "H3K27me": marked, "H3K27ac": acetylated, "CDYL2": methylation.cdyl2_bound,
+        "H2Aub": h2aub, "BRD4": brd4_bound, "Open": accessibility.opened,
+        "Paused": accessibility.paused, "Productive": accessibility.productive,
+    }
+    print("Illustrative amounts (U) and time (T). CDYL2 and BRD4 show recruited amounts.")
+    print("Both stop scenarios start from the end of writing. Their clocks restart at zero.")
+    print(f"{'Phase':<26} {'T':>2} " + " ".join(f"{label:>10}" for label in columns))
+    for result in persistence():
         if result.status != "settled":
-            raise RuntimeError(f"{plan.label} ended with status {result.status}")
-        print(plan.label, result.value(marked))
+            raise RuntimeError(f"{result.run.label} ended with status {result.status}")
+        for t in (0, 1, 2, 4):
+            row = []
+            for stock in columns.values():
+                answer = result.value(stock, at=t * T)
+                if not isinstance(answer, (Known, Approximate)) or not isinstance(answer.value, Quantity):
+                    raise ValueError(f"{stock.key} at {t} T gave {answer}")
+                row.append(f"{float(answer.value.value):10.4f}")
+            print(f"{result.run.label:<26} {t:2} " + " ".join(row))
 
 
 if __name__ == "__main__":
