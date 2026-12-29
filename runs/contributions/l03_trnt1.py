@@ -18,6 +18,13 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
+class MatrixCtpAccess(Component):
+    source = "Retain the common 3/T ceiling as other tRNAs join Leu and POLRMT."
+    ctp: Stock = reads_amount(U)
+    ceiling = parameter(3 / T, nonnegative=True)
+    access = share(ctp, capacity=ceiling * ctp, grant=proportional)
+
+
 class MatrixEndCompletion(Component):
     source = (
         "EC 2.7.7.72. Borrow POLRMT addition scale, 1/T at unit enzyme "
@@ -34,8 +41,6 @@ class MatrixEndCompletion(Component):
     atp: Stock = reads_amount(U)
     ppi: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
-    ceiling = parameter(3 / T, nonnegative=True)
-    access = share(ctp, capacity=ceiling * ctp, grant=proportional)
     add_c = cycle(
         rate=activity * enzyme * initial * ctp,
         per_cycle=[spend(1, initial), spend(1, ctp), form(1, first), form(1, ppi)],
@@ -61,7 +66,7 @@ active, cut, first, second = (
 completion = MatrixEndCompletion(enzyme=active, initial=cut, first=first, second=second,
                                  mature=trna, ctp=ctp_m, atp=atp_m, ppi=ppi)
 parts: tuple[Component, ...] = (
-    completion,
+    completion, MatrixCtpAccess(ctp=ctp_m),
     synthesis(active, 0.05 * U / T, source="Assume effective delivery balances 1 U matrix TRNT1."),
     degradation(active, 0.05 / T, source="Borrow TRMT61B mean life of 20 T."),
 )
