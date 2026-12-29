@@ -26,10 +26,21 @@ class CullinActivation(Component):
     free: Stock = reads_amount(U)
     nascent: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
-    transfer = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-8952039, PMID 19250909. One NEDD8:AcM-UBE2F per
+    # CUL5-RBX2. Assume equal escape and commitment at 1/T and
+    # double the encounter rate to match prior dilute net transfer.
+    # Assisted recruitment remains separate in l09_cul5_assisted.
+    docked: Stock = reads_amount(U)
+    capture = parameter(2 / (U * T), nonnegative=True)
+    off = parameter(1 / T, nonnegative=True)
+    transfer = parameter(1 / T, nonnegative=True)
+    bind = cycle(rate=capture * loaded * nascent,
+                 per_cycle=[spend(1, loaded), spend(1, nascent), form(1, docked)])
+    escape = cycle(rate=off * docked,
+                   per_cycle=[spend(1, docked), form(1, loaded), form(1, nascent)])
     activate = cycle(
-        rate=transfer * loaded * nascent,
-        per_cycle=[spend(1, loaded), spend(1, nascent), form(1, free), form(1, active)],
+        rate=transfer * docked,
+        per_cycle=[spend(1, docked), form(1, free), form(1, active)],
         publish_extent=True,
     )
 
@@ -39,18 +50,19 @@ loaded = cell.stock(cytosol, "nedd8_ube2f", U)
 nascent = cell.stock(cytosol, "unmodified_cul5_rbx2", U)
 active = cell.stock(cytosol, "neddylated_cul5_rbx2", U)
 charge = m.Charge(free=free, donor=m.donor, loaded=loaded).named("charge_ube2f")
-transfer = CullinActivation(loaded=loaded, free=free, nascent=nascent, active=active)
+docked = cell.stock(cytosol, "ac_ube2f_nedd8_on_cul5_rbx2", U)
+transfer = CullinActivation(docked=docked, loaded=loaded, free=free, nascent=nascent, active=active)
 retire = degradation(active, 0.1 / T, source="Assume 10 T assembled lifetime, attached NEDD8 exits.")
 parts: tuple[Component, ...] = (
-    charge, transfer, retire,
+    charge, transfer, retire, Access(pool=docked).named("ube2f_cul5_access"),
     Access(pool=m.donor).named("activated_nedd8_access"),
     Access(pool=free).named("ube2f_access"),
     synthesis(free, 0.025 * U / T, source="Assume replacement at 0.25 U idle UBE2F."),
     degradation(free, 0.1 / T, source="Borrow UBE2M idle lifetime. Loaded state protected."),
     synthesis(nascent, 0.05 * U / T, source="Match synthetic KEAP1 precursor input."),
 )
-# To the existing activated NEDD8 balance add loaded, active COP9-bound and cumulative
+# To the existing activated NEDD8 balance add loaded, docked, active COP9-bound and cumulative
 # retirement. The modest synthetic free E2 pool can recycle on excess CUL5.
 start: dict[Stock, Quantity] = {
-    free: 0.25 * U, loaded: 0 * U, nascent: 0.5 * U, active: 0 * U,
+    docked: 0 * U, free: 0.25 * U, loaded: 0 * U, nascent: 0.5 * U, active: 0 * U,
 }
