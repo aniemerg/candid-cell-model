@@ -3,16 +3,16 @@
 import pytest
 
 from cellmodel import T, U
-from runs import accessibility as ac, expression_inventory as ex, shared_cell as sc
-from runs.contributions import l06_clearance as pc, l06_rqc as qc
+from runs import accessibility as ac, shared_cell as sc
+from runs.contributions import l06_clearance as pc, l06_rqc as qc, translation as tr
 from tests.test_shared_cell import amount, settled
 
 
 def test_turnover_reuses_slots_and_reduces_waiting_chains():
     cohort = sc.expanded.changing(
-        {ex.actb_mrna: 1 * U}, label="ACTB cohort",
+        {tr.aldh2_engaged: 1 * U, tr.free: 0 * U}, label="Already engaged on ALDH2",
     ).with_parameters(
-        {ac.pausing.loading: 0 / T, qc.actb_stall.hazard: 1 / T},
+        {ac.pausing.loading: 0 / T, qc.aldh2_stall.hazard: 1 / T},
         label="Illustrative stalls with no new transcription",
     )
     active = settled(cohort)
