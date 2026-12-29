@@ -79,6 +79,30 @@ class SerineEntry(Component):
     )
 
 
+class GammaPairing(Component):
+    source = (
+        "R-HSA-70494. PMID 6626557 human brain alpha-alpha, alpha-gamma "
+        "and gamma-gamma dimers. Optional neuronal pulse. Treat active "
+        "ENO1 as rapidly exchanging alpha-alpha subunit equivalents. "
+        "Assume a free gamma can capture one alpha via rapid reassortment, "
+        "competing with surface ENO1 delivery. Borrow unit association "
+        "and 2 T residence, half statistical rate for identical partners. "
+        "Protect explicitly paired subunits until dissociation."
+    )
+    alpha: Stock = reads_amount(U)
+    gamma: Stock = reads_amount(U)
+    hybrid: Stock = reads_amount(U)
+    homo: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    mix = cycle(rate=binding * alpha * gamma,
+                per_cycle=[spend(1, alpha), spend(1, gamma), form(1, hybrid)])
+    split = cycle(rate=off * hybrid,
+                  per_cycle=[spend(1, hybrid), form(1, alpha), form(1, gamma)])
+    pair = cycle(rate=0.5 * binding * gamma * gamma, per_cycle=[spend(2, gamma), form(1, homo)])
+    release = cycle(rate=off * homo, per_cycle=[spend(1, homo), form(2, gamma)])
+
+
 class GlycolyticExit(Component):
     source = (
         "Human PGAM1 P18669 and ENO1 P06733, UniProt catalytic activities. "
@@ -86,10 +110,16 @@ class GlycolyticExit(Component):
         "MAR04363. PMID 31958502 enolase standard transformed Gibbs "
         "energy -2.8 kJ/mol at pH 7 and 298 K gives PEP/2PG ~3.09 "
         "under ideal mixing. Buffer water. Match the PGAM2 5:1 "
-        "3PG/2PG bias to avoid a thermodynamic cycle between isozymes."
+        "3PG/2PG bias to avoid a thermodynamic cycle between isozymes. "
+        "PMID 6626557 purified human isozymes similar specific activity "
+        "and 2PG Km about 30 µM. At assumed 100 µM/U use 0.3 U for "
+        "both binding scales. Match prior dilute slope for each of two "
+        "Mg-loaded sites per dimer. Compare PGAM1 return from PCK1."
     )
     mutase: Stock = reads_amount(U)
     enolase: Stock = reads_amount(U)
+    hybrid: Stock = reads_amount(U)
+    homo: Stock = reads_amount(U)
     before: Stock = reads_amount(U)
     after: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
@@ -102,9 +132,11 @@ class GlycolyticExit(Component):
     shift = flow(source=before, target=after, rate=rearrange * mutase * before, publish_total=True)
     unshift = flow(source=after, target=before, rate=pg_ratio * rearrange * mutase * after,
                    publish_total=True)
-    hydrate = flow(source=product, target=after, rate=dehydrate * enolase * product / pep_ratio,
+    _sites = enolase + 2 * hybrid + 2 * homo
+    _available = dehydrate * _sites / (1 + (after + product) / (0.3 * U))
+    hydrate = flow(source=product, target=after, rate=_available * product / pep_ratio,
                    publish_total=True)
-    finish = flow(source=after, target=product, rate=dehydrate * enolase * after, publish_total=True)
+    finish = flow(source=after, target=product, rate=_available * after, publish_total=True)
 
 
 class MutasePriming(Component):
@@ -144,10 +176,18 @@ branch = SerineEntry(
     enzyme=phgdh, transaminase=psat1, pg=pg3, intermediate=php, oxidized=nad, reduced=nadh,
     amino=glutamate, acceptor=keto, product=phosphoserine,
 )
-exit_path = GlycolyticExit(mutase=pgam1, enolase=eno1, before=pg3, after=pg2, product=pep)
+eno2 = cell.stock(cytosol, "free_eno2", U)
+hybrid = cell.stock(cytosol, "eno1_eno2_dimer", U)
+homo = cell.stock(cytosol, "eno2_homodimer", U)
+exit_path = GlycolyticExit(mutase=pgam1, enolase=eno1, before=pg3, after=pg2, product=pep,
+                           hybrid=hybrid, homo=homo)
 enzymes = (phgdh, psat1, pgam1, eno1)
 parts: tuple[Component, ...] = (
     branch, exit_path,
+    GammaPairing(alpha=eno1, gamma=eno2, hybrid=hybrid, homo=homo),
+    Access(pool=eno2).named("free_eno2_access"),
+    synthesis(eno2, 0 * U / T, source="Optional gamma-enolase cohort."),
+    degradation(eno2, 0.05 / T, source="Match ENO1 free lifetime."),
     MutasePriming(bare=unprimed, active=pgam1, shunt=reserve, direct=bpg, product=pg3, pi=phosphate_c),
     Access(pool=pgam1).named("primed_pgam1_access"),
     Access(pool=unprimed).named("unprimed_pgam1_access"),
@@ -161,4 +201,5 @@ parts: tuple[Component, ...] = (
 # No prior material in these newly tracked downstream cohorts.
 start: dict[Stock, Quantity] = {
     **{enzyme: 1 * U for enzyme in enzymes}, unprimed: 0 * U, pg2: 0 * U, php: 0 * U, phosphoserine: 0 * U,
+    eno2: 0 * U, hybrid: 0 * U, homo: 0 * U,
 }
