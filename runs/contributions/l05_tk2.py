@@ -10,7 +10,7 @@ then gates both transfers through the same matrix ATP allocation.
 
 Compare matched dT pulses with and without dC. Count dTMP, dCMP and ADP
 as products, keeping matrix dTMP separate from cytosolic TYMS output.
-No feedback from subsequent phosphorylation or nucleotide import.
+End-product feedback is in l10_tk2_feedback. No nucleotide import here.
 """
 
 from cellmodel import (
@@ -81,6 +81,8 @@ class SharedDraw(Component):
 
 
 parts: tuple[Component, ...] = (salvage, supply, loss,
-    SharedDraw(pool=dcmp).named("mitochondrial_matrix_dcmp_shared_draw"))
+    SharedDraw(pool=dcmp).named("mitochondrial_matrix_dcmp_shared_draw"),
+    # Loss and the end-product holds of l10_tk2_feedback both draw free TK2.
+    SharedDraw(pool=active).named("mitochondrial_matrix_tk2_shared_draw"))
 # Explicit nucleoside pulses only. No previously phosphorylated cohort.
 start: dict[Stock, Quantity] = {active: 0.1 * U, dt: 0 * U, dc: 0 * U, dtmp: 0 * U, dcmp: 0 * U}
