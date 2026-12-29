@@ -5,7 +5,9 @@ abundances under the same Cav1.1 trigger. Count four chains per ready,
 open or spent tetramer. All discharge draws from the same SR store.
 No independent voltage trigger or calcium production by the sensor.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l03_cav11 import pulse
 from runs.contributions.l10_serca import stored
@@ -39,10 +41,23 @@ class CalciumTrigger(Component):
     close = flow(source=opened, target=spent, rate=pulse.closure * opened)
 
 
+class ReadyAccess(Component):
+    source = (
+        "One published split for ready RyR3, which calcium gating here and "
+        "FKBP12 capture in l12b_fkbp1a_ryr3 both draw on. Proportional "
+        "grants under four pool turnovers per T, above the 2/T maximal "
+        "opening plus capture at unit FKBP12. Illustrative. It binds only "
+        "when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(4 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 subunits, ready, opened, spent = (
     cell.stock(cytosol, "sr_ryr3_" + name, U) for name in ("subunits", "ready", "open", "spent")
 )
 assembly = RyR3Assembly(subunits=subunits, available=ready)
 route = CalciumTrigger(ready=ready, opened=opened, spent=spent, ca=calcium, lumen=stored)
-parts: tuple[Component, ...] = (assembly, route)
+parts: tuple[Component, ...] = (assembly, route, ReadyAccess(pool=ready).named("sr_ryr3_ready_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (subunits, ready, opened, spent)}

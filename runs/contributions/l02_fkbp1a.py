@@ -6,7 +6,9 @@ peptide activity (PMID 21510665). Assume accessible clients whose
 trans state permits subsequent delivery, without inferring an FKBP12
 interaction with CCT or assigning this requirement to existing clients.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l02_competition import waiting
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -32,11 +34,26 @@ class ProlineExchange(Component):
     deliver = flow(source=trans, target=ready, rate=commitment * trans, publish_total=True)
 
 
+class EnzymeAccess(Component):
+    source = (
+        "One published split for free FKBP12, which first-order loss here "
+        "and channel capture in l12b_fkbp1a_ryr3 both draw on. Catalysis "
+        "reads the pool without drawing. Proportional grants under four "
+        "pool turnovers per T, above four copies per captured tetramer at "
+        "unit ready RyR3. Illustrative. It binds only when combined demand "
+        "exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(4 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 enzyme = cell.stock(cytosol, "active_fkbp1a", U)
 cis = cell.stock(cytosol, "cct_client_cis", U)
 trans = cell.stock(cytosol, "cct_client_trans", U)
 exchange = ProlineExchange(enzyme=enzyme, cis=cis, trans=trans, ready=waiting)
 supply = synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U.")
 loss = degradation(enzyme, 0.1 / T, source="Synthetic 10 T lifetime exceeds pulse duration.")
-parts: tuple[Component, ...] = (exchange, supply, loss)
+parts: tuple[Component, ...] = (exchange, supply, loss,
+                                EnzymeAccess(pool=enzyme).named("active_fkbp1a_access"))
 start: dict[Stock, Quantity] = {enzyme: 1 * U, cis: 0 * U, trans: 0 * U}
