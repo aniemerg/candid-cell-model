@@ -16,7 +16,6 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l07_dnmt1_sumo import DNMT1Conjugation
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_nrip1 import bare as nrip1
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_znf131 import EnhancedCapture
 from runs.contributions.l09_arf import charged, free
 from runs.contributions.l10_pgc1a import product
@@ -43,5 +42,4 @@ parts: tuple[Component, ...] = (
     PgcTag(loaded=charged, spent=free, reader=product, modified=tagged),
     Rip140Contact(reader=nrip1, free=product, bound=basal),
     Rip140Enhanced(receptor=nrip1, partner=tagged, held=enhanced),
-    RemodelerAccess(pool=product).named("pgc1_deacetylated_access"),
 )
