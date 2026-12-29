@@ -96,5 +96,7 @@ parts: tuple[Component, ...] = (
     # promoter, owned here. RUNX2, the trimer and the vacant promoter
     # keep their policies in l09_runx2_skp2, l07_smad and l12_smad6.
     RemodelerAccess(pool=alone).named("l04_smad6_ose2_runx2_access"),
+    # Trimer release here and whole-pair departure (l04_runx2_smad1) both draw the tethered state.
+    RemodelerAccess(pool=tethered).named("l04_smad6_ose2_tethered_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
