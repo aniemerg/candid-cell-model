@@ -17,9 +17,10 @@ states. Count retired active proteins in the phosphate balance.
 
 OPM-Q96J92-O95747. PMID 16083423 supports direct OXSR1
 activation by WNK4. Resolve only the effective Thr185 mark
-already counted in l05_wnk1. Reuse that module's 1/T priming,
+already counted in l05_wnk1. Use that module's 1/T priming,
 0.684 U recruitment and 0.52 U ATP scales from WNK1 as proxies
-for WNK4. Assume equal recruitment of SPAK and OXSR1. At fixed
+for OXSR1. Choose dissociation/docking = 0.684 U and assume
+equal docking constants of SPAK and OXSR1. At fixed
 WNK4 and resting SPAK compare priming and sequential NCC marking
 through l05_oxsr1 as resting OXSR1 varies. One transferred phosphate
 per kinase, no second OXSR1 activation state.
@@ -51,6 +52,7 @@ class ChlorideFeedback(Component):
     pair: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     spak: Stock = reads_amount(U)
+    osr_pair: Stock = reads_amount(U)
     osr_idle: Stock = reads_amount(U)
     osr_active: Stock = reads_amount(U)
     dormant: Stock = reads_amount(U)
@@ -62,6 +64,21 @@ class ChlorideFeedback(Component):
     escape = parameter(0.5 / T, nonnegative=True)
     priming = parameter(1 / (U * T), nonnegative=True)
     marking = parameter((1 / 3) / (U * U * T), nonnegative=True)
+    osr_escape = parameter(0.684 / T, nonnegative=True)
+    osr_turn = parameter(1 / T, nonnegative=True)
+    dock_osr = cycle(
+        rate=binding * wnk * osr_idle,
+        per_cycle=[spend(1, wnk), spend(1, osr_idle), form(1, osr_pair)], publish_extent=True,
+    )
+    detach_osr = cycle(
+        rate=osr_escape * osr_pair,
+        per_cycle=[spend(1, osr_pair), form(1, wnk), form(1, osr_idle)],
+    )
+    prime_osr = cycle(
+        rate=osr_turn * osr_pair * inhibition / (inhibition + chloride) * atp / (0.52 * U + atp),
+        per_cycle=[move(1, osr_pair, osr_active), form(1, wnk), move(1, atp, adp)],
+        publish_extent=True,
+    )
     dock = cycle(rate=binding * wnk * resting,
                  per_cycle=[spend(1, wnk), spend(1, resting), form(1, pair)], publish_extent=True)
     detach = cycle(rate=escape * pair,
@@ -75,14 +92,16 @@ class ChlorideFeedback(Component):
 
 wnk = cell.stock(cytosol, "competent_wnk4", U)
 dormant = cell.stock(cytosol, "unmarked_apical_slc12a3", U)
+osr_pair = cell.stock(cytosol, "wnk4_oxsr1_complex", U)
 docked = cell.stock(cytosol, "wnk4_spak_complex", U)
 route = ChlorideFeedback(wnk=wnk, pair=docked, chloride=chloride_in, resting=idle, spak=kinase,
-                         osr_idle=osr.idle, osr_active=osr.kinase,
+                         osr_pair=osr_pair, osr_idle=osr.idle, osr_active=osr.kinase,
                          dormant=dormant, ncc=active, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
+    Access(pool=osr_pair).named("wnk4_oxsr1_fates"),
     route, Access(pool=docked).named("wnk4_spak_fates"),
     Access(pool=dormant).named("unmarked_ncc_access"),
     *(synthesis(p, 0 * U / T, source="Optional distal tubule pulse.") for p in (wnk, dormant)),
     *(degradation(p, 0.05 / T, source="Borrow NCC 20 T lifetime.") for p in (wnk, dormant)),
 )
-start: dict[Stock, Quantity] = {docked: 0 * U, wnk: 0 * U, dormant: 0 * U}
+start: dict[Stock, Quantity] = {osr_pair: 0 * U, docked: 0 * U, wnk: 0 * U, dormant: 0 * U}
