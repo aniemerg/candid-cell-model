@@ -64,10 +64,32 @@ guide17, loaded17, ready17, bound17 = (
 )
 route17 = Mir17Occupancy(guide=guide17, ago=ago2, scaffold=scaffold, loaded=loaded17,
                          ready=ready17, message=message, bound=bound17)
+
+
+class Mir19aOccupancy(VapaOccupancy):
+    source = (
+        "Reactome 99 R-HSA-8948594, PMID 22000013. Select AGO2 and "
+        "TNRC6C as for miR-17. Track first occupancy only to compare "
+        "guide partition at finite VAPA without assuming site overlap. "
+        "Subsequent occupancy of other sites is outside this cohort. "
+        "Borrow unit-input loading and residence from the miR-106 route."
+    )
+
+
+guide19, loaded19, ready19, bound19 = (
+    cell.stock(cytosol, name, U) for name in (
+        "mir19a_guide", "ago2_mir19a", "ago2_mir19a_tnrc6c", "vapa_ago2_mir19a_tnrc6c",
+    )
+)
+route19 = Mir19aOccupancy(guide=guide19, ago=ago2, scaffold=scaffold, loaded=loaded19,
+                          ready=ready19, message=message, bound=bound19)
 parts: tuple[Component, ...] = (
-    route, route17, Access(pool=message).named("vapa_message_access"),
+    route, route17, route19, Access(pool=message).named("vapa_message_access"),
     Access(pool=scaffold).named("tnrc6c_access"),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (guide, scaffold, loaded, ready, message, bound, guide17, loaded17, ready17, bound17)
+    s: 0 * U for s in (
+        guide, scaffold, loaded, ready, message, bound, guide17, loaded17, ready17, bound17,
+        guide19, loaded19, ready19, bound19,
+    )
 }
