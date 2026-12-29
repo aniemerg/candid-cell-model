@@ -5,13 +5,15 @@ the chaperone function and infer no modification-dependent kinetics.
 
 Supply a cytosolic LSM10:11 dimer and exported U7 separately from
 the nuclear LSM11 and U7 allotments. Borrow the U4 order and pool
-SMN acceptance and RNA delivery into a single effective handoff.
+RNA acceptance and SMN release into a single effective handoff.
 Compare matched U4 and SmE:F:G with or without U7 precursors for
 H4 cleavage and U4 commitment. Count one dimer through each held,
 loaded, subcore and mature U7. Release pICln before RNA capture.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_picln_6s as supply, l04_snrpd3 as ring
+from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -47,3 +49,18 @@ parts: tuple[Component, ...] = (
                       held=held, machine=supply.u4.smn, loaded=loaded, rna=rna, subcore=ring.subcore),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (dimer, held, loaded, rna)}
+
+
+# PMID 16087681 and PMC10578488. Treat the LSM10:11 heterodimer
+# as an exchangeable input before capture by pICln. Borrow SmD1:D2
+# unit-partner capture and residence times of 1 T and 2 T. Compare
+# limiting LSM10 for U7 versus U4 allotment of pICln. Each cytosolic
+# 11 enters only once and is distinct from the nuclear pulse.
+ten = cell.stock(cytosol, "cytosolic_lsm10", U)
+eleven = cell.stock(cytosol, "cytosolic_lsm11", U)
+parts += (
+    CapPartner(cap=ten, partner=eleven, occupied=dimer,
+               association=1 / (U * T)).named("lsm10_lsm11_pair"),
+    Access(pool=dimer).named("lsm10_lsm11_access"),
+)
+start.update({ten: 0 * U, eleven: 0 * U})
