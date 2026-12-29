@@ -3,8 +3,8 @@
 Q9UPY3 GO:0031054 and GO:0016891. Human Dicer substrate studies
 (PMIDs 20932845 and 38261114) motivate a pre-let-7 class and a distinct
 enzyme-bound state. Pool family members and implicit cofactors. Assign
-0.001 U of the background Pol II weight to this cohort. Fold nuclear
-processing and arrival into its supply. No binding specificity inferred
+0.001 U of the background Pol II weight to this cohort. Resolve nuclear
+processing and arrival in l04_lin28b. No binding specificity inferred
 for other RNAs. Cleavage uses buffered water and metal, no ATP debit.
 One hairpin yields a duplex and a discarded loop equivalent. Stop before
 strand choice, without equating duplex abundance with mature guide action.
@@ -21,7 +21,7 @@ from runs.protein_turnover import degradation, synthesis
 
 
 class HairpinSupply(mnt.MNTTemplate):
-    source = "Assume background Pol II completion supplies a fixed fraction of pre-let-7."
+    source = "Assume background Pol II completion supplies a fixed fraction of pri-let-7."
 
 
 class DicerProcessing(Component):
@@ -48,13 +48,14 @@ class DicerProcessing(Component):
 
 weight = cell.stock(nucleus, "let7_background_weight", U)
 active = cell.stock(cytosol, "active_dicer1", U)
+primary = cell.stock(nucleus, "pri_let7", U)
 precursor = cell.stock(cytosol, "pre_let7", U)
 bound = cell.stock(cytosol, "dicer1_pre_let7", U)
 duplex = cell.stock(cytosol, "let7_duplex", U)
 loop = cell.stock(cytosol, "let7_discarded_loop", U)
 supply = HairpinSupply(
     productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-    available=weight, message=precursor,
+    available=weight, message=primary,
 )
 processing = DicerProcessing(enzyme=active, precursor=precursor, complexed=bound, duplex=duplex, loop=loop)
 parts: tuple[Component, ...] = (
@@ -63,5 +64,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume turnover of free DICER1 only."),
 )
 start: dict[Stock, Quantity] = {
-    weight: 0.001 * U, active: 1 * U, precursor: 0 * U, bound: 0 * U, duplex: 0 * U, loop: 0 * U,
+    weight: 0.001 * U, primary: 0 * U, active: 1 * U, precursor: 0 * U, bound: 0 * U, duplex: 0 * U, loop: 0 * U,
 }
