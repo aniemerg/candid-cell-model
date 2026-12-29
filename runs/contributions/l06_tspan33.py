@@ -1,12 +1,14 @@
 """Q86UF1 TSPAN33. Escort pro-ADAM10 out of the ER and hold it at the surface.
 
-PMID 23091066 (Haining et al. 2012, transfected human cell lines and
-Tspan33-deficient mouse erythrocytes): TspanC8 tetraspanins, TSPAN33
-among them, bind ADAM10 and promote its exit from the ER, its
-maturation by prodomain removal and its surface expression. PMID
-26686862 (Jouannet et al. 2016, human cell lines): TspanC8 members
-differ in what ADAM10 then does, and TSPAN33, like TSPAN15, does not
-support ligand-induced Notch activation the way TSPAN5 and TSPAN14 do.
+PMID 23091066 (Dornier et al. 2012, J Cell Biol; human cells and
+Drosophila): the six human TspanC8 tetraspanins, TSPAN33 among them,
+interact directly with ADAM10 and regulate its exit from the ER, four
+of them raise surface ADAM10, and TSPAN5 and TSPAN14 enhance
+ligand-induced Notch1 signaling. PMID 26686862 (Jouannet et al. 2016,
+Cell Mol Life Sci): TSPAN5, TSPAN14, TSPAN15 and TSPAN33 all raise
+surface ADAM10 but differ in Notch activation and substrate cleavage.
+Prodomain removal accompanying ER exit is from the parallel TspanC8
+report (Haining et al. 2012, J Biol Chem 287:39753) as recalled.
 
 l11_tspan5, l11_tspan14 and l11_tspan15 partition surface ADAM10 after
 maturation, and l05_mir449 supplies that surface pool as one effective
@@ -20,8 +22,9 @@ Two things reach other mechanisms. Free surface ADAM10 rises only as
 fast as TSPAN33 escorts the precursor, since unescorted pro-ADAM10
 stays in the ER and is lost there. ADAM10 held by TSPAN33 is not
 counted by NOTCH1 S2 cleavage, which reads the free pool, and competes
-with the other three tetraspanins for it. No substrate is assigned to
-the TSPAN33-held enzyme. The pore-complex annotation concerns a
+with the other three tetraspanins for it. That exclusion is the limiting
+assumption l11_tspan15 makes for its held enzyme, not a measured one.
+No substrate is assigned to the TSPAN33-held enzyme. The pore-complex annotation concerns a
 bacterial toxin and is outside scope.
 
 All inputs are zero by default. For an escort-limited comparison set

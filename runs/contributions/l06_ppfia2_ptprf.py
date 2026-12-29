@@ -1,11 +1,12 @@
 """O75334 PPFIA2. Liprin-alpha2 clusters LAR without a claimed activity change.
 
-PMID 9624153 (Serra-Pages et al. 1998, transfected cells and binding
-assays): liprin-alpha proteins bind the membrane-distal D2 phosphatase
-domain of LAR, and coexpressed liprin-alpha2 alters LAR localization
-and induces LAR clustering. That is a physical relocation. The paper
-does not show a change in catalytic rate, and D2 is not the catalytic
-domain.
+PMID 9624153 (Serra-Pages et al. 1998, J Biol Chem): the C-terminal
+region of alpha-liprins binds the LAR phosphatase domains, liprins
+dimerize through their coiled coils, and liprin-alpha2 alters LAR
+cellular localization and induces LAR clustering. That is a physical
+relocation. The abstract reports no change in catalytic rate. Binding
+through the membrane-distal D2 domain is from the earlier LIP.1 work as
+recalled, not re-read.
 
 Keep the two apart. One competent liprin-alpha2 (l02_r2sp mature) holds
 one surface LAR (l02_ptprf lar) in a clustered state. What follows from
