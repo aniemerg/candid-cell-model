@@ -13,7 +13,8 @@ units and exchanges with the glycine cleavage and oxoadipate cohorts.
 Docked DLD drives reoxidation of reduced DBT arms, so leucine, valine,
 isoleucine and 2-oxobutanoate oxidation and NADH formation all see a
 DLD shortage, and the three complexes compete for the free pool.
-PDH and OGDH still absorb their E3 in their own units.
+OGDH docks DLD from this pool through KGD4 in l03_kgd4. PDH still
+absorbs its E3 in its own units.
 
 Measured context, primary human hepatocytes, not mapped to U. Niu et
 al. PMID 35579278 EV2 Tab3: DLD 2.34e6 copies per cell (row 3334),
@@ -81,5 +82,6 @@ parts: tuple[Component, ...] = (
 )
 # Illustrative. Lower DLD supply or raise glycine cleavage demand and
 # compare reduced DBT arms, resting BCKDH and NADH from branched chains.
-# Free plus the three docked cohorts is total DLD outside PDH and OGDH.
+# Free plus the three docked cohorts and the OGDH cohort docked in
+# l03_kgd4 is total DLD outside PDH.
 start: dict[Stock, Quantity] = {free: 1 * U}
