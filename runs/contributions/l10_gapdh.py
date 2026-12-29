@@ -28,7 +28,7 @@ class TrioseOxidation(Component):
     source = (
         "R03 P04406 GO:0004365 EXP 120067 and 120070. Assume half-saturation "
         "by NAD at 0.5 U, linear Pi and triose dependence and up to 1/T triose "
-        "turnover at unit Pi and GAPDH. Limit shared NAD+ and Pi draws to 2/T."
+        "turnover at unit Pi and GAPDH. Use l12_impdh1 NAD+ allocation and limit Pi to 2/T."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -39,7 +39,6 @@ class TrioseOxidation(Component):
     activity = parameter(1 / (U * U * T), nonnegative=True)
     half = parameter(0.5 * U, within=(0.001, 1000))
     limit = parameter(2 / T, nonnegative=True)
-    nad_access = share(oxidized, capacity=limit * oxidized, grant=proportional)
     pi_access = share(pi, capacity=limit * pi, grant=proportional)
     oxidize = cycle(
         rate=activity * enzyme * substrate * pi * oxidized / (oxidized + half),
