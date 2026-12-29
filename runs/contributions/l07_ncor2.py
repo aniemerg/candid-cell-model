@@ -14,7 +14,6 @@ retains K27 activity. Dephosphorylated complexes are outside this route.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_rxra as rar, l07_pp4 as pp
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
 response, = (p for p in rar.parts if isinstance(p, rar.RetinoidResponse))
@@ -49,5 +48,5 @@ capture = CorepressorCapture(
     receptor=rar.bound, free=pp.hdac3_p, occupied=occupied, substrate=acetylated, product=unmarked,
 )
 parts: tuple[Component, ...] = (
-    RemodelerAccess(pool=pp.hdac3_p).named("smrt_hdac3_access"), capture,
+    capture,  # l10_nr3c1 already allocates free phospho-SMRT-HDAC3.
 )
