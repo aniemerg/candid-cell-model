@@ -7,6 +7,7 @@ such as BBOX1 decarboxylation. No proposed co-ion is debited.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l03_bbox1 import gas
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -54,8 +55,14 @@ enzyme = cell.stock(cytosol, "active_ca2", U)
 bicarbonate = cell.stock(cytosol, "bicarbonate", U)
 exchange = GasExchange(channel=channel, cyt=gas, lumen=lumen)
 reaction = Hydration(enzyme=enzyme, cyt=gas, bicarbonate=bicarbonate)
+# The cytosolic bicarbonate declared here is drawn by the reverse
+# hydration above, by CA1 and CA3, by the AE3, NDCBE, NBCn2, NBCe1,
+# prestin, SLC26A3 and BEST4 routes, by YRDC, ACACB and ADCY10, and now
+# by the band 3 exchange in l08b_slc4a1_exchange. It had no policy at
+# all; its one policy belongs here with the declaration, on the same
+# proportional 2/T ceiling used for the gas above.
 parts: tuple[Component, ...] = (
-    exchange, reaction,
+    exchange, reaction, Access(pool=bicarbonate).named("cytosolic_bicarbonate_access"),
     synthesis(enzyme, 0 * U / T, source="Pulse of mature CA2 only unless supply is specified."),
     degradation(enzyme, 0.05 / T, source="Synthetic 20 T lifetime exceeds gas exchange time."),
     synthesis(channel, 0 * U / T, source="Optional preassembled vesicular channel pulse."),

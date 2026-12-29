@@ -41,9 +41,10 @@ l02_slc4a7, which AE3 exchanges for chloride and NBCn1 carries in;
 inside, CA1 in l06_ca1 and the optional CA3 cohort of l01_ca3 hydrate it
 to the cytosolic bicarbonate pool of l11_aqp6, from which YRDC draws.
 So RHAG now couples the chloride and bicarbonate exchangers on one side
-to the cytosolic carbamoyl donor on the other, through one gas. The
-cytosolic pool had several draws and no allocation policy, so one is
-added at its declaration in l03_bbox1.
+to the cytosolic carbamoyl donor on the other, through one gas. The gas
+passage out of the cytosol goes under the one allocation policy that
+pool already has, the proportional 2/T share placed on it by the
+Hydration component of l11_aqp6; no second policy is added.
 
 Not included. AQP1, which the same two papers make the larger CO2 route
 in red cells, is in l08_aqp1 without a gas path; adding it belongs with
