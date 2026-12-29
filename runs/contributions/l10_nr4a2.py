@@ -47,7 +47,6 @@ class NurrRecruitment(Component):
 
 parts: tuple[Component, ...] = (
     Access(pool=nr4a2).named("nr4a2_access"),
-    Access(pool=three).named("sumo3_ubc9_access"),
 )
 start: dict[Stock, Quantity] = {}
 for label, donor in (("nr4a2_sumo2", two), ("nr4a2_sumo3", three)):
