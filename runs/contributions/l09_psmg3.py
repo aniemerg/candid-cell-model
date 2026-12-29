@@ -4,7 +4,7 @@ Q9BT73 IDA 651634 and IPI 651631 support proteasome and PAC4 contacts.
 Human cryo-EM (doi:10.1038/s41467-024-52513-0) resolves PAC3/PAC4
 on the alpha ring and dissociation during beta recruitment. Count each
 ring kit as seven complementary subunits, separate from the added nuclear
-germ-cell kits in l09_s20s. PAC1/PAC2 are assumed available.
+germ-cell kits in l09_s20s. PAC1/PAC2 stay with each half until maturation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -83,12 +83,16 @@ class RingBiogenesis(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     half: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
-    recruitment = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-9907912, Q969U7 supports PAC1:PAC2 engagement of
+    # alpha subunits. Lump encounter with the preseeded ring kit,
+    # one pair per ring. PMID 39792683 supports release at maturation.
+    support: Stock = reads_amount(U)
+    recruitment = parameter(1 / (U * U * T), nonnegative=True)
     completion = parameter(1 / (U * T), nonnegative=True)
     pairing = parameter(0.5 / (U * T), nonnegative=True)
     build = cycle(
-        rate=recruitment * seed * alpha,
-        per_cycle=[spend(1, seed), spend(1, alpha), form(1, ring)],
+        rate=recruitment * seed * alpha * support,
+        per_cycle=[spend(1, seed), spend(1, alpha), spend(1, support), form(1, ring)],
     )
     load_pomp = cycle(
         rate=capture * ring * pomp,
@@ -100,7 +104,7 @@ class RingBiogenesis(Component):
     )
     join = cycle(
         rate=pairing * half * half,
-        per_cycle=[spend(2, half), form(1, ready), form(2, fragments)],
+        per_cycle=[spend(2, half), form(1, ready), form(2, fragments), form(2, support)],
         publish_extent=True,
     )
 
@@ -146,6 +150,16 @@ lp2, rpn12, lid, base, cap, core = (
         "complete_19s_cap", "new_uncapped_20s_core",
     )
 )
+class OuterPair(PairChaperones):
+    source = (
+        "Borrow PAC3:PAC4 association 1/(U T) and escape 0.5/T "
+        "for the reversible PSMG1:PSMG2 heterodimer."
+    )
+
+
+pac1 = cell.stock(cytosol, "free_psmg1", U)
+pac2 = cell.stock(cytosol, "free_psmg2", U)
+support = cell.stock(cytosol, "available_pac1_pac2", U)
 pac3 = cell.stock(cytosol, "free_psmg3", U)
 pac4 = cell.stock(cytosol, "free_psmg4", U)
 available = cell.stock(cytosol, "available_pac3_pac4", U)
@@ -159,9 +173,13 @@ seed = cell.stock(cytosol, "psmg3_psmg4_psma5", U)
 pomp = cell.stock(cytosol, "available_pomp", U)
 licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
-assembly = RingBiogenesis(pomp=pomp, licensed=licensed, fragments=fragments,
+assembly = RingBiogenesis(support=support, pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
+    OuterPair(pac3=pac1, pac4=pac2, pair=support),
+    Access(pool=support).named("pac12_access"),
+    Access(pool=pac1).named("free_pac1_access"),
+    Access(pool=pac2).named("free_pac2_access"),
     CapAssembly(precursor=precursor, psmd4=psmd4, lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
     synthesis(pomp, 0.05 * U / T, source="Match one POMP per new PAC pair at basal supply."),
     degradation(pomp, 0.1 / T, source="Borrow 10 T free PAC lifetime, protect assembled POMP."),
@@ -176,7 +194,7 @@ parts: tuple[Component, ...] = (
     Access(pool=pac3).named("free_pac3_access"),
     Access(pool=pac4).named("free_pac4_access"),
     *(synthesis(s, 0.05 * U / T, source="Replace free monomers at 0.5 U each.")
-      for s in (pac3, pac4)),
+      for s in (pac1, pac2, pac3, pac4)),
     *(degradation(s, 0.1 / T, source="Assume 10 T free lifetime, bound forms protected.")
       for s in (pac3, pac4)),
 )
@@ -184,7 +202,8 @@ parts: tuple[Component, ...] = (
 # 0.5 U cores, matched by finite cap inputs. Count new cores plus
 # the increase in free and occupied slots when checking kit use.
 start: dict[Stock, Quantity] = {
-    # For either subunit, free + available + seed + ring + licensed changes only by turnover.
+    pac1: 0.5 * U, pac2: 0.5 * U, support: 0.5 * U,
+    # For either PAC3:PAC4 subunit, free + available + seed + ring + licensed changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0 * U, rpn12: 0.5 * U, base: 0.5 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
     pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
