@@ -47,6 +47,8 @@ visiting = cell.stock(cytosol, "ssx2ip_pcm1_cep290_visit", U)
 parts: tuple[Component, ...] = (
     SatelliteVisit(adapter=available, mobile=free, tracks=polymer, vacant=slots,
                    loaded=visiting, distal=position, installed=sites),
+    # l02_wrap73_ssx2ip also draws on the competent SSX2IP pool.
+    Access(pool=available).named("competent_ssx2ip_access"),
     Access(pool=position).named("distal_cep290_position_access"),
     Access(pool=visiting).named("ssx2ip_visit_access"),
 )

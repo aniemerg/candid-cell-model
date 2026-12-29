@@ -12,6 +12,7 @@ from cellmodel import (
 )
 from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l12_saxo1 import lost, exposed
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -60,7 +61,9 @@ returning = cell.stock(cilium, "unloaded_ift74_81", U)
 cargo = cell.stock(cilium, "delivered_tubulin_dimers", U)
 traffic = TubulinTransit(soluble=soluble, polymer=polymer, empty=empty, loaded=loaded,
                          returning=returning, cargo=cargo, vacancy=lost, intact=exposed)
-parts: tuple[Component, ...] = (traffic,)
+# Growth, anchoring and tip routes across the cell spend this polymer
+# pool, so it is allocated proportionally above a finite ceiling.
+parts: tuple[Component, ...] = (traffic, Access(pool=polymer).named("microtubule_dimer_access"))
 # Closed module pulse. Scale cargo U to the dimers needed for one track U.
 # At 0.25 U available modules, initial competing hazards are equal.
 start: dict[Stock, Quantity] = {
