@@ -9,7 +9,6 @@ without assigning a unique oligomeric state.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l09_ulk as u, l09_turnover as p
-from runs.contributions.l09_phagophore import cargo
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -47,7 +46,6 @@ class Patch(Component):
     phosphate: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     pi3p: Stock = reads_amount(U)
-    incorporated: Stock = reads_amount(U)
     client: Stock = reads_amount(U)
     clustered: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -67,7 +65,7 @@ class Patch(Component):
     load = cycle(
         rate=loading * recruited * pi3p * client,
         per_cycle=[spend(1, recruited), spend(1, pi3p), spend(1, client),
-                   form(1, scaffold), form(1, site), form(1, phosphate), form(1, incorporated), form(1, clustered)],
+                   form(1, scaffold), form(1, site), form(1, phosphate), form(1, clustered)],
         publish_extent=True,
     )
 
@@ -79,16 +77,19 @@ surface = cell.stock(cytosol, "er_face_active_ulk1_complex", U)
 recruited = cell.stock(cytosol, "scaffold_bound_pi3kc3_c1", U)
 pi = cell.stock(cytosol, "initiation_patch_pi", U)
 pi3p = cell.stock(cytosol, "initiation_patch_pi3p", U)
+# Before closure each waiting or WIPI-bound patch carries its PI3P
+# and client together. l09_wipi2 moves the lipid to incorporated.
+waiting = cell.stock(cytosol, "pi3p_loaded_cargo_patch", U)
 incorporated = cell.stock(cytosol, "loaded_membrane_pi3p", U)
 patch = Patch(scaffold=surface, phosphate=phosphate_c, primed=u.primed, recruited=recruited, site=u.site,
-              pi=pi, pi3p=pi3p, incorporated=incorporated, client=u.client, clustered=cargo,
+              pi=pi, pi3p=pi3p, client=u.client, clustered=waiting,
               atp=atp_c, adp=adp_c)
 # Only free scaffold enters the NEDD4L route. The finite preassembled site
-# cohort has no replenishment during the pulse. PI + PI3P + incorporated
+# cohort has no replenishment during the pulse. PI + PI3P + loaded patches + incorporated
 # stays fixed when comparing association rates at equal initial lipid.
 parts: tuple[Component, ...] = (
     p.Access(pool=u.kinase).named("ulk_access"),
     p.Access(pool=surface).named("er_ulk_access"),
     SurfaceExchange(soluble=u.kinase, surface=surface), patch,
 )
-start: dict[Stock, Quantity] = {surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
+start: dict[Stock, Quantity] = {waiting: 0 * U, surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
