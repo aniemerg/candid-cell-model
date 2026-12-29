@@ -1,6 +1,6 @@
 """Reactome R-HSA-5618328. Compare mobile KRIT1 after compression at
 matched lattice sites with and without acetyl donor. Count all open,
-occupied and damaged sites. Acetyl remains on damaged marked material.
+occupied and damaged sites. Follow damage into HDAC6 recycling and count released acetate.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional,
