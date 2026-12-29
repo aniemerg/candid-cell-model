@@ -27,6 +27,14 @@ class RioExport(Component):
         "factor capture and turnover."
     )
     factor: Stock = reads_amount(U)
+    # P60866, PMID 23636399, human 40S structural uS10. Yeast pre-40S
+    # (doi:10.1038/s41467-019-10678-z) supports coupling to Rio2.
+    # Lump one nuclear incorporation with direct loading, without
+    # imposing an order. The SLX9 cohort arrives with implicit uS10.
+    # Each loaded particle retains one copy through translation.
+    us10: Stock = reads_amount(U)
+    incorporation = parameter(5 / U, nonnegative=True)
+    competition = share(us10, capacity=4 / T * us10, grant=proportional)
     precursor: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     exported: Stock = reads_amount(U)
@@ -36,8 +44,8 @@ class RioExport(Component):
     association = parameter(2 / (U * T), nonnegative=True)
     transit = parameter(2 / T, nonnegative=True)
     load = cycle(
-        rate=association * factor * precursor,
-        per_cycle=[spend(1, factor), spend(1, precursor), form(1, loaded)],
+        rate=association * factor * precursor * incorporation * us10,
+        per_cycle=[spend(1, us10), spend(1, factor), spend(1, precursor), form(1, loaded)],
         publish_extent=True,
     )
     export = flow(source=loaded, target=exported, rate=transit * loaded)
@@ -72,14 +80,19 @@ factor = cell.stock(nucleus, "available_riok2", U)
 loaded = cell.stock(nucleus, "riok2_pre40s", U)
 exported = cell.stock(cytosol, "riok2_pre40s", U)
 cyt = cell.stock(cytosol, "recycling_riok2", U)
-entry = RioExport(factor=factor, precursor=ss.immature, loaded=loaded, exported=exported)
+# Match the old direct entry rate at 0.2 U, the initial RIOK2 scale.
+# No T-to-hour map for the total hepatocyte RPS20 half-life (PMID 29449567).
+us10 = cell.stock(nucleus, "free_rps20", U)
+us10_in = synthesis(us10, 0.01 * U / T, source="Assume RIOK2-scale delivery including import.")
+us10_out = degradation(us10, 0.05 / T, source="Borrow free RIOK2 loss for unassembled uS10.")
+entry = RioExport(us10=us10, factor=factor, precursor=ss.immature, loaded=loaded, exported=exported)
 exit_step = RioRelease(exported=exported, mature=ss.mature, cyt=cyt, factor=factor,
                        atp=energy.atp_c, adp=energy.adp_c, pi=phosphate_c)
 supply = synthesis(factor, 0.01 * U / T, source="Effective production and nuclear import.")
 loss = degradation(factor, 0.05 / T, source="Slow turnover of unoccupied nuclear factor.")
-parts: tuple[Component, ...] = (entry, exit_step, supply, loss)
+parts: tuple[Component, ...] = (entry, exit_step, supply, loss, us10_in, us10_out)
 # Synthetic factor pool near processome abundance and per-step delays
 # comparable with its remodeling time. Factor balance includes both complexes.
 start: dict[Stock, Quantity] = {
-    factor: 0.2 * U, loaded: 0 * U, exported: 0 * U, cyt: 0 * U,
+    us10: 0.2 * U, factor: 0.2 * U, loaded: 0 * U, exported: 0 * U, cyt: 0 * U,
 }
