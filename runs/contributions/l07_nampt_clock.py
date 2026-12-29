@@ -37,15 +37,19 @@ class NamptExclusion(Component):
     occupied: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
     blocked: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
     attenuate = control(target=template, replace=unblocked.of(
-        template.baseline, site + occupied + modified, blocked,
+        template.baseline, site + occupied + modified + held + primed, blocked,
     ))
 
 
 site, occupied, modified, blocked = (
     cell.stock(nucleus, f"nampt_clock_{state}", U) for state in ("site", "bound", "k538ac", "cry")
 )
-start: dict[Stock, Quantity] = {stock: 0 * U for stock in (site, occupied, modified, blocked)}
+held = cell.stock(nucleus, "nampt_clock_ac3_sirt1_k538ac", U)
+primed = cell.stock(nucleus, "nampt_clock_ac3_sirt1", U)
+start: dict[Stock, Quantity] = {stock: 0 * U for stock in (site, occupied, modified, blocked, held, primed)}
 writer = ca.ClockTransfer(occupied=occupied, modified=modified, substrate=ca.donor,
                           product=ca.coa).named("nampt_clock_transfer")
 parts: tuple[Component, ...] = (
@@ -57,5 +61,5 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=occupied).named("nampt_clock_access"),
     RemodelerAccess(pool=modified).named("nampt_clock_ac_access"),
     NamptExclusion(template=allocation.transcribe, site=site, occupied=occupied,
-                   modified=modified, blocked=blocked),
+                   modified=modified, blocked=blocked, held=held, primed=primed),
 )
