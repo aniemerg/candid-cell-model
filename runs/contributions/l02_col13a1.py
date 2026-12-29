@@ -21,6 +21,13 @@ class TypeXIIITrimer(ProcollagenHomotrimer):
     source = "R-HSA-8944261. Assume 1 U/T at 3 U membrane-inserted COL13A1."
 
 
+class GolgiFurinAccess(Component):
+    source = "Assume two free FURIN pools/T shared across collagen capture and retirement."
+    enzyme: Stock = reads_amount(U)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(enzyme, capacity=limit * enzyme, grant=proportional)
+
+
 class TypeXIIIShedding(Component):
     source = __doc__
     enzyme: Stock = reads_amount(U)
@@ -34,7 +41,6 @@ class TypeXIIIShedding(Component):
     processing = parameter((1 / 3) / T, nonnegative=True)
     delivery = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
-    access = share(enzyme, capacity=limit * enzyme, grant=proportional)
     availability = share(cargo, capacity=limit * cargo, grant=proportional)
     retain = flow(source=cargo, target=surface, rate=delivery * cargo, publish_total=True)
     bind = cycle(rate=capture * enzyme * cargo, per_cycle=[move(1, cargo, held), spend(1, enzyme)])
@@ -49,6 +55,7 @@ chain, folded, loaded, outbound, golgi, held, surface, lumen, remnant, released 
                   "surface", "luminal_ectodomain", "golgi_stub", "released")
 )
 parts: tuple[Component, ...] = (
+    GolgiFurinAccess(enzyme=furin),
     TypeXIIITrimer(chain=chain, trimer=folded),
     Budding(cargo=folded, capacity=free, loaded=loaded, outbound=outbound,
             arrived=golgi).named("type_xiii_export"),
