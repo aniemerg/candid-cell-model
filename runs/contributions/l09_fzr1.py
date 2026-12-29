@@ -273,6 +273,9 @@ parts: tuple[Component, ...] = (
     p.Access(pool=active).named("apc_fzr1_access"),
     *(p.Access(pool=s).named(f"apc11_cyclin_access_{i}") for i, s in enumerate(held, 1)),
     p.Access(pool=docked).named("apc2_ube2c_access"),
+    # Tagged cyclin now goes either to the proteasome or to the K11/K48
+    # branching step of l09_apc_branched_chain. One policy, here with its owner.
+    p.Access(pool=tagged).named("tagged_cyclin_b_access"),
     p.Access(pool=recognized).named("apc10_cyclin_access"),
     exchange, *tag_b, tag_a, delivery, processing,
     *(AuroraTransfer(current=aurora_stages[i], product=aurora_stages[i + 1],
