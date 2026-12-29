@@ -5,6 +5,7 @@ mobile FN comparison and distinguish product sets by enzyme.
 Compare decorin and collagen consumption when FN competes for MMPs.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l02_mmp15 import surface as fifteen
 from runs.contributions.l02_mmp1 import active as one
 from runs.contributions.l01_mmp7 import active as seven
 from runs.contributions.l02_mmp10 import active as ten, gelatin, peptides, GelatinCapture
@@ -33,7 +34,11 @@ class SolubleFnCut(CollagenaseThree):
 # substrates pending comparative rates. MMP7 was outside the FN
 # ranking experiment. Count both held pools toward MMP7, excluding
 # them from cadherin shedding and decorin mobilization until release.
-routes = (("mmp7", seven, 0.5), ("mmp1", one, 0.25), ("mmp3", three, 0.5),
+# P51511 PMID 9461298, soluble recombinant MT2 catalytic domain.
+# Assume mobile FN reaches membrane MMP15 before matrix assembly.
+# Borrow surface perlecan 1/(U T) capture and 5 T residence.
+# Occupancy excludes the same enzyme from pro-MMP2 activation.
+routes = (("mmp15", fifteen, 1), ("mmp7", seven, 0.5), ("mmp1", one, 0.25), ("mmp3", three, 0.5),
           ("mmp10", ten, 0.5), ("mmp13", thirteen, 1))
 held = {name: cell.stock(cytosol, name + "_held_mobile_fn", U) for name, _, _ in routes}
 sets = {name: cell.stock(cytosol, name + "_mobile_fn_fragment_sets", U) for name, _, _ in routes}
