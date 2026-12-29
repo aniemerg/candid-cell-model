@@ -4,6 +4,7 @@ phosphates before entering the existing phospho-SMAD1 pool.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l03_acvr2a import smad1
 from runs.contributions.l07_smad import smad1_p
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -46,6 +47,9 @@ class SmadActivation(Component):
     )
     active: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
+    # Shared with the BMP9-ACVR2A route. Allow both unit requests per T.
+    ceiling = parameter(2 / T, nonnegative=True)
+    allocation = share(substrate, capacity=ceiling * substrate, grant=proportional)
     product: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -54,15 +58,15 @@ class SmadActivation(Component):
                    per_cycle=[move(1, substrate, product), move(2, atp, adp)], publish_extent=True)
 
 
-bmp2, antagonist, complex_bmp, free, bound, smad1 = (
+bmp2, antagonist, complex_bmp, free, bound = (
     cell.stock(cytosol, name, U) for name in (
         "bmp2_outside", "sostdc1_outside", "sostdc1_bmp2", "surface_bmp_receptor_units",
-        "bmp2_receptor_units", "unphosphorylated_smad1",
+        "bmp2_receptor_units",
     )
 )
 competition = BmpCapture(ligand=bmp2, trap=antagonist, trapped=complex_bmp, surface=free, active=bound)
 kinase = SmadActivation(active=bound, substrate=smad1, product=smad1_p, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (competition, kinase)
 start: dict[Stock, Quantity] = {
-    bmp2: 0 * U, antagonist: 0 * U, complex_bmp: 0 * U, free: 1 * U, bound: 0 * U, smad1: 1 * U,
+    bmp2: 0 * U, antagonist: 0 * U, complex_bmp: 0 * U, free: 1 * U, bound: 0 * U,
 }
