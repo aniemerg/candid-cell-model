@@ -7,13 +7,13 @@ specificity for this rRNA cohort. Hence track only an explicitly supplied
 guide-competent cohort, initially absent. Endogenous activity is unknown.
 
 Assume one accessible ribose site in the future small subunit per pre-A1
-particle. Labels move at the same hazards as bulk through cleavage and
-release. Do not add rRNA or assume a change to cleavage. Each label costs
+particle. Follow labels to cleavage and accumulate them across all later
+paths. Do not add rRNA or assume a change to cleavage. Each label costs
 one shared nuclear SAM. At unit enzyme and SAM, hypothetical labeling and
 cleavage have equal hazards. Assume tenfold slower particle loss.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, external, flow, form, function, parameter,
+    Component, Quantity, Stock, T, U, cycle, flow, form, function, parameter,
     reads_amount, spend,
 )
 from runs.contributions import l05_processome as ssu, l07_kmt2a as donor
@@ -40,15 +40,11 @@ class BoxCDLabel(Component):
         per_cycle=[spend(1, sam), form(1, sah), form(1, before)], publish_extent=True,
     )
     cut = flow(source=before, target=after, rate=ssu.processing.cleavage * before)
-    deliver = flow(
-        source=after, target=external("labels_entering_pre40s"),
-        rate=ssu.processing.remodeling * after, publish_total=True,
-    )
 
 
 active = cell.stock(nucleus, "fbll1_box_cd", U)
 before = cell.stock(nucleus, "fbll1_pre_a1_labels", U)
-after = cell.stock(nucleus, "fbll1_post_a1_labels", U)
+after = cell.stock(nucleus, "fbll1_labels_past_a1", U)
 label = BoxCDLabel(
     enzyme=active, sam=donor.sam, sah=donor.sah, total=ssu.pre, before=before, after=after,
 )
