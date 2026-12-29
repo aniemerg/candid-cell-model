@@ -104,6 +104,7 @@ Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_cdh1_cleavage import furin
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -236,6 +237,12 @@ site = cell.stock(cytosol, "apposed_muc16_glycan_sites", U)
 bond = cell.stock(cytosol, "msln_muc16_bond", U)
 
 parts: tuple[Component, ...] = (
+    # Free surface mesothelin is drawn on by two components, bond
+    # formation and the shedding loss, so it needs one allocation policy
+    # and it belongs here with its declaration and start. The same
+    # finite ceiling l12_myl1 and l06_cdh1_cleavage use, so a given
+    # molecule cannot both enter a bond and be shed in one step.
+    Access(pool=anchored).named("l02b_msln_surface_access"),
     # One owner for the precursor's supply. No Translation in this cell
     # makes MSLN, so effective synthesis stands in for the whole
     # transcription-to-ER route; see the header for what it absorbs.
