@@ -10,8 +10,6 @@ calnexin window. Apply conditionally to a lectin-accessible loop.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_mlec import free
 from runs.contributions.l06_canx import canx, enzyme
-from runs.contributions.l06_mogs import active, FirstGlucoseRemoval
-from runs.contributions.l06_osta import modified
 from runs.contributions.l10_adpgk import glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -63,7 +61,6 @@ g2, retained, engaged, g1, bound, after, g0 = states = tuple(
     for name in ("g2", "g2_mlec", "g2_ganab", "g1", "g1_canx", "g1_released", "g0")
 )
 parts: tuple[Component, ...] = (
-    FirstGlucoseRemoval(enzyme=active, initial=modified, trimmed=g2, sugar=glucose).named("loop_mogs"),
     SecondGlucoseWindow(g2=g2, lectin=free, retained=retained, hydrolase=enzyme,
                         engaged=engaged, g1=g1, canx=canx, bound=bound, after=after,
                         g0=g0, sugar=glucose),
