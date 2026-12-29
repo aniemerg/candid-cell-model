@@ -1,9 +1,13 @@
 """Human-GEM MAR06299, MAR06300, MAR06302, MAR06303,
-MAR06309 and MAR06313. PMID 12807890 reconstituted human
+MAR06305, MAR06309 and MAR06313. PMID 12807890 reconstituted human
 SLC25A2 supports transport of both basic amino acids. Choose the
 electroneutral cation pair, omitting the proposed extra proton.
 Unlike ornithine/citrulline exchange neither substrate is neutral.
 Use the existing ORC2 carrier and distinguish it from SLC25A29.
+
+MAR06305 pairs inward citrulline and proton with outward lysine.
+Compare ASS1 access as matrix lysine rises. Each citrulline
+diverted to the matrix frees one cytosolic lysine.
 
 At equal lysine supply compare RARS2 charging and AASS demand with
 different ornithine loads. Each arginine entering costs a matrix
@@ -18,6 +22,7 @@ all three across both sides. Existing ORC2 turnover stays in l03_orc2.
 The SLC25A15 copy and half-life estimates do not apply to this isoform.
 """
 from cellmodel import spend, Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l03_orc1 import citrulline, inside as cit_m
 from runs.contributions.l03_orc2 import active, outside, inside, lysine, lys_c
 from runs.contributions.l03_rars2 import arginine as arg_m
 from runs.contributions.l03_hars2 import his as his_m
@@ -32,7 +37,7 @@ class ArginineEntry(Component):
         "Borrow ORC2 symmetric scales, 1 mM/U and 1/T turnover. "
         "Use the remaining outer fraction after 0.4 mM ornithine "
         "occupancy and the same 0.32 mM lysine dependence. Assume "
-        "0.4 mM arginine midpoint by analogy to ornithine. Keep "
+        "symmetric apparent homo-exchange affinities. Keep "
         "these rates aligned with l03_orc2 when rescaling."
     )
     carrier: Stock = reads_amount(U)
@@ -45,36 +50,45 @@ class ArginineEntry(Component):
     hc: Stock = reads_amount(U)
     hm: Stock = reads_amount(U)
     drive: Stock = reads_amount(U)
-    # Assume the same effective histidine midpoint and saturating
+    cc: Stock = reads_amount(U)
+    cm: Stock = reads_amount(U)
+    # Assume saturating
     # proton permission at 1 U of the common gradient.
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.4 * U, within=(0.001, 1000))
     _available = carrier * (0.4 * U) / (0.4 * U + orn)
-    # Mutually exclusive binding to each face. Retain the lysine
-    # affinity relative to 0.4 U arginine and histidine.
+    # PMID 12807890, ORC2 homo-exchange Km in mM. Use citrulline
+    # inhibition Ki 8.1 ± 1.2 mM as occupancy proxy only.
     _lys = half / (0.32 * U)
-    _outer = half + ac + hc + _lys * lc
-    _inner = half + am + _lys * lm + om
+    _arg = half / (0.71 * U)
+    _hist = half / (1.28 * U)
+    _cit = half / (8.1 * U)
+    _outer = half + _arg * ac + _hist * hc + _lys * lc + _cit * cc
+    _inner = half + _arg * am + _lys * lm + om
     _base = turnover * _available / _outer / _inner
     _rate = _base * _lys
-    return_orn_his = cycle(rate=_base * hc * om * drive / (1 * U + drive),
+    cit_in = cycle(rate=_rate * _cit * cc * lm * drive / (1 * U + drive),
+                   per_cycle=[move(1, cc, cm), move(1, lm, lc), spend(1, drive)],
+                   publish_extent=True)
+    return_orn_his = cycle(rate=_base * _hist * hc * om * drive / (1 * U + drive),
                            per_cycle=[move(1, hc, hm), move(1, om, orn), spend(1, drive)],
                            publish_extent=True)
     return_orn_lys = cycle(rate=_rate * lc * om,
                            per_cycle=[move(1, lc, lm), move(1, om, orn)], publish_extent=True)
-    return_arg = cycle(rate=_base * hc * am * drive / (1 * U + drive),
+    return_arg = cycle(rate=_base * _hist * hc * _arg * am * drive / (1 * U + drive),
                        per_cycle=[move(1, hc, hm), move(1, am, ac), spend(1, drive)],
                        publish_extent=True)
-    histidine_in = cycle(rate=_rate * hc * lm * drive / (1 * U + drive),
+    histidine_in = cycle(rate=_rate * _hist * hc * lm * drive / (1 * U + drive),
                          per_cycle=[move(1, hc, hm), move(1, lm, lc), spend(1, drive)],
                          publish_extent=True)
-    reverse = cycle(rate=_rate * am * lc, per_cycle=[move(1, am, ac), move(1, lc, lm)],
+    reverse = cycle(rate=_rate * _arg * am * lc, per_cycle=[move(1, am, ac), move(1, lc, lm)],
                     publish_extent=True)
-    exchange = cycle(rate=_rate * ac * lm,
+    exchange = cycle(rate=_rate * _arg * ac * lm,
                      per_cycle=[move(1, ac, am), move(1, lm, lc)], publish_extent=True)
 
 
 route = ArginineEntry(carrier=active, orn=outside, om=inside, ac=arg_c, am=arg_m, lc=lys_c, lm=lysine,
-                      hc=his, hm=his_m, drive=gradient)
-parts: tuple[Component, ...] = (route, Access(pool=arg_m).named("matrix_free_arg_access"))
+                      hc=his, hm=his_m, drive=gradient, cc=citrulline, cm=cit_m)
+parts: tuple[Component, ...] = (route, Access(pool=citrulline).named("cytosolic_citrulline_access"),
+                               Access(pool=arg_m).named("matrix_free_arg_access"))
 start: dict[Stock, Quantity] = {}
