@@ -1,0 +1,54 @@
+"""Human-GEM MAR03772. Use existing matrix GLYAT and retain
+both directions at the illustrative isovaleryl coefficients.
+Human MCCC1 Q96RQ3 and MCCC2 form the competing biotin-dependent
+carboxylase. Its (2E) product supplies AUH and then HMGCL.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_glyat import GlycineConjugation, active, coa, glycine
+from runs.contributions.l06_auh import precursor
+from runs.contributions.l08_ivd import methylcrotonyl
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import atp_m, adp_m
+from runs.contributions.l10_propionyl import bicarbonate
+from runs.contributions.l10_respiration import phosphate
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class MethylcrotonylCarboxylation(Component):
+    source = (
+        "Q96RQ3. Count biotinylated alpha sites paired with beta "
+        "in assembled enzyme. Lump the two half reactions, using "
+        "PC-like 1 U ATP midpoint, unit substrate midpoints and "
+        "assumed maximum 1/T. Buffer Mg and protons."
+    )
+    sites: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    fix = cycle(rate=turnover * sites * atp / (1 * U + atp)
+                * donor / (1 * U + donor) * acceptor / (1 * U + acceptor),
+                per_cycle=[spend(1, donor), move(1, acceptor, product),
+                           move(1, atp, adp), form(1, pi)], publish_extent=True)
+
+
+conjugate = cell.stock(matrix, "3_methylcrotonoylglycine", U)
+sites = cell.stock(matrix, "active_mccc1_mccc2_sites", U)
+parts: tuple[Component, ...] = (
+    GlycineConjugation(enzyme=active, ester=methylcrotonyl, amino=glycine, conjugate=conjugate,
+                       free=coa).named("glyat_methylcrotonyl"),
+    MethylcrotonylCarboxylation(sites=sites, donor=bicarbonate, acceptor=methylcrotonyl,
+                               product=precursor, atp=atp_m, adp=adp_m, pi=phosphate),
+    Access(pool=methylcrotonyl).named("methylcrotonyl_access"),
+    synthesis(sites, 0.05 * U / T, source="Balance one U assembled and biotinylated sites."),
+    degradation(sites, 0.05 / T, source="Assume 20 T lifetime as for hepatic GLYAT."),
+)
+# Each C5 unit from IVD stays free, enters conjugate or consumes
+# one bicarbonate to enter the C6 branch. Only conjugation frees CoA.
+start: dict[Stock, Quantity] = {conjugate: 0 * U, sites: 1 * U}
