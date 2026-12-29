@@ -3,6 +3,7 @@ import pytest
 from cellmodel import T, U
 from runs import accessibility as ac, expression_inventory as ex, shared_cell as sc
 from runs.contributions import l06_rqc as qc, translation as tr
+from runs.contributions.l06_splitting import stalled, tagged
 from tests.test_shared_cell import amount, settled
 
 
@@ -30,7 +31,7 @@ def test_explicit_stalls_limit_reuse_by_other_message():
             assert read(tr.actb.initiate.total) == pytest.approx(
                 read(tr.actb_engaged) + read(tr.actb.complete.extent) + diverted
             )
-            held = read(qc.waiting) + read(qc.occupied)
+            held = read(stalled) + read(tagged) + read(qc.waiting) + read(qc.occupied)
             assert held + read(qc.release.extract.extent) == pytest.approx(diverted)
             assert read(qc.available) + read(qc.occupied) == pytest.approx(0.1)
             assert read(tr.free) + read(tr.actb_engaged) + read(tr.aldh2_engaged) + held == pytest.approx(1)
