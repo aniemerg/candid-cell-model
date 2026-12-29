@@ -8,6 +8,7 @@ Released phosphate stays outside. No automatic export of new S1P.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l09_sphingosine import lipid
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -45,5 +46,11 @@ salvage = OuterLeafletSalvage(
 )
 supply = synthesis(active, 0.05 * U / T, source="Assume effective surface delivery at 1 U.")
 loss = degradation(active, 0.05 / T, source="Borrow model ASCT1 surface lifetime.")
-parts: tuple[Component, ...] = (salvage, supply, loss)
+parts: tuple[Component, ...] = (
+    salvage, supply, loss,
+    # PLPP3 salvage here and the PLPP2 outer reaction in l06b_plpp2_s1p now
+    # both draw this pool, which SPNS2 export (l08_spns2) fills. It carried
+    # no ceiling, so the owner adds the one.
+    Access(pool=outside_s1p).named("l06_plpp3_outside_s1p_access"),
+)
 start: dict[Stock, Quantity] = {active: 1 * U, outside_s1p: 0 * U, outside_base: 0 * U, phosphate: 0 * U}
