@@ -9,6 +9,7 @@ NUP205 per four NUP93 (doi:10.1038/s41422-022-00633-x).
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l08_nup93 import nup93
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -31,7 +32,12 @@ class Nup205Completion(Component):
 partners = cell.stock(cytosol, "nup93_nup35_nup155_sets", U)
 subunit = cell.stock(cytosol, "free_nup205", U)
 route = Nup205Completion(partners=partners, subunit=subunit, complete=nup93)
-parts: tuple[Component, ...] = (route,)
+# Owner policies: l08_tmem209 also holds free NUP205 and hands held
+# copies to the same partner sets.
+parts: tuple[Component, ...] = (
+    route, Access(pool=subunit).named("nup205_free_access"),
+    Access(pool=partners).named("nup205_partner_set_access"),
+)
 # At equal partner and pore seed supply vary subunit and track NUP62
 # recruitment. Count a copy per module and 32 per completed scaffold.
 start: dict[Stock, Quantity] = {partners: 0 * U, subunit: 0 * U}
