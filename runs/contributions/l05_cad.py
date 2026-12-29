@@ -61,12 +61,18 @@ reaction = RingExchange(
     dhodh=dhodh,
     orotate=orotate,
 )
-parts: tuple[Component, ...] = (reaction, *(
-    process for enzyme in (dhodh,) for process in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
-        degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
-    )
-))
+# RH-87711. Measured: non-dividing primary human hepatocyte DHODH
+# half-lives 306.63 and 201.71 h (Mathieson et al., PMID 29449567, row
+# 1223, gene-level). Mean on a 10 min per T clock, replacing an assumed
+# 10 T lifetime. The two replicates differ by half, so this is the
+# weakest of the hepatocyte pairs used in this cell. The FMN-loading
+# cohort of l03_dhodh_fmn still joins this pool and leaves with it.
+loss = 0.693147 / (254.17 * 6 * T)
+parts: tuple[Component, ...] = (
+    reaction,
+    synthesis(dhodh, loss * (1 * U), source="Assume balanced supply at 1 U active enzyme."),
+    degradation(dhodh, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1223."),
+)
 start: dict[Stock, Quantity] = {
     carbamoyl: 0 * U,
     dhodh: 1 * U,

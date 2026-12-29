@@ -21,8 +21,8 @@ The background holoenzyme supply in l05_cad is kept, as for the
 PRODH2, D2HGDH, ETFDH and FDXR cohorts, so the default cell is
 unchanged. The apo cohort starts empty. Niu PMID 35579278 EV2 Tab3
 row 5126: 2.59e5 DHODH copies per hepatocyte, one FMN each at full
-loading, not mapped to U. Mathieson PMID 29449567 Data 2 row 1223,
-306.63 and 201.71 h, is not applied. Loss stays with l05_cad.
+loading, not mapped to U. Loss stays with l05_cad, which now applies
+the measured hepatocyte half-lives of row 1223.
 Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, U
