@@ -10,6 +10,7 @@ No implied downstream cyclin expression rate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l07_lrrfip1 import sp1
 from runs.contributions.l07_saga import acetyl_coa, coa
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -47,6 +48,10 @@ route = CyclinPromoterAcetylation(enzyme=active, plain=plain, marked=marked,
                                  donor=acetyl_coa, spent=coa, factor=sp1, bound=bound)
 parts: tuple[Component, ...] = (
     route,
+    # The acetylated promoter is drawn by the Sp1 contact above, by Sp3
+    # in l05_sp3, by CTNNB1 in l07_fos_sumo and by the VENTX:TCF7L2
+    # repressor of l07_ccnd1_ventx, so its one sharing policy sits here.
+    Access(pool=marked).named("ccnd1_promoter_h3ac_access"),
     synthesis(active, 0.05 * U / T, source="Assume nuclear assembly balances one active unit."),
     degradation(active, 0.05 / T, source="Assume 20 T active site lifetime."),
 )
