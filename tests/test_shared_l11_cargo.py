@@ -19,7 +19,7 @@ def test_inward_traffic_supports_cargo_entry_without_spending_vesicles() -> None
         {destinations.growth.addition: 0 / T}, label="No filament growth",
     ))
     uncoupled = settled(plan.with_parameters(
-        {cargo.transport.capture: 0 / (U * T)}, label="No cargo capture",
+        {cargo.transport.capture: 0 / U}, label="No cargo capture",
     ))
     assert amount(stalled, motor.internal, 4) == amount(stalled, cargo.internalized, 4) == 0
     assert amount(uncoupled, cargo.internalized, 4) == 0
@@ -33,3 +33,13 @@ def test_inward_traffic_supports_cargo_entry_without_spending_vesicles() -> None
             assert entered + amount(result, cargo.surface, t) == pytest.approx(1)
             carriers = amount(result, motor.internal, t) + amount(result, motor.membrane, t)
             assert carriers == pytest.approx(1)
+
+
+def test_preexisting_internal_vesicles_cannot_import_new_cargo_on_their_own():
+    plan = sc.expanded.changing(
+        {motor.internal: 1 * U, motor.membrane: 0 * U, destinations.filament: 1 * U},
+        label="All vesicles internal",
+    ).with_parameters({motor.traffic.movement: 0 / (U * T)}, label="Return only")
+    result = settled(plan)
+    assert amount(result, motor.traffic.recycle.total, 4) > 0
+    assert amount(result, cargo.transport.uptake.total, 4) == 0
