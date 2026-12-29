@@ -1,13 +1,17 @@
-"""Conditional surface 4F2hc:y+LAT2 pulse using three shared gradients.
+"""Conditional surface 4F2hc:y+LAT2 pulse using shared gradients.
 
 Q92536 RHEA:70831 assigns leucine + sodium inward per arginine outward.
 PMID 10903140 supports the heterodimer and exchange direction. PMID
 16785209, Xenopus oocyte transport, gives apparent Km scales 185 and
 201 micromolar for arginine and leucine. Borrow them at 100 micromolar/U
 for both sides, without claiming a measured intracellular affinity.
+MAR07102 enables neutral histidine instead of leucine on either
+isoform. Assume a shared 2.01 U histidine midpoint by analogy to
+y+LAT2 leucine. Compare CARNS1 and ARG1 as bath leucine varies.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_arg1 import arginine
+from runs.contributions.l08_snat5 import his, bath as hist_out
 from runs.contributions.l08_cat1 import bath
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_lat2 import leucine, outside_leu
@@ -30,11 +34,20 @@ def exchange_type(affinity: Quantity):
         lo: Stock = reads_amount(U)
         ni: Stock = reads_amount(U)
         no: Stock = reads_amount(U)
+        hi: Stock = reads_amount(U)
+        ho: Stock = reads_amount(U)
+        kh = parameter(2.01 * U, within=(0.001, 1000))
         ka = parameter(1.85 * U, within=(0.001, 1000))
         kl = parameter(affinity, within=(0.001, 1000))
         kn = parameter(3 * U, within=(0.001, 1000))
         activity = parameter(1 / T, nonnegative=True)
-        _scale = activity * carrier / (ka + ai + ao) / (kl + li + lo) / (kn + ni + no)
+        _occupied = activity * carrier / (ka + ai + ao) / (kn + ni + no)
+        _free = _occupied / (1 + (li + lo) / kl + (hi + ho) / kh)
+        _scale = _free / kl
+        his_entry = cycle(rate=_free * ai * ho * no / kh,
+                          per_cycle=[move(1, ai, ao), move(1, ho, hi), move(1, no, ni)], publish_extent=True)
+        his_exit = cycle(rate=_free * ao * hi * ni / kh,
+                         per_cycle=[move(1, ao, ai), move(1, hi, ho), move(1, ni, no)], publish_extent=True)
         export = cycle(rate=_scale * ai * lo * no,
                        per_cycle=[move(1, ai, ao), move(1, lo, li), move(1, no, ni)], publish_extent=True)
         reverse = cycle(rate=_scale * ao * li * ni,
@@ -48,10 +61,10 @@ YLatExchange = exchange_type(2.01 * U)
 
 carrier = cell.stock(cytosol, "surface_slc7a6_4f2hc", U)
 route = YLatExchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
-                     lo=outside_leu, ni=sodium_in, no=sodium_out)
+                     lo=outside_leu, ni=sodium_in, no=sodium_out, hi=his, ho=hist_out)
 supply = synthesis(carrier, 0 * U / T, source="Optional assembled surface pulse.")
 loss = degradation(carrier, 0.1 / T, source="Match CAT1 illustrative lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # At fixed cytosolic arginine compare ARG1 use and leucine-dependent
-# translation. Export less reverse equals both sodium and leucine gain.
+# translation. Net arginine loss equals sodium gain and combined neutral uptake.
 start: dict[Stock, Quantity] = {carrier: 0 * U}
