@@ -15,6 +15,34 @@ from runs.contributions.l11_nphp5 import sites
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+class SubdistalRecruitment(Component):
+    source = (
+        "Reactome R-HSA-5626699 and PMID 23400999 support MARK4:ODF2 "
+        "association and a role in CP110 removal. Allow assembly before "
+        "or after TTBK2 action. Model permissive occupancy during removal "
+        "without assigning a MARK4 substrate. Assume one effective site "
+        "per complex, 1 T capture at unit free kinase, 4 T residence, "
+        "and 1 U half-effect. No turnover while bound."
+    )
+    kinase: Stock = reads_amount(U)
+    sites: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    dissociation = parameter(0.25 / T, nonnegative=True)
+    recruit = cycle(rate=association * kinase * sites,
+                    per_cycle=[move(1, sites, occupied), spend(1, kinase)])
+    release = cycle(rate=dissociation * occupied,
+                    per_cycle=[move(1, occupied, sites), form(1, kinase)])
+
+
+# Compare delayed uncapping at fixed docked supply across ODF2 totals.
+# The sum of occupied and free subdistal sites remains constant.
+mark4 = cell.stock(cytosol, "available_mark4", U)
+odf2 = cell.stock(cytosol, "centriolar_odf2_sites", U)
+occupied = cell.stock(cytosol, "centriolar_odf2_mark4", U)
+recruitment = SubdistalRecruitment(kinase=mark4, sites=odf2, occupied=occupied)
+
+
 
 
 class CapClearance(Component):
@@ -23,7 +51,7 @@ class CapClearance(Component):
         "rapid TTBK2 localization with a half-effect at 1 U docked sites. "
         "Docking is permissive and retained. Match shared ALK2 two-transfer "
         "completion scale at unit ATP and active kinase. Pool MPP9 removal "
-        "over 1 T, collecting phosphorylated fragments and released cap "
+        "over 1 T at saturating MARK4:ODF2, collecting phosphorylated fragments and released cap "
         "partners without resolving protein disposal."
     )
     dock: Stock = reads_amount(U)
@@ -37,10 +65,12 @@ class CapClearance(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
+    support: Stock = reads_amount(U)
+    half = parameter(1 * U, within=(0.001, 1000))
     removal = parameter(1 / T, nonnegative=True)
     modify = cycle(rate=activity * kinase * capped * atp * dock / (dock + 1 * U),
                    per_cycle=[move(1, capped, marked), move(2, atp, adp)])
-    uncap = cycle(rate=removal * marked, publish_extent=True,
+    uncap = cycle(rate=removal * marked * support / (support + half), publish_extent=True,
                   per_cycle=[move(1, marked, available), form(1, fragments),
                              form(1, cp110), form(1, cep97)])
 
@@ -51,16 +81,20 @@ kinase, capped, marked, fragments, cp110, cep97 = (
         "bisphospho_mpp9_fragments", "free_cp110", "free_cep97",
     )
 )
-route = CapClearance(dock=docked, kinase=kinase, capped=capped, marked=marked,
+route = CapClearance(dock=docked, support=occupied, kinase=kinase, capped=capped, marked=marked,
                      available=sites, fragments=fragments, cp110=cp110, cep97=cep97,
                      atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
     route,
+    recruitment,
+    synthesis(mark4, 0.05 * U / T, source="Assume supply balancing 1 U free MARK4."),
+    degradation(mark4, 0.05 / T, source="Borrow TTBK2 lifetime for unbound MARK4."),
     synthesis(kinase, 0.05 * U / T, source="Assume effective supply maintaining 1 U."),
     degradation(kinase, 0.05 / T, source="Assume slow 20 T turnover during docking."),
 )
 # Supply capped sites separately from already available CEP290. Compare
 # NPHP5 binding and BBS2 entry. Each uncapping frees both partners once.
 start: dict[Stock, Quantity] = {
+    mark4: 1 * U, odf2: 1 * U, occupied: 0 * U,
     kinase: 1 * U, capped: 0 * U, marked: 0 * U, fragments: 0 * U, cp110: 0 * U, cep97: 0 * U,
 }
