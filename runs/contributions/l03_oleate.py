@@ -94,7 +94,6 @@ parts += (
     # One more ETF pair is required before HADHA receives C16.
     AcadNineEntry(active=acad9, donor=c16, enoyl=c16_enoyl, oxidized=ref.oxidized,
                   radical=ref.radical).named("acad9_cis7_c16"),
-    Access(pool=c16).named("matrix_cis7_c16_access"),
     AcadNineCapture(holo=acad9, partner=ecsit, complexed=bound, released=fad),
     Access(pool=acad9).named("free_acad9_access"),
     synthesis(acad9, loss * (0.1 * U), source="Count supplied sites inclusive of FAD."),

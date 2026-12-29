@@ -43,6 +43,12 @@ MCT table of PMC2270204 as a proxy, not a human S-isomer Km.
 Compare AACS supply at fixed acetoacetate while varying CTH input.
 Keep this pool separate from 3-hydroxybutyrate.
 
+MAR03858 adds D-lactate transport into the HAGH product pool.
+Borrow the 70 U sensitivity choice for MCT1 (>60 mM D-isomer
+apparent Km in PMC2270204 at 1 mM/U). Compare LDHD substrate
+during a bath pulse as L-lactate competes. Each single trip
+moves one proton. No interconversion of lactate stereoisomers.
+
 Use existing MCT1 amounts and lifetime. Whole hepatocyte copies
 do not specify the fraction in an active surface complex.
 """
@@ -50,6 +56,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions import l10_mct1 as mct
 from runs.contributions.l03_acsm6 import acid as matrix_butyrate
 from runs.contributions.l08_matrix_acetate import NeutralAcidTransfer
+from runs.contributions.l03_hagh import acid as d_lactate
 from runs.contributions.l03_bbox1 import succinate
 from runs.contributions.l05_lss import formate
 from runs.contributions.l06_acy1 import acetate
@@ -90,6 +97,9 @@ class PairedTrips(Component):
     xi: Stock = reads_amount(U)
     xo: Stock = reads_amount(U)
     kx = parameter(2.6 * U, within=(0.001, 1000))
+    di: Stock = reads_amount(U)
+    do: Stock = reads_amount(U)
+    kd = parameter(70 * U, within=(0.001, 1000))
     kb = parameter(1 * U, within=(0.001, 1000))
     kp = parameter(0.7 * U, within=(0.001, 1000))
     kk = parameter(5 * U, within=(0.001, 1000))
@@ -99,10 +109,14 @@ class PairedTrips(Component):
     _free = (1 * U + hi + ho) / (1 * U + hi + ho + (hi * li + ho * lo) / (1 * U))
     _ready = pair_rate * active * _free * hi / (hi + 1 * U) * ho / (ho + 1 * U)
     _mono = si / ks * hi / (hi + proton_half)
-    _in = 1 + xi / kx + bi / kb + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
-    _out = 1 + xo / kx + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
+    _in = 1 + di / kd + xi / kx + bi / kb + _mono + ai / ka + fi / kf + ki / kk + pi / kp + li / (1 * U)
+    _out = 1 + do / kd + xo / kx + bo / kb + ao / ka + fo / kf + ko / kk + po / kp + lo / (1 * U)
     _scale = _ready / _in / _out
     _single = 2 * pair_rate * active * _free / _in / _out
+    d_entry = cycle(rate=_single * ho / (ho + 1 * U) * do / kd,
+                    per_cycle=[move(1, do, di), move(1, ho, hi)], publish_extent=True)
+    d_exit = cycle(rate=_single * hi / (hi + 1 * U) * di / kd,
+                   per_cycle=[move(1, di, do), move(1, hi, ho)], publish_extent=True)
     ketone_entry = cycle(rate=_single * ho / (ho + 1 * U) * ko / kk,
                          per_cycle=[move(1, ko, ki), move(1, ho, hi)], publish_extent=True)
     ketone_exit = cycle(rate=_single * hi / (hi + 1 * U) * ki / kk,
@@ -143,6 +157,7 @@ class PairedTrips(Component):
                            per_cycle=[move(1, ao, ai), move(1, fi, fo)], publish_extent=True)
 
 
+d_out = cell.stock(cytosol, "d_lactate_outside", U)
 alpha_out = cell.stock(cytosol, "s_2_hydroxybutyrate_outside", U)
 butyrate = cell.stock(cytosol, "butyrate", U)
 but_out = cell.stock(cytosol, "butyrate_outside", U)
@@ -153,7 +168,7 @@ ket_out = cell.stock(cytosol, "acetoacetate_outside", U)
 route = PairedTrips(active=mct.active, li=mct.lactate, lo=mct.outside, hi=mct.h_in, ho=mct.h_out,
                     ai=acetate, ao=ac_out, fi=formate, fo=form_out, ki=acetoacetate, ko=ket_out,
                     pi=pyruvate, po=pyr_out, si=succinate, so=succ_out, bi=butyrate, bo=but_out,
-                    xi=hydroxy, xo=alpha_out)
+                    xi=hydroxy, xo=alpha_out, di=d_lactate, do=d_out)
 parts: tuple[Component, ...] = (
     NeutralAcidTransfer(cyt=butyrate, matrix=matrix_butyrate).named("matrix_butyrate_transfer"),
     Access(pool=matrix_butyrate).named("matrix_butyrate_access"),
@@ -164,4 +179,4 @@ parts: tuple[Component, ...] = (
     Access(pool=ac_out).named("external_acetate_access"),
     Access(pool=form_out).named("external_formate_access"),
 )
-start: dict[Stock, Quantity] = {alpha_out: 0 * U, butyrate: 0 * U, but_out: 0 * U, succ_out: 0 * U, ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
+start: dict[Stock, Quantity] = {d_out: 0 * U, alpha_out: 0 * U, butyrate: 0 * U, but_out: 0 * U, succ_out: 0 * U, ac_out: 0 * U, form_out: 0 * U, ket_out: 0 * U}
