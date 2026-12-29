@@ -1,54 +1,69 @@
-"""CPX-1163, PMIDs 20498093 and 23721880. Replace preassembled
-variant input with matched WASHC1 and WASHC2C/3/4/5 sets for this
-comparison. Count one functional set each in closed and exposed
-forms, leaving molecular copies unresolved. Vary FAM21C and compare
-Commander-limited recycling and Arp2/3 use at fixed WASHC1.
+"""CPX-1163 and CPX-1169 ECO:0005547. Compare FAM21C routing of
+Commander and Arp2/3 against FAM21A assembly at matched WASHC1.
+UniProt C4AMC7 notes uncertainty about functional WASH paralogs.
+Allow only a supplied, competent WASH3P-equivalent pulse, with no
+assumption of endogenous expression. Use the same assumed 1:1:1:1:1
+stoichiometry and order as CPX-1172. Each trio holds one alternative
+WASH chain, FAM21C and CCDC53. Closed and exposed add the shared pair.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions import l01_arp as arp
 from runs.contributions.destinations import filament
 from runs.contributions.l01_wash import WashExposure, WashRecruitment
 from runs.contributions.l08_commander import mobile, localized
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_washc2a import WashCore, wash as first, ccdc, pair
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
-class WashCompletion(Component):
+class Fam21Targeting(Component):
     source = (
-        "Assume rapid endosomal targeting after stable assembly under "
-        "permissive retromer. Match l08_commander 1 T unit recruitment "
-        "through accessible FAM21 in either state. Use the common "
-        "Commander release route. Assume 1 T unit assembly."
+        "Assume rapid endosomal targeting under permissive retromer. "
+        "Match l08_commander 1 T unit recruitment through accessible "
+        "FAM21 in either state. Use common Commander release."
     )
-    first: Stock = reads_amount(U)
-    fam: Stock = reads_amount(U)
-    rest: Stock = reads_amount(U)
     closed: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
     mobile: Stock = reads_amount(U)
     localized: Stock = reads_amount(U)
-    binding = parameter(1 / (U * U * T), nonnegative=True)
     targeting = parameter(1 / (U * T), nonnegative=True)
-    assemble = cycle(rate=binding * first * fam * rest,
-                     per_cycle=[move(1, first, closed), spend(1, fam), spend(1, rest)])
     recruit = flow(source=mobile, target=localized,
                    rate=targeting * (closed + exposed) * mobile, publish_total=True)
 
 
-first, fam, rest, closed, exposed = (
+fam = cell.stock(cytosol, "available_washc2c", U)
+alternative = cell.stock(cytosol, "competent_wash3p", U)
+trio, closed, exposed, other, latent, open_other = (
     cell.stock(cytosol, name, U) for name in (
-        "available_washc1", "available_washc2c", "washc3_4_5_sets",
-        "cpx1163_closed", "cpx1163_exposed",
+        "washc1_fam21c_ccdc53", "cpx1163_closed", "cpx1163_exposed",
+        "wash3p_fam21c_ccdc53", "cpx1169_closed", "cpx1169_exposed",
     )
 )
-parts: tuple[Component, ...] = (
-    WashCompletion(first=first, fam=fam, rest=rest, closed=closed, exposed=exposed,
-                   mobile=mobile, localized=localized),
-    Access(pool=mobile).named("commander_variant_access"),
+
+
+def variant(label, chain, partial, inhibited, ready):
     # Borrow CPX-1168 exposure and recruitment scales for equal variant input.
-    WashExposure(closed=closed, exposed=exposed).named("washc1_exposure"),
-    WashRecruitment(exposed=exposed, filament=filament, free=arp.free,
-                    bound=arp.bound).named("washc1_recruitment"),
+    return (
+        WashCore(wash=chain, fam=fam, ccdc=ccdc, trio=partial, pair=pair,
+                 closed=inhibited).named(label + "_assembly"),
+        Fam21Targeting(closed=inhibited, exposed=ready, mobile=mobile,
+                       localized=localized).named(label + "_commander"),
+        WashExposure(closed=inhibited, exposed=ready).named(label + "_exposure"),
+        WashRecruitment(exposed=ready, filament=filament, free=arp.free,
+                        bound=arp.bound).named(label + "_recruitment"),
+    )
+
+
+parts: tuple[Component, ...] = (
+    Access(pool=mobile).named("commander_variant_access"),
+    Access(pool=first).named("washc1_access"),
+    Access(pool=fam).named("washc2c_access"),
+    Access(pool=ccdc).named("washc3_access"),
+    Access(pool=pair).named("swip_strumpellin_access"),
+    *variant("cpx1163", first, trio, closed, exposed),
+    *variant("cpx1169", alternative, other, latent, open_other),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (first, fam, rest, closed, exposed)}
+start: dict[Stock, Quantity] = {
+    s: 0 * U for s in (fam, alternative, trio, closed, exposed, other, latent, open_other)
+}
