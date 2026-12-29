@@ -65,8 +65,8 @@ class RingBiogenesis(Component):
         "Q9BT73 GO:0080129. Count assembled PAC3:PAC4, "
         "one pair per nascent alpha ring. Return it at beta recruitment "
         "and lump subsequent maturation into joining two half-particles. "
-        "Assume one T per stage at unit inputs and immediate capping "
-        "after maturation. Ignore retirement of mature cores in this pulse."
+        "Assume one T per stage at unit inputs. Ignore retirement "
+        "of mature cores in this pulse."
     )
     chaperone: Stock = reads_amount(U)
     seed: Stock = reads_amount(U)
@@ -105,6 +105,37 @@ class RingBiogenesis(Component):
     )
 
 
+class CapAssembly(Component):
+    source = (
+        "R-HSA-9908019, PMID 31159305 HEK293T lid assembly. "
+        "NCBI Gene 5714 identifies Rpn12 as PSMD8. Assume one "
+        "LP2 plus Rpn12 gives one lid. Count one competent base "
+        "set per lid and one 19S per newly available singly capped "
+        "core. Borrow 1 T unit-input assembly times from the core. "
+        "Assume permissive ATP binding without measuring hydrolysis."
+    )
+    lp2: Stock = reads_amount(U)
+    rpn12: Stock = reads_amount(U)
+    lid: Stock = reads_amount(U)
+    base: Stock = reads_amount(U)
+    cap: Stock = reads_amount(U)
+    core: Stock = reads_amount(U)
+    slots: Stock = reads_amount(U)
+    assembly = parameter(1 / (U * T), nonnegative=True)
+    finish = cycle(rate=assembly * lp2 * rpn12,
+                   per_cycle=[spend(1, lp2), spend(1, rpn12), form(1, lid)])
+    associate = cycle(rate=assembly * lid * base,
+                      per_cycle=[spend(1, lid), spend(1, base), form(1, cap)])
+    engage = cycle(rate=assembly * cap * core,
+                   per_cycle=[spend(1, cap), spend(1, core), form(1, slots)], publish_extent=True)
+
+
+lp2, rpn12, lid, base, cap, core = (
+    cell.stock(cytosol, name, U) for name in (
+        "proteasome_lp2", "free_psmd8", "complete_19s_lid", "competent_19s_base",
+        "complete_19s_cap", "new_uncapped_20s_core",
+    )
+)
 pac3 = cell.stock(cytosol, "free_psmg3", U)
 pac4 = cell.stock(cytosol, "free_psmg4", U)
 available = cell.stock(cytosol, "available_pac3_pac4", U)
@@ -119,8 +150,9 @@ pomp = cell.stock(cytosol, "available_pomp", U)
 licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
 assembly = RingBiogenesis(pomp=pomp, licensed=licensed, fragments=fragments,
-                          chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=free)
+                          chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
+    CapAssembly(lp2=lp2, rpn12=rpn12, lid=lid, base=base, cap=cap, core=core, slots=free),
     synthesis(pomp, 0.05 * U / T, source="Match one POMP per new PAC pair at basal supply."),
     degradation(pomp, 0.1 / T, source="Borrow 10 T free PAC lifetime, protect assembled POMP."),
     Access(pool=pomp).named("pomp_access"),
@@ -138,10 +170,12 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.1 / T, source="Assume 10 T free lifetime, bound forms protected.")
       for s in (pac3, pac4)),
 )
-# Add equal alpha and beta kits for a production pulse. Each join adds
-# one slot to free plus occupied capacity and accounts for two of each kit.
+# Add equal alpha and beta kits for a production pulse. One U per kit can yield
+# 0.5 U cores, matched by finite cap inputs. Count new cores plus
+# the increase in free and occupied slots when checking kit use.
 start: dict[Stock, Quantity] = {
     # For either subunit, free + available + seed + ring + licensed changes only by turnover.
+    lp2: 0.5 * U, rpn12: 0.5 * U, base: 0.5 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
     pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
