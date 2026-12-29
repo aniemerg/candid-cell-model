@@ -51,6 +51,7 @@ class PyruvateOxidation(Component):
     outside: Stock = reads_amount(U)
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
     acyl_arm: Stock = reads_amount(U)
     dithiol: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
@@ -73,11 +74,18 @@ class PyruvateOxidation(Component):
     activity = parameter(0.3 / (U * T), nonnegative=True)
     transfer = parameter(1 / (U * T), nonnegative=True)
     reset = parameter(1 / (U * T), nonnegative=True)
+    # MAR08746, PMID 15313220 human E1. Track the bound two-carbon
+    # ThDP intermediate separately from reductive arm acetylation.
+    # Assume rapid intracomplex transfer (0.1 T residence). ThDP
+    # remains on the unit and no free cofactor is consumed per turn.
+    handoff = parameter(10 / T, nonnegative=True)
     decarboxylate = cycle(
         rate=activity * enzyme * substrate,
-        per_cycle=[spend(1, substrate), spend(1, enzyme), form(1, acyl_arm), form(1, gas)],
+        per_cycle=[spend(1, substrate), spend(1, enzyme), form(1, intermediate), form(1, gas)],
         publish_extent=True,
     )
+    acetylate = flow(source=intermediate, target=acyl_arm,
+                     rate=handoff * intermediate, publish_total=True)
     convert = cycle(
         rate=transfer * acyl_arm * free,
         per_cycle=[spend(1, acyl_arm), spend(1, free), form(1, acetyl), form(1, dithiol)],
@@ -116,10 +124,11 @@ oxaloacetate = cell.stock(matrix, "oxaloacetate", U)
 cs = cell.stock(matrix, "active_citrate_synthase", U)
 citrate = cell.stock(matrix, "citrate", U)
 inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
+intermediate = cell.stock(matrix, "pdc_e1_hydroxyethyl_thdp", U)
 acyl_arm = cell.stock(matrix, "pdc_dlat_acetyldihydrolipoyl", U)
 dithiol = cell.stock(matrix, "pdc_dlat_dihydrolipoyl", U)
 oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=pyruvate, enzyme=pdc, substrate=substrate,
-                             acyl_arm=acyl_arm, dithiol=dithiol,
+                             intermediate=intermediate, acyl_arm=acyl_arm, dithiol=dithiol,
                              oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
 condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,
                                 free=coa, product=citrate)
@@ -147,12 +156,14 @@ parts: tuple[Component, ...] = (
     synthesis(mpc, 0.05 * U / T, source="Balance insertion and 1:1 MPC1:MPC2 assembly."),
     degradation(mpc, 0.05 / T, source="Borrow SLC25A3 lifetime of 20 T."),
 )
+# Net CO2 from E1 equals CoA transfers plus the change in E1-bound
+# hydroxyethyl and acetylated DLAT units. Both withhold resting PDC.
 # Follow newly arrived carbon and newly phosphorylated PDC only.
 start: dict[Stock, Quantity] = {
     # Low CoA holds C2 on DLAT before citrate supply. Low NAD+
     # instead holds reduced DLAT after transfer. Count both forms
     # alongside resting, phosphorylated and delipoylated units.
-    acyl_arm: 0 * U, dithiol: 0 * U, perm1: 0 * U,
+    intermediate: 0 * U, acyl_arm: 0 * U, dithiol: 0 * U, perm1: 0 * U,
     mpc: 1 * U, substrate: 0 * U, pdk4: 1 * U, pdc: 1 * U, phosphorylated: 0 * U,
     coa: 1 * U, acetyl_coa: 0 * U, oxaloacetate: 1 * U, cs: 1 * U, citrate: 0 * U,
 }
