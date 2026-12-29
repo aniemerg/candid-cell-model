@@ -11,8 +11,8 @@ to zero and omit DTX4-dependent background Delta input. Hold JAG1
 constant and vary available opposing DLL4. Compare surface NOTCH1
 remaining for JAG1 and shared ADAM10 stub delivery to gamma-secretase.
 One DLL4 persists with each exported ectodomain. One receptor chain
-in each contact supplies one stub and one ectodomain. Assume external
-pulling capacity and stop before opposing cell recycles the ligand.
+in each contact supplies one stub and one ectodomain. Pulling now follows the MIB1 mark
+(l09_mib1_dll4) and stops before the opposing cell recycles the ligand.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_jag1 import JaggedContact, surface, adam10, stub
@@ -34,8 +34,12 @@ ligand, engaged, exported = (
     ("opposing_dll4", "dll4_notch1_trans", "neighbor_dll4_notch1_ectodomain")
 )
 parts: tuple[Component, ...] = (
+    # S2 cleavage of this pair now needs the MIB1 mark on DLL4
+    # (R-HSA-9980902) and lives in l09_mib1_dll4, which owns it. The
+    # unmarked route is switched off here rather than left beside it.
     DllFourContact(ligand=ligand, receptor=surface, engaged=engaged, protease=adam10,
-                   remaining=stub, exported=exported, off=(0.5 * 270 / 3400) / T),
+                   remaining=stub, exported=exported, off=(0.5 * 270 / 3400) / T,
+                   cleavage=0 / (U * T)),
     Access(pool=engaged).named("dll4_notch1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (ligand, engaged, exported)}
