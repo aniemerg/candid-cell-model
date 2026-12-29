@@ -9,6 +9,10 @@ human SLC26A6 oocyte assays relative to mouse. Use one tenth
 of the other turnover rates as a low-activity sensitivity case.
 Compare PAPSS1 supply during outward sulfate drive and count one
 chloride entering per sulfate exiting.
+Human-GEM MAR08736 adds direct oxalate for sulfate exchange.
+Assume one divalent ion in each direction instead of its 1:2 proposal,
+consistent with successive single-site chloride exchanges. This
+allows sulfate uptake even at zero chloride when oxalate is available.
 Count each ion across apical bath and cytosol, with one active site
 per protomer of a mature dimer. No inferred pH or voltage dynamics.
 
@@ -54,6 +58,10 @@ class ApicalExchange(Component):
     _inner = 1 + (ci + bi) / half + xi / kx + si / ks
     _outer = 1 + (co + bo) / half + xo / kx + so / ks
     _scale = turnover * carrier / _inner / _outer
+    swap_out = cycle(rate=_scale * relative * xi / kx * so / ks,
+                     per_cycle=[move(1, xi, xo), move(1, so, si)], publish_extent=True)
+    swap_in = cycle(rate=_scale * relative * xo / kx * si / ks,
+                    per_cycle=[move(1, xo, xi), move(1, si, so)], publish_extent=True)
     export_sulfate = cycle(rate=_scale * relative * co / half * si / ks,
                            per_cycle=[move(1, co, ci), move(1, si, so)], publish_extent=True)
     import_sulfate = cycle(rate=_scale * relative * ci / half * so / ks,
