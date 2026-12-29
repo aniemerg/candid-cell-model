@@ -8,6 +8,7 @@ phosphate exchange during this limited redistribution comparison.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_ipp import bridged
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,7 +47,11 @@ adaptor = cell.stock(cytosol, "mobile_sh2d3c", U)
 crk = cell.stock(cytosol, "mobile_crk_sets", U)
 local = cell.stock(cytosol, "adhesion_cpx12912", U)
 recruitment = CasRecruitment(bridges=bridged, cas=cas, adaptor=adaptor, crk=crk, local=local)
-parts: tuple[Component, ...] = (recruitment,)
+# The assembled complex gained a second consumer: l02b_ptprf_bcar1 has
+# surface LAR dephosphorylate the assembled Cas and release the complex
+# (PMID 10320483). It gets the one finite proportional ceiling of its
+# owner here, so spontaneous dispersal and LAR stripping share it.
+parts: tuple[Component, ...] = (recruitment, Access(pool=local).named("l02_adhesion_cpx12912_access"))
 # Compare equal supplied partners with and without an IPP pulse at fixed
 # filament input. Each free partner plus local remains 1 U by construction.
 start: dict[Stock, Quantity] = {cas: 1 * U, adaptor: 1 * U, crk: 1 * U, local: 0 * U}
