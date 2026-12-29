@@ -14,6 +14,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_lrrc45 import nek2, atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import synthesis
 
 
 class AnchorRelease(Component):
@@ -54,6 +55,9 @@ tether, first, primed, second, exposed, released = states = tuple(
 parts: tuple[Component, ...] = (
     AnchorRelease(kinase=nek2, tether=tether, first=first, primed=primed, second=second,
                   exposed=exposed, released=released, atp=atp_c, adp=adp_c).named("cep250_anchorrelease"),
+    # l02_cep135_cep250 docks soluble C-NAP1 on an unmasked platform,
+    # so supply contacts here instead of a preloaded anchor cohort.
+    synthesis(exposed, 0 * U / T, source="Conditional mature CEP135 contact cohort. Assumed."),
     Access(pool=first).named("nek2_cep250_access"),
     Access(pool=second).named("nek2_p_cep250_access"),
 )

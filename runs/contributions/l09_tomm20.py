@@ -38,6 +38,9 @@ parts: tuple[Component, ...] = (
     Access(pool=tomm20).named("tomm20_assembly_access"),
     Access(pool=editor).named("mitochondrial_usp30_access"),
     Access(pool=held).named("usp30_tomm20_access"),
+    # Marked receptor is drawn by USP30 capture and by the proteasome
+    # delivery of l03_tomm20_fate.
+    Access(pool=tagged).named("unpaired_tomm20_ub_access"),
     ReceptorMark(ligase=parkin_p, receptor=tomm20, modified=tagged, e2ub=charged, free=idle),
     Usp21Capture(inhibitor=editor, partner=tagged, bound=held).named("usp30_bind_tomm20"),
     Usp21Hydrolysis(occupied=held, enzyme=editor, site=tomm20, returned=ubiquitin).named("usp30_edit_tomm20"),

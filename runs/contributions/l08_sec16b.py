@@ -15,6 +15,7 @@ Additional cargo support is a hypothesis, not a measured binding effect.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, spend, parameter, proportional, reads_amount, share
 from runs.contributions.l08_sec13 import sec13
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import er
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,7 +57,11 @@ sec16a = cell.stock(cytosol, "exit_site_sec16a", U)
 occupied = cell.stock(cytosol, "exit_site_sec16a_sec13", U)
 scaffold = ExitScaffold(sec16a=sec16a, partner=sec13, occupied=occupied,
                         mobile=mobile, localized=localized, cargo=er)
-parts: tuple[Component, ...] = (scaffold,)
+parts: tuple[Component, ...] = (
+    scaffold,
+    # SEC13 binding here and departure in l09_sar1a_sec16a both spend exit-site SEC16A.
+    Access(pool=sec16a).named("exit_site_sec16a_access"),
+)
 # Compare with all scaffold mobile and docking disabled. The sum is fixed
 # over the short pulse. Outbound cargo waits for existing BET1 capacity.
 start: dict[Stock, Quantity] = {sec16a: 0 * U, occupied: 0 * U, mobile: 0.5 * U, localized: 0.5 * U}

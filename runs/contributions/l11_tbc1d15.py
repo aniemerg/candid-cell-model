@@ -6,6 +6,7 @@ and RILP-dependent inward traffic. Neither contact partner consumes Rab.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_mcc import gdp, gtp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -44,5 +45,6 @@ local = cell.stock(cytosol, "mitochondrial_fis1_tbc1d15", U)
 route = ContactReset(site=site, free=free, local=local, loaded=gtp, spent=gdp, pi=phosphate_c)
 supply = synthesis(free, 0.05 * U / T, source="Assume 0.5 U free reference matching MCC abundance.")
 loss = degradation(free, 0.1 / T, source="Borrow MCC lifetime of 10 T for free GAP only.")
-parts: tuple[Component, ...] = (route, supply, loss)
+# Owner policy: detachment here and the LC3 bridge (l06_tbc1d15_lc3) both take docked GAP.
+parts: tuple[Component, ...] = (route, supply, loss, Access(pool=local).named("mitochondrial_fis1_tbc1d15_access"))
 start: dict[Stock, Quantity] = {site: 0 * U, free: 0.5 * U, local: 0 * U}

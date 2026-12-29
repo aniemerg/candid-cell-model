@@ -1,4 +1,6 @@
-"""Q8WV07 LTO1. The client is apo-ABCE1. The LTO1:YAE1 adapter takes
+"""Set aside, not loaded: l05_yae1 implements the same LTO1:YAE1 step on the same apo_abce1.
+
+Q8WV07 LTO1. The client is apo-ABCE1. The LTO1:YAE1 adapter takes
 it to cytosolic iron-sulfur assembly, and it leaves as holo-ABCE1,
 the active splitting factor that l06_abce1 uses for ribosome rescue.
 

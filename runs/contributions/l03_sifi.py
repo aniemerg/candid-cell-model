@@ -22,7 +22,8 @@ Cytosolic presequence precursors waiting for TOM occupy the same
 ligase, so a backlog of unimported precursors delays DELE1 clearance
 and prolongs eIF2 phosphorylation. That is the reported timing
 logic, as competition only. Precursors are read and not debited
-here. Their import stays the dominant fate in this cell.
+here, except the COX5A precursor, which l03_sifi_cox5a commits
+through the same law. Import stays the dominant fate in this cell.
 
 HRI itself keeps its one assumed 10 T loss in l01_hri, which absorbs
 SIFI-dependent HRI turnover. Not split, to keep one owner.
@@ -32,6 +33,7 @@ Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l09_turnover as p
+from runs.contributions.l03_cox5a_import import precursor as cox5a_precursor
 from runs.contributions.l03_dele1_hri import fragment
 from runs.contributions.l03_glrx5 import precursor as glrx5_precursor
 from runs.contributions.l03_slc25a36 import precursor as polrmt_precursor
@@ -48,8 +50,8 @@ class StressSilencing(Component):
         "Assumed. Borrow the l09_ubr4 commitment hazard of 0.5/T at "
         "unit ligase, unit donor package and dilute client. One "
         "saturable site with a 1 U midpoint shared by the octamer and "
-        "three waiting presequence precursors, equal weights. TFAM, "
-        "GLRX5 and POLRMT precursors stand in for all unimported "
+        "four waiting presequence precursors, equal weights. TFAM, "
+        "GLRX5, POLRMT and COX5A precursors stand in for all unimported "
         "precursors. Add others to the sum as they matter. One donor "
         "package per octamer unit, as the octamer is the counted unit "
         "in l03_dele1_hri. This undercounts ubiquitin by up to "
@@ -61,11 +63,12 @@ class StressSilencing(Component):
     waiting1: Stock = reads_amount(U)
     waiting2: Stock = reads_amount(U)
     waiting3: Stock = reads_amount(U)
+    waiting4: Stock = reads_amount(U)
     tagged: Stock = reads_amount(U)
     commitment = parameter(0.5 / (U * T), nonnegative=True)
     commit = cycle(
         rate=commitment * ligase * package * client
-             / (1 * U + client + waiting1 + waiting2 + waiting3),
+             / (1 * U + client + waiting1 + waiting2 + waiting3 + waiting4),
         per_cycle=[spend(1, client), spend(1, package), form(1, tagged)],
         publish_extent=True,
     )
@@ -77,6 +80,7 @@ products = cell.stock(cytosol, "dele1_octamer_peptide_equivalents", U)
 parts: tuple[Component, ...] = (
     StressSilencing(ligase=active, package=donor, client=fragment, waiting1=tfam_precursor,
                     waiting2=glrx5_precursor, waiting3=polrmt_precursor,
+                    waiting4=cox5a_precursor,
                     tagged=tagged).named("l03b_sifi_dele1_commitment"),
     Delivery(extracted=tagged, available=p.free, occupied=occupied).named("l03b_deliver_dele1_octamer"),
     p.Process(bound=occupied, free=p.free, products=products).named("l03b_process_dele1_octamer"),
