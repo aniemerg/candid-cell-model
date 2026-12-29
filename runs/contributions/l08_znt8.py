@@ -11,6 +11,7 @@ proton pools in their respective balances.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l02_fkbp2 import arrived
 from runs.contributions.l08_zinc import ProtonRecovery, ZincAntiport, mobile
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -55,6 +56,8 @@ parts: tuple[Component, ...] = (
     route, recovery, GranuleStorage(golgi=arrived, precursor=precursor, zinc=stored, particle=hexamer),
     *(synthesis(p, 0 * U / T, source="Optional beta-cell cohort.") for p in (carrier, pump)),
     *(degradation(p, 0.1 / T, source="Borrow ZnT2 pump lifetime.") for p in (carrier, pump)),
+    # Owner policy: hexamer loading here and PC1/3 conversion (l06_pcsk1_proinsulin) both take soluble proinsulin.
+    Access(pool=precursor).named("beta_granule_proinsulin_access"),
 )
 start: dict[Stock, Quantity] = {
     carrier: 0 * U, pump: 0 * U, acid: 2 * U, displaced: 0 * U,
