@@ -60,5 +60,7 @@ loss = degradation(inactive, 0.1 / T, source="Assume 10 T idle lifetime, active 
 parts: tuple[Component, ...] = (
     gate, cleavage, supply, loss,
     Access(pool=inactive).named("calpain_access"), Access(pool=talin).named("talin_access"),
+    # l01_cast_capn2 binds the activated form, which also relaxes.
+    Access(pool=active).named("active_m_calpain_access"),
 )
 start: dict[Stock, Quantity] = {inactive: 0.25 * U, active: 0 * U, head: 0 * U, rod: 0 * U}
