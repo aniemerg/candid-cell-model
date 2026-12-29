@@ -7,7 +7,7 @@ existing methylated minor RNA. Compete with TREX-2. Compare CLK1
 at fixed reader and NXT1 for marked export and free adaptor.
 Each held RNA contains one YTHDC1 and one SRSF3, each loaded
 RNA also reserves one TAP pair. Count modified protein through
-the short pulse with no phosphatase flux assigned.
+the short pulse until PPM1G removal in l04_ppm1g_srsf3.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l04_clk1 as clk, l04_trex as cargo, l04_srsf3 as sr, l04_nxf1 as tap
