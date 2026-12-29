@@ -15,6 +15,7 @@ from runs.contributions.l03_mettl8 import sam
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_star import fdx1
 from runs.contributions.l04_alkbh1 import met
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_fdxr import charged
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -64,6 +65,9 @@ parts: tuple[Component, ...] = (
     LipoylCompletion(enzyme=active, reductase=charged, carrier=fdx1, donor=nadph, spent=nadp,
                      loaded=loaded, empty=empty, substrate=acyl, product=dithiol,
                      sam=sam, met=met, deoxy=deoxy, iron=iron, sulfur=sulfide),
+    # LIAS here and ferredoxin loading in l03_nfu1 both draw on the
+    # loaded carrier.
+    Access(pool=loaded).named("l03b_loaded_nfu1_access"),
     synthesis(active, 0.05 * U / T, source="Balance one U mature LIAS including retained cluster."),
     degradation(active, 0.05 / T, source="Borrow LIPT2 lifetime of 20 T."),
 )
