@@ -11,6 +11,7 @@ volumes and zero voltage are illustrative. No inferred electrical current.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l03_grin1 import glycine
 from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,5 +47,6 @@ beta = cell.stock(cytosol, "available_glrb", U)
 surface = cell.stock(cytosol, "surface_glra2_glrb", U)
 route = GlyR2Beta(alpha=alpha, beta=beta, surface=surface, ligand=glycine,
                   inside=chloride_in, outside=chloride_out)
-parts: tuple[Component, ...] = (route,)
+# Gephyrin docking and surface loss (l02_glrb_gphn) both draw on the pentamer.
+parts: tuple[Component, ...] = (route, Access(pool=surface).named("surface_glra2_glrb_access"))
 start: dict[Stock, Quantity] = {alpha: 0 * U, beta: 0 * U, surface: 0 * U}
