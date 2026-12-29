@@ -45,12 +45,17 @@ hydroxy = cell.stock(matrix, "hydroxyoctanoyl_coa_3s", U)
 keto = cell.stock(matrix, "oxooctanoyl_coa_3", U)
 reaction = MediumChainOxidation(hydratase=echs1, enzyme=active, enoyl=octenoyl,
                                 hydroxy=hydroxy, keto=keto, oxidized=nad, reduced=nadh)
+# Measured: non-dividing primary human hepatocyte ECHS1 half-lives 247.953
+# and 287.648 h (Mathieson et al., PMID 29449567, row 1366, gene-level).
+# Mean on a 10 min per T clock, replacing an illustrative 10 T lifetime.
+loss = 0.693147 / (267.8005 * 6 * T)
+# HSD17B10 has no row in that table. Unknown, so it keeps the 10 T value.
 parts: tuple[Component, ...] = (
     reaction,
-    *(part for enzyme in (echs1, active) for part in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume import balances initial enzyme loss."),
-        degradation(enzyme, 0.1 / T, source="Illustrative lifetime 10 T."),
-    )),
+    synthesis(echs1, loss * (1 * U), source="Assume import balances initial enzyme loss."),
+    degradation(echs1, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1366."),
+    synthesis(active, 0.1 * U / T, source="Assume import balances initial enzyme loss."),
+    degradation(active, 0.1 / T, source="Illustrative lifetime 10 T."),
 )
 # Synthetic equal enzyme stocks, products enter only through this pulse.
 start: dict[Stock, Quantity] = {echs1: 1 * U, active: 1 * U, hydroxy: 0 * U, keto: 0 * U}

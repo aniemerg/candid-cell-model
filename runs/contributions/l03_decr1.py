@@ -52,8 +52,10 @@ parts: tuple[Component, ...] = (
               radical=ref.radical).named("lcad_n6_c10"),
     DieneReturn(reductase=active, isomerase=eci1, diene=diene, three=three,
                 two=target, donor=nadph, spent=nadp).named("decr1_dienereturn"),
-    synthesis(active, 0.05 * U / T, source="Assume balanced unit matrix DECR1 delivery."),
-    degradation(active, 0.05 / T, source="Borrow ECI1 20 T lifetime."),
+    # Non-dividing hepatocyte DECR1 half-lives 212.985 and 236.999 h,
+    # PMID 29449567 row 1198, mean on a 10 min per T clock.
+    synthesis(active, 0.693147 / (224.992 * 6 * T) * (1 * U), source="Assume balanced unit matrix DECR1 delivery."),
+    degradation(active, 0.693147 / (224.992 * 6 * T), source="Measured hepatocyte half-life, PMID 29449567 row 1198."),
 )
 # C12 to trans-2 C10 yields C2, NADH and two ETF radicals but
 # draws one NADPH from the same pool as matrix GSR.

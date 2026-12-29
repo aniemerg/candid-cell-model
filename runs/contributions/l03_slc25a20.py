@@ -40,11 +40,17 @@ vlcad = cell.stock(matrix, "active_vlcad", U)
 enoyl = cell.stock(matrix, "trans_2_hexadecenoyl_coa", U)
 oxidation = LongChainOxidation(active=vlcad, donor=acyl_m, product=enoyl,
                                acceptor=oxidized, reduced=radical)
+# Measured: non-dividing primary human hepatocyte ACADVL half-lives 59.918
+# and 62.643 h (Mathieson et al., PMID 29449567, row 48, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 20 T lifetime.
+loss = 0.693147 / (61.2805 * 6 * T)
+# SLC25A20 489.811 and 527.275 h, same source, row 4401.
+carrier_loss = 0.693147 / (508.543 * 6 * T)
 # TIMM9-mediated insertion now supplies the carrier from its precursor.
 parts: tuple[Component, ...] = (
     oxidation,
-    synthesis(vlcad, 0.05 * U / T, source="Assume balanced VLCAD delivery."),
-    degradation(vlcad, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime."),
-    degradation(carrier, 0.05 / T, source="Assume 20 T residence after insertion."),
+    synthesis(vlcad, loss * (1 * U), source="Assume balanced VLCAD delivery."),
+    degradation(vlcad, loss, source="Measured hepatocyte half-life, PMID 29449567 row 48."),
+    degradation(carrier, carrier_loss, source="Measured hepatocyte half-life, PMID 29449567 row 4401."),
 )
 start: dict[Stock, Quantity] = {vlcad: 1 * U, enoyl: 0 * U}
