@@ -7,7 +7,7 @@ presequence removal and three beta chains per F1 assembly.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, move, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l03_alas1_promoter import beta
-from runs.contributions.l03_mpp_beta import incoming
+from runs.contributions.l03_beta_import import presented
 from runs.contributions.l03_tfam_promoter import nrf1
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -17,8 +17,8 @@ class RespiratoryTarget(Component):
     source = (
         "One NRF1 dimer and PGC-1 beta per promoter. Borrow ALAS1 "
         "unit encounter, turnover and expression scales. Assume "
-        "permissive polymerase and export. Pool TOM and TIM transit "
-        "into a one T delay with permissive potential and ATP."
+        "permissive polymerase and export. Assume cytosolic targeting "
+        "takes one T before capture by TOM."
     )
     factor: Stock = reads_amount(U)
     coactivator: Stock = reads_amount(U)
@@ -47,7 +47,7 @@ message, inactive, engaged, precursor = (
 )
 parts: tuple[Component, ...] = (
     RespiratoryTarget(factor=nrf1, coactivator=beta, locus=locus, bound=bound,
-                      message=message, precursor=precursor, imported=incoming),
+                      message=message, precursor=precursor, imported=presented),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_atp5f1b"),
     tr.MessageDecay(message=message, inactive=inactive).named("atp5f1b_decay"),
 )
