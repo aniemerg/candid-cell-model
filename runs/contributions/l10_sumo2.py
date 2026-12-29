@@ -41,5 +41,9 @@ charging = SumoTwoCharging(e1=e1, thioester=loaded, sumo=mature, ubc9=free,
                            loaded=charged, atp=atp_c, amp=amp, ppi=ppi)
 pause = SumoTwoPause(receptor=bound, marked=paused, donor=charged, discharged=free,
                      sumo=mature, protease=senp6)
-parts: tuple[Component, ...] = (charging, pause, Access(pool=free).named("free_ubc9_access"))
+# Owner policy for mature SUMO2, which chain initiation (l06_kiaa1586) also draws on.
+parts: tuple[Component, ...] = (
+    charging, pause, Access(pool=free).named("free_ubc9_access"),
+    Access(pool=mature).named("mature_sumo2_access"),
+)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (mature, loaded, charged, paused)}
