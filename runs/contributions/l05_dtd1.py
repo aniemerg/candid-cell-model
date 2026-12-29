@@ -16,6 +16,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l06_aars1 import amp, ppi
 from runs.contributions.l10_exchange import atp_c
 
 
@@ -52,8 +53,6 @@ free = cell.stock(cytosol, "free_trna_tyr", U)
 d_tyr = cell.stock(cytosol, "d_tyrosine", U)
 l_tyr = cell.stock(cytosol, "l_tyrosine", U)
 charged = cell.stock(cytosol, "l_tyr_trna_tyr", U)
-amp = cell.stock(cytosol, "amp", U)
-ppi = cell.stock(cytosol, "pyrophosphate", U)
 editing = TyrEditing(editor=dtd1, ligase=yars1, error=error, free=free, d_tyr=d_tyr,
                      l_tyr=l_tyr, charged=charged, atp=atp_c, amp=amp, ppi=ppi)
 parts: tuple[Component, ...] = (editing, *(
@@ -64,5 +63,5 @@ parts: tuple[Component, ...] = (editing, *(
 ))
 start: dict[Stock, Quantity] = {
     dtd1: 0.25 * U, yars1: 0.25 * U, error: 0 * U, free: 0 * U, d_tyr: 0 * U,
-    l_tyr: 1 * U, charged: 0 * U, amp: 0 * U, ppi: 0 * U,
+    l_tyr: 1 * U, charged: 0 * U,
 }
