@@ -49,5 +49,9 @@ parts: tuple[Component, ...] = (
     degradation(chain, 0.1 / T, source="Assume 10 T unbound lifetime."),
     Nab2Mask(repressor=chain, exposed=bound, masked=masked).named("nab2_feedback"),
     Nab2Mask(repressor=chain, exposed=n.exposed, masked=reporter).named("nab2_ep300_mask"),
-    *(RemodelerAccess(pool=s).named(f"nab2_access_{i}") for i, s in enumerate((bound, chain))),
+    # The vacant site cohort is now requested by EGR1 here and by EGR2 in
+    # l07_egr2_nab2, following PMID 20506119, which finds EGR1, EGR2 and EGR3
+    # activating NAB2 through similar cis-regulatory elements. Its one
+    # allocation policy belongs here, with its declaration and start.
+    *(RemodelerAccess(pool=s).named(f"nab2_access_{i}") for i, s in enumerate((bound, chain, site))),
 )
