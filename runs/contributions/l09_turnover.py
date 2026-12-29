@@ -32,7 +32,7 @@ class Capture(Component):
     free: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     eligibility = parameter(0, nonnegative=True)
-    encounter = parameter(1 / (U * T), nonnegative=True)
+    encounter = parameter(0.5 / (U * T), nonnegative=True)
     commit = cycle(
         rate=eligibility * encounter * protein * free,
         per_cycle=[spend(1, protein), spend(1, free), form(1, bound)],
@@ -64,7 +64,6 @@ actb_products = cell.stock(cytosol, "actb_peptide_equivalents", U)
 capture = Capture(protein=actb_protein, free=free, bound=actb_bound).named("capture_actb")
 process = Process(bound=actb_bound, free=free, products=actb_products).named("process_actb")
 parts: tuple[Component, ...] = (
-    Access(pool=actb_protein).named("monomer_access"),
     Access(pool=free).named("proteasome_access"),
     capture, process,
 )
