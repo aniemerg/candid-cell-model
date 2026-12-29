@@ -14,6 +14,7 @@ from cellmodel import (
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l03_rars2 import ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell, nucleus
@@ -127,10 +128,13 @@ translation = tr.Translation(
 decay = tr.MessageDecay(message=message, inactive=inactive).named("polrmt_decay")
 parts: tuple[Component, ...] = (
     route, expression, translation, decay,
+    # Free MRPL12 is drawn by POLRMT and by its loss in l03_mrpl12_import,
+    # which also supplies it from a cytosolic precursor.
+    Access(pool=mrpl12).named("nonribosomal_mrpl12_access"),
     synthesis(active, 0.05 * U / T, source="Assume balanced carrier arrival at 1 U."),
     degradation(active, 0.05 / T, source="Illustrative 20 T carrier lifetime."),
     degradation(polrmt, 0.05 / T, source="Retain 20 T POLRMT lifetime with explicit replacement."),
 )
 # Pre-existing polymerase can decline while new transcripts mature.
 start: dict[Stock, Quantity] = {active: 1 * U, polrmt: 1 * U, ctp_m: 0 * U, cmp_m: 1 * U, ends: 1 * U, extended: 0 * U, nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U}
-start.update({mrpl12: 0 * U, occupied: 0 * U})
+start.update({mrpl12: 0.1 * U, occupied: 0 * U})
