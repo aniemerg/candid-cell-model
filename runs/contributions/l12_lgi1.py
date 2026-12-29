@@ -33,6 +33,8 @@ parts: tuple[Component, ...] = (
     ReceptorContact(scaffold=receptor, partner=ligand, assembled=pair).named("adam22_lgi1"),
     ReceptorContact(scaffold=pair, partner=ampa.retained, assembled=anchored,
                     release=0.25 / T).named("adam22_ampa_retention"),
+    # LGI1 here and LGI4 in l02_lgi4_adam22 both draw on free ADAM22.
+    Access(pool=receptor).named("surface_adam22_access"),
     Access(pool=pair).named("lgi1_adam22_access"),
     Access(pool=ampa.retained).named("dlg4_gamma8_ampa_access"),
     ampa.LocalGlua2(receptors=anchored, ligand=ampa.outside, bath=ampa.sodium_out,
