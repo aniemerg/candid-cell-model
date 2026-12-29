@@ -69,6 +69,6 @@ parts: tuple[Component, ...] = (
                  internal=entered, recycled=recycled),
     DirectSelection(surface=bound, pit=neck, captured=captured, internal=entered, membrane=bud,
                     patch=coated, epsin=membrane, coat=lattice, adaptor=amph, team=dynamin,
-                    donor=gtp, released=gdp, pi=phosphate_c),
+                    donor=gtp, released=gdp, pi=phosphate_c).named("vamp8_entry"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (loaded, outside, cis, surface, bound, captured, entered, recycled)}
