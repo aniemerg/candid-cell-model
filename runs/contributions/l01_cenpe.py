@@ -8,7 +8,6 @@ for earlier corona assembly stays implicit in that baseline route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_knl import kmn, attached
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_dynactin import dynactin
@@ -49,7 +48,6 @@ motor = cell.stock(cytosol, "active_cenpe_teams", U)
 parts: tuple[Component, ...] = (
     CenpeCongression(motor=motor, unengaged=kmn, engaged=attached, scaffold=dynactin,
                      tyr=lattice, detyr=trimmed, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    Access(pool=kmn).named("kmn_corona_access"),
     synthesis(motor, 0 * U / T, source="Optional prometaphase motor team availability."),
     degradation(motor, 0.05 / T, source="Assume 20 T active lifetime across attachment pulse."),
 )
