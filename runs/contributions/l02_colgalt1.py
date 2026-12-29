@@ -10,8 +10,9 @@ Either glycosylation can be skipped before the P3H2 window.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share,
 )
-from runs.contributions.l02_plod3 import active as lh3, hyl
-from runs.contributions.l02_uggt2 import donor as glucose, udp
+from runs.contributions.l02_plod3 import hyl
+from runs.contributions.l02_uggt2 import udp
+from runs.contributions.l02_lh3_donor import loaded, spent
 from runs.contributions.l03_collagen_iv import collagen
 from runs.contributions.l05_ugt8 import donor as galactose
 from runs.contributions.l08_p3h2 import nascent
@@ -28,16 +29,16 @@ class HydroxylysineProcessing(Component):
         "glucose step and allow both routes unit demand before sharing."
     )
     enzyme: Stock = reads_amount(U)
-    lh3: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     hyl: Stock = reads_amount(U)
     gal_hyl: Stock = reads_amount(U)
     nascent: Stock = reads_amount(U)
     gal: Stock = reads_amount(U)
-    glc: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
     udp: Stock = reads_amount(U)
     half = parameter((18.7 / 20) * U, within=(0.001, 1000))
     first = parameter(1 / (U * T), nonnegative=True)
-    second = parameter(0.5 / (U * U * T), nonnegative=True)
+    second = parameter(1 / (U * T), nonnegative=True)
     folding = parameter(0.5 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     donor_access = share(gal, capacity=limit * gal, grant=proportional)
@@ -45,16 +46,16 @@ class HydroxylysineProcessing(Component):
     intermediate_access = share(gal_hyl, capacity=limit * gal_hyl, grant=proportional)
     galactosylate = cycle(rate=first * enzyme * hyl * gal / (half + gal),
                           per_cycle=[move(1, hyl, gal_hyl), move(1, gal, udp)], publish_extent=True)
-    glucosylate = cycle(rate=second * lh3 * gal_hyl * glc,
-                        per_cycle=[move(1, gal_hyl, nascent), move(1, glc, udp)], publish_extent=True)
+    glucosylate = cycle(rate=second * loaded * gal_hyl,
+                        per_cycle=[move(1, gal_hyl, nascent), move(1, loaded, spent)], publish_extent=True)
     skip_both = flow(source=hyl, target=nascent, rate=folding * hyl)
     skip_second = flow(source=gal_hyl, target=nascent, rate=folding * gal_hyl)
 
 
 active = collagen("er_active_colgalt1")
 gal_hyl = collagen("er_early_alpha5_gal_hyl")
-route = HydroxylysineProcessing(enzyme=active, lh3=lh3, hyl=hyl, gal_hyl=gal_hyl,
-                                nascent=nascent, gal=galactose, glc=glucose, udp=udp)
+route = HydroxylysineProcessing(enzyme=active, loaded=loaded, hyl=hyl, gal_hyl=gal_hyl,
+                                nascent=nascent, gal=galactose, spent=spent, udp=udp)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Assume steady ER maturation at 1 U."),
@@ -62,5 +63,5 @@ parts: tuple[Component, ...] = (
 )
 # At fixed early chain and UDP-sugar inputs vary active COLGALT1.
 # Compare UGT8 transfer and P3H2 substrate arrival. Include Hyl and
-# Gal-Hyl in chain totals. Released UDP counts both addition extents.
+# Gal-Hyl in chain totals. Include LH3-bound UDP in release totals.
 start: dict[Stock, Quantity] = {active: 1 * U, gal_hyl: 0 * U}

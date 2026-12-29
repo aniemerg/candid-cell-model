@@ -14,8 +14,8 @@ from cellmodel import (
 from runs.contributions.l02_col10a1 import folded
 from runs.contributions.l02_colgalt1 import active as first
 from runs.contributions.l02_colgalt2 import active as second
-from runs.contributions.l02_plod3 import active as lh3
-from runs.contributions.l02_uggt2 import donor as glucose, udp
+from runs.contributions.l02_uggt2 import udp
+from runs.contributions.l02_lh3_donor import loaded, spent
 from runs.contributions.l05_ugt8 import donor as galactose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -57,17 +57,16 @@ class TypeXCompletion(Component):
         "both unit demands for the earlier Hyl site. Lump remaining "
         "folding into completion for the doubly modified cohort."
     )
-    enzyme: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    donor: Stock = reads_amount(U)
-    udp: Stock = reads_amount(U)
-    activity = parameter(0.5 / (U * U * T), nonnegative=True)
+    spent: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(site, capacity=limit * site, grant=proportional)
-    complete = cycle(rate=activity * enzyme * donor * intermediate,
-                     per_cycle=[move(1, intermediate, product), move(1, donor, udp)],
+    complete = cycle(rate=activity * loaded * intermediate,
+                     per_cycle=[move(1, intermediate, product), move(1, loaded, spent)],
                      publish_extent=True)
 
 
@@ -79,8 +78,8 @@ shared = dict(site=site, donor=galactose, udp=udp, product=intermediate)
 parts: tuple[Component, ...] = (
     CollagenCapture(free=first, held=bound1, **shared).named("col10a1_colgalt1"),
     CollagenCapture(free=second, held=bound2, half=(33.5 / 20) * U, **shared).named("col10a1_colgalt2"),
-    TypeXCompletion(enzyme=lh3, site=site, intermediate=intermediate, product=folded,
-                    donor=glucose, udp=udp),
+    TypeXCompletion(loaded=loaded, site=site, intermediate=intermediate, product=folded,
+                    spent=spent),
 )
 # At fixed type X Hyl vary coexpressed COLGALT2 and compare free
 # COLGALT1 for type IV and X arrival in cartilage. Include each held
