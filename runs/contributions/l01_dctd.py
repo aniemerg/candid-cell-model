@@ -54,6 +54,35 @@ class ThymidineKinaseStep(Component):
     )
 
 
+class ThymidylateKinase(Component):
+    source = (
+        "R-HSA-73635, P23919. Lee and Cheng 1977 J Biol Chem 252:5686 "
+        "(PMID 18469), enzyme purified from human leukemic blasts: "
+        "sequential mechanism, dTMP the only preferred acceptor, and "
+        "dTTP competing with both substrates with measured Ki 0.75 mM. "
+        "Keep the dilute 1/(U² T) transfer of ThymidineKinaseStep, so "
+        "nothing changes without dTTP. Add the end-product term for "
+        "dilute substrates. Borrow 100 micromolar per U from "
+        "l11_nt5c3a and l10_prps2, giving 7.5 U. The measured Km of "
+        "0.25 mM MgATP and 40 micromolar dTMP are not applied. "
+        "Saturation would change the unit-input rate other routes "
+        "were matched to. l10_dtymk_return carries the same term."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    inhibitor: Stock = reads_amount(U)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    half_inhibition = parameter(7.5 * U, within=(0.001, 1000))
+    transfer = cycle(
+        rate=activity * enzyme * substrate * atp / (1 + inhibitor / half_inhibition),
+        per_cycle=[spend(1, substrate), spend(1, atp), form(1, product), form(1, adp)],
+        publish_extent=True,
+    )
+
+
 dctd = cell.stock(cytosol, "active_dctd_hexamer", U)
 dtymk = cell.stock(cytosol, "active_dtymk", U)
 dcmp = cell.stock(cytosol, "dcmp", U)
@@ -62,7 +91,8 @@ dtdp = cell.stock(cytosol, "dtdp", U)
 dttp = cell.stock(cytosol, "dttp", U)
 deamination = CytidylateEditing(enzyme=dctd, substrate=dcmp, product=dump,
                                 activator=dctp, inhibitor=dttp, ammonium=released)
-first = ThymidineKinaseStep(enzyme=dtymk, substrate=dtmp, product=dtdp, atp=atp_c, adp=adp_c).named("dtymk")
+first = ThymidylateKinase(enzyme=dtymk, substrate=dtmp, product=dtdp, atp=atp_c, adp=adp_c,
+                          inhibitor=dttp).named("dtymk")
 second = ThymidineKinaseStep(enzyme=kinase, substrate=dtdp, product=dttp, atp=atp_c, adp=adp_c).named("ndpk_dtdp")
 parts: tuple[Component, ...] = (
     deamination, first, second,
