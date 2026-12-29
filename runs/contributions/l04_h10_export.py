@@ -39,7 +39,7 @@ class H10Export(Component):
     inactive: Stock = reads_amount(U)
     # R-HSA-77594. Resolve the CBC and CPSF occupancy of mature
     # cargo, treating their rapid capture as an effective packaging
-    # step. Use CPSF73 machinery as a proxy for one complete CPSF.
+    # step. One complete CPSF remains occupied until docking.
     # The nuclear pore face releases both factors before passage.
     packaging = parameter(1 / (U * U * T), nonnegative=True)
     passage = parameter(1 / (U * T), nonnegative=True)
@@ -83,7 +83,7 @@ engaged = cell.stock(cytosol, "h1_0_ribosomes", U)
 protein = cell.stock(cytosol, "soluble_h1_0", U)
 parts: tuple[Component, ...] = (
     Access(pool=processing.enzyme).named("cpsf73_access"),
-    H10Export(cbc=cap.free, cpsf=processing.enzyme, packaged=packaged, docked=docked,
+    H10Export(cbc=cap.free, cpsf=processing.complete, packaged=packaged, docked=docked,
               resident=npc.resident, primed=npc.primed, message=message, receptor=tap.pair, scaffold=trex.free, pore=pore,
               factor=factor, template=template, inactive=inactive),
     tr.Translation(message=template, free=tr.free, engaged=engaged,

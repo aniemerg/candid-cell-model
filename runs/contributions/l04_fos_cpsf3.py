@@ -2,7 +2,7 @@
 
 R-HSA-9970141 models core CPA recruitment to a capped A complex.
 Pool prior capping and early spliceosome assembly into formation
-of a CBC and U2-bearing precursor. Use one CPSF73-containing unit,
+of a CBC and U2-bearing precursor. Use one assembled CPSF unit,
 one CPSF6-containing CFIm and implicit CstF per CPA. Other splice
 factors are buffered. Fold splice completion, CBC exchange and
 recycling into cleavage. Include each reserved factor in its total.
@@ -68,7 +68,7 @@ fragment = cell.stock(nucleus, "fos_downstream_fragment", U)
 primer = cell.stock(nucleus, "fos_distal_a10", U)
 ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
-    DistalCleavage(enzyme=processing.enzyme, factor=rbbp6, precursor=locus.rna,
+    DistalCleavage(enzyme=processing.complete, factor=rbbp6, precursor=locus.rna,
                    cbc=cap.free, u2=splice.free_u2, early=early, assembled=assembled,
                    cfii=dimer, cfim=processing.cfim, cleaved=cleaved, fragment=fragment),
     processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,

@@ -55,6 +55,7 @@ class EndProcessing(Component):
 
 
 cfim = cell.stock(nucleus, "cpsf6_cfim", U)
+complete = cell.stock(nucleus, "assembled_cpsf", U)
 enzyme = cell.stock(nucleus, "active_cpsf73_machinery", U)
 plain_ready = cell.stock(nucleus, "minor_plain_export_ready", U)
 marked_ready = cell.stock(nucleus, "minor_m6a_export_ready", U)
@@ -63,10 +64,10 @@ fragment = cell.stock(nucleus, "minor_downstream_fragments", U)
 plain_cut = cell.stock(nucleus, "minor_plain_cleaved", U)
 marked_cut = cell.stock(nucleus, "minor_m6a_cleaved", U)
 plain = EndProcessing(
-    enzyme=enzyme, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment, proximal=proximal,
+    enzyme=complete, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment, proximal=proximal,
 ).named("plain_end_processing")
 marked = EndProcessing(
-    enzyme=enzyme, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment, proximal=proximal,
+    enzyme=complete, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment, proximal=proximal,
 ).named("marked_end_processing")
 parts: tuple[Component, ...] = (
     plain, marked, Access(pool=wmm.tagged).named("marked_pas_access"),
@@ -141,3 +142,38 @@ class FragmentDisposal(Component):
 digested = cell.stock(nucleus, "minor_downstream_digested", U)
 parts += (FragmentDisposal(enzyme=xrn2, short_utr=proximal, long_utr=fragment, digested=digested),)
 start.update({proximal: 0 * U, digested: 0 * U})
+
+
+class CPSFAssembly(Component):
+    source = (
+        "R-HSA-9770560, PMID 25301781. Pair a recognition module "
+        "(CPSF1, CPSF4, FIP1L1, WDR33) with a Zn-loaded CPSF3:CPSF2 "
+        "cleavage unit. Assume one complement of each, symplekin "
+        "permissive. Borrow 1 T association at unit partners and 2 T "
+        "residence as for CF II. Hepatocyte subunit half-lives in hours "
+        "(PMID 29449567) do not specify complex lifetime in model T."
+    )
+    cleavage: Stock = reads_amount(U)
+    recognition: Stock = reads_amount(U)
+    assembled: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(0.5 / T, nonnegative=True)
+    assemble = cycle(
+        rate=binding * cleavage * recognition,
+        per_cycle=[spend(1, cleavage), spend(1, recognition), form(1, assembled)],
+        publish_extent=True,
+    )
+    dissociate = cycle(
+        rate=release * assembled,
+        per_cycle=[spend(1, assembled), form(1, cleavage), form(1, recognition)],
+    )
+
+
+# Only free cleavage units turn over. Histone U7 still uses this pool.
+# Count complete plus H1-0 and FOS-bound CPSF in both module balances.
+recognition = cell.stock(nucleus, "cpsf1_cpsf4_fip1l1_wdr33", U)
+parts += (
+    CPSFAssembly(cleavage=enzyme, recognition=recognition, assembled=complete),
+    Access(pool=complete).named("complete_cpsf_access"),
+)
+start.update({recognition: 1 * U, complete: 0 * U})
