@@ -39,6 +39,7 @@ parts: tuple[Component, ...] = (
     JrabContact(first=free, second=rab13, pair=reserved).named("jrab_rab13"),
     Access(pool=free).named("jrab_access"),
     Access(pool=ready).named("jrab_rab8_access"),
+    Access(pool=reserved).named("jrab_rab13_access"),
     Access(pool=internal).named("ajap1_cdh1_return_access"),
     JrabReturn(ready=ready, cargo=internal, loaded=loaded, surface=contact, switch=rab8, effector=free),
 )
