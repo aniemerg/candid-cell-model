@@ -19,6 +19,10 @@ class SirtInduction(ErrInduction):
         "Borrow ESRRA induced expression scales. Assume one T "
         "matrix precursor transit, sufficient transport capacity."
     )
+
+
+class BasalMessage(Component):
+    source = "Assume basal SIRT3 transcription independent of ERRalpha." 
     transcript: Stock = reads_amount(U)
     basal = parameter(0.025 * U / T, nonnegative=True)
     constitutive = flow(source=external("implicit_nucleotides"), target=transcript,
@@ -38,7 +42,8 @@ incoming, occupied, leader = (
 # Start empty to expose startup delay and competing demands.
 parts: tuple[Component, ...] = (
     SirtInduction(factor=receptor, coactivator=product, locus=locus, bound=bound,
-                  message=message, transcript=message, precursor=precursor, imported=incoming),
+                  message=message, precursor=precursor, imported=incoming),
+    BasalMessage(transcript=message),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_sirt3"),
     tr.MessageDecay(message=message, inactive=inactive).named("sirt3_decay"),
     BetaProcessing(enzyme=mpp, precursor=incoming, occupied=occupied, mature=sirt,
