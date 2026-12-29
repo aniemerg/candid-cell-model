@@ -2,9 +2,13 @@
 
 Compare LPCAT3 transfer with oleoyl PC formation and PNPLA6 hydrolysis
 at matched LPC supply. Count one C20 equivalent per new PC and one
-released CoA. Use l06_scd5 for allocation of shared LPC.
+released CoA. Use l06_scd5 for allocation of shared LPC. LPCAT2 and
+LPCAT3 draw from the same arachidonoyl-CoA and fill the same PC pool.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l12_pnpla6 import lpc
@@ -34,6 +38,9 @@ class ArachidonoylRemodeling(Component):
     released: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Borrow the illustrative 2/T access limit used for LPC in l06_scd5.
+    acyl_limit = parameter(2 / T, nonnegative=True)
+    acyl_access = share(acyl, capacity=acyl_limit * acyl, grant=proportional)
     desaturate = cycle(rate=activity * desaturase * precursor * donor,
                        per_cycle=[move(1, precursor, acyl), move(1, donor, spent)])
     acylate = cycle(rate=transfer * transferase * acyl * acceptor,
