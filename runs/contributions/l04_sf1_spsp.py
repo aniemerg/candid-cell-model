@@ -32,6 +32,7 @@ class ModifiedCommitment(Component):
     recognized: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     joint: Stock = reads_amount(U)
+    particle: Stock = reads_amount(U)
     relative = parameter(0.5, nonnegative=True)
     association = parameter(4 / (U * T), nonnegative=True)
     recruitment = parameter(2 / (U * T), nonnegative=True)
@@ -40,7 +41,7 @@ class ModifiedCommitment(Component):
         per_cycle=[spend(1, marked), move(1, recognized, bound)],
     )
     advance = cycle(
-        rate=recruitment * bound * (1 * U),
+        rate=recruitment * bound * (2 * U) * particle / (particle + 1 * U),
         per_cycle=[move(1, bound, joint), form(1, marked)],
         publish_extent=True,
     )
@@ -53,9 +54,9 @@ parts: tuple[Component, ...] = (
     SpspModification(enzyme=kinase.enzyme, free=early.sf1, marked=marked,
                      atp=kinase.atp_c, adp=kinase.adp_c),
     early.af.FactorAccess(available=marked).named("phospho_sf1_access"),
-    ModifiedCommitment(marked=marked, occupied=early.u1.actb_u1, recognized=early.actb_initial,
+    ModifiedCommitment(particle=early.af.free_u2, marked=marked, occupied=early.u1.actb_u1, recognized=early.actb_initial,
                        bound=actb, joint=early.af.actb_u2af).named("actb_psf1"),
-    ModifiedCommitment(marked=marked, occupied=early.u1.aldh2_u1, recognized=early.aldh2_initial,
+    ModifiedCommitment(particle=early.af.free_u2, marked=marked, occupied=early.u1.aldh2_u1, recognized=early.aldh2_initial,
                        bound=aldh2, joint=early.af.aldh2_u2af).named("aldh2_psf1"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, actb: 0 * U, aldh2: 0 * U}
