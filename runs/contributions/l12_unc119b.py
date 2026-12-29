@@ -6,9 +6,8 @@ on the ciliary side and allow rapid Pi exchange with cytosol.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l01_pde6d import switch, inactive
+from runs.contributions.l01_pde6d import switch
 from runs.contributions.l08_dynein2 import cilium
-from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -18,9 +17,7 @@ class CargoRelease(Component):
     source = (
         "Assume 1/T hazards at unit inputs as for PDE6D, sharing ARL3-GTP "
         "at two pool equivalents per T. Lump entry with capture and membrane "
-        "insertion with displacement. RP2 gates hydrolysis of bound GTP. "
-        "Assume rapid dissociation and carrier return, negligible basal "
-        "hydrolysis and buffered water. No additional free GTP charged."
+        "insertion with displacement. RP2 reset in l12_rp2. "
     )
     substrate: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
@@ -28,20 +25,14 @@ class CargoRelease(Component):
     membrane: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     busy: Stock = reads_amount(U)
-    inactive: Stock = reads_amount(U)
-    gap: Stock = reads_amount(U)
-    pi: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     access = share(active, capacity=limit * active, grant=proportional)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / (U * T), nonnegative=True)
-    hydrolysis = parameter(1 / (U * T), nonnegative=True)
     enter = cycle(rate=capture * substrate * carrier,
                   per_cycle=[spend(1, substrate), move(1, carrier, loaded)])
     deliver = cycle(rate=release * loaded * active,
                     per_cycle=[move(1, loaded, membrane), move(1, active, busy)], publish_extent=True)
-    reset = cycle(rate=hydrolysis * gap * busy,
-                  per_cycle=[move(1, busy, inactive), form(1, carrier), form(1, pi)], publish_extent=True)
 
 
 cargo = cell.stock(cytosol, "myristoylated_nphp3", U)
@@ -51,7 +42,7 @@ membrane = cell.stock(cilium, "membrane_nphp3", U)
 busy = cell.stock(cilium, "arl3_gtp_unc119b", U)
 rp2 = cell.stock(cilium, "available_rp2", U)
 delivery = CargoRelease(substrate=cargo, carrier=carrier, loaded=loaded, membrane=membrane,
-                        active=switch, busy=busy, inactive=inactive, gap=rp2, pi=phosphate_c)
+                        active=switch, busy=busy)
 parts: tuple[Component, ...] = (
     delivery,
     synthesis(rp2, 0.05 * U / T, source="Assume boundary delivery balances one active U."),
