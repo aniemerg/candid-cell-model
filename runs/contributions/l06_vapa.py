@@ -194,3 +194,11 @@ guide214, loaded214, ready214, bound214, route214 = guide_cohort(
     "mir214", "mir214_guide", pten_message, "pten", PtenOccupancy,
 )
 parts += (route214,)
+
+# Reactome 99 R-HSA-8944538, PMID 20388916. At matched PTEN and
+# loaded miR-17 vary available miR-22. Both use the same first-site
+# access ceiling. Reuse the illustrative miR-21 unit encounter rates.
+guide22, loaded22, ready22, bound22, route22 = guide_cohort(
+    "mir22", "mir22_guide", pten_message, "pten", PtenOccupancy,
+)
+parts += (route22,)
