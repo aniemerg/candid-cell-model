@@ -12,6 +12,7 @@ cofactor exchange on the same 1 T scale at unit p300.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, l04_nkx28 as sites, l07_auts2 as p, transcription as tx
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -50,6 +51,9 @@ active = cell.stock(nucleus, "rarb2_rar_rxr_p300", U)
 rna = cell.stock(nucleus, "rarb2_induced_rna", U)
 parts: tuple[Component, ...] = (
     ReceptorBinding(free=receptor, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
+    # The RARB2 element here and the CEBPE RARE of l07_cebpe_rare both
+    # draw the preassembled receptor, so its one policy sits here.
+    Access(pool=receptor).named("raralpha_rxralpha_access"),
     RetinoidResponse(occupied=bound, cofactor=p.p300, active=active),
     RARBTranscription(
         productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
