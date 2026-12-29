@@ -77,17 +77,19 @@ class LeucineRecovery(Component):
         "arginine and a forward gradient during cargo digestion. "
         "Use 1 U half-response since no lumen volume maps U to molarity. "
         "Assume unit carrier capacity of 1 U/T matching digestion. "
-        "Lysosomal glutamine competes for the site at equal half-response, "
-        "see l09_slc38a9_gln for its own export."
+        "Lysosomal glutamine and arginine compete for the site at equal "
+        "half-response; see l09_slc38a9_gln and l09_slc38a9_arg for their "
+        "own export."
     )
     carrier: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
     rival: Stock = reads_amount(U)
+    second_rival: Stock = reads_amount(U)
     cytosolic: Stock = reads_amount(U)
     half = parameter(1 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     export = flow(source=lumen, target=cytosolic,
-                  rate=turnover * carrier * lumen / (half + lumen + rival))
+                  rate=turnover * carrier * lumen / (half + lumen + rival + second_rival))
 
 
 lumen = cell.stock(lysosome, "free_leucine", U)
@@ -109,7 +111,8 @@ terminal = TerminalDigestion(incoming=delivered, acylated=acylated, accessible=a
                              products=products, thioesterase=ppt1, protease=protease)
 # Synthetic service times of 1 T at 1 U enzyme, faster than replacement.
 parts: tuple[Component, ...] = (
-    LeucineRecovery(carrier=carrier, lumen=lumen, rival=lysosomal_glutamine, cytosolic=leucine),
+    LeucineRecovery(carrier=carrier, lumen=lumen, rival=lysosomal_glutamine,
+                    second_rival=lysosomal_arginine, cytosolic=leucine),
     synthesis(carrier, 0.1 * U / T, source="Assume mature carrier delivery matching protease supply."),
     degradation(carrier, 0.1 / T, source="Borrow 10 T lysosomal protease lifetime."),
     terminal, Access(pool=delivered).named("lysosome_arrival_access"),

@@ -11,8 +11,8 @@ read) did report leucine efflux, which l09_ppt1 uses.
 The lysosomal glutamine pool of l05_snat7 had SNAT7 as its only exit.
 It now also leaves through the shared SLC38A9 pool into the cytosolic
 glutamine that feeds QARS1, and it competes with leucine for the
-carrier in l09_ppt1. Carrier tied up on TM4SF5 or Rag dimers is not
-available to either. At a glutamine pulse vary SLC38A9 and SNAT7 and
+carrier in l09_ppt1 and with the arginine of l09_slc38a9_arg. Carrier tied
+up on TM4SF5 or Rag dimers is available to none of the three. At a glutamine pulse vary SLC38A9 and SNAT7 and
 compare cytosolic glutamine, charged tRNA-Gln and leucine release.
 Lysosomal glutamine starts at zero, so the default cell is unchanged.
 Implemented, not executed.
@@ -21,7 +21,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l05_snat7 import lumen as stored, sodium
 from runs.contributions.l08_zinc import acid
-from runs.contributions.l09_ppt1 import carrier, lumen as leucine
+from runs.contributions.l09_ppt1 import carrier, lumen as leucine, lysosomal_arginine as arginine
 
 
 class GlutamineExport(Component):
@@ -37,6 +37,7 @@ class GlutamineExport(Component):
     carrier: Stock = reads_amount(U)
     stored: Stock = reads_amount(U)
     rival: Stock = reads_amount(U)
+    second_rival: Stock = reads_amount(U)
     sodium: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     cytosolic: Stock = reads_amount(U)
@@ -45,13 +46,14 @@ class GlutamineExport(Component):
     sodium_half = parameter(0.25 * U, within=(0.001, 1000))
     acid_half = parameter(1 * U, within=(0.001, 1000))
     export = flow(source=stored, target=cytosolic, rate=(
-        turnover * carrier * stored / (half + stored + rival)
+        turnover * carrier * stored / (half + stored + rival + second_rival)
         * sodium / (sodium_half + sodium) * acid / (acid_half + acid)
     ), publish_total=True)
 
 
 parts: tuple[Component, ...] = (
-    GlutamineExport(carrier=carrier, stored=stored, rival=leucine, sodium=sodium, acid=acid,
+    GlutamineExport(carrier=carrier, stored=stored, rival=leucine, second_rival=arginine,
+                    sodium=sodium, acid=acid,
                     cytosolic=glutamine).named("l09_slc38a9_glutamine_export"),
 )
 start: dict[Stock, Quantity] = {}
