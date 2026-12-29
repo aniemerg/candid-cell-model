@@ -9,6 +9,7 @@ charged UBE2D1, recycled on transfer.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_phf20l1 import exposed
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
 
@@ -42,6 +43,10 @@ parts: tuple[Component, ...] = (
     recruit,
     synthesis(enzyme, 0.1 * U / T, source="Assume delivery maintaining 1 U competent enzyme."),
     degradation(enzyme, 0.1 / T, source="Assume 10 T lifetime as for nuclear ligases."),
+    # Loss here and the SRA reading of hemimethylated DNA in
+    # l04_uhrf1_hemi both draw the active enzyme. Its one policy
+    # sits here with the owner; the H3 transfers only read it.
+    Access(pool=enzyme).named("active_uhrf1_access"),
 )
 # Sum all four tail states. Single + twice (dual + occupied) counts
 # donor expenditure. Include occupied in the intact DNMT1 balance.
