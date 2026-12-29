@@ -1,0 +1,67 @@
+"""R-HSA-5389849. Follow the human 28S pathway alongside monosome
+loading (PMC12265510). Assume mtIF3 departs as the 28S complex
+commits to leaderless mRNA and fMet-tRNA, before 39S joining.
+Choose mature 28S with MRPS2, MRPS27 and MRPS34 already present.
+Their individual hepatocyte lifetimes cannot set 28S availability.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_gtpbp6 import small, mature_large
+from runs.contributions.l03_mars2 import second
+from runs.contributions.l03_mto1 import gdp
+from runs.contributions.l03_mtif2 import active as mtif2, message
+from runs.contributions.l03_terminal_arg import waiting
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_respiration import phosphate
+from runs.contributions.l12_mocs1 import gtp
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class SmallSubunitInitiation(Component):
+    source = (
+        "Assume one each mtIF2 and mtIF3. Pool ligand recruitment "
+        "with mtIF3 departure. One GTP hydrolysis on productive joining. "
+        "Match monosome 1 T step times at unit inputs, buffered water and H+."
+    )
+    ssu: Stock = reads_amount(U)
+    lsu: Stock = reads_amount(U)
+    third: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    primed: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    mrna: Stock = reads_amount(U)
+    initiator: Stock = reads_amount(U)
+    ready: Stock = reads_amount(U)
+    gtp: Stock = reads_amount(U)
+    gdp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    k = parameter(1 / (U * T), nonnegative=True)
+    recruit = parameter(1 / (U * U * U * U * T), nonnegative=True)
+    bind = cycle(rate=k * ssu * third,
+                 per_cycle=[move(1, ssu, primed), spend(1, third)], publish_extent=True)
+    load = cycle(rate=recruit * primed * second * gtp * mrna * initiator,
+                 per_cycle=[move(1, primed, loaded), spend(1, second), spend(1, gtp),
+                            spend(1, mrna), spend(1, initiator), form(1, third)], publish_extent=True)
+    join = cycle(rate=k * loaded * lsu,
+                 per_cycle=[move(1, loaded, ready), spend(1, lsu), form(1, second),
+                            form(1, gdp), form(1, pi)], publish_extent=True)
+
+
+active = cell.stock(matrix, "active_mtif3", U)
+primed = cell.stock(matrix, "mtif3_28s", U)
+loaded = cell.stock(matrix, "mtif2_gtp_fmet_mrna_28s", U)
+parts: tuple[Component, ...] = (
+    SmallSubunitInitiation(ssu=small, lsu=mature_large, third=active, second=mtif2, primed=primed,
+                           loaded=loaded, mrna=message, initiator=second, ready=waiting,
+                           gtp=gtp, gdp=gdp, pi=phosphate),
+    Access(pool=active).named("mtif3_access"),
+    Access(pool=message).named("terminal_arg_message_access"),
+    Access(pool=second).named("fmet_f5c_access"),
+    synthesis(active, 0 * U / T, source="Optional mtIF3 cohort."),
+    degradation(active, 0.1 / T, source="Borrow free mtIF2 lifetime of 10 T."),
+)
+# Limit 39S at fixed mtIF3. Each loaded 28S withholds one mtIF2,
+# message and initiator from monosome loading until joining.
+start: dict[Stock, Quantity] = {active: 0 * U, primed: 0 * U, loaded: 0 * U}
