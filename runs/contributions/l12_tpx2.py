@@ -39,6 +39,7 @@ site = cell.stock(cytosol, "lattice_tpx2_augmin", U)
 branch = cell.stock(cytosol, "lattice_tpx2_augmin_gamma_ring", U)
 parts: tuple[Component, ...] = (
     Access(pool=partner).named("spindle_tpx2_access"),
+    Access(pool=augmin).named("spindle_augmin_access"),
     BranchSite(factor=partner, augmin=augmin, lattice=polymer, site=site),
     RingActivation(enzyme=site, gamma=gamma, occupied=branch, dimers=soluble,
                    lattice=polymer, gain=1).named("tpx2_branch_growth"),
