@@ -42,6 +42,8 @@ parts: tuple[Component, ...] = (
     SrfTransfer(enzyme=rsk, before=plain, after=marked, atp=elk.atp_c, adp=elk.adp_c),
     elk.RemodelerAccess(pool=plain).named("srf_plain_dimer_access"),
     elk.RemodelerAccess(pool=vacant).named("fos_empty_sre_access"),
+    # FOS element loading and EGR1 promoter loading (l04_egr1_sre) both draw marked dimers.
+    elk.RemodelerAccess(pool=marked).named("srf_s103p_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, plain, marked)}
 # Twofold association gain is assumed. Keep the existing 2 T residence.

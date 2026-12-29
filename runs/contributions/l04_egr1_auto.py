@@ -17,9 +17,9 @@ the EP300 reporter (l04_nab1). No EGR1 gene existed, so the loop was
 open.
 
 Model, for an optional stimulated context. Supply 0.001 U of
-responsive EGR1 promoter equivalents (zero by default), standing for
-a gene already driven by NGF signaling, which is not modeled. Open
-and EGR1-occupied promoters template EGR1 nuclear message. Mobile
+responsive EGR1 promoter equivalents (zero by default). Open and
+EGR1-occupied promoters template EGR1 nuclear message at a basal
+weight. Induced loading by marked CREB1 and SRF is in l04_egr1_sre. Mobile
 EGR1 occupies its own promoter. One NAB1 or one NAB2 then masks the
 occupied promoter, which stops templating until the mask leaves.
 
@@ -67,8 +67,8 @@ class OwnPromoterMask(one.EGRMask):
 class StimulatedOutput(Component):
     source = (
         "Assume open and EGR1-occupied promoters share the small Pol II "
-        "completion share of l04_mnt. The supplied cohort absorbs the "
-        "unmodeled NGF, ERK and SRF drive. Product is nuclear EGR1 RNA."
+        "completion share of l04_mnt as basal output. Induced output "
+        "is in l04_egr1_sre. Product is nuclear EGR1 RNA."
     )
     opened_gene: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
@@ -97,5 +97,7 @@ parts: tuple[Component, ...] = (
     # EGR1 release and both masks draw the occupied promoter, owned here.
     # Mobile EGR1, NAB2 and NAB1 keep their policies with their owners.
     RemodelerAccess(pool=occupied).named("l04_egr1_gene_egr1_access"),
+    # EGR1 binding and CREB1/SRF loading (l04_egr1_sre) both draw open promoters.
+    RemodelerAccess(pool=gene).named("l04_egr1_gene_responsive_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
