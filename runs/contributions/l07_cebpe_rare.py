@@ -51,9 +51,9 @@ of this gene. Message decay, ribosome loading and the 10 T free
 transcription factor lifetime are the standard ones this cell uses.
 
 What another component sees. The element draws the preassembled
-RARalpha:RXRalpha pair, whose one policy was added in its owner
-l04_rxra for this second drawer, so CEBPE and the RARB2 element of
-l04_rxra now compete for it; with more CEBPE occupancy, fewer RARB2
+RARalpha:RXRalpha pair, whose one policy sits with l10_rara_sumo2, so
+CEBPE, the RARB2 element of l04_rxra and that SUMO2 route now compete
+for it; with more CEBPE occupancy, fewer RARB2
 elements are filled, less p300 is recruited there and less RARB2 RNA is
 made. The gate reads the same all-trans retinoate that ALDH1A3
 produces and that the RARalpha SUMO2 route and PRAME read, so retinal
@@ -128,8 +128,8 @@ factor = cell.stock(nucleus, "free_cebpe", U)
 message, inactive, engaged = (cell.stock(cytosol, key, U) for key in (
     "cebpe_mrna", "cebpe_inactive_mrna", "cebpe_ribosomes",
 ))
-# The preassembled receptor keeps its one policy in l04_rxra, added
-# there for this second drawer, and all-trans retinoate keeps its
+# The preassembled receptor keeps its one policy in l10_rara_sumo2,
+# which shares it with the RARB2 element, and all-trans retinoate its
 # declaration in l10_aldh1a3 and is only read here. The occupied
 # element is drawn by receptor release alone, the message by its decay
 # and C/EBPepsilon by its loss, so none of those needs a policy. The
