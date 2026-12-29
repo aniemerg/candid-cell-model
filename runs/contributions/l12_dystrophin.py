@@ -8,6 +8,7 @@ l12_myo1a. Do not remove actin protomers from the polymer pool.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
 from runs.contributions.l02_sarcolemma import docked
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -35,6 +36,10 @@ class ActinAnchor(Component):
 linker = cell.stock(cytosol, "available_dystrophin", U)
 anchored = cell.stock(cytosol, "actin_anchored_dgc_laminin211", U)
 anchor = ActinAnchor(surface=docked, linker=linker, tracks=filament, anchored=anchored)
-parts: tuple[Component, ...] = (anchor,)
+# The available pool is spent by this anchor, by the 221, nidogen and
+# ligand variants, and by the synemin and keratin-19 routes, and is
+# supplied by l02_ank2_dmd. One policy for all of them, here.
+parts: tuple[Component, ...] = (anchor,
+                               Access(pool=linker).named("available_dystrophin_access"))
 # Include anchored in both DAG1 and laminin-211 totals.
 start: dict[Stock, Quantity] = {linker: 0 * U, anchored: 0 * U}
