@@ -64,6 +64,7 @@ held and endosomal states. Implemented, not exercised.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l08_lipc import docked
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_cm_retinyl import exported
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -100,5 +101,8 @@ held = cell.stock(cytosol, "sdc1_hs_lipc_apoe_retinyl_remnant", U)
 parts: tuple[Component, ...] = (
     ProteoglycanCapture(remnant=exported, docked=docked,
                         held=held).named("l08b_hspg_retinyl_remnant_capture"),
+    # Release above and the LRP uptake in l08b_lrp_remnant_uptake both
+    # draw the held complex, so it carries one policy here.
+    Access(pool=held).named("l08b_hspg_retinyl_remnant_access"),
 )
 start: dict[Stock, Quantity] = {held: 0 * U}
