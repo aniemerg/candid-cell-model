@@ -10,6 +10,7 @@ IDH3 makes NADH while IDH2 returns NADPH for P5CS and FDXR.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_p5cs import nadp, nadph
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_idh3 import isocitrate, alpha_ketoglutarate, co2
 from runs.expression_inventory import cytosol, matrix
 from runs.contributions.l03_tfam_import import matrix_delivery
@@ -83,6 +84,9 @@ parts: tuple[Component, ...] = (
     *delivery, Idh2Pair(chain=chain, dimer=active), reaction,
     synthesis(precursor, loss * (2 * U), source="Supply two precursors per basal dimer loss."),
     degradation(active, loss, source="Whole hepatocyte proxy above."),
+    # Loss above and the SIRT5-reversible succinylation in l03b_sirt5_idh2
+    # both draw on the active dimers, so the owner carries one policy.
+    Access(pool=active).named("active_idh2_dimer_access"),
 )
 # Compare NADPH supply at matched isocitrate with other PAM cargo.
 # Count chains en route plus free plus twice active and retired dimers.
