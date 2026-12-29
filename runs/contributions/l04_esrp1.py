@@ -1,7 +1,8 @@
 """Q6NXG1. Human cell studies in PMID 19285943 support ESRP1/2
-selection of epithelial FGFR2 IIIb versus IIIc. Represent only ESRP1
-on an optional responsive pulse with ESRP2 absent and basal splicing
-machinery buffered. Capture commits to IIIb. The alternative skips
+selection of epithelial FGFR2 IIIb versus IIIc. R-HSA-6803527.
+Allow either ESRP paralog to occupy the same responsive site.
+Compare single and mixed paralog pulses at fixed total input.
+Keep basal splicing machinery buffered. Capture commits to IIIb. The alternative skips
 IIIb and includes IIIc. Other isoforms and protein fates unresolved.
 
 Compare equal precursor inputs with 0 and 1 U ESRP1 for cytosolic
@@ -46,3 +47,19 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {s: 0 * U for s in (
     precursor, free, bound, iiib, iiic, loaded_b, loaded_c, message_b, message_c, inactive, inactive_c,
 )}
+
+
+# Match ESRP1 kinetics in the absence of comparative binding constants.
+# Reuse the committed path alone so the IIIc hazard remains single.
+from runs.contributions.l04_srrm1 import Coactivation
+
+free2 = cell.stock(nucleus, "free_esrp2", U)
+bound2 = cell.stock(nucleus, "esrp2_fgfr2", U)
+parts += (
+    splice.Access(pool=free2).named("esrp2_access"),
+    synthesis(free2, 0 * U / T, source="Optional epithelial ESRP2 input."),
+    degradation(free2, 0.05 / T, source="Assume 20 T free lifetime as for ESRP1."),
+    Coactivation(free=free2, pending=precursor, bound=bound2, ready=iiib,
+                 capture=1 / (U * T), release=1 / T).named("fgfr2_esrp2"),
+)
+start.update({free2: 0 * U, bound2: 0 * U})
