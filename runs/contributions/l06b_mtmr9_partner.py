@@ -136,14 +136,16 @@ parts: tuple[Component, ...] = (
         "the assembly above this holds the complex at the 1 U its removed "
         "effective supply held it at in l03_mtmr6."
     )),
-    synthesis(mtmr9, 0.15 * U / T, source=(
-        "Solved from the same balance, now for two assemblies: the MTMR8 "
-        "arm in l06b_mtmr8_mtmr9 draws on this same adaptor, which took "
-        "the rate from 0.10 to 0.15 U/T so both complexes still sit at "
+    synthesis(mtmr9, 0.20 * U / T, source=(
+        "Solved from the same balance, now for three assemblies: the MTMR8 "
+        "arm in l06b_mtmr8_mtmr9 and the soluble MTMR7 arm in "
+        "l10_mtmr7_soluble both draw on this same adaptor. The rate went "
+        "from 0.10 to 0.15 U/T when MTMR8 arrived and from 0.15 to "
+        "0.20 U/T when MTMR7 did, so all three complexes still sit near "
         "1 U. MTMR9 is a pseudophosphatase, so this supply stands for "
         "translation and arrival only, with no catalytic maturation to "
-        "absorb. Adding a third partner, MTMR7, would raise it again; the "
-        "point of one owner is that the rate is solved in one place."
+        "absorb. A fourth partner would raise it again; the point of one "
+        "owner is that the rate is solved in one place."
     )),
     degradation(mtmr6, 0.2 / T, source=(
         "PMID 19038970 measured stabilisation of MTMR6 by MTMR9 but no "
