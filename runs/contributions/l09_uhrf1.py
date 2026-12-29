@@ -4,13 +4,11 @@ R03 Q96T88 GO:0140234 and GO:0140248. Mol Cell 2017 PII
 S1097276517307153 resolves DNMT1 RFTS recognition of H3-K18Ub/K23Ub.
 Track an independent K18/K23 state on a subset of H3 tails, leaving K27
 unchanged. K23-first ordering is an assumption. Each event spends one
-effective donor package, here representing one transfer, without equating
-the molecular cost to that of a degradative chain.
+charged UBE2D1, recycled on transfer.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_phf20l1 import exposed
-from runs.contributions.l09_spop import nuclear_donor, Tagging
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
 
@@ -38,13 +36,10 @@ tail = cell.stock(nucleus, "h3_k18_k23_available", U)
 single = cell.stock(nucleus, "h3_k23ub", U)
 dual = cell.stock(nucleus, "h3_k18ub_k23ub", U)
 occupied = cell.stock(nucleus, "h3_two_ub_dnmt1", U)
-# Use the same low-load encounter law for both sites. Each active
-# UHRF1 equivalent already includes permissive chromatin recruitment.
-first = Tagging(ligase=enzyme, donor=nuclear_donor, client=tail, tagged=single).named("h3_k23_transfer")
-second = Tagging(ligase=enzyme, donor=nuclear_donor, client=single, tagged=dual).named("h3_k18_transfer")
+# Both transfers are supplied explicitly by l09_ube2d1.
 recruit = Recruitment(marked=dual, reader=exposed, occupied=occupied)
 parts: tuple[Component, ...] = (
-    first, second, recruit,
+    recruit,
     synthesis(enzyme, 0.1 * U / T, source="Assume delivery maintaining 1 U competent enzyme."),
     degradation(enzyme, 0.1 / T, source="Assume 10 T lifetime as for nuclear ligases."),
 )
