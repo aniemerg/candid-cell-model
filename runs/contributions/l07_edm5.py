@@ -16,6 +16,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_gmnc import GemininInhibition, gmnn
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_tap73 import pair
+from runs.contributions import l07_tap73 as feedback
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -37,3 +38,17 @@ parts: tuple[Component, ...] = (
       for s in (pair, m.factor, assembled, gmnn, m.vacant)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (assembled, masked, bound)}
+
+# R-HSA-9960764. Select the E2F5 option at the same TP73 site.
+# PMID 27257214 supports the multicilin input. Borrow E2F4 kinetics
+# without assuming measured equivalence. Every occupied site here
+# sequesters one EDM5 away from DEUP1 or geminin. All three promoter
+# inputs use the same translation, assembly and feedback mechanisms.
+p73_bound = cell.stock(nucleus, "tap73_promoter_mcidas_e2f5_dp1", U)
+start[p73_bound] = 0 * U
+parts += (
+    feedback.AirwayDock(free=assembled, vacant=feedback.site, bound=p73_bound,
+                        opened=ac.opened, closed=ac.closed).named("edm5_tap73_binding"),
+    feedback.AirwayOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+                          available=p73_bound, message=feedback.message).named("edm5_tap73_output"),
+)
