@@ -24,7 +24,11 @@ same pool its CPX-6194 junction route draws on, so PAR3 that holds
 TIAM1 is not available to assemble with PARD6G-PRKCI. The two
 directions reported for this pair, PAR3 inhibiting TIAM1 and TIAM1
 supporting junction assembly, therefore meet in one finite scaffold
-pool here. Implemented here, not run.
+pool here. That pool's ceiling is already declared by
+l12_mark2.PolarityExclusion, which marks the same cortical cohort, so
+this capture adds no policy of its own and is granted under that one.
+The PIP2-docked TIAM1 cohort had no policy, so its owner l01_tiam1
+declares one. Implemented here, not run.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend,
