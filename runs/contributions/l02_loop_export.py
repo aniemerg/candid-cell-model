@@ -13,6 +13,7 @@ from runs.contributions.l02_loop_ganab import g0 as deglucosylated
 from runs.contributions.l02_man1b1 import MannoseCut, golgi_sugar, man1b1
 from runs.contributions.l02_mgat1 import m5
 from runs.contributions.l03_dystroglycan import golgi_stock
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -43,6 +44,8 @@ parts: tuple[Component, ...] = (
     Budding(cargo=deglucosylated, capacity=free, loaded=loaded, outbound=outbound,
             arrived=nine).named("folded_loop_export"),
     MannoseCut(enzyme=man1b1, substrate=nine, product=eight, mannose=golgi_sugar).named("loop_m9_cut"),
+    # MAN1B1 here and MAN1C1 in l02_man1c1 both draw on Golgi Man9.
+    Access(pool=nine).named("loop_m9_partition"),
     CisGolgiMannose(enzyme=active, substrate=eight, product=m5, sugar=golgi_sugar),
     synthesis(active, 0.05 * U / T, source="Assume unit steady enzyme like MGAT1."),
     degradation(active, 0.05 / T, source="Borrow MGAT1 mean lifetime of 20 T."),

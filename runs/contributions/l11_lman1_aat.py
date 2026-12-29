@@ -11,6 +11,7 @@ from runs.contributions.l02_mgat1 import GnTOne, active as mgat1, stored, lumen,
 from runs.contributions.l02_mgat2 import GnTII, hydrolase, active as mgat2
 from runs.contributions.l02_fut8_sort import bare
 from runs.contributions.l03_dystroglycan import golgi_stock
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -63,6 +64,8 @@ parts: tuple[Component, ...] = (
     forward.Budding(cargo=bound, capacity=forward.free, loaded=loaded,
                     outbound=outbound, arrived=arrived).named("serpina1_export"),
     MannoseCut(enzyme=man1b1, substrate=nine, product=eight, mannose=golgi_sugar).named("aat_man1b1"),
+    # MAN1B1 here and MAN1C1 in l02_man1c1 both draw on Golgi Man9.
+    Access(pool=nine).named("serpina1_m9_partition"),
     CisGolgiMannose(enzyme=man1a1, substrate=eight, product=five, sugar=golgi_sugar).named("aat_man1a1"),
     GnTOne(enzyme=mgat1, manganese=stored, donor=lumen, site=five, product=primed, released=udp).named("aat_mgat1"),
     AatMedialTrim(enzyme=hydrolase, five=primed, four=held, three=three, sugar=golgi_sugar),
