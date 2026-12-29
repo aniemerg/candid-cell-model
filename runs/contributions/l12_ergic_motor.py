@@ -68,6 +68,8 @@ parts: tuple[Component, ...] = (
                   destination=golgi, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=released).named("ergic_proctsz_access"),
     Access(pool=coated).named("ergic_ank3_access"),
+    # Direct fusion here and matrix tethering in l11_copi_cis_tether both draw on arrivals.
+    Access(pool=arrived).named("cis_docked_proctsz_access"),
 )
 # Compare empty LMAN1 return and BICD2 transport across ANK3 pulses.
 # Only moving holds dynein and dynactin. Both coated forms hold COPI.
