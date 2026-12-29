@@ -14,6 +14,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l03_porcn as er
 from runs.contributions.l06_wnt16 import outside as external_wnt16
 from runs.contributions.l06_wnt2 import outside as external_wnt2
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -61,7 +62,14 @@ def _route(label: str, outside: Stock) -> tuple[tuple[Stock, ...], tuple[Compone
 
 _wnt16_states, _wnt16_parts = _route("wnt16", external_wnt16)
 _wnt2_states, _wnt2_parts = _route("wnt2", external_wnt2)
-parts: tuple[Component, ...] = _wnt16_parts + _wnt2_parts
+# Golgi WLS-bound forms. Ligand release with WLS return and the exosome
+# diversion of l11b_wnt_exosome_ykt6 both draw on each, so the owner carries
+# their one allocation policy, as l03_porcn does for golgi_wls_wnt3a.
+golgi_wnt16, golgi_wnt2 = _wnt16_states[5], _wnt2_states[5]
+parts: tuple[Component, ...] = _wnt16_parts + _wnt2_parts + (
+    Access(pool=golgi_wnt16).named("golgi_wls_wnt16_access"),
+    Access(pool=golgi_wnt2).named("golgi_wls_wnt2_access"),
+)
 # Optional ER pulses. No translation of either ligand exists to reuse.
 start: dict[Stock, Quantity] = {s: 0 * U for s in _wnt16_states + _wnt2_states}
 # WLS-bound forms awaiting COPII, named for the TMED5 exit gate in l11_tmed5_wnt.
