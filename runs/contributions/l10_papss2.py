@@ -6,6 +6,11 @@ an ADP-APS dead end. Approximate that shape for active PAPSS2 homodimers.
 No channeling, heterodimer formation or inference of tissue compensation.
 Track sulfate through APS, PAPS, transport and transfer. The first ATP
 contributes the adenosine moiety and PPi, the second yields ADP.
+
+R-HSA-174392: APS also holds back the sulfurylase that made it.
+The 0.015 U half-inhibition scale is borrowed from human PAPSS1
+(PMID 15065880, derivation in l08_slc13a1) and assumed for PAPSS2,
+whose own constant was not found. Implemented without execution.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
@@ -36,10 +41,12 @@ class SulfateDonorSynthesis(Component):
     sulfurylase = parameter(1 / T, nonnegative=True)
     kinase = parameter(1 / T, nonnegative=True)
     inhibition = parameter(4 * U, within=(0.001, 1000))
+    product_half = parameter(0.015 * U, within=(0.0001, 1000))
     _available = enzyme * atp / (1 * U + atp)
     _denominator = 1 * U + intermediate + intermediate * intermediate / inhibition
     activate = cycle(
-        rate=sulfurylase * _available * sulfate / (1 * U + sulfate),
+        # product_half stays positive, so the divisor is never zero.
+        rate=sulfurylase * _available * sulfate / (1 * U + sulfate) / (1 + intermediate / product_half),
         per_cycle=[move(1, sulfate, intermediate), spend(1, atp), form(1, ppi)],
         publish_extent=True,
     )

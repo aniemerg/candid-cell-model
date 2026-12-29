@@ -24,6 +24,20 @@ capacity, about a quarter of the sulfurylase after correcting the
 0.12 against 0.77 micromol/min/mg for inhibition, is not applied
 because the activation law here is not saturable. The kinetic
 change is implemented without execution.
+
+R-HSA-174392, the ATP sulfurylase step. Its own product limits
+it. PMID 15065880: APS binds the sulfurylase site with Kiq 18 nM
+against MgATP (Kia 1 mM), and overall PAPS synthesis ran at 0.09
+to 0.12 micromol/min/mg against 0.77 for the sulfurylase alone and
+0.47 when added APS kinase kept APS low. So APS that the kinase
+has not yet taken holds activation back, and sulfate entering
+faster does not raise PAPS in proportion. Sulfate left unactivated
+stays for the exchangers that share it. The half-inhibition scale
+is 18 nM raised 3.5-fold by 2.5 mM MgATP, 63 nM, over the 4.2
+micromolar kinase Km that sets 1 U APS: 0.015 U. It is held fixed
+and does not follow ATP. The same scale is borrowed for PAPSS2 in
+l10_papss2 so the two isoforms share one APS rule. Reversal by
+PPi is still not modeled. Implemented without execution.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import ppi
@@ -43,7 +57,8 @@ class SulfateRecovery(Component):
         "protons. Choose 1 T per activation step at unit enzyme and "
         "ATP. APS kinase: saturable ATP and uncompetitive APS "
         "substrate inhibition from PMID 15065880 and 17540769, 1/T "
-        "capacity per U enzyme assumed. Limit entry to 0.1 U/T per "
+        "capacity per U enzyme assumed. Sulfurylase: APS product "
+        "inhibition at 0.015 U from the same paper. Limit entry to 0.1 U/T per "
         "carrier U for a small draw on the 3 U external sodium cohort."
     )
     carrier: Stock = reads_amount(U)
@@ -65,12 +80,14 @@ class SulfateRecovery(Component):
     k_atp = parameter(0.056 * U, within=(0.001, 1000))
     k_aps = parameter(1 * U, within=(0.001, 1000))
     k_i = parameter(11.4 * U, within=(0.001, 100000))
+    k_q = parameter(0.015 * U, within=(0.0001, 1000))
     enter = cycle(
         rate=transport * carrier * outside / (k_s + outside) * na_out / (k_na + na_out),
         per_cycle=[move(1, outside, inside), move(3, na_out, na_in)], publish_extent=True,
     )
     activate = cycle(
-        rate=activation * enzyme * inside * atp,
+        # APS product inhibition of the sulfurylase site. k_q stays positive.
+        rate=activation * enzyme * inside * atp / (1 + aps / k_q),
         per_cycle=[move(1, inside, aps), spend(1, atp), form(1, ppi)], publish_extent=True,
     )
     phosphorylate = cycle(
