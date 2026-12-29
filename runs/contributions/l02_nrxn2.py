@@ -12,6 +12,7 @@ geometry, endocytosis and turnover outside the 4 T delivery pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as transport
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -48,7 +49,11 @@ export = transport.Budding(cargo=er, capacity=transport.free, loaded=loaded,
                            outbound=outbound, arrived=golgi).named("export_nrxn2")
 delivery = transport.SurfaceDelivery(arrived=golgi, exposed=surface).named("deliver_nrxn2")
 contact = TransContact(receptor=surface, sites=sites, occupied=occupied)
-parts: tuple[Component, ...] = (export, delivery, contact)
+# l01_nlgn1_dlg4 retains PSD-95 on the trans contact.
+parts: tuple[Component, ...] = (
+    export, delivery, contact,
+    Access(pool=occupied).named("nrxn2_nlgn1_contact_access"),
+)
 # Compare equal ER pulses with or without competing COPII cargo. Surface
 # plus occupied equals cumulative deliveries and sites plus occupied is fixed.
 # No NRXN2 cargo by default. Opposing capacity is an illustrative input.
