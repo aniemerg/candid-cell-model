@@ -176,6 +176,10 @@ route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester
 loss = 0.693147 / (55.2175 * 6 * T)
 parts: tuple[Component, ...] = (
     route, Access(pool=free_sda).named("cytosolic_stearidonate_access"),
+    # The FATP6 oleate entry in l08b_fatp6 draws the same bath as the
+    # trapping route above. The bath had no allocation policy, so its
+    # one policy is added here, where it is declared.
+    Access(pool=outside).named("outside_oleate_access"),
     Access(pool=linoleate).named("cytosolic_linoleate_access"),
     OleateDelivery(free=oleate, local=local, empty=apo, one=one, two=two),
     Access(pool=arachidonate).named("cytosolic_arachidonate_access"),
