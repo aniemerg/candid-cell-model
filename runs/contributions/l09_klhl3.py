@@ -10,7 +10,8 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l04_brf1_akt import AKTResponse, active as akt
 from runs.contributions.l08_wnk4 import wnk, atp_c, adp_c
 from runs.contributions.l09_erad import Delivery
-from runs.contributions.l09_fem1a import donor
+from runs.contributions.l09_fem1a import Recognition, donor
+from runs.contributions.l06_emc_assembly import wnk as wnk1
 from runs.contributions.l09_spop import Assembly, Tagging, core_c
 from runs.contributions.l09_turnover import Access, Process, free
 from runs.expression_inventory import cytosol
@@ -38,6 +39,21 @@ class PKCResponse(KLHL3Mark):
     )
 
 
+class Wnk1Recognition(Recognition):
+    source = (
+        "PMID 23387299 reports WNK1 ubiquitylation in vitro and increased "
+        "WNK1 abundance and activity after CUL3 depletion in HeLa cells. "
+        "Assume only EMC2-free WNK1 and unmarked KLHL3 interact. Borrow "
+        "FEM1A encounter and tagging at 1/T at unit partner amounts and "
+        "0.5/T escape. Proteasomal fate is an assumed WNK4 analogy. "
+        "Count docked WNK1 in both ligase and WNK1 totals."
+    )
+
+
+docked = cell.stock(cytosol, "klhl3_wnk1", U)
+marked = cell.stock(cytosol, "tagged_wnk1", U)
+occupied = cell.stock(cytosol, "proteasome_wnk1", U)
+peptides = cell.stock(cytosol, "wnk1_peptide_equivalents", U)
 pkc = cell.stock(cytosol, "distal_active_pkc", U)
 adaptor = cell.stock(cytosol, "available_klhl3_sets", U)
 active = cell.stock(cytosol, "active_crl3_klhl3", U)
@@ -55,12 +71,17 @@ parts: tuple[Component, ...] = (
     KLHL3Mark(kinase=akt, substrate=active, modified=blocked, atp=atp_c, adp=adp_c),
     *(degradation(pool, 0.1 / T, source="Borrow 10 T CRL3 lifetime for either form.")
       for pool in (active, blocked)),
+    Access(pool=docked).named("klhl3_wnk1_fates"),
+    Wnk1Recognition(free=active, client=wnk1, complexed=docked, donor=donor, tagged=marked),
+    Delivery(extracted=marked, available=free, occupied=occupied).named("deliver_wnk1"),
+    Process(bound=occupied, free=free, products=peptides).named("process_wnk1"),
     Access(pool=wnk).named("wnk4_klhl3_access"),
     Tagging(ligase=active, donor=donor, client=wnk, tagged=tagged).named("tag_wnk4"),
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_wnk4"),
     Process(bound=busy, free=free, products=products).named("process_wnk4"),
 )
 start: dict[Stock, Quantity] = {
+    docked: 0 * U, marked: 0 * U, occupied: 0 * U, peptides: 0 * U,
     adaptor: 0 * U, active: 0 * U, blocked: 0 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U,
 }
 
