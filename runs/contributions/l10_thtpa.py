@@ -1,20 +1,49 @@
-"""Q9BU02 RHEA:11744. Cytosolic thiamine triphosphatase.
+"""R-HSA-965067. THTPA:Mg2+ hydrolyzes ThTP to TDP, into the pool PDC loads from.
 
-UniProt cites PMID 23707715, mammalian 25-kDa enzyme, for apparent
-ThTP Km 8 µM and Vmax 59 µmol/min/mg. Assume 100 µM/U locally,
-giving 0.08 U half saturation. Count one terminal phosphate released,
-two retained in the TPK1 product pool. SLC25A19 can now exchange this
-cofactor for matrix thiamine monophosphate and supply apo PDC without
-new UTP expenditure. MAR04207. Compare TKT loading with and without
-the optional AK1 route. A completed phosphorylation and hydrolysis
-pair preserves the thiamine pool and converts one ADP into AMP and Pi.
+What limits the step and what sees its product. The incoming substrate
+is thiamine triphosphate, and the product TDP is the same cytosolic
+thiamine diphosphate l06_tpk1 owns and makes by the UTP-dependent TPK1
+route. So this is a second, phosphotransfer-independent supply to one
+cofactor pool: what it adds is exchanged into the matrix by SLC25A19 and
+loaded onto apo-PDC there, so pyruvate oxidation is the next use of the
+product. The two routes are not interchangeable in what they consume.
+TPK1 spends cytosolic UTP, which l03_rhot2 also draws on through the
+shared policy in l06_tpk1; this one spends only ThTP and releases
+phosphate into the cytosolic pool l10_nak owns. When ThTP runs out the
+cofactor supply falls back on the UTP route alone.
+
+Measured. PMID 11827967, Lakaye et al., J Biol Chem 277:13771-7, 2002,
+"Molecular characterization of a specific thiamine triphosphatase widely
+expressed in mammalian tissues": a specific, Mg2+-dependent cytosolic
+thiamine triphosphatase that hydrolyzes ThTP to ThDP and inorganic
+phosphate and is expressed across mammalian tissues. That fixes the
+compartment, the reaction and its two products, and the specificity is
+why no other nucleoside triphosphate is given to this component.
+Reactome R-HSA-965067 names THTPA Q9BU02 as the catalyst group, held and
+not consumed here, which is why the enzyme is retained each cycle.
+
+Assumed, and replaceable. Magnesium is buffered, as l06_tpk1 assumes for
+the same cytosol: the Mg2+ the measured enzyme requires is treated as
+non-limiting, so this rate would overstate hydrolysis in a magnesium-poor
+cytosol. The 1/(U T) constant is the cell's convention of fractional
+turnover at unit partners, borrowed from l06_tpk1's own transfer scale,
+not a measured kcat/Km: the paper's kinetics are in µM and s-1 and have
+no mapping to U and T here. The 0.1 U ThTP start is an assumption set
+deliberately low, since ThTP is a minor fraction of cell thiamine beside
+the diphosphate; it is an estimate to be replaced by a measured ratio,
+not a prediction. Its effective supply absorbs ThTP formation, which is
+not resolved in this cell and is attributed in the literature to
+mitochondrial sources rather than to a cytosolic synthetase; with no
+owner for that process, a steady supply balanced against hydrolysis is
+the conservative stand-in, and it is what keeps the step from being a
+single decaying pulse. THTPA's own synthesis and degradation borrow the
+0.05 U/T and 0.05 /T that l06_tpk1 uses for TPK1 and SLC25A19, so the
+enzyme holds 1 U; no translation makes it, so this file owns both.
+
+Implemented and parsed only, not exercised.
 """
 
-from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend,
-)
-from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_ak1 import active as ak1, adp_c, amp
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_tpk1 import tpp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -22,53 +51,39 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class ThiamineRecovery(Component):
+class ThtpHydrolysis(Component):
     source = (
-        "Assume buffered water, protons and permissive Mg. "
-        "Use illustrative 1/T turnover per active unit because the "
-        "protein mass and T-to-minute conversions are unspecified."
+        "Measured: PMID 11827967 (J Biol Chem 2002) characterizes a "
+        "specific Mg2+-dependent cytosolic thiamine triphosphatase that "
+        "hydrolyzes ThTP to ThDP and Pi; Reactome R-HSA-965067 gives "
+        "THTPA Q9BU02 as the catalyst group, retained. Borrowed: the "
+        "1/(U T) fractional turnover at unit partners from l06_tpk1's "
+        "transfer scale, in place of a kcat/Km with no mapping to U and "
+        "T. Assumed: buffered magnesium, as l06_tpk1 assumes for this "
+        "same cytosol, so the rate overstates hydrolysis where Mg2+ is "
+        "scarce. One ThTP gives one TDP and one phosphate."
     )
     enzyme: Stock = reads_amount(U)
-    substrate: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
-    pi: Stock = reads_amount(U)
-    turnover = parameter(1 / T, nonnegative=True)
-    recover = cycle(
-        rate=turnover * enzyme * substrate / (0.08 * U + substrate),
-        per_cycle=[spend(1, substrate), form(1, product), form(1, pi)],
+    thtp: Stock = reads_amount(U)
+    tdp: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    hydrolysis = parameter(1 / (U * T), nonnegative=True)
+    cut = cycle(
+        rate=hydrolysis * enzyme * thtp,
+        per_cycle=[spend(1, thtp), form(1, tdp), form(1, phosphate)],
         publish_extent=True,
     )
 
 
-class MuscleThiamineExchange(Component):
-    source = (
-        "PMID 2551298 porcine muscle AK1 reversible ThDP + ADP exchange. "
-        "Borrow apparent Km 0.83 mM ThDP at THTPA 0.1 mM/U and 43 µM "
-        "ADP at AK1 1 mM/U. Assume equal product scales and unit equilibrium "
-        "in amounts with Mg buffered. Human contribution unknown, default "
-        "off. Compare 0.003/T, one percent of illustrative AK1 capacity."
-    )
-    sites: Stock = reads_amount(U)
-    di: Stock = reads_amount(U)
-    tri: Stock = reads_amount(U)
-    adp: Stock = reads_amount(U)
-    amp: Stock = reads_amount(U)
-    turnover = parameter(0 / T, nonnegative=True)
-    _rate = turnover * sites / ((8.3 * U + di + tri) * (0.043 * U + adp + amp))
-    forward = cycle(rate=_rate * di * adp,
-                    per_cycle=[move(1, di, tri), move(1, adp, amp)], publish_extent=True)
-    reverse = cycle(rate=_rate * tri * amp,
-                    per_cycle=[move(1, tri, di), move(1, amp, adp)], publish_extent=True)
-
-
-active = cell.stock(cytosol, "active_thtpa", U)
+thtpa = cell.stock(cytosol, "active_thtpa", U)
 thtp = cell.stock(cytosol, "thiamine_triphosphate", U)
-reaction = ThiamineRecovery(enzyme=active, substrate=thtp, product=tpp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
-    reaction,
-    MuscleThiamineExchange(sites=ak1, di=tpp_c, tri=thtp, adp=adp_c, amp=amp),
-    Access(pool=thtp).named("thiamine_triphosphate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    # The TDP formed goes to l06_tpk1's cytosolic pool and the phosphate to
+    # l10_nak's; this file declares neither and adds no policy to either.
+    ThtpHydrolysis(enzyme=thtpa, thtp=thtp, tdp=tpp_c, phosphate=phosphate_c)
+    .named("l10_thtpa_hydrolysis"),
+    synthesis(thtp, 0.1 * U / T, source="Assumed effective ThTP supply; no owner for its formation."),
+    synthesis(thtpa, 0.05 * U / T, source="Borrow l06_tpk1 delivery at 1 U active protein."),
+    degradation(thtpa, 0.05 / T, source="Borrow l06_tpk1 loss rate for TPK1 and SLC25A19."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, thtp: 0 * U}
+start: dict[Stock, Quantity] = {thtpa: 1 * U, thtp: 0.1 * U}
