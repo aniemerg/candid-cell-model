@@ -236,7 +236,30 @@ aurora_stages = (selected_a, *(cell.stock(cytosol, f"apc_aurka_ub{i}", U) for i 
 tag_a = AuroraRecognition(ligase=active, client=aurora.client, bound=selected_a,
                           completed=aurora_stages[4], tagged=aurora.tagged).named("apc_tag_aurka")
 delivery = Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_cyclin_b")
-processing = p.Process(bound=occupied, free=p.free, products=products).named("process_cyclin_b")
+
+
+class CyclinRecovery(Component):
+    source = (
+        "R-HSA-174157. CDK1 and APC-CDC20 already return in "
+        "l09_ccnb1.CyclinRelease. Assume all four ubiquitins are "
+        "reusable at processing completion (0.75/T as in Process). "
+        "Both APC routes spend four activated Ub. Count one RFPL1 "
+        "donor package as four Ub per l09_rfpl1. Track four per "
+        "tagged and occupied cyclin. Compare UBA1 recharging with "
+        "limited proteasome availability at equal CDC20."
+    )
+    bound: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    products: Stock = reads_amount(U)
+    ub: Stock = reads_amount(U)
+    completion = parameter(0.75 / T, nonnegative=True)
+    release = cycle(rate=completion * bound,
+                    per_cycle=[spend(1, bound), form(1, free), form(1, products), form(4, ub)],
+                    publish_extent=True)
+
+
+processing = CyclinRecovery(bound=occupied, free=p.free, products=products,
+                            ub=ubiquitin).named("process_cyclin_b")
 parts: tuple[Component, ...] = (
     E2Exchange(donor=loaded, acceptor=ube2c, released=uba1, loaded=charged_c).named("charge_ube2c"),
     E2Exchange(donor=loaded, acceptor=ube2s, released=uba1, loaded=charged_s).named("charge_ube2s"),
