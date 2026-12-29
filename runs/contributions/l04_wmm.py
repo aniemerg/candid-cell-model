@@ -6,7 +6,7 @@ HeLa nascent RNA. Many half-lives rose at least twofold after Mettl3 loss
 in mouse embryonic stem cells. Borrow a twofold hazard contrast only.
 Assume one eligible site per background RNA, no minor-intron specificity.
 Collapse earlier marking into the interval between joining and export.
-Use a closed nuclear donor pulse and one SAM to SAH conversion per mark.
+Use the shared KMT2A nuclear donor pool and one SAM to SAH conversion per mark.
 
 All U and T synthetic. At unit donor and enzyme, marking competes with
 1/T export as in transcription. Use effective independent export for this
@@ -18,6 +18,7 @@ from cellmodel import (
     proportional, reads_amount, share, spend,
 )
 from runs.contributions import l04_minor_activation as minor, translation as tr
+from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -61,8 +62,6 @@ class TemplateLoss(Component):
 
 
 wmm = cell.stock(nucleus, "active_wmm", U)
-sam = cell.stock(nucleus, "sam", U)
-sah = cell.stock(nucleus, "sah", U)
 tagged = cell.stock(nucleus, "minor_joined_m6a", U)
 plain = cell.stock(cytosol, "minor_plain", U)
 marked = cell.stock(cytosol, "minor_m6a", U)
@@ -82,6 +81,6 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=marked, free=tr.free, engaged=marked_bound, product=marked_output).named("minor_m6a"),
 )
 start: dict[Stock, Quantity] = {
-    wmm: 1 * U, sam: 1 * U, sah: 0 * U, tagged: 0 * U, plain: 0 * U, marked: 0 * U,
+    wmm: 1 * U, tagged: 0 * U, plain: 0 * U, marked: 0 * U,
     plain_bound: 0 * U, marked_bound: 0 * U, plain_output: 0 * U, marked_output: 0 * U,
 }
