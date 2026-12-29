@@ -24,23 +24,23 @@ class DicarboxylateExchange(Component):
     carrier: Stock = reads_amount(U)
     mal_c: Stock = reads_amount(U)
     mal_m: Stock = reads_amount(U)
-    oxo_c: Stock = reads_amount(U)
-    oxo_m: Stock = reads_amount(U)
+    counter_c: Stock = reads_amount(U)
+    counter_m: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _scale = turnover * carrier / (1 * U + mal_c + oxo_c) / (1 * U + mal_m + oxo_m)
+    _scale = turnover * carrier / (1 * U + mal_c + counter_c) / (1 * U + mal_m + counter_m)
     import_malate = cycle(
-        rate=_scale * mal_c * oxo_m,
-        per_cycle=[move(1, mal_c, mal_m), move(1, oxo_m, oxo_c)], publish_extent=True,
+        rate=_scale * mal_c * counter_m,
+        per_cycle=[move(1, mal_c, mal_m), move(1, counter_m, counter_c)], publish_extent=True,
     )
     export_malate = cycle(
-        rate=_scale * mal_m * oxo_c,
-        per_cycle=[move(1, mal_m, mal_c), move(1, oxo_c, oxo_m)], publish_extent=True,
+        rate=_scale * mal_m * counter_c,
+        per_cycle=[move(1, mal_m, mal_c), move(1, counter_c, counter_m)], publish_extent=True,
     )
 
 
 active = cell.stock(matrix, "inserted_slc25a11", U)
 route = DicarboxylateExchange(carrier=active, mal_c=malate_c, mal_m=malate_m,
-                             oxo_c=keto, oxo_m=alpha_ketoglutarate)
+                             counter_c=keto, counter_m=alpha_ketoglutarate)
 # PMID 29449567 Data 2 row 4396, human nondividing hepatocyte
 # half-life mean of 320.783 and 307.78 h. Apply to inserted
 # carrier under a local 10 min/T time convention.
