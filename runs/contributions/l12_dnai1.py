@@ -2,8 +2,8 @@
 with DNAI2 in human bronchial epithelia. Assume DNAI2 visits the
 HEATR2-containing focus in l12_dnaaf5 before productive pairing
 with DNAI1. This order is illustrative, other assembly factors
-permissive. Use the resulting heterodimer plus a matched light-chain
-cohort as input to l12_shulin instead of preloading accessory sets.
+permissive. Pass the resulting heterodimer to the heavy-chain
+assembly routes before adding light chains (R-HSA-9969540).
 
 Compare distal packaging and competing SPAG1 availability under DNAI1
 limitation. Count one DNAI2 per occupied focus, one of each intermediate
@@ -12,7 +12,6 @@ HEATR2, SPAG1 and DNAAF2 until release or handoff.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l12_dnaaf5 import focus
-from runs.contributions.l12_shulin import accessory
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -24,8 +23,6 @@ class IntermediatePairing(Component):
     two: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
     pair: Stock = reads_amount(U)
-    lights: Stock = reads_amount(U)
-    matched: Stock = reads_amount(U)
     # Borrow 1 T unit encounter and 2 T residence from EarlyFocus.
     limit = parameter(2 / T, nonnegative=True)
     access = share(focus, capacity=limit * focus, grant=proportional)
@@ -36,16 +33,14 @@ class IntermediatePairing(Component):
     release = cycle(rate=off * held, per_cycle=[move(1, held, focus), form(1, two)])
     handoff = cycle(rate=bind * held * one, per_cycle=[move(1, held, focus), move(1, one, pair)],
                     publish_extent=True)
-    complete = cycle(rate=bind * pair * lights, per_cycle=[move(1, pair, matched), spend(1, lights)],
-                     publish_extent=True)
 
 
-one, two, held, pair, lights = (
+one, two, held, pair = (
     cell.stock(cytosol, name, U) for name in (
-        "available_dnai1", "available_dnai2", "dnaaf5_focus_dnai2", "dnai1_dnai2", "oda_light_chain_set",
+        "available_dnai1", "available_dnai2", "dnaaf5_focus_dnai2", "dnai1_dnai2",
     )
 )
 parts: tuple[Component, ...] = (
-    IntermediatePairing(focus=focus, one=one, two=two, held=held, pair=pair, lights=lights, matched=accessory),
+    IntermediatePairing(focus=focus, one=one, two=two, held=held, pair=pair),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (one, two, held, pair, lights)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (one, two, held, pair)}
