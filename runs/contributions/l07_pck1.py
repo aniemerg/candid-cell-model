@@ -38,9 +38,11 @@ class PckSupply(Component):
     occupied: Stock = reads_amount(U)
     blocked: Stock = reads_amount(U)
     coactivator: Stock = reads_amount(U)
-    _open = free + occupied + 0.0001 * U
-    _extra = free * coactivator / (1 * U + coactivator)
-    repress = control(target=supply, replace=supply.baseline * (_open + _extra) / (_open + blocked))
+    neutral: Stock = reads_amount(U)
+    silenced: Stock = reads_amount(U)
+    _open = free + neutral + occupied + 0.0001 * U
+    _extra = (free + neutral) * coactivator / (1 * U + coactivator)
+    repress = control(target=supply, replace=supply.baseline * (_open + _extra) / (_open + blocked + silenced))
 
 
 class PepFormation(Component):
@@ -66,14 +68,18 @@ vacant, held, bound = (
     cell.stock(nucleus, "pck1_" + key, U)
     for key in ("vacant", "tcf19_k4me3", "tcf19_k4me3_nurd")
 )
+# Both ZNF692 states bind, only the S470-marked state represses.
+neutral = cell.stock(nucleus, "pck1_znf692", U)
+silenced = cell.stock(nucleus, "pck1_znf692_ps470", U)
 competent = cell.stock(nucleus, "hepatic_sr_unmarked_ppargc1a", U)
 active = cell.stock(cytosol, "active_cataplerotic_pck1", U)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, held, bound, active, competent)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, held, bound, active, competent, neutral, silenced)}
 supply = pt.synthesis(active, 0 * U / T, source="Optional hepatic delivery of active PCK1.")
 parts: tuple[Component, ...] = (
     h.HepaticReader(reader=h.factor, free=vacant, mark=h.me3, occupied=held).named("pck1_reader"),
     h.HepaticContact(reader=h.assembled, free=held, bound=bound).named("pck1_nurd"),
-    PckSupply(supply=supply.produce, free=vacant, occupied=held, blocked=bound, coactivator=competent),
+    PckSupply(supply=supply.produce, free=vacant, occupied=held, blocked=bound, coactivator=competent,
+              neutral=neutral, silenced=silenced),
     Deacetylation(catalyst=bound, substrate=acetylated, recovered=unmarked).named("pck1_nurd_erase"),
     RemodelerAccess(pool=held).named("pck1_tcf19_access"),
     RemodelerAccess(pool=oaa).named("cytosolic_oxaloacetate_access"),
