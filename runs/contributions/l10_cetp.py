@@ -64,6 +64,8 @@ parts: tuple[Component, ...] = (
     EsterTransfer(secreted=active, particle=hdl, engaged=bound, apof=apof,
                   acceptor=ldl, donor=ester, delivered=delivery),
     Access(pool=active).named("free_cetp_access"),
+    # CETP transfer here and SR-BI selective uptake in l08_scarb1_hdl both draw HDL ester.
+    Access(pool=ester).named("hdl_cholesteryl_oleate_access"),
     synthesis(active, 0.1 * U / T, source="Assume balanced plasma supply in absence of HDL."),
     degradation(active, 0.1 / T, source="Assume only free CETP clears, mean lifetime 10 T."),
 )
