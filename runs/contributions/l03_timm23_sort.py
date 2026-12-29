@@ -198,7 +198,8 @@ modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=compete
 parts: tuple[Component, ...] = (
     route, cleavage, modules, maturation, third,
     degradation(co3, 0.2 / T, source="Assume 5 T mean orphan lifetime before HIGD2A capture."),
-    *(part for e in (mpp, cox20, cox18, higd2a) for part in (
+    degradation(mpp, 0.05 / T, source="Keep 20 T free MPP lifetime. Pair subunits in l03_pmpca."),
+    *(part for e in (cox20, cox18, higd2a) for part in (
         synthesis(e, 0.05 * U / T, source="Assume delivery maintains unit free assembly factor."),
         degradation(e, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
     )),
