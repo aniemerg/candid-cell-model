@@ -20,11 +20,6 @@ class CofilinRecovery(Component):
     source = (
         "Use rapid SSH1 contact at an assumed 1 U polymer half-effect. "
         "At saturation match free TESK1 1/T turnover at unit inputs. "
-        "Binding one ACTB equivalent shields cofilin from TESK1 "
-        "access. Approximate severing followed by net end loss as "
-        "one monomer return with factor recycling, implicit nucleotide "
-        "exchange and no fragment length prediction. Borrow 0.6/T "
-        "incorporation scale for release."
     )
     phosphatase: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
