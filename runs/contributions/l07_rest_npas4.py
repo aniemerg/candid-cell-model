@@ -134,6 +134,9 @@ inactive = cell.stock(cytosol, "npas4_inactive_mrna", U)
 # decay now both draw on it. Each stock declared here has a single spender.
 parts: tuple[Component, ...] = (
     Re1Docking(reader=rest.held, free=vacant, bound=silenced).named("l07b_npas4_re1_docking"),
+    # REST docking here and the DREAM docking of l04_npas4_dream both
+    # draw the vacant locus, so its one policy sits here with the owner.
+    RemodelerAccess(pool=vacant).named("l07b_npas4_re1_vacant_access"),
     Re1Erasure(active=silenced, zero=lsd.me0, mono=lsd.me1, di=lsd.me2,
                carbon=lsd.released, oxidant=lsd.peroxide).named("l07b_npas4_re1_k4"),
     Npas4Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
