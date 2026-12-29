@@ -41,6 +41,8 @@ editor = cell.stock(cytosol, "mitochondrial_active_usp30", U)
 busy = cell.stock(cytosol, "proteasome_rhot1", U)
 products = cell.stock(cytosol, "rhot1_peptides", U)
 parts: tuple[Component, ...] = (
+    # Parkin tagging here and kinesin loading in l01b_kif5c_trak1 draw on untagged RHOT1.
+    Access(pool=states[0]).named("rhot1_access_0"),
     *(part for i in range(1, 5) for part in (
         Access(pool=states[i]).named(f"rhot1_access_{i}"),
         MiroEditing(ligase=parkin_p, loaded=charged, idle=idle, editor=editor,
