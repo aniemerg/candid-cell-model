@@ -27,6 +27,10 @@ Use the common extracellular beta-alanine handle. Omit serum
 CNDP1 in an intestinal scenario. Each entry transfers one proton
 with one beta-alanine without changing totals across the two sides.
 """
+# MAR08929, Q7Z2H8. Human PAT1 accepts D-proline (Chen et al.
+# 2003). Assume equal D and L apparent proline midpoints in
+# the brush-border pulse. D-proline competes for proton uptake
+# and reduces L-proline delivery to EPRS1. No D-form charging.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_cndp1 import beta as bath
 from runs.contributions.l08_asc1_ser import d_in, d_out
@@ -57,6 +61,8 @@ class BetaAlanineEntry(Component):
     lo: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     po: Stock = reads_amount(U)
+    dpo: Stock = reads_amount(U)
+    dpi: Stock = reads_amount(U)
     # Match assumed 5 mM beta-alanine scale at Asc-1's 20 µM/U.
     d_half = parameter(250 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
@@ -65,13 +71,17 @@ class BetaAlanineEntry(Component):
     # Assume proline shares beta-alanine's 5 mM scale. Symmetric
     # proton-dependent substrate weights at 1 U reference acid.
     _base = turnover * active / (
-        1 * U + donor * (1 + (external + po) / half + (do + lo) / d_half)
+        1 * U + donor * (1 + (external + po + dpo) / half + (do + lo) / d_half)
         + acceptor * pi / half
     )
     _available = _base * donor
     pro_release = cycle(
         rate=_base * acceptor * pi / half,
         per_cycle=[move(1, pi, po), move(1, acceptor, donor)], publish_extent=True,
+    )
+    d_pro_entry = cycle(
+        rate=_available * dpo / half,
+        per_cycle=[move(1, dpo, dpi), move(1, donor, acceptor)], publish_extent=True,
     )
     pro_entry = cycle(
         rate=_available * po / half,
@@ -91,12 +101,15 @@ class BetaAlanineEntry(Component):
     )
 
 
+dpro_out = cell.stock(cytosol, "outside_d_proline", U)
+dpro = cell.stock(cytosol, "d_proline", U)
 carrier = cell.stock(cytosol, "apical_pat1", U)
 route = BetaAlanineEntry(active=carrier, external=bath, internal=beta, donor=h_out, acceptor=h_in,
-                        di=d_in, do=d_out, li=alanine, lo=outside_ala, pi=free, po=pro_out)
+                        di=d_in, do=d_out, li=alanine, lo=outside_ala, pi=free, po=pro_out,
+                        dpo=dpro_out, dpi=dpro)
 parts: tuple[Component, ...] = (
     route, Access(pool=d_out).named("external_d_alanine_access"),
     synthesis(carrier, 0 * U / T, source="Optional brush-border pulse."),
     degradation(carrier, 0.05 / T, source="Assume PAT1 illustrative 20 T residence."),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U, dpro: 0 * U, dpro_out: 0 * U}
