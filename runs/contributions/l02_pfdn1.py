@@ -49,6 +49,6 @@ parts: tuple[Component, ...] = (
                        left=left, right=right, core=core, product=pfd),
 )
 # Compare CCT handoff and PAQ supply across PFDN1 inputs. Core
-# can retain 2 and 6 even when closure stalls. One plus closure
+# can retain 2 and 6 even when closure stalls. Without translation or loss, one plus closure
 # extent is conserved, as is four plus closure extent.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
