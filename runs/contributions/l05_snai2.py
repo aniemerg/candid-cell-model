@@ -12,7 +12,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import l01_ajuba as snail
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 factor = cell.stock(nucleus, "competent_snai2", U)
@@ -22,7 +22,6 @@ parts: tuple[Component, ...] = (
                             silent=silent, opened=snail.ac.opened, closed=snail.ac.closed).named("snai2_cdh1"),
     Access(pool=snail.corepressor).named("ajuba_access"),
     Access(pool=factor).named("snai2_access"),
-    synthesis(factor, 0 * U / T, source="Optional nuclear SNAI2 arrival."),
     degradation(factor, 0.1 / T, source="Assume free lifetime five times promoter residence."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, silent: 0 * U}
