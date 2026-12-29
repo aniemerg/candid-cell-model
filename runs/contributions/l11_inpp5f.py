@@ -9,6 +9,7 @@ from runs.contributions.l05_orp6 import pm_pi4p
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l11_pip4k2b import ocrl
 from runs.contributions.l08_mcc import early
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_scp2 import surface
 from runs.expression_inventory import cytosol
@@ -75,6 +76,8 @@ parts: tuple[Component, ...] = (
            cleared=cleared, returned=surface, pi=phosphate_c),
     synthesis(enzyme, 0 * U / T, source="Optional Sac2 pulse."),
     degradation(enzyme, 0.05 / T, source="Borrow endosomal lipid enzyme 20 T lifetime."),
+    # Free OCRL here and PHETA1-bound OCRL (l01b_pheta1_ocrl) both hydrolyze this pool.
+    Access(pool=residual).named("early_endosomal_pi45p2_access"),
 )
 start: dict[Stock, Quantity] = {residual: 0 * U, enzyme: 0 * U, internal: 0 * U, cleared: 0 * U}
 
