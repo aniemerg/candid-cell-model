@@ -34,11 +34,12 @@ no alpha2,3 priming there is no sLeX however much fucosyltransferase is
 present, which is the ordering the pathway asserts.
 
 Evidence, all PMIDs verified at NCBI
-- PMID 8207002 (Sasaki et al., J Biol Chem 1994;269:16789-94): a human
+- PMID 8207002 (Natsuka et al., J Biol Chem 1994;269:16789-94): a human
   leukocyte alpha1,3-fucosyltransferase, FUT7, capable of synthesizing the
   sialyl Lewis x determinant. Used for the molecular form: fucose onto the
   GlcNAc of an already sialylated type 2 end.
-- PMID 1520296 (Weston et al., Biochem Biophys Res Commun 1992;187:152-7):
+- PMID 1520296 (Koszdin and Bowen, Biochem Biophys Res Commun
+  1992;187:152-7):
   a human alpha1,3-fucosyltransferase that forms the E-selectin ligand.
   Context for what the product is, not modelled here.
 - PMID 1977660 (Kukowska-Latallo et al., Genes Dev 1990;4:1288-303) and
