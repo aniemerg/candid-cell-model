@@ -22,7 +22,7 @@ class Arf4CargoChoice(Component):
         "ASAP1. PMID 19153612 vertebrate targeting. Resolve reversible "
         "dimer capture and subsequent GAP activity before stable FIP3 "
         "loading. Retain the GAP dimer on the cargo until abort or delivery. "
-        "Model one round without recharging GDP-Arf4. Borrow SPATA7 "
+        "Return GDP-Arf4 to the shared GBF1 route. Borrow SPATA7 "
         "capture and release rates. Assume 1 T catalytic dwell after "
         "a 1 T GAP encounter at 1 U "
         "ASAP1 and twice unit throughput for competing demands."
