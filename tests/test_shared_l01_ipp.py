@@ -3,8 +3,7 @@ import pytest
 from cellmodel import T, U
 from runs import shared_cell as sc
 from runs.contributions import destinations as d, l01_ipp as ipp, l12_myo1a as motor
-from runs.contributions import translation as tr
-from runs.expression_inventory import actb_protein
+from runs.contributions import l01_arp as arp
 from tests.test_shared_cell import amount, settled
 
 
@@ -22,6 +21,8 @@ def test_adhesion_bridges_reduce_cortical_track_access_without_destroying_polyme
             bridges = amount(result, ipp.bridged, t)
             assert bridges + amount(result, ipp.free, t) == pytest.approx(0.5)
             polymer = amount(result, d.filament, t) + 2 * bridges
-            assert polymer + amount(result, actb_protein, t) == pytest.approx(
-                1 + amount(result, tr.actb.complete.extent, t)
+            assert polymer == pytest.approx(
+                1 + amount(result, d.growth.incorporate.total, t)
+                + amount(result, arp.branching.addition.total, t)
+                - amount(result, d.turnover.release.total, t)
             )

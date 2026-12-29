@@ -6,23 +6,12 @@ added cohort of intact complexes. The (0) protein multiplicities are unknown.
 All amounts and rates are illustrative.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
-    reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter,
+    reads_amount, spend,
 )
 from runs.contributions.destinations import filament
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-
-
-class FilamentAccess(Component):
-    source = (
-        "Assume a common ceiling for withdrawal of accessible polymer by "
-        "turnover and bundling. Allow three times the approximate maximum "
-        "turnover rate of the default F2RL1 relay (0.9/T), rounded up."
-    )
-    available: Stock = reads_amount(U)
-    ceiling = parameter(3 / T, nonnegative=True)
-    allocation = share(available, capacity=ceiling * available, grant=proportional)
 
 
 class AdhesionBridges(Component):
@@ -56,8 +45,7 @@ class AdhesionBridges(Component):
 
 free = cell.stock(cytosol, "cpx10313_available", U)
 bridged = cell.stock(cytosol, "cpx10313_actb_pair", U)
-access = FilamentAccess(available=filament)
 adhesion = AdhesionBridges(mobile=free, polymer=filament, bridges=bridged)
-parts: tuple[Component, ...] = (access, adhesion)
+parts: tuple[Component, ...] = (adhesion,)
 # No tracer added by default. Endogenous abundance is unresolved.
 start: dict[Stock, Quantity] = {free: 0 * U, bridged: 0 * U}
