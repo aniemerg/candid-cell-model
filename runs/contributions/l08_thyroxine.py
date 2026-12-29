@@ -7,6 +7,7 @@ Omit later efflux and plasma binding. The bath holds accessible T4 only.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l01_dio3 import t4 as inside
 from runs.contributions.l01_has1 import uronate
 from runs.contributions.l02_glycan import udp
 from runs.expression_inventory import cytosol
@@ -45,7 +46,6 @@ class Thyroxine(Component):
 
 surface = cell.stock(cytosol, "surface_slc17a4", U)
 outside = cell.stock(cytosol, "thyroxine_outside", U)
-inside = cell.stock(cytosol, "thyroxine", U)
 ugt = cell.stock(cytosol, "er_active_ugt1a3", U)
 product = cell.stock(cytosol, "thyroxine_glucuronide", U)
 route = Thyroxine(surface=surface, outside=outside, inside=inside, enzyme=ugt,
@@ -58,5 +58,5 @@ parts: tuple[Component, ...] = (route, *(
 ))
 # Supply T4 and uronate pulses explicitly. Outside + inside + product tracks T4.
 start: dict[Stock, Quantity] = {
-    surface: 1 * U, ugt: 1 * U, outside: 0 * U, inside: 0 * U, product: 0 * U,
+    surface: 1 * U, ugt: 1 * U, outside: 0 * U, product: 0 * U,
 }
