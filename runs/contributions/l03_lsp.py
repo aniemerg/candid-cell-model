@@ -1,7 +1,7 @@
 """Q00059, PMID 24413562. Human mitochondrial initiation complex.
 Use a distinct accessible light-strand promoter cohort and one
-TFAM, POLRMT and TFB2M per occupied initiation site. Count only
-productive long transcripts. Exclude short replication primers.
+TFAM, POLRMT and TFB2M per occupied initiation site. Count early release separately from delivery of the Glu-ND6
+segment. No replication primer function assigned to short RNAs.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_tfam import free
@@ -12,6 +12,7 @@ from runs.contributions.l03_light_glu import primary
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class LightInitiation(Component):
@@ -48,6 +49,36 @@ class LightInitiation(Component):
                      per_cycle=[move(1, elongating, late), form(1, transcript)], publish_extent=True)
 
 
+class TefmElongation(Component):
+    source = (
+        "Q96QE5, PMC4357710 human in vitro elongation. Resolve "
+        "one TEFM dimer per escaped polymerase after TFB2M release. "
+        "Assume equal early termination and passage hazards without "
+        "TEFM. Model complete suppression of early release while "
+        "bound as a limiting case. Keep 2 T transit for both."
+    )
+    factor: Stock = reads_amount(U)
+    early: Stock = reads_amount(U)
+    assisted: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    short: Stock = reads_amount(U)
+    late: Stock = reads_amount(U)
+    transcript: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    stop = parameter(0.5 / T, nonnegative=True)
+    transit = parameter(0.5 / T, nonnegative=True)
+    terminate = cycle(rate=stop * early,
+                      per_cycle=[move(1, early, released), form(1, short)], publish_extent=True)
+    engage = cycle(rate=binding * factor * early,
+                   per_cycle=[move(1, early, assisted), spend(1, factor)])
+    traverse = cycle(rate=transit * assisted,
+                     per_cycle=[move(1, assisted, late), form(1, transcript), form(1, factor)],
+                     publish_extent=True)
+
+
+factor = cell.stock(matrix, "free_tefm_dimer", U)
+assisted = cell.stock(matrix, "tefm_light_elongating_polrmt", U)
+short = cell.stock(matrix, "short_light_strand_rna", U)
 site, occupied, complexed, elongating = (
     cell.stock(matrix, name, U) for name in (
         "accessible_lsp", "tfam_lsp", "tfam_lsp_polrmt_tfb2m", "light_elongating_polrmt",
@@ -56,6 +87,12 @@ site, occupied, complexed, elongating = (
 parts: tuple[Component, ...] = (
     LightInitiation(site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
+    TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
+                   short=short, late=approaching, transcript=primary),
+    Access(pool=elongating).named("light_polrmt_access"),
+    Access(pool=factor).named("tefm_dimer_access"),
+    synthesis(factor, 0.05 * U / T, source="Assume balanced delivery of unit active dimers."),
+    degradation(factor, 0.05 / T, source="Use POLRMT lifetime for unbound TEFM."),
     Access(pool=occupied).named("tfam_lsp_access"),
     Access(pool=minor).named("tfb2m_initiation_access"),
     Access(pool=polrmt).named("polrmt_initiation_access"),
@@ -63,3 +100,6 @@ parts: tuple[Component, ...] = (
 # Compare Glu processing and available polymerase as TFAM varies.
 # Site total includes occupied and complexed, each protecting one TFAM.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, complexed, elongating)}
+# Compare short RNA and Glu-ND6 output across TEFM amounts.
+# Each assisted state holds one POLRMT and two TEFM chains.
+start.update({factor: 1 * U, assisted: 0 * U, short: 0 * U})
