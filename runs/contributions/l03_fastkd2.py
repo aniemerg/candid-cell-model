@@ -10,6 +10,7 @@ Processed ND6 is accessible to FASTK. Existing inputs bypass this delay.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_fastk import free
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_trmt61b import rrna
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -52,6 +53,8 @@ class MatrixUridineIsomerization(Component):
         "Assume slow 5 T mean wait for quality-control loss."
     )
     enzyme: Stock = reads_amount(U)
+    protector: Stock = reads_amount(U)
+    protected: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     retired: Stock = reads_amount(U)
@@ -59,11 +62,28 @@ class MatrixUridineIsomerization(Component):
     loss = parameter(0.2 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     allocation = share(substrate, capacity=ceiling * substrate, grant=proportional)
+    # O75127, PMID 29617655 mouse heart and muscle. Transfer
+    # 16S stabilization to humans as a hypothesis. Keep catalysis
+    # with RPUSD4. Use equal affinities for both substrates and
+    # prevent loss during occupancy, without assigning an obligatory
+    # binding order or a nuclease role on Leu tRNAs.
+    binding = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(0.5 / T, nonnegative=True)
+    _capacity = turnover * enzyme / (1 * U + substrate + protected)
+    capture = cycle(rate=binding * protector * substrate,
+                    per_cycle=[spend(1, protector), spend(1, substrate), form(1, protected)])
+    leave = cycle(rate=release * protected,
+                  per_cycle=[spend(1, protected), form(1, protector), form(1, substrate)])
+    assisted = cycle(rate=_capacity * protected,
+                     per_cycle=[spend(1, protected), form(1, protector), form(1, product)],
+                     publish_extent=True)
     isomerize = flow(source=substrate, target=product,
-                     rate=turnover * enzyme * substrate / (1 * U + substrate), publish_total=True)
+                     rate=_capacity * substrate, publish_total=True)
     retire = flow(source=substrate, target=retired, rate=loss * substrate, publish_total=True)
 
 
+ptcd1 = cell.stock(matrix, "free_ptcd1", U)
+protected = cell.stock(matrix, "ptcd1_rnr2", U)
 rpusd4 = cell.stock(matrix, "active_rpusd4", U)
 before = cell.stock(matrix, "rnr2_before_psi1397", U)
 retired = cell.stock(matrix, "retired_unmarked_rnr2", U)
@@ -76,9 +96,14 @@ factor, pre16, pre6, bound16, bound6 = (
 large = ClientProcessing(factor=factor, precursor=pre16, bound=bound16, product=before).named("fastkd2_16s")
 nd6 = ClientProcessing(factor=factor, precursor=pre6, bound=bound6, product=free).named("fastkd2_message")
 # At matched pre16 pulse, vary RPUSD4 and compare TRMT61B input.
-# FASTKD2 release equals residual before + retired + isomerizations.
+# FASTKD2 release equals free + protected + retired + both isomerizations.
 parts: tuple[Component, ...] = (
-    MatrixUridineIsomerization(enzyme=rpusd4, substrate=before, product=rrna, retired=retired),
+    Access(pool=ptcd1).named("free_ptcd1_access"),
+    Access(pool=protected).named("ptcd1_rnr2_access"),
+    synthesis(ptcd1, 0.05 * U / T, source="Assume unit balanced free factor supply."),
+    degradation(ptcd1, 0.05 / T, source="Borrow free FASTKD2 lifetime."),
+    MatrixUridineIsomerization(protector=ptcd1, protected=protected,
+                               enzyme=rpusd4, substrate=before, product=rrna, retired=retired),
     synthesis(rpusd4, 0.05 * U / T, source="Balance unit granule-competent enzyme."),
     degradation(rpusd4, 0.05 / T, source="Borrow RPUSD3 lifetime."),
     large, nd6, GranuleAccess(factor=factor),
@@ -86,6 +111,6 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Borrow FASTK mean free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {
-    rpusd4: 1 * U, before: 0 * U, retired: 0 * U,
+    ptcd1: 1 * U, protected: 0 * U, rpusd4: 1 * U, before: 0 * U, retired: 0 * U,
     factor: 1 * U, pre16: 0 * U, pre6: 0 * U, bound16: 0 * U, bound6: 0 * U,
 }
