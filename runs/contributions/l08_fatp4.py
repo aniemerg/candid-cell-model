@@ -1,0 +1,61 @@
+"""Human-GEM MAR07156. PMID 17062637 supports fatty-acid uptake
+driven by ER FATP4. Resolve net uptake into reversible access to
+free oleate and ATP-dependent trapping on the cytosolic ER face.
+No direct transmembrane carrier role assigned to FATP4.
+
+At matched bath pulse compare LPC acylation and UCP4 ligand as
+FATP4 increases. Sum oleate on both sides plus oleoyl-CoA, adding
+LIPE and SCD5 input and accounting for downstream consumption.
+Each activation consumes one free CoA and ATP, yielding AMP and PPi.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l01_lipe import oleate
+from runs.contributions.l05_dtd1 import amp, ppi
+from runs.contributions.l06_scd5 import coa, oleoyl
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import atp_c
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class OleateTrapping(Component):
+    source = (
+        "Assume equal accessible volumes, rapid partition and protein "
+        "binding implicit. Choose 1 T equilibration of the difference, "
+        "and borrow dilute palmitate activation from l05_pnpla2. "
+        "Count mature ER ligase sites with buffered Mg and protons."
+    )
+    bath: Stock = reads_amount(U)
+    acid: Stock = reads_amount(U)
+    ligase: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    ester: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
+    passage = parameter(0.5 / T, nonnegative=True)
+    activity = parameter(1 / (U * U * U * T), nonnegative=True)
+    inward = flow(source=bath, target=acid, rate=passage * bath, publish_total=True)
+    outward = flow(source=acid, target=bath, rate=passage * acid, publish_total=True)
+    trap = cycle(
+        rate=activity * ligase * free * acid * donor,
+        per_cycle=[move(1, free, ester), spend(1, acid), move(1, donor, released), form(1, phosphate)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(cytosol, "er_fatp4", U)
+outside = cell.stock(cytosol, "outside_oleate", U)
+route = OleateTrapping(bath=outside, acid=oleate, ligase=active, free=coa, ester=oleoyl,
+                       donor=atp_c, released=amp, phosphate=ppi)
+# PMID 29449567 Data 2 row 4415, 55.11 and 55.325 h total protein
+# in nondividing hepatocytes. Borrow the local 10 min/T convention
+# of l03_cpt2_reverse for the mature ER cohort only.
+loss = 0.693147 / (55.2175 * 6 * T)
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(active, 0 * U / T, source="Optional pulse of pre-existing ER FATP4."),
+    degradation(active, loss, source="Hepatocyte proxy as above."),
+)
+start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U}
