@@ -17,6 +17,7 @@ not export or loss of histone. Background centromeres are outside scope.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l01_knl import sites
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -69,4 +70,5 @@ renewal = CentromereRenewal(
     released=released, vacancy=vacancy, factor=mis18, licensed=licensed, cargo=cargo,
     refractory=refractory, deposited=deposited, competent=sites,
 )
-parts: tuple[Component, ...] = (renewal,)
+# Licensing here and the cyclin A2-CDK1 mark in l10_mis18bp1 both draw on free sets.
+parts: tuple[Component, ...] = (renewal, Access(pool=mis18).named("mis18_recruitment_sets_access"))
