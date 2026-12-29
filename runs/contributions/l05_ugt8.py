@@ -4,7 +4,7 @@ Q16880 row 452948 (ISS), GO:0098553 and RHEA:13093. PMID 12925779
 (CHOlec8 and human intestinal cells) supports ER access to UDP-galactose
 through retention of a nucleotide sugar transporter. Use a finite lumenal
 donor pulse, keeping the existing Golgi UDP-Gal pool separate. Membrane
-addresses follow l12_osbp. Import and subsequent GalCer transit are omitted.
+addresses follow l12_osbp. ER UDP feeds ENTPD5. Donor import and GalCer transit are omitted.
 
 Assume rapid leaflet equilibration and a shared substrate class accessible
 to both routes. The synthetic activity absorbs the fraction with suitable
@@ -14,6 +14,7 @@ Count ER and Golgi ceramide, GalCer and sphingomyelin together.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l12_osbp import er
+from runs.contributions.l02_uggt2 import udp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -42,11 +43,10 @@ class CeramideGalactosylation(Component):
 
 active = cell.stock(cytosol, "er_active_ugt8", U)
 donor = cell.stock(cytosol, "er_udp_galactose", U)
-udp = cell.stock(cytosol, "er_udp", U)
 galcer = cell.stock(cytosol, "er_galactosylceramide", U)
 synthase = CeramideGalactosylation(enzyme=active, ceramide=er, donor=donor, galcer=galcer, udp=udp)
 supply = synthesis(active, 0.02 * U / T, source="Assume steady replacement in the ER at 1 U.")
 loss = degradation(active, 0.02 / T, source="Borrow illustrative SGMS1 residence time of 50 T.")
 parts: tuple[Component, ...] = (synthase, supply, loss)
 # Track an added donor cohort and its products only.
-start: dict[Stock, Quantity] = {active: 1 * U, donor: 0 * U, udp: 0 * U, galcer: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, donor: 0 * U, galcer: 0 * U}
