@@ -35,3 +35,18 @@ parts: tuple[Component, ...] = (
     LsmPartnerSet(fourth=fourth, trimer=trimer, partners=rings.partners),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (fourth, sixth, pair, trimer)}
+
+
+# Q9UK45:Q9Y4Y9, PMID 15231747. Use the observed interaction to
+# resolve the existing paired input, assuming the binary state is
+# accessible before LSM6. Match LSM2:3 1 T unit encounter and 2 T
+# residence. Vary free LSM5 at fixed LSM7 instead of preloading
+# pairs. Both assembled ring types retain one of each.
+fifth = cell.stock(cytosol, "available_lsm5", U)
+seventh = cell.stock(cytosol, "available_lsm7", U)
+parts += (
+    Access(pool=pair).named("lsm57_access"),
+    CapPartner(cap=fifth, partner=seventh, occupied=pair,
+               association=1 / (U * T)).named("lsm57_join"),
+)
+start.update({fifth: 0 * U, seventh: 0 * U})
