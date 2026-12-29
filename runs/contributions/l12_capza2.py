@@ -32,5 +32,8 @@ parts: tuple[Component, ...] = (
     Access(pool=dimer).named("capza2_dimer_access"),
     AlphaTwoPair(first=alpha, second=beta, pair=dimer),
     AlphaTwoCap(complexed=dimer, end=vacant, actin=filament, protected=cap),
+    # Basal uncapping and the CARMIL1 stripping of l02b_carmil1_capz both
+    # spend the CAPZA2 cap. One policy, here with its owner.
+    Access(pool=cap).named("capza2_terminal_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
