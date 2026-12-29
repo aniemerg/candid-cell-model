@@ -88,7 +88,6 @@ route = LastTranslocation(engaged=bound, shifted=shifted, elongator=active, term
 loss = 0.693147 / (44.684 * 6 * T)
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("gfm1_free_access"),
-    Access(pool=release).named("mtrf1l_free_access"),
     synthesis(active, loss * (1 * U), source="Balance free GFM1 at unit stock."),
     degradation(active, loss, source="Hepatocyte half-life proxy, protected while bound."),
     *(p for e in (release,) for p in (
