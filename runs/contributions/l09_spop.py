@@ -88,6 +88,9 @@ parts: tuple[Component, ...] = (
     *(p.Access(pool=s).named(name) for s, name in (
         (core_c, "cul3_cyt_access"), (core_n, "cul3_nuc_access"),
         (nuclear_donor, "nuclear_donor_access"), (nuclear_slots, "nuclear_slot_access"),
+        # SPOPL pairing in l09_spopl_heterodimer takes the same sets as the
+        # assembly above, so the adaptor pool needs one shared policy.
+        (adaptor, "spop_sets_access"),
     )),
     synthesis(core_c, 0.2 * U / T, source="Assume delivery for two 0.1 U/T adaptor streams."),
     synthesis(adaptor, 0.1 * U / T, source="Assume equal SPOP and KLHL5 renewal."),
