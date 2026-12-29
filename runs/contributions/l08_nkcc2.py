@@ -11,12 +11,22 @@ or paracellular flux prediction.
 
 OPM-Q9UEW8-Q13621. PMID 21321328 supports direct phosphorylation
 by active SPAK, with OSR1 an alternative. Select the Thr105 step
-on surface protomers with other marks fixed. Short episode without
+on Ser130-marked surface protomers. Short episode without
 dephosphorylation. Assume the original fully active pool carries
 that mark. Compare ROMK flux and WNK4 chloride feedback at equal
 total protomers with and without active SPAK. Count one ATP to
-ADP per new marked protomer and include both retirement streams.
+ADP per new marked protomer and include retired marks.
+
+OPM-P54646-Q13621. PMID 17341212 mapped AMPK action to
+Ser126 in the rodent system. PMC3114804 supports corresponding
+human Ser130 function. Assume PRKAA2 catalysis within the optional
+alpha2-beta1-gamma3 trimer, without inferring native renal isoform
+usage. Supply either singly marked cohort. Both gain full activity
+upon the second phosphate transfer, in either order. Omit the
+doubly unmarked state. At fixed Thr105-only input compare tubular
+Na depletion and pump demand with and without active trimer.
 """
+from runs.contributions.l10_alpha2 import active as trimer
 from runs.contributions.l08_wnk3 import kinase, atp_c, adp_c
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, flow, parameter, reads_amount
 from runs.contributions.l05_bdkrb2 import pip2
@@ -56,12 +66,13 @@ class PotassiumReturn(Component):
 
 class ApicalLoading(Component):
     source = (
-        "Use symmetric fully loaded l08_nkcc1 rates. Individual Thr105 "
+        "Use symmetric fully loaded l08_nkcc1 rates. Individual Thr105 or Ser130 "
         "substitution reduced transport 30–40% (PMC3114804). Use the "
         "midpoint as a proxy for fractional activity lost before marking, "
         "not a measured unphosphorylated turnover."
     )
     basal: Stock = reads_amount(U)
+    thr_only: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     no: Stock = reads_amount(U)
     ni: Stock = reads_amount(U)
@@ -73,7 +84,7 @@ class ApicalLoading(Component):
     _external = (no / (3 * U)) * (ko / (2 * U)) * (co / (3 * U)) * (co / (3 * U))
     _internal = (ni / (3 * U)) * (ki / (2 * U)) * (ci / (3 * U)) * (ci / (3 * U))
     residual = parameter(0.65, within=(0, 1))
-    _rate = turnover * (active + residual * basal) / (1 + _external + _internal)
+    _rate = turnover * (active + residual * (basal + thr_only)) / (1 + _external + _internal)
     entry = cycle(rate=_rate * _external,
                   per_cycle=[move(1, no, ni), move(1, ko, ki), move(2, co, ci)], publish_extent=True)
     reversal = cycle(rate=_rate * _internal,
@@ -97,6 +108,22 @@ class SpakMark(Component):
     )
 
 
+class AmpkMark(Component):
+    source = (
+        "Borrow l05_ampk_eef2k 0.4/(U² T) basal phosphorylation "
+        "with no direct AMP boost on gamma3. Buffer Mg and protons."
+    )
+    enzyme: Stock = reads_amount(U)
+    single: Stock = reads_amount(U)
+    double: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    activity = parameter(0.4 / (U * U * T), nonnegative=True)
+    mark = cycle(rate=activity * enzyme * single * donor,
+                 per_cycle=[move(1, single, double), move(1, donor, spent)], publish_extent=True)
+
+
+thr_only = cell.stock(cytosol, "tal_nkcc2_thr105_only", U)
 basal = cell.stock(cytosol, "tal_nkcc2_unmarked_thr105", U)
 nkcc2, romk, na, k, cl = (
     cell.stock(cytosol, name, U) for name in (
@@ -104,14 +131,16 @@ nkcc2, romk, na, k, cl = (
     )
 )
 # Borrow the symmetric fully loaded NKCC1 law, without isoform-specific calibration.
-route = ApicalLoading(basal=basal, active=nkcc2, no=na, ni=sodium_in, ko=k, ki=potassium_in,
+route = ApicalLoading(basal=basal, thr_only=thr_only, active=nkcc2, no=na, ni=sodium_in, ko=k, ki=potassium_in,
                         co=cl, ci=chloride_in).named("nkcc2")
 parts: tuple[Component, ...] = (
+    AmpkMark(enzyme=trimer, single=thr_only, double=nkcc2, donor=atp_c, spent=adp_c),
+    Access(pool=thr_only).named("tal_thr105_nkcc2_access"),
     SpakMark(spak=kinase, basal=basal, marked=nkcc2, donor=atp_c, spent=adp_c),
     Access(pool=basal).named("tal_basal_nkcc2_access"),
     route, Access(pool=k).named("tal_luminal_potassium_access"),
     PotassiumReturn(channel=romk, internal=potassium_in, tubular=k, protons=h_in, lipid=pip2),
-    *(synthesis(p, 0 * U / T, source="Optional active surface pulse.") for p in (nkcc2, romk, basal)),
-    *(degradation(p, 0.1 / T, source="Borrow NKCC1 surface residence.") for p in (nkcc2, romk, basal)),
+    *(synthesis(p, 0 * U / T, source="Optional active surface pulse.") for p in (nkcc2, romk, basal, thr_only)),
+    *(degradation(p, 0.1 / T, source="Borrow NKCC1 surface residence.") for p in (nkcc2, romk, basal, thr_only)),
 )
-start: dict[Stock, Quantity] = {basal: 0 * U, nkcc2: 0 * U, romk: 0 * U, na: 3 * U, k: 0.5 * U, cl: 3.5 * U}
+start: dict[Stock, Quantity] = {thr_only: 0 * U, basal: 0 * U, nkcc2: 0 * U, romk: 0 * U, na: 3 * U, k: 0.5 * U, cl: 3.5 * U}
