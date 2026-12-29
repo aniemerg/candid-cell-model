@@ -30,7 +30,7 @@ class AldoseReduction(Component):
     spent: Stock = reads_amount(U)
     ceiling = parameter(4 * U / T, nonnegative=True)
     allocation = share(substrate, capacity=ceiling, grant=proportional)
-    half = parameter(0.68 * U, positive=True)
+    half = parameter(0.68 * U, within=(0.001, 1000))
     efficiency = parameter(1 / (U * T), nonnegative=True)
     reduce = cycle(
         rate=efficiency * enzyme * donor * substrate / (half + substrate),
