@@ -44,6 +44,10 @@ scaffold, linker, partner, catalyst, occupied = states = tuple(cell.stock(cytoso
 parts: tuple[Component, ...] = (
     Access(pool=inactive).named("v1_v0_mrave_access"),
     Access(pool=catalyst).named("dmxl2_mrave_access"),
+    # Owner policies for the linker and beta chain, which DMXL1 trimer
+    # assembly and free ROGDI loss (l06_rogdi) also draw on.
+    Access(pool=linker).named("available_rogdi_access"),
+    Access(pool=partner).named("available_wdr7_access"),
     AlternateRave(scaffold=scaffold, linker=linker, partner=partner, catalyst=catalyst,
                   sectors=inactive, occupied=occupied, pump=assembled),
     synthesis(scaffold, 0 * U / T, source="Optional DMXL2 cohort, distinct from DMXL1."),

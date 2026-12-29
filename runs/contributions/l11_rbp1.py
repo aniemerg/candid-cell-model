@@ -43,6 +43,8 @@ class RetinolHandoff(Component):
     access = share(pc, capacity=ceiling * pc, grant=proportional)
     free_access = share(free, capacity=ceiling * free, grant=proportional)
     bound_access = share(bound, capacity=ceiling * bound, grant=proportional)
+    # Ester is drawn by RPE65 and by chylomicron export in l11_cm_retinyl.
+    ester_access = share(ester, capacity=ceiling * ester, grant=proportional)
     bind = cycle(rate=binding * apo * free, per_cycle=[spend(1, apo), spend(1, free), form(1, bound)])
     dissociate = cycle(rate=release * bound, per_cycle=[spend(1, bound), form(1, apo), form(1, free)])
     esterify = cycle(

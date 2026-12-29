@@ -1,44 +1,54 @@
-"""R-HSA-9029580. NCOA1 joins liganded LXR alpha on the UGT1A3 gene.
+"""R-HSA-9029517 and R-HSA-9029580. Oxysterol swaps NCoR for NCOA1
+on LXR alpha at the UGT1A3 gene.
 
 Verreault 2006 (PMID 16871576, human hepatic cells and human UGT1A
 transgenic mice; mutagenesis, EMSA and ChIP) identifies a functional
 LXR response element in the UGT1A3 promoter. LXR alpha activators
 raise UGT1A3 mRNA and the formation of CDCA-24 and LCA-24
 glucuronides, and LXR alpha interacts with SRC-1alpha and NCoR. No
-fold, rate or occupancy is given.
+fold, rate or occupancy is given. That the agonist releases NCoR
+and admits the coactivator on this gene is the Reactome reading of
+those contacts, not a measured exchange.
 
 Available LXR alpha of l04_mir613 occupies a supplied response
 element, with RXR implicit and permissive as in l04_abca1_ppara.
-Free NCOA1 of l07_ncoa1 then joins, and only when an LXR agonist is
-present. Read the 24S-hydroxycholesterol of l06_cyp39a1 and the ER
-25-hydroxycholesterol of l06_ch25h together as that agonist, at a
-half response of 1 U. The ligand held on at most 0.001 U of gene is
-neglected against those pools, so it is read and not spent.
+The occupied element then has two exclusive fates. Unliganded, it
+takes one NCOR1 from the pool of l10_ppara and is silent. Liganded,
+it lets NCoR go and takes one free NCOA1 of l07_ncoa1. Read the
+24S-hydroxycholesterol of l06_cyp39a1 and the ER
+25-hydroxycholesterol of l06_ch25h together as the agonist, with
+one shared half response of 1 U. The ligand held on at most 0.001 U
+of gene is neglected against those pools, so it is read and not
+spent.
 
-NCOA1 is the partner that limits: it starts absent and is shared
-with ESR1, PPARA at FABP1 and ABCA1, and ZIP67 competition, each of
-which loses the NCOA1 held here. LXR alpha held here is lost to the
-ABCA1 NCoR hold. The coactivated gene makes a message that raises
-the one existing UGT1A3 supply of l08_thyroxine. More enzyme then
+Which partner limits depends on the sterol. Without agonist NCOR1
+is the partner taken: each held gene withholds one NCOR1 from PPARA
+masking, the ABCA1 hold, Rev-erb silencing and the SETD5 and THAP7
+partitions, and an agonist pulse returns it. With agonist NCOA1 is
+the partner taken, away from ESR1, PPARA coactivation at FABP1 and
+ABCA1, and ZIP67 competition. LXR alpha held in either state is lost
+to the ABCA1 NCoR hold. The coactivated gene makes a message that
+raises the one existing UGT1A3 supply of l08_thyroxine. More enzyme
 takes more luminal UDP-glucuronate for chenodeoxycholate
 24-glucuronide in l05_cdca24 and for thyroxine, against UGT1A1 and
 the other users of that donor.
 
-Conditional three ways: LXR alpha, NCOA1 and both oxysterols start
-at zero, so the basal UGT1A3 supply is unchanged by default. The
+Conditional: LXR alpha, NCOR1, NCOA1 and both oxysterols start at
+zero, so the basal UGT1A3 supply is unchanged by default. The
 element is 0.1% of the 1 U background locus weight, as for ABCA1.
-Compare an oxysterol pulse at matched LXR alpha with 0 or 0.5 U
-NCOA1. NCoR on the unliganded gene, LXR beta and RXR beta are not
+Compare an oxysterol pulse at matched LXR alpha and NCOR1 with 0 or
+0.5 U NCOA1. LXR beta, RXR beta, HDAC3, TBL1 and GPS2 are not
 assigned. Total hepatocyte RXRB (PMID 35579278, EV2 Tab3 row 3974,
 2.54e4 copies per cell) does not set a nuclear partner amount here.
 
-Count one element and one LXR alpha in each occupied state and one
-NCOA1 in the coactivated state. UGT1A3 keeps its one supply and one
-loss. Implemented and parsed only, not run.
+Count one element and one LXR alpha in each occupied state, one
+NCOR1 in the held state and one NCOA1 in the coactivated state.
+UGT1A3 keeps its one supply and one loss. Implemented and parsed
+only, not run.
 """
 from cellmodel import (
-    Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, reads_amount, reads_flow,
-    spend,
+    Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, reads_amount,
+    reads_flow, spend,
 )
 from runs import accessibility as ac, protein_turnover as pt
 from runs.contributions import l08_thyroxine as conj, transcription as tx, translation as tr
@@ -49,6 +59,7 @@ from runs.contributions.l06_ch25h import ligand as sterol25
 from runs.contributions.l06_cyp39a1 import sterol as sterol24
 from runs.contributions.l07_ncoa1 import free as ncoa1
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_ppara import ncor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -60,26 +71,38 @@ class LxrElement(PromoterBinding):
     )
 
 
-class LigandedCoactivation(Component):
+class LigandSwitch(Component):
     source = (
-        "PMID 16871576 for the SRC-1 contact. Assume one NCOA1 per "
-        "occupied element, the 1/(U T) capture and 2 T residence used "
-        "for PPARA coactivation, and capture in proportion to agonist "
-        "occupancy with an assumed 1 U half response. The summed sterols "
-        "are a proxy for nuclear agonist. Their relative potency is unknown."
+        "PMID 16871576 for the NCoR and SRC-1 contacts. One NCOR1 or one "
+        "NCOA1 per occupied element. Borrow the 1/(U T) capture and 2 T "
+        "residence used for PPARA masking and coactivation. Assume NCoR "
+        "capture in proportion to the unliganded fraction, NCOA1 capture "
+        "in proportion to the liganded fraction, and an agonist-driven "
+        "NCoR release that equals the basal release at saturation. The "
+        "summed sterols are a proxy for nuclear agonist with an assumed "
+        "1 U half response. Their relative potency is unknown."
     )
-    reader: Stock = reads_amount(U)
-    free: Stock = reads_amount(U)
-    bound: Stock = reads_amount(U)
+    corepressor: Stock = reads_amount(U)
+    coactivator: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    active: Stock = reads_amount(U)
     first: Stock = reads_amount(U)
     second: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
+    displacement = parameter(0.5 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
-    bind = cycle(rate=association * reader * free * (first + second) / (half + first + second),
-                 per_cycle=[spend(1, reader), spend(1, free), form(1, bound)], publish_extent=True)
-    detach = cycle(rate=release * bound,
-                   per_cycle=[spend(1, bound), form(1, reader), form(1, free)])
+    hold = cycle(rate=association * corepressor * occupied * half / (half + first + second),
+                 per_cycle=[spend(1, corepressor), move(1, occupied, held)], publish_extent=True)
+    unhold = cycle(rate=release * held,
+                   per_cycle=[form(1, corepressor), move(1, held, occupied)])
+    displace = cycle(rate=displacement * held * (first + second) / (half + first + second),
+                     per_cycle=[form(1, corepressor), move(1, held, occupied)], publish_extent=True)
+    bind = cycle(rate=association * coactivator * occupied * (first + second) / (half + first + second),
+                 per_cycle=[spend(1, coactivator), move(1, occupied, active)], publish_extent=True)
+    detach = cycle(rate=release * active,
+                   per_cycle=[form(1, coactivator), move(1, active, occupied)])
 
 
 class Ugt1a3Output(MNTTemplate):
@@ -99,27 +122,28 @@ class Ugt1a3Delivery(Component):
     induce = control(target=supply, replace=supply.baseline + maximum * message / (0.001 * U + message))
 
 
-vacant, bound, active = sites = tuple(cell.stock(nucleus, key, U) for key in (
-    "ugt1a3_lxre", "ugt1a3_lxr_rxr", "ugt1a3_lxr_rxr_ncoa1",
+vacant, bound, held, active = sites = tuple(cell.stock(nucleus, key, U) for key in (
+    "ugt1a3_lxre", "ugt1a3_lxr_rxr", "ugt1a3_lxr_rxr_ncor1", "ugt1a3_lxr_rxr_ncoa1",
 ))
 message = cell.stock(cytosol, "ugt1a3_induced_message", U)
 inactive = cell.stock(cytosol, "ugt1a3_inactive_message", U)
 # The one owner of UGT1A3 supply stays in l08_thyroxine.
 supply, = (p for p in conj.parts if isinstance(p, pt.Synthesis) and p.protein.key == conj.ugt.key)
-# LXR alpha and NCOA1 each have one policy with their owners. The
-# occupied element is drawn by receptor release and by coactivation,
-# so its policy is here. The other two states have one drawing step.
+# LXR alpha, NCOR1 and NCOA1 each have one policy with their owners.
+# The occupied element is drawn by receptor release and by the switch,
+# so its policy is here. The held and coactivated states are drawn
+# only by the switch.
 parts: tuple[Component, ...] = (
     LxrElement(free=lxr, vacant=vacant, bound=bound, opened=ac.opened,
                closed=ac.closed).named("l07b_ugt1a3_lxr_binding"),
     Access(pool=bound).named("l07b_ugt1a3_lxr_access"),
-    LigandedCoactivation(reader=ncoa1, free=bound, bound=active, first=sterol24,
-                         second=sterol25).named("l07b_ugt1a3_ncoa1_coactivation"),
+    LigandSwitch(corepressor=ncor, coactivator=ncoa1, occupied=bound, held=held, active=active,
+                 first=sterol24, second=sterol25).named("l07b_ugt1a3_ligand_switch"),
     Ugt1a3Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                  available=active, message=message).named("l07b_ugt1a3_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_ugt1a3_message_decay"),
     Ugt1a3Delivery(message=message, supply=supply.produce).named("l07b_ugt1a3_induced_delivery"),
 )
 start: dict[Stock, Quantity] = {
-    vacant: 0.001 * U, bound: 0 * U, active: 0 * U, message: 0 * U, inactive: 0 * U,
+    vacant: 0.001 * U, **{s: 0 * U for s in (bound, held, active, message, inactive)},
 }

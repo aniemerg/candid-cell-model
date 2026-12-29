@@ -31,6 +31,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l03_pkig import active as pka, adp_c, atp_c
 from runs.contributions.l07_gli1_sufu import retained, sufu
 from runs.contributions.l09_btrc import active as ligase, donor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_gli1 import tagged
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -86,5 +87,7 @@ parts: tuple[Component, ...] = (
                     adp=adp_c).named("l09_gli1_pka_mark"),
     MarkedGliRecognition(ligase=ligase, pair=marked, bound=bound, package=donor,
                          tagged=tagged, partner=sufu).named("l09_gli1_pka_btrc"),
+    # SCF-beta-TrCP here and NUMB:ITCH in l09_numb_itch_gli1 both draw on the marked pair.
+    Access(pool=marked).named("l09_sufu_gli1_pka_marked_access"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, bound: 0 * U}

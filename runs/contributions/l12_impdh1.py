@@ -26,7 +26,7 @@ class PurinePartition(Component):
         "UniProt P20839 kinetics lists 46 micromolar Km for NAD+. Use "
         "saturable NAD dependence with assumed local 100 micromolar/U. "
         "Do not transfer that conversion to other pools. Assume unsaturated "
-        "IMP and omit feedback. Match branch demands near unit substrates "
+        "IMP. Guanylate feedback is in l10_impdh2. Match branch demands near unit substrates "
         "and enzyme, sharing IMP, aspartate and oxidized NAD above the "
         "illustrative 3/T access limit borrowed from LDH4."
     )
@@ -81,9 +81,11 @@ partition = PurinePartition(
     nad=nad, nadh=nadh, asp=asp, gtp=gtp, gdp=gdp, pi=phosphate_c,
     intermediate=intermediate, amp=amp, fumarate=fumarate,
 )
+# l10_impdh2 keeps a second IMPDH1 unit GTP-closed at rest and retires it
+# at the same rate. Supply both so that 1 U stays open at the default state.
 parts: tuple[Component, ...] = (partition,) + tuple(
-    rule for enzyme in (impdh1, adss2, adsl) for rule in (
-        synthesis(enzyme, 0.05 * U / T, source="Assume assembly and supply replace loss at 1 U."),
+    rule for enzyme, units in ((impdh1, 2), (adss2, 1), (adsl, 1)) for rule in (
+        synthesis(enzyme, units * 0.05 * U / T, source="Assume assembly and supply replace loss at 1 U open enzyme."),
         degradation(enzyme, 0.05 / T, source="Assume 20 T mean lifetime as for CAD."),
     )
 )

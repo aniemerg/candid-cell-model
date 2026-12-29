@@ -1,14 +1,16 @@
 """P03891, RHEA:29091. IUCrD 2024 ih5004, mammalian PP-b module
 contains ND2, ND4L, ND3 and ND6. Count ND2 and ND4L availability
 together before the existing ND3 and ND6 accounting. This does not
-assert a stable dimer or an order of module docking. Assume other MCIA partners are sufficient.
+assert a stable dimer or an order of module docking. NDUFAF1 must
+first join the ACAD9:ECSIT site in l03_ndufaf1. TMEM126B and TMEM186
+are assumed sufficient.
  Only l10_complex_i performs electron transfer.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l03_trmt61b as mt
 from runs.contributions.l03_ndufv2 import rest
-from runs.contributions.l03_oleate import bound as scaffold
+from runs.contributions.l03_ndufaf1 import core as scaffold
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
