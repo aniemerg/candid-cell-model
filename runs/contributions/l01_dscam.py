@@ -12,7 +12,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l10_ppm1f import pak, resting
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
-from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -43,7 +42,7 @@ class NetrinRelay(Component):
                     per_cycle=[move(1, resting, competent), move(1, atp, adp)], publish_extent=True)
 
 
-ligand = cell.stock(bath, "ntn1", U)
+ligand = cell.stock(cytosol, "outside_ntn1", U)
 receptor = cell.stock(cytosol, "surface_dscam", U)
 occupied = cell.stock(cytosol, "dscam_ntn1", U)
 parts: tuple[Component, ...] = (
