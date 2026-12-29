@@ -35,8 +35,9 @@ class AcylglycerolTransacylation(Component):
         "Assumed: transfer at 0.1/(U² T), a fifth of hydrolysis at "
         "unit monoacylglycerol, to the free sn-2 hydroxyl of 1,3-DAG. "
         "Rapid access of the ER monoacylglycerol to the droplet as in "
-        "l01_lipe. PNPLA3 is not in the cell and is left out. Mono to "
-        "mono transfer is not represented."
+        "l01_lipe. PNPLA3 is not in the cell and is left out. The mono to "
+        "mono transfer of R-HSA-1482654 is in l10_pnpla2_2mag_to_dag, on "
+        "the 2-MAG pool rather than this 1-oleoylglycerol."
     )
     lipase: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
