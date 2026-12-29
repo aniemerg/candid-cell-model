@@ -6,11 +6,16 @@ Use one illustrative ATP per assembly as in l01_smn. Supply a separate
 D1/D2 and RNA pulse, excluding earmarked U1 partners.
 
 PMID 20513430 and PMID 11714716. Resolve Gemin5 presentation
-to SMN before capture of the SmE-containing trimer. This is a
+to the preloaded SMN complex. This is a
 functional handoff, without requiring an isolated Gemin5:SmE
 dimer. Assume Gemin5 release on commitment. Count presented in
 both Gemin5 and U4 totals and compare U2 presentation at matched
 Gemin5 with or without the additional U4 pulse.
+
+PMIDs 21816274 and 31799625. Represent the RNA-free 7S core
+within an SMN slot. Gemin2 holds the D1/D2/F/E/G pentamer before
+RNA delivery. Count loaded and bound in both SMN and SmF totals.
+When U4 is delayed, reversible loading competes with U1 for both.
 
 Compare matched E/F/G and B/D3 with and without U4 RNA and D1/D2
 for U1 completion and U4 demand on shared SNU13. Count the committed
@@ -31,7 +36,7 @@ from runs.nuclear_inventory import cell
 
 
 class U4SmRing(Component):
-    source = "Lump capture into 1 T at unit partners and assume 1 T closure at unit dimer and ATP."
+    source = "Split 1 T capture across loading and RNA binding at unit partners. Assume 2 T residence before escape."
     carrier: Stock = reads_amount(U)
     presented: Stock = reads_amount(U)
     machine: Stock = reads_amount(U)
@@ -39,6 +44,7 @@ class U4SmRing(Component):
     early: Stock = reads_amount(U)
     late: Stock = reads_amount(U)
     rna: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     # PMID 31799625, reconstituted Sm assembly. RNA accommodation
     # displaces Gemin2/SMN and makes room for B/D3. No direct
@@ -54,12 +60,18 @@ class U4SmRing(Component):
     recognition = parameter(4 / (U * T), nonnegative=True)
     present = cycle(rate=recognition * rna * carrier,
                     per_cycle=[move(1, rna, presented), spend(1, carrier)])
-    capture = parameter(1 / (U * U * U * T), nonnegative=True)
+    loading = parameter(2 / (U * U * T), nonnegative=True)
+    capture = parameter(2 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    preload = cycle(rate=loading * machine * efg * early,
+                    per_cycle=[move(1, machine, loaded), spend(1, efg), spend(1, early)])
+    unload = cycle(rate=escape * loaded,
+                   per_cycle=[move(1, loaded, machine), form(1, efg), form(1, early)])
     # Split the prior 1 T unit-input delay equally.
     handoff = parameter(2 / (U * T), nonnegative=True)
     closure = parameter(2 / (U * T), nonnegative=True)
-    commit = cycle(rate=capture * machine * efg * early * presented,
-                   per_cycle=[move(1, presented, bound), form(1, carrier), spend(1, machine), spend(1, efg), spend(1, early)])
+    commit = cycle(rate=capture * loaded * presented,
+                   per_cycle=[move(1, presented, bound), form(1, carrier), spend(1, loaded)])
     accommodate = cycle(rate=handoff * bound * atp,
                         per_cycle=[move(1, bound, waiting), move(1, atp, adp),
                                    form(1, pi), form(1, machine)], publish_extent=True)
@@ -71,12 +83,15 @@ early = cell.stock(cytosol, "sm_d1_d2_pair", U)
 rna = cell.stock(cytosol, "u4_exported_rna", U)
 presented = cell.stock(cytosol, "gemin5_pre_u4", U)
 waiting = cell.stock(cytosol, "u4_five_sm_after_gemin2", U)
+loaded = cell.stock(cytosol, "smn_gemin2_five_sm_before_u4", U)
 bound = cell.stock(cytosol, "smn_u4_five_sm", U)
 parts: tuple[Component, ...] = (
+    Access(pool=loaded).named("u4_7s_access"),
     Access(pool=trimer).named("sm_efg_access"),
     Access(pool=gemin5).named("gemin5_precursor_access"),
     U4SmRing(carrier=gemin5, presented=presented, machine=smn, efg=trimer, early=early, late=dimer, rna=rna, bound=bound,
-             waiting=waiting, product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
+             loaded=loaded, waiting=waiting, product=core, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, presented, bound, waiting)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (early, rna, presented, loaded, bound, waiting)}
+
 
