@@ -12,6 +12,7 @@ retains one chain of each kind throughout the mitotic pulse.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_bbs5 import BbsAddition
 from runs.contributions.l01_nuf2 import mis
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -33,5 +34,8 @@ parts: tuple[Component, ...] = (
     MisTetradAssembly(precursor=chain, incoming=partner, product=first).named("mis12_pmf1_join"),
     MisTetradAssembly(precursor=dsn, incoming=nsl, product=second).named("dsn1_nsl1_join"),
     MisTetradAssembly(precursor=first, incoming=second, product=mis).named("mis12_complex_join"),
+    # Direct pairing shares both chains with the l02_sugt1_mis12 chaperone and SCF routes.
+    Access(pool=dsn).named("mitotic_dsn1_access"),
+    Access(pool=nsl).named("mitotic_nsl1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
