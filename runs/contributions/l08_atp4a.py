@@ -59,6 +59,8 @@ pump = ApicalPotassiumPump(sites=surface, hi=h_in, ho=h_out, ki=potassium_in, ko
                            atp=atp_c, adp=adp_c, pi=phosphate_c).named("gastric_atp4a")
 parts: tuple[Component, ...] = (
     targeting, pump, Access(pool=reserve).named("atp4a_reserve_access"),
+    # Owner policy for secreted acid, which l05_pgc activation and digestion take up.
+    Access(pool=h_out).named("gastric_lumen_proton_access"),
     synthesis(reserve, 0 * U / T, source="Optional pulse of heterodimers."),
     *(degradation(state, 0.1 / T, source="Borrow ATP12A turnover for both pump locations.")
       for state in (reserve, surface)),
