@@ -10,15 +10,15 @@ All quantities synthetic. Unit substrate pools give fractional turnover
 per T comparable to l10_pyruvate. No conversion to cellular concentrations.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l10_idh3 import co2
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.contributions.l10_respiration import gradient
 from runs.expression_inventory import matrix
-from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import Synthesis, degradation, synthesis
 
 
 class PDK4Inhibition(Component):
@@ -100,7 +100,24 @@ oxidation = PyruvateOxidation(drive=gradient, carrier=mpc, outside=pyruvate, enz
                              oxidized=nad, reduced=nadh, free=coa, acetyl=acetyl_coa, gas=co2)
 condensation = CitrateFormation(enzyme=cs, acceptor=oxaloacetate, acetyl=acetyl_coa,
                                 free=coa, product=citrate)
-supply = synthesis(pdk4, 0.05 * U / T, source="Assume steady PDK4 delivery including import.")
+
+
+class MuscleKinaseSupply(Synthesis):
+    source = (
+        "PMC3757184 C2C12 Pdk4 repression by PERM1. Transfer the "
+        "direction to a muscle pulse, assuming half delivery at 1 U "
+        "effective nuclear PERM1. Pool RNA, translation and import. "
+        "Use separately from the hepatic l10_ppara scenario."
+    )
+    protein: Stock = reads_amount(U)
+    regulator: Stock = reads_amount(U)
+    rate = parameter(0.05 * U / T, nonnegative=True)
+    produce = flow(source=external("implicit_protein_supply"), target=protein,
+                   rate=rate * (1 * U) / (1 * U + regulator), publish_total=True)
+
+
+perm1 = cell.stock(nucleus, "effective_nuclear_perm1", U)
+supply = MuscleKinaseSupply(protein=pdk4, regulator=perm1).named("synthesis_" + pdk4.key.replace(".", "_"))
 loss = degradation(pdk4, 0.05 / T, source="Borrow illustrative 20 T lifetime from RARS2.")
 parts: tuple[Component, ...] = (
     inhibition, oxidation, condensation, supply, loss,
@@ -109,6 +126,7 @@ parts: tuple[Component, ...] = (
 )
 # Follow newly arrived carbon and newly phosphorylated PDC only.
 start: dict[Stock, Quantity] = {
+    perm1: 0 * U,
     mpc: 1 * U, substrate: 0 * U, pdk4: 1 * U, pdc: 1 * U, phosphorylated: 0 * U,
     coa: 1 * U, acetyl_coa: 0 * U, oxaloacetate: 1 * U, cs: 1 * U, citrate: 0 * U,
 }
