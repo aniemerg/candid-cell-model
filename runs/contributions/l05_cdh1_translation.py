@@ -2,7 +2,7 @@
 Only the free template can initiate. Capture by either loaded AGO2
 cohort leaves earlier commitments intact. Borrow the cellular translation
 and basal decay scales (1/T completion and 0.25/T shortening). Count one
-monoglucosylated ER precursor per completion as in PMID 22375065, assuming efficient
+N-glycosylated ER precursor per completion as in PMID 22375065, assuming efficient
 targeting, signal cleavage and initial glycosylation. CANX and CK2 precede
 catenin capture. Initial glycan donors are implicit. Limit
 combined precursor capture to two encounters per T as for beta-catenin.
