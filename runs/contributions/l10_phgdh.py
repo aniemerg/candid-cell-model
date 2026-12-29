@@ -16,6 +16,8 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_bbox1 import keto
+from runs.contributions.l03_bpgm import reserve, bpg, phosphate_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l08_vglut1 import glutamate
 from runs.contributions.l10_gapdh import pg3
@@ -105,6 +107,33 @@ class GlycolyticExit(Component):
     finish = flow(source=after, target=product, rate=dehydrate * enolase * after, publish_total=True)
 
 
+class MutasePriming(Component):
+    source = (
+        "MAR04371 uses l03_bpgm. Human cell study doi:10.1038/nchembio.2453 "
+        "supports predominant His11 priming by 2,3-BPG and alternative "
+        "1,3-BPG priming. Choose C2 phosphate transfer from 2,3-BPG and "
+        "C1 from 1,3-BPG, giving 3-PG in either case. Assume 10:1 rate "
+        "preference at equal amount and 10 T mean phosphate lifetime. "
+        "At fixed GAPDH compare PHGDH access after replacing preloaded "
+        "PGAM1 with bare sites. One retained phosphate per primed site."
+    )
+    bare: Stock = reads_amount(U)
+    active: Stock = reads_amount(U)
+    shunt: Stock = reads_amount(U)
+    direct: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    loading = parameter(1 / (U * T), nonnegative=True)
+    alternate = parameter(0.1 / (U * T), nonnegative=True)
+    decay = parameter(0.1 / T, nonnegative=True)
+    prime = cycle(rate=loading * bare * shunt,
+                  per_cycle=[move(1, bare, active), move(1, shunt, product)], publish_extent=True)
+    bypass = cycle(rate=alternate * bare * direct,
+                   per_cycle=[move(1, bare, active), move(1, direct, product)], publish_extent=True)
+    reset = cycle(rate=decay * active, per_cycle=[move(1, active, bare), form(1, pi)])
+
+
+unprimed = cell.stock(cytosol, "unprimed_pgam1", U)
 phgdh, psat1, pgam1, eno1 = (
     cell.stock(cytosol, "active_" + name, U) for name in ("phgdh", "psat1", "pgam1", "eno1")
 )
@@ -119,12 +148,17 @@ exit_path = GlycolyticExit(mutase=pgam1, enolase=eno1, before=pg3, after=pg2, pr
 enzymes = (phgdh, psat1, pgam1, eno1)
 parts: tuple[Component, ...] = (
     branch, exit_path,
-    *(part for enzyme in enzymes for part in (
+    MutasePriming(bare=unprimed, active=pgam1, shunt=reserve, direct=bpg, product=pg3, pi=phosphate_c),
+    Access(pool=pgam1).named("primed_pgam1_access"),
+    Access(pool=unprimed).named("unprimed_pgam1_access"),
+    Access(pool=reserve).named("bpg23_priming_access"),
+    degradation(pgam1, 0.05 / T, source="Assume 20 T lifetime. Bound phosphate exits with protein."),
+    *(part for enzyme in (phgdh, psat1, unprimed, eno1) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Assume balanced supply as in l10_gapdh."),
         degradation(enzyme, 0.05 / T, source="Assume mean lifetime 20 T as in l10_gapdh."),
     )),
 )
 # No prior material in these newly tracked downstream cohorts.
 start: dict[Stock, Quantity] = {
-    **{enzyme: 1 * U for enzyme in enzymes}, pg2: 0 * U, php: 0 * U, phosphoserine: 0 * U,
+    **{enzyme: 1 * U for enzyme in enzymes}, unprimed: 0 * U, pg2: 0 * U, php: 0 * U, phosphoserine: 0 * U,
 }
