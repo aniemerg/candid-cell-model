@@ -55,7 +55,9 @@ class TpppInactivation(Component):
     reset = cycle(rate=reversal * marked, per_cycle=[move(1, marked, plain), form(1, pi)])
 
 
-marked = cell.stock(cytosol, "limk1_phospho_tppp", U)
+# One marked pool for both LIM kinases. l12_tppp_limk2 feeds it too. Neither
+# paper names the sites, so the two marks are not told apart.
+marked = cell.stock(cytosol, "lim_kinase_phospho_tppp", U)
 parts: tuple[Component, ...] = (
     TpppInactivation(kinase=activated, plain=free, marked=marked,
                      atp=atp_c, adp=adp_c, pi=phosphate_c).named("l12_tppp_limk1_phosphorylation"),
