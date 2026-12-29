@@ -25,8 +25,8 @@ class SerineExchange(Component):
         "77 ± 34 micromolar L-serine. Borrow this apparent midpoint for "
         "both sides with 1 U serine per mM as in the SNAT1 pulse. "
         "Assume low alanine occupancy and 0.3/T alanine removal at "
-        "saturating serine, 3 U external Na and 1 U carrier. Share bath "
-        "substrates proportionally above an illustrative 2/T ceiling."
+        "saturating serine, 3 U external Na and 1 U carrier. Share bath alanine "
+        "above 2/T, using l10_nak for sodium allocation."
     )
     active: Stock = reads_amount(U)
     ser_in: Stock = reads_amount(U)
@@ -36,7 +36,6 @@ class SerineExchange(Component):
     na_in: Stock = reads_amount(U)
     na_out: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
-    sodium_access = share(na_out, capacity=ceiling * na_out, grant=proportional)
     alanine_access = share(ala_out, capacity=ceiling * ala_out, grant=proportional)
     transport = parameter(0.1 / (U * U * T), nonnegative=True)
     uptake = cycle(
