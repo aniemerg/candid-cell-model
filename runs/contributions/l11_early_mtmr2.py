@@ -58,6 +58,8 @@ local, pair, remaining = (cell.stock(cytosol, "early_endosomal_" + name, U)
                                 for name in ("mtmr2", "pi35p2", "pi5p"))
 parts: tuple[Component, ...] = (
     Access(pool=enzyme).named("mobile_mtmr2_access"),
+    # Early PI(3,5)P2 is drawn here and by assembled FIG4 in l11_early_fig4.
+    Access(pool=pair).named("early_endosomal_pi35p2_access"),
     EarlyBranch(mobile=enzyme, local=local, writer=kinase, mono=product, pair=pair,
                 remaining=remaining, base=base, late_pair=bis, late_remaining=five,
                 rab=gtp, donor=atp_c, released=adp_c, pi=phosphate_c),
