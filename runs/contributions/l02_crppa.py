@@ -3,16 +3,19 @@
 A4D126 4180-1 and RHEA:12456. PMID 27194101 (human cell and
 recombinant studies) supports ISPD production of CDP-ribitol for FKTN
 and FKRP. PMC8192872 supports redundant SLC35A1/A4 delivery in HEK293
-cells. Pool their stable Golgi capacity, assuming available counterions.
-The existing 2 U Golgi preload can be withheld to expose new supply.
+cells. Use the 1:1 CDP exchange in R-HSA-9940804 as a curated
+assumption. Distinguish this counterion from the CMP released by
+FKTN and FKRP. No luminal CDP regeneration in this pulse.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional,
     reads_amount, share, spend,
 )
 from runs.contributions.l12_sgpl1 import ctp
 from runs.contributions.l05_dtd1 import ppi
-from runs.contributions.l03_dystroglycan import ribitol
+from runs.contributions.l03_dystroglycan import golgi_stock, ribitol
+from runs.contributions.l06_st6galnac2 import carrier
+from runs.contributions.l10_srd5a3 import cdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -20,8 +23,10 @@ from runs.protein_turnover import synthesis, degradation
 
 class RibitolSupply(Component):
     source = (
-        "Assume one activation per ribitol phosphate, one PPi released. "
-        "At 1 U CTP and enzyme, match activation and delivery at 1/T. "
+        "R-HSA-9940844. One PPi per activation by assembled CRPPA dimer. "
+        "Match earlier 1/T delivery at 1 U of each carrier and 2 U CDP. "
+        "Assume equal carrier efficiencies and low SLC35A1 occupancy "
+        "by CMP-Neu5Ac. Carrier competition unresolved at saturation. "
         "Assume proportional access with headgroup activation up to 2 U/T."
     )
     enzyme: Stock = reads_amount(U)
@@ -30,22 +35,39 @@ class RibitolSupply(Component):
     released: Stock = reads_amount(U)
     activated: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
+    a1: Stock = reads_amount(U)
+    a4: Stock = reads_amount(U)
+    counter: Stock = reads_amount(U)
+    returned: Stock = reads_amount(U)
     capacity = parameter(2 * U / T, nonnegative=True)
     allocation = share(donor, capacity=capacity, grant=proportional)
     efficiency = parameter(1 / (U * U * T), nonnegative=True)
-    uptake = parameter(1 / T, nonnegative=True)
+    uptake = parameter(0.25 / (U * U * T), nonnegative=True)
     activate = cycle(rate=efficiency * enzyme * substrate * donor,
                      per_cycle=[spend(1, substrate), spend(1, donor),
                                 form(1, activated), form(1, released)])
-    transport = flow(source=activated, target=lumen, rate=uptake * activated, publish_total=True)
+    transport = cycle(rate=uptake * (a1 + a4) * activated * counter,
+                      per_cycle=[move(1, activated, lumen), move(1, counter, returned)],
+                      publish_extent=True)
 
 
 enzyme = cell.stock(cytosol, "active_crppa", U)
 substrate = cell.stock(cytosol, "ribitol_5_phosphate", U)
 activated = cell.stock(cytosol, "cdp_ribitol", U)
+counter = golgi_stock("cdp")
+a4 = golgi_stock("active_slc35a4")
 route = RibitolSupply(enzyme=enzyme, substrate=substrate, donor=ctp, released=ppi,
-                      activated=activated, lumen=ribitol)
+                      activated=activated, lumen=ribitol, a1=carrier, a4=a4,
+                      counter=counter, returned=cdp)
 supply = synthesis(enzyme, 0.05 * U / T, source="Assumed steady supply at 1 U.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow l03_dystroglycan lifetime of 20 T.")
-parts: tuple[Component, ...] = (route, supply, loss)
-start: dict[Stock, Quantity] = {enzyme: 1 * U, substrate: 0 * U, activated: 0 * U}
+parts: tuple[Component, ...] = (
+    route, supply, loss,
+    synthesis(a4, 0.05 * U / T, source="Assume steady insertion at 1 U."),
+    degradation(a4, 0.05 / T, source="Borrow the CRPPA 20 T lifetime."),
+)
+# Withhold preloaded Golgi CDP-ribitol. Compare linker extension at
+# fixed activated donor and variable CDP, one returned per import.
+start: dict[Stock, Quantity] = {
+    enzyme: 1 * U, substrate: 0 * U, activated: 0 * U, counter: 2 * U, a4: 1 * U,
+}

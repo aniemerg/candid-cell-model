@@ -50,13 +50,46 @@ class DuplexProcessing(Component):
     )
 
 
-duplex, engaged, partner, ndp = (
+class ExposedStrandProcessing(Component):
+    source = (
+        "R-HSA-9836585 supplies the short product class. Use phosphorolysis "
+        "per PMC2742846 for PNPT1 chemistry. Choose a displaced 12-nt "
+        "partner with no secondary structure, accessible without another "
+        "helicase cycle. Assume half the effective capture rate of the "
+        "preferred long strand at unit ATP. At unit Pi shorten twice as "
+        "fast for half the number of cuts."
+    )
+    enzyme: Stock = reads_amount(U)
+    partner: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    ndp: Stock = reads_amount(U)
+    short: Stock = reads_amount(U)
+    capture = parameter(0.5 / (U * T), nonnegative=True)
+    turnover = parameter(2 / (U * T), nonnegative=True)
+    bind = cycle(
+        rate=capture * enzyme * partner,
+        per_cycle=[spend(1, enzyme), spend(1, partner), form(1, bound)],
+    )
+    release = cycle(
+        rate=turnover * bound * pi,
+        per_cycle=[spend(1, bound), spend(8, pi), form(8, ndp), form(1, enzyme), form(1, short)],
+        publish_extent=True,
+    )
+
+
+duplex, engaged, partner, ndp, bound = (
     cell.stock(matrix, name, U) for name in (
         "partial_duplex_for_supv3l1", "pnpt1_on_opened_strand",
-        "displaced_matrix_rna_partner", "duplex_ndp_equivalents",
+        "displaced_matrix_rna_partner", "duplex_ndp_equivalents", "pnpt1_on_short_partner",
     )
 )
 route = DuplexProcessing(complex_free=enzyme, duplex=duplex, engaged=engaged, partner=partner,
                          tail=four, released=ndp, atp=atp_m, adp=adp_m, pi=phosphate)
-parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {duplex: 0 * U, engaged: 0 * U, partner: 0 * U, ndp: 0 * U}
+other = ExposedStrandProcessing(enzyme=enzyme, partner=partner, bound=bound,
+                                pi=phosphate, ndp=ndp, short=four)
+# One fully processed duplex gives 24 NDP equivalents and two four-base ends.
+parts: tuple[Component, ...] = (route, other)
+start: dict[Stock, Quantity] = {
+    duplex: 0 * U, engaged: 0 * U, partner: 0 * U, ndp: 0 * U, bound: 0 * U,
+}
