@@ -8,7 +8,7 @@ motivate an opening-biased subset. Sliding can have either sign.
 Use K4me1 as an enhancer abundance proxy, without consuming the mark
 or requiring direct recognition. No inference of a human target gene.
 
-Compare active developmental CHD7 with absent input at equal K4me1.
+Recruit via l07_chd_linker. Compare active developmental CHD7 with absent input at equal K4me1.
 Each effective transition retains total chromatin and transfers one
 ATP to ADP and phosphate as in nBAF. Open chromatin changes the
 recruitable fraction used by KMT2A and promoter occupancy.
@@ -46,7 +46,5 @@ motor = cell.stock(nucleus, "active_chd7_isoform1", U)
 parts: tuple[Component, ...] = (
     synthesis(motor, 0 * U / T, source="Optional precursor context, 0.05 U/T sustains 1 U."),
     degradation(motor, 0.05 / T, source="Borrow GBAF mean 20 T lifetime."),
-    EnhancerSliding(motor=motor, enhancer=me1, closed=ac.closed, opened=ac.opened,
-                    atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {motor: 0 * U}
