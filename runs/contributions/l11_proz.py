@@ -1,4 +1,4 @@
-"""After hepatic secretion compare free PS during supply and washout.
+"""After hepatic secretion compare free PS during and after cargo transit.
 Each occupied site accounts for one limiting PS and one protein Z.
 Omit plasma dilution and soluble binding partners for this local pulse.
 """
@@ -21,18 +21,18 @@ class ProProteinZ(GlaProcessing):
 
 class ProteinZOccupancy(Component):
     source = (
-        "PMC21324 discussion citing McDonald et al., human protein Z "
-        "slow binding and release versus prothrombin on 75:25 PC:PS "
-        "vesicles. Assume adequate calcium and PC. Choose a 10 T dwell "
-        "to resolve persistence beyond the 2 T export step, retaining "
+        "PMID 9136872 McDonald et al., protein Z "
+        "roughly 100-fold slower binding and release versus prothrombin on 75:25 PC:PS "
+        "vesicles. Assume adequate calcium and PC. Borrow the ratio "
+        "from the prothrombin pulse (200 T dwell), retaining "
         "the GAS6 illustrative midpoint of 1 U. One limiting PS per "
         "site represents occupancy, not the total lipid footprint."
     )
     ligand: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
-    association = parameter(0.1 / (U * T), nonnegative=True)
-    release = parameter(0.1 / T, nonnegative=True)
+    association = parameter(0.005 / (U * T), nonnegative=True)
+    release = parameter(0.005 / T, nonnegative=True)
     bind = cycle(rate=association * ligand * lipid, per_cycle=[move(1, ligand, occupied), spend(1, lipid)])
     leave = cycle(rate=release * occupied, per_cycle=[move(1, occupied, ligand), form(1, lipid)], publish_extent=True)
 
