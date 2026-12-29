@@ -7,7 +7,7 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l12_pnpla6 import LpcHydrolysis, acid, gpc, lpc
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class ErLpcCleavage(LpcHydrolysis):
@@ -23,7 +23,10 @@ class ErLpcCleavage(LpcHydrolysis):
 active = cell.stock(cytosol, "er_pnpla7_active", U)
 parts: tuple[Component, ...] = (
     ErLpcCleavage(enzyme=active, substrate=lpc, head=gpc, acid=acid),
-    synthesis(active, 0 * U / T, source="Optional muscle ER input with no ongoing translation."),
+    # Supply moved to l06b_pnpla7_insulin, which owns it alone. The fixed
+    # 0 U/T input here absorbed the fasting induction and insulin
+    # suppression PMID 18086666 measures for this enzyme; that is now
+    # written as a state-dependent rate. This file keeps the only loss.
     degradation(active, 0.02 / T, source="Borrow PNPLA6 50 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
