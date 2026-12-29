@@ -64,9 +64,8 @@ parts: tuple[Component, ...] = (
     FusionAssistance(kinase=akt2, substrate=substrate, marked=marked, signal=calcium, cargo=held,
                      primed=primed, site=free, delivered=surface, snare=ready, spent=cis,
                      atp=atp_c, adp=adp_c, pi=phosphate_c),
-    *(part for protein in (akt2, substrate) for part in (
-        synthesis(protein, 0 * U / T, source="Optional stimulated adipocyte input."),
-        degradation(protein, 0.1 / T, source="Assume 10 T free lifetime as for AS160."),
-    )),
+    synthesis(substrate, 0 * U / T, source="Optional adipocyte C2CD5 pulse."),
+    degradation(substrate, 0.1 / T, source="Assume 10 T free lifetime as for AS160."),
+    degradation(akt2, 0.1 / T, source="Assume 10 T active lifetime as for AS160."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (akt2, substrate, marked, primed)}
