@@ -2,9 +2,14 @@
 compare LDH and GSR redox input. Each C8 acid reduces one cofactor,
 then can enter the matrix for ACSM4 or ACSF2. No CoA transfer across
 the membrane. Assume negligible simultaneous C16 loading.
+
+MAR20040 RHEA:59909. At equal octanal add a C6 aldehyde pulse.
+Compare C8 delivery with C6 available to ACSM1. Both acids preserve
+their respective chains through oxidation and optional matrix entry.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l05_txnrd1 import nadp, nadph
+from runs.contributions.l03_acot9_c6 import acid as matrix_c6
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l08_aldh3b1 import active
 from runs.contributions.l09_turnover import Access
@@ -21,21 +26,37 @@ class OctanalOxidation(Component):
         "aldehyde binding, competitive cofactor occupancy and equal "
         "1/T maximum. Buffer water and H+. PMC8082564 mouse liver "
         "free octanoate use motivates optional net hepatic delivery "
-        "with rapid matrix trapping. Assume 1/T when selected."
+        "with rapid matrix trapping. Assume 1/T when selected. "
+        "For hexanal use PMC3457645 Table 2 apparent Km 62 µM and "
+        "NAD-dependent Vmax ratio 679/1239 (both nmol/min/mg), borrowed "
+        "also for NADP+. Treat C6 transport as an independent hypothesis."
     )
     sites: Stock = reads_amount(U)
     aldehyde: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     imported: Stock = reads_amount(U)
+    shorter: Stock = reads_amount(U)
+    c6: Stock = reads_amount(U)
+    local: Stock = reads_amount(U)
     n: Stock = reads_amount(U)
     nh: Stock = reads_amount(U)
     p: Stock = reads_amount(U)
     ph: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     transport = parameter(0 / T, nonnegative=True)
+    transport_c6 = parameter(0 / T, nonnegative=True)
     _n = n / (3.16 * U)
     _p = p / (10.41 * U)
-    _rate = turnover * sites * aldehyde / (0.08 * U + aldehyde) / (1 + _n + _p)
+    _eight = aldehyde / (0.08 * U)
+    _six = shorter / (0.62 * U)
+    _capacity = turnover * sites / (1 + _eight + _six) / (1 + _n + _p)
+    _rate = _capacity * _eight
+    _short_rate = _capacity * _six * (679 / 1239)
+    short_nad = cycle(rate=_short_rate * _n, per_cycle=[move(1, shorter, c6), move(1, n, nh)],
+                      publish_extent=True)
+    short_nadp = cycle(rate=_short_rate * _p, per_cycle=[move(1, shorter, c6), move(1, p, ph)],
+                       publish_extent=True)
+    deliver_c6 = flow(source=c6, target=local, rate=transport_c6 * c6, publish_total=True)
     use_nad = cycle(rate=_rate * _n, per_cycle=[move(1, aldehyde, acid), move(1, n, nh)],
                     publish_extent=True)
     use_nadp = cycle(rate=_rate * _p, per_cycle=[move(1, aldehyde, acid), move(1, p, ph)],
@@ -45,7 +66,11 @@ class OctanalOxidation(Component):
 
 substrate = cell.stock(cytosol, "octanal", U)
 acid = cell.stock(cytosol, "octanoate", U)
+hexanal = cell.stock(cytosol, "hexanal", U)
+hexanoate = cell.stock(cytosol, "hexanoate", U)
 route = OctanalOxidation(sites=active, aldehyde=substrate, acid=acid, imported=octanoate,
+                         shorter=hexanal, c6=hexanoate, local=matrix_c6,
                          n=nad, nh=nadh, p=nadp, ph=nadph)
-parts: tuple[Component, ...] = (route, Access(pool=substrate).named("octanal_access"))
-start: dict[Stock, Quantity] = {substrate: 0 * U, acid: 0 * U}
+parts: tuple[Component, ...] = (route, Access(pool=substrate).named("octanal_access"),
+                                Access(pool=hexanal).named("hexanal_access"))
+start: dict[Stock, Quantity] = {substrate: 0 * U, acid: 0 * U, hexanal: 0 * U, hexanoate: 0 * U}
