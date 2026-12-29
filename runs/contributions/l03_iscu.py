@@ -61,6 +61,9 @@ parts: tuple[Component, ...] = (
                    product=plain).named("translate_mitochondrial_iscu"),
     Access(pool=plain).named("iscu_marking_access"),
     Access(pool=marked).named("iscu_protected_access"),
+    # Complement assembly here and the S-state partition of
+    # l03_iscu_states both draw on free matrix ISCU.
+    Access(pool=mature).named("free_iscu_access"),
     # Total hepatocyte half-lives (PMID 29449567 row 2226)
     # conflate mature and precursor forms. Use an illustrative
     # twofold lifetime difference relative to unit import time.
