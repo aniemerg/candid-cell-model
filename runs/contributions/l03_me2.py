@@ -1,11 +1,12 @@
 """P23368 RHEA:12653. Follow oxidative NAD-dependent malate use at
-fixed low fumarate and buffered divalent ions. PMC7847962 reports
+variable fumarate and buffered divalent ions. PMC7847962 reports
 cooperative malate response and ATP inhibition in human ME2. Count
 active tetramer site equivalents. Binding of ATP is rapidly reversible
 and negligible relative to bulk. No hydrolysis is coupled to ME2.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_sdhb import fumarate
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_pdk4 import substrate as pyruvate
 from runs.contributions.l03_slc25a1 import malate_m
@@ -20,17 +21,26 @@ class MalateDecarboxylation(Component):
     source = (
         "Illustrative Hill slope two for malate and unit midpoints for "
         "malate, ATP and NAD. Assume one turnover/T at saturation without "
-        "ATP to resolve MDH2 competition. No conversion of mM to U."
+        "ATP to resolve MDH2 competition. Only fumarate uses a measured activation scale."
     )
     enzyme: Stock = reads_amount(U)
     malate: Stock = reads_amount(U)
     nad: Stock = reads_amount(U)
+    fumarate: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     pyruvate: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
     nadh: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _bound = malate * malate / (1 * U * U + malate * malate)
+    # R-HSA-9012268, PMC1317662. Purified human WT fumarate
+    # activation midpoint falls from 2.1 to 1.1 mM with rising
+    # malate. Interpolate at 1 U malate. Assume 0.1 mM/U as
+    # for matrix OAA and a twofold sensitization limit. Treat
+    # fumarate occupancy as negligible relative to free supply.
+    _half = 11 * U + 10 * U * (1 * U) / (1 * U + malate)
+    _activated = fumarate / (_half + fumarate)
+    _km = (1 * U) / (1 + _activated)
+    _bound = malate * malate / (_km * _km + malate * malate)
     _available = enzyme * (1 * U) / (1 * U + atp)
     oxidize = cycle(
         rate=turnover * _available * _bound * nad / (1 * U + nad),
@@ -41,7 +51,7 @@ class MalateDecarboxylation(Component):
 
 active = cell.stock(matrix, "active_me2_sites", U)
 parts: tuple[Component, ...] = (
-    MalateDecarboxylation(enzyme=active, malate=malate_m, nad=nad, atp=atp_m,
+    MalateDecarboxylation(enzyme=active, fumarate=fumarate, malate=malate_m, nad=nad, atp=atp_m,
                           pyruvate=pyruvate, gas=co2, nadh=nadh),
     synthesis(active, 0.05 * U / T, source="Maintain one U assembled sites."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime, no hepatocyte hour mapping."),
