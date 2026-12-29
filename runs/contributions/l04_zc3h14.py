@@ -47,6 +47,8 @@ message = cell.stock(cytosol, "atp5mc1_mrna", U)
 busy = cell.stock(cytosol, "atp5mc1_ribosomes", U)
 parts: tuple[Component, ...] = (
     Access(pool=pre).named("atp5mc1_pre_access"),
+    # l01_zc3h14_hook2 also draws this pool, into the cytoplasm.
+    Access(pool=factor).named("nuclear_zc3h14_access"),
     RotorMessage(factor=factor, pre=pre, held=held, mature=mature, faulty=faulty),
     export.HostDelivery(nuclear=mature, receptor=export.tap.pair, loaded=loaded,
                         message=message).named("atp5mc1_export"),
