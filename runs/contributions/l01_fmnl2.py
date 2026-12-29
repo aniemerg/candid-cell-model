@@ -39,6 +39,10 @@ class InterphaseFormin(Component):
     off = parameter(0.2 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(marked, capacity=limit * marked, grant=proportional)
+    # One policy for available cyclin A2, spent by this pairing, by the
+    # resolved nuclear pairing (l06_ccna2_cdk1), by ER retention
+    # (l06_scaper) and by the CDK2 and degradation routes.
+    cyclin_access = share(cyclin, capacity=limit * cyclin, grant=proportional)
     pair = cycle(rate=capture * cyclin * cdk, per_cycle=[move(1, cdk, enzyme), spend(1, cyclin)])
     split = cycle(rate=release * enzyme, per_cycle=[move(1, enzyme, cdk), form(1, cyclin)])
     prime = cycle(rate=transfer * enzyme * plain * atp,
