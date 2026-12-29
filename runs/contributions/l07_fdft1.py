@@ -26,28 +26,36 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
-site = cell.stock(nucleus, "fdft1_promoter", U)
-primed = cell.stock(nucleus, "fdft1_nfy", U)
-message = cell.stock(cytosol, "fdft1_induced_mrna", U)
-inactive = cell.stock(cytosol, "fdft1_inactive_mrna", U)
-supply, = (p for p in target.parts if isinstance(p, pt.Synthesis) and p.protein is target.fdft1)
-parts: tuple[Component, ...] = (
-    PromoterBinding(free=trimer, vacant=site, bound=primed, opened=ac.opened,
-                    closed=ac.closed).named("fdft1_nfy_contact"),
-    RemodelerAccess(pool=primed).named("fdft1_nfy_access"),
-    tr.MessageDecay(message=message, inactive=inactive).named("fdft1_induced_decay"),
-    SterolSupply(supply=supply.produce, message=message).named("fdft1_induction"),
-)
-# Match DHCR7 template scale and LDLR contact rates for both factors.
-start: dict[Stock, Quantity] = {site: 0.001 * U, primed: 0 * U, message: 0 * U, inactive: 0 * U}
-for label, factor in (("fdft1_srebp1", first), ("fdft1_srebp2", second)):
-    single = cell.stock(nucleus, label + "_single", U)
-    double = cell.stock(nucleus, label + "_double", U)
-    start.update({single: 0 * U, double: 0 * U})
-    parts += (
-        LdlrBinding(factor=factor, site=primed, bound=single).named(label + "_first"),
-        RemodelerAccess(pool=single).named(label + "_access"),
-        LdlrBinding(factor=factor, site=single, bound=double).named(label + "_second"),
-        MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                    available=double, message=message).named(label + "_output"),
+def paired_sre_response(gene, processes, enzyme):
+    """One NF-Y site, then a first and second dimer of one SREBP type, on an existing supply."""
+    supply, = (p for p in processes if isinstance(p, pt.Synthesis) and p.protein is enzyme)
+    site = cell.stock(nucleus, gene + "_promoter", U)
+    primed = cell.stock(nucleus, gene + "_nfy", U)
+    message = cell.stock(cytosol, gene + "_induced_mrna", U)
+    inactive = cell.stock(cytosol, gene + "_inactive_mrna", U)
+    made: tuple[Component, ...] = (
+        PromoterBinding(free=trimer, vacant=site, bound=primed, opened=ac.opened,
+                        closed=ac.closed).named(gene + "_nfy_contact"),
+        RemodelerAccess(pool=primed).named(gene + "_nfy_access"),
+        tr.MessageDecay(message=message, inactive=inactive).named(gene + "_induced_decay"),
+        SterolSupply(supply=supply.produce, message=message).named(gene + "_induction"),
     )
+    # Match DHCR7 template scale and LDLR contact rates for both factors.
+    amounts: dict[Stock, Quantity] = {site: 0.001 * U, primed: 0 * U, message: 0 * U, inactive: 0 * U}
+    for label, factor in ((gene + "_srebp1", first), (gene + "_srebp2", second)):
+        single = cell.stock(nucleus, label + "_single", U)
+        double = cell.stock(nucleus, label + "_double", U)
+        amounts.update({single: 0 * U, double: 0 * U})
+        made += (
+            LdlrBinding(factor=factor, site=primed, bound=single).named(label + "_first"),
+            RemodelerAccess(pool=single).named(label + "_access"),
+            LdlrBinding(factor=factor, site=single, bound=double).named(label + "_second"),
+            MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+                        available=double, message=message).named(label + "_output"),
+        )
+    return made, amounts
+
+
+parts: tuple[Component, ...]
+start: dict[Stock, Quantity]
+parts, start = paired_sre_response("fdft1", target.parts, target.fdft1)
