@@ -3,6 +3,14 @@ outward title. PMID 26383540 human OATP1B1 apparent Km 0.22 µM
 for coproporphyrin III, distinct from isomer I or reduced CPOX
 substrate. Use 1 µM/U for accessible extracellular pigment.
 
+MAR10451, RHEA:50073. Resolve a separate canalicular sink for
+tauroursodeoxycholate (TUDCA). PMC5218478 Table 1 gives 5.2 µM
+OATP1B1 apparent uptake Km in HEK293 cells. Borrow ABCB11 human
+taurocholate Km 4.25 µM (PMID 12404239) for export and use 1 µM/U.
+Compare pigment recapture and bicarbonate use with changing
+sinusoidal TUDCA. Sum salt across three pools and debit one ATP
+per canalicular delivery per GEM. No return from bile in this pulse.
+
 PMID 19129463 reports bicarbonate efflux with OATP uptake in CHO
 cells. Treat one bicarbonate per pigment as a reconstruction
 assumption, not a measured coupling ratio for this substrate.
@@ -11,9 +19,11 @@ Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
 space in this conditional comparison. No claim of red-cell uptake.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_abcb6 import inside, exported
 from runs.contributions.l12_slc26a3 import bicarbonate, outside
+from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -22,7 +32,7 @@ from runs.protein_turnover import degradation, synthesis
 class PigmentCapture(Component):
     source = (
         "Assume independent saturation, 1 U bicarbonate midpoint, "
-        "1/T maximum as in OATP1A2, fixed pH and negligible competing "
+        "1/T maximum as in OATP1A2, fixed pH and no additional "
         "anions over a short inward pulse. Countercharge buffered."
     )
     sites: Stock = reads_amount(U)
@@ -30,19 +40,55 @@ class PigmentCapture(Component):
     internal: Stock = reads_amount(U)
     bi: Stock = reads_amount(U)
     bo: Stock = reads_amount(U)
+    bath: Stock = reads_amount(U)
+    acid: Stock = reads_amount(U)
+    salt_half = parameter(5.2 * U, within=(0.001, 1000))
     half = parameter(0.22 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
+    _capacity = turnover * sites * bi / (1 * U + bi) / (1 + external / half + bath / salt_half)
+    # Assume the same counterion and maximal turnover as pigment.
+    uptake = cycle(rate=_capacity * bath / salt_half,
+                   per_cycle=[move(1, bath, acid), move(1, bi, bo)], publish_extent=True)
     capture = cycle(
-        rate=turnover * sites * external / (half + external) * bi / (1 * U + bi),
+        rate=_capacity * external / half,
         per_cycle=[move(1, external, internal), move(1, bi, bo)], publish_extent=True,
     )
 
 
+class BileSaltExport(Component):
+    source = (
+        "Assume 1/T turnover as for sinusoidal uptake, 1 U ATP midpoint, "
+        "buffered H+ and solvent, and a short forward pulse."
+    )
+    active: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    bile: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    half = parameter(4.25 * U, within=(0.001, 1000))
+    turnover = parameter(1 / T, nonnegative=True)
+    export = cycle(
+        rate=turnover * active * substrate / (half + substrate) * atp / (1 * U + atp),
+        per_cycle=[move(1, substrate, bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
+    )
+
+
+sinusoid = cell.stock(cytosol, "sinusoidal_tudca", U)
+tudca = cell.stock(cytosol, "tudca", U)
+bile = cell.stock(cytosol, "canalicular_tudca", U)
+bsep = cell.stock(cytosol, "canalicular_abcb11", U)
 surface = cell.stock(cytosol, "sinusoidal_slco1b1", U)
-route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside)
+route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside,
+                      bath=sinusoid, acid=tudca)
 parts: tuple[Component, ...] = (
     route,
+    BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    synthesis(bsep, 0 * U / T, source="Optional canalicular ABCB11 delivery."),
+    degradation(bsep, 0.1 / T, source=(
+        "Borrow OATP1B1 10 T residence. Human hepatocyte ABCB11 half-lives "
+        "103 and 137 h (PMID 29449567) do not calibrate surface T.")),
     synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),
     degradation(surface, 0.1 / T, source="Borrow OATP1A2 effective surface residence."),
 )
-start: dict[Stock, Quantity] = {surface: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (surface, sinusoid, tudca, bile, bsep)}
