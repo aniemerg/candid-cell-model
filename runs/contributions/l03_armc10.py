@@ -6,6 +6,8 @@ of DRP1 cycling. Its kinetic link to pS45 is a hypothesis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_mff import MffMark, kinase, docked, amp
+from runs.contributions.l03_mff import MuscleMffMark, muscle
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -37,6 +39,12 @@ marked = cell.stock(cytosol, "mitochondrial_armc10_ps45", U)
 parts: tuple[Component, ...] = (
     MffMark(trimer=kinase, kinase=plain, marked=marked, signal=amp,
             atp=atp_c, adp=adp_c).named("armc10_s45"),
+    # OPM-Q9UGI9-Q8N2F6. In muscle assume equal access by
+    # alpha2 in the gamma3 trimer. Regulatory gamma3 contributes
+    # through active trimer abundance without direct AMP boost.
+    MuscleMffMark(trimer=muscle, kinase=plain, marked=marked,
+                  atp=atp_c, adp=adp_c).named("muscle_armc10_s45"),
+    Access(pool=plain).named("armc10_site_access"),
     DivisionGtpase(enzyme=docked, permissive=marked, donor=gtp, spent=gdp, pi=phosphate_c),
 )
 # Closed pulse. At equal MFF and AMPK compare GDP with and without
