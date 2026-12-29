@@ -14,7 +14,7 @@ from runs.contributions.l10_rave import rave
 from runs.contributions.l11_nhe6 import protons, h_in
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class EOneLoading(RingAddition):
@@ -55,7 +55,9 @@ parts: tuple[Component, ...] = (
     Access(pool=golgi).named("golgi_v0_access"),
     RecyclingPump(sector=golgi, head=v1, catalyst=rave, pump=pump, cyt=h_in,
                   lumen=protons, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    synthesis(e1, 0 * U / T, source="Optional ER e1 input."),
+    # Supply now comes from translation of the MITF-M-driven message in
+    # l09_mitf_atp6v0e1 (R-HSA-9858941, PMID 26092939), which owns it; the
+    # former zero-rate input here is removed so there is one owner.
     degradation(pump, 0.1 / T, source="Borrow lysosomal reserve 10 T assembled lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (e1, kit, pump)}
