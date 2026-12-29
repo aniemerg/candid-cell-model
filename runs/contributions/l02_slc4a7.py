@@ -6,7 +6,7 @@ Assume 1:1 coupling for human SLC4A7 and omit the independent Na
 conductance. Use the bicarbonate amount as available base equivalents.
 Protons remain buffered as in l11_aqp6, so pH is unresolved.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_aqp6 import bicarbonate
 from runs.expression_inventory import cytosol
@@ -27,6 +27,10 @@ class BaseExchange(Component):
     base_i: Stock = reads_amount(U)
     base_o: Stock = reads_amount(U)
     activity = parameter(1 / (6 * U * U * T), nonnegative=True)
+    # One outward bath for NBCn1 and DRA. Allow up to twice the
+    # reference inward turnover per T, shared across both sinks.
+    limit = parameter(1 / T, nonnegative=True)
+    access = share(base_o, capacity=limit * base_o, grant=proportional)
     inward = cycle(rate=activity * carrier * na_o * base_o,
                    per_cycle=[move(1, na_o, na_i), move(1, base_o, base_i)], publish_extent=True)
     outward = cycle(rate=activity * carrier * na_i * base_i,
