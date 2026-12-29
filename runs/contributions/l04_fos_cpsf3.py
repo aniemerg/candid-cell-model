@@ -21,14 +21,17 @@ from runs.contributions import l04_u2af as splice, l09_srrt as cap
 from runs.contributions import l05_dtd1 as products, l10_exchange as energy
 from runs.contributions.l04_cfiim import dimer
 from runs.contributions.l04_core_cpa import core
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
 class DistalCleavage(Component):
     source = (
-        "Assume 1 T per assembly step at unit partners as for CBC "
-        "recognition. Half-maximal stimulation by 1 U full-length "
-        "RBBP6 and 1 T cleavage at that amount."
+        "R-HSA-9970179, PMID 35177537. Assume one transient PAPOLA and "
+        "one RBBP6 per CF II encounter. Treat PP1 contacts as permissive. "
+        "ATP binding promotes assembly without consumption until tailing. "
+        "Assume 1 T assembly at unit partners except 0.1 U CF II, 1 T "
+        "cleavage, 2 T accessory residence and 2/T shared exit limits."
     )
     complex_pool: Stock = reads_amount(U)
     cfii: Stock = reads_amount(U)
@@ -37,14 +40,17 @@ class DistalCleavage(Component):
     early: Stock = reads_amount(U)
     partial: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
+    pap: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     cleaved: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     recognition = parameter(1 / (U * U * T), nonnegative=True)
     # Assume one T for CF II recruitment at 0.1 U dimer.
-    binding = parameter(10 / (U * T), nonnegative=True)
-    activity = parameter(2 / T, nonnegative=True)
+    binding = parameter(20 / (U * U * U * T), nonnegative=True)
+    dissociation = parameter(0.5 / T, nonnegative=True)
+    activity = parameter(1 / T, nonnegative=True)
     recognize = cycle(
         rate=recognition * precursor * cbc * u2,
         per_cycle=[move(1, precursor, early), spend(1, cbc), spend(1, u2)],
@@ -55,12 +61,18 @@ class DistalCleavage(Component):
         per_cycle=[move(1, early, partial), spend(1, complex_pool)],
         publish_extent=True,
     )
-    stabilize = cycle(rate=binding * partial * cfii,
-                      per_cycle=[move(1, partial, assembled), spend(1, cfii)])
+    stabilize = cycle(
+        rate=binding * partial * cfii * pap * factor * atp / (1 * U + atp),
+        per_cycle=[move(1, partial, assembled), spend(1, cfii), spend(1, factor), spend(1, pap)],
+    )
+    detach = cycle(
+        rate=dissociation * assembled,
+        per_cycle=[move(1, assembled, partial), form(1, cfii), form(1, factor), form(1, pap)],
+    )
     cut = cycle(
-        rate=activity * assembled * factor / (factor + 1 * U),
+        rate=activity * assembled,
         per_cycle=[move(1, assembled, cleaved), form(1, fragment), form(1, complex_pool),
-                   form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
+                   form(1, factor), form(1, pap), form(1, cfii), form(1, cbc), form(1, u2)], publish_extent=True,
     )
 
 
@@ -73,7 +85,9 @@ fragment = cell.stock(nucleus, "fos_downstream_fragment", U)
 primer = cell.stock(nucleus, "fos_distal_a10", U)
 ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
-    DistalCleavage(complex_pool=core, factor=rbbp6, precursor=locus.rna,
+    Access(pool=assembled).named("fos_complete_cpa_access"),
+    Access(pool=processing.papola).named("free_papola_access"),
+    DistalCleavage(pap=processing.papola, atp=energy.atp_c, complex_pool=core, factor=rbbp6, precursor=locus.rna,
                    cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, assembled=assembled,
                    cfii=dimer, cleaved=cleaved, fragment=fragment),
     processing.NuclearPolyadenylation(enzyme=processing.papola, cut=cleaved, primed=primer,
