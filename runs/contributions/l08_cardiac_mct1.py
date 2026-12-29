@@ -10,6 +10,14 @@ access after matrix HAGH delivery as L-lactate competes. Count
 D-lactate separately across both faces, with rapid outer membrane
 exchange as in l03_ldhd. Only L-lactate enters LDHB here.
 
+MAR05016. Conditional cardiac ketone use. PMID 8557697 rat
+hepatocyte surface L-3-hydroxybutyrate Km 12.7 mM is only a
+scale for an assumed 12.7 U midpoint for the R form at 1 mM/U.
+Neither human mitochondrial affinity nor fraction of ketone
+transport attributable to this protein established. Compare BDH1
+NADH formation with rising lactate input. Sum R-3-hydroxybutyrate
+across compartments plus acetoacetate equivalents.
+
 At fixed MPC compare PDC substrate and respiratory NADH as
 matrix LDHB varies. Transport conserves lactate across faces,
 spending one gradient unit per net entry. Oxidation converts one
@@ -18,12 +26,13 @@ No cytosolic NAD transfer. Assume low product loading and rapid
 PDC and respiratory consumption over the oxidation pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_bdh1 import hydroxy
 from runs.contributions.l03_hagh import acid as d_c
 from runs.contributions.l03_matrix_hagh import acid as d_m
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_pdk4 import gradient, nad, nadh, substrate
 from runs.contributions.l06_ldh4 import lactate
-from runs.expression_inventory import matrix
+from runs.expression_inventory import matrix, cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -46,13 +55,22 @@ class CardiacLactate(Component):
     reduced: Stock = reads_amount(U)
     dc: Stock = reads_amount(U)
     dm: Stock = reads_amount(U)
+    bc: Stock = reads_amount(U)
+    bm: Stock = reads_amount(U)
+    b_half = parameter(12.7 * U, within=(0.001, 1000))
     d_half = parameter(70 * U, within=(0.001, 1000))
     turnover = parameter(2 / T, nonnegative=True)
     half = parameter(3.5 * U, within=(0.001, 1000))
     reference = parameter(8 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * U * T), nonnegative=True)
     _weight = half / d_half
-    _scale = turnover * transporter / (half + cyt + local + _weight * (dc + dm)) / (drive + reference)
+    _ketone = half / b_half
+    _load = half + cyt + local + _weight * (dc + dm) + _ketone * (bc + bm)
+    _scale = turnover * transporter / _load / (drive + reference)
+    bhb_in = cycle(rate=_scale * _ketone * bc * drive,
+                   per_cycle=[move(1, bc, bm), spend(1, drive)], publish_extent=True)
+    bhb_out = cycle(rate=_scale * _ketone * bm * reference,
+                    per_cycle=[move(1, bm, bc), form(1, drive)], publish_extent=True)
     d_uptake = cycle(rate=_scale * _weight * dc * drive,
                      per_cycle=[move(1, dc, dm), spend(1, drive)], publish_extent=True)
     d_release = cycle(rate=_scale * _weight * dm * reference,
@@ -68,13 +86,16 @@ class CardiacLactate(Component):
 carrier = cell.stock(matrix, "inner_membrane_mct1", U)
 enzyme = cell.stock(matrix, "active_ldhb_tetramer", U)
 local = cell.stock(matrix, "l_lactate", U)
+bhb = cell.stock(cytosol, "r_3_hydroxybutyrate", U)
 route = CardiacLactate(transporter=carrier, enzyme=enzyme, cyt=lactate, local=local,
-                       drive=gradient, keto=substrate, oxidized=nad, reduced=nadh, dc=d_c, dm=d_m)
+                       drive=gradient, keto=substrate, oxidized=nad, reduced=nadh, dc=d_c, dm=d_m,
+                       bc=bhb, bm=hydroxy)
 parts: tuple[Component, ...] = (
+    Access(pool=hydroxy).named("matrix_r_3_hydroxybutyrate_access"),
     route, Access(pool=d_c).named("cytosolic_d_lactate_access"),
     *(process for pool in (carrier, enzyme) for process in (
         synthesis(pool, 0 * U / T, source="Optional mature cardiac mitochondrial pulse."),
         degradation(pool, 0.05 / T, source="Borrow illustrative organelle MCT1 residence."),
     )),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, enzyme: 0 * U, local: 0 * U}
+start: dict[Stock, Quantity] = {bhb: 0 * U, carrier: 0 * U, enzyme: 0 * U, local: 0 * U}
