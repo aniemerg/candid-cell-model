@@ -8,8 +8,15 @@ direct uptake and stronger inhibition by mannose than by glucose.
 Assume tenfold higher mannose affinity for sensitivity, without
 assigning the measured SGLT5 midpoint to SGLT4.
 
+MAR08872. PMID 15607332 also places fructose below glucose
+in competition assays. Adopt transport from the reconstruction
+and assume half the glucose weight as a sensitivity case. Keep
+the measured SGLT5 midpoint separate. Compare KHK substrate at
+matched GLUT5 and varying bath mannose. Count fructose alongside
+glucose and mannose for sodium recovery.
+
 In an absorptive pulse compare HK1 glucose trapping as mannose
-increases. Sum the net transfers of both sugars for Na demand.
+increases. Sum the net transfers of all sugars for Na demand.
 Use shared GLUT1-accessible free mannose, leaving hepatic GCK
 absent for this epithelial comparison.
 """
@@ -18,6 +25,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, 
 from runs.contributions.l08_gck import bath as mo, mannose
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_trarg1 import glucose, outside
+from runs.contributions.l11_glut5 import fructose, outside as fo
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -40,8 +48,17 @@ class Sglt4(Component):
     turnover = parameter(0.15 / (U * T), nonnegative=True)
     mi: Stock = reads_amount(U)
     mo: Stock = reads_amount(U)
+    fi: Stock = reads_amount(U)
+    fo: Stock = reads_amount(U)
+    weaker = parameter(0.5, nonnegative=True)
     preference = parameter(10, nonnegative=True)
-    capacity = turnover * carrier / (bath + cyt + 2.6 * U + preference * (mi + mo))
+    capacity = turnover * carrier / (
+        bath + cyt + 2.6 * U + preference * (mi + mo) + weaker * (fi + fo)
+    )
+    fru_in = cycle(rate=capacity * na_o * fo * weaker,
+                   per_cycle=[move(1, na_o, na_i), move(1, fo, fi)], publish_extent=True)
+    fru_out = cycle(rate=capacity * na_i * fi * weaker,
+                    per_cycle=[move(1, na_i, na_o), move(1, fi, fo)], publish_extent=True)
     man_in = cycle(rate=capacity * na_o * mo * preference,
                    per_cycle=[move(1, na_o, na_i), move(1, mo, mi)], publish_extent=True)
     man_out = cycle(rate=capacity * na_i * mi * preference,
@@ -54,7 +71,7 @@ class Sglt4(Component):
 
 carrier = cell.stock(cytosol, "surface_slc5a9", U)
 transport = Sglt4(carrier=carrier, na_o=sodium_out, na_i=sodium_in, bath=outside, cyt=glucose,
-                  mo=mo, mi=mannose)
+                  mo=mo, mi=mannose, fi=fructose, fo=fo)
 supply = synthesis(carrier, 0 * U / T, source="Optional pulse without further insertion.")
 loss = degradation(carrier, 0.1 / T, source="Assume SGLT1 scenario mean residence of 10 T.")
 parts: tuple[Component, ...] = (
