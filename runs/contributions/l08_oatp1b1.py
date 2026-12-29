@@ -11,6 +11,12 @@ Compare pigment recapture and bicarbonate use with changing
 sinusoidal TUDCA. Sum salt across three pools and debit one ATP
 per canalicular delivery per GEM. No return from bile in this pulse.
 
+MAR10452, RHEA:50069. Add glycoursodeoxycholate (GUDCA)
+using the same Table 1 uptake Km 2.6 µM and relative uptake
+Vmax 14.8/10.5 (pmol/min/mg). Normalize both to TUDCA and
+assume equal BSEP kinetics. Compare TUDCA retained at fixed
+input as GUDCA competes on both membranes. Track salts separately.
+
 PMID 19129463 reports bicarbonate efflux with OATP uptake in CHO
 cells. Treat one bicarbonate per pigment as a reconstruction
 assumption, not a measured coupling ratio for this substrate.
@@ -42,10 +48,17 @@ class PigmentCapture(Component):
     bo: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
+    gly_bath: Stock = reads_amount(U)
+    gly_acid: Stock = reads_amount(U)
+    gly_half = parameter(2.6 * U, within=(0.001, 1000))
     salt_half = parameter(5.2 * U, within=(0.001, 1000))
     half = parameter(0.22 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
-    _capacity = turnover * sites * bi / (1 * U + bi) / (1 + external / half + bath / salt_half)
+    _capacity = turnover * sites * bi / (1 * U + bi) / (
+        1 + external / half + bath / salt_half + gly_bath / gly_half
+    )
+    gly_uptake = cycle(rate=_capacity * (14.8 / 10.5) * gly_bath / gly_half,
+                       per_cycle=[move(1, gly_bath, gly_acid), move(1, bi, bo)], publish_extent=True)
     # Assume the same counterion and maximal turnover as pigment.
     uptake = cycle(rate=_capacity * bath / salt_half,
                    per_cycle=[move(1, bath, acid), move(1, bi, bo)], publish_extent=True)
@@ -63,27 +76,38 @@ class BileSaltExport(Component):
     active: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     bile: Stock = reads_amount(U)
+    gly: Stock = reads_amount(U)
+    gly_bile: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     half = parameter(4.25 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
+    _available = turnover * active / (half + substrate + gly) * atp / (1 * U + atp)
+    gly_export = cycle(
+        rate=_available * gly,
+        per_cycle=[move(1, gly, gly_bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
+    )
     export = cycle(
-        rate=turnover * active * substrate / (half + substrate) * atp / (1 * U + atp),
+        rate=_available * substrate,
         per_cycle=[move(1, substrate, bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
     )
 
 
+gly_in = cell.stock(cytosol, "sinusoidal_gudca", U)
+gudca = cell.stock(cytosol, "gudca", U)
+gly_out = cell.stock(cytosol, "canalicular_gudca", U)
 sinusoid = cell.stock(cytosol, "sinusoidal_tudca", U)
 tudca = cell.stock(cytosol, "tudca", U)
 bile = cell.stock(cytosol, "canalicular_tudca", U)
 bsep = cell.stock(cytosol, "canalicular_abcb11", U)
 surface = cell.stock(cytosol, "sinusoidal_slco1b1", U)
 route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bicarbonate, bo=outside,
-                      bath=sinusoid, acid=tudca)
+                      bath=sinusoid, acid=tudca, gly_bath=gly_in, gly_acid=gudca)
 parts: tuple[Component, ...] = (
     route,
-    BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c,
+                   gly=gudca, gly_bile=gly_out),
     synthesis(bsep, 0 * U / T, source="Optional canalicular ABCB11 delivery."),
     degradation(bsep, 0.1 / T, source=(
         "Borrow OATP1B1 10 T residence. Human hepatocyte ABCB11 half-lives "
@@ -91,4 +115,4 @@ parts: tuple[Component, ...] = (
     synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),
     degradation(surface, 0.1 / T, source="Borrow OATP1A2 effective surface residence."),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (surface, sinusoid, tudca, bile, bsep)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (surface, sinusoid, tudca, bile, bsep, gly_in, gudca, gly_out)}
