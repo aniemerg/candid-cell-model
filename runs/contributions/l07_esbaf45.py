@@ -13,7 +13,7 @@ to SMARCA2-dependent progenitor opening. Count scaffold across free
 and both occupied states. Neither intermediate alone has motor activity.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l07_npbaf import phf10
+from runs.contributions.l07_npbaf import free_phf10 as phf10
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
