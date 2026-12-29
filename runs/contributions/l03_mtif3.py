@@ -1,4 +1,4 @@
-"""R-HSA-5389849. Follow the human 28S pathway alongside monosome
+"""R-HSA-5368279 and R-HSA-5389849. Follow the human 28S pathway alongside monosome
 loading (PMC12265510). For the
 timing of mtIF3 dissociation use R-HSA-5389839 (bovine inference).
 Follow membrane-associated subunits with matrix-facing factors.
@@ -44,6 +44,11 @@ class SmallSubunitInitiation(Component):
     hydrolysis = parameter(1 / T, nonnegative=True)
     bind = cycle(rate=k * ssu * third,
                  per_cycle=[move(1, ssu, primed), spend(1, third)], publish_extent=True)
+    # Assume uncommitted encounters can reverse over a unit
+    # recruitment time. No loss of tRNA, GTP or message at this step.
+    off = parameter(1 / T, nonnegative=True)
+    dissociate = cycle(rate=off * primed,
+                       per_cycle=[move(1, primed, ssu), form(1, third)], publish_extent=True)
     load = cycle(rate=recruit * primed * second * gtp * mrna * initiator,
                  per_cycle=[move(1, primed, loaded), spend(1, second), spend(1, gtp),
                             spend(1, mrna), spend(1, initiator)], publish_extent=True)
@@ -58,15 +63,21 @@ active = cell.stock(matrix, "active_mtif3", U)
 primed = cell.stock(matrix, "mtif3_28s", U)
 loaded = cell.stock(matrix, "mtif3_mtif2_gtp_fmet_mrna_28s", U)
 joined = cell.stock(matrix, "mtif3_mtif2_gtp_fmet_mrna_55s", U)
+# Niu PMID 35579278 EV2 Tab3 row 8977 median 21900 copies
+# per primary hepatocyte (n=3), free fraction and ploidy unknown.
+# Mathieson PMID 29449567 Data 2 row 6010 nondividing hepatocyte
+# mean 47.14 and 47.747 h. Map locally at 10 min/T to free factor.
+loss = 0.693147 / (47.4435 * 6 * T)
 parts: tuple[Component, ...] = (
     SmallSubunitInitiation(ssu=small, lsu=mature_large, third=active, second=mtif2, primed=primed,
                            loaded=loaded, mrna=message, initiator=second, ready=waiting, joined=joined,
                            gtp=gtp, gdp=gdp, pi=phosphate),
+    Access(pool=primed).named("primed_28s_access"),
     Access(pool=active).named("mtif3_access"),
     Access(pool=message).named("terminal_arg_message_access"),
     Access(pool=second).named("fmet_f5c_access"),
     synthesis(active, 0 * U / T, source="Optional mtIF3 cohort."),
-    degradation(active, 0.1 / T, source="Borrow free mtIF2 lifetime of 10 T."),
+    degradation(active, loss, source="MTIF3 hepatocyte half-life proxy above."),
 )
 # Limit 39S at fixed mtIF3. Each loaded 28S withholds one mtIF2,
 # message and initiator from monosome loading. Both initiation
