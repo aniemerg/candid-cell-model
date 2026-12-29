@@ -13,11 +13,17 @@ proxy as guanine and the ENT2 concentration scale on both sides.
 APRT uses a different effective local scale. Compare AMP salvage
 and extracellular adenine at fixed MTAP as ENT2 varies. Sum both
 free pools plus adenine captured in AMP.
+
+MAR04848. Use the same nucleobase proxy for hypoxanthine
+(PMC3173155). Compare SLC23A3 sodium demand and XDH access
+at fixed external pulse with varying inosine. Each ENT2 trip
+retains the purine without moving sodium.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l08_enbt1 import guanine, outside as guanine_out
-from runs.contributions.l09_ada2 import inside, outside
+from runs.contributions.l09_ada2 import inside, outside, base
+from runs.contributions.l08_slc23a3 import outside as hyp_out
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_mtap import adenine
 from runs.expression_inventory import cytosol
@@ -35,6 +41,8 @@ class Ent2(Component):
     carrier: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     cyt: Stock = reads_amount(U)
+    ho: Stock = reads_amount(U)
+    hi: Stock = reads_amount(U)
     ao: Stock = reads_amount(U)
     ai: Stock = reads_amount(U)
     go: Stock = reads_amount(U)
@@ -44,8 +52,10 @@ class Ent2(Component):
     kg = parameter(1 * U, within=(0.001, 1000))
     km = parameter(0.05 * U, within=(0.001, 1000))
     turnover = parameter(0.05 / T, nonnegative=True)
-    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi + ao + ai) / kg)
+    _available = turnover * carrier / (1 + (bath + cyt) / km + (go + gi + ao + ai + ho + hi) / kg)
     hazard = _available / km
+    hyp_in = flow(source=ho, target=hi, rate=_available * ho / kg, publish_total=True)
+    hyp_out = flow(source=hi, target=ho, rate=_available * hi / kg, publish_total=True)
     recover = flow(source=ao, target=ai, rate=_available * ao / kg, publish_total=True)
     release = flow(source=ai, target=ao, rate=_available * ai / kg, publish_total=True)
     take_base = flow(source=go, target=gi, rate=_available * go / kg, publish_total=True)
@@ -57,10 +67,11 @@ class Ent2(Component):
 carrier = cell.stock(cytosol, "surface_ent2", U)
 adenine_out = cell.stock(cytosol, "external_adenine", U)
 transport = Ent2(carrier=carrier, bath=outside, cyt=inside, go=guanine_out, gi=guanine,
-                 ai=adenine, ao=adenine_out)
+                 ai=adenine, ao=adenine_out, hi=base, ho=hyp_out)
 supply = synthesis(carrier, 0 * U / T, source="Optional pulse independent of ENT1.")
 loss = degradation(carrier, 0.05 / T, source="Borrow ENT1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (
+    Access(pool=hyp_out).named("external_hypoxanthine_access"),
     Access(pool=guanine_out).named("external_guanine_access"),
     transport, supply, loss, Access(pool=outside).named("external_inosine_access"),
 )
