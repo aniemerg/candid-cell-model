@@ -8,8 +8,9 @@ delivery under an external SAM excess. Initial matrix SAM enables the
 first turnover. Empty matrix SAM and SAH together would preclude exchange.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l03_mettl8 as inside, l07_kmt2a as outside
+from runs.contributions.l03_timm9 import slots, TIMCarrierDelivery
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -36,12 +37,32 @@ class MatrixSAMImport(Component):
     )
 
 
+class SmallTimAccess(Component):
+    source = (
+        "R-HSA-1299481. Human TOM-TIM22 supercomplex structure "
+        "doi:10.1038/s41594-026-01849-w supports capture by membrane-bound "
+        "small Tims. Treat each precursor as TOM-presented on the IMS "
+        "face. Infer shared entry for SLC25A26 and SLC25A20 by family. "
+        "One effective slot per client. Grant equal unit-input hazards "
+        "until their sum reaches 2/T, then partition proportionally."
+    )
+    free: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    allocation = share(free, capacity=ceiling * free, grant=proportional)
+
+
+access = SmallTimAccess(free=slots)
+precursor = cell.stock(matrix, "ims_slc25a26_precursor", U)
+held = cell.stock(matrix, "tim_bound_slc25a26", U)
 active = cell.stock(matrix, "active_slc25a26", U)
 exchange = MatrixSAMImport(carrier=active, outside_sam=outside.sam, outside_sah=outside.sah,
                            inside_sam=inside.sam, inside_sah=inside.sah)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced carrier insertion at 1 U.")
+delivery = TIMCarrierDelivery(free=slots, client=precursor, held=held, inserted=active).named("samc_delivery")
+supply = synthesis(precursor, 0.05 * U / T, source="Keep existing source rate at TOM presentation.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative SLC25A1 20 T lifetime.")
-parts: tuple[Component, ...] = (exchange, supply, loss)
+parts: tuple[Component, ...] = (exchange, supply, loss, delivery, access)
 # Compare with activity disabled at fixed initial donor amounts. Count
 # both charged and uncharged modified Thr tRNA in the methyl balance.
-start: dict[Stock, Quantity] = {active: 1 * U}
+# Extra precursor delays SLC25A20 replacement. Include both held states
+# in the small Tim balance and begin the added route with no cargo.
+start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, held: 0 * U}
