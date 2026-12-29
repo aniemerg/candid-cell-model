@@ -71,6 +71,12 @@ mg = cell.stock(matrix, "free_magnesium", U)
 regulation = PDP1Regulation(catalytic=pdp1, regulator=pdpr, bound=complex_pool,
                             mg=mg, calcium=matrix_calcium, inactive=phosphorylated, restored=pdc, pi=phosphate)
 # Carriers and metal-loading enzymes draw the same free magnesium.
-parts: tuple[Component, ...] = (regulation, Access(pool=mg).named("matrix_free_magnesium_access"))
+parts: tuple[Component, ...] = (
+    regulation, Access(pool=mg).named("matrix_free_magnesium_access"),
+    # Heterodimer formation above and the ACAT1 acetyl transfer in
+    # l03b_acat1_pdp1 both draw on free PDP1, so the owner carries one
+    # allocation policy for it.
+    Access(pool=pdp1).named("free_pdp1_access"),
+)
 # Add 1 U PDP1 and compare 0 versus 1 U PDPR at the same Mg input.
 start: dict[Stock, Quantity] = {pdp1: 0 * U, pdpr: 0 * U, complex_pool: 0 * U, mg: 1 * U}
