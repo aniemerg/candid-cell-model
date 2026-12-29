@@ -8,7 +8,7 @@ MAR05373 assigns this round to ACADVL. The same abstract reports
 arachidonoyl-CoA as a poor VLCAD substrate, and rat VLCAD at 4% of
 its saturated efficiency on the 5Z C14 ester. PMID 11580910 finds
 VLCAD largely responsible for cis-5 intermediates in human
-fibroblasts, where LCAD is scarce. So a weak VLCAD entry is added.
+fibroblasts. So a weak VLCAD entry is added.
 With LCAD at zero, matrix arachidonoyl-CoA otherwise had no exit but
 return through CPT2.
 """
