@@ -15,6 +15,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions.l05_exchange import ready, spent
+from runs.contributions.l06_aars1 import ppi
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -55,7 +56,6 @@ class GTPPartition(Component):
 gtp = cell.stock(cytosol, "gtp", U)
 gdp = cell.stock(cytosol, "gdp", U)
 cgmp = cell.stock(cytosol, "cgmp", U)
-ppi = cell.stock(cytosol, "pyrophosphate", U)
 sgc = cell.stock(cytosol, "active_sgc_a1b1", U)
 eif2b = cell.stock(cytosol, "supplemental_eif2b", U)
 partition = GTPPartition(cyclase=sgc, exchange=eif2b, donor=gtp, displaced=gdp,
@@ -69,5 +69,5 @@ parts: tuple[Component, ...] = (
 )
 # Defined free nucleotide pulse with no accumulated products.
 start: dict[Stock, Quantity] = {
-    gtp: 1 * U, gdp: 0 * U, cgmp: 0 * U, ppi: 0 * U, sgc: 1 * U, eif2b: 1 * U,
+    gtp: 1 * U, gdp: 0 * U, cgmp: 0 * U, sgc: 1 * U, eif2b: 1 * U,
 }
