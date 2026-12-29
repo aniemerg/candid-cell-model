@@ -47,6 +47,8 @@ tagged, scaffold, bound, active = (
 parts: tuple[Component, ...] = (
     NotchEditing(tagged=tagged, scaffold=scaffold, bound=bound, enzyme=active, stub=stub, ub=ubiquitin),
     Access(pool=bound).named("dtx1_notch1_access"),
+    # l09_itch_dtx lets ITCH draw on free DTX1 beside stub binding. One policy, published here.
+    Access(pool=scaffold).named("available_dtx1_access"),
     synthesis(active, 0.1 * U / T, source="Assume unit accessible DUB supply as for UCHL3."),
     degradation(active, 0.1 / T, source="Borrow UCHL3 mean lifetime of 10 T."),
 )
