@@ -50,7 +50,7 @@ spent = cell.stock(cytosol, "er_lh3_udp", U)
 route = LH3NucleotideExchange(free=active, loaded=loaded, spent=spent, donor=donor, udp=udp)
 parts: tuple[Component, ...] = (route,)
 # At fixed UDP-Glc and VI input vary type X Gal-Hyl and compare VI
-# tetramer arrival. LH3 = free + loaded + spent. Include loaded in
-# glucose balance, loaded and spent in uridine balance. Transfer
-# extents sum to net increase of spent plus UDP release extent.
+# tetramer arrival. LH3 includes free, loaded, spent and all client complexes. Include loaded in
+# glucose balance and count client-bound sugar and nucleotide. Transfer
+# extents sum to net increase of spent and UDP-bound products plus UDP release extent.
 start: dict[Stock, Quantity] = {loaded: 0 * U, spent: 0 * U}
