@@ -7,7 +7,6 @@ upstream regulation implicit. No skeletal MYLPF included.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_cardiac import heads, permissive
-from runs.contributions.l01_myl2 import available, occupied
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -24,8 +23,7 @@ class VentricularMark(Component):
         "0.7/(U² T). Ignore dephosphorylation during this early pulse."
     )
     enzyme: Stock = reads_amount(U)
-    empty: Stock = reads_amount(U)
-    loaded: Stock = reads_amount(U)
+    unmarked: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
     motors: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
@@ -34,20 +32,22 @@ class VentricularMark(Component):
     pi: Stock = reads_amount(U)
     transfer = parameter(0.1 / (U * U * T), nonnegative=True)
     increment = parameter(0.14 / (U * U * U * T), nonnegative=True)
-    mark = cycle(rate=transfer * enzyme * atp * (empty + loaded - marked),
-                 per_cycle=[move(1, atp, adp), form(1, marked)], publish_extent=True)
+    mark = cycle(rate=transfer * enzyme * atp * unmarked,
+                 per_cycle=[move(1, atp, adp), move(1, unmarked, marked)], publish_extent=True)
     extra = cycle(rate=increment * motors * exposed * marked * atp,
                   per_cycle=[move(1, atp, adp), form(1, pi)], publish_extent=True)
 
 
 enzyme = cell.stock(cytosol, "active_mylk3", U)
+unmarked = cell.stock(cytosol, "myl2_ser15_open_sites", U)
 marked = cell.stock(cytosol, "myl2_ser15_phosphate", U)
-reaction = VentricularMark(enzyme=enzyme, empty=available, loaded=occupied, marked=marked,
+reaction = VentricularMark(enzyme=enzyme, unmarked=unmarked, marked=marked,
                            motors=heads, exposed=permissive, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(enzyme, 0 * U / T, source="Optional ventricular kinase pulse."),
     degradation(enzyme, 0.01 / T, source="Borrow 100 T cardiac head lifetime."),
 )
+# Match total Ser15 capacity to l01_myl2 total sites when varying the cohort.
 # Marked counts phosphate only. Calcium and MYL2 remain in l01_myl2.
-start: dict[Stock, Quantity] = {enzyme: 0 * U, marked: 0 * U}
+start: dict[Stock, Quantity] = {enzyme: 0 * U, marked: 0 * U, unmarked: 1 * U}
