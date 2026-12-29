@@ -15,6 +15,7 @@ reuse the existing SMAD reactions after release.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l02_kcp import ligand
+from runs.contributions.l06_acvr1c import two as free
 from runs.contributions.l03_acvr2a import alk2, activated, atp_c, adp_c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -45,14 +46,14 @@ class BmpSevenRecruitment(Component):
                  publish_extent=True)
 
 
-free, occupied, full = states = tuple(cell.stock(cytosol, name, U) for name in (
-    "surface_acvr2a_pairs", "surface_bmp7_acvr2a", "surface_bmp7_acvr2a_alk2",
+occupied, full = states = tuple(cell.stock(cytosol, name, U) for name in (
+    "surface_bmp7_acvr2a", "surface_bmp7_acvr2a_alk2",
 ))
 parts: tuple[Component, ...] = (
     SkaPairing(first=free, second=ligand, pair=occupied).named("bmp7_acvr2a_capture"),
     BmpSevenRecruitment(occupied=occupied, kinase=alk2, full=full, active=activated, atp=atp_c, adp=adp_c),
     *(Access(pool=s).named("bmp7_acvr2a_" + name) for s, name in (
-        (free, "access"), (occupied, "choice"), (full, "resolution"),
+        (occupied, "choice"), (full, "resolution"),
     )),
     synthesis(free, 0 * U/T, source="Optional surface ACVR2A pair input."),
     degradation(free, 0.1/T, source="Borrow 10 T BMP9 receptor residence for free pairs."),
