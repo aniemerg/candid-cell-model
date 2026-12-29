@@ -11,7 +11,7 @@ from runs.contributions.l06_scd5 import pc
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import synthesis
 
 
 class PCTransfer(Component):
@@ -46,7 +46,6 @@ route = PCTransfer(protease=parl, precursor=precursor, carrier=active, er=pc, ou
 parts: tuple[Component, ...] = (
     route, Access(pool=outer).named("outer_membrane_oleoyl_pc_access"),
     synthesis(precursor, 0.05 * U / T, source="Effective import for one U mature carrier."),
-    degradation(active, 0.05 / T, source="Borrow PARL model lifetime of 20 T."),
 )
 # Vary PARL at fixed oleoyl PC synthesis. Inner uptake reduces backflow
 # to ER. Sum ER, outer and inner PC to recover MBOAT2 output.
