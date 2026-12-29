@@ -11,13 +11,12 @@ pair a RING with RYBP or YAF2. No rate or copy number is reported.
 
 The cell holds the BCOR-KDM2B-PCGF1 bridge of l09_bcor and two RYBP
 variants built on it, in l09_bcor with RNF2 and in l07_pcgf1 with
-RING1. This is the YAF2 variant with RING1. It also makes the SKP1
-subunit explicit: the KDM2B F-box of a bridge takes one nuclear SKP1
-from the pool of l09_skp1, the same SKP1 that CUL1 scaffolds and
-FBXO7 draw. Only a loaded bridge joins RING1 and YAF2 here. The two
-RYBP variants keep their earlier form with SKP1 implicit in the
-targeting sets, an inconsistency to settle if SKP1 supply is meant to
-limit all of PRC1.1.
+RING1. This is the YAF2 variant with RING1. The SKP1 subunit is
+explicit: the KDM2B F-box of a bridge takes one nuclear SKP1 from
+the pool of l09_skp1, the same SKP1 that CUL1 scaffolds and FBXO7
+draw. That loading step and the loaded bridge are declared with the
+bridge in l09_bcor, and all four PCGF1 writers join the loaded
+bridge.
 
 Limiting parts. Bridges, SKP1 and YAF2 start empty, so the variant
 is silent by default. With all supplied, the smallest of bridge,
@@ -37,18 +36,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l09_bcor as b
 from runs.contributions.l07_pcgf6 import Assembly, Writer, ring1
 from runs.contributions.l07_yaf2 import yaf2
-from runs.contributions.l09_skp1 import SkpDocking, adaptor as skp1
-from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, h2a, h2aub, nucleus
-
-
-class FboxLoading(SkpDocking):
-    source = (
-        "CPX-7561, PMID 27568929. One SKP1 per KDM2B F-box on a "
-        "bridge. Borrow the l09_skp1 docking values, 1 T encounter "
-        "at unit bridge and 2 T residence, as an assumption. Only a "
-        "loaded bridge that has not joined a RING can lose SKP1."
-    )
 
 
 class YafAssembly(Assembly):
@@ -68,16 +56,12 @@ class YafWriter(Writer):
     )
 
 
-loaded = cell.stock(nucleus, "pcgf1_bcor_kdm2b_skp1", U)
 active = cell.stock(nucleus, "prc11_bcor_ring1a_yaf2", U)
 parts: tuple[Component, ...] = (
-    FboxLoading(adaptor=skp1, scaffold=b.bridge, core=loaded).named("l09b_prc11_skp1_loading"),
-    YafAssembly(ring=ring1, partners=loaded, reader=yaf2, active=active).named("l09b_assemble_7561"),
+    YafAssembly(ring=ring1, partners=b.loaded, reader=yaf2, active=active).named("l09b_assemble_7561"),
     YafWriter(enzyme=active, available=h2a, modified=h2aub).named("l09b_write_7561"),
-    # The loaded bridge is drawn by SKP1 release and by assembly.
-    Access(pool=loaded).named("l09b_pcgf1_bcor_kdm2b_skp1_access"),
 )
-# Loaded counts one PCGF1, one BCOR-KDM2B targeting set and one SKP1. Active
-# adds one RING1A and one YAF2. Bridge, SKP1, RING1A, YAF2 and free H2A keep
-# the policies already published for them.
-start: dict[Stock, Quantity] = {loaded: 0 * U, active: 0 * U}
+# The loaded bridge of l09_bcor counts one PCGF1, one BCOR-KDM2B targeting
+# set and one SKP1. Active adds one RING1A and one YAF2. Loaded bridge,
+# RING1A, YAF2 and free H2A keep the policies already published for them.
+start: dict[Stock, Quantity] = {active: 0 * U}

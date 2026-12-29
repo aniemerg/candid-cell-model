@@ -10,6 +10,16 @@ Supply 0.5 U BCOR sets, RYBP and PCGF6 sets. Vary free PCGF1 around
 its initial 0.5 U. Follow the two PRC1.1 writer totals and H2AK119ub.
 Count PCGF1 once across free, BCOR bridge and both active assemblies.
 The existing RING1A owner replaces only unassembled protein.
+
+CPX-2354 (Complex Portal, ECO:0005547, copy numbers unresolved) is
+this variant: SKP1, RING1, BCOR, RYBP, KDM2B and PCGF1. Its SKP1 is
+now explicit. RING1A and RYBP join the SKP1-loaded bridge of
+l09_bcor (PMID 27568929), as the RNF2 and YAF2 variants do, so SKP1
+supply no longer favours one reader or RING over another. Limiting
+parts are the smallest of loaded bridge, free RING1A and RYBP, each
+shared with other writers. The comparison above needs a nuclear SKP1
+pulse as well. Count PCGF1 in the loaded bridge too. The SKP1
+dependence is implemented without execution.
 """
 
 from cellmodel import Component, Quantity, Stock, U
@@ -21,7 +31,7 @@ from runs.nuclear_inventory import cell, h2a, h2aub, nucleus
 active = cell.stock(nucleus, "prc11_bcor_ring1a_rybp", U)
 start: dict[Stock, Quantity] = {active: 0 * U}
 assembly = Assembly(
-    ring=ring1, partners=b.bridge, reader=rybp, active=active,
+    ring=ring1, partners=b.loaded, reader=rybp, active=active,
 ).named("assemble_bcor_ring1a")
 writer = Writer(enzyme=active, available=h2a, modified=h2aub).named("write_bcor_ring1a")
 parts: tuple[Component, ...] = (assembly, writer)

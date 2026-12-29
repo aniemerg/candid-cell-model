@@ -9,9 +9,9 @@ vitro assembly and crystal structure): the KDM2B/SKP1 heterodimer
 binds the PCGF1/BCORL1 heterodimer. No rate or copy number is
 reported.
 
-l09_prc7561 holds the RING1A form and the SKP1 loading of the
-BCOR-KDM2B-PCGF1 bridge. This is the RNF2 paralog on the same loaded
-bridge and the same free YAF2, with the free RNF2 of l07_ring2. It
+l09_prc7561 holds the RING1A form, and l09_bcor the SKP1 loading of
+the BCOR-KDM2B-PCGF1 bridge. This is the RNF2 paralog on the same
+loaded bridge and the same free YAF2, with the free RNF2 of l07_ring2. It
 completes the four PCGF1 writers: RNF2 or RING1A with RYBP (l09_bcor,
 l07_pcgf1) or with YAF2 (here, l09_prc7561).
 
@@ -31,7 +31,8 @@ prediction.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l07_ring2 import ring2
 from runs.contributions.l07_yaf2 import yaf2
-from runs.contributions.l09_prc7561 import YafAssembly, YafWriter, loaded
+from runs.contributions.l09_bcor import loaded
+from runs.contributions.l09_prc7561 import YafAssembly, YafWriter
 from runs.nuclear_inventory import cell, h2a, h2aub, nucleus
 
 
@@ -60,6 +61,6 @@ parts: tuple[Component, ...] = (
     RingTwoYafWriter(enzyme=active, available=h2a, modified=h2aub).named("l09b_write_2272"),
 )
 # Active counts one PCGF1, one BCOR-KDM2B targeting set, one SKP1, one RNF2
-# and one YAF2. The loaded bridge keeps the policy in l09_prc7561. RNF2,
+# and one YAF2. The loaded bridge keeps the policy in l09_bcor. RNF2,
 # YAF2 and free H2A keep theirs.
 start: dict[Stock, Quantity] = {active: 0 * U}
