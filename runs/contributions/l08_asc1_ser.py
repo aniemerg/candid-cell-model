@@ -14,6 +14,12 @@ MAR08734 adds D-serine. At fixed inside D-serine from SRR compare
 GluD2 opening with and without bath glycine. One D-serine appears
 outside per glycine entering, before racemization or elimination.
 
+MAR09191, PMID 38582862 human Asc1/CD98hc supports facilitated
+diffusion alongside exchange. Select D-serine for this mode, with
+empty opposite face returning at an assumed tenth of the loaded
+exchange rate. Compare bath clearance when glycine is absent.
+This branch changes D-serine alone, unlike heteroexchange.
+
 MAR05091. Asc-1 substrate specificity (Fukasawa and Nakauchi
 et al., 2000) includes L-threonine. Select 10 µM in the reported
 small neutral substrate range of roughly 5–20 µM, giving 0.5 U
@@ -46,8 +52,7 @@ class AscSerine(Component):
     source = (
         "Match Asc-1 1 U glycine and 0.458 U alanine scales. Assume "
         "equal volumes, unit limiting turnover per T and 0.077 U "
-        "L-serine scale from ASCT1 for comparison, without assigning "
-        "D-serine affinity. Share external serine at 2/T."
+        "L-serine scale from ASCT1 for comparison.  Share external serine at 2/T."
     )
     active: Stock = reads_amount(U)
     gi: Stock = reads_amount(U)
@@ -85,6 +90,11 @@ class AscSerine(Component):
                        per_cycle=[move(1, gi, go), move(1, to, ti)], publish_extent=True)
     export_thr = cycle(rate=_scale * _go * ti / thr_half,
                        per_cycle=[move(1, go, gi), move(1, ti, to)], publish_extent=True)
+    empty_return = parameter(0.1, within=(0, 1))
+    ds_in = cycle(rate=_scale * empty_return * ro / ds_half,
+                  per_cycle=[move(1, ro, ri)], publish_extent=True)
+    ds_out = cycle(rate=_scale * empty_return * ri / ds_half,
+                   per_cycle=[move(1, ri, ro)], publish_extent=True)
     import_ds = cycle(rate=_scale * _gi * ro / ds_half,
                       per_cycle=[move(1, gi, go), move(1, ro, ri)], publish_extent=True)
     export_ds = cycle(rate=_scale * _go * ri / ds_half,
