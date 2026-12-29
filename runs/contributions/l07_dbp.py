@@ -19,6 +19,7 @@ from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_clock import clock_bmal1
+from runs.contributions.l07_dbp_per1 import dbp
 from runs.contributions.l07_kmt2a import kmt2a
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
@@ -54,7 +55,6 @@ active = cell.stock(nucleus, "dbp_clock_bmal1_kmt2a_crebbp", U)
 message = cell.stock(cytosol, "dbp_mrna", U)
 inactive = cell.stock(cytosol, "inactive_dbp_mrna", U)
 engaged = cell.stock(cytosol, "dbp_ribosomes", U)
-dbp = cell.stock(nucleus, "dbp_transcription_factor", U)
 parts: tuple[Component, ...] = (
     DbpDock(free=clock_bmal1, vacant=site, bound=docked, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=docked).named("dbp_clock_access"),
@@ -66,4 +66,4 @@ parts: tuple[Component, ...] = (
     degradation(dbp, 0.25 / T, source="Rapid nuclear arrival. Borrow clock family 4 T lifetime."),
 )
 start: dict[Stock, Quantity] = {site: 0.001 * U, docked: 0 * U, active: 0 * U,
-                               message: 0 * U, inactive: 0 * U, engaged: 0 * U, dbp: 0 * U}
+                               message: 0 * U, inactive: 0 * U, engaged: 0 * U}
