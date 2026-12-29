@@ -38,6 +38,13 @@ class MajorCAssembly(Component):
     competent: Stock = reads_amount(U)
     cwc25: Stock = reads_amount(U)
     yju2: Stock = reads_amount(U)
+    # PMID 11991638 and DOI 10.1038/s44318-024-00052-1.
+    # Track the RBM22 complement stabilizing the catalytic RNA in
+    # the resolved cohort. Earlier marker stages buffer this protein.
+    # Count occupancy from branching to PRP16 remodeling as a proxy,
+    # without assigning direct binary binding to PPIL1. At limiting
+    # RBM22 compare free PPIL1 and the fraction using legacy states.
+    rbm22: Stock = reads_amount(U)
     scaffold: Stock = reads_amount(U)
     helicase: Stock = reads_amount(U)
     complete: Stock = reads_amount(U)
@@ -52,29 +59,36 @@ class MajorCAssembly(Component):
     unresolved = cycle(rate=(1 - resolved) * upstream.priming.branching * competent,
                        per_cycle=[move(1, competent, legacy)], publish_extent=True)
     branch = cycle(
-        rate=resolved * upstream.priming.branching * competent * cwc25 * yju2 * helicase * scaffold / (1 * U * U * U * U),
-        per_cycle=[move(1, competent, complete), spend(1, cwc25), spend(1, yju2), spend(1, helicase), spend(1, scaffold)],
+        rate=resolved * upstream.priming.branching * competent * cwc25 * yju2 * helicase * scaffold
+             * rbm22 / (1 * U * U * U * U * U),
+        per_cycle=[move(1, competent, complete), spend(1, cwc25), spend(1, yju2), spend(1, helicase), spend(1, scaffold),
+                   spend(1, rbm22)],
         publish_extent=True,
     )
     remodel = cycle(
         rate=transfer * complete * atp,
         per_cycle=[move(1, complete, remodeled), form(1, cwc25), form(1, yju2), form(1, helicase), form(1, scaffold),
-                   move(1, atp, adp), form(1, pi)], publish_extent=True,
+                   form(1, rbm22), move(1, atp, adp), form(1, pi)], publish_extent=True,
     )
 
 
 
+rbm22 = cell.stock(nucleus, "available_rbm22", U)
 ppil1 = cell.stock(nucleus, "available_ppil1", U)
 cwc25 = cell.stock(nucleus, "free_cwc25", U)
 yju2 = cell.stock(nucleus, "free_yju2", U)
 complete = cell.stock(nucleus, "major_c_cwc25_yju2_dhx38", U)
-route = MajorCAssembly(legacy=downstream.branched, outgoing=upstream.priming.first_step, incoming=downstream.processing.enter,
+route = MajorCAssembly(rbm22=rbm22, legacy=downstream.branched, outgoing=upstream.priming.first_step, incoming=downstream.processing.enter,
                        competent=upstream.competent, scaffold=ppil1, cwc25=cwc25, yju2=yju2, helicase=downstream.dhx38,
                        complete=complete, remodeled=downstream.first, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (Access(pool=upstream.competent).named("major_branch_access"), route)
-start: dict[Stock, Quantity] = {ppil1: 1 * U, cwc25: 1 * U, yju2: 1 * U, complete: 0 * U}
+start: dict[Stock, Quantity] = {rbm22: 1 * U, ppil1: 1 * U, cwc25: 1 * U, yju2: 1 * U, complete: 0 * U}
 parts += (
+    Access(pool=rbm22).named("major_rbm22_access"),
+    synthesis(rbm22, 0.1 * U / T, source="Match PPIL1 supply at unit free reference."),
+    degradation(rbm22, 0.1 / T, source="Borrow PPIL1 free lifetime of 10 T."),
     Access(pool=ppil1).named("major_ppil1_access"),
     synthesis(ppil1, 0.1 * U / T, source="Assume turnover balanced at unit free PPIL1."),
     degradation(ppil1, 0.1 / T, source="Borrow 10 T free lifetime of AQR."),
 )
+
