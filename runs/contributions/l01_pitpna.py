@@ -53,6 +53,11 @@ transport = LipidPocket(free=free, donor_pi=er_pi, donor_pc=er_pc, bound_pi=boun
 # PITPNA loading here, SCP2 in l11_scp2, GPI initiation and the ER
 # 4-kinase of l10b_er_pi4p all spend this pool, so it is split here,
 # in its owner's file.
-parts: tuple[Component, ...] = (transport, Access(pool=er_pi).named("er_pi_access"))
+# The ER PC pool is spent just as widely -- PITPNA loading here, PEMT in
+# l01_pemt, CEPT1 in l12_cept1, PTDSS1 in l08_ptdss1, TMEM68 in l12_tmem68,
+# MTTP in l11_mttp and now apoB-100 lipidation in l08b_mttp_apob100 -- and
+# had no policy at all, so it is split here too, with its declaration.
+parts: tuple[Component, ...] = (transport, Access(pool=er_pi).named("er_pi_access"),
+                                Access(pool=er_pc).named("er_pc_access"))
 # Assume a stable half-unit carrier cohort during redistribution.
 start: dict[Stock, Quantity] = {free: 0.5 * U, bound_pi: 0 * U, bound_pc: 0 * U, er_pi: 0 * U, er_pc: 0 * U}
