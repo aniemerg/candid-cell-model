@@ -13,6 +13,7 @@ from cellmodel import (
 from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_fbp2 import f6p
+from runs.contributions.l10_khk import fructose
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_glycogen import glycogen
 from runs.expression_inventory import cytosol
@@ -42,6 +43,11 @@ class Debranching(Component):
 
 
 class GlucoseTrapping(Component):
+    # MAR04319. Diggle et al. 2009 and Grossbard & Schimke 1966
+    # support weaker fructose affinity in hexokinases I-III.
+    # Choose 0.1 and 5 mM (1 mM/U as in KHK), equal maximal rates
+    # and retain the old dilute glucose slope. Compare F6P supply
+    # to PFKL against fructose-1-P supply to ALDOB. Each costs 1 ATP.
     source = (
         "Human HK1 UniProt P19367 catalytic activity and product inhibition "
         "(PMID 1637300). Borrow human erythrocyte competitive Ki ratio "
@@ -56,6 +62,7 @@ class GlucoseTrapping(Component):
     sugar: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     isomer: Stock = reads_amount(U)
+    ketose: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
@@ -64,8 +71,18 @@ class GlucoseTrapping(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(sugar, capacity=ceiling * sugar, grant=proportional)
     _feedback = inhibition * (product + (10.8 / 160) * isomer) * (1 * U + 0.5 * pi) / (1 * U + pi)
+    glucose_half = parameter(0.1 * U, within=(0.001, 1000))
+    fructose_half = parameter(5 * U, within=(0.001, 1000))
+    _common = (2 * activity * active * donor * glucose_half
+               / (1 + donor / (1 * U) + _feedback)
+               / (1 + sugar / glucose_half + ketose / fructose_half))
+    fructose_trap = cycle(
+        rate=_common * ketose / fructose_half,
+        per_cycle=[spend(1, ketose), spend(1, donor), form(1, isomer), form(1, released)],
+        publish_extent=True,
+    )
     trap = cycle(
-        rate=2 * activity * active * sugar * donor / (1 + donor / (1 * U) + _feedback),
+        rate=_common * sugar / glucose_half,
         per_cycle=[spend(1, sugar), spend(1, donor), form(1, product), form(1, released)],
         publish_extent=True,
     )
@@ -78,7 +95,7 @@ stub = cell.stock(cytosol, "glycogen_single_residue_stubs", U)
 g6p = cell.stock(cytosol, "glucose_6_phosphate", U)
 debranch = Debranching(active=agl, branch=branch, stub=stub, linear=glycogen, sugar=glucose)
 kinase = GlucoseTrapping(active=hk1, sugar=glucose, product=g6p, donor=atp_c, released=adp_c,
-                         isomer=f6p, pi=phosphate_c)
+                         isomer=f6p, pi=phosphate_c, ketose=fructose)
 parts: tuple[Component, ...] = (
     debranch, kinase,
     *(part for enzyme in (agl, hk1) for part in (
