@@ -40,7 +40,7 @@ class NesfatinExchange(MC4Exchange):
 
 # Owned here: extracellular nesfatin-1 and the occupied receptor.
 # Surface MC4R keeps its owner and its one policy (surface_mc4r_access
-# in l11_agrp). The Gs trimer keeps its owner. Each new stock has one
+# in l01_mc4r). The Gs trimer keeps its owner. Each new stock has one
 # route out and carries no policy.
 nesfatin = cell.stock(cytosol, "extracellular_nesfatin1", U)
 bound = cell.stock(cytosol, "mc4r_nesfatin1", U)

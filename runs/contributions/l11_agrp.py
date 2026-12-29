@@ -43,7 +43,6 @@ er, loaded, outbound, golgi, granule, residual, outside, held = states = tuple(
 parts: tuple[Component, ...] = (
     Budding(cargo=er, capacity=free, loaded=loaded, outbound=outbound, arrived=golgi).named("proagrp_export"),
     AgrpMaturation(precursor=golgi, enzyme=pc1, mature=granule, residual=residual, outside=outside),
-    Access(pool=surface).named("surface_mc4r_access"),
     Mc4Block(inhibitor=outside, partner=surface, bound=held),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
