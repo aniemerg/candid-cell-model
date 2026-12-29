@@ -1,6 +1,6 @@
 """Compare Rag-GTP after equal leucine and different cytosolic arginine pulses.
 
-Conserve GATOR2 and CASTOR1 dimers separately during this short binding
+Include any new GATOR2 assembly and conserve CASTOR1 dimers in this
 experiment. Assume rapid ligand equilibration and negligible depletion of
 the shared arginine pool by sensor sites. Bound dimers release before
 rebinding ligand. No CASTOR2 in this illustrative cohort.
