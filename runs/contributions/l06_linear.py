@@ -4,7 +4,7 @@ licensed message, one ribosome equivalent and one initiator factor set.
 Committed ribosomes finish on the existing l05_cap translation route.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l05_cap as cap
 from runs.contributions.l05_eif4a import active
 from runs.contributions.l05_eif3e import assembled as eif3
@@ -138,7 +138,35 @@ parts: tuple[Component, ...] = (
     Eif1Access(pool=eif1a).named("eif1ax_access"),
     synthesis(eif1a, 0.05 * U / T, source="Borrow idle scale of 1 U from eIF1."),
     degradation(eif1a, 0.05 / T, source="Borrow illustrative 20 T lifetime for free factor."),
-    synthesis(eif1, 0.05 * U / T, source="Assume idle abundance of 1 U."),
     degradation(eif1, 0.05 / T, source="Assume free eIF1 lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {spent_factor: 0 * U, eif1a: 1 * U, eif1: 1 * U, accessory: 0 * U, scanning: 0 * U, recognized: 0 * U, small: 0 * U, joined: 0 * U}
+
+
+class Eif1Feedback(Component):
+    source = (
+        "PMID 20921384 human eIF1 reporter: higher eIF1 disfavors "
+        "initiation in its own weak context. Assume rapid sampling "
+        "without persistent factor sequestration. Half acceptance at "
+        "the nominal 1 U free factor. Borrow Translation loading and "
+        "completion, implicit energy and amino acids. A stable 0.1 U "
+        "message pulse at 1 U ribosomes then requests 0.05 U/T starts, "
+        "matching the previous supply before competition and transit."
+    )
+    factor: Stock = reads_amount(U)
+    message: Stock = reads_amount(U)
+    ribosome: Stock = reads_amount(U)
+    engaged: Stock = reads_amount(U)
+    loading = parameter(1 / (U * T), nonnegative=True)
+    stringency = parameter(1 / U, nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
+    initiate = flow(source=ribosome, target=engaged,
+                    rate=loading * message * ribosome / (1 + stringency * factor), publish_total=True)
+    finish = cycle(rate=turnover * engaged,
+                   per_cycle=[move(1, engaged, ribosome), form(1, factor)], publish_extent=True)
+
+
+eif1_message = cell.stock(cytosol, "eif1_mrna", U)
+eif1_engaged = cell.stock(cytosol, "eif1_ribosomes", U)
+parts += (Eif1Feedback(factor=eif1, message=eif1_message, ribosome=free, engaged=eif1_engaged),)
+start.update({eif1_message: 0.1 * U, eif1_engaged: 0 * U})
