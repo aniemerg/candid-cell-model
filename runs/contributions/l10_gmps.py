@@ -3,7 +3,9 @@ while competing with CTPS2 for glutamine. Transfer one amide nitrogen
 per purine, retaining both purine skeletons as GMP and AMP. PPi feeds
 PPA1. Assume Mg replete, water and protons buffered.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_upb1 import ammonium
 from runs.contributions.l03_pde1a import gmp
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l05_snat1 import glutamine
@@ -21,12 +23,13 @@ class XmpAmination(Component):
         "4.9, 270 and 340 micromolar for XMP, ATP and glutamine "
         "(PMID 6698284). Assume local 100 micromolar/U. Approximate "
         "independent saturation below ATP inhibition, omitting cooperative "
-        "XMP binding and alternative ammonia use. Assume maximum 1/T "
+        "XMP binding. Assume maximum 1/T "
         "per active site like cytosolic GMPR1."
     )
     enzyme: Stock = reads_amount(U)
     acceptor: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
+    ammonia: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
@@ -36,9 +39,20 @@ class XmpAmination(Component):
     km_xmp = parameter(0.049 * U, within=(0.001, 1000))
     km_atp = parameter(2.7 * U, within=(0.001, 1000))
     km_gln = parameter(3.4 * U, within=(0.001, 1000))
+    # MAR04453 RHEA:18302. PMID 6698284 human fibroblast GMPS
+    # accepts ammonium with lower efficiency. Use a provisional
+    # tenfold larger apparent midpoint at equal turnover. Only sites
+    # lacking channeled nitrogen accept free ammonia. Count one N
+    # from the shared GLUL pool with no glutamate release.
+    km_n = parameter(34 * U, within=(0.001, 1000))
+    _available = turnover * enzyme * acceptor / (km_xmp + acceptor) * atp / (km_atp + atp)
+    direct = cycle(
+        rate=_available * km_gln / (km_gln + donor) * ammonia / (km_n + ammonia),
+        per_cycle=[move(1, acceptor, product), spend(1, ammonia),
+                   move(1, atp, amp), form(1, ppi)], publish_extent=True,
+    )
     aminate = cycle(
-        rate=turnover * enzyme * acceptor / (km_xmp + acceptor)
-             * atp / (km_atp + atp) * donor / (km_gln + donor),
+        rate=_available * donor / (km_gln + donor),
         per_cycle=[move(1, acceptor, product), move(1, donor, acid),
                    move(1, atp, amp), form(1, ppi)],
         publish_extent=True,
@@ -47,9 +61,10 @@ class XmpAmination(Component):
 
 active = cell.stock(cytosol, "active_gmps", U)
 route = XmpAmination(enzyme=active, acceptor=xmp, donor=glutamine, product=gmp,
-                     acid=glutamate, atp=atp_c, amp=amp, ppi=ppi)
+                     acid=glutamate, atp=atp_c, amp=amp, ppi=ppi, ammonia=ammonium)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=xmp).named("gmps_xmp_access"),
     synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U."),
     degradation(active, 0.05 / T, source="Borrow illustrative 20 T GMPR1 lifetime."),
 )
