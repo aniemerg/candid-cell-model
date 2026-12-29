@@ -13,6 +13,7 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l08_gnai2 import active as gi2
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l10_plcd1 import active as plcd1
 from runs.contributions.l11_pkd1l3 import bath
@@ -51,5 +52,8 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional preassembled channel cohort."),
     degradation(active, 0.1 / T, source="Borrow PLC delta1 10 T residence."),
+    # Loss here and retrieval to the spectrin reserve in l12b_trpc4_sptan1
+    # both draw on surface channels.
+    Access(pool=active).named("surface_trpc4_access"),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
