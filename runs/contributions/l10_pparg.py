@@ -74,6 +74,10 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=enzyme).named("elovl3_translation"),
     degradation(enzyme, 0.1 / T, source="Assume 10 T mean lifetime of active elongase."),
     Access(pool=malonyl).named("malonyl_coa_access"),
+    # The occupied promoter is drawn by pair escape in l04_pparg_rxra, by
+    # the PIAS1 transfer above and by both coactivator recruitments in
+    # l07_pparg_coactivator, so its one sharing policy sits here.
+    Access(pool=active).named("elovl3_pparg2_access"),
     StearoylExtension(enzyme=enzyme, chain=stearoyl, extender=malonyl, product=product, cofactor=coa, gas=gas),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, marked, message, inactive, engaged, enzyme, product)}
