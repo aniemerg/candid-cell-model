@@ -19,6 +19,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, f
 from runs.contributions import l04_early_activation as early, l10_exchange as energy
 from runs.contributions import l04_gpkow as gpkow
 from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -29,6 +30,13 @@ class CatalyticPriming(Component):
     pending: Stock = reads_amount(U)
     dependent = parameter(0.5, within=(0, 1))
     waiting: Stock = reads_amount(U)
+    # CPX-26450, PMID 39068178. One DHX16 and one AQR per B-act-II.
+    # Pool the other resident proteins in the incoming stage equivalent.
+    # Hold AQR until branch exposure. Assume PRP2 release immediately
+    # after its own remodeling step. With limited DHX16, compare minor
+    # activation at equal major input. Include assembled in both enzyme
+    # totals and intermediate in AQR. Only free enzymes turn over.
+    assembled: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
     aquarius: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
@@ -39,8 +47,10 @@ class CatalyticPriming(Component):
     relative = parameter(0.5, within=(0, 1))
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
-    remodeling = parameter(1 / (U * U * T), nonnegative=True)
-    opening = parameter(1 / (U * U * T), nonnegative=True)
+    # Assume a 0.5 T assembly delay at unit partners before ATP use.
+    capture = parameter(2 / (U * U * T), nonnegative=True)
+    remodeling = parameter(1 / (U * T), nonnegative=True)
+    opening = parameter(1 / (U * T), nonnegative=True)
     branching = parameter(1 / T, nonnegative=True)
     enter = flow(
         source=external("post_b_act_i_opportunities"), target=waiting,
@@ -50,14 +60,16 @@ class CatalyticPriming(Component):
         source=external("post_b_act_i_opportunities"), target=pending,
         rate=early.activation.return_rate * early_stage * dependent, publish_total=True,
     )
+    assemble = cycle(rate=capture * waiting * prp2 * aquarius,
+                     per_cycle=[spend(1, waiting), spend(1, prp2), spend(1, aquarius), form(1, assembled)])
     prime = cycle(
-        rate=remodeling * prp2 * waiting * atp * (cofactor + relative * modified) / (1 * U),
-        per_cycle=[spend(1, waiting), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
+        rate=remodeling * assembled * atp * (cofactor + relative * modified) / (1 * U),
+        per_cycle=[spend(1, assembled), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
         publish_extent=True,
     )
     expose_branch = cycle(
-        rate=opening * aquarius * intermediate * atp,
-        per_cycle=[spend(1, intermediate), spend(1, atp), form(1, adp),
+        rate=opening * intermediate * atp,
+        per_cycle=[spend(1, intermediate), form(1, aquarius), spend(1, atp), form(1, adp),
                    form(1, phosphate), form(1, competent)],
         publish_extent=True,
     )
@@ -68,6 +80,7 @@ class CatalyticPriming(Component):
     )
 
 
+assembled = cell.stock(nucleus, "major_bact_ii_prp2_aqr", U)
 aqr = cell.stock(nucleus, "active_aqr_ibc", U)
 intermediate = cell.stock(nucleus, "post_prp2_bact", U)
 dhx16 = cell.stock(nucleus, "active_dhx16", U)
@@ -75,16 +88,19 @@ pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
-    cofactor=gpkow.free, modified=gpkow.marked,
+    assembled=assembled, cofactor=gpkow.free, modified=gpkow.marked,
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
     intermediate=intermediate, aquarius=aqr, phosphate=phosphate_c,
     atp=energy.atp_c, adp=energy.adp_c,
 )
 parts: tuple[Component, ...] = (
     priming,
+    Access(pool=aqr).named("aqr_ibc_access"),
+    Access(pool=dhx16).named("dhx16_access"),
     synthesis(aqr, 0.1 * U / T, source="Balanced assembly of AQR-containing IBC."),
     degradation(aqr, 0.1 / T, source="Borrow active DHX16 lifetime of 10 T."),
     synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
-start: dict[Stock, Quantity] = {aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
+start: dict[Stock, Quantity] = {assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
+
