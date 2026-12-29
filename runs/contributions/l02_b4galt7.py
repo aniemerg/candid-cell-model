@@ -16,6 +16,7 @@ from runs.contributions.l03_dystroglycan import golgi_stock, udp
 from runs.contributions.l11_fam20c import adp, atp
 from runs.contributions.l12_b3gat3 import precursor
 from runs.contributions.l12_lactose import gal
+from runs.contributions.l09_turnover import Access
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -61,6 +62,9 @@ xyl = golgi_stock("xyl_ser_protein")
 pair = golgi_stock("gal_xyl_protein")
 marked = golgi_stock("gal_xyl2p_protein")
 parts: tuple[Component, ...] = (
+    # R-HSA-1889978. Match l02_fam20b's 2/T linker accessibility
+    # when unmodified Gal-Xyl is used by both kinase and GalT-II.
+    Access(pool=pair).named("gal_xyl_linker_access"),
     LinkerGalactose(first=first, second=second, kinase=kinase, donor=gal, released=udp,
                     atp=atp, adp=adp, xyl=xyl, pair=pair, marked=marked,
                     plain=precursor, triple=phosphorylated),
