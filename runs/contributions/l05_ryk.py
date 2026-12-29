@@ -34,6 +34,7 @@ class RykAssembly(Component):
 
 ryk = cell.stock(cytosol, "surface_ryk", U)
 held = cell.stock(cytosol, "wnt3a_ryk_fzd8", U)
+assembled = cell.stock(cytosol, "wnt3a_ryk_fzd8_dvl2", U)
 reaction = RykAssembly(
     ryk=ryk,
     held=held,
@@ -45,6 +46,7 @@ parts: tuple[Component, ...] = (reaction,
     Access(pool=held).named("ryk_coreceptor_access"),
 )
 start: dict[Stock, Quantity] = {
+    assembled: 0 * U,
     ryk: 0 * U,
     held: 0 * U,
 }
