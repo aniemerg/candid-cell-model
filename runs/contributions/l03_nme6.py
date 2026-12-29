@@ -7,6 +7,8 @@ POLRMT and TRNT1. PMID 17999954 supports CMP as a weak human CMPK2
 substrate. CMP from REXO2 or cardiolipin synthesis can alternatively
 exit through SLC25A36. Recovery conserves CMP + CDP + CTP in isolation
 and costs two ATP per completed CTP in the forward regime.
+At high ADP, NME6 return can feed CMPK2 to recover two ATP
+per net CTP converted to exportable CMP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
@@ -22,8 +24,9 @@ class CytidineRecovery(Component):
         "Assume buffered Mg and dilute substrates. Use the matrix "
         "pyrimidine exchange scale of 1/T at unit ATP and NME6. "
         "Assign weaker CMP capture a tenfold lower effective rate "
-        "as an assumption. Cap competing CMP exits at 2/T. Omit "
-        "reverse transfer during an ATP-rich, CTP-consuming pulse."
+        "as an assumption. Cap competing CMP and CDP exits at 2/T. "
+        "MAR04026 reverse CMPK2 borrows the forward coefficient. "
+        "Assume unit equilibrium ratio, matching the separate NME6 return."
     )
     kinase: Stock = reads_amount(U)
     ndk: Stock = reads_amount(U)
@@ -36,6 +39,12 @@ class CytidineRecovery(Component):
     second = parameter(1 / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(cmp, capacity=limit * cmp, grant=proportional)
+    cdp_access = share(cdp, capacity=limit * cdp, grant=proportional)
+    backward = parameter(0.1 / (U * U * T), nonnegative=True)
+    return_cmp = cycle(
+        rate=backward * kinase * cdp * adp,
+        per_cycle=[move(1, cdp, cmp), move(1, adp, atp)], publish_extent=True,
+    )
     intermediate = cycle(
         rate=first * kinase * cmp * atp,
         per_cycle=[move(1, cmp, cdp), move(1, atp, adp)], publish_extent=True,
