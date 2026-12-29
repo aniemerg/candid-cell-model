@@ -52,3 +52,10 @@ parts += (CnotCapture(loaded=competition.ready19, target=message, held=held19a).
 held19b = cell.stock(cytosol, "cnot6l_ago2_mir19b_tnrc6c", U)
 start[held19b] = 0 * U
 parts += (CnotCapture(loaded=competition.ready19b, target=message, held=held19b).named("cnot6l_mir19b"),)
+
+# R-HSA-8948623, PMID 22000013. Reuse the VAPA miR-20 cohort.
+# One effective footprint excludes simultaneous occupation. Follow
+# relief of the other CNOT6L binding demands as this guide increases.
+held20 = cell.stock(cytosol, "cnot6l_ago2_mir20_tnrc6c", U)
+start[held20] = 0 * U
+parts += (CnotCapture(loaded=competition.ready20, target=message, held=held20).named("cnot6l_mir20"),)
