@@ -28,11 +28,18 @@ and the succinate capacity. Compare peroxisomal ACOT product
 retained with varying bath input and compare succinate entry.
 Count C6 in adipoyl-CoA, local acid, cytosol and bath.
 
+MAR05992. doi:10.1152/ajprenal.00360.2004 supports renal
+alpha-ketoglutarate delivery. Borrow the related glutarate
+0.04 mM midpoint from doi:10.1007/s00424-008-0489-2. Compare
+BBOX1 output and succinate supply as interstitial alpha-ketoglutarate
+competes with succinate for uptake. Count three Na per C5 import
+and the subsequent CO2 released on BBOX1 conversion to C4.
 Compare ACLY and sodium pump demand for equal interstitial pulses
 at different available fractions. Each uptake delivers one citrate
 and three sodium. Protonation is buffered and voltage fixed inward.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l03_bbox1 import keto as akg
 from runs.contributions.l06_adipoyl import acid as perox_adipate
 from runs.contributions.l08_pxmp2 import pore
 from runs.contributions.l08_pxmp2_ketone import KetonePore
@@ -67,6 +74,9 @@ class RenalCitrate(Component):
     ao: Stock = reads_amount(U)
     ai: Stock = reads_amount(U)
     ka = parameter(0.04 * U, within=(0.001, 1000))
+    akg_o: Stock = reads_amount(U)
+    akg_i: Stock = reads_amount(U)
+    akg_half = parameter(0.04 * U, within=(0.001, 1000))
     kr = parameter(0.1 * U, within=(0.001, 1000))
     kl = parameter(0.1 * U, within=(0.001, 1000))
     ks = parameter(0.02 * U, within=(0.001, 1000))
@@ -74,7 +84,12 @@ class RenalCitrate(Component):
     fraction = parameter(1 / 11, within=(0, 1))
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * active * no * no / (9 * U * U + no * no)
-    _ready = _capacity / (1 + fraction * bath / kc + so / ks + lo / kl + ro / kr + ao / ka)
+    _ready = _capacity / (1 + fraction * bath / kc + so / ks + lo / kl + ro / kr
+                        + akg_o / akg_half + ao / ka)
+    take_akg = cycle(
+        rate=_ready * akg_o / akg_half,
+        per_cycle=[move(1, akg_o, akg_i), move(3, no, ni)], publish_extent=True,
+    )
     take_adipate = cycle(
         rate=_ready * ao / ka,
         per_cycle=[move(1, ao, ai), move(3, no, ni)], publish_extent=True,
@@ -100,12 +115,14 @@ class RenalCitrate(Component):
 active = cell.stock(cytosol, "basolateral_slc13a3", U)
 adipate = cell.stock(cytosol, "adipate", U)
 adipate_out = cell.stock(cytosol, "outside_adipate", U)
+akg_out = cell.stock(cytosol, "outside_alpha_ketoglutarate", U)
 d2hg = cell.stock(cytosol, "d_2_hydroxyglutarate", U)
 d2hg_out = cell.stock(cytosol, "outside_d_2_hydroxyglutarate", U)
 l2hg = cell.stock(cytosol, "l_2_hydroxyglutarate", U)
 l2hg_out = cell.stock(cytosol, "outside_l_2_hydroxyglutarate", U)
 route = RenalCitrate(active=active, bath=bath, cyt=citrate_c, no=sodium_out, ni=sodium_in,
                       so=succ_out, si=succinate, lo=l2hg_out, li=l2hg, ro=d2hg_out, ri=d2hg,
+                      akg_o=akg_out, akg_i=akg,
                       ao=adipate_out, ai=adipate)
 parts: tuple[Component, ...] = (
     KetonePore(channel=pore, local=perox_adipate, cyt=adipate).named("pxmp2_adipate"),
@@ -114,4 +131,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow NaDC1 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, l2hg, l2hg_out, d2hg, d2hg_out,
-                                                            adipate, adipate_out)}
+                                                            akg_out, adipate, adipate_out)}
