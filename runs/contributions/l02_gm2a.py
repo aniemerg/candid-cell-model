@@ -8,6 +8,7 @@ or its GlcNAc-specific salvage route for this GalNAc product.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l08_zinc import lysosome
+from runs.contributions.l10_asah1 import lipid as ceramide, base as sphingosine
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -22,6 +23,15 @@ class Presentation(Component):
         "reactants from l09_hexb, including hypothetical sugar export."
     )
     lipid: Stock = reads_amount(U)
+    # PMID 30988135. Liposome hydrolysis and mobilization support
+    # opposite effects of ceramide and sphingosine on GM2A access.
+    # Use the shared lysosomal amounts as proxies for one patch at
+    # fixed surface area. No conversion of assay mol% to U. Assume
+    # GALC-like 1 U half scales, up to twofold stimulation or half
+    # inhibition. Neither lipid is consumed by this presentation.
+    cer: Stock = reads_amount(U)
+    base: Stock = reads_amount(U)
+    scale = parameter(1 * U, within=(0.001, 1000))
     carrier: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
     hexa: Stock = reads_amount(U)
@@ -31,8 +41,9 @@ class Presentation(Component):
     extraction = parameter(1 / (U * T), nonnegative=True)
     cleavage = parameter(1 / (U * T), nonnegative=True)
     export = parameter(1 / T, nonnegative=True)
+    _mobilization = (1 + cer / (scale + cer)) / (1 + base / (scale + base))
     bind = cycle(
-        rate=extraction * lipid * carrier,
+        rate=extraction * lipid * carrier * _mobilization,
         per_cycle=[spend(1, lipid), spend(1, carrier), form(1, bound)],
     )
     cut = cycle(
@@ -77,6 +88,7 @@ sugar = cell.stock(cytosol, "free_galnac", U)
 kinase = cell.stock(cytosol, "active_galk2", U)
 product = cell.stock(cytosol, "galnac_1p", U)
 presentation = Presentation(lipid=gm2, carrier=carrier, bound=bound, hexa=hexa,
+                            cer=ceramide, base=sphingosine,
                             remainder=gm3, released=released, sugar=sugar)
 salvage = GalNAcSalvage(kinase=kinase, sugar=sugar, product=product, atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (
@@ -86,6 +98,9 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.1 / T, source="Borrow l09_hexb 10 T mean lifetime.")
       for s in (hexa, kinase)),
 )
+# With matched GalCer and GM2 pulses compare GM2A capture and GALK2
+# ATP use as ASAH1 converts ceramide into sphingosine. Keep each
+# sphingoid base in its original balance until actual hydrolysis.
 # Compare a 1 U GM2 pulse with and without carrier. GM2 + bound + GM3
 # conserves lipid, and GM3 + SM3 equals released + sugar + product for both lipid pulses. No pulse by default.
 start: dict[Stock, Quantity] = {
