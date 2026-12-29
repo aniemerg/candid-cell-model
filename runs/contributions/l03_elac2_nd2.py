@@ -9,7 +9,7 @@ from runs.contributions.l03_mars2 import bare as uncharged
 from runs.contributions.l03_mtnd2 import message
 from runs.contributions.l03_rna19 import TrailerRelease, elac2, held
 from runs.contributions.l03_nd1_tail import Nd1TailFormation, active as mtpap
-from runs.contributions.l03_trnt1 import MatrixEndCompletion, active as trnt1, ctp_m, atp_m, ppi
+from runs.contributions.l03_trnt1 import MatrixEndCompletion, active as trnt1, held as cca, ctp_m, atp_m, ppi
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -30,7 +30,7 @@ joined, cut, first, second, bare, short = (
 )
 parts: tuple[Component, ...] = (
     TrailerRelease(enzyme=elac2, platform=held, joined=joined, trna=cut, message=bare).named("met_nd2_cut"),
-    MatrixEndCompletion(enzyme=trnt1, initial=cut, first=first, second=second,
+    MatrixEndCompletion(enzyme=trnt1, platform=cca, initial=cut, first=first, second=second,
                         mature=uncharged, ctp=ctp_m, atp=atp_m, ppi=ppi).named("met_end"),
     Nd2Tail(enzyme=mtpap, bare=bare, short=short, ready=message, atp=atp_m, ppi=ppi),
 )
