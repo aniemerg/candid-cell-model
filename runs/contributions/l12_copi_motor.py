@@ -42,8 +42,8 @@ class MotorRetrieval(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     ceiling = parameter(3.2 / T, nonnegative=True)
+    # l08_ift_train owns free KIF3 allocation across transport and loss.
     cargo_access = share(coated, capacity=ceiling * coated, grant=proportional)
-    motor_access = share(motor, capacity=ceiling * motor, grant=proportional)
     snare_access = share(snare, capacity=ceiling * snare, grant=proportional)
     capture = parameter(1.6 / (U * U * T), nonnegative=True)
     turnover = parameter(1 / (U * T), nonnegative=True)
