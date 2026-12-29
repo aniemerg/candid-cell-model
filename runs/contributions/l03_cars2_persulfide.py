@@ -13,6 +13,17 @@ cysteine persulfide. The sulfane sulfur then passes to the matrix
 sulfide pool of l01_sqor, returning the cysteine, so SQOR can oxidize
 it with glutathione and pass two electrons to ubiquinone.
 
+RH-78647. The entry also lists RHEA:78647: the persulfide, tRNA(Cys)
+and ATP give (S)-sulfanyl-L-cysteinyl-tRNA(Cys), AMP and diphosphate.
+That is co-translational sulfur: the carrier is charged with the
+persulfide instead of cysteine and the extension puts it into a
+peptide. Both charging steps draw on the one free tRNA-Cys pool of
+l03_cars2 and on matrix ATP, and both extensions lengthen the same
+peptide tracer, so persulfidation and ordinary cysteine incorporation
+compete for carrier, enzyme and ribosomes. The persulfidated peptide
+has no reader here and is not reduced back, which is named and not
+implemented.
+
 RH-78627. The same entry lists the next step, RHEA:78627: the
 persulfide plus another cysteine give S-disulfanyl-L-cysteine and a
 second alanine. That chain extension is here too, with the same enzyme,
@@ -43,9 +54,13 @@ executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_niaufx import ala, cys
+from runs.contributions.l03_aars2 import product as acceptor
 from runs.contributions.l01_sqor import sulfide
-from runs.contributions.l03_cars2 import active
+from runs.contributions.l03_cars2 import CysExtension, active, free
+from runs.contributions.l03_mrps10 import small
+from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -95,18 +110,59 @@ class PersulfideSynthesis(Component):
     )
 
 
+class PersulfidylCharging(Component):
+    source = (
+        "RHEA:78647 through UniProt Q9HA77 with PMID 29079736; no rate "
+        "taken. Borrow the 0.1/(U U U T) dilute charging coefficient "
+        "that l03_cars2 uses for cysteine, so the two substrates differ "
+        "only in their amounts at the one active site. One ATP becomes "
+        "AMP and diphosphate, as for cysteine. The enzyme is retained."
+    )
+    enzyme: Stock = reads_amount(U)
+    persulfide: Stock = reads_amount(U)
+    carrier: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
+    ppi: Stock = reads_amount(U)
+    activity = parameter(0.1 / (U * U * U * T), nonnegative=True)
+    charge = cycle(
+        rate=activity * enzyme * persulfide * carrier * atp,
+        per_cycle=[spend(1, persulfide), spend(1, carrier), spend(1, atp),
+                   form(1, loaded), form(1, amp), form(1, ppi)],
+        publish_extent=True,
+    )
+
+
+class PersulfidylExtension(CysExtension):
+    source = (
+        "Borrow the l03_cars2 extension of the same tracer, so the "
+        "persulfidated residue enters a peptide at the cysteine rate. "
+        "The deacylated carrier returns to the free pool."
+    )
+
+
 persulfide = cell.stock(matrix, "cysteine_persulfide", U)
 polysulfide = cell.stock(matrix, "s_disulfanyl_cysteine", U)
+loaded = cell.stock(matrix, "sulfanyl_cysteinyl_trna_cys", U)
+peptide = cell.stock(matrix, "persulfidated_cysteine_peptide", U)
 parts: tuple[Component, ...] = (
     PersulfideSynthesis(enzyme=active, amino=cys, alanine=ala, persulfide=persulfide,
                         polysulfide=polysulfide,
                         sulfide=sulfide).named("l03b_cars2_persulfide_synthesis"),
     Access(pool=persulfide).named("l03b_cysteine_persulfide_access"),
     Access(pool=polysulfide).named("l03b_disulfanyl_cysteine_access"),
+    PersulfidylCharging(enzyme=active, persulfide=persulfide, carrier=free, loaded=loaded,
+                        atp=atp_m, amp=amp, ppi=ppi).named("l03b_cars2_persulfidyl_charging"),
+    PersulfidylExtension(ribosomes=small, donor=loaded, free=free, acceptor=acceptor,
+                         product=peptide).named("l03b_persulfidyl_extension"),
+    Access(pool=loaded).named("l03b_persulfidyl_trna_cys_access"),
 )
 # Cysteine, alanine, sulfide and the enzyme keep their owners' policies
 # in l01_niaufx, l01_sqor and l03_cars2. Illustrative: at fixed cysteine
 # compare charged tRNA-Cys, new clusters and SQOR quinol with this
 # activity at its assumed rate and at zero, and raise cysteine to see
 # the sulfur held as the disulfanyl form before release.
-start: dict[Stock, Quantity] = {persulfide: 0 * U, polysulfide: 0 * U}
+start: dict[Stock, Quantity] = {
+    persulfide: 0 * U, polysulfide: 0 * U, loaded: 0 * U, peptide: 0 * U,
+}

@@ -4,6 +4,7 @@ cysteine allocation shared with NFS1 and iron-sulfur assembly.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l01_niaufx import cys
 from runs.contributions import l03_aars2 as previous
 from runs.expression_inventory import matrix
@@ -37,6 +38,9 @@ elongation = CysExtension(ribosomes=previous.small, donor=charged, free=free,
 loss = 0.693147 / (111.3035 * 6 * T)
 parts: tuple[Component, ...] = (
     charging, elongation,
+    # Canonical charging here and persulfidyl charging in
+    # l03_cars2_persulfide both draw on free tRNA-Cys.
+    Access(pool=free).named("l03b_trna_cys_access"),
     synthesis(active, loss * (1 * U), source="Assume unit matrix enzyme maintenance."),
     degradation(active, loss, source="Human hepatocyte CARS2 proxy above."),
 )
