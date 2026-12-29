@@ -12,7 +12,7 @@ from runs.contributions.l10_exchange import atp_m
 from runs.contributions.l03_tfam import free
 from runs.contributions.l03_tfb1m import minor
 from runs.contributions.l03_slc25a36 import polrmt
-from runs.contributions.l03_mterf1 import approaching, occupied as roadblock, vacant
+from runs.contributions.l03_mterf1 import approaching, occupied as roadblock, silent, vacant
 from runs.contributions.l03_light_glu import primary
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -101,6 +101,7 @@ class TefmElongation(Component):
     assisted: Stock = reads_amount(U)
     contact: Stock = reads_amount(U)
     clear: Stock = reads_amount(U)
+    silent: Stock = reads_amount(U)
     barrier: Stock = reads_amount(U)
     arrested: Stock = reads_amount(U)
     beyond: Stock = reads_amount(U)
@@ -131,7 +132,9 @@ class TefmElongation(Component):
     release_all = cycle(rate=dissociate * arrested,
                         per_cycle=[move(1, arrested, released), form(1, factor),
                                    form(1, barrier)], publish_extent=True)
-    bypass = cycle(rate=binding * contact * clear,
+    # A site holding unphosphorylated MTERF1 does not stop the
+    # polymerase (PMID 15087485), so it is passed like a clear one.
+    bypass = cycle(rate=binding * contact * (clear + silent),
                    per_cycle=[move(1, contact, beyond)], publish_extent=True)
     finish = cycle(rate=recovery * beyond,
                    per_cycle=[move(1, beyond, released), form(1, factor)])
@@ -158,7 +161,7 @@ parts: tuple[Component, ...] = (
     LightInitiation(atp=atp_m, two=two, closed=closed, five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
-                   short=short, arrested=arrested, contact=contact, clear=vacant, barrier=roadblock,
+                   short=short, arrested=arrested, contact=contact, clear=vacant, silent=silent, barrier=roadblock,
                    beyond=beyond, transcript=primary),
     Access(pool=roadblock).named("occupied_mterf1_access"),
     Access(pool=contact).named("tefm_mterf1_access"),
