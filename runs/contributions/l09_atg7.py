@@ -29,13 +29,18 @@ class Activation(Component):
     site: Stock = reads_amount(U)
     modifier: Stock = reads_amount(U)
     encounter: Stock = reads_amount(U)
+    # R-HSA-9020616, PMC4038036 structural synthesis of Atg7 chemistry.
+    # Mg assumed sufficient. Split the assumed 0.5 T chemistry equally
+    # at unit ATP. Only the second intermediate can transfer to E2.
+    adenylate: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     nucleotide: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
     bind = parameter(2 / (U * T), nonnegative=True)
     off = parameter(1 / T, nonnegative=True)
-    efficiency = parameter(2 / (U * T), nonnegative=True)
+    efficiency = parameter(4 / (U * T), nonnegative=True)
+    attack = parameter(4 / T, nonnegative=True)
     capture = cycle(rate=bind * site * modifier,
                     per_cycle=[spend(1, site), spend(1, modifier), form(1, encounter)])
     release = cycle(rate=off * encounter,
@@ -43,7 +48,12 @@ class Activation(Component):
     load = cycle(
         rate=efficiency * encounter * atp,
         per_cycle=[spend(1, encounter), spend(1, atp),
-                   form(1, occupied), form(1, nucleotide), form(1, diphosphate)],
+                   form(1, adenylate), form(1, diphosphate)],
+        publish_extent=True,
+    )
+    thioester = cycle(
+        rate=attack * adenylate,
+        per_cycle=[spend(1, adenylate), form(1, occupied), form(1, nucleotide)],
         publish_extent=True,
     )
 
@@ -96,12 +106,14 @@ site = cell.stock(cytosol, "free_atg7_sites", U)
 lc3 = cell.stock(cytosol, "activation_ready_lc3", U)
 pair8 = cell.stock(cytosol, "atg7_lc3_encounter", U)
 pair12 = cell.stock(cytosol, "atg7_atg12_encounter", U)
+intermediate8 = cell.stock(cytosol, "atg7_lc3_adenylate", U)
+intermediate12 = cell.stock(cytosol, "atg7_atg12_adenylate", U)
 bound8 = cell.stock(cytosol, "atg7_lc3", U)
 bound12 = cell.stock(cytosol, "atg7_atg12", U)
 activate8 = Activation(site=site, modifier=lc3, encounter=pair8, occupied=bound8,
-                       atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_lc3")
+                       adenylate=intermediate8, atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_lc3")
 activate12 = Activation(site=site, modifier=ph.precursor, encounter=pair12, occupied=bound12,
-                        atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
+                        adenylate=intermediate12, atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
     LC3Transfer(site=site, occupied=bound8, product=ph.charged),
     ATG10Transfer(e1=site, donor=bound12, e2=atg10, associated=associated,
@@ -118,4 +130,7 @@ parts: tuple[Component, ...] = (
 # Synthetic pulse matching the initial ATG3 charge. Site plus all E1-bound
 # intermediates changes only through effective supply and loss.
 start: dict[Stock, Quantity] = {
-    pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U, site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U}
+    intermediate8: 0 * U, intermediate12: 0 * U,
+    pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U,
+    site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U,
+}
