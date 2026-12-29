@@ -16,7 +16,7 @@ from runs.contributions.l09_fbxo17 import client
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l01_dcx import kinase as active
 
 
 class TauPriming(Component):
@@ -64,16 +64,14 @@ class MarkedTracks(Component):
     release_two = cycle(rate=off * second, per_cycle=[move(1, second, tracks), form(1, double)])
 
 
-active, primed, double, first, second = (
+primed, double, first, second = (
     cell.stock(cytosol, name, U) for name in (
-        "active_cdk5_p35", "tau_4r_ps235", "tau_4r_ps235_pt231",
+        "tau_4r_ps235", "tau_4r_ps235_pt231",
         "lattice_tau_4r_ps235", "lattice_tau_4r_ps235_pt231",
     )
 )
 parts: tuple[Component, ...] = (
     TauPriming(cdk=active, gsk=client, free=tau, primed=primed, double=double, atp=atp_c, adp=adp_c),
     MarkedTracks(tracks=bare, primed=primed, double=double, first=first, second=second),
-    synthesis(active, 0 * U / T, source="Optional assembled p35-CDK5 cohort."),
-    degradation(active, 0.1 / T, source="Borrow MARK1 10 T active lifetime."),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (active, primed, double, first, second)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (primed, double, first, second)}
