@@ -4,7 +4,7 @@ Both docked pools retain one PIX and one IPP, only the second retains
 an actinin dimer. Turnover acts only on mobile PIX.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter,
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter,
     proportional, reads_amount, share, spend,
 )
 from runs.contributions.l01_parvb_actinin import anchored
