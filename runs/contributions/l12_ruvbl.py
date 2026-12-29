@@ -13,7 +13,7 @@ from runs.nuclear_inventory import cell
 
 class RingExchange(Component):
     source = (
-        "Lump stacking and adaptor capture. Assume 0.25 U/T encounters "
+        "Net one ring consumed after immediate second-ring return. Assume 0.25 U/T encounters "
         "at unit ring and dimer amounts, matching DNAAF1 recruitment. "
         "Assume mean 2 T residence before dissociation and a shared "
         "ceiling of 2 ring equivalents per free unit per T."
@@ -26,7 +26,7 @@ class RingExchange(Component):
     capture = parameter(0.25 / (U * U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     bind = cycle(rate=capture * free * free * adaptor,
-                 per_cycle=[spend(2, free), form(1, free), move(1, adaptor, complexed)],
+                 per_cycle=[spend(1, free), move(1, adaptor, complexed)],
                  publish_extent=True)
     separate = cycle(rate=release * complexed,
                      per_cycle=[form(1, free), move(1, complexed, adaptor)])
