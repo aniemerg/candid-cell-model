@@ -1,0 +1,68 @@
+"""Follow the decapping branch of the supplied surveillance cohort.
+
+Q8IU60 GO:0140933 EXP 523747–48. Human DCP2 biochemical and cellular
+work (PMC139098) motivates release of methyl-GDP and a monophosphate
+RNA body. Hydrolysis uses buffered water, no extra nucleotide. Model
+only capped, decay-committed messages routed to this branch. Skip any
+additional deadenylation delay. Neither bulk RNA clearance nor DcpS
+scavenger substrates are duplicated.
+
+Use one XRN1 pool for exposed monophosphate bodies from decapping and
+the ENDOV downstream fragment. Eligibility of the latter assumes no
+blocking structure. Pool processive degradation to body equivalents,
+not nucleotide counts. Use the shared bulk clearance scale (0.5/T at
+unit enzyme), allowing twice that rate for the initial cap hydrolysis.
+All enzyme rates and supplies synthetic.
+"""
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions import l04_endov as endov, l04_smg1 as nmd
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class Decapping(Component):
+    source = "Q8IU60. Assume active DCP2 includes required cofactors."
+    enzyme: Stock = reads_amount(U)
+    capped: Stock = reads_amount(U)
+    body: Stock = reads_amount(U)
+    cap: Stock = reads_amount(U)
+    activity = parameter(1 / (U * T), nonnegative=True)
+    hydrolyze = cycle(
+        rate=activity * enzyme * capped,
+        per_cycle=[spend(1, capped), form(1, body), form(1, cap)],
+        publish_extent=True,
+    )
+
+
+class Exonuclease(Component):
+    source = "XRN1 Q8IZH2. Assume equal affinity and competition for accessible 5-prime ends."
+    enzyme: Stock = reads_amount(U)
+    body: Stock = reads_amount(U)
+    fragment: Stock = reads_amount(U)
+    cleared: Stock = reads_amount(U)
+    fragments: Stock = reads_amount(U)
+    activity = parameter(0.5 / T, nonnegative=True)
+    _common = activity * enzyme / (body + fragment + 1 * U)
+    digest = flow(source=body, target=cleared, rate=_common * body, publish_total=True)
+    trim = flow(source=fragment, target=fragments, rate=_common * fragment, publish_total=True)
+
+
+dcp2 = cell.stock(cytosol, "active_dcp2", U)
+xrn1 = cell.stock(cytosol, "active_xrn1", U)
+body = cell.stock(cytosol, "nmd_decapped_body", U)
+cap = cell.stock(cytosol, "m7gdp", U)
+cleared = cell.stock(cytosol, "nmd_cleared_bodies", U)
+fragments = cell.stock(cytosol, "endov_cleared_downstream", U)
+decapping = Decapping(enzyme=dcp2, capped=nmd.committed, body=body, cap=cap)
+clearance = Exonuclease(enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
+parts: tuple[Component, ...] = (
+    decapping, clearance,
+    *(part for enzyme in (dcp2, xrn1) for part in (
+        synthesis(enzyme, 0.1 * U / T, source="Assume effective cytosolic enzyme supply."),
+        degradation(enzyme, 0.1 / T, source="Assume slow replacement as for ENDOV."),
+    )),
+)
+start: dict[Stock, Quantity] = {
+    dcp2: 1 * U, xrn1: 1 * U, body: 0 * U, cap: 0 * U, cleared: 0 * U, fragments: 0 * U,
+}
