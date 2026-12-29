@@ -75,7 +75,7 @@ class OxidaseModules(Component):
     source = (
         "Human modular complex IV assembly, Cell Reports 2017 "
         "S2211124717300992. Assume an extra finite set of imported "
-        "partners including COX5A and all required cofactor delivery. "
+        "partners including COX5A, excluding CO2 copper. "
         "Reserve one newly made copy of each mitochondrial subunit. "
         "Assume 1 T per step at unit inputs like COX4 sorting and "
         "allow two competing insertion exits per T. Only downstream "
@@ -109,12 +109,56 @@ class OxidaseModules(Component):
 extra = cell.stock(matrix, "complex_iv_accessories_except_cox4i1", U)
 first = cell.stock(matrix, "complex_iv_co1_cox4i1_module", U)
 second = cell.stock(matrix, "complex_iv_before_co3", U)
-modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=co2, co3=co3,
+
+
+class Co2Maturation(Component):
+    source = (
+        "P00403, human COX18 transient insertase study JBC "
+        "S0021925820418770. COX20 protects new CO2 during tail "
+        "translocation. Assume rapid COX18 reuse and SCO1/SCO2/COA6 "
+        "delivery from a finite IMS-facing copper reserve. Count "
+        "two Cu per CuA. Assume COX20 returns upon maturation and "
+        "all steps take 1 T at unit inputs, with bound COX20 protected."
+    )
+    client: Stock = reads_amount(U)
+    chaperone: Stock = reads_amount(U)
+    insertase: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    exposed: Stock = reads_amount(U)
+    copper: Stock = reads_amount(U)
+    competent: Stock = reads_amount(U)
+    recruit = parameter(1 / (U * T), nonnegative=True)
+    insertion = parameter(1 / (U * T), nonnegative=True)
+    loading = parameter(1 / (U * U * T), nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(chaperone, capacity=ceiling * chaperone, grant=proportional)
+    capture = cycle(rate=recruit * client * chaperone,
+                    per_cycle=[spend(1, client), spend(1, chaperone), form(1, bound)])
+    orient = cycle(rate=insertion * bound * insertase,
+                   per_cycle=[spend(1, bound), form(1, exposed)])
+    mature = cycle(
+        rate=loading * exposed * copper * copper,
+        per_cycle=[spend(1, exposed), spend(2, copper), form(1, competent), form(1, chaperone)],
+        publish_extent=True,
+    )
+
+
+cox20, cox18, protected, exposed, copper, competent = (
+    cell.stock(matrix, name, U) for name in (
+        "free_cox20", "active_cox18", "cox20_nascent_co2", "cox20_oriented_co2",
+        "ims_copper_for_cua", "mt_co2_with_cua",
+    )
+)
+maturation = Co2Maturation(client=co2, chaperone=cox20, insertase=cox18, bound=protected,
+                           exposed=exposed, copper=copper, competent=competent)
+modules = OxidaseModules(inserted=inserted, partners=extra, co1=co1, co2=competent, co3=co3,
                          first=first, second=second, matched=precursor)
 parts: tuple[Component, ...] = (
-    route, cleavage, modules,
-    synthesis(mpp, 0.05 * U / T, source="Assume balanced unit matrix heterodimer supply."),
-    degradation(mpp, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
+    route, cleavage, modules, maturation,
+    *(part for e in (mpp, cox20, cox18) for part in (
+        synthesis(e, 0.05 * U / T, source="Assume delivery maintains unit free assembly factor."),
+        degradation(e, 0.05 / T, source="Borrow HSPA9 20 T lifetime."),
+    )),
 )
 # Count COX4 in cargo, bound, processed, inserted, first, second and both
 # cumulative completion extents. Free + bound + processed counts SORT.
@@ -122,4 +166,6 @@ start: dict[Stock, Quantity] = {
     mpp: 1 * U, processed: 0 * U, leader: 0 * U,
     free: 1 * U, cargo: 0 * U, bound: 0 * U, inserted: 0 * U, partners: 0 * U,
     extra: 0 * U, first: 0 * U, second: 0 * U,
+    cox20: 1 * U, cox18: 1 * U, protected: 0 * U, exposed: 0 * U,
+    copper: 2 * U, competent: 0 * U,
 }
