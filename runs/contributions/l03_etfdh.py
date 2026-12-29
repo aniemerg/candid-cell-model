@@ -43,6 +43,7 @@ parts: tuple[Component, ...] = (
 # Replace mature input with precursor, vary FAD and compare
 # semiquinone retention and complex III onset. Each completed
 # transfer withholds two small clusters from complex I loading.
-# Omit retirement over this pulse relative to total ETFDH half-lives
-# of 483.947 and 480.115 h in hepatocytes, PMID 29449567 row 1519.
+# l10_etf now retires the holoenzyme at the measured hepatocyte
+# half-lives of 483.947 and 480.115 h, PMID 29449567 row 1519, so a
+# cohort completed here is replaced rather than kept for good.
 start: dict[Stock, Quantity] = {apo: 0 * U, bound: 0 * U}
