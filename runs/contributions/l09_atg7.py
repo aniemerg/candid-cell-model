@@ -84,15 +84,24 @@ class ATG10Transfer(Component):
     # R-HSA-5683583. Borrow the yeast Atg7 dimer/E2 architecture
     # (PMID 23142983). One occupied trans pair still counts as one
     # catalytic site. The dimer remains assembled on E2 dissociation.
+    docked: Stock = reads_amount(U)
     associated: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
     ligase: Stock = reads_amount(U)
-    exchange = parameter(1 / (U * T), nonnegative=True)
-    # Assume product release twice as fast as unit-input exchange.
+    # R-HSA-5682893. Allow failed encounters to return loaded E1.
+    # At 1 U E2 the assumed mean time to successful exchange is
+    # 1 T = (1/3 + 1/3) T / (2/3 success per encounter).
+    association = parameter(3 / (U * T), nonnegative=True)
+    escape = parameter(1 / T, nonnegative=True)
+    exchange = parameter(2 / T, nonnegative=True)
     off = parameter(2 / T, nonnegative=True)
     discharge = parameter(1 / T, nonnegative=True)
-    handoff = cycle(rate=exchange * donor * e2,
-                    per_cycle=[spend(1, donor), spend(1, e2), form(1, associated)])
+    dock = cycle(rate=association * donor * e2,
+                 per_cycle=[spend(1, donor), spend(1, e2), form(1, docked)])
+    dissociate = cycle(rate=escape * docked,
+                       per_cycle=[spend(1, docked), form(1, donor), form(1, e2)])
+    handoff = cycle(rate=exchange * docked,
+                    per_cycle=[spend(1, docked), form(1, associated)])
     separate = cycle(rate=off * associated,
                      per_cycle=[spend(1, associated), form(1, e1), form(1, charged)])
     conjugate = cycle(rate=discharge * charged,
@@ -100,6 +109,7 @@ class ATG10Transfer(Component):
 
 
 atg10 = cell.stock(cytosol, "free_atg10", U)
+docked = cell.stock(cytosol, "atg7_atg12_docked_atg10", U)
 associated = cell.stock(cytosol, "atg7_dimer_site_atg10_atg12", U)
 loaded10 = cell.stock(cytosol, "atg10_atg12", U)
 site = cell.stock(cytosol, "free_atg7_sites", U)
@@ -116,8 +126,9 @@ activate12 = Activation(site=site, modifier=ph.precursor, encounter=pair12, occu
                         adenylate=intermediate12, atp=atp_c, nucleotide=amp, diphosphate=ppi).named("activate_atg12")
 parts: tuple[Component, ...] = (
     LC3Transfer(site=site, occupied=bound8, product=ph.charged),
-    ATG10Transfer(e1=site, donor=bound12, e2=atg10, associated=associated,
+    ATG10Transfer(e1=site, donor=bound12, e2=atg10, docked=docked, associated=associated,
                   charged=loaded10, ligase=ph.active),
+    Access(pool=docked).named("atg10_dock_access"),
     Access(pool=atg10).named("atg10_access"),
     synthesis(atg10, 0.1 * U / T, source="Assume twice the shared E1 site supply."),
     degradation(atg10, 0.1 / T, source="Borrow free E1 lifetime, charged E2 protected."),
@@ -130,7 +141,7 @@ parts: tuple[Component, ...] = (
 # Synthetic pulse matching the initial ATG3 charge. Site plus all E1-bound
 # intermediates changes only through effective supply and loss.
 start: dict[Stock, Quantity] = {
-    intermediate8: 0 * U, intermediate12: 0 * U,
+    docked: 0 * U, intermediate8: 0 * U, intermediate12: 0 * U,
     pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U,
     site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U,
 }
