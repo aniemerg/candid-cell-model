@@ -4,6 +4,15 @@ P80404 352458 (TAS matrix), RHEA:23352. Every transferred amino group
 passes through the aminated enzyme before entering shared glutamate.
 GABA carbons pass to semialdehyde and then succinate. Compare ABAT and
 ALDH5A1 extents at equal GABA supply while varying matrix oxoglutarate.
+
+R-HSA-9653545 ALDH5A1 tetramer, with R-HSA-888548. PMID 19300440,
+recombinant human enzyme: a homotetramer. Semialdehyde oxidation and
+the redox switch of l09_aldh5a1_redox both act on the assembled
+enzyme, so the active unit is now built from four imported chains
+instead of being supplied whole. Chain supply then limits succinate
+and NADH from the shunt, more steeply than in proportion, and leaves
+semialdehyde for ABAT reversal. No free-chain activity is assumed.
+Implemented, not executed.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
@@ -13,6 +22,7 @@ from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_tmlhe import succinate
 from runs.contributions.l08_taut import inside
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -98,12 +108,40 @@ oxidation = SemialdehydeOxidation(
 # assumed 20 T lifetime. PMID 35579278 EV2 Tab3 row 4578 counts 1.83e6 total
 # copies per hepatocyte. The unit active pool is not mapped to that count.
 aldh_loss = 0.693147 / (273.9 * 6 * T)
+
+
+class Tetramerization(Component):
+    source = (
+        "Assumed. Four chains per tetramer in one lumped step, second "
+        "order in free chain at 1/(U T), a rate-limiting encounter "
+        "followed by fast closure. No dissociation of a closed "
+        "tetramer. Dimer intermediates are not resolved."
+    )
+    chain: Stock = reads_amount(U)
+    tetramer: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    build = cycle(rate=joining * chain * chain,
+                  per_cycle=[spend(4, chain), form(1, tetramer)], publish_extent=True)
+
+
+# Rest point, arithmetic in U and T. Tetramer loss 4.21776e-4/T at
+# 1 U needs that many U/T of tetramers, so free chain rests at its
+# square root, 0.0205372 U. Supply is four per tetramer plus an
+# assumed 0.05/T free chain loss: 0.0016871 + 0.0010269 = 0.002714
+# U/T. Replaces the direct supply of active enzyme. Absorbs
+# translation, import and processing. No Translation makes ALDH5A1.
+chain = cell.stock(matrix, "free_aldh5a1_chain", U)
 parts: tuple[Component, ...] = (
     transfer, oxidation,
     synthesis(plp, 0.05 * U / T, source="Assume matrix delivery of PLP-loaded sites."),
     degradation(plp, 0.05 / T, source="Assume 20 T mean resting lifetime."),
-    synthesis(aldh, aldh_loss * (1 * U), source="Balance a unit active pool against the loss below."),
+    Tetramerization(chain=chain, tetramer=aldh).named("l03b_aldh5a1_tetramer_assembly"),
+    Access(pool=chain).named("l03b_free_aldh5a1_chain_access"),
+    synthesis(chain, 0.002714 * U / T, source="Balance 1 U tetramers and free chain loss."),
+    degradation(chain, 0.05 / T, source="Assumed 20 T mean life of an unassembled chain."),
     degradation(aldh, aldh_loss, source="Hepatocyte half-life proxy, PMID 29449567, see above."),
 )
 # Unit synthetic active stocks, before incoming substrate.
-start: dict[Stock, Quantity] = {gaba: 0 * U, plp: 1 * U, pmp: 0 * U, ssa: 0 * U, aldh: 1 * U}
+start: dict[Stock, Quantity] = {
+    gaba: 0 * U, plp: 1 * U, pmp: 0 * U, ssa: 0 * U, aldh: 1 * U, chain: 0.0205372 * U,
+}
