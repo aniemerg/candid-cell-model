@@ -17,7 +17,7 @@ from runs.protein_turnover import degradation
 
 class PeroxisomalSymport(HighAffinitySymport):
     source = (
-        "PMID 12739169 isolated liver peroxisomal membrane evidence "
+        "PMID 12705896 isolated liver peroxisomal membrane evidence "
         "for MCT1/2 and pyruvate-supported oxidation. Conditional MCT2 "
         "case using surface MCT2 apparent scales 0.025 U pyruvate, "
         "0.5 U lactate and assumed 2/T turnover in equal volumes. "
