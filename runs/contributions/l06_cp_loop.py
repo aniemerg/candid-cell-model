@@ -8,7 +8,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l05_cap as cap, translation as tr
 from runs.contributions.l05_eif4a import active
 from runs.contributions.l05_exchange import ready, spent
-from runs.contributions.l06_linear import LinearInitiation, accessory
+from runs.contributions.l06_linear import LinearInitiation, accessory, eif1
 from runs.contributions.l05_cdh1_translation import eif5, factor
 from runs.contributions.l05_processome import spare
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -31,7 +31,7 @@ class CloseLoop(cap.CapPartner):
 class ClosedInitiation(LinearInitiation):
     source = (
         "R-HSA-156808. Recruit 43S and eIF4B/H with the same assumed "
-        "unit scaling as l06_linear. eIF4A and ATP support scanning as in R-HSA-72621, "
+        "unit scaling as l06_linear, including eIF1 retention. eIF4A and ATP support scanning as in R-HSA-72621, "
         "eIF3 and eIF1A buffered. Borrow eIF5 and eIF5B steps of R-HSA-72697 and l06_linear. "
         "Release the intact loop on commitment without assuming any "
         "kinetic advantage from closure."
@@ -65,7 +65,7 @@ message, loop, scanning, engaged, precursor = (
     )
 )
 close = CloseLoop(cap=message, partner=cap.scaffold, occupied=loop)
-initiation = ClosedInitiation(template=loop, ribosome=tr.free, accessory=accessory,
+initiation = ClosedInitiation(eif1=eif1, template=loop, ribosome=tr.free, accessory=accessory,
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=engaged, recognized=recognized,
                               small=small, large=spare, eif5=eif5, factor=factor,

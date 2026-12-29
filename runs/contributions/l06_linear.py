@@ -16,6 +16,7 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class LinearInitiation(Component):
@@ -34,10 +35,14 @@ class LinearInitiation(Component):
         "pool recognition and eIF5-dependent GTP hydrolysis, with GDP "
         "retained on eIF2. Reuse l05_cdh1_translation factor pools and "
         "rates for recognition and joining. eIF5B hydrolysis releases 80S."
+        " P41567 PMID 9732867 and NAR 50:5282 (2022): reserve one "
+        "eIF1 from 43S recruitment until the recognition event. Match "
+        "the original unit-input recruitment rate at 1 U free eIF1."
     )
     template: Stock = reads_amount(U)
     ribosome: Stock = reads_amount(U)
     accessory: Stock = reads_amount(U)
+    eif1: Stock = reads_amount(U)
     helicase: Stock = reads_amount(U)
     initiator: Stock = reads_amount(U)
     discharged: Stock = reads_amount(U)
@@ -56,18 +61,18 @@ class LinearInitiation(Component):
     engaged: Stock = reads_amount(U)
     access_rate = parameter(3 / T, nonnegative=True)
     cap_access = share(template, capacity=access_rate * template, grant=proportional)
-    recruitment = parameter(1 / (U * U * U * T), nonnegative=True)
+    recruitment = parameter(1 / (U * U * U * U * T), nonnegative=True)
     commitment = parameter(1 / (U * T), nonnegative=True)
-    recruit = cycle(rate=recruitment * template * ribosome * accessory * initiator,
+    recruit = cycle(rate=recruitment * template * ribosome * accessory * initiator * eif1,
                     per_cycle=[move(1, ribosome, occupied), spend(1, template),
-                               spend(1, accessory), spend(1, initiator), form(1, large)])
+                               spend(1, accessory), spend(1, initiator), spend(1, eif1), form(1, large)])
     scanning_rate = parameter(1 / (U * U * T), nonnegative=True)
     scan = cycle(rate=scanning_rate * occupied * helicase * atp,
                  per_cycle=[move(1, occupied, recognized), move(1, atp, adp), form(1, pi)],
                  publish_extent=True)
     recognize = cycle(rate=commitment * recognized * eif5,
                       per_cycle=[move(1, recognized, small), form(1, discharged), form(1, pi),
-                                 form(1, template), form(1, accessory)], publish_extent=True)
+                                 form(1, template), form(1, accessory), form(1, eif1)], publish_extent=True)
     joining = parameter(2 / (U * U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     join = cycle(rate=joining * small * large * factor * gtp,
@@ -77,16 +82,28 @@ class LinearInitiation(Component):
                                    form(1, gdp), form(1, pi)], publish_extent=True)
 
 
+class Eif1Access(Component):
+    source = "Two template classes plus turnover share three requests per T."
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(3 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+eif1 = cell.stock(cytosol, "free_eif1", U)
 accessory = cell.stock(cytosol, "eif4b_eif4h_allotments", U)
 scanning = cell.stock(cytosol, "map1b_linear_scanning", U)
 recognized = cell.stock(cytosol, "map1b_linear_48s", U)
 small = cell.stock(cytosol, "linear_post_recognition_40s", U)
 joined = cell.stock(cytosol, "linear_joined_eif5b_80s", U)
-initiation = LinearInitiation(template=cap.licensed, ribosome=free, accessory=accessory,
+initiation = LinearInitiation(eif1=eif1, template=cap.licensed, ribosome=free, accessory=accessory,
                               helicase=active, initiator=ready, discharged=spent,
                               occupied=scanning, engaged=cap.engaged, recognized=recognized,
                               small=small, large=spare, eif5=eif5, factor=factor,
                               gtp=gtp, gdp=gdp, joined=joined,
                               atp=atp_c, adp=adp_c, pi=phosphate_c)
-parts: tuple[Component, ...] = (initiation,)
-start: dict[Stock, Quantity] = {accessory: 0 * U, scanning: 0 * U, recognized: 0 * U, small: 0 * U, joined: 0 * U}
+parts: tuple[Component, ...] = (
+    initiation, Eif1Access(pool=eif1),
+    synthesis(eif1, 0.05 * U / T, source="Assume idle abundance of 1 U."),
+    degradation(eif1, 0.05 / T, source="Assume free eIF1 lifetime 20 T."),
+)
+start: dict[Stock, Quantity] = {eif1: 1 * U, accessory: 0 * U, scanning: 0 * U, recognized: 0 * U, small: 0 * U, joined: 0 * U}
