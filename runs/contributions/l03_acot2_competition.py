@@ -9,6 +9,7 @@ from runs.contributions import l03_acot2 as c18, l03_c20 as c20
 from runs.contributions import l03_n6_acot2 as n6, l03_n3_acot2 as n3
 from runs.contributions.l03_odd_chain import c17_enoyl
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l03_dha import epa as epa_ester
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -31,8 +32,14 @@ class LongChainCompetition(Component):
     stearoyl_acid: Stock = reads_amount(U)
     eicosanoyl: Stock = reads_amount(U)
     eicosanoyl_acid: Stock = reads_amount(U)
+    epa: Stock = reads_amount(U)
+    epa_acid: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    _available = turnover * enzyme / (1 * U + diene + triene + monoene + stearoyl + eicosanoyl)
+    _available = turnover * enzyme / (1 * U + diene + triene + monoene + stearoyl + eicosanoyl + epa)
+    release_epa = cycle(
+        rate=_available * epa,
+        per_cycle=[move(1, epa, epa_acid), form(1, coa)], publish_extent=True,
+    )
     release_diene = cycle(
         rate=_available * diene,
         per_cycle=[move(1, diene, diene_acid), form(1, coa)], publish_extent=True,
@@ -56,7 +63,10 @@ class LongChainCompetition(Component):
 
 
 acid = cell.stock(matrix, "trans_2_heptadecenoate", U)
+# MAR11752. DHA shortening supplies EPA. Hydrolysis diverts C20 from LCAD.
+epa_acid = cell.stock(matrix, "eicosapentaenoate", U)
 route = LongChainCompetition(
+    epa=epa_ester, epa_acid=epa_acid,
     enzyme=c18.active, coa=c18.coa, diene=n6.c16, diene_acid=n6.acid,
     triene=n3.c16, triene_acid=n3.acid, monoene=c17_enoyl, monoene_acid=acid,
     stearoyl=c18.c18, stearoyl_acid=c18.acid, eicosanoyl=c20.c20, eicosanoyl_acid=c20.acid,
@@ -64,3 +74,5 @@ route = LongChainCompetition(
 # C17 diversion returns CoA after ETF reduction but before NADH formation.
 parts: tuple[Component, ...] = (route, Access(pool=c17_enoyl).named("trans_2_c17_access"))
 start: dict[Stock, Quantity] = {acid: 0 * U}
+parts += (Access(pool=epa_ester).named("matrix_epa_ester_access"),)
+start[epa_acid] = 0 * U
