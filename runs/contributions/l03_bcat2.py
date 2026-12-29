@@ -7,6 +7,7 @@ ketoisocaproate separate from cytosolic BCAT1 output.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_bckdha import kiv
+from runs.contributions.l03_lars2 import amino as leucine
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
@@ -45,9 +46,9 @@ class BranchedTransfer(Component):
     )
 
 
-plp, pmp, leucine, valine, kic = (
+plp, pmp, valine, kic = (
     cell.stock(matrix, name, U) for name in (
-        "bcat2_plp", "bcat2_pmp", "leucine", "valine", "alpha_ketoisocaproate",
+        "bcat2_plp", "bcat2_pmp", "valine", "alpha_ketoisocaproate",
     )
 )
 route = BranchedTransfer(resting=plp, loaded=pmp, leu=leucine, val=valine, kic=kic,
@@ -60,5 +61,5 @@ parts: tuple[Component, ...] = (
 # Vary leucine at fixed valine and compare KIV delivery to BCKDH.
 # Total amino donors used equals new glutamate plus residual PMP.
 start: dict[Stock, Quantity] = {
-    plp: 1 * U, pmp: 0 * U, leucine: 0 * U, valine: 0 * U, kic: 0 * U,
+    plp: 1 * U, pmp: 0 * U, valine: 0 * U, kic: 0 * U,
 }
