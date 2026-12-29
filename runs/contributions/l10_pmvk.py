@@ -21,9 +21,12 @@ class MevalonateCommitment(Component):
         "supports reversibility. Select low-product forward pulse with "
         "apparent Km 25 micromolar R-5-phosphomevalonate and 0.26 mM "
         "ATP at local 100 micromolar/U. Assume independent saturation "
-        "and 1/T maximal turnover. Human MVD P53602, PMID 3768305 "
-        "chicken liver stoichiometry. Assume 1 U/T at unit MVD inputs "
-        "with buffered Mg and proton exchange."
+        "and 1/T maximal turnover. MVD P53602 RHEA:23732, combine "
+        "human recombinant apparent Km 7.4 micromolar R substrate "
+        "(PMID 9392419 per UniProt) with 0.69 mM ATP (PMID 18823933). "
+        "The latter study used racemic diphosphomevalonate, so omit "
+        "its 28.9 micromolar mixture value. Borrow PMVK turnover and "
+        "volume assumptions with buffered Mg and proton exchange."
     )
     kinase: Stock = reads_amount(U)
     decarboxylase: Stock = reads_amount(U)
@@ -35,12 +38,13 @@ class MevalonateCommitment(Component):
     pi: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    removal = parameter(1 / (U * U * T), nonnegative=True)
+    removal = parameter(1 / T, nonnegative=True)
     _available = turnover * kinase * substrate / (0.25 * U + substrate)
     activate = cycle(rate=_available * atp / (2.6 * U + atp),
                      per_cycle=[move(1, substrate, intermediate), move(1, atp, adp)],
                      publish_extent=True)
-    convert = cycle(rate=removal * decarboxylase * intermediate * atp,
+    _loaded = removal * decarboxylase * intermediate / (0.074 * U + intermediate)
+    convert = cycle(rate=_loaded * atp / (6.9 * U + atp),
                     per_cycle=[move(1, intermediate, product), move(1, atp, adp),
                                form(1, pi), form(1, gas)], publish_extent=True)
 
