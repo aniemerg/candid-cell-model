@@ -5,6 +5,9 @@ Do not transfer the 3-O-methylglucose kinetics of PMID 25982116.
 Transport-only borrowing does not impose an erythrocyte identity.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
+from runs.contributions import l11_copii as coat
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_adpgk import glucose as lumen
 from runs.contributions.l08_trarg1 import glucose, outside
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -38,9 +41,27 @@ class ConstitutiveGlucose(Component):
 
 carrier = cell.stock(cytosol, "surface_glut1", U)
 route = ConstitutiveGlucose(carrier=carrier, outside=outside, inside=glucose)
-supply = synthesis(carrier, 0 * U / T, source="Supply optional surface cohort only.")
+# Human-GEM MAR05027. doi:10.1096/fj.09-146472 used ER glucose
+# sensors to study transport during transit. Assume folded GLUT1 can
+# transport free glucose until coat capture. G6PC1 and MOGS supply
+# the luminal pool and ADPGK competes for it. Hold total nascent GLUT1
+# fixed and compare glucose partition as COPII availability varies.
+# Both routes conserve glucose. Include all transit states and retired
+# surface carriers in the protein balance.
+er, loaded, outbound, golgi = (
+    cell.stock(cytosol, stage + "_glut1", U) for stage in ("er", "loaded", "outbound", "golgi")
+)
+# Borrow surface kinetics, including equal accessible volume, in the ER.
+transit = ConstitutiveGlucose(carrier=er, outside=lumen, inside=glucose).named("er_glut1_exchange")
+supply = synthesis(er, 0 * U / T, source="Optional delivery of folded ER GLUT1.")
 loss = degradation(carrier, 0.1 / T, source="Assume 10 T residence as for SGLT1.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (
+    route, supply, loss, transit,
+    Access(pool=lumen).named("er_free_glucose_access"),
+    coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
+                 arrived=golgi).named("glut1_export"),
+    coat.SurfaceDelivery(arrived=golgi, exposed=carrier).named("glut1_delivery"),
+)
 # Compare G6P supply under equal kinase and extracellular glucose pulses.
 # Influx minus efflux gives the GLUT1 contribution to intracellular gain.
-start: dict[Stock, Quantity] = {carrier: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (carrier, er, loaded, outbound, golgi)}
