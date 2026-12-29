@@ -57,6 +57,8 @@ parts: tuple[Component, ...] = (
     TectorinRelease(tether=beta[-1], outside=released, stub=stub),
     MatrixProtection(first=released, second=partner[-1], pair=bound).named("tectb_matrixprotection"),
     Access(pool=released).named("tectb_access"),
+    # TECTB and the l02_tecta sheet draw on the same soluble CEACAM16.
+    Access(pool=partner[-1]).named("outside_ceacam16_access"),
     degradation(released, 0.1/T, source="Assume unretained TECTB leaves patch after five contact times."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*beta, *partner, released, stub, bound)}
