@@ -15,7 +15,6 @@ As me3 falls the me2 recruitment opportunity can rise then fall.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.acetylation import ReaderRecruitment, DockAccess
-from runs.contributions import l03_bbox1 as carbon
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 
@@ -60,17 +59,13 @@ start: dict[Stock, Quantity] = {
 }
 
 
-def step(substrate: Stock, product: Stock) -> K36Loss:
-    return K36Loss(
-        enzyme=kdm4a, substrate=substrate, product=product, keto=carbon.keto,
-        succinate=carbon.succinate, gas=carbon.gas, released=released,
-    ).named("remove_" + substrate.key.replace(".", "_"))
+# l07_kdm4a_dual owns both K36 steps and competing K9 turnover.
+# Keep K36Loss as a reusable single-step template for other enzymes.
 
 
 parts: tuple[Component, ...] = (
     synthesis(kdm4a, 0.25 * U / T, source="Match KDM6A reference supply."),
     degradation(kdm4a, 0.25 / T, source="Borrow illustrative KDM6A lifetime of 4 T."),
-    step(me3, me2), step(me2, me1),
     DockAccess(docks=docks).named("k36_dock_access"),
     K36Recruitment(signal=me2, free=a, docks=docks, recruited=bound_a).named("dnmt3a"),
     K36Recruitment(signal=me3, free=b, docks=docks, recruited=bound_b).named("dnmt3b"),
