@@ -71,11 +71,15 @@ class Dimerization(Component):
                  per_cycle=[spend(2, chain), form(1, dimer)], publish_extent=True)
 
 
-# Rest point, arithmetic in U and T. Dimer loss 0.1/T at 1 U needs
-# 0.1 U/T of dimers, so free chain rests at its square root,
-# 0.316228 U. Supply is two per dimer plus the free loss:
-# 0.2 + 0.0316228 = 0.2316228 U/T. Replaces the direct supply of
-# dimers. Absorbs translation, import and processing.
+# Measured: non-dividing primary human hepatocyte HADH half-lives 241.379
+# and 280.853 h (Mathieson et al., PMID 29449567, row 1942, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 10 T dimer lifetime.
+loss = 0.693147 / (261.116 * 6 * T)
+# Rest point, arithmetic in U and T. Dimer loss 0.000442426/T at 1 U
+# needs 0.000442426 U/T of dimers, so free chain rests at its square
+# root, 0.0210339 U. Supply is two per dimer plus the free loss:
+# 0.00088485 + 0.00210339 = 0.00298824 U/T. Replaces the direct supply
+# of dimers. Absorbs translation, import and processing.
 # No Translation makes HADH.
 chain = cell.stock(matrix, "free_hadh_chain", U)
 hadh = cell.stock(matrix, "active_hadh_dimer", U)
@@ -89,8 +93,8 @@ parts: tuple[Component, ...] = (
     short, medium,
     Dimerization(chain=chain, dimer=hadh).named("l03b_hadh_dimer_assembly"),
     Access(pool=chain).named("l03b_free_hadh_chain_access"),
-    synthesis(chain, 0.2316228 * U / T, source="Balance 1 U dimers and free chain loss."),
+    synthesis(chain, 0.00298824 * U / T, source="Balance 1 U dimers and free chain loss."),
     degradation(chain, 0.1 / T, source="Assumed 10 T mean life of an unpaired chain."),
-    degradation(hadh, 0.1 / T, source="Borrow HSD17B10 lifetime of 10 T."),
+    degradation(hadh, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1942."),
 )
-start: dict[Stock, Quantity] = {hadh: 1 * U, chain: 0.316228 * U, crotonyl: 0 * U, c4: 0 * U}
+start: dict[Stock, Quantity] = {hadh: 1 * U, chain: 0.0210339 * U, crotonyl: 0 * U, c4: 0 * U}

@@ -36,10 +36,14 @@ class Thiolysis(Component):
 active = cell.stock(matrix, "active_acaa2", U)
 shortened = cell.stock(matrix, "hexanoyl_coa", U)
 reaction = Thiolysis(enzyme=active, c8=keto, free=coa, c6=shortened, c2=acetyl_coa)
+# Measured: non-dividing primary human hepatocyte ACAA2 half-lives 214.518
+# and 236.376 h (Mathieson et al., PMID 29449567, row 41, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 10 T lifetime.
+loss = 0.693147 / (225.447 * 6 * T)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume steady import at 1 U as for ECHS1."),
-    degradation(active, 0.1 / T, source="Borrow ECHS1 mean lifetime of 10 T."),
+    synthesis(active, loss * (1 * U), source="Assume steady import at 1 U."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 41."),
 )
 # Vary l10_hsd17b10.reaction.hydration at equal octenoyl supply.
 # Gross acetyl input equals split extent even as citrate synthase uses

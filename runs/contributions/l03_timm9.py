@@ -57,10 +57,15 @@ precursor = cell.stock(matrix, "ims_slc25a20_precursor", U)
 bound = cell.stock(matrix, "tim_bound_slc25a20", U)
 route = TIMCarrierDelivery(free=slots, client=precursor, held=bound, gate=timm22,
                            engaged=engaged, inserted=carrier)
-supply = synthesis(precursor, 0.05 * U / T, source="Prior replacement scale now covers translation and TOM transit.")
+# Balances 1 U of inserted carrier at the measured loss of l03_slc25a20,
+# 0.693147 / (508.543 h * 6 T/h), about 0.000227/T.
+supply = synthesis(
+    precursor, 0.693147 / (508.543 * 6 * T) * (1 * U),
+    source="Replacement of measured carrier loss. Covers translation and TOM transit.",
+)
 parts: tuple[Component, ...] = (route, supply, access)
 # Reduce available grooves to delay both insertions. Free TIMM22 plus
 # both engaged clients is fixed. Start before the first groove transfer.
 start: dict[Stock, Quantity] = {
-    slots: 1 * U, precursor: 0.05 * U, bound: 0.05 * U, timm22: 1 * U, engaged: 0 * U,
+    slots: 1 * U, precursor: 0.000227 * U, bound: 0.000227 * U, timm22: 1 * U, engaged: 0 * U,
 }
