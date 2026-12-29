@@ -51,7 +51,7 @@ parts: tuple[Component, ...] = (
     IrpRecognition(free=active, client=free, complexed=bound, donor=lig.donor, tagged=tagged),
     p.Access(pool=free).named("irp2_access"),
     p.Access(pool=active).named("fbxl5_access"),
-    # The iron switch here and core release in l08_scf_fbxl5 both draw the empty-site SCF.
+    # The iron switch here and COP9 in l08_scf_fbxl5 both draw the empty-site SCF.
     p.Access(pool=apo).named("scf_fbxl5_empty_site_access"),
     p.Access(pool=bound).named("fbxl5_irp2_access"),
     lig.Delivery(extracted=tagged, available=p.free, occupied=occupied).named("deliver_irp2"),
