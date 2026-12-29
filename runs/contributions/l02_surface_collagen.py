@@ -3,7 +3,7 @@
 R-HSA-1474196 title disagrees with TMPRSS6 in the supplied list.
 PMID 8999957 independently supports MT1-MMP cleavage of guinea pig
 I, bovine II and human III. Soluble truncated protein favored I over
-II and III by 6.5 and 4 fold. Transfer the ratios conditionally to
+II and III by 4 and 6.5 fold (ordering per PMC3199499). Transfer the ratios conditionally to
 productive capture by human surface dimers in the shared matrix,
 without treating the tissue comparison as intrinsic affinity.
 """
@@ -37,9 +37,9 @@ bound_iii = cell.stock(cytosol, "surface_mmp14_collagen_iii_bound", U)
 parts: tuple[Component, ...] = (
     TypeThreeAccess(substrate=third),
     DimerCapture(free=dimer, substrate=fibril, held=bound_ii,
-                 product=ii, capture=(1 / 6.5) / (U * T)).named("surface_cut_ii"),
+                 product=ii, capture=0.25 / (U * T)).named("surface_cut_ii"),
     DimerCapture(free=dimer, substrate=third, held=bound_iii,
-                 product=iii, capture=0.25 / (U * T)).named("surface_cut_iii"),
+                 product=iii, capture=(1 / 6.5) / (U * T)).named("surface_cut_iii"),
 )
 # Compare II/XI alignment at equal MMP14 and different type I load.
 # Include each bound state once for collagen and twice for MMP14.
