@@ -7,6 +7,18 @@ through the outer membrane and rapid dimerization after import.
 No hepatocyte half-life conversion. Optional coexpression of cytosolic
 GAMT in the same cell avoids an assumption about interorgan transfer.
 Cytosolic creatine feeds CKB or MCT12. Ornithine joins ARG1 output.
+
+R-HSA-71268 GATM dimer. PMID 9218780, human enzyme crystal
+structure, and PMID 3800397 above: a homodimer. Amidino transfer
+reads assembled sites. Translation used to deliver sites directly,
+with dimerization assumed rapid. Now it delivers single chains,
+and two chains pair into a dimer with two sites. At low GATM
+expression pairing is slow, more chains are lost unpaired, and
+guanidinoacetate and creatine fall more than in proportion. No
+monomer activity is assumed. Mathieson PMID 29449567 Data 2 row
+1741, 58.681 and 69.136 h, is still not applied. GATM mRNA
+starts empty, so the default cell is unchanged. Implemented,
+not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -14,6 +26,7 @@ from runs.contributions import translation as tr
 from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l06_arg1 import arginine, ornithine
 from runs.contributions.l07_kmt2a import sam, sah
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_creatine import creatine
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
@@ -52,6 +65,20 @@ class CreatineFormation(Component):
     )
 
 
+class SitePairing(Component):
+    source = (
+        "Assumed. Two imported chains pair at 1/(U T) into a stable "
+        "dimer with two sites. Import and processing stay inside "
+        "the translation step. No measured association rate."
+    )
+    chain: Stock = reads_amount(U)
+    sites: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    pair = cycle(rate=joining * chain * chain,
+                 per_cycle=[spend(2, chain), form(2, sites)], publish_extent=True)
+
+
+chain = cell.stock(matrix, "ims_unpaired_gatm_chain", U)
 gatm = cell.stock(matrix, "ims_facing_gatm_sites", U)
 gamt = cell.stock(cytosol, "active_gamt", U)
 gaa = cell.stock(cytosol, "guanidinoacetate", U)
@@ -62,8 +89,11 @@ formation = CreatineFormation(gatm=gatm, gamt=gamt, arg=arginine, gly=glycine, o
 parts: tuple[Component, ...] = (
     formation,
     *(tr.Translation(message=msg, free=tr.free, engaged=busy, product=enzyme).named("translate_" + name)
-      for name, msg, busy, enzyme in zip(("gatm", "gamt"), messages, engaged, (gatm, gamt))),
+      for name, msg, busy, enzyme in zip(("gatm", "gamt"), messages, engaged, (chain, gamt))),
+    SitePairing(chain=chain, sites=gatm).named("l03b_gatm_dimer_assembly"),
+    Access(pool=chain).named("l03b_unpaired_gatm_chain_access"),
+    degradation(chain, 0.05 / T, source="Assumed 20 T mean life of an unpaired chain."),
     *(degradation(e, 0.05 / T, source="Assume 20 T site lifetime as for CKB-scale pulses.")
       for e in (gatm, gamt)),
 )
-start: dict[Stock, Quantity] = {x: 0 * U for x in (gatm, gamt, gaa, *messages, *engaged)}
+start: dict[Stock, Quantity] = {x: 0 * U for x in (gatm, chain, gamt, gaa, *messages, *engaged)}
