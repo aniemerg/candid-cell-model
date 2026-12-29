@@ -17,6 +17,7 @@ from runs import accessibility as ac
 from runs.contributions import l10_esm1 as surface, l11_copii as coat, transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -39,6 +40,8 @@ message, inactive, busy, chain, er, loaded, outbound, golgi = route = tuple(
 parts: tuple[Component, ...] = (
     # Borrow 1 T capture at unit input and 2 T dwell from PromoterBinding.
     PromoterBinding(free=free, vacant=site, bound=blocked, opened=ac.opened, closed=ac.closed).named("znf24_site"),
+    # ZNF24 here and the AP-2alpha dimer in l07_tfap2a_vegfa draw on the same free site.
+    Access(pool=site).named("vegfa_site_access"),
     MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=site, message=message).named("vegfa_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("vegfa_loss"),
