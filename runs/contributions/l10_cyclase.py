@@ -15,7 +15,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions.l05_exchange import ready, spent
-from runs.contributions.l06_aars1 import ppi
+from runs.contributions.l05_dtd1 import ppi
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis

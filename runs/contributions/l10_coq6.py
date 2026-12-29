@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l03_p5cs import nadph, nadp
 from runs.contributions.l03_tmlhe import oxygen
 from runs.contributions.l10_coq4 import phenol, dihydroxy
 from runs.expression_inventory import matrix
@@ -32,6 +33,7 @@ class CoqHydroxylation(Component):
     activity = parameter(1 / (U * U * U * T), nonnegative=True)
     ceiling = parameter(1 / T, nonnegative=True)
     access = share(oxidant, capacity=ceiling * oxidant, grant=proportional)
+    reducing_access = share(donor, capacity=ceiling * donor, grant=proportional)
     hydroxylate = cycle(
         rate=activity * active * substrate * oxidant * donor,
         per_cycle=[spend(1, substrate), spend(1, oxidant), spend(1, donor),
@@ -41,8 +43,6 @@ class CoqHydroxylation(Component):
 
 
 active = cell.stock(matrix, "active_coq6", U)
-nadph = cell.stock(matrix, "nadph", U)
-nadp = cell.stock(matrix, "nadp", U)
 enzyme = CoqHydroxylation(active=active, substrate=phenol, product=dihydroxy,
                           oxidant=oxygen, donor=nadph, spent=nadp)
 parts: tuple[Component, ...] = (
@@ -50,5 +50,5 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Assume steady imported active supply."),
     degradation(active, 0.1 / T, source="Assume mean lifetime 10 T."),
 )
-# Illustrative fully reduced nucleotide cohort, distinct from cytosolic NADPH.
-start: dict[Stock, Quantity] = {active: 1 * U, nadph: 1 * U, nadp: 0 * U}
+# Use the P5CS matrix NADPH cohort, distinct from cytosolic NADPH.
+start: dict[Stock, Quantity] = {active: 1 * U}

@@ -14,7 +14,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
     reads_amount, share, spend,
 )
-from runs.contributions.l06_aars1 import amp
+from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_glycogen import complex_gys1
 from runs.expression_inventory import cytosol
