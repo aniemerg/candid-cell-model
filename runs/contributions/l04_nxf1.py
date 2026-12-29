@@ -9,14 +9,14 @@ is implicit. Return the TREX scaffold upon productive TAP loading. Keep the exis
 
 Compare 0.1 vs 1 U shared NXT1 with 1 U each NXF1, NXF5 and Am input.
 Count one NXT1 per TAP pair, loaded and docked cargo alongside NXF5 states.
-Occupied CBC is unavailable to SRRT. On pore handoff fold receptor and
-CBC return into transit, neglecting their subsequent residence. RNA
-still requires GLE1/DDX19B release before it is translation-accessible.
+Occupied CBC and TAP remain committed through arrival at the
+cytosolic pore face until GLE1 and DDX19-mediated release.
 All factors are closed for this short pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions import l04_pcif1 as caps, l08_assembly as assembly, l09_srrt as cbc, l04_trex_loading as trex
+from runs.contributions import l08_assembly as assembly, l04_trex_loading as trex
 from runs.contributions.l08_nup98 import resident, primed
+from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -35,7 +35,6 @@ class TapLoading(Component):
     docked: Stock = reads_amount(U)
     resident: Stock = reads_amount(U)
     primed: Stock = reads_amount(U)
-    cbc: Stock = reads_amount(U)
     pore: Stock = reads_amount(U)
     pairing = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.25 / T, nonnegative=True)
@@ -68,7 +67,7 @@ class TapLoading(Component):
                 publish_total=True)
     deliver = cycle(
         rate=transit * docked,
-        per_cycle=[spend(1, docked), form(1, pair), form(1, cbc), form(1, pore)],
+        per_cycle=[spend(1, docked), form(1, pore)],
         publish_extent=True,
     )
 
@@ -77,9 +76,10 @@ tap = cell.stock(nucleus, "free_nxf1", U)
 pair = cell.stock(nucleus, "nxf1_nxt1", U)
 loaded = cell.stock(nucleus, "nxf1_nxt1_cbc_am", U)
 docked = cell.stock(nucleus, "npc_nxf1_nxt1_cbc_am", U)
+arrived = cell.stock(cytosol, "pore_nxf1_nxt1_cbc_am", U)
 loading = TapLoading(tap=tap, p15=assembly.nxt1, pair=pair, cargo=trex.bound, scaffold=trex.free,
                      resident=resident, primed=primed, docked=docked,
-                     loaded=loaded, cbc=cbc.free, pore=caps.plain_pore)
+                     loaded=loaded, pore=arrived)
 parts: tuple[Component, ...] = (loading,)
 # NXT1 input remains optional under l08_assembly.
-start: dict[Stock, Quantity] = {tap: 1 * U, pair: 0 * U, loaded: 0 * U, docked: 0 * U}
+start: dict[Stock, Quantity] = {tap: 1 * U, pair: 0 * U, loaded: 0 * U, docked: 0 * U, arrived: 0 * U}
