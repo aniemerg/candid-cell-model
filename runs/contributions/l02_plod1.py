@@ -76,7 +76,9 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.05 * U / T, source="Assume balanced ER maturation at 1 U."),
     degradation(active, 0.05 / T, source="Match LH3 illustrative 20 T lifetime."),
 )
-# Replace immature input with early chains. Vary LH1 and compare COPII
+# At fixed TENT5A-derived chain input vary LH1 and compare COPII
 # capture and ER GalCer formation. Include early, hyl and intermediate
-# in the chain balance and one UDP per sugar added.
+# in the chain balance and one UDP per sugar added, including LH3-bound
+# UDP. In addition to both proline modifications each LH1 event consumes
+# one oxygen and one 2-oxoglutarate and forms one succinate and one CO2.
 start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, hyl: 0 * U, intermediate: 0 * U}
