@@ -11,7 +11,7 @@ Each transport conserves its own bath plus cytosolic amino acid count.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l06_arg1 import arginine, ornithine
-from runs.contributions.l08_cat1 import bath, downhill
+from runs.contributions.l08_cat1 import bath, downhill, orn_outside as outside
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -42,11 +42,10 @@ class CatThree(Component):
 
 
 carrier = cell.stock(cytosol, "surface_slc7a3", U)
-outside = cell.stock(cytosol, "ornithine_outside", U)
 route = CatThree(carrier=carrier, ai=arginine, ao=bath, oi=ornithine, oo=outside)
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional mature surface pulse."),
     degradation(carrier, 0.1 / T, source="Borrow CAT1 10 T mean lifetime."),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, outside: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U}
