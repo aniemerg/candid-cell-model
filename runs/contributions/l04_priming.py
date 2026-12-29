@@ -36,6 +36,13 @@ class CatalyticPriming(Component):
     # after its own remodeling step. With limited DHX16, compare minor
     # activation at equal major input. Include assembled in both enzyme
     # totals and intermediate in AQR. Only free enzymes turn over.
+    # CPX-26451, PMID 39068178. One CDC40 (PRP17) joins the
+    # PRP2-AQR particle. Buffer other incoming NTC partners. Assume
+    # continuous occupancy to DHX8 release. Count one CDC40 in each
+    # stage from late through P, including the DHX8 complex. Compare
+    # 0.1 and 1 U free CDC40 for B-act-II accumulation and SLU7 use.
+    prp17: Stock = reads_amount(U)
+    late: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
     aquarius: Stock = reads_amount(U)
@@ -62,9 +69,12 @@ class CatalyticPriming(Component):
     )
     assemble = cycle(rate=capture * waiting * prp2 * aquarius,
                      per_cycle=[spend(1, waiting), spend(1, prp2), spend(1, aquarius), form(1, assembled)])
+    recruitment = parameter(2 / (U * T), nonnegative=True)
+    mature = cycle(rate=recruitment * assembled * prp17,
+                   per_cycle=[spend(1, assembled), spend(1, prp17), form(1, late)])
     prime = cycle(
-        rate=remodeling * assembled * atp * (cofactor + relative * modified) / (1 * U),
-        per_cycle=[spend(1, assembled), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
+        rate=remodeling * late * atp * (cofactor + relative * modified) / (1 * U),
+        per_cycle=[spend(1, late), form(1, prp2), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
         publish_extent=True,
     )
     expose_branch = cycle(
@@ -80,6 +90,8 @@ class CatalyticPriming(Component):
     )
 
 
+cdc40 = cell.stock(nucleus, "free_cdc40", U)
+late = cell.stock(nucleus, "major_bact_iii_cdc40", U)
 assembled = cell.stock(nucleus, "major_bact_ii_prp2_aqr", U)
 aqr = cell.stock(nucleus, "active_aqr_ibc", U)
 intermediate = cell.stock(nucleus, "post_prp2_bact", U)
@@ -88,7 +100,7 @@ pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
-    assembled=assembled, cofactor=gpkow.free, modified=gpkow.marked,
+    prp17=cdc40, late=late, assembled=assembled, cofactor=gpkow.free, modified=gpkow.marked,
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
     intermediate=intermediate, aquarius=aqr, phosphate=phosphate_c,
     atp=energy.atp_c, adp=energy.adp_c,
@@ -102,5 +114,6 @@ parts: tuple[Component, ...] = (
     synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
-start: dict[Stock, Quantity] = {assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
+start: dict[Stock, Quantity] = {cdc40: 1 * U, late: 0 * U, assembled: 0 * U, aqr: 1 * U, intermediate: 0 * U, dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
+
 
