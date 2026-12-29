@@ -10,10 +10,19 @@ tetramers. Count sites in monomer equivalents, without an added source.
 
 Vary EEFSEC at matched selenophosphate, GTP and waiting input. Count
 Sec carriers across PSTK precursor, phosphoseryl, selenocysteinyl and
-returned RNA. One chain per ribosome returned. Follow GSSG supply to
+ternary, docked and returned RNA. One chain per ribosome returned. Follow GSSG supply to
 GSR and cytosolic peroxide demand alongside PRDX1.
+
+R-HSA-5333615, PMID 35709277. Count one EEFSEC and GTP in each
+ternary and docked state. Hydrolysis releases Pi and GDP-bound
+factor before accommodation. The accepted particle holds tRNA
+through peptide transfer. Assume rapid loading of GTP with charged
+tRNA, and 2/T docking at unit ribosomes and 2/T hydrolysis.
+Track one GDP until release (assume 2/T without a specific GEF).
+Protect occupied factor from retirement. No abortive events.
 """
 
+from cellmodel import share, proportional
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_pstk import phosphoseryl
 from runs.contributions.l05_catalase import cytosolic
@@ -35,6 +44,10 @@ class SecDelivery(Component):
     )
     synthase: Stock = reads_amount(U)
     factor: Stock = reads_amount(U)
+    ternary: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
+    accepted: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
@@ -47,13 +60,26 @@ class SecDelivery(Component):
     gdp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
-    delivery = parameter(1 / (U * U * U * T), nonnegative=True)
+    delivery = parameter(1 / (U * U * T), nonnegative=True)
+    docking = parameter(2 / (U * T), nonnegative=True)
+    hydrolysis = parameter(2 / T, nonnegative=True)
+    accommodation = parameter(2 / T, nonnegative=True)
+    off = parameter(2 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(factor, capacity=ceiling * factor, grant=proportional)
     completion = parameter(1 / T, nonnegative=True)
     prepare = cycle(rate=transfer * synthase * precursor * donor,
                     per_cycle=[move(1, precursor, charged), spend(1, donor), form(2, pi)], publish_extent=True)
-    insert = cycle(rate=delivery * factor * charged * waiting * gtp,
-                   per_cycle=[move(1, charged, returned), move(1, waiting, engaged),
-                              move(1, gtp, gdp), form(1, pi)], publish_extent=True)
+    load = cycle(rate=delivery * factor * charged * gtp,
+                 per_cycle=[spend(1, factor), spend(1, charged), spend(1, gtp), form(1, ternary)])
+    dock = cycle(rate=docking * ternary * waiting,
+                 per_cycle=[spend(1, ternary), spend(1, waiting), form(1, docked)])
+    hydrolyze = cycle(rate=hydrolysis * docked,
+                      per_cycle=[move(1, docked, accepted), form(1, spent), form(1, pi)],
+                      publish_extent=True)
+    release_gdp = cycle(rate=off * spent, per_cycle=[move(1, spent, factor), form(1, gdp)])
+    insert = cycle(rate=accommodation * accepted,
+                   per_cycle=[move(1, accepted, engaged), form(1, returned)], publish_extent=True)
     finish = cycle(rate=completion * engaged,
                    per_cycle=[move(1, engaged, ribosome), form(1, product)], publish_extent=True)
 
@@ -79,7 +105,12 @@ sepsecs, eefsec, donor, charged, returned, waiting, engaged, gpx1 = (
         "free_trna_sec", "gpx1_secisbp2_waiting_80s", "gpx1_after_sec_80s", "active_gpx1_sites",
     )
 )
+ternary = cell.stock(cytosol, "eefsec_gtp_sec_trna", U)
+docked = cell.stock(cytosol, "gpx1_eefsec_gtp_sec_trna_80s", U)
+accepted = cell.stock(cytosol, "gpx1_sec_trna_80s", U)
+spent = cell.stock(cytosol, "eefsec_gdp", U)
 route = SecDelivery(synthase=sepsecs, factor=eefsec, precursor=phosphoseryl, donor=donor,
+                    ternary=ternary, docked=docked, accepted=accepted, spent=spent,
                     charged=charged, returned=returned, waiting=waiting, engaged=engaged,
                     ribosome=free, product=gpx1, gtp=gtp, gdp=gdp, pi=phosphate_c)
 reduction = GlutathionePeroxidase(enzyme=gpx1, peroxide=cytosolic, reduced=gsh, oxidized=gssg)
@@ -91,6 +122,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
+    ternary: 0 * U, docked: 0 * U, accepted: 0 * U, spent: 0 * U,
     sepsecs: 1 * U, eefsec: 1 * U, donor: 0 * U, charged: 0 * U, returned: 0 * U,
     waiting: 0 * U, engaged: 0 * U, gpx1: 0 * U,
 }
