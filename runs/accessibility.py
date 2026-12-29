@@ -2,12 +2,15 @@
 
 R03 packet fields below motivate directions only. All rates and pools are
 synthetic. Access partitions chromatin independently of histone state. These
-are population averages without site matching. Remodeler supply, ATP and
+are population averages without site matching. GBAF ATP supply and
 most elongation factors are implicit. Reading a signal does not sequester it.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, function, parameter, reads_amount
 from runs.contributions.l07_cdk9 import active_t2b, t2b_fraction
+from runs.contributions.l07_pbaf import PBAFOpening, gbaf, pbaf
+from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l07_mediator import core as free_mediator
 from runs.nuclear_inventory import acetylated, brd4_bound, cell, h2aub, nucleus
 
@@ -21,6 +24,8 @@ class Opening(Component):
         "Assume net opening and omit other recruitment paths."
     )
     acetyl: Stock = reads_amount(U)
+    enzyme: Stock = reads_amount(U)
+    relative = parameter(1 / U, nonnegative=True)
     recruited: Stock = reads_amount(U)
     closed: Stock = reads_amount(U)
     opened: Stock = reads_amount(U)
@@ -29,7 +34,7 @@ class Opening(Component):
     aid = parameter(2 / U, nonnegative=True)
     remodel = flow(
         source=closed, target=opened,
-        rate=activity * acetyl * closed * (1 + aid * recruited),
+        rate=activity * relative * enzyme * acetyl * closed * (1 + aid * recruited),
         publish_total=True,
     )
 
@@ -115,14 +120,17 @@ free = cell.stock(nucleus, "free_pol_ii", U)
 paused = cell.stock(nucleus, "paused_pol_ii", U)
 productive = cell.stock(nucleus, "productive_pol_ii", U)
 
-opening = Opening(acetyl=acetylated, recruited=brd4_bound, closed=closed, opened=opened)
+opening = Opening(enzyme=gbaf, acetyl=acetylated, recruited=brd4_bound, closed=closed, opened=opened)
 compaction = Compaction(ubiquitinated=h2aub, closed=closed, opened=opened)
 pausing = Pausing(closed=closed, opened=opened, free=free, paused=paused, mediator=free_mediator)
 elongation = Elongation(
     recruited=brd4_bound, free=free, paused=paused, productive=productive, kinase=active_t2b,
 )
 
-parts: tuple[Component, ...] = (opening, compaction, pausing, elongation)
+neuronal_opening = PBAFOpening(
+    enzyme=pbaf, closed=closed, opened=opened, atp=atp_c, adp=adp_c, phosphate=phosphate_c,
+)
+parts: tuple[Component, ...] = (opening, compaction, pausing, elongation, neuronal_opening)
 start: dict[Stock, Quantity] = {
     closed: 4 * U, opened: 0 * U, free: 1 * U, paused: 0 * U, productive: 0 * U,
 }
