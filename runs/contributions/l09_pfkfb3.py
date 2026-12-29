@@ -7,6 +7,9 @@ RHEA:17289 is the distinct hydrolysis reaction, with buffered water.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_pfkfb4 import f26bp, f6p, atp_c, adp_c, phosphate_c
+from runs.contributions.l05_ampk_eef2k import AMPKInput, amp
+from runs.contributions.l10_ampk import active as trimer
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -40,10 +43,30 @@ class BifunctionalPFKFB3(Component):
     )
 
 
+class Ser461Transfer(AMPKInput):
+    source = (
+        "OmniPath Q9Y478-Q16875. PMID 12065600, inducible PFK-2 "
+        "in activated monocytes. Use the alpha1 catalytic subunit "
+        "of alpha1-beta1-gamma2. Beta1 is a scaffold. Borrow eEF2K "
+        "0.4/(U² T) basal and gamma2 AMP response. Assume mark "
+        "persists until degradation during this short pulse."
+    )
+
+
+# Marsin et al. 2002 Table I, in vitro AMPK phosphorylation of
+# inducible PFK-2. Borrow 2.5-fold kinase Vmax with unchanged
+# substrate Km. Assume reverse activity and loss unchanged.
+marked = cell.stock(cytosol, "pfkfb3_s461p_sites", U)
 active = cell.stock(cytosol, "active_pfkfb3_sites", U)
 parts: tuple[Component, ...] = (
+    Ser461Transfer(trimer=trimer, kinase=active, marked=marked, atp=atp_c, adp=adp_c,
+                   signal=amp, boost=9).named("ampk_a1b1g2_pfkfb3"),
+    BifunctionalPFKFB3(active=marked, sugar=f6p, regulator=f26bp, atp=atp_c,
+                      adp=adp_c, pi=phosphate_c, kinase=2.5 * 7.59 / T).named("pfkfb3_s461p"),
+    Access(pool=active).named("pfkfb3_site_access"),
+    degradation(marked, 0.05 / T, source="Match unmarked 20 T mean lifetime."),
     BifunctionalPFKFB3(active=active, sugar=f6p, regulator=f26bp, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(active, 0.005 * U / T, source="Assume 0.1 U sites to keep capacity comparable to PFKFB4."),
     degradation(active, 0.05 / T, source="Borrow PFKFB4 20 T mean lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 0.1 * U}
+start: dict[Stock, Quantity] = {active: 0.1 * U, marked: 0 * U}
