@@ -53,7 +53,7 @@ class AromaticSupply(Component):
 
 class EarlyRingProcessing(Component):
     source = (
-        "Human COQ2 Q2M3B4, COQ6 Q9Y2Z9 and COQ3 Q9NZJ6, PMID 38425362. "
+        "Human COQ2 Q96H96, COQ6 Q9Y2Z9 and COQ3 Q9NZJ6, PMID 38425362. "
         "Assume rapid electron relay as in l10_coq6 and reuse the "
         "COQ3 capacity within l10_coq4.late. Low occupancy on both "
         "reused enzymes. Assume 1 T per step at unit pools."
