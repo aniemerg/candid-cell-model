@@ -76,6 +76,8 @@ parts: tuple[Component, ...] = (
     # Docking and loss draw on the free anchor; release and marking on the pair.
     Access(pool=anchor).named("l05_free_gskip_access"),
     Access(pool=pair).named("l05_gskip_gsk3b_access"),
+    # The erase here and JPT1 capture (l06_jpt1) both take Ser9-marked kinase.
+    Access(pool=marked).named("l05_gsk3b_pser9_access"),
     synthesis(anchor, 0.02 * U / T, source=(
         "Assumed. No Translation exists. A small standing supply for a "
         "broadly expressed anchor, below the 0.25 U reference kinase."
