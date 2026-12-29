@@ -1,0 +1,33 @@
+"""R-HSA-1566981. PMID 26069638 compares intact human plasma
+fibronectin cleavage at neutral pH. Borrow only the rank MMP13
+and MMP14 highest, then MMP3 and MMP1. Use the existing MMP14
+mobile FN comparison and distinguish product sets by enzyme.
+Compare decorin and collagen consumption when FN competes for MMPs.
+"""
+from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l02_mmp1 import active as one
+from runs.contributions.l09_mmp3 import active as three
+from runs.contributions.l02_mmp13 import CollagenaseThree, active as thirteen
+from runs.contributions.l10_tgm2 import free
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+
+
+class SolubleFnCut(CollagenaseThree):
+    source = (
+        "Assume differences attributable to capture and halve the "
+        "unit-input hazard per rank from 1/T for MMP13. All release "
+        "one enzyme and one fragment set after an assumed 5 T as "
+        "for MMP14. Exclude subsequent fragment processing."
+    )
+
+
+routes = (("mmp1", one, 0.25), ("mmp3", three, 0.5), ("mmp13", thirteen, 1))
+held = {name: cell.stock(cytosol, name + "_held_mobile_fn", U) for name, _, _ in routes}
+sets = {name: cell.stock(cytosol, name + "_mobile_fn_fragment_sets", U) for name, _, _ in routes}
+parts: tuple[Component, ...] = tuple(
+    SolubleFnCut(free=e, substrate=free, held=held[name], product=sets[name],
+                 capture=k / (U * T)).named("mobile_fn_" + name) for name, e, k in routes
+)
+# Each held unit counts once toward its enzyme and the original FN pulse.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (*held.values(), *sets.values())}
