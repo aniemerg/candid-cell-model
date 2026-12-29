@@ -62,6 +62,10 @@ dop, wls, mobile, lost, golgi, mon, recruited = states = tuple(
 parts: tuple[Component, ...] = (
     RecruitDopey(first=mon, second=dop, pair=recruited),
     Access(pool=dop).named("dop1b_recruitment_access"),
+    # Policy added with the stock, in its declaring file, because the DOP1B
+    # pairing above and the MON2 loss owned by l11b_mon2_wls_turnover now both
+    # draw on this pool. One policy per stock, in the owner's file.
+    Access(pool=mon).named("recycling_endosome_mon2_access"),
     WlsRecovery(dop=recruited, pump=l11_atp9a.active, coat=l11_vps26b.free,
                 endosomal=wls, carrier=mobile, lost=lost, golgi=golgi, er=l03_porcn.escort),
     Access(pool=wls).named("endosomal_wls_access"),
