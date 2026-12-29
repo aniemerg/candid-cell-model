@@ -7,7 +7,7 @@ dTMP. Assume buffered water and permissive metal loading.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_plpp3 import phosphate
-from runs.contributions.l09_ada2 import adenosine
+from runs.contributions.l09_ada2 import adenosine, outside as inosine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -24,13 +24,21 @@ class EctoNucleotidase(Component):
     enzyme: Stock = reads_amount(U)
     amp: Stock = reads_amount(U)
     dtmp: Stock = reads_amount(U)
+    imp: Stock = reads_amount(U)
+    ino: Stock = reads_amount(U)
     ado: Stock = reads_amount(U)
     dt: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _a = amp / (0.0105 * U)
     _t = dtmp / (0.008 * U)
-    _rate = turnover * enzyme / (1 + _a + _t)
+    # Human CD73, "Substrate binding modes of purine and pyrimidine
+    # nucleotides" Table S1. Use IMP 39 relative to AMP 100 as an
+    # activity proxy at the same assumed midpoint, not a kcat fit.
+    _i = imp / (0.0105 * U)
+    _rate = turnover * enzyme / (1 + _a + _t + _i)
+    release_inosine = cycle(rate=0.39 * _rate * _i,
+                             per_cycle=[move(1, imp, ino), form(1, pi)], publish_extent=True)
     purine = cycle(rate=_rate * _a, per_cycle=[move(1, amp, ado), form(1, pi)], publish_extent=True)
     pyrimidine = cycle(rate=_rate * _t, per_cycle=[move(1, dtmp, dt), form(1, pi)], publish_extent=True)
 
@@ -39,10 +47,12 @@ active = cell.stock(cytosol, "surface_nt5e_sites", U)
 amp = cell.stock(cytosol, "amp_outside", U)
 dtmp = cell.stock(cytosol, "dtmp_outside", U)
 dt = cell.stock(cytosol, "thymidine_outside", U)
-reaction = EctoNucleotidase(enzyme=active, amp=amp, dtmp=dtmp, ado=adenosine, dt=dt, pi=phosphate)
+imp = cell.stock(cytosol, "imp_outside", U)
+reaction = EctoNucleotidase(enzyme=active, amp=amp, dtmp=dtmp, ado=adenosine, dt=dt, pi=phosphate,
+                            imp=imp, ino=inosine)
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, 0.001 * U / T, source="Assume surface delivery sustaining 0.01 U sites."),
     degradation(active, 0.1 / T, source="Assume 10 T surface lifetime including shedding."),
 )
-start: dict[Stock, Quantity] = {active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U}
+start: dict[Stock, Quantity] = {active: 0.01 * U, amp: 0 * U, dtmp: 0 * U, dt: 0 * U, imp: 0 * U}
