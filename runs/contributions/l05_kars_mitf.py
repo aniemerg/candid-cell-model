@@ -22,8 +22,8 @@ from runs.nuclear_inventory import cell, nucleus
 class KarsSwitch(Component):
     source = (
         "Optional switch 0.1/T at unit kinase and ATP. Assume 1 T "
-        "docking, escape and Ap4A synthesis at unit inputs. Lysine "
-        "is regenerated, with assumed 1 U half activation. No claim "
+        "docking, escape and net Ap4A synthesis at unit inputs. "
+        "PMC3766370 supports lysyl-AMP and a second ATP. No claim "
         "that free phosphorylated enzyme cannot also produce Ap4A."
     )
     enzyme: Stock = reads_amount(U)
@@ -34,6 +34,7 @@ class KarsSwitch(Component):
     pair: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     lysine: Stock = reads_amount(U)
+    intermediate: Stock = reads_amount(U)
     ppi: Stock = reads_amount(U)
     signal: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
@@ -47,8 +48,16 @@ class KarsSwitch(Component):
     dock = cycle(rate=binding * dimer * pair,
                  per_cycle=[move(1, pair, docked), spend(1, dimer)], publish_extent=True)
     release = cycle(rate=off * docked, per_cycle=[move(1, docked, pair), form(1, dimer)])
-    synthesize = cycle(rate=turnover * docked * atp * atp * lysine / (1 * U + lysine),
-                       per_cycle=[spend(2, atp), form(1, signal), form(1, ppi)], publish_extent=True)
+    # One effective center per dimer. Each half reaction at 2/T with
+    # 1 U partners. Include the intermediate in HINT1, MITF, KARS1,
+    # lysine and adenylate totals. Release lysine on second ATP use.
+    second = parameter(2 / (U * T), nonnegative=True)
+    adenylate = cycle(rate=turnover * docked * atp * lysine,
+                      per_cycle=[move(1, docked, intermediate), spend(1, atp), spend(1, lysine), form(1, ppi)],
+                      publish_extent=True)
+    synthesize = cycle(rate=second * intermediate * atp,
+                       per_cycle=[move(1, intermediate, docked), spend(1, atp), form(1, lysine), form(1, signal)],
+                       publish_extent=True)
     separate = cycle(rate=binding * docked * signal,
                      per_cycle=[move(1, docked, released), spend(1, signal), form(1, product), form(1, dimer)],
                      publish_extent=True)
@@ -57,11 +66,12 @@ class KarsSwitch(Component):
 dimer, docked, signal, product = (cell.stock(nucleus, name, U) for name in (
     "kars1_p207_dimer", "kars1_p207_mitf_hint1", "ap4a", "ap4a_hint1",
 ))
-route = KarsSwitch(enzyme=lys.active, kinase=erk, atp=lys.atp_c, adp=adp_c, dimer=dimer,
+intermediate = cell.stock(nucleus, "mitf_hint1_kars1_lys_amp", U)
+route = KarsSwitch(intermediate=intermediate, enzyme=lys.active, kinase=erk, atp=lys.atp_c, adp=adp_c, dimer=dimer,
                    pair=hint.plain, docked=docked, lysine=lys.lys_c, ppi=lys.ppi, signal=signal,
                    product=product, released=hint.mitf.free)
 parts: tuple[Component, ...] = (
     route, Access(pool=lys.active).named("kars1_switch_access"),
     Access(pool=hint.plain).named("mitf_hint1_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (dimer, docked, signal, product)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (dimer, docked, signal, product, intermediate)}
