@@ -58,5 +58,5 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Assume balanced entry of active nuclear complexes."),
     degradation(active, 0.1 / T, source="Assume turnover tenfold slower than packaging."),
 )
-# Pulse size one tenth of the existing free U6 starting cohort.
-start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0.1 * U, marked: 0 * U}
+# l04_mettl16 now supplies this pulse after early U6 processing.
+start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0 * U, marked: 0 * U}
