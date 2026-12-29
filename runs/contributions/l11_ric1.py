@@ -20,7 +20,7 @@ class RicRecruitment(Component):
         "R-HSA-6811428 and PMC3516758 human RIC1-RGP1 Rab6A exchange. "
         "PMID 16473624 supports Bicaudal-D linkage to dynein-dynactin. "
         "Assume a TGN site with one recruitable Rab6A, one GEF complex "
-        "and rapid carrier budding upon exchange. Retain active Rab6 "
+        "and rapid carrier budding upon motor engagement. Retain active Rab6 "
         "during a single journey. Borrow BICD2 one ATP equivalent per "
         "cargo and 1 T unit-input transit, use this scale for docking "
         "and exchange and cap competing access at two such hazards."
