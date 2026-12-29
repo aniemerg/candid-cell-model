@@ -9,6 +9,7 @@ separate free and bound CTSA loss.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_gla import glb1, lysosome, laccer, glc_in, sugar, TerminalGalactose
+from runs.contributions.l10_saposin_b import saposin_b
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
 from runs.nuclear_inventory import cell
@@ -34,7 +35,8 @@ free = cell.stock(lysosome, "available_ctsa", U)
 paired = cell.stock(lysosome, "ctsa_glb1_core_site", U)
 parts: tuple[Component, ...] = (
     LysosomalProtection(inhibitor=free, partner=glb1, bound=paired),
-    ProtectedGalactosidase(enzyme=paired, substrate=laccer, residual=glc_in, galactose=sugar),
+    ProtectedGalactosidase(enzyme=paired, substrate=laccer, residual=glc_in, galactose=sugar,
+                           activator=saposin_b),
     Access(pool=free).named("lysosomal_ctsa_access"),
     Access(pool=laccer).named("lysosomal_laccer_access"),
     synthesis(free, 0 * U / T, source="Optional mature CTSA pulse."),

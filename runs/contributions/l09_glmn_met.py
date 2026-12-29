@@ -25,7 +25,7 @@ release on phosphorylation appears as the complex being unable to proceed and
 having to let go first. The nuclear glomulin of l09_glmn is a separate
 cohort. Implemented, not exercised.
 """
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_srpx2 import met
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding

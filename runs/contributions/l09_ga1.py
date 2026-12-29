@@ -9,6 +9,7 @@ from runs.contributions.l02_gm2a import released
 from runs.contributions.l02_wscd1 import ga1
 from runs.contributions.l09_gla import TerminalGalactose, glb1, sugar, laccer, lysosome
 from runs.contributions.l09_hexb import dimer
+from runs.contributions.l10_saposin_b import saposin_b
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -45,8 +46,12 @@ parts: tuple[Component, ...] = (
     # GM2A presentation (l06_gm2a_ga1).
     Access(pool=lumen).named("lysosomal_ga1_access"),
     AsialoEntry(golgi=ga1, surface=surface, lumen=lumen),
-    TerminalGalactose(enzyme=glb1, substrate=lumen, residual=ga2, galactose=sugar).named("glb1_ga1"),
-    NeutralGalNAcCut(enzyme=dimer, substrate=ga2, residual=laccer, galactose=released),
+    # l09_gla gates this step on saposin B. Assume the same presentation for
+    # both direct cuts; the GM2A route is explicit in l06_gm2a_ga1.
+    TerminalGalactose(enzyme=glb1, substrate=lumen, residual=ga2, galactose=sugar,
+                      activator=saposin_b).named("glb1_ga1"),
+    NeutralGalNAcCut(enzyme=dimer, substrate=ga2, residual=laccer, galactose=released,
+                     activator=saposin_b),
 )
 # Follow one backbone through GA2 into LacCer. One Gal then one GalNAc released.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (surface, lumen, ga2)}

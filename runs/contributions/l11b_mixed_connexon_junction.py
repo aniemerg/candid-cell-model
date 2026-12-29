@@ -68,7 +68,7 @@ component is followed, as in l01_gjb2, so ions and larger permeants are
 unresolved. Implemented without execution on an illustrative U,T scale;
 silent until both connexins are supplied.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l01_gjb2 import opposing
 from runs.contributions.l03_gjc1 import neighbor
 from runs.contributions.l06_adrb1 import camp

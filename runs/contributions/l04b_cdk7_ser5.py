@@ -85,7 +85,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
 
 
-@function(units_of="dual")
+@function(units_of="ser2")
 def dual_marked(ser2: Quantity, ser5: Quantity, productive: Quantity) -> Quantity:
     """Tails expected to carry both marks if the two are placed independently."""
     return ser2 * ser5 / productive if productive.value > 0 else 0 * U
