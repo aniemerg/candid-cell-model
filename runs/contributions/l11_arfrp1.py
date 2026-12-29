@@ -17,7 +17,7 @@ class GolginCapture(Component):
     source = (
         "R-HSA-6814086. PMID 31575603 places ARFRP1 upstream of ARL1 "
         "and ARL5. Resolve the golgin arm and read existing GARP. Assume "
-        "stable preloaded GTPases over one recruitment pulse, permissive "
+        "preloaded GTPases, free ARL1 reset via l11_arl1, permissive "
         "ARL1 membrane insertion. R-HSA-6814091 and PMID 14580338 "
         "support two ARL1-GTP per golgin-245 GRIP dimer. Assume sequential "
         "binding, a stable dimer and cargo capture only after the second "
