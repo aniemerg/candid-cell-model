@@ -7,7 +7,7 @@ released ammonia with cytosol. Assume zinc and cofactors already bound.
 R-HSA-77613. Human ADAR2 fragment structure (PMID 32597966)
 supports an asymmetric homodimer. Interpret each active unit as
 one assembled dimer and reserve one per bound message. Include bound
-in both enzyme and RNA totals. Only free dimers turn over. Assume
+in both enzyme and RNA totals. Only free dimers dissociate. Assume
 equal 0.5 T capture and processing times at unit availability.
 
 Count both outcomes through common NXF1-NXT1 commitment, one receptor
@@ -24,6 +24,25 @@ from runs.contributions.l12_upb1 import ammonium
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
+
+
+class Adar2Pair(Component):
+    source = (
+        "R-HSA-111238, PMID 16618704. Mammalian cell FRET supports " 
+        "homodimers. Assume preassembly, 1 U dimer per T at 1 U monomer, " 
+        "4 T residence as for TAP, 3/T joint access. Count two subunits " 
+        "per free and engaged dimer. Compare equal total subunits supplied " 
+        "as dimers or monomers for initial export of unedited RNA."
+    )
+    subunit: Stock = reads_amount(U)
+    dimer: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.25 / T, nonnegative=True)
+    ceiling = parameter(3 / T, nonnegative=True)
+    access = share(subunit, capacity=ceiling * subunit, grant=proportional)
+    pair = cycle(rate=binding * subunit * subunit,
+                 per_cycle=[spend(2, subunit), form(1, dimer)])
+    split = cycle(rate=off * dimer, per_cycle=[spend(1, dimer), form(2, subunit)])
 
 
 class HostDeamination(Component):
@@ -61,6 +80,7 @@ class HostDelivery(Component):
                     per_cycle=[spend(1, loaded), form(1, message), form(1, receptor)])
 
 
+monomer = cell.stock(nucleus, "adarb1_monomer", U)
 active = cell.stock(nucleus, "active_adarb1", U)
 bound = cell.stock(nucleus, "adar2_gabra3_bound", U)
 incoming = cell.stock(nucleus, "gabra3_eligible", U)
@@ -74,10 +94,11 @@ parts: tuple[Component, ...] = (
                  message=original).named("gabra3_original_delivery"),
     HostDelivery(nuclear=edited, receptor=tap.pair, loaded=edited_pair,
                  message=nuclease.message).named("gabra3_edited_delivery"),
-    synthesis(active, 0 * U / T, source="Conditional neuronal pulse only."),
-    degradation(active, 0.1 / T, source="Borrow 10 T ENDOV scale."),
+    Adar2Pair(subunit=monomer, dimer=active),
+    synthesis(monomer, 0 * U / T, source="Conditional neuronal pulse only."),
+    degradation(monomer, 0.1 / T, source="Borrow 10 T ENDOV scale."),
 )
 start: dict[Stock, Quantity] = {
-    active: 0 * U, bound: 0 * U, incoming: 0 * U, edited: 0 * U, original: 0 * U,
+    monomer: 0 * U, active: 0 * U, bound: 0 * U, incoming: 0 * U, edited: 0 * U, original: 0 * U,
     original_pair: 0 * U, edited_pair: 0 * U,
 }
