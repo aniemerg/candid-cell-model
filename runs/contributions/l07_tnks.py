@@ -22,7 +22,7 @@ from runs.contributions.l06_nnmt import nicotinamide
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_spop import Tagging
-from runs.contributions.l09_turnover import free, Process
+from runs.contributions.l09_turnover import Access, free, Process
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -68,6 +68,8 @@ writer = AxinRibosylation(
 parts: tuple[Component, ...] = (
     writer, AxinCommitment(ligase=ligase, donor=donor, client=poly, tagged=tagged),
     Delivery(extracted=tagged, available=free, occupied=occupied).named("deliver_axin"),
+    # l09_usp34_par_axin strips the RNF146 tag beside proteasome delivery. One policy, here.
+    Access(pool=tagged).named("tagged_axin_di_adpr_access"),
     Process(bound=occupied, free=free, products=retired).named("process_axin"),
     *(process for stock in (tnks, ligase) for process in (
         pt.synthesis(stock, 0 * U / T, source="Optional active cytosolic cohort."),

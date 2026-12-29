@@ -3,8 +3,8 @@
 P49760 RHEA:17989 and PMC3060660 Fig 4E support B56 beta binding
 to AKT, CLK2-dependent phosphorylation and PP2A core recruitment in
 insulin signaling. Extrapolate the liver study to a supplied human
-response cohort. Assume a shuttling fraction of AKT1 reaches nuclear
-B56 beta. Pool import with capture. Use one representative regulatory
+response cohort. Nuclear AKT1 arrives through l11_akt_nuclear and
+meets nuclear B56 beta. Use one representative regulatory
 serine on PPP2R5B, leaving additional sites unresolved. Assume both
 AKT1 phosphates are released before dissociation and a rapid reset
 of B56 beta by buffered phosphatases. Follow inactive AKT1 after return.
@@ -16,7 +16,7 @@ and B56 beta balances. Only holo contains A/C. Assume rapid ATP,
 ADP and phosphate exchange and implicit water. No basal insulin input.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l04_brf1_akt import active as akt
+from runs.contributions.l04_brf1_akt import nuclear_active as akt
 from runs.contributions.l09_b56a import core
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c

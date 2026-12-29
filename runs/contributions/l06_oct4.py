@@ -51,6 +51,11 @@ parts: tuple[Component, ...] = (
     AssistedInitiation(factor=lin.factor, message=message, occupied=occupied, helicase=dhx9,
                        ribosome=tr.free, engaged=engaged, atp=atp_c, adp=adp_c, pi=phosphate_c).named("oct4_assistedinitiation"),
     lin.Access(pool=occupied).named("lin28a_oct4_access"),
+    # The free message is drawn by LIN28A capture and by its decay, and
+    # free OCT4 by its loss and by its own element, both added in
+    # l07_oct4_autoloop. Their one policy each sits here with the owner.
+    lin.Access(pool=message).named("oct4_message_access"),
+    lin.Access(pool=oct4).named("free_oct4a_access"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=oct4).named("translate_oct4"),
     tr.Translation(message=occupied, free=tr.free, engaged=loaded, product=oct4).named("translate_bound_oct4"),
     synthesis(dhx9, 0 * U / T, source="Optional cytosolic helicase fraction."),

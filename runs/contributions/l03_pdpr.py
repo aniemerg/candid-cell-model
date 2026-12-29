@@ -13,6 +13,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l03_pdk4 import pdc, phosphorylated
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l03_uniporter import matrix_calcium
 from runs.expression_inventory import matrix
@@ -69,6 +70,7 @@ complex_pool = cell.stock(matrix, "pdp1_pdpr", U)
 mg = cell.stock(matrix, "free_magnesium", U)
 regulation = PDP1Regulation(catalytic=pdp1, regulator=pdpr, bound=complex_pool,
                             mg=mg, calcium=matrix_calcium, inactive=phosphorylated, restored=pdc, pi=phosphate)
-parts: tuple[Component, ...] = (regulation,)
+# Carriers and metal-loading enzymes draw the same free magnesium.
+parts: tuple[Component, ...] = (regulation, Access(pool=mg).named("matrix_free_magnesium_access"))
 # Add 1 U PDP1 and compare 0 versus 1 U PDPR at the same Mg input.
 start: dict[Stock, Quantity] = {pdp1: 0 * U, pdpr: 0 * U, complex_pool: 0 * U, mg: 1 * U}

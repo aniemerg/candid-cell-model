@@ -51,5 +51,7 @@ parts: tuple[Component, ...] = (
     Tcf7l1Occupancy(inhibitor=vacant, partner=tcf7l1, bound=site).named("l04_tcf7l1_wnt_occupancy"),
     Access(pool=site).named("l04_tcf7l1_site_access"),
     Tcf7l1Tle(reader=tetramer, free=site, bound=blocked).named("l04_tcf7l1_tle1"),
+    # TLE1 release here and HDAC1 docking in l04_tle_hdac1 both draw on the blocked state.
+    Access(pool=blocked).named("l04_tcf7l1_tle1_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
