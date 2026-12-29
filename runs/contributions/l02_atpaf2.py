@@ -38,16 +38,55 @@ class F1AlphaProtection(Component):
                     publish_extent=True)
 
 
-alpha, factor, protected, trapped = states = tuple(cell.stock(matrix, name, U) for name in (
-    "new_atp5f1a", "free_atpaf2", "atpaf2_alpha", "nonproductive_f1_alpha_pair",
-))
+class ChaperoneSupport(Component):
+    source = (
+        "Measured, PMID 28719601 (Li et al. 2017, CLIC): a functional "
+        "connection between C7orf55/FMC1 and the mitochondrial ATP synthase "
+        "complex, predicted from co-expression and then experimentally "
+        "validated. Borrowed from the yeast ortholog, PMID 11410595: FMC1 is "
+        "required for assembly and stability of mitochondrial F1-ATPase under "
+        "heat stress, in the same step as the ATP12/ATPAF2 chaperone, which "
+        "is why the two are taken here as one working unit - free ATPAF2 "
+        "protects alpha only once FMC1 has joined it. Borrowed: the 1/(U T) "
+        "association and the 1/T parting of the ATPAF1 pairing above. "
+        "Assumed: one FMC1 per ATPAF2, and that the support survives a "
+        "protection cycle, so the factor released by release above returns "
+        "supported. FMC1 is retained, not consumed. No stress condition is "
+        "represented, so this stands for the ordinary-temperature "
+        "requirement. Implemented, not executed."
+    )
+    helper: Stock = reads_amount(U)
+    chaperone: Stock = reads_amount(U)
+    supported: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    parting = parameter(1 / T, nonnegative=True)
+    join = cycle(rate=association * helper * chaperone,
+                 per_cycle=[move(1, chaperone, supported), spend(1, helper)], publish_extent=True)
+    separate = cycle(rate=parting * supported,
+                     per_cycle=[move(1, supported, chaperone), form(1, helper)])
+
+
+alpha, factor, protected, trapped, helper, supported = states = tuple(
+    cell.stock(matrix, name, U) for name in (
+        "new_atp5f1a", "free_atpaf2", "atpaf2_alpha", "nonproductive_f1_alpha_pair",
+        "free_fmc1", "atpaf2_fmc1",
+    )
+)
 parts: tuple[Component, ...] = (
-    F1AlphaProtection(alpha=alpha, factor=factor, protected=protected, trapped=trapped,
+    # The chaperone that protects alpha is now the supported ATPAF2:FMC1
+    # unit, so free ATPAF2 alone no longer suffices.
+    F1AlphaProtection(alpha=alpha, factor=supported, protected=protected, trapped=trapped,
                       beta_bound=head.bound, carrier=head.chaperone, pair=head.pair),
+    ChaperoneSupport(helper=helper, chaperone=factor, supported=supported),
     Access(pool=alpha).named("new_atp5f1a_access"),
     Access(pool=factor).named("atpaf2_access"),
     Access(pool=head.bound).named("atpaf1_beta_handoff"),
     synthesis(factor, 0.05 * U / T, source="Match illustrative unit ATPAF1 availability."),
     degradation(factor, 0.05 / T, source="Assume 20 T free matrix lifetime."),
 )
-start: dict[Stock, Quantity] = {alpha: 0 * U, factor: 1 * U, protected: 0 * U, trapped: 0 * U}
+# FMC1 starts at the same unit scale as the chaperone it supports, so the
+# earlier illustrative pulse still has a protected route once the two pair.
+start: dict[Stock, Quantity] = {
+    alpha: 0 * U, factor: 1 * U, protected: 0 * U, trapped: 0 * U,
+    helper: 1 * U, supported: 0 * U,
+}
