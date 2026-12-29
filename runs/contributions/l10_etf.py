@@ -11,6 +11,7 @@ All initial quantities are synthetic. Bound FAD, AMP and buffered H+ are implici
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_respiration import ubiquinol, ubiquinone
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -78,7 +79,11 @@ reductase = ETFDehydrogenase(
     active=etfdh, radical=radical, oxidized=oxidized, q=ubiquinone, qh2=ubiquinol,
 )
 access = QuinoneAccess(available=ubiquinone)
-parts: tuple[Component, ...] = (access, acceptor, reductase)
+# Active MCAD is drawn by retirement in l07_acadm and by acetylation
+# in l03_sirt3_mcad. One policy, here with the stock.
+parts: tuple[Component, ...] = (
+    access, acceptor, reductase, Access(pool=mcad).named("active_mcad_access"),
+)
 # Start with fully oxidized ETF and no product in the tracked C8 cohort.
 start: dict[Stock, Quantity] = {
     mcad: 1 * U, etfdh: 1 * U, octanoyl: 2 * U, octenoyl: 0 * U,
