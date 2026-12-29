@@ -19,7 +19,7 @@ from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class UnprimedWdr77Binding(BAF45Binding):
@@ -64,7 +64,6 @@ parts: tuple[Component, ...] = (
       for x, y, name in ((bare, mono, "r8_first"), (mono, symmetric, "r8_second"))),
     *(RemodelerAccess(pool=s).named("r8_access_" + s.key.replace(".", "_"))
       for s in (scaffold, primed, kinase)),
-    synthesis(scaffold, 0 * U / T, source="Optional nuclear PRMT5-WDR77 pulse."),
     *(degradation(s, 0.1 / T, source="Borrow free PRMT5 10 T lifetime. Bound assembly protected.")
       for s in (scaffold, primed)),
 )
