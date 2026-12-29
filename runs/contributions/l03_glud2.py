@@ -32,5 +32,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow GLUD1 mean lifetime of 20 T."),
 )
 # Compare initial EARS2 access at equal glutamate input and low ADP.
-# Each oxidation makes one ammonium and one NADH available to complex I.
+# Each oxidation makes one ammonium and supplies one NADH to complex I.
 start: dict[Stock, Quantity] = {active: 0 * U}
