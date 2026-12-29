@@ -6,6 +6,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l02_dnajc14 import surface
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l06_adrb1 import AdenylylCyclase, camp
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -62,6 +63,8 @@ parts: tuple[Component, ...] = (
     D1Golf(receptor=surface, ligand=ligand, occupied=occupied, resting=resting,
            activated=activated, donor=gtp, displaced=gdp, pi=phosphate_c),
     StriatalCyclase(enzyme=enzyme, signal=activated, atp=atp_c, cyclic=camp, diphosphate=ppi),
+    # D1, A2A exchange and GAS2L2 docking (l02_a2a_gas2l2) all draw on Golf-GDP.
+    Access(pool=resting).named("golf_gdp_access"),
     synthesis(enzyme, 0 * U / T, source="Optional striatal cyclase pulse."),
     degradation(enzyme, 0.1 / T, source="Borrow surface Gs cyclase lifetime."),
 )
