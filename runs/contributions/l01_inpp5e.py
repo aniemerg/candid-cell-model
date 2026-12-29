@@ -9,7 +9,7 @@ from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_tulp3 import free
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs.protein_turnover import degradation
 
 
 class CiliaryRetention(Component):
@@ -50,7 +50,7 @@ retention = CiliaryRetention(enzyme=active, lipid=pip2, product=pi4p, phosphate=
                              mobile=free, bound=retained)
 parts: tuple[Component, ...] = (
     retention,
-    synthesis(active, 0.05 * U / T, source="Assume net ciliary delivery balancing 1 U active enzyme."),
-    degradation(active, 0.05 / T, source="Assume slow retirement over 20 T."),
+    # l01_pde6d now resolves the previous effective delivery flux.
+    degradation(active, 0.05 / T, source="Assume a 20 T mean ciliary residence for unbound enzyme."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, pip2: 0 * U, pi4p: 0 * U, retained: 0 * U}
