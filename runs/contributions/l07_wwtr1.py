@@ -29,6 +29,9 @@ taz, retained, engaged = (
 )
 parts: tuple[Component, ...] = (
     TazContact(reader=taz, free=r.imported, bound=retained),
+    # SMAD capture here and the TBX5 complex of l07_tbx5_taz_pcaf both
+    # draw free nuclear TAZ, so its one policy sits here with the owner.
+    RemodelerAccess(pool=taz).named("available_nuclear_wwtr1_access"),
     RemodelerAccess(pool=retained).named("wwtr1_smad_access"),
     RemodelerAccess(pool=r.vacant).named("smad_reporter_vacant_access"),
     r.ReporterBinding(free=retained, vacant=r.vacant, bound=engaged,

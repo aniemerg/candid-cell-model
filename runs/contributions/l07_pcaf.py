@@ -36,6 +36,9 @@ writer = PcafAcetylation(
 # allocation when combined demand binds. This is a synthetic access scale.
 parts: tuple[Component, ...] = (
     supply, loss, writer,
+    # The loss here and the TBX5 complex of l07_tbx5_taz_pcaf both draw
+    # the assembled KAT2B-SAGA, so its one policy sits here.
+    RemodelerAccess(pool=pcaf).named("active_kat2b_saga_access"),
     RemodelerAccess(pool=s.acetyl_coa).named("saga_donor_access"),
     RemodelerAccess(pool=s.k9_free).named("saga_k9_access"),
 )
