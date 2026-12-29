@@ -57,6 +57,9 @@ parts: tuple[Component, ...] = (
     # Nonglycosylated misfolded clients in l09_os9_nonglycan occupy the same
     # OS-9 sites as the capture above, so the pool needs one shared policy.
     GlycanAccess(client=os9).named("er_os9_sites_access"),
+    # The C-terminal Hedgehog fragment of l11_hh_cterm_erad takes the same
+    # XTP3-B sites as the capture above, so that pool needs one too.
+    GlycanAccess(client=xtp3b).named("er_xtp3b_sites_access"),
 )
 # No added pulse by default. Compare 1 U tracer across single and combined
 # lectin omissions. Client + both bound stocks + both delivery extents gives
