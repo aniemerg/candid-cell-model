@@ -9,6 +9,7 @@ compare ACOX1 peroxide production with and without initial free CoASH.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_catalase import acyl, peroxisome
+from runs.contributions.l08_acot4 import coa
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -18,7 +19,7 @@ class ThioesterHydrolysis(Component):
         "Buffer water and protons. Assume unsaturated substrate, simple "
         "inhibitory occupancy at a separate site and a 1 U half-effect. "
         "Match uninhibited clearance to ACOX1 at 1 U enzyme and oxygen. "
-        "Allow both reference rates at the common access ceiling."
+        "Read feedback from the shared peroxisomal CoASH pool in l08_acot4."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -37,13 +38,12 @@ class ThioesterHydrolysis(Component):
 
 active = cell.stock(peroxisome, "active_acot8", U)
 acid = cell.stock(peroxisome, "long_chain_fatty_acid", U)
-coa = cell.stock(peroxisome, "coa", U)
 reaction = ThioesterHydrolysis(enzyme=active, substrate=acyl, acid=acid, coa=coa)
 parts: tuple[Component, ...] = (
     reaction,
     synthesis(active, 0.05 * U / T, source="Assume import balancing 1 U active enzyme."),
     degradation(active, 0.05 / T, source="Borrow 20 T lifetime from peroxisomal ACOX2."),
 )
-# Increments of free acid and CoASH match the input less residual acyl
-# and cumulative ACOX1 extent. Count only CoASH released by this pulse.
-start: dict[Stock, Quantity] = {active: 1 * U, acid: 0 * U, coa: 0 * U}
+# Each hydrolysis adds one acid and one CoASH. Use the hydrolysis
+# extent for this contribution because other routes exchange CoASH.
+start: dict[Stock, Quantity] = {active: 1 * U, acid: 0 * U}
