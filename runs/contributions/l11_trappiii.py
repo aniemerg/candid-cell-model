@@ -4,6 +4,8 @@ totals. GDP leaves before GTP uptake. TRAPPII still uses the separate
 unprotected empty state, whose loss enters the Rab balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share
+from runs.contributions.l01_ska2 import SkaPairing
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l11_dennd5a import RabThirtyNineExchange
 from runs.contributions.l11_rab1b import inactive, rab
@@ -34,16 +36,36 @@ class RabOneAvailability(Component):
                       capacity=ceiling * pool, grant=proportional)
 
 
+class TrappCompletion(SkaPairing):
+    source = (
+        "Q9Y2L5 PMID 26711178 HEK293A TRAPPC8-dependent ATG9 distribution. "
+        "Assume one TRAPPC8 completes a dedicated core plus C11/12/13 "
+        "cohort before Rab1 or TBC1D14 engagement. Order unresolved. "
+        "Borrow Rab1 encounter 1/(U T) and assume 2 T free residence. "
+        "PMID 35579278 EV2 Tab3 hepatocyte medians C8 28600 vs C12 "
+        "32600 copies/cell suggest comparable pulse sizes, not active U. "
+        "Count C8 in free GEF, empty Rab1 and all TBC1D14-bound GEF states."
+    )
+
+
+c8 = cell.stock(cytosol, "free_trappc8", U)
+remainder = cell.stock(cytosol, "trappiii_without_trappc8", U)
 gef = cell.stock(cytosol, "early_golgi_active_trappiii", U)
 empty = cell.stock(cytosol, "trappiii_nucleotide_free_rab1b", U)
 parts: tuple[Component, ...] = (
     RabOneAvailability(pool=inactive),
     EarlyGolgiExchange(gef=gef, resting=inactive, empty=empty, active=rab, gdp=gdp, gtp=gtp),
-    synthesis(gef, 0 * U / T, source="Optional preassembled TRAPPIII pulse."),
+    TrappCompletion(first=c8, second=remainder, pair=gef),
+    *(component for pool in (c8, remainder) for component in (
+        synthesis(pool, 0 * U / T, source="Optional pulse of available assembly partners."),
+        degradation(pool, 0.05 / T, source="Borrow free TRAPPIII loss for unassembled forms."),
+        Access(pool=pool).named("access_" + ("trappc8" if pool is c8 else "trappiii_remainder")),
+    )),
     degradation(gef, 0.05 / T, source=(
         "Borrow TRAPPII 20 T free lifetime. PMID 29449567 Data 2 row "
         "5043 hepatocyte TRAPPC11 78.882 and 83.528 h do not resolve "
         "intact complex loss or hours per T."
     )),
 )
-start: dict[Stock, Quantity] = {gef: 0 * U, empty: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (c8, remainder, gef, empty)}
+
