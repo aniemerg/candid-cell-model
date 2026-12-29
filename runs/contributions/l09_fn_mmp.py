@@ -6,6 +6,7 @@ Compare decorin and collagen consumption when FN competes for MMPs.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l02_mmp1 import active as one
+from runs.contributions.l02_mmp10 import active as ten
 from runs.contributions.l09_mmp3 import active as three
 from runs.contributions.l02_mmp13 import CollagenaseThree, active as thirteen
 from runs.contributions.l10_tgm2 import free
@@ -22,7 +23,12 @@ class SolubleFnCut(CollagenaseThree):
     )
 
 
-routes = (("mmp1", one, 0.25), ("mmp3", three, 0.5), ("mmp13", thirteen, 1))
+# R-HSA-2533944. PMID 2548603 shows active human stromelysin-2
+# degrades fibronectin and gelatin. Borrow stromelysin-1 capture
+# for intact FN only. MMP10 on gelatin retains its own faster rate.
+# Each held FN temporarily removes one MMP10 from gelatin processing.
+routes = (("mmp1", one, 0.25), ("mmp3", three, 0.5),
+          ("mmp10", ten, 0.5), ("mmp13", thirteen, 1))
 held = {name: cell.stock(cytosol, name + "_held_mobile_fn", U) for name, _, _ in routes}
 sets = {name: cell.stock(cytosol, name + "_mobile_fn_fragment_sets", U) for name, _, _ in routes}
 parts: tuple[Component, ...] = tuple(
