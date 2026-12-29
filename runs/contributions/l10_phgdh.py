@@ -80,7 +80,11 @@ class SerineEntry(Component):
 class GlycolyticExit(Component):
     source = (
         "Human PGAM1 P18669 and ENO1 P06733, UniProt catalytic activities. "
-        "Assume 1 T mean wait per step at unit enzyme, omitting reversal."
+        "Assume dilute 1 T forward wait per step at unit enzyme. "
+        "MAR04363. PMID 31958502 enolase standard transformed Gibbs "
+        "energy -2.8 kJ/mol at pH 7 and 298 K gives PEP/2PG ~3.09 "
+        "under ideal mixing. Buffer water. Match the PGAM2 5:1 "
+        "3PG/2PG bias to avoid a thermodynamic cycle between isozymes."
     )
     mutase: Stock = reads_amount(U)
     enolase: Stock = reads_amount(U)
@@ -89,7 +93,15 @@ class GlycolyticExit(Component):
     product: Stock = reads_amount(U)
     rearrange = parameter(1 / (U * T), nonnegative=True)
     dehydrate = parameter(1 / (U * T), nonnegative=True)
-    shift = flow(source=before, target=after, rate=rearrange * mutase * before)
+    pep_ratio = parameter(3.09, within=(0.001, 1000))
+    pg_ratio = parameter(5, nonnegative=True)
+    # PCK1 can now supply 3PG to PHGDH and reverse PGK.
+    # Count one phosphate and one C3 skeleton per free intermediate.
+    shift = flow(source=before, target=after, rate=rearrange * mutase * before, publish_total=True)
+    unshift = flow(source=after, target=before, rate=pg_ratio * rearrange * mutase * after,
+                   publish_total=True)
+    hydrate = flow(source=product, target=after, rate=dehydrate * enolase * product / pep_ratio,
+                   publish_total=True)
     finish = flow(source=after, target=product, rate=dehydrate * enolase * after, publish_total=True)
 
 
