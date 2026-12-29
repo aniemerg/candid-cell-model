@@ -1,6 +1,6 @@
 """At fixed COG load compare BET1L return and TGN NSF occupancy.
 
-Count one Golgi cis set (STX5, palmitoylated YKT6, BET1L, GOSR1),
+Count one Golgi cis set (STX5, doubly prenylated YKT6, BET1L, GOSR1),
 three SNAP adaptor equivalents and one NSF hexamer in each particle.
 The primed intermediate retains the set and all three SNAPs without
 the hexamer. Compare its accumulation when TGN demands rise.
