@@ -39,6 +39,6 @@ parts: tuple[Component, ...] = (
     route, synthesis(active, 0 * U / T, source="Optional imported active OGDHL pulse."),
     degradation(active, loss, source="Borrow gene-level hepatocyte turnover."),
 )
-# At fixed CoA vary OGDHL. Both E1 extents sum to DLST releases
+# At fixed CoA vary OGDHL. Both E1 extents sum to net DLST releases
 # plus newly occupied succinyl arms. Each consumes a C5 keto acid.
 start: dict[Stock, Quantity] = {active: 0 * U}
