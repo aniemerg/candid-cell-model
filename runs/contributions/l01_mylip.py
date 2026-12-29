@@ -6,6 +6,7 @@ loss of ubiquitin or receptor destruction from endocytosis alone.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l08_ldlr import surface
 from runs.contributions.l08_pex5l_tag import e2
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_uba1 import charged
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -43,6 +44,9 @@ active, first, extended, committed = (
     )
 )
 parts: tuple[Component, ...] = (
+    # Autoubiquitination in l09_mylip_auto draws on the same active enzyme
+    # as the first-order loss below, which now stands for the other routes.
+    Access(pool=active).named("l01_surface_active_mylip_access"),
     IdolSorting(enzyme=active, donor=charged, spent=e2, receptor=surface,
                 first=first, extended=extended, committed=committed),
     synthesis(active, 0 * U / T, source="Optional membrane-recruited MYLIP pulse."),
