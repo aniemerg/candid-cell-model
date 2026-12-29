@@ -12,6 +12,7 @@ two phosphates, leaving the active receptor and ligand intact.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_acvr2a import smad1, smad1_p
 from runs.contributions.l10_exchange import adp_c, atp_c
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -46,6 +47,7 @@ route = EndothelialAlk1(poised=poised, active=active, substrate=smad1, product=s
                         donor=atp_c, spent=adp_c)
 parts: tuple[Component, ...] = (
     route,
+    Access(pool=poised).named("alk1_activation_and_loss"),
     synthesis(poised, 0 * U / T, source="Optional preassembled complex pulse."),
     degradation(poised, 0.1 / T, source="Borrow ACVR2A surface lifetime of 10 T."),
     degradation(active, 0.1 / T, source="Assume activation leaves lifetime unchanged."),

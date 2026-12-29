@@ -10,7 +10,7 @@ Each outward event transfers one K from cytosol to the finite bath.
 No auxiliary subunits, voltage evolution, or slow inactivation.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l10_nak import potassium_in, potassium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -29,6 +29,11 @@ class Kv15(Component):
     conducting: Stock = reads_amount(U)
     inside: Stock = reads_amount(U)
     outside: Stock = reads_amount(U)
+    # Allow the largest 4/T gating hazard plus retirement before rationing.
+    ceiling = parameter(5 / T, nonnegative=True)
+    closed_access = share(closed, capacity=ceiling * closed, grant=proportional)
+    primed_access = share(primed, capacity=ceiling * primed, grant=proportional)
+    open_access = share(conducting, capacity=ceiling * conducting, grant=proportional)
     first = parameter(4 / T, nonnegative=True)
     second = parameter(2 / T, nonnegative=True)
     reverse = parameter(1 / T, nonnegative=True)
