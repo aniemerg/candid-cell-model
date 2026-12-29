@@ -1,6 +1,6 @@
 """Follow one cytosolic sulfur cohort through two ATP-dependent ligations.
 
-Compare initial active CTH at equal cystathionine and glutamate pulses.
+Compare initial active CTH at equal cystathionine and glutamate pulses, with glycine supplied by SHMT1.
 Sum cystathionine, cysteine, gamma-glutamylcysteine and reduced GSH.
 The vesicle transporter competes for glutamate. No transfer into the
 distinct ER redox cohort is assumed.
@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
     share, spend,
 )
+from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l08_vglut1 import glutamate
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -72,7 +73,6 @@ cystathionine = cell.stock(cytosol, "cystathionine", U)
 cysteine = cell.stock(cytosol, "cysteine", U)
 ketoacid = cell.stock(cytosol, "oxobutanoate", U)
 ammonium = cell.stock(cytosol, "cth_ammonium", U)
-glycine = cell.stock(cytosol, "glycine", U)
 intermediate = cell.stock(cytosol, "gamma_glutamylcysteine", U)
 gsh = cell.stock(cytosol, "gsh", U)
 supply = Cleavage(enzyme=cth, substrate=cystathionine, cysteine=cysteine,
@@ -90,7 +90,7 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {
-    cth: 0.5 * U, gcl: 0.25 * U, gss: 0.5 * U, glycine: 1 * U,
+    cth: 0.5 * U, gcl: 0.25 * U, gss: 0.5 * U,
     cystathionine: 0 * U, cysteine: 0 * U, ketoacid: 0 * U, ammonium: 0 * U,
     intermediate: 0 * U, gsh: 0 * U,
 }
