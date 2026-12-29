@@ -6,7 +6,7 @@ association and hydrolysis 1/(U T) and 2 T residence. Bound GAP is
 protected until release. Compare SHOC2 loading with SPRED2-dependent
 RRAS2 reset. Each NRAS reset retains GDP and releases one phosphate."""
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import move
@@ -24,6 +24,10 @@ class SpredOneRecruitment(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
     turnover = parameter(1 / (U * T), nonnegative=True)
+    # l09_nf1_spred lets the KBTBD7 ligase draw on SPRED1-held NF1 beside release.
+    # Assume the 2/T proportional ceiling used for SPRED2-held NF1 in l01_spred2.
+    ceiling = parameter(2 / T, nonnegative=True)
+    held_access = share(held, capacity=ceiling * held, grant=proportional)
     tether = cycle(rate=capture * adaptor * mobile,
                    per_cycle=[move(1, mobile, held), spend(1, adaptor)], publish_extent=True)
     release = cycle(rate=off * held, per_cycle=[move(1, held, mobile), form(1, adaptor)])
