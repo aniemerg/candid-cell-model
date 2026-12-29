@@ -30,7 +30,8 @@ class ReceptorRecovery(Component):
     source = (
         "Assume the same 1 T capture scale at unit inputs as the PEX7 "
         "branch. Cap anchored motors and adaptors at twice their stock per T across both "
-        "branches. Assume 2 T residence before spontaneous release. Count one ATP equivalent per extraction "
+        "branches, and draws on ubiquitinated receptor sites likewise, "
+        "since l09_pex10_stalled competes for them. Assume 2 T residence before spontaneous release. Count one ATP equivalent per extraction "
         "as a lower bound, unknown motor step count. At unit occupancy "
         "and unit inputs use PEX19's 1 T transit scale for each step."
     )
@@ -49,6 +50,7 @@ class ReceptorRecovery(Component):
     anchors = share(anchored, capacity=ceiling * anchored, grant=proportional)
     motors = share(motor, capacity=ceiling * motor, grant=proportional)
     adaptors = share(adaptor, capacity=ceiling * adaptor, grant=proportional)
+    waiting = share(occupied, capacity=ceiling * occupied, grant=proportional)
     association = parameter(1 / (U * T), nonnegative=True)
     dissociation = parameter(0.5 / T, nonnegative=True)
     recruit = cycle(rate=association * motor * anchor,
