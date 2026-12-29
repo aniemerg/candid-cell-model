@@ -10,7 +10,7 @@ from runs.contributions.l02_mmp13 import CollagenaseThree, iii
 from runs.contributions.l02_mmp15 import gelatin, peptides
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class GelatinFormation(Component):
@@ -51,7 +51,6 @@ parts: tuple[Component, ...] = (
                    product=peptides, finish=1 / T).named("mmp10_gelatin_i"),
     GelatinCapture(free=active, substrate=unfolded, held=held_iii,
                    product=product, finish=1 / T).named("mmp10_gelatin_iii"),
-    synthesis(active, 0 * U / T, source="Optional processed stromelysin-2 input."),
     degradation(active, 0.05 / T, source="Match MMP2 extracellular lifetime."),
 )
 # Vary III fragment supply and compare type I gelatin remaining for
