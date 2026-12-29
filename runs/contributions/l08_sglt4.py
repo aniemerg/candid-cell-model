@@ -29,9 +29,9 @@ class Sglt4(Component):
     cyt: Stock = reads_amount(U)
     turnover = parameter(0.15 / (U * T), nonnegative=True)
     capacity = turnover * carrier
-    inward = cycle(rate=capacity * na_o * bath / (2.6 * U + bath + cyt),
+    inward = cycle(rate=capacity * na_o * bath / (bath + cyt + 2.6 * U),
                    per_cycle=[move(1, na_o, na_i), move(1, bath, cyt)], publish_extent=True)
-    outward = cycle(rate=capacity * na_i * cyt / (2.6 * U + bath + cyt),
+    outward = cycle(rate=capacity * na_i * cyt / (bath + cyt + 2.6 * U),
                     per_cycle=[move(1, na_i, na_o), move(1, cyt, bath)], publish_extent=True)
 
 
