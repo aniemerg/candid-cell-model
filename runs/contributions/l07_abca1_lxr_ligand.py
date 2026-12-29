@@ -17,7 +17,8 @@ held gene of l04_abca1_ppara. Ligand binds reversibly, then NCOR1
 leaves and is not taken back while ligand stays. The open gene takes
 the free NCOA1 already used on the PPARA route and feeds the same
 induced ABCA1 message. LXR beta, RXR, GPS2, TBL1 and HDAC3 remain
-implicit. EP300 recruitment by NCOA1 (R-HSA-9029561) is not included.
+implicit. EP300 recruitment by NCOA1 (R-HSA-9029561) is now in
+l04_abca1_ep300, which reads the coactivated state built here.
 All rates are borrowed unit-scale values with 2 T residence.
 
 Compare a CH25H pulse with none at fixed LXR alpha and NCOR1. The
@@ -72,6 +73,10 @@ parts: tuple[Component, ...] = (
                     sterol=ligand, vacant=gene.site).named("l07_abca1_corepressor_exit"),
     RemodelerAccess(pool=opened).named("l07_abca1_open_access"),
     Coactivation(reader=gene.ncoa1, free=opened, bound=coactive).named("l07_abca1_lxr_coactivate"),
+    # Coactivator release here and the EP300 recruitment of
+    # l04_abca1_ep300 both draw the coactivated promoter, so its one
+    # policy sits here with the owner.
+    RemodelerAccess(pool=coactive).named("l07_abca1_lxr_coactive_access"),
     gene.AbcaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                     available=coactive, message=gene.message).named("l07_abca1_lxr_output"),
 )
