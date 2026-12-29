@@ -28,6 +28,9 @@ held = cell.stock(nucleus, "ubxn7_nedd8_cul2_rbx1", U)
 parts: tuple[Component, ...] = (
     NeddylatedCoreDocking(inhibitor=free, partner=core, bound=held),
     Access(pool=free).named("free_ubxn7_access"),
+    # The docked core is released here and also recruits the p97 motor
+    # (l06_ubxn7_vcp), so it needs a policy of its own.
+    Access(pool=held).named("ubxn7_nedd8_cul2_access"),
     synthesis(free, 0 * U / T, source="Optional nuclear adaptor pulse."),
     degradation(free, 0.1 / T, source="Borrow DCNL1 10 T free lifetime."),
 )
