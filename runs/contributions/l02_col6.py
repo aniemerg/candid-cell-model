@@ -9,6 +9,7 @@ association with buffered oxidative capacity. Do not assign a
 particular oxidoreductase or disulfide count.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,7 +54,12 @@ route = CollagenSixAssembly(one=one, two=two, three=three, monomer=monomer,
                             dimer=dimer, tetramer=tetramer, golgi=golgi, external=secreted)
 export = Budding(cargo=tetramer, capacity=free, loaded=loaded, outbound=outbound,
                  arrived=golgi).named("collagen_vi_export")
-parts: tuple[Component, ...] = (route, export)
+# Alpha3 here and alpha5 in l02_col6a5 both draw on alpha1 and alpha2.
+parts: tuple[Component, ...] = (
+    route, export,
+    Access(pool=one).named("collagen_vi_alpha1_access"),
+    Access(pool=two).named("collagen_vi_alpha2_access"),
+)
 # At fixed alpha1 and alpha2 vary alpha3 and compare type I COPII use.
 # Each chain total = free + monomer + 2 dimer + 4 times all tetramer
 # states. Only loaded holds a transport slot.

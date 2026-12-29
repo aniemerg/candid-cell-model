@@ -4,9 +4,10 @@ At matched PI3P input vary PIKfyve and follow MTM1 activity and SPG11
 capture. Both reactions remove only the 3-phosphate. Count one lipid
 in each free derivative and include SPG11-occupied sites separately.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l03_mtmr6 import bis, five, plain
 from runs.contributions.l09_spg11 import patch
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -21,9 +22,7 @@ class Myotubularin(Component):
         "latter midpoint to 1 U without assuming bulk lipid concentration. "
         "Assume rapid dilute recruitment with 0.25 U midpoint independent "
         "of catalysis, negligible regulatory occupancy, and 1/T shared "
-        "turnover. Buffer water. Follow only recruitment-dependent flux. "
-        "Free enzyme is drawn by its loss and by l11_mtmr12 pairing. "
-        "Assume 2/T proportional access, binding only above that demand."
+        "turnover. Buffer water. Follow only recruitment-dependent flux."
     )
     enzyme: Stock = reads_amount(U)
     mono: Stock = reads_amount(U)
@@ -32,8 +31,6 @@ class Myotubularin(Component):
     five: Stock = reads_amount(U)
     plain: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
     _bound = enzyme * bis / (0.25 * U + bis)
     _rate = turnover * _bound / (1 * U + (17 / 39) * mono + bis)
     direct = cycle(rate=_rate * (17 / 39) * mono,
@@ -46,6 +43,10 @@ active = cell.stock(cytosol, "recruitable_active_mtm1", U)
 reaction = Myotubularin(enzyme=active, mono=patch, bis=bis, pi=phosphate_c, five=five, plain=plain)
 parts: tuple[Component, ...] = (
     reaction,
+    # Free enzyme is drawn by its loss, by l11_mtmr12 pairing and by the l11_mtm1_hold
+    # kinase complex. One policy here, 2/T proportional access, so the class can be
+    # instantiated for a second membrane without publishing another.
+    Access(pool=active).named("free_mtm1_access"),
     synthesis(active, 0.05 * U / T, source="Assume sustained unit recruitable cohort."),
     degradation(active, 0.05 / T, source="Borrow l03_mtmr6 illustrative 20 T lifetime."),
 )

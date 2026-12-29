@@ -8,6 +8,7 @@ One cut releases one peptide and one active LOX for collagen or elastin.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.l09_bmp1 import precursor, peptide, oxidase
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -33,6 +34,8 @@ tll2 = cell.stock(cytosol, "extracellular_active_tll2", U)
 route = TolloidProcessing(first=tll1, second=tll2, pro=precursor, active=oxidase, fragment=peptide)
 parts: tuple[Component, ...] = (
     route,
+    # Loss shares free TLL1 with perlecan binding in l02_tll1_perlecan.
+    Access(pool=tll1).named("extracellular_tll1_access"),
     *(part for enzyme in (tll1, tll2) for part in (
         synthesis(enzyme, 0 * U / T, source="Optional mature extracellular tolloid cohort."),
         degradation(enzyme, 0.05 / T, source="Borrow illustrative BMP1 lifetime of 20 T."),

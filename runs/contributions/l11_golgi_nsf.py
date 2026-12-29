@@ -44,6 +44,8 @@ class GolgiDisassembly(Component):
     limit = parameter(2 / T, nonnegative=True)
     access = share(cis, capacity=limit * cis, grant=proportional)
     primed_access = share(primed, capacity=limit * primed, grant=proportional)
+    # l11_copi_cis_tether loads the same free alpha-SNAP onto BET1 bundles.
+    adaptor_access = share(adaptor, capacity=limit * adaptor, grant=proportional)
     assembly = parameter(1 / (U * T), nonnegative=True)
     escape = parameter(0.5 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
