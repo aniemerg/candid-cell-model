@@ -7,6 +7,7 @@ see the redistributed sodium. Follow both ion sides as in l10_nak.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,10 +29,10 @@ class TauT(Component):
     na_i: Stock = reads_amount(U)
     cl_o: Stock = reads_amount(U)
     cl_i: Stock = reads_amount(U)
-    # At 3 U Na and 1 U chloride match the unenhanced limiting flux
+    # At 3 U Na and 3 U chloride match the unenhanced limiting flux
     # of l05_snat1 at 1 U transporter (0.3 U/T). Linear ion availability
     # proxies, without inferring kinetic orders from transport stoichiometry.
-    turnover = parameter(0.1 / (U * U * T), nonnegative=True)
+    turnover = parameter((0.1 / 3) / (U * U * T), nonnegative=True)
     gain = parameter(1 * U / U, nonnegative=True)
     uptake = cycle(
         rate=turnover * transporter * na_o * cl_o * outside / (outside + 1 * U)
@@ -46,8 +47,6 @@ taut = cell.stock(cytosol, "surface_slc6a6", U)
 nherf1 = cell.stock(cytosol, "available_nherf1", U)
 outside = cell.stock(cytosol, "gaba_outside", U)
 inside = cell.stock(cytosol, "gaba", U)
-chloride_out = cell.stock(cytosol, "chloride_outside", U)
-chloride_in = cell.stock(cytosol, "chloride", U)
 transport = TauT(
     transporter=taut, scaffold=nherf1, outside=outside, inside=inside,
     na_o=sodium_out, na_i=sodium_in, cl_o=chloride_out, cl_i=chloride_in,
@@ -58,8 +57,7 @@ parts: tuple[Component, ...] = (transport, *(
         degradation(protein, 0.1 / T, source="Borrow 10 T mean lifetime from SNAT1 scenario."),
     )
 ))
-# Add a GABA pulse explicitly. Track one initially external chloride cohort.
+# Add a GABA pulse explicitly. Use the shared SLC6A14 chloride pools.
 start: dict[Stock, Quantity] = {
     taut: 1 * U, nherf1: 1 * U, outside: 0 * U, inside: 0 * U,
-    chloride_out: 1 * U, chloride_in: 0 * U,
 }
