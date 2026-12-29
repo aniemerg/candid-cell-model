@@ -42,6 +42,17 @@ class GlialContact(Component):
     )
 
 
+class LigandAccess(Component):
+    source = (
+        "NF186 here and axonal NrCAM (l12_nrcam, PMID 16039564) both "
+        "draw on contact gliomedin. Proportional grants under two pool "
+        "turnovers per T, illustrative and binding only above that."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 class ChannelLocation(Component):
     source = "PMID 22009740. Count occupied contacts coincident with a delivered channel."
     occupied: Stock = reads_amount(U)
@@ -65,6 +76,7 @@ occupied = cell.stock(cytosol, "surface_nf186_gldn", U)
 clustered = cell.stock(cytosol, "surface_nf186_gldn_nav16", U)
 parts: tuple[Component, ...] = (
     GlialContact(shed=shed, ligand=ligand, receptor=receptor, occupied=occupied).named("gldn_glialcontact"),
+    LigandAccess(pool=ligand).named("contact_gldn_access"),
     ChannelLocation(
         occupied=occupied, ready=nav.ready, opened=nav.opened, late=nav.late, clustered=clustered,
     ),
