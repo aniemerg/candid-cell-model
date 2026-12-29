@@ -9,8 +9,9 @@ establish the identity or quantity of these stubs.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l09_b56a import ligase
-from runs.contributions.l09_spop import nuclear_slots, nuclear_donor, Tagging
-from runs.contributions.l09_turnover import Process
+from runs.contributions.l09_spop import nuclear_slots, nuclear_donor
+from runs.contributions.l09_turnover import Access, Process
+from runs.contributions.l09_fem1a import Recognition
 from runs.contributions.l09_erad import Delivery
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -42,6 +43,17 @@ class NotchRelease(Component):
     enter = flow(source=domain, target=eligible, rate=licensing * domain)
 
 
+class NicdCommitment(Recognition):
+    source = (
+        "R-HSA-1852623, PMIDs 18094723 and 15546612. Select the "
+        "competent phosphodegron cohort from both entry routes, "
+        "including l05_notch3 release. One NICD1 per nuclear SCF. "
+        "Borrow FEM1A 1 T unit capture and tagging with 2 T escape. "
+        "Reserve FBXW7 against MYC and cyclin E until release."
+    )
+
+
+held = cell.stock(nucleus, "scf_fbxw7_nicd1", U)
 aph1a = cell.stock(cytosol, "membrane_aph1a", U)
 partners = cell.stock(cytosol, "ps1_pen2_nicastrin_sets", U)
 enzyme = cell.stock(cytosol, "active_aph1a_secretase", U)
@@ -58,7 +70,9 @@ parts: tuple[Component, ...] = (
     release,
     *(synthesis(s, 0.05 * U / T, source="Assume matched membrane supply.") for s in (aph1a, partners)),
     degradation(enzyme, 0.1 / T, source="Assume 10 T assembled lifetime."),
-    Tagging(ligase=ligase, donor=nuclear_donor, client=eligible, tagged=tagged).named("tag_nicd1"),
+    Access(pool=held).named("fbxw7_nicd1_access"),
+    NicdCommitment(free=ligase, client=eligible, complexed=held,
+                   donor=nuclear_donor, tagged=tagged).named("tag_nicd1"),
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_nicd1"),
     Process(bound=busy, free=nuclear_slots, products=products).named("process_nicd1"),
 )
@@ -66,5 +80,5 @@ parts: tuple[Component, ...] = (
 # use at fixed stub and partner supplies with reduced initial APH1A.
 start: dict[Stock, Quantity] = {
     aph1a: 0.5 * U, partners: 0.5 * U, enzyme: 0 * U, stub: 0.25 * U,
-    remnant: 0 * U, domain: 0 * U, eligible: 0 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U,
+    held: 0 * U, remnant: 0 * U, domain: 0 * U, eligible: 0 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U,
 }
