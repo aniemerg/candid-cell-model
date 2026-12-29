@@ -7,8 +7,8 @@ activated cohort. Borrow 0.68 U as the half-point assuming 1 mM/U
 for glucose in this comparison. No calibration of GLUT4 or NADPH.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
-    reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter,
+    reads_amount, spend,
 )
 from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l05_txnrd1 import nadph, nadp
@@ -21,15 +21,13 @@ class AldoseReduction(Component):
     source = (
         "Assume initial net reduction with buffered protons and no sorbitol "
         "clearance. Low NADPH limit with 1/T consumption at 1 U enzyme and "
-        "saturating glucose. Assume permissive glucose access up to 4 U/T."
+        "saturating glucose. Use the shared l10_agl glucose allocation."
     )
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    ceiling = parameter(4 * U / T, nonnegative=True)
-    allocation = share(substrate, capacity=ceiling, grant=proportional)
     half = parameter(0.68 * U, within=(0.001, 1000))
     efficiency = parameter(1 / (U * T), nonnegative=True)
     reduce = cycle(
