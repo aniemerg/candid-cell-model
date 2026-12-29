@@ -10,6 +10,7 @@ from runs.contributions.l02_glycan import kinase
 from runs.contributions.l02_rrm1 import datp
 from runs.contributions.l05_txnrd1 import dadp
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_exchange import adp_c, atp_c
 
 
 class DeoxynucleotideExchange(Component):
@@ -39,5 +40,33 @@ class DeoxynucleotideExchange(Component):
 
 
 exchange = DeoxynucleotideExchange(mobile=kinase, ad=dadp, at=datp, td=dtdp, tt=dttp)
-parts: tuple[Component, ...] = (exchange, Access(pool=datp).named("cytosolic_datp_access"))
+
+
+class NdpKinaseReturn(Component):
+    source = (
+        "Human-GEM MAR04044 RHEA:27677. Same mobile human NDPK "
+        "pool and transient histidyl phosphate assumption as above. "
+        "Match l02_rrm1 forward coefficient to close the dATP/dTTP/ATP "
+        "exchange triangle at unit equilibrium ratios. Buffered Mg. "
+        "More ADP can drain dATP inhibition of RRM1, retaining both "
+        "adenylate families separately."
+    )
+    mobile: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    efficiency = parameter(1 / (U * U * T), nonnegative=True)
+    exchange = cycle(
+        rate=efficiency * mobile * donor * acceptor,
+        per_cycle=[move(1, donor, spent), move(1, acceptor, product)], publish_extent=True,
+    )
+
+
+adenine_return = NdpKinaseReturn(
+    mobile=kinase, donor=datp, spent=dadp, acceptor=adp_c, product=atp_c,
+).named("ndpk_datp_return")
+parts: tuple[Component, ...] = (
+    exchange, adenine_return, Access(pool=datp).named("cytosolic_datp_access"),
+)
 start: dict[Stock, Quantity] = {}
