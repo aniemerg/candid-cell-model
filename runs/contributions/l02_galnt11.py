@@ -72,6 +72,10 @@ ldl = cell.stock(cytosol, "outside_native_ldl", U)
 delivered = cell.stock(cytosol, "endosomal_native_ldl", U)
 parts: tuple[Component, ...] = (
     LDLAccess(ligand=ldl),
+    # Delivery to the lysosome in l09_ldl_to_lysosome draws on the endosomal
+    # particles beside the routes that already read them, so the pool has
+    # one shared policy here, with its declaration.
+    LDLAccess(ligand=delivered).named("endosomal_native_ldl_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady Golgi delivery at 1 U."),
     degradation(active, 0.05 / T, source="Borrow GALNT1 20 T lifetime."),
 )
