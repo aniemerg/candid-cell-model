@@ -30,6 +30,8 @@ receptor, pair, bridge = states = tuple(cell.stock(cytosol, name, U) for name in
 parts: tuple[Component, ...] = (
     Access(pool=outside).named("secreted_rspo1_access"),
     Access(pool=pair).named("lgr5_rspo1_access"),
+    # l09_rnf43_auto tags RNF43 in the bridge beside its release. One policy, published here.
+    Access(pool=bridge).named("lgr5_rspo1_rnf43_access"),
     RspoBridge(core=receptor, partner=outside, bound=pair, off=0.5 / T).named("lgr5_bind"),
     RspoBridge(core=pair, partner=active, bound=bridge, off=0.5 / T).named("lgr5_recruit"),
 )

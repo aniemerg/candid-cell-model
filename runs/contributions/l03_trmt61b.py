@@ -3,11 +3,20 @@ A58 methylation on human mt-tRNA Leu(UUR). PMID 27631568 identifies
 16S m1A947. Supply an optional additional 16S cohort that enters
 MTERF4 maturation after marking. This ordering is hypothetical and
 does not impose obligatory marking on existing immature subunits.
+
+R-HSA-6787508 TRMT61B tetramer, with R-HSA-6787525. Reactome curates
+a homotetramer from PMID 23097428 and the bacterial TrmI fold. Every
+methylation below needs the assembled enzyme, so the competent unit
+is now built from four imported chains instead of being supplied
+whole. Chain supply then limits tRNA Leu(UUR) m1A58, 16S m1A947 and
+the mRNA sites together, and more steeply than in proportion.
+No free-chain activity is assumed. Implemented, not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_mrps10 import material, small
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_mterf4 import mature_large
 from runs.contributions.l06_mterf4 import immature
 from runs.expression_inventory import matrix
@@ -192,6 +201,27 @@ class MaterialAccess(Component):
     access = share(precursor, capacity=ceiling * precursor, grant=proportional)
 
 
+class Tetramerization(Component):
+    source = (
+        "Assumed. Four chains per tetramer in one lumped step, second "
+        "order in free chain at 1/(U T), a rate-limiting encounter "
+        "followed by fast closure, as for the AFG3L2 ring. No "
+        "dissociation of a closed tetramer. Intermediates unresolved."
+    )
+    chain: Stock = reads_amount(U)
+    tetramer: Stock = reads_amount(U)
+    joining = parameter(1 / (U * T), nonnegative=True)
+    build = cycle(rate=joining * chain * chain,
+                  per_cycle=[spend(4, chain), form(1, tetramer)], publish_extent=True)
+
+
+# Rest point, arithmetic in U and T. Tetramer loss 0.05/T at 1 U needs
+# 0.05 U/T of tetramers, so free chain rests at its square root,
+# 0.223607 U. Supply is four per tetramer plus the free loss:
+# 0.2 + 0.0111803 = 0.2111803 U/T. Replaces the direct supply of
+# competent oligomer. Absorbs translation, import and processing.
+# No Translation makes TRMT61B.
+chain = cell.stock(matrix, "free_trmt61b_chain", U)
 co2 = cell.stock(matrix, "poly_a_mt_co2", U)
 co2_marked = cell.stock(matrix, "poly_a_mt_co2_m1a185", U)
 protein2 = cell.stock(matrix, "new_mt_co2_subunit", U)
@@ -231,11 +261,15 @@ cyb_output = CybOutput(
 parts: tuple[Component, ...] = (
     cyb_output, nd1_output,
     writer, output, output2, output3, output4, MaterialAccess(precursor=material),
-    synthesis(active, 0.05 * U / T, source="Balance unit competent oligomer delivery."),
+    Tetramerization(chain=chain, tetramer=active).named("l03b_trmt61b_tetramer_assembly"),
+    Access(pool=chain).named("l03b_free_trmt61b_chain_access"),
+    synthesis(chain, 0.2111803 * U / T, source="Balance 1 U tetramers and free chain loss."),
+    degradation(chain, 0.05 / T, source="Assumed 20 T mean life of an unassembled chain."),
     degradation(active, 0.05 / T, source="Borrow METTL8 mean life of 20 T."),
 )
 # Template sum stays fixed. The methylation extents sum to SAH made here.
 start: dict[Stock, Quantity] = {
+    chain: 0.223607 * U,
     nd1: 0 * U, nd1_marked: 0 * U, nd1_protein: 0 * U,
     **{x: 0 * U for x in cyb}, cyb_protein: 0 * U,
     active: 1 * U, trna: 0 * U, marked: 0 * U, rrna: 0 * U,

@@ -33,7 +33,8 @@ class ElementOccupancy(sites.PromoterBinding):
 
 
 # Owned here: nuclear ZNF536 and the element it occupies. The vacant
-# element keeps its owner and its one policy (rarb2_vacant_access).
+# element keeps its owner (l04_rxra) and its one policy (rarb2_access_3
+# in l07_rarb).
 znf536 = cell.stock(nucleus, "nuclear_znf536", U)
 blocked = cell.stock(nucleus, "rarb2_znf536", U)
 parts: tuple[Component, ...] = (

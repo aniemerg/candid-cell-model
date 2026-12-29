@@ -1,7 +1,7 @@
 """P53804, PMID 20059950. Nuclear disposal of phosphorylated AKT.
 
-Use the existing active T308/S473 AKT1 cohort only. Assume fast nuclear
-sampling within a single effective capture rate. Tagged AKT stays
+Use the nuclear active T308/S473 AKT1 cohort only, delivered by the
+import step in l11_akt_nuclear. Tagged AKT stays
 nuclear, outside the cytosolic kinase pool, until proteasome processing.
 Competent TTC3 abundance includes upstream activation. This avoids
 assuming that every newly delivered TTC3 is immediately licensed.
@@ -12,7 +12,7 @@ its losses along with nuclear states when tracking the initial pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l04_brf1_akt import active as akt
+from runs.contributions.l04_brf1_akt import nuclear_active as akt
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_spop import Tagging, nuclear_donor, nuclear_slots
 from runs.contributions.l09_turnover import Access, Process
