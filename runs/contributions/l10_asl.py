@@ -1,0 +1,53 @@
+"""Cytosolic arginine production shared by ARG1, RARS1 and CASTOR1.
+
+P04424 GO:0004056 and GO:0005829. Human UniProt P04424 describes reversible
+cleavage to arginine and fumarate. Count competent tetramer equivalents.
+Assume free mixing without tissue-specific substrate channeling. Supply
+free tRNA-Arg for a charging comparison. Net cleavage supplies identical
+amounts of arginine and fumarate before downstream use.
+"""
+
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
+)
+from runs.contributions.l06_arg1 import arginine
+from runs.contributions.l12_impdh1 import fumarate
+from runs.expression_inventory import cytosol
+from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
+
+
+class ArgininosuccinateLyase(Component):
+    source = (
+        "Illustrative forward pulse. Assume cleavage on the ARG1 one T "
+        "scale at unit enzyme and 10% reverse request at equal unit inputs. "
+        "This ratio is a scenario assumption, not an equilibrium estimate."
+    )
+    active: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    amino: Stock = reads_amount(U)
+    acid: Stock = reads_amount(U)
+    forward = parameter(1 / (U * T), nonnegative=True)
+    reverse = parameter(0.1 / (U * U * T), nonnegative=True)
+    cleave = cycle(
+        rate=forward * active * substrate,
+        per_cycle=[spend(1, substrate), form(1, amino), form(1, acid)],
+        publish_extent=True,
+    )
+    condense = cycle(
+        rate=reverse * active * amino * acid,
+        per_cycle=[spend(1, amino), spend(1, acid), form(1, substrate)],
+        publish_extent=True,
+    )
+
+
+active = cell.stock(cytosol, "active_asl_tetramer", U)
+substrate = cell.stock(cytosol, "argininosuccinate", U)
+reaction = ArgininosuccinateLyase(active=active, substrate=substrate, amino=arginine, acid=fumarate)
+# One illustrative arginine-equivalent input as in l06_arg1.
+parts: tuple[Component, ...] = (
+    reaction,
+    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+)
+start: dict[Stock, Quantity] = {active: 1 * U, substrate: 1 * U}
