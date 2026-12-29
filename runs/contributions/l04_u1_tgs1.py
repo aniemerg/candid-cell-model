@@ -8,11 +8,10 @@ Ignore competition at the enzyme binding site in this limit. Both
 cohorts still draw on the same donor. Protons implicit.
 
 PMC1630493 motivates retaining somatic basal entry for each cap state.
-In the extra TMG route assume one snurportin per particle with importin
-and Ran buffered, pooling carrier return with delivery. Compare 0.1
-and 1 U supplied carrier at equal l01_smn RNA input. Include di, tri
-and bound in the U1 balance. Sum both transfer extents for SAH. Free
-plus bound snurportin is conserved in this short-interval comparison.
+In the extra TMG route assume one snurportin per particle. Compare 0.1
+and 1 U carrier at matched SMN RNA input. Include di, tri, bound and
+l04_snupn.loaded in U1. Sum both transfer extents for SAH. Import and
+return of snurportin now use explicit receptor pools.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions import l01_smn as smn, l07_tgs1 as tgs
@@ -26,7 +25,7 @@ class U1CapMaturation(Component):
     source = (
         "R-HSA-191784. Borrow 1/T TGS1 turnover, equal substrate weights "
         "and 1 U donor half-response. Assume 1/T capture at unit carrier "
-        "and 0.5 T transit after capture. Reuse SNRPA U1 allocation."
+        "and explicit import after capture. Reuse SNRPA U1 allocation."
     )
     enzyme: Stock = reads_amount(U)
     mono: Stock = reads_amount(U)
@@ -39,7 +38,6 @@ class U1CapMaturation(Component):
     nuclear: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
-    transit = parameter(2 / T, nonnegative=True)
     _hazard = activity * enzyme * donor / (1 * U + donor)
     first = cycle(rate=_hazard * mono, per_cycle=[move(1, mono, di), move(1, donor, spent)],
                   publish_extent=True)
@@ -49,8 +47,6 @@ class U1CapMaturation(Component):
     basal_tri = flow(source=tri, target=nuclear, rate=smn.delivery.transit * tri)
     bind = cycle(rate=capture * carrier * tri,
                  per_cycle=[spend(1, carrier), spend(1, tri), form(1, bound)])
-    deliver = cycle(rate=transit * bound, per_cycle=[move(1, bound, nuclear), form(1, carrier)],
-                    publish_extent=True)
 
 
 di = cell.stock(cytosol, "u1_sm_dimethyl_cap", U)
