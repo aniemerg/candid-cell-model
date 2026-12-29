@@ -68,7 +68,37 @@ route = InitiatorMaturation(enzyme=active, precursor=precursor, marked=marked, l
                             pi=x.phosphate_c, delivered=x.substrate)
 supply = synthesis(active, 0.1 * U / T, source="Assume 1 U steady active complex sites.")
 loss = degradation(active, 0.1 / T, source="Borrow 10 T TRMT1 lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+
+
+class TetramerAssembly(Component):
+    source = (
+        "CPX-6269, PMID 26470919, PMC5372732. A pair of TRMT6:TRMT61A "
+        "heterodimers binds two tRNAs. Add two catalytic site equivalents "
+        "only at tetramer completion. Assume 1 T unit-input pairing and "
+        "1/T fractional dimer use at 1 U. Keep this additional nuclear "
+        "subunit pulse closed before incorporation. Existing supply and "
+        "loss count assembled sites, including their paired TRMT6."
+    )
+    reader: Stock = reads_amount(U)
+    catalytic: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    sites: Stock = reads_amount(U)
+    binding = parameter(1 / (U * T), nonnegative=True)
+    assembly = parameter(0.5 / (U * T), nonnegative=True)
+    associate = cycle(rate=binding * reader * catalytic,
+                      per_cycle=[move(1, reader, pair), spend(1, catalytic)])
+    complete = cycle(rate=assembly * pair * pair,
+                     per_cycle=[move(2, pair, sites)], publish_extent=True)
+
+
+# At fixed TRMT6 and initiator input vary TRMT61A. Each site and
+# each unassembled heterodimer retains one copy of each protein.
+reader = cell.stock(nucleus, "free_trmt6", U)
+catalytic = cell.stock(nucleus, "free_trmt61a", U)
+pair = cell.stock(nucleus, "trmt6_trmt61a_dimer", U)
+assembly = TetramerAssembly(reader=reader, catalytic=catalytic, pair=pair, sites=active)
+parts: tuple[Component, ...] = (route, supply, loss, assembly)
 start: dict[Stock, Quantity] = {
     active: 1 * U, precursor: 0 * U, marked: 0 * U, lost: 0 * U, bound: 0 * U, docked: 0 * U,
+    reader: 0 * U, catalytic: 0 * U, pair: 0 * U,
 }
