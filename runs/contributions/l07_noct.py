@@ -3,8 +3,8 @@
 R-HSA-5663138 and PMID 18587630 support positive CLOCK:BMAL1 action
 at the human NOCT E-box in Huh7 cells. Borrow this dependence only
 for a responsive hepatic context. Select the same phosphorylated
-dimer as BHLHE40. Choose matrix-targeted NOCT (Q9UK39, PMID 31147539).
-Leave alternative cytosolic forms and RNA targets outside this pulse.
+dimer as BHLHE40. Default to matrix-targeted NOCT (Q9UK39, PMID 31147539).
+See l07_noct_cyt for optional partition of delivery. RNA targets remain outside.
 
 Reserve 0.001 U background promoter weight. Compare absent and 0.5 U
 competent CLOCK pair with equal matrix NADP(H) and NADK2. Follow
@@ -19,7 +19,6 @@ from runs.contributions import l03_noct as matrix, transcription as tx, translat
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l07_clock import clock_bmal1
-from runs.contributions.l07_sirt1_expression import SirtSupply
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -30,10 +29,6 @@ class NoctSite(PromoterBinding):
 
 class NoctOutput(MNTTemplate):
     source = "PMID 18587630. Assume one exported transcript per weighted Pol II completion."
-
-
-class NoctSupply(SirtSupply):
-    source = "Assume SIRT1-like induction ceiling of twofold and 0.001 U transcript midpoint."
 
 
 vacant = cell.stock(nucleus, "noct_vacant", U)
@@ -47,5 +42,4 @@ parts: tuple[Component, ...] = (
     NoctOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=bound, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("noct_decay"),
-    NoctSupply(supply=supply.produce, message=message),
 )
