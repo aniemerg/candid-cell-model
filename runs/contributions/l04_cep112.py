@@ -26,8 +26,16 @@ targets = {
                 for suffix in ("_template", "_on_cep112", "_ribosomes", "_new_chain"))
     for name in ("cfap61", "fsip2")
 }
+# The translated CFAP61 chain, exposed so a consumer can import it by
+# name. l02b_cfap61_spoke now takes it onto the competent RSPH3 stalk
+# (UniProt Q8NHU2 makes CFAP61 a radial spoke component), which is the
+# second draw on this pool beside its own loss, so it gets the one
+# finite ceiling of its owner here. The FSIP2 chain still has only its
+# loss and needs no policy.
+cfap61_protein = targets["cfap61"][3]
 parts: tuple[Component, ...] = (
     Access(pool=slots).named("cep112_slot_access"),
+    Access(pool=cfap61_protein).named("cep112_cfap61_chain_access"),
     # Equal 2/(U T) association and 0.5/T release from CapPartner.
     # Generic 1/(U T) initiation and 1/T completion omit length effects.
     *(part for name, (message, occupied, busy, product) in targets.items() for part in (
