@@ -36,6 +36,7 @@ the held stock. Implemented without execution.
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l07_jup import p53
 from runs.contributions.l09_arf import mdm
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
 from runs.nuclear_inventory import cell, nucleus
 
@@ -52,6 +53,8 @@ class TransactivationMasking(InhibitorBinding):
 masked = cell.stock(nucleus, "mdm2_masked_p53_sets", U)
 parts: tuple[Component, ...] = (
     TransactivationMasking(inhibitor=mdm, partner=p53, bound=masked).named("l09_mdm2_p53_masking"),
+    # l09_mdm4_p53 adds MDM4 to the pair beside its release. One policy, published here.
+    Access(pool=masked).named("l09_mdm2_masked_p53_access"),
 )
 # Free MDM2 keeps the policy in l09_casp2 and free p53 sets the one in l09_rnf38.
 start: dict[Stock, Quantity] = {masked: 0 * U}
