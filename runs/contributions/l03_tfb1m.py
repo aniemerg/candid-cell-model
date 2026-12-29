@@ -52,10 +52,24 @@ steps = tuple(
 # Compare equal donor and TFB1M with and without one U of that pool.
 # A 10-fold slower illustrative rate encodes the reported rank only.
 minor = cell.stock(matrix, "tfb2m_available_for_12s", U)
-alternate = HelixTransfer(
+
+
+class MinorTransfer(HelixTransfer):
+    source = "Borrow TFB1M competition with one tenth the turnover, PMID 17031457."
+    minor_rate = parameter(0.1 / T, nonnegative=True)
+    transfer = cycle(
+        rate=minor_rate * HelixTransfer.enzyme * HelixTransfer.donor / (1 * U + HelixTransfer.donor)
+             * HelixTransfer.current / (1 * U + HelixTransfer.current + HelixTransfer.other1
+                                        + HelixTransfer.other2 + HelixTransfer.other3),
+        per_cycle=[move(1, HelixTransfer.current, HelixTransfer.product),
+                   move(1, HelixTransfer.donor, HelixTransfer.spent)], publish_extent=True,
+    )
+
+
+alternate = MinorTransfer(
     enzyme=minor, donor=sam, spent=sah, current=particles[0],
     other1=particles[1], other2=particles[2], other3=particles[3],
-    product=particles[1], turnover=0.1 / T,
+    product=particles[1],
 ).named("tfb2m_first_transfer")
 # PMID 29449567 Data 2 row 4838. Borrow nondividing human hepatocyte
 # protein half-life (mean 24.686 and 25.16 h) for active fraction,
@@ -64,7 +78,6 @@ loss = 0.693147 / (24.923 * 6 * T)
 parts: tuple[Component, ...] = (
     *steps, alternate,
     Access(pool=particles[0]).named("helix45_first_transfer_access"),
-    synthesis(minor, 0 * U / T, source="Optional pool without replacement."),
     degradation(minor, 0.05 / T, source="Assume NSUN4-like 20 T lifetime."),
     synthesis(active, loss * (1 * U), source="Balance unit active TFB1M delivery."),
     degradation(active, loss, source="Hepatocyte half-life proxy above."),
