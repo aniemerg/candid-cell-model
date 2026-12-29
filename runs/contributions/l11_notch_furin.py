@@ -17,7 +17,8 @@ from runs.contributions.l06_cdh1_cleavage import furin
 
 class NotchS1Cleavage(Component):
     source = (
-        "R-HSA-1912372 P09958 on P46531. PMID 9244302 Notch is cleaved "
+        "R-HSA-1912372 for Fringe-modified and R-HSA-1912369 for "
+        "unextended pre-NOTCH, P09958 on P46531. PMID 9244302 Notch is cleaved "
         "in the trans-Golgi and reaches the surface as a heterodimer, "
         "PMID 10075724 and PMID 10935626 event references. Fringe acts "
         "earlier in the Golgi, so cleavage of the unextended form is "
