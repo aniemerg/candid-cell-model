@@ -1,7 +1,7 @@
 """PMID 29274231 resolves a human CPSF160–WDR33 scaffold and
 CPSF30-dependent signal recognition. Model reversible docking of one
 CPSF30 carrying a functional FIP1 complement. PMC9512404 reports two
-FIP1 binding interfaces, l04_fip1l1 tracks the first. The docking
+FIP1 binding interfaces, l04_fip1l1 tracks both. The docking
 order is illustrative. Keep the existing assembled starting cohort.
 
 At matched scaffold pulse compare zero and unit supplemental CPSF30
