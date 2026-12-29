@@ -23,7 +23,7 @@ class PerilipinRecognition(Component):
         "handoff scales from l02_lamp2a. Assume one ATP per effective "
         "AMPK-dependent mark and 1/T marking at unit kinase and ATP. "
         "This does not establish direct phosphorylation. Assume lipid "
-        "exposure upon extraction to the lysosomal receptor."
+        "exposure on extraction before lysosomal receptor binding."
     )
     covered: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
@@ -41,6 +41,11 @@ class PerilipinRecognition(Component):
     post_transfer: Stock = reads_amount(U)
     discharge = parameter(2 / T, nonnegative=True)
     marked: Stock = reads_amount(U)
+    # R-HSA-9613666. Retain HSPA8 during cytosolic transit.
+    # Assume 1 T residence on the droplet after kinase release,
+    # matching receptor encounter at 1 U free LAMP2A.
+    soluble: Stock = reads_amount(U)
+    extraction = parameter(1 / T, nonnegative=True)
     receptor: Stock = reads_amount(U)
     ternary: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
@@ -67,8 +72,11 @@ class PerilipinRecognition(Component):
     dissociate = cycle(rate=discharge * post_transfer,
                        per_cycle=[move(1, post_transfer, marked), form(1, kinase)],
                        publish_extent=True)
-    dock = cycle(rate=capture * marked * receptor,
-                 per_cycle=[move(1, marked, ternary), spend(1, receptor), form(1, exposed)],
+    extract = cycle(rate=extraction * marked,
+                    per_cycle=[move(1, marked, soluble), form(1, exposed)],
+                    publish_extent=True)
+    dock = cycle(rate=capture * soluble * receptor,
+                 per_cycle=[move(1, soluble, ternary), spend(1, receptor)],
                  publish_extent=True)
     recycle = cycle(rate=handoff * ternary,
                     per_cycle=[move(1, ternary, docked), form(1, carrier)])
@@ -79,11 +87,12 @@ bound = cell.stock(cytosol, "droplet_plin2_hspa8_tag", U)
 engaged = cell.stock(cytosol, "droplet_plin2_hspa8_ampk_a2b1g3_tag", U)
 post_transfer = cell.stock(cytosol, "droplet_phospho_plin2_hspa8_ampk_tag", U)
 marked = cell.stock(cytosol, "droplet_phospho_plin2_hspa8_tag", U)
+soluble = cell.stock(cytosol, "soluble_phospho_plin2_hspa8", U)
 ternary = cell.stock(cma.lysosome, "lamp2a_phospho_plin2_hspa8", U)
 docked = cell.stock(cma.lysosome, "lamp2a_phospho_plin2", U)
 route = PerilipinRecognition(
     covered=covered, carrier=cma.hspa8, bound=bound, engaged=engaged, kinase=active, atp=atp_c, adp=adp_c,
-    post_transfer=post_transfer, marked=marked, receptor=cma.receptor, ternary=ternary, docked=docked, exposed=tag,
+    post_transfer=post_transfer, marked=marked, soluble=soluble, receptor=cma.receptor, ternary=ternary, docked=docked, exposed=tag,
 )
 parts: tuple[Component, ...] = (
     Access(pool=engaged).named("plin2_ampk_access"),
@@ -92,4 +101,4 @@ parts: tuple[Component, ...] = (
 )
 # Compare auxilin-driven uncoating and PNPLA2 product at fixed free TAG.
 # Covered, bound, engaged, post_transfer and marked retain lipid. Ternary and docked hold LAMP2A.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (covered, bound, engaged, post_transfer, marked, ternary, docked)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (covered, bound, engaged, post_transfer, marked, soluble, ternary, docked)}
