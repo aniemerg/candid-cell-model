@@ -67,6 +67,9 @@ start: dict[Stock, Quantity] = {aebp2: 0 * U, active: 0 * U, me1: 0 * U, me2: 0 
 exchange = AebpExchange(factor=aebp2, original=bound2, active=active, phf19=specific2)
 parts: tuple[Component, ...] = (
     exchange, RemodelerAccess(pool=aebp2).named("aebp2_access"),
+    # AEBP2 exchange here and the DNMT3A carrier of l04_prc2_dnmt3a both
+    # draw the assembled core, so its one policy sits here with the owner.
+    RemodelerAccess(pool=active).named("ezh2_core_aebp2_access"),
     pt.synthesis(aebp2, 0 * U / T, source="Optional stimulatory accessory pool."),
     pt.degradation(aebp2, 0.05 / T, source="Assume free lifetime of 20 T as for GBAF."),
     *(AebpTransfer(
