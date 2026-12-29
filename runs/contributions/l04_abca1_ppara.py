@@ -73,6 +73,8 @@ parts: tuple[Component, ...] = (
                     held=repressed).named("l04_abca1_lxr_ncor1_hold"),
     Access(pool=site).named("l04_abca1_gene_access"),
     Access(pool=bound).named("l04_abca1_ppara_access"),
+    # The held gene is drawn by its own release and by oxysterol binding in l07_abca1_lxr_ligand.
+    Access(pool=repressed).named("l04_abca1_lxr_ncor1_access"),
     Coactivation(reader=ncoa1, free=bound, bound=active).named("l04_abca1_coactivate"),
     AbcaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=active, message=message).named("l04_abca1_induced_output"),
