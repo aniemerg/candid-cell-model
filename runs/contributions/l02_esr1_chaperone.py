@@ -63,5 +63,8 @@ parts: tuple[Component, ...] = (
     # Chaperone loading and the loss in l07_tfap2a_esr1 both draw on
     # unliganded receptor. Its one policy sits here with the owner.
     Access(pool=receptor).named("unliganded_esr1_access"),
+    # Dimerisation here and the DNAAF4 capture of l02b_dnaaf4_esr1 both
+    # spend the liganded monomer. One policy, here with its owner.
+    Access(pool=released).named("esr1_e2_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
