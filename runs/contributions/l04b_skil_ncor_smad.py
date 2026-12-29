@@ -29,30 +29,41 @@ complex from plain SKI binding. The SMAD2:SMAD4 member of the input set
 is left to l07_rbpms; the substrate here is the SMAD3:SMAD4 trimer of
 l07_smad7_pai, which is the form the SKI/SnoN papers assay on SMAD3.
 
+What is reused. Free SnoN already exists as l12_skil.snon (free_skil),
+which holds SnoN on the SMAD2 reporter pair of l07_rbpms, and that
+module already tags it, delivers tagged_skil to the nuclear proteasome
+and counts peptide equivalents. This module declares no SKIL pool, no
+supply and no loss of its own: it draws on that free pool and hands
+committed SnoN back to the same tagged_skil stock, so the two SMAD
+complexes compete for one SnoN pool and share one disposal route.
+
 What is accounted for. One SKIL per trimer, one NCOR1 per bound trimer,
 and one ubiquitin package per committed SKIL. The trimer is returned
 intact when SKIL detaches or is committed, keeping its one SMAD4 and
 four phosphates, and NCOR1 is returned intact when it unloads. Only
 SKIL leaves as material: committed SKIL carries one nuclear ubiquitin
-donor equivalent from l09_spop into the shared nuclear proteasome of
-l09_spop.nuclear_slots and comes out as peptide equivalents, so nuclear
-proteasome capacity is the shared quantity this spends. NCOR1 is
+donor equivalent from l09_spop into the shared nuclear proteasome, so
+nuclear proteasome capacity is the shared quantity this spends. NCOR1 is
 sequestered, never consumed.
 
-What the fixed and effective terms absorb. `commit` is an effective
-second-order rate standing in for the nuclear SMAD2-SMURF2 ligase
-complex of PMID 11389444 and the APC/C route reported for SnoN, neither
-of which has a nuclear abundance in this cell; the obvious replacement
-is a nuclear SMURF2 stock with its own owner. The constant SKIL supply
-absorbs TGF-beta-induced SKIL transcription, the second half of the
-negative feedback in PMID 10531062, which no gene model here provides;
-1 U steady SKIL is illustrative, not measured. Because the commit step
-runs off the SMAD-bound complex only, free SKIL is lost no faster than
-its basal turnover until a trimer appears, which is the direction the
-SMAD2/3-to-SKI/SKIL ratio dependence in the Reactome summary describes.
+What the effective term absorbs. `commit` is an effective second-order
+rate standing in for the ligase step itself: the nuclear SMAD2-SMURF2
+complex of PMID 11389444 and the RNF111 route of PMID 17510063, neither
+of which is read here, so no ligase abundance limits it yet. Free SnoN
+is a scenario input that starts empty with its owner, as free SKI and
+free NCOR1 do, so this route is silent until a run supplies it; delayed
+TGF-beta-induced SKIL transcription, the second half of the negative
+feedback in PMID 10531062, is excluded over an early pulse as in
+l12_skil. Because the commit step runs off the SMAD-bound complex only,
+free SnoN is not drawn down faster until a trimer appears, which is the
+direction the SMAD2/3-to-SKI/SKIL ratio dependence in the Reactome
+summary describes.
 
-Which free partner becomes limiting, and who sees it. Free NCOR1
-(l10_ppara.available_ncor1) is the shared one: l07_setd5, l04_rbpj_ncor,
+Which free partner becomes limiting, and who sees it. Free SnoN is now
+shared: l12_skil silences the SMAD2 reporter pair with it, so SnoN held
+on the SMAD3:SMAD4 trimer here is SnoN that cannot silence the reporter,
+and committed SnoN leaves through the same tagged pool. Free NCOR1
+(l10_ppara.available_ncor1) is the other shared one: l07_setd5, l04_rbpj_ncor,
 l04_nicd1_import, l07_nr1d1, l07_thap7, l07_runx1t1, l04_abca1_ppara and
 the PPARA mask in l10_ppara all draw on the same pool, so every one of
 those repression steps sees less NCOR1 while this complex holds it. That
@@ -64,18 +75,17 @@ in l07_smad7_pai and l07_ski_smad7, to the CDK8/9 linker mark in
 l09_smad_linker, to PARP1 in l07_parp1_smad, and to the PPM1A reset in
 l07_smad3_reset, so SERPINE1 and SMAD7 message both fall.
 
-Compare an equal TGFBR1 pulse with SKIL supply on and off, and at zero
-against positive NCOR1, following serpine1_smad3_smad4, smad7_mrna,
-free nuclear proteasome capacity and skil_peptide_equivalents. Implemented
-and parsed only, not run.
+Compare an equal TGFBR1 pulse with free SnoN present and absent, and at
+zero against positive NCOR1, following serpine1_smad3_smad4, smad7_mrna,
+smad_reporter_skil, free nuclear proteasome capacity and
+skil_peptide_equivalents. Implemented and parsed only, not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l09_spop as n, l09_turnover as p
 from runs.contributions.l07_smad7_pai import trimer
-from runs.contributions.l09_erad import Delivery
 from runs.contributions.l10_ppara import ncor
+from runs.contributions.l12_skil import snon, tagged
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
 
 
 class SkilRepression(Component):
@@ -111,24 +121,18 @@ class SkilRepression(Component):
                 publish_extent=True)
 
 
-skil, held, loaded, tagged, occupied, products = tuple(cell.stock(nucleus, key, U) for key in (
-    "free_skil", "smad3_smad4_skil", "smad3_smad4_skil_ncor1",
-    "tagged_skil", "proteasome_skil", "skil_peptide_equivalents",
+held, loaded = (cell.stock(nucleus, key, U) for key in (
+    "smad3_smad4_skil", "smad3_smad4_skil_ncor1",
 ))
-# The trimer, NCOR1, the nuclear donor and the nuclear proteasome each
-# carry one policy with their owners. Free SKIL is drawn by its own loss
-# and by binding, and the bound complex by three draws, so the policies
-# for the two stocks declared here are published here with them.
+# Free SnoN, tagged SnoN and the nuclear proteasome belong to l12_skil,
+# the trimer to l07_smad7_pai, NCOR1 to l10_ppara and the donor packages
+# to l09_spop; each keeps the one policy published with its owner, and
+# the free SnoN policy is added there for the second draw this adds. The
+# bound complex is declared here and has three draws, so its policy is
+# published here with it.
 parts: tuple[Component, ...] = (
-    SkilRepression(skil=skil, trimer=trimer, held=held, ncor=ncor, loaded=loaded,
+    SkilRepression(skil=snon, trimer=trimer, held=held, ncor=ncor, loaded=loaded,
                    donor=n.nuclear_donor, tagged=tagged).named("l04b_skil_smad_repression"),
-    Delivery(extracted=tagged, available=n.nuclear_slots, occupied=occupied).named("l04b_deliver_skil"),
-    p.Process(bound=occupied, free=n.nuclear_slots, products=products).named("l04b_process_skil"),
-    p.Access(pool=skil).named("l04b_free_skil_access"),
     p.Access(pool=held).named("l04b_smad3_smad4_skil_access"),
-    synthesis(skil, 0.05 * U / T, source="Assume balanced nuclear supply at 1 U before stimulation."),
-    degradation(skil, 0.05 / T, source="Assume a 20 T basal lifetime, as for other nuclear regulators here."),
 )
-start: dict[Stock, Quantity] = {
-    skil: 1 * U, held: 0 * U, loaded: 0 * U, tagged: 0 * U, occupied: 0 * U, products: 0 * U,
-}
+start: dict[Stock, Quantity] = {held: 0 * U, loaded: 0 * U}
