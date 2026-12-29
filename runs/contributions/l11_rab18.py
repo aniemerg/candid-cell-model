@@ -30,6 +30,7 @@ class DropletContact(Component):
     )
     gef: Stock = reads_amount(U)
     complexed: Stock = reads_amount(U)
+    recruited: Stock = reads_amount(U)
     off: Stock = reads_amount(U)
     on: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -40,14 +41,24 @@ class DropletContact(Component):
     exchange = parameter(2 / (U * T), nonnegative=True)
     rebind = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(3 / T, nonnegative=True)
+    retention = share(recruited, capacity=limit * recruited, grant=proportional)
+    recruitment = parameter(1 / (U * T), nonnegative=True)
+    escape = parameter(0.5 / T, nonnegative=True)
+    displacement = parameter(2 / T, nonnegative=True)
     use = share(gef, capacity=limit * gef, grant=proportional)
     choice = share(complexed, capacity=limit * complexed, grant=proportional)
     hydrolysis = parameter(0.25 / T, nonnegative=True)
     transit = parameter(0.2 / (U * T), nonnegative=True)
-    strip = cycle(rate=exchange * gef * off,
-                  per_cycle=[move(1, off, complexed), spend(1, gef), form(1, displaced)])
+    # R-HSA-8850040 specifies cytosolic GDP-Rab18 despite the title typo.
+    # Count one heterodimer plus GDP-Rab18 in recruited. Assume buffered
+    # chaperone release, GDI2-like unit encounter and 2 T escape.
+    recruit = cycle(rate=recruitment * gef * off,
+                    per_cycle=[move(1, off, recruited), spend(1, gef)], publish_extent=True)
+    detach = cycle(rate=escape * recruited, per_cycle=[move(1, recruited, off), form(1, gef)])
+    strip = cycle(rate=displacement * recruited,
+                  per_cycle=[move(1, recruited, complexed), form(1, displaced)])
     abort = cycle(rate=rebind * complexed * displaced,
-                  per_cycle=[move(1, complexed, off), form(1, gef), spend(1, displaced)])
+                  per_cycle=[move(1, complexed, recruited), spend(1, displaced)])
     load = cycle(rate=exchange * complexed * donor,
                  per_cycle=[move(1, complexed, on), form(1, gef), spend(1, donor)], publish_extent=True)
     reset = cycle(rate=hydrolysis * on, per_cycle=[move(1, on, off), form(1, pi)])
@@ -55,11 +66,12 @@ class DropletContact(Component):
                     rate=transit * on * source_tag, publish_total=True)
 
 
+recruited = cell.stock(cytosol, "er_rab18_gdp_rab3gap1_2", U)
 complexed = cell.stock(cytosol, "empty_rab18_rab3gap1_2", U)
 inactive = cell.stock(cytosol, "rab18_gdp", U)
 active = cell.stock(cytosol, "droplet_rab18_gtp", U)
 parts: tuple[Component, ...] = (
-    DropletContact(gef=rab3gap, complexed=complexed, off=inactive, on=active, donor=gtp, displaced=gdp,
+    DropletContact(gef=rab3gap, recruited=recruited, complexed=complexed, off=inactive, on=active, donor=gtp, displaced=gdp,
                    pi=phosphate_c, source_tag=er, target_tag=droplet),
 )
-start: dict[Stock, Quantity] = {complexed: 0 * U, inactive: 0 * U, active: 0 * U}
+start: dict[Stock, Quantity] = {recruited: 0 * U, complexed: 0 * U, inactive: 0 * U, active: 0 * U}
