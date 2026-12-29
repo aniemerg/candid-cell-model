@@ -1,7 +1,12 @@
 """Human-GEM MAR00757 supplies the C16 to C8 net carbon balance.
 Resolve intermediates instead of duplicating the VLCAD and MCAD
 steps. R-HSA-77285 and R-HSA-77310 support LCAD as a conditional
-C14 and C12 route, with trifunctional protein replacing ECHS1 and
+C14 and C12 route. Human-GEM MAR03121 and PMC6597861
+(HepG2 palmitoyl-CoA activity and recombinant human LCAD,
+25 micromolar C16 donor) motivate a C16 contribution. Use
+the same dilute coefficient without inferring human isoform
+fractions from those assays. Assume complete ETF transfer,
+ with trifunctional protein replacing ECHS1 and
 HADH at C14 and C16. Use bound FAD with ETF rather than a free
 FADH2 pool. Ignore alternative chain-length preferences.
 """
@@ -9,7 +14,7 @@ FADH2 pool. Ignore alternative chain-length preferences.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l03_acads as ref
 from runs.contributions.l03_c10 import c10, sites
-from runs.contributions.l03_slc25a20 import enoyl as c16_enoyl
+from runs.contributions.l03_slc25a20 import acyl_m, enoyl as c16_enoyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -58,13 +63,12 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (lcad, c14, c12, c14_enoyl, c12_enoyl)}
 for size, donor, enoyl, shorter in (
-    (16, None, c16_enoyl, c14), (14, c14, c14_enoyl, c12), (12, c12, c12_enoyl, c10),
+    (16, acyl_m, c16_enoyl, c14), (14, c14, c14_enoyl, c12), (12, c12, c12_enoyl, c10),
 ):
     hydroxy = cell.stock(matrix, f"hydroxy_c{size}_coa_3s", U)
     keto = cell.stock(matrix, f"oxo_c{size}_coa_3", U)
     start.update({hydroxy: 0 * U, keto: 0 * U})
-    if donor is not None:
-        parts += (LcadEntry(active=lcad, donor=donor, enoyl=enoyl, oxidized=ref.oxidized,
+    parts += (LcadEntry(active=lcad, donor=donor, enoyl=enoyl, oxidized=ref.oxidized,
                             radical=ref.radical).named(f"lcad_c{size}"),)
     middle = (
         LongHydroxyTransfer(enzyme=sites, enoyl=enoyl, hydroxy=hydroxy,
@@ -77,6 +81,7 @@ for size, donor, enoyl, shorter in (
         middle.named(f"matrix_c{size}_middle"),
         LongSplit(enzyme=sites, c8=keto, free=ref.coa, c6=shorter, c2=ref.acetyl_coa).named(f"hadhb_c{size}"),
     )
-# At equal CPT2 input vary LCAD. A complete C16 to C8 passage
+# At equal CPT2 input vary LCAD. Its first reaction competes
+# with reverse CPT2 and VLCAD and supplies the same HADHA pool. A complete C16 to C8 passage
 # consumes four free CoA, yields four acetyl-CoA and four NADH
 # and transfers eight electrons to ETF across four dehydrogenases.
