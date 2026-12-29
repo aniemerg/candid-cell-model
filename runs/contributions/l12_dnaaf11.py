@@ -16,7 +16,7 @@ class DyneinHandoff(Component):
         "Use fully occupied dimers supplied by l12_fkbp8 "
         "and one preformed DNAAF11:ZMYND10 pair per encounter. Assume 1 T "
         "encounter and residence at unit inputs. Only mobile HSP90AA1 "
-        "undergoes FBXL6 tagging and retirement. No ATPase step modeled."
+        "undergoes FBXL6 tagging and retirement. Hydrolysis competes in l12_hsp90."
     )
     paired: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
