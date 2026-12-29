@@ -13,8 +13,9 @@ from runs.contributions.l11_p24 import cargo as p24
 
 class NotchExportRestraint(Component):
     source = (
-        "R-HSA-1912382 P46531 heterodimer with Q15363 TMED2 as negative "
-        "regulator. PMID 10366590 loss of the C. elegans p24 protein "
+        "R-HSA-1912382 for the unextended and R-HSA-1912379 for the "
+        "Fringe-modified P46531 heterodimer, Q15363 TMED2 as negative "
+        "regulator of both. PMID 10366590 loss of the C. elegans p24 protein "
         "SEL-9 raises surface accumulation and activity of LIN-12 and "
         "GLP-1, studied mainly with mutant receptors. PMID 9244302 and "
         "PMID 11135303 event references. Borrow the sign only for "
