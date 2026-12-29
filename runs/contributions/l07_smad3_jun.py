@@ -30,6 +30,7 @@ from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l05_notch4_ap1 import pair as ap1
+from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_smad7_pai import trimer
 from runs.contributions.l09_cop1 import client as jun
 from runs.expression_inventory import cytosol
@@ -67,6 +68,8 @@ parts: tuple[Component, ...] = (
               available=occupied, message=message).named("l07_jun_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07_jun_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=jun).named("l07_translate_jun"),
+    # Joint SMAD and AP-1 occupancy here and phospho-c-Jun (l04_jnk_nuclear) both draw the promoter.
+    RemodelerAccess(pool=site).named("l07_jun_promoter_access"),
 )
 # Borrow the 0.001 U template weight of other single promoters.
 start: dict[Stock, Quantity] = {site: 0.001 * U, occupied: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U}
