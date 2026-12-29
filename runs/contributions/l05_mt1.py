@@ -17,11 +17,17 @@ from runs.contributions.l01_galr3 import GalR3Exchange, active, resting, gtp, gd
 from runs.contributions.l09_turnover import Access
 
 
+class MT1Exchange(GalR3Exchange):
+    source = (
+        "MTNR1A P48039. Assume a closed surface cohort and use Gi2 "
+        "as a Gi family representative. Borrow GALR3 effective 1 U "
+        "half occupancy and 1 T dwell with no affinity conversion."
+    )
+
+
 class MelatoninPassage(Component):
     source = __doc__
     outside: Stock = reads_amount(U)
-    receptor: Stock = reads_amount(U)
-    held: Stock = reads_amount(U)
     melatonin: Stock = reads_amount(U)
     permeability = parameter(2 / T, nonnegative=True)
     secrete = flow(source=melatonin, target=outside, rate=permeability * melatonin,
@@ -34,13 +40,12 @@ receptor = cell.stock(cytosol, "surface_mtnr1a", U)
 held = cell.stock(cytosol, "melatonin_mt1", U)
 reaction = MelatoninPassage(
     outside=outside,
-    receptor=receptor,
-    held=held,
     melatonin=melatonin,
 )
-parts: tuple[Component, ...] = (reaction, 
+parts: tuple[Component, ...] = (
+    reaction,
     Access(pool=outside).named("outside_melatonin_access"),
-    GalR3Exchange(ligand=outside, receptor=receptor, complex_=held,
+    MT1Exchange(ligand=outside, receptor=receptor, complex_=held,
                   inactive=resting, switched=active, donor=gtp, displaced=gdp).named("mt1_gi2"),
 )
 start: dict[Stock, Quantity] = {
