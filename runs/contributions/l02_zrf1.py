@@ -7,6 +7,7 @@ cytosolic ZRF1 pulse with rapid nuclear equilibration of the product.
 Do not equate the mark with nuclear import or cell state commitment.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l02_dnajc2 import mobile as free
 from runs.contributions.l05_bdnf_s6 import active
 from runs.contributions.l06_mir24 import message
 from runs.contributions.l06_s6k1_series import AdditionalSite
@@ -33,7 +34,6 @@ class P16Response(Component):
                     per_cycle=[move(1, reserve, transcript)], publish_extent=True)
 
 
-free = cell.stock(cytosol, "responsive_zrf1", U)
 marked = cell.stock(cytosol, "responsive_zrf1_pser47", U)
 reserve = cell.stock(nucleus, "inducible_p16ink4a_transcription_allotment", U)
 parts: tuple[Component, ...] = (
@@ -42,4 +42,4 @@ parts: tuple[Component, ...] = (
 )
 # Vary S6K1 with matched miR-24. Compare new p16. Free plus marked
 # is fixed. Reserve plus free, engaged and miR-bound messages is fixed.
-start: dict[Stock, Quantity] = {free: 0 * U, marked: 0 * U, reserve: 0 * U}
+start: dict[Stock, Quantity] = {marked: 0 * U, reserve: 0 * U}
