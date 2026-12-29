@@ -30,7 +30,10 @@ class BranchedChainOxidation(Component):
     nad: Stock = reads_amount(U)
     nadh: Stock = reads_amount(U)
     co2: Stock = reads_amount(U)
-    turnover = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    # PMID 3593587 gives KIC 0.61 against KIV 0.86 at equal Km on purified
+    # human liver BCKDH, so scale this lumped turnover by 0.709, as
+    # l03_matrix_kic scales the matrix KIC branch. See l03_bckdha.
+    turnover = parameter(0.709 * 0.5 / (U * U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(kic, capacity=ceiling * kic, grant=proportional)
     oxidize = cycle(
