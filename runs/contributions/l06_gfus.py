@@ -1,13 +1,14 @@
 """Follow a cytosolic GDP-keto sugar pulse before Golgi transport.
 
 Compare release rates at equal active sites. Follow free GDP-fucose
-and the competing TXNRD1 reaction. Sum precursor, bound product and free
+and the competing TXNRD1 reaction. Sum precursor, bound product, ER and transferred fucose and free
 donor. Count bound enzyme in the GFUS balance. No glycan incorporation
 is inferred from cytosolic donor availability.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l12_gmds import keto as precursor, fucose as donor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -46,8 +47,6 @@ class FucoseSynthesis(Component):
 
 active = cell.stock(cytosol, "active_gfus", U)
 occupied = cell.stock(cytosol, "gfus_bound_gdp_fucose", U)
-precursor = cell.stock(cytosol, "gdp_4_keto_6_deoxymannose", U)
-donor = cell.stock(cytosol, "gdp_fucose", U)
 reaction = FucoseSynthesis(enzyme=active, occupied=occupied, precursor=precursor, donor=donor,
                            reduced=nadph, oxidized=nadp)
 parts: tuple[Component, ...] = (
@@ -56,4 +55,4 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume slow replacement relative to release."),
 )
 # Pulse precursor and NADPH explicitly into initially empty product pools.
-start: dict[Stock, Quantity] = {active: 0.25 * U, occupied: 0 * U, precursor: 0 * U, donor: 0 * U}
+start: dict[Stock, Quantity] = {active: 0.25 * U, occupied: 0 * U}
