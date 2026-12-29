@@ -10,7 +10,7 @@ Assume both minor RNA cohorts are eligible, pooling 3' processing after
 joining, before export. R-HSA-9970294 and PMID 29276085 motivate
 a tandem PAS comparison. Assume the basal term uses a proximal site
 and CFIm favors a distal site. Preserve the total hazard and pool
-upstream products with the same methyl state for PAPOLA. Site choice
+products of the same methyl state after tail release. Site choice
 is recorded in distinct downstream fragments. Do not assume an effect
 on protein identity or mRNA stability. XRN2 consumes exposed fragments
 (Eaton et al. 2018), using the nuclear enzyme from ITS2 processing.
@@ -40,14 +40,9 @@ class EndProcessing(Component):
     factor: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
-    proximal: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
-    basal = parameter(1 / (U * T), nonnegative=True)
     extra = parameter(2 / (U * T), nonnegative=True)
-    short = cycle(
-        rate=basal * enzyme * precursor,
-        per_cycle=[spend(1, precursor), form(1, ready), form(1, proximal)], publish_extent=True,
-    )
+    # The basal exit and its bound CPA now reside in l04_proximal.
     cleave = cycle(
         rate=extra * factor / (factor + 1 * U) * enzyme * precursor,
         per_cycle=[spend(1, precursor), form(1, ready), form(1, fragment)], publish_extent=True,
@@ -64,10 +59,10 @@ fragment = cell.stock(nucleus, "minor_downstream_fragments", U)
 plain_cut = cell.stock(nucleus, "minor_plain_cleaved", U)
 marked_cut = cell.stock(nucleus, "minor_m6a_cleaved", U)
 plain = EndProcessing(
-    enzyme=complete, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment, proximal=proximal,
+    enzyme=complete, factor=cfim, precursor=minor.joined, ready=plain_cut, fragment=fragment,
 ).named("plain_end_processing")
 marked = EndProcessing(
-    enzyme=complete, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment, proximal=proximal,
+    enzyme=complete, factor=cfim, precursor=wmm.tagged, ready=marked_cut, fragment=fragment,
 ).named("marked_end_processing")
 parts: tuple[Component, ...] = (
     plain, marked, Access(pool=wmm.tagged).named("marked_pas_access"),
