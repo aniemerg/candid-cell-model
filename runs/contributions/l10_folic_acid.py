@@ -1,12 +1,14 @@
-"""Human-GEM MAR04654, buffered proton. One oxidized folate enters
+"""Human-GEM MAR04654 and MAR04655, buffered proton. One oxidized folate enters
 the same DHF stock that TYMS supplies. Compare recovery through DHFR
 and diversion into FPGS tails at fixed NADH supply. Each net entry
-oxidizes one NADH before the distinct NADPH-dependent THF recovery.
+oxidizes one NADH or NADPH. With the latter, passage from folic acid
+through DHF to THF costs two NADPH, competing with TXNRD1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_mthfr import dhf
 from runs.contributions.l05_dhfr import active
+from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -35,7 +37,12 @@ class FolateEntry(Component):
 
 
 folate = cell.stock(cytosol, "folic_acid", U)
+# PMC2730961 directly measures the NADPH case. Use the inherited
+# dilute scaling for competition through substrate availability.
+phosphorylated = FolateEntry(enzyme=active, acid=folate, di=dhf,
+                             reduced=nadph, oxidized=nadp).named("nadph_folate_entry")
 parts: tuple[Component, ...] = (
     FolateEntry(enzyme=active, acid=folate, di=dhf, reduced=nadh, oxidized=nad),
+    phosphorylated,
 )
 start: dict[Stock, Quantity] = {folate: 0 * U}
