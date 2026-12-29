@@ -11,13 +11,15 @@ is counted once across acid, peroxides, alcohol, epoxide and diols.
 
 Free DHA starts empty and has no modeled source. Release from sn-2 DHA
 phospholipid is absent, so the route is a conditional pulse like the
-ALOX12 cohort itself. Implemented and parse-checked only. Not run.
+ALOX12 cohort itself. l11_alox12 owns the free DHA stock, its start and
+its policy, because its arachidonate law reads DHA as the competing
+substrate of the same site. Implemented and parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l05_ephx2 import active as ephx2
 from runs.contributions.l06_alox15 import gpx1, gsh, gssg, oxygen
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l11_alox12 import acid as arachidonate, enzyme as alox12
+from runs.contributions.l11_alox12 import acid as arachidonate, dha, enzyme as alox12
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -73,10 +75,10 @@ class MaresinEpoxideRoute(Component):
     hydration = parameter(1 / T, nonnegative=True)
     half_epoxide = parameter(1 * U, within=(0.001, 1000))
     opening = parameter(1 / T, nonnegative=True)
-    # The older arachidonate law in l11_alox12 does not yet see DHA at the
-    # shared site. The omitted term is small while free DHA stays well below
-    # 1 U. Dalli 2013 also report about 60% less arachidonate conversion with
-    # the epoxide. Its mechanism is unresolved and is not represented.
+    # The arachidonate law in l11_alox12 carries the matching DHA term, so
+    # each acid slows the other at the shared site. Dalli 2013 also report
+    # about 60% less arachidonate conversion with the epoxide. Its mechanism
+    # is unresolved and is not represented.
     oxygenation = activity * enzyme * gas * acid / (half_site + acid + competitor)
     oxidize = cycle(
         rate=main_share * oxygenation,
@@ -106,7 +108,6 @@ class MaresinEpoxideRoute(Component):
     )
 
 
-dha = cell.stock(cytosol, "free_docosahexaenoate", U)
 hpdha = cell.stock(cytosol, "free_14s_hpdha", U)
 minor = cell.stock(cytosol, "alox12_minor_hpdha_isomers", U)
 hdha = cell.stock(cytosol, "free_14s_hdha", U)
@@ -123,11 +124,10 @@ route = MaresinEpoxideRoute(
 # no competition with LPA is added. Policies here are for later co-users.
 parts: tuple[Component, ...] = (
     route,
-    Access(pool=dha).named("l10_free_dha_access"),
     Access(pool=hpdha).named("l10_14s_hpdha_access"),
     Access(pool=epoxide).named("l10_13s_14s_epoxy_maresin_access"),
 )
 start: dict[Stock, Quantity] = {
-    dha: 0 * U, hpdha: 0 * U, minor: 0 * U, hdha: 0 * U,
+    hpdha: 0 * U, minor: 0 * U, hdha: 0 * U,
     epoxide: 0 * U, maresin2: 0 * U, opened: 0 * U,
 }
