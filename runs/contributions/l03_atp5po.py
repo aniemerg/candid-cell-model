@@ -29,6 +29,7 @@ free, held, retired, rest = (
 )
 # Borrow P5CS reversible capture, assuming similar exposure. Only
 # returned OSCP can be recruited again. Count one per reserved set.
+# l03_atp5f1c forms the partner set from a central stalk and b, d, F6.
 parts: tuple[Component, ...] = (
     LonCapture(protease=lon, client=free, held=held, retired=retired,
                atp=atp_m, adp=adp_m, pi=phosphate).named("lon_atp5po"),
