@@ -45,5 +45,6 @@ parts: tuple[Component, ...] = (
     ChannelAssembly(pex2=pex2, pex10=pex10, pex12=pex12, channel=channel, dock=dock, site=available).named("pex12_channelassembly"),
     Access(pool=channel).named("pex_ring_channel_access"),
 )
-# Stable structural subunits over a short assembly pulse.
-start: dict[Stock, Quantity] = {s: 0 * U for s in (pex2, pex10, pex12, channel, dock)}
+# PEX10 and PEX12 are stable over a short assembly pulse. Free PEX2 turns
+# over in l09_pex2_redox and starts at its supply balance there.
+start: dict[Stock, Quantity] = {pex2: 0.1 * U, **{s: 0 * U for s in (pex10, pex12, channel, dock)}}
