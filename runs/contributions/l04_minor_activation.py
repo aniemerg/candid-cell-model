@@ -17,8 +17,13 @@ Borrow one ATP per productive rearrangement and the 1 T delay at
 unit ATP and DHX38 from l12_dhx38. Compare 0.1 and 1 U shared
 DHX38, counting branched RNA before joined product enters WMM.
 Assume 0.5 T each for branching and ligation. Count one U12 intron.
-Each RNA
-equivalent becomes one joined exon product and separately one intron
+R-HSA-75083. Bai et al. identify WDR25 and FAM204A orienting
+the U12 duplex for 3-prime splice-site docking. Count one of each
+per docked particle, released on ligation. Compare 0.1 and 1 U
+WDR25 with matched FAM204A and follow joined RNA reaching CPSF6.
+Include docked in both protein and RNA balances. Assume a 0.5 T
+docking interval at unit factors. The second transesterification
+uses no extra ATP. Each RNA becomes one joined product and one intron
 equivalent. The two counters do not represent equal nucleotide masses.
 """
 
@@ -40,11 +45,15 @@ class MinorActivation(Component):
     phosphate: Stock = reads_amount(U)
     branched: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
+    wdr25: Stock = reads_amount(U)
+    fam204a: Stock = reads_amount(U)
+    docked: Stock = reads_amount(U)
     joined: Stock = reads_amount(U)
     intron: Stock = reads_amount(U)
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
     branching = parameter(2 / T, nonnegative=True)
     exchange = parameter(1 / (U * U * T), nonnegative=True)
+    positioning = parameter(2 / (U * U * T), nonnegative=True)
     completion = parameter(2 / T, nonnegative=True)
     prime = cycle(
         rate=remodeling * enzyme * activated * atp,
@@ -57,9 +66,15 @@ class MinorActivation(Component):
         per_cycle=[spend(1, branched), spend(1, atp), form(1, ready),
                    form(1, adp), form(1, phosphate)], publish_extent=True,
     )
+    dock = cycle(
+        rate=positioning * ready * wdr25 * fam204a,
+        per_cycle=[spend(1, ready), spend(1, wdr25), spend(1, fam204a), form(1, docked)],
+        publish_extent=True,
+    )
     excise = cycle(
-        rate=completion * ready,
-        per_cycle=[spend(1, ready), form(1, joined), form(1, intron)],
+        rate=completion * docked,
+        per_cycle=[spend(1, docked), form(1, joined), form(1, intron),
+                   form(1, wdr25), form(1, fam204a)],
         publish_extent=True,
     )
 
@@ -67,13 +82,20 @@ class MinorActivation(Component):
 competent = cell.stock(nucleus, "minor_primed_rna", U)
 branched = cell.stock(nucleus, "minor_c_branched_rna", U)
 ready = cell.stock(nucleus, "minor_c_star_rna", U)
+wdr25 = cell.stock(nucleus, "available_wdr25", U)
+fam204a = cell.stock(nucleus, "available_fam204a", U)
+docked = cell.stock(nucleus, "minor_wdr25_fam204a_docked", U)
 joined = cell.stock(nucleus, "minor_joined_rna", U)
 intron = cell.stock(nucleus, "minor_intron_lariat", U)
 activation = MinorActivation(
     activated=minor.activated, enzyme=major.dhx16, atp=energy.atp_c, adp=energy.adp_c,
     helicase=dhx38, phosphate=phosphate_c, branched=branched, ready=ready,
+    wdr25=wdr25, fam204a=fam204a, docked=docked,
     competent=competent, joined=joined, intron=intron,
 )
 parts: tuple[Component, ...] = (activation,)
 # No prior products in the tracked background cohort.
-start: dict[Stock, Quantity] = {competent: 0 * U, branched: 0 * U, ready: 0 * U, joined: 0 * U, intron: 0 * U}
+start: dict[Stock, Quantity] = {
+    competent: 0 * U, branched: 0 * U, ready: 0 * U, joined: 0 * U, intron: 0 * U,
+    wdr25: 1 * U, fam204a: 1 * U, docked: 0 * U,
+}
