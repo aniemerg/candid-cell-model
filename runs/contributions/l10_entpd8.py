@@ -12,7 +12,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l06_p2rx1 import atp
 from runs.contributions.l06_plpp3 import phosphate
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_nt5e import amp
+from runs.contributions.l10_nt5e import amp, dtmp
 from runs.contributions.l11_entpd2 import adp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -29,12 +29,32 @@ class SurfaceNtpdaseEight(Component):
     tri: Stock = reads_amount(U)
     di: Stock = reads_amount(U)
     mono: Stock = reads_amount(U)
+    t3: Stock = reads_amount(U)
+    t2: Stock = reads_amount(U)
+    t1: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     first_rate = parameter(1 / T, nonnegative=True)
     second_rate = parameter(0.4 / T, nonnegative=True)
     _a = tri / (0.226 * U)
     _b = di / (0.127 * U)
-    _available = enzyme / (1 + _a + _b)
+    # Human-GEM MAR02125 and MAR02124, model-supported dTTP and
+    # dTDP substrates. Borrow adenine kinetics. Assume hydrolysis
+    # ΔG°' -30.5 kJ/mol for each bond as for ATP and ADP (Lehninger
+    # Principles of Biochemistry, phosphorylated compound hydrolysis
+    # table). At 298 K and 1 mM/U use exp(-30500/RT)*0.001 for
+    # reverse weighting, not measured ENTPD8 synthesis activity.
+    _c = t3 / (0.226 * U)
+    _d = t2 / (0.127 * U)
+    _available = enzyme / (1 + _a + _b + _c + _d)
+    reverse = parameter(4.5e-9 / U, nonnegative=True)
+    thymidine_first = cycle(rate=first_rate * _available * _c,
+                           per_cycle=[move(1, t3, t2), form(1, pi)], publish_extent=True)
+    thymidine_second = cycle(rate=second_rate * _available * _d,
+                            per_cycle=[move(1, t2, t1), form(1, pi)], publish_extent=True)
+    reform_di = cycle(rate=second_rate * _available * reverse * pi * t1 / (0.127 * U),
+                      per_cycle=[move(1, t1, t2), spend(1, pi)], publish_extent=True)
+    reform_tri = cycle(rate=first_rate * _available * reverse * pi * t2 / (0.226 * U),
+                       per_cycle=[move(1, t2, t3), spend(1, pi)], publish_extent=True)
     first = cycle(
         rate=first_rate * _available * _a,
         per_cycle=[move(1, tri, di), form(1, pi)], publish_extent=True,
@@ -46,10 +66,15 @@ class SurfaceNtpdaseEight(Component):
 
 
 active = cell.stock(cytosol, "surface_entpd8", U)
-route = SurfaceNtpdaseEight(enzyme=active, tri=atp, di=adp, mono=amp, pi=phosphate)
+dttp = cell.stock(cytosol, "dttp_outside", U)
+dtdp = cell.stock(cytosol, "dtdp_outside", U)
+route = SurfaceNtpdaseEight(enzyme=active, tri=atp, di=adp, mono=amp, pi=phosphate,
+                            t3=dttp, t2=dtdp, t1=dtmp)
 parts: tuple[Component, ...] = (
     route, Access(pool=adp).named("extracellular_adp_access"),
+    Access(pool=dtdp).named("extracellular_dtdp_access"),
+    Access(pool=dtmp).named("extracellular_dtmp_access"),
     synthesis(active, 0 * U / T, source="Optional surface cohort in the extracellular pulse."),
     degradation(active, 0.1 / T, source="Borrow ENTPD2 mean active lifetime of 10 T."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, dttp: 0 * U, dtdp: 0 * U}
