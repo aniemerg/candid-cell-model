@@ -45,4 +45,10 @@ parts: tuple[Component, ...] = (
                oxygen=oxygen, succinate=carbon.succinate, gas=carbon.gas, carbon=released),
     RemodelerAccess(pool=enzyme).named("phf8_access"),
     RemodelerAccess(pool=h4k20me1).named("h4k20me1_access"),
+    # The docked pool is now also spent by the CDK1-dependent ejection of
+    # l06b_phf8_cdk1, R-HSA-2245218 from the same PMID 20622854, which
+    # clears this interphase complex at mitotic entry. Detachment here and
+    # that ejection both draw on it, so it needs one shared ceiling,
+    # declared with the stock. No import of that module is added here.
+    RemodelerAccess(pool=bound).named("phf8_k4me3_docked_access"),
 )
