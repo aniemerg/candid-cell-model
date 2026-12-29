@@ -20,7 +20,11 @@ class IMSPhosphotransfer(Component):
         "EC 2.7.4.6. Count individual sites on assembled hexamers. "
         "Select dTDP in an ATP-rich pulse, implicit Mg. Choose two "
         "forward steps of 0.5 T each at unit reactants to match "
-        "cytosolic NDPK throughput. Retain dTTP as a forward sink."
+        "cytosolic NDPK throughput. dTTP was a forward sink here; "
+        "R-HSA-482812 supplies the reverse charging step, which is in "
+        "l10_nme4_reverse, and R-HSA-482804's GDP acceptor is in "
+        "l10_nme4_gdp. Both read these same sites and this same "
+        "phosphohistidine, so every arm competes for one charged enzyme."
     )
     resting: Stock = reads_amount(U)
     charged: Stock = reads_amount(U)
@@ -61,5 +65,7 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assume DTYMK lifetime for resting sites."),
 )
 # Vary NME4 at equal dTMP. dTTP can inhibit DCTD. ADP formed here
-# equals dTTP formed plus net ITP formed and change in charged sites.
+# equals dTTP formed plus net ITP formed and change in charged sites,
+# once the GDP arm in l10_nme4_gdp and the GTP and dTTP charging steps in
+# l10_nme4_reverse are counted alongside these cycles.
 start: dict[Stock, Quantity] = {active: 0 * U, charged: 0 * U}
