@@ -3,12 +3,12 @@
 PMID 9211872, recombinant human type II tetramer, apparent Km 22 µM
 for 2-oxoglutarate. Each active unit contains two P4HA2 and two P4HB
 subunits. Count one remaining accessible proline per additional
-procollagen I equivalent before the FKBP10 stage. This selected
+procollagen I equivalent before P3H1 and FKBP10. This selected
 cohort tracks only successful completion. Existing immature input
 does not require processing here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l02_fkbp10 import immature
+from runs.contributions.l02_p3h1 import early
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -43,7 +43,7 @@ class TypeIIProlylHydroxylase(Component):
 active = cell.stock(cytosol, "er_active_p4ha2_p4hb_tetramer", U)
 precursor = cell.stock(cytosol, "procollagen_i_available_proline", U)
 parts: tuple[Component, ...] = (
-    TypeIIProlylHydroxylase(enzyme=active, proline=precursor, hydroxyproline=immature,
+    TypeIIProlylHydroxylase(enzyme=active, proline=precursor, hydroxyproline=early,
                             donor=keto, oxygen=oxygen, succinate=succinate, gas=gas),
     synthesis(active, 0.05 * U / T, source="Assume tetramer assembly balances 1 U."),
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T lifetime."),

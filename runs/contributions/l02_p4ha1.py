@@ -4,10 +4,10 @@ PMID 9211872, human recombinant enzymes. Use a P4HA1 homopair with
 two P4HB subunits, no mixed alpha tetramer. Reported 2-oxoglutarate
 Km 22 µM matches the P4HA2 value. Borrow its 1 U illustrative half
 scale and turnover without assuming a measured equality of rates.
-Catalysis delivers the same selected procollagen I cohort to FKBP10.
+Catalysis delivers the same selected procollagen I cohort to P3H1 before FKBP10.
 """
 from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share
-from runs.contributions.l02_fkbp10 import immature
+from runs.contributions.l02_p3h1 import early
 from runs.contributions.l02_p4ha2 import TypeIIProlylHydroxylase, precursor
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l10_maoa import oxygen
@@ -33,7 +33,7 @@ class CollagenProlineAccess(Component):
 active = cell.stock(cytosol, "er_active_p4ha1_p4hb_tetramer", U)
 parts: tuple[Component, ...] = (
     CollagenProlineAccess(sites=precursor),
-    TypeIProlylHydroxylase(enzyme=active, proline=precursor, hydroxyproline=immature,
+    TypeIProlylHydroxylase(enzyme=active, proline=precursor, hydroxyproline=early,
                            donor=keto, oxygen=oxygen, succinate=succinate, gas=gas),
     synthesis(active, 0.05 * U / T, source="Match type II assembly at 1 U."),
     degradation(active, 0.05 / T, source="Borrow type II 20 T lifetime."),
