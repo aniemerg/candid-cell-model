@@ -12,10 +12,9 @@ tagged and motor-bound forms across both receptor routes.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l08_acot4 import acaa1
-from runs.contributions.l08_pex5 import available, usp9x
+from runs.contributions.l08_pex5 import available
 from runs.contributions.l08_pex5l_tag import occupied
-from runs.contributions.l08_pex7 import long_conjugate, pex7
-from runs.contributions.l09_uba6 import ubiquitin
+from runs.contributions.l08_pex7 import pex7
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
@@ -24,8 +23,7 @@ from runs.protein_turnover import synthesis
 class ThiolaseImport(Component):
     source = (
         "Assume stable productive encounters and rapid maturation after "
-        "docking. Borrow 1 T unit-input scale from PEX19 delivery and "
-        "USP9X cleavage from the untyped receptor branch (PMID 22371489). "
+        "docking. Borrow 1 T unit-input scale from PEX19 delivery. "
         "Track a closed cohort of import receptors."
     )
     precursor: Stock = reads_amount(U)
@@ -37,15 +35,11 @@ class ThiolaseImport(Component):
     vacant: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     mature: Stock = reads_amount(U)
-    dub: Stock = reads_amount(U)
-    tagged: Stock = reads_amount(U)
-    ub: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
     recruitment = parameter(1 / (U * T), nonnegative=True)
     docking = parameter(1 / (U * T), nonnegative=True)
     # Assume one T at the translocation module before matrix release.
     import_rate = parameter(1 / T, nonnegative=True)
-    cleavage = parameter(1 / (U * T), nonnegative=True)
     load = cycle(rate=capture * precursor * receptor,
                  per_cycle=[move(1, precursor, loaded), spend(1, receptor)])
     recruit = cycle(rate=recruitment * loaded * long,
@@ -54,8 +48,6 @@ class ThiolaseImport(Component):
                  per_cycle=[move(1, competent, docked), spend(1, vacant)], publish_extent=True)
     deliver = cycle(rate=import_rate * docked,
                     per_cycle=[move(1, docked, occupied), form(1, mature)], publish_extent=True)
-    recover = cycle(rate=cleavage * dub * tagged,
-                    per_cycle=[move(1, tagged, long), form(1, ub)], publish_extent=True)
 
 
 precursor, loaded, pex5l, competent = (
@@ -64,8 +56,7 @@ precursor, loaded, pex5l, competent = (
 )
 docked = cell.stock(cytosol, "acaa1_pex5l_pex7_on_site", U)
 route = ThiolaseImport(docked=docked, precursor=precursor, receptor=pex7, loaded=loaded, long=pex5l,
-                       competent=competent, vacant=available, occupied=occupied, mature=acaa1,
-                       dub=usp9x, tagged=long_conjugate, ub=ubiquitin)
+                       competent=competent, vacant=available, occupied=occupied, mature=acaa1)
 supply = synthesis(precursor, 0.05 * U / T, source="Move prior mature ACAA1 supply to the precursor.")
 parts: tuple[Component, ...] = (route, supply)
 # Initial free sites permit a first cohort even before PEX26 delivery.

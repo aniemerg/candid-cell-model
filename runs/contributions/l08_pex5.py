@@ -11,7 +11,6 @@ ubiquitin to the pool accessible to UBA6. No new cargo loading here.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_pex19 import delivered
-from runs.contributions.l09_uba6 import ubiquitin
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -34,9 +33,6 @@ class ReceptorRecovery(Component):
     adaptor: Stock = reads_amount(U)
     freed: Stock = reads_amount(U)
     conjugate: Stock = reads_amount(U)
-    dub: Stock = reads_amount(U)
-    receptor: Stock = reads_amount(U)
-    ub: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
@@ -51,15 +47,12 @@ class ReceptorRecovery(Component):
         publish_extent=True,
     )
     extraction = parameter(1 / (U * T), nonnegative=True)
-    cleavage = parameter(1 / (U * T), nonnegative=True)
     extract = cycle(
         rate=extraction * engaged * atp,
         per_cycle=[move(1, engaged, freed), form(1, motor), form(1, anchor),
                    form(1, adaptor), form(1, conjugate), move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
-    hydrolyze = cycle(rate=cleavage * dub * conjugate,
-                      per_cycle=[move(1, conjugate, receptor), form(1, ub)], publish_extent=True)
 
 
 # Cytosol index follows delivered PEX26 at the outer membrane face.
@@ -70,7 +63,7 @@ zfand6, engaged, motor, usp9x, occupied, available, conjugate, pex5 = (
 )
 route = ReceptorRecovery(anchor=delivered, motor=motor, adaptor=zfand6, engaged=engaged,
                           occupied=occupied, freed=available,
-                         conjugate=conjugate, dub=usp9x, receptor=pex5, ub=ubiquitin,
+                         conjugate=conjugate,
                          atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
@@ -80,7 +73,7 @@ parts: tuple[Component, ...] = (
       for e in (motor, usp9x)),
 )
 # Pulse occupied sites with PEX26 translation. Count PEX5 in occupied,
-# engaged, conjugate and free. Count both engaged forms in the site balance.
+# engaged, conjugate, USP9X-bound and free. Count both engaged forms in the site balance.
 # Assume one unit each of mobile PEX5 for ACOT4 and free docking sites for the ongoing ACAA1 supply.
 start: dict[Stock, Quantity] = {
     zfand6: 1 * U, engaged: 0 * U, motor: 1 * U, usp9x: 1 * U, occupied: 0 * U, available: 1 * U, conjugate: 0 * U, pex5: 1 * U,
