@@ -7,13 +7,21 @@ Use the GnT-I sub-mM donor range from UZH Physiology, Branching of
 N-linked glycans. Choose 0.1 mM at 1 mM/U as an estimate. Assume
 1/(U T) dilute acceptor coefficient at saturating donor. Every
 priming or bisection releases one UDP. Compare competing MGAT5
-donor availability across Man5 inputs. Metal ions buffered.
+donor availability across Man5 inputs. PMC314010, rabbit GnT-I structure, supports a
+UDP-GlcNAc/Mn complex before acceptor engagement. Approximate the
+human P26572 donor-competent fraction by rapid metal equilibration.
+Assume a buffered basal accessible 100 µM plus explicit Golgi influx
+at l09_tmem165's 100 µM/U, with a provisional 100 µM midpoint.
+Set basal to zero for an entirely transport-dependent comparison.
+Metal is catalytic and enzyme-bound quantities assumed negligible
+relative to buffer. Compare MGAT2 input at equal Man5 cargo.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l02_mgat3 import active as mgat3
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
 from runs.contributions.l10_pomgnt2 import CoreM3Step
 from runs.contributions.l11_slc35a5 import lumen
+from runs.contributions.l09_tmem165 import stored
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -24,9 +32,13 @@ class GnTOne(Component):
     site: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
+    manganese: Stock = reads_amount(U)
+    basal = parameter(1 * U, nonnegative=True)
+    metal_half = parameter(1 * U, within=(0.001, 1000))
+    competent = enzyme * (basal + manganese) / (metal_half + basal + manganese)
     half = parameter(0.1 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * T), nonnegative=True)
-    prime = cycle(rate=activity * enzyme * site * donor / (half + donor),
+    prime = cycle(rate=activity * competent * site * donor / (half + donor),
                   per_cycle=[move(1, donor, released), move(1, site, product)], publish_extent=True)
 
 
@@ -39,7 +51,7 @@ m5 = golgi_stock("protein_man5_glcnac2")
 primed = golgi_stock("protein_glcnac_man5_glcnac2")
 hybrid = golgi_stock("bisected_hybrid_man5")
 parts: tuple[Component, ...] = (
-    GnTOne(enzyme=active, donor=lumen, site=m5, product=primed, released=udp),
+    GnTOne(enzyme=active, manganese=stored, donor=lumen, site=m5, product=primed, released=udp),
     BisectHybrid(active=mgat3, donor=lumen, site=primed, product=hybrid, released=udp),
     synthesis(active, 0.05 * U / T, source="Assume balanced delivery at 1 U."),
     degradation(active, 0.05 / T, source="Borrow MGAT4B 20 T lifetime without mapping liver hours."),
