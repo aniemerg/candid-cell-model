@@ -13,6 +13,14 @@ cysteine persulfide. The sulfane sulfur then passes to the matrix
 sulfide pool of l01_sqor, returning the cysteine, so SQOR can oxidize
 it with glutathione and pass two electrons to ubiquinone.
 
+RH-78627. The same entry lists the next step, RHEA:78627: the
+persulfide plus another cysteine give S-disulfanyl-L-cysteine and a
+second alanine. That chain extension is here too, with the same enzyme,
+and the polysulfide gives up a sulfane sulfur by the same release,
+returning to the persulfide. So the catalytic cycle can take two or
+three cysteines per sulfur delivered, and a cysteine-rich matrix holds
+more of the sulfur on the carrier before SQOR sees it.
+
 Another component sees three things. Cysteine spent this way is
 cysteine not charged onto tRNA-Cys here, not desulfurated by NFS1 for
 clusters and tRNA thiolation, and not available to the cluster
@@ -56,6 +64,7 @@ class PersulfideSynthesis(Component):
     amino: Stock = reads_amount(U)
     alanine: Stock = reads_amount(U)
     persulfide: Stock = reads_amount(U)
+    polysulfide: Stock = reads_amount(U)
     sulfide: Stock = reads_amount(U)
     activity = parameter(0.1 / (U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
@@ -69,16 +78,35 @@ class PersulfideSynthesis(Component):
         per_cycle=[spend(1, persulfide), form(1, amino), form(1, sulfide)],
         publish_extent=True,
     )
+    # RHEA:78627, the chain extension of the same entry: the persulfide
+    # and one more cysteine give the disulfanyl form and one alanine.
+    # Assumed to run at the same coefficient as the first condensation,
+    # which the entry does not resolve.
+    extend = cycle(
+        rate=activity * enzyme * persulfide * amino,
+        per_cycle=[spend(1, amino), spend(1, persulfide), form(1, alanine),
+                   form(1, polysulfide)],
+        publish_extent=True,
+    )
+    shorten = cycle(
+        rate=release * polysulfide,
+        per_cycle=[spend(1, polysulfide), form(1, persulfide), form(1, sulfide)],
+        publish_extent=True,
+    )
 
 
 persulfide = cell.stock(matrix, "cysteine_persulfide", U)
+polysulfide = cell.stock(matrix, "s_disulfanyl_cysteine", U)
 parts: tuple[Component, ...] = (
     PersulfideSynthesis(enzyme=active, amino=cys, alanine=ala, persulfide=persulfide,
+                        polysulfide=polysulfide,
                         sulfide=sulfide).named("l03b_cars2_persulfide_synthesis"),
     Access(pool=persulfide).named("l03b_cysteine_persulfide_access"),
+    Access(pool=polysulfide).named("l03b_disulfanyl_cysteine_access"),
 )
 # Cysteine, alanine, sulfide and the enzyme keep their owners' policies
 # in l01_niaufx, l01_sqor and l03_cars2. Illustrative: at fixed cysteine
 # compare charged tRNA-Cys, new clusters and SQOR quinol with this
-# activity at its assumed rate and at zero.
-start: dict[Stock, Quantity] = {persulfide: 0 * U}
+# activity at its assumed rate and at zero, and raise cysteine to see
+# the sulfur held as the disulfanyl form before release.
+start: dict[Stock, Quantity] = {persulfide: 0 * U, polysulfide: 0 * U}
