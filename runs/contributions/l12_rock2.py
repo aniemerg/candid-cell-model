@@ -86,6 +86,8 @@ parts: tuple[Component, ...] = (
     # ubiquitination of l12_rnf6_limk1 (PMID 16204183), so its owner
     # carries the one allocation policy for it.
     Access(pool=limk).named("inactive_limk1_access"),
+    # l01_gem_rock2 binds the competent kinase, which also retires.
+    Access(pool=kinase).named("competent_rock2_access"),
 )
 # Count inhibited as one PP1 and one MYPT1. Light chain total remains fixed.
 start: dict[Stock, Quantity] = {gfap: 0 * U, gfap_p: 0 * U, kinase: 0 * U, inhibited: 0 * U, limk: 0 * U, activated: 0 * U}
