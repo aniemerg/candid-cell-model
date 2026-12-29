@@ -5,15 +5,15 @@ R-HSA-9961808, Doi et al. Cell S0092867406004442 Fig 4B, and PMID
 SIRT1-dependent promoter deacetylation. Only K538-acetylated pairs
 without bound CRY write histones. Assume rapid exchange of contacted
 H3 tails with the shared population. K9ac contributes to BRD4 binding.
-H4 positions are unresolved. Use an optional extra H4 tail equivalent
-per competent site outside the position-specific bulk H4 inventory.
-Do not infer a particular H4 lysine or repeated writing of the same site.
+H4K16 is inferred for SIRT1 capture (R-HSA-9961783). Reassign one H4 tail
+per competent site from the bulk K16-free pool.
+No second pass until that position is deacetylated.
 
 Supply equal 0.001 U site and H4 cohorts, CLOCK dimers and finite
 nuclear donor. Compare equal NAD with or without available SIRT1.
 Track gross K14 writing versus NAD-driven removal and recovery of
 K538 sites. Free and acetylated K14 sum to four U. H4 marked plus
-available remains the size of the extra cohort. Every gross event
+available remains the size of the local cohort. Every gross event
 spends a donor even if SIRT1 subsequently removes the mark.
 """
 
@@ -28,7 +28,7 @@ class ClockTails(Component):
     source = (
         "R-HSA-9961808. At 1 U donor and four U H3 assume 0.3/T per "
         "occupied enzyme for K14, half for K9. Assume the latter rate "
-        "for H4 at the reference 0.001 U extra cohort. Ratios unmeasured."
+        "for H4 at the reference 0.001 U local cohort. Ratios unmeasured."
     )
     enzyme: Stock = reads_amount(U)
     primary: Stock = reads_amount(U)
