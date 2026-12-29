@@ -1,21 +1,30 @@
 """MAR01895. Route ER product through the canalicular MRP2
 cohort. Use cytosolic ATP as for thyroid conjugate export and lump
-ER exit into rapid access at the cytosolic face. PMID 10421658,
+monoester ER exit into rapid access at the cytosolic face. PMID 10421658,
 recombinant human MRP2 vesicles, reports 183 and 104 pmol/min/mg
 protein at 0.5 µM mono- and diglucuronide respectively. Borrow
 their ratio for dilute substrate slopes, with no absolute time fit.
+
+MAR01896. Resolve finite ER diester release for competition
+between ABCC2 and sinusoidal ABCC3. PMID 22232210 supports
+conjugate return to blood by mouse Abcc3. Adopt that direction
+in human hepatocytes, omitting reuptake in this short interval.
+At equal UGT1A1 compare canalicular export as sinusoidal access
+rises. Include the cytosolic intermediate and blood in diester
+balance. No duplicate direct passage from ER to blood.
 
 Compare second UGT1A1 transfer and ER UDP-glucuronate use as
 radixin retention increases. Each monoester delivered to bile
 escapes the second step. Count one pigment per ester and two
 glucuronates per diester, including both canalicular products.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
 from runs.contributions.l08_bilirubin import di, mono
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_rdx_abcc2 import active, atp_c, adp_c, phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class BiliaryPigment(Component):
@@ -42,11 +51,40 @@ class BiliaryPigment(Component):
                       publish_extent=True)
 
 
+class PigmentReturn(Component):
+    source = (
+        "Assume 1/T net ER release under export sink conditions. "
+        "Borrow canalicular diester activity and ATP stoichiometry "
+        "for sinusoidal export by full-length MRP3."
+    )
+    pump: Stock = reads_amount(U)
+    lumen: Stock = reads_amount(U)
+    cyt: Stock = reads_amount(U)
+    blood: Stock = reads_amount(U)
+    fuel: Stock = reads_amount(U)
+    spent: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    transit = parameter(1 / T, nonnegative=True)
+    activity = parameter(1 / (U * U * T), nonnegative=True)
+    arrive = flow(source=lumen, target=cyt, rate=transit * lumen, publish_total=True)
+    export = cycle(rate=activity * pump * cyt * fuel,
+                   per_cycle=[move(1, cyt, blood), move(1, fuel, spent), form(1, pi)],
+                   publish_extent=True)
+
+
+mrp3 = cell.stock(cytosol, "sinusoidal_abcc3", U)
+cyt = cell.stock(cytosol, "bilirubin_diglucuronide", U)
+blood = cell.stock(cytosol, "sinusoidal_bilirubin_diglucuronide", U)
 single = cell.stock(cytosol, "bile_bilirubin_monoglucuronide", U)
 double = cell.stock(cytosol, "bile_bilirubin_diglucuronide", U)
 parts: tuple[Component, ...] = (
-    BiliaryPigment(retained=active, first=mono, second=di, single=single, double=double,
+    BiliaryPigment(retained=active, first=mono, second=cyt, single=single, double=double,
                    fuel=atp_c, spent=adp_c, pi=phosphate_c),
+    PigmentReturn(pump=mrp3, lumen=di, cyt=cyt, blood=blood,
+                  fuel=atp_c, spent=adp_c, pi=phosphate_c),
+    synthesis(mrp3, 0 * U / T, source="Optional hepatic ABCC3 delivery."),
+    degradation(mrp3, 0.1 / T, source="Borrow ABCC2 10 T mobile lifetime."),
+    Access(pool=cyt).named("bilirubin_diester_access"),
     Access(pool=mono).named("bilirubin_monoester_access"),
 )
-start: dict[Stock, Quantity] = {single: 0 * U, double: 0 * U}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (single, double, mrp3, cyt, blood)}
