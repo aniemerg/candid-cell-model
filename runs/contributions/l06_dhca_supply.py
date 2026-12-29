@@ -6,7 +6,6 @@ peroxisomal cleavage. Do not debit a second cleavage or ligation.
 """
 from cellmodel import Component, Quantity, Stock, U, cycle, move, reads_amount, spend
 from runs.contributions import l06_cyp27a1 as cyp
-from runs.contributions.l06_akr1d1 import bile_diol
 from runs.contributions.l08_dhca import acid
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -46,6 +45,10 @@ class DiolOxidation(Component):
                    publish_extent=True)
 
 
+# l03_diol_entry delivers the cytosolic diol of l06_akr1d1 here, as
+# l03_triol_entry and l06_terminal_sterol do for the other sterols. The
+# side-chain oxidation below reads this matrix pool.
+bile_diol = cell.stock(matrix, "matrix_5beta_cholestane_3alpha_7alpha_diol", U)
 alcohol = cell.stock(matrix, "dhca_25r_alcohol", U)
 aldehyde = cell.stock(matrix, "dhca_25r_aldehyde", U)
 parts: tuple[Component, ...] = (
@@ -54,4 +57,4 @@ parts: tuple[Component, ...] = (
                   alcohol=alcohol, aldehyde=aldehyde, product=acid,
                   gas=cyp.oxygen, donor=cyp.nadph, spent=cyp.nadp),
 )
-start: dict[Stock, Quantity] = {alcohol: 0 * U, aldehyde: 0 * U}
+start: dict[Stock, Quantity] = {alcohol: 0 * U, aldehyde: 0 * U, bile_diol: 0 * U}
