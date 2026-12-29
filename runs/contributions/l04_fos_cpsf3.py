@@ -23,6 +23,9 @@ from runs.contributions import l05_dtd1 as products, l10_exchange as energy
 from runs.contributions.l04_cfiim import dimer
 from runs.contributions.l04_core_cpa import core
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l05_wnk1 import wnk
+from runs.contributions.l10_nak import phosphate_c
+from cellmodel import flow
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -84,6 +87,17 @@ class DistalCleavage(Component):
     # Borrow the 10 + 240 residue tail from l04_cpsf6. Assume 1 T per
     # stage at unit ATP or PABPN1 and one PABPN1 complement per tail.
     addition = parameter(1 / (U * T), nonnegative=True)
+    # PMID 29196535. Human HeLa data link WNK1 phosphorylation
+    # of the PCF11 CID (S120/T121 region) to RNA release. Assume
+    # applicability to distal FOS, one effective phosphate and a
+    # twofold release rate. Reset via buffered phosphatase at exit.
+    # Vary WNK1 at equal tailed FOS for CF II recovery and TAP cargo.
+    # Count phosphorylated in all tailed complex totals.
+    kinase: Stock = reads_amount(U)
+    phosphorylated: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    marking = parameter(1 / (U * U * T), nonnegative=True)
     recycling = parameter(1 / T, nonnegative=True)
     prime = cycle(rate=addition * cleaved * atp,
                   per_cycle=[move(1, cleaved, primer), spend(10, atp), form(10, ppi)])
@@ -91,6 +105,12 @@ class DistalCleavage(Component):
                  per_cycle=[move(1, primer, coated), spend(1, pabpn1)])
     extend = cycle(rate=addition * coated * atp,
                    per_cycle=[move(1, coated, tailed), spend(240, atp), form(240, ppi)])
+    mark = cycle(rate=marking * kinase * tailed * atp,
+                 per_cycle=[move(1, tailed, phosphorylated), move(1, atp, adp)])
+    rapid = cycle(rate=2 * recycling * phosphorylated,
+                  per_cycle=[move(1, phosphorylated, ready), form(1, complex_pool), form(1, factor),
+                             form(1, pap), form(1, cfii), form(1, cbc), form(1, u2),
+                             form(1, pabpn1), form(1, pi)], publish_extent=True)
     release = cycle(
         rate=recycling * tailed,
         per_cycle=[move(1, tailed, ready), form(1, complex_pool), form(1, factor),
@@ -99,6 +119,17 @@ class DistalCleavage(Component):
     )
 
 
+class WnkExchange(Component):
+    source = "Assume 1 T exchange each way and 1 T unit transfer, preserving free WNK1 turnover outside."
+    available: Stock = reads_amount(U)
+    nuclear: Stock = reads_amount(U)
+    exchange = parameter(1 / T, nonnegative=True)
+    enter = flow(source=available, target=nuclear, rate=exchange * available)
+    leave = flow(source=nuclear, target=available, rate=exchange * nuclear)
+
+
+nuclear = cell.stock(nucleus, "nuclear_wnk1", U)
+phosphorylated = cell.stock(nucleus, "fos_distal_a250_phospho_pcf11", U)
 rbbp6 = cell.stock(nucleus, "available_full_length_rbbp6", U)
 early = cell.stock(nucleus, "fos_capped_a_complex", U)
 partial = cell.stock(nucleus, "fos_cpa_before_cfii", U)
@@ -112,13 +143,18 @@ ready = cell.stock(nucleus, "fos_distal_polyadenylated", U)
 parts: tuple[Component, ...] = (
     Access(pool=assembled).named("fos_complete_cpa_access"),
     Access(pool=processing.papola).named("free_papola_access"),
-    DistalCleavage(pap=processing.papola, atp=energy.atp_c, complex_pool=core, factor=rbbp6, precursor=locus.rna,
+    Access(pool=tailed).named("fos_tailed_access"),
+    WnkExchange(available=wnk, nuclear=nuclear),
+    DistalCleavage(kinase=nuclear, phosphorylated=phosphorylated, adp=energy.adp_c, pi=phosphate_c,
+                   pap=processing.papola, atp=energy.atp_c, complex_pool=core, factor=rbbp6, precursor=locus.rna,
                    cbc=cap.free, u2=splice.free_u2, early=early, partial=partial, assembled=assembled,
                    cfii=dimer, cleaved=cleaved, fragment=fragment, primer=primer, coated=coated,
                    tailed=tailed, pabpn1=paxt.pabpn1, ppi=products.ppi, ready=ready),
     Access(pool=paxt.pabpn1).named("free_pabpn1_access"),
 )
 start: dict[Stock, Quantity] = {
+    nuclear: 0 * U, phosphorylated: 0 * U,
     partial: 0 * U, rbbp6: 1 * U, early: 0 * U, assembled: 0 * U, cleaved: 0 * U,
     coated: 0 * U, tailed: 0 * U, fragment: 0 * U, primer: 0 * U, ready: 0 * U,
 }
+
