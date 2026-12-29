@@ -17,7 +17,7 @@ class TabPartition(InhibitorBinding):
     source = (
         "Borrow l09_beclin 1 T encounter at unit partner and 2 T "
         "residence. Assume equal exchange at both partners and "
-        "inaccessible Beclin while bound. Buffer other TAB proteins."
+        "inaccessible Beclin while bound. TAB3 shares both partners."
     )
 
 
