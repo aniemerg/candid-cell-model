@@ -28,8 +28,15 @@ pair = cell.stock(cytosol, "fmrp_homodimer", U)
 paused = cell.stock(cytosol, "map1b_80s_fmrp_pair", U)
 parts: tuple[Component, ...] = (
     FmrpPair(free=switch.released, pair=pair),
+    # CPX-8322, PMID 26109663. l05_fxr2 owns cooperative DLG4
+    # binding, one FMRP and one FXR2. Allocate the same released
+    # monomers to it and homodimer assembly by stoichiometric demand.
+    # Assume a 2/T mobilization ceiling matching the CYFIP1 switch.
+    # Compare available FXR2 at fixed DLG4 and MAP1B for both outputs.
+    Access(pool=switch.released).named("released_fmrp_access"),
     Access(pool=pair).named("fmrp_pair_access"),
     Access(pool=cap.engaged).named("map1b_chain_access"),
     cap.CapPartner(cap=cap.engaged, partner=pair, occupied=paused).named("fmrp_map1b_pause"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, paused: 0 * U}
+
