@@ -41,6 +41,10 @@ free, dimer, plin, complexed = (cell.stock(cytosol, name, U) for name in
 parts: tuple[Component, ...] = (
     Access(pool=free).named("cidec_access"),
     Access(pool=dimer).named("cidec_dimer_access"),
+    # PLIN1 is drawn by the docking below and by the loss that came with
+    # its PPARgamma source in l07_plin1_pparg, so its one sharing policy
+    # sits here with the owner of the stock.
+    Access(pool=plin).named("droplet_plin1_access"),
     synthesis(free, 0 * U/T, source="Optional CIDEC delivery to droplet contacts."),
     degradation(free, 0.1/T, source="Borrow 10 T CIDEA lifetime for free CIDEC."),
     CidecTransfer(free=free, dimer=dimer, plin=plin, complexed=complexed, donor=tag, recipient=large),
