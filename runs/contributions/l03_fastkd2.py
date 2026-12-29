@@ -8,7 +8,7 @@ ends. The extra 16S cohort enters before TRMT61B as a modeling choice.
 Processed ND6 is accessible to FASTK. Existing inputs bypass this delay.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_fastk import free
 from runs.contributions.l03_trmt61b import rrna
 from runs.expression_inventory import matrix
@@ -42,19 +42,50 @@ class GranuleAccess(Component):
     access = share(factor, capacity=limit * factor, grant=proportional)
 
 
+class MatrixUridineIsomerization(Component):
+    source = (
+        "Q96CM3 PMIDs 27974379 and 41136621. Choose human mt-16S "
+        "U1397 for matrix RPUSD4. The generic 5S annotation does "
+        "not supply a mitochondrial 5S substrate. Assume competition "
+        "between isomerization and retirement of unmodified bodies. "
+        "Borrow RPUSD3 unit half-response and one turnover/T. "
+        "Assume slow 5 T mean wait for quality-control loss."
+    )
+    enzyme: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    retired: Stock = reads_amount(U)
+    turnover = parameter(1 / T, nonnegative=True)
+    loss = parameter(0.2 / T, nonnegative=True)
+    ceiling = parameter(2 / T, nonnegative=True)
+    allocation = share(substrate, capacity=ceiling * substrate, grant=proportional)
+    isomerize = flow(source=substrate, target=product,
+                     rate=turnover * enzyme * substrate / (1 * U + substrate), publish_total=True)
+    retire = flow(source=substrate, target=retired, rate=loss * substrate, publish_total=True)
+
+
+rpusd4 = cell.stock(matrix, "active_rpusd4", U)
+before = cell.stock(matrix, "rnr2_before_psi1397", U)
+retired = cell.stock(matrix, "retired_unmarked_rnr2", U)
 factor, pre16, pre6, bound16, bound6 = (
     cell.stock(matrix, name, U) for name in (
         "free_fastkd2", "rnr2_before_fastkd2", "nd6_before_fastkd2",
         "fastkd2_rnr2", "fastkd2_nd6",
     )
 )
-large = ClientProcessing(factor=factor, precursor=pre16, bound=bound16, product=rrna).named("fastkd2_16s")
+large = ClientProcessing(factor=factor, precursor=pre16, bound=bound16, product=before).named("fastkd2_16s")
 nd6 = ClientProcessing(factor=factor, precursor=pre6, bound=bound6, product=free).named("fastkd2_message")
+# At matched pre16 pulse, vary RPUSD4 and compare TRMT61B input.
+# FASTKD2 release equals residual before + retired + isomerizations.
 parts: tuple[Component, ...] = (
+    MatrixUridineIsomerization(enzyme=rpusd4, substrate=before, product=rrna, retired=retired),
+    synthesis(rpusd4, 0.05 * U / T, source="Balance unit granule-competent enzyme."),
+    degradation(rpusd4, 0.05 / T, source="Borrow RPUSD3 lifetime."),
     large, nd6, GranuleAccess(factor=factor),
     synthesis(factor, 0.05 * U / T, source="Balance unit RNA-free FASTKD2 delivery."),
     degradation(factor, 0.05 / T, source="Borrow FASTK mean free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {
+    rpusd4: 1 * U, before: 0 * U, retired: 0 * U,
     factor: 1 * U, pre16: 0 * U, pre6: 0 * U, bound16: 0 * U, bound6: 0 * U,
 }
