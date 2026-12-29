@@ -55,7 +55,6 @@ parts: tuple[Component, ...] = (
            loaded=loaded, replacement=gar1, assembled=active),
     *(Access(pool=s).named("access_" + s.key.replace(".", "_")) for s in (core, naf1, gar1)),
     synthesis(naf1, 0.1 * U / T, source="Balance free NAF1 loss at 1 U."),
-    synthesis(core, 0.11 * U / T, source="Replace incorporated sets and free loss at 0.1 U."),
     synthesis(gar1, 0.2 * U / T, source="Replace incorporated sets and free loss at 1 U."),
     *(degradation(s, 0.1 / T, source="Borrow illustrative 10 T guide lifetime for free sets.")
       for s in (core, naf1, gar1)),
