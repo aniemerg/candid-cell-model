@@ -55,7 +55,7 @@ for length, ester, product in ((12, c12, c10), (10, c10, c8), (8, c8, None)):
         keto = stock(label + "_3_oxo_coa")
         start[keto] = 0 * U
         parts += (terminal.DicarboxylateSplit(
-            enzyme=acaa1, keto=keto, free=terminal.coa, c2=acetyl, c6=product,
+            enzyme=acaa1, keto=keto, free=terminal.coa, c2=acetyl, shorter=product,
         ).named(label + "_thiolysis"),)
     parts += (
         DiacidOxidation(intact=acox1, mature=processed, ester=ester, enoyl=enoyl,
