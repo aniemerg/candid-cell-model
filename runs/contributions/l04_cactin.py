@@ -43,3 +43,21 @@ parts: tuple[Component, ...] = (
                   slu7=late.post.slu7, product=late.second),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, paired, remaining)}
+
+
+# PMID 28502770 places the PRKRIP1 helix between U2 and the catalytic
+# center. PMC6386133 resolves FAM32A in human step II. Reserve one of
+# each for the same pre-C*-II delivery. This represents matching two
+# inputs, with no binary affinity inferred. Allow cancellation before
+# commitment. Borrow unit recruitment and a 2 T reservation lifetime.
+# At matched FAM32A and Cactin, compare limiting PRKRIP1 for occupied
+# SRRM2 and DHX8 residence. Include remaining, pre-C*-II through P
+# and returned matched sets in both late-factor balances.
+prkrip1 = cell.stock(nucleus, "available_prkrip1", U)
+fam32a = cell.stock(nucleus, "available_fam32a", U)
+parts += (
+    Access(pool=remaining).named("fam32a_prkrip1_access"),
+    CapPartner(cap=prkrip1, partner=fam32a, occupied=remaining,
+               association=1 / (U * T)).named("reserve_step_two_factors"),
+)
+start.update({prkrip1: 0 * U, fam32a: 0 * U})
