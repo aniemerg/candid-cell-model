@@ -66,18 +66,25 @@ class StemRecognition(Component):
 
 class OManExtension(Component):
     source = (
-        "PMID 14617637. Assume one UDP-GlcNAc per step, matched 1/T "
-        "rates at unit inputs like the ER POMT transfer. Take the limiting "
-        "case of POMGNT1 inaccessible while scaffolding FKTN."
+        "Q3V5L5 PMID 19846580 Table I. Recombinant GnT-Vb apparent Km "
+        "0.56 mM for UDP-GlcNAc with octyl acceptor, 0.05 mM for the "
+        "O-mannosyl glycopeptide acceptor in a separate assay. Assume "
+        "1 mM/U as for POMGNT1 and combine the estimates provisionally. "
+        "Assume permissive manganese. The in vitro pH optimum of 8 is "
+        "not imposed on Golgi. Normalize to 1 U/T at unit stocks."
     )
     active: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     sugar: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
-    extend = cycle(rate=activity * active * substrate * sugar,
-                   per_cycle=[move(1, substrate, product), move(1, sugar, released)], publish_extent=True)
+    site_half = parameter(0.05 * U, within=(0.001, 1000))
+    donor_half = parameter(0.56 * U, within=(0.001, 1000))
+    turnover = parameter((1.05 * 1.56) / T, nonnegative=True)
+    extend = cycle(
+        rate=turnover * active * substrate / (site_half + substrate) * sugar / (donor_half + sugar),
+        per_cycle=[move(1, substrate, product), move(1, sugar, released)], publish_extent=True,
+    )
 
 
 bare = cell.stock(cytosol, "er_dag1_m2_eligible", U)
@@ -106,7 +113,8 @@ parts: tuple[Component, ...] = (
 # At equal positive Dol-P-Man and UDP-GlcNAc input compare M2 with or
 # without competing GPI precursor. Count one carrier returned per initiation
 # and M1 + occupied + 2*M2 UDP produced. Compare FKTN recruitment
-# with and without stem capture at fixed M1 input.
+# with and without stem capture at fixed M1 input. At matched M1 and
+# 0.56 U UDP-GlcNAc vary MGAT5B and follow donor left for MFNG.
 start: dict[Stock, Quantity] = {
     bare: 0 * U, mannosylated: 0 * U, loaded: 0 * U, outbound: 0 * U,
     arrived: 0 * U, m1: 0 * U, m2: 0 * U, mgat5b: 1 * U, occupied: 0 * U,
