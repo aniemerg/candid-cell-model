@@ -11,6 +11,7 @@ branching and must end before RAC3 leaves. Count held once in WRC,
 RII, RAC3 and bound GTP balances. No new WAVE synthesis here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_rac3 import engaged
 from runs.expression_inventory import actb_protein, cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +38,12 @@ class KinaseAnchoring(Component):
 rii = cell.stock(cytosol, "available_prkar2a_dimer", U)
 held = cell.stock(cytosol, "rac3_gtp_wave1_prkar2a", U)
 parts: tuple[Component, ...] = (
+    # Six components now claim this dimer pool: WAVE1 anchoring here,
+    # ciliary transit (l01_akap14), WAVE2 (l01_wasf2), AKAIN1 (l06_akain1),
+    # CRYBG3 (l06_crybg3) and the RSPH3 anchor (l12b_rsph3_prkar2a). It had
+    # no allocation policy, so concurrent draws could exceed it. Add the one
+    # policy here, in the owner's file, at the usual two uses per T.
+    Access(pool=rii).named("available_prkar2a_dimer_access"),
     KinaseAnchoring(complexed=engaged, rii=rii, monomer=actb_protein, held=held),
 )
 start: dict[Stock, Quantity] = {rii: 0 * U, held: 0 * U}

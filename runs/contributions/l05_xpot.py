@@ -20,7 +20,6 @@ of roughly fifty decoding classes under a uniform approximation.
 No abundance measurement or reclassification of exported RNA."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
@@ -29,6 +28,7 @@ from runs.contributions.l05_tsen import eligible as extended
 from runs.contributions.l05_keops import substrate
 from runs.contributions.l06_wars1 import empty as trp_acceptor
 from runs.contributions.l08_ran_fusion import ran as ran_gdp, gap
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 
 
@@ -89,9 +89,13 @@ reaction = ExportinT(
 )
 parts: tuple[Component, ...] = (
     reaction,
-    # Export here and every importin arrival (l08_kpna1, l08_kpna6,
-    # l05_utp3, l11_rb1_import, l11_gli3_import) spend nuclear Ran-GTP.
-    # One proportional policy for them, owned here with the stock.
+    # Every nuclear export route in the cell spends this one precharged Ran
+    # pool: XPOT here, CRM1 cargo in l08_cby1, PHAX snRNA, snurportin 1
+    # return, MITF exit, ERF, the 60S routes and now the atypical MAPKs.
+    # Every importin arrival spends it too (l08_kpna1, l08_kpna6, l05_utp3,
+    # l11_rb1_import, l11_gli3_import). It carried no allocation policy, so
+    # those simultaneous draws were unbounded. The owner holds the single
+    # ceiling for it.
     Access(pool=ran_gtp).named("nuclear_ran_gtp_access"),
 )
 start: dict[Stock, Quantity] = {

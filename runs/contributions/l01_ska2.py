@@ -31,5 +31,10 @@ second = cell.stock(cytosol, "free_ska2", U)
 parts: tuple[Component, ...] = (
     SkaPairing(first=first, second=second, pair=partners),
     Access(pool=partners).named("ska_pair_access"),
+    # Free SKA2 gained a second consumer: l01b_ska_subunit_stability
+    # presents the unpaired chain to the proteasome (PMID 17093495, SKA1
+    # required for SKA2 stability). The ceiling is declared once here in
+    # the owner's file so pairing and presentation share the pool.
+    Access(pool=second).named("free_ska2_access"),
 )
 start: dict[Stock, Quantity] = {first: 0 * U, second: 0 * U}

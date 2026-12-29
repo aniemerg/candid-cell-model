@@ -1,7 +1,9 @@
 """R-HSA-1482654. PNPLA2 joins two 2-MAG into one DAG and frees glycerol.
 
 The sibling of l10_pnpla2_transacylase, which handles the MAG-to-DAG
-transfer (R-HSA-1482647) and leaves this mono-to-mono transfer out. Here
+transfer (R-HSA-1482647) and leaves this mono-to-mono transfer out, and
+the reverse of l10_pnpla2_dag_lipase (R-HSA-1482811), where the same
+enzyme takes the sn-1 chain back off the DAG. Here
 the acyl donor and the acceptor are both the surface 2-monoacylglycerol
 that l06_dagla makes from the l05_bdkrb2 PLC pulse, so the route is
 conditional on receptor occupancy in the same way: no bradykinin pulse,

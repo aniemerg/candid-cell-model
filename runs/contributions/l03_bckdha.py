@@ -37,6 +37,13 @@ class ValineOxidation(Component):
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     acylation = parameter(2 / T, nonnegative=True)
+    # Measured substrate preference, PMID 3593587 (Ono 1987, abstract read;
+    # purified human liver BCKDH assayed with excess lipoamide
+    # oxidoreductase): Vmax 0.86, 0.61 and 0.51 micromole NADH per min per
+    # mg for KIV, KIC and KMV, with apparent Km 14 to 17 micromolar for all
+    # three. Equal Km means the Vmax ratio alone carries the preference on
+    # the dilute, first-order-in-keto-acid form these modules use. KIV is
+    # the reference and keeps 2/(U T).
     e1 = parameter(2 / (U * T), nonnegative=True)
     e2 = parameter(2 / (U * T), nonnegative=True)
     e3 = parameter(2 / (U * U * T), nonnegative=True)

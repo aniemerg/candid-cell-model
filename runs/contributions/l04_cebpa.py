@@ -14,6 +14,7 @@ Exclude ER luminal calreticulin and close the RNA and reader pools.
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import translation as tr
 from runs.contributions.l05_cap import CapPartner
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
@@ -28,6 +29,10 @@ p30 = cell.stock(nucleus, "cebpa_p30", U)
 parts: tuple[Component, ...] = (
     # Borrow cap partner 2/(U T) capture and 0.5/T release.
     CapPartner(cap=message, partner=reader, occupied=held).named("calr_cebpa_capture"),
+    # The message is now drawn by calreticulin capture here and by the
+    # decay that came with its PPARgamma source in l07_cebpa_pparg, so
+    # its one sharing policy sits here with the owner.
+    Access(pool=message).named("cebpa_message_access"),
     tr.Translation(message=message, free=tr.free, engaged=busy42, product=p42,
                    loading=0.5 / (U * T)).named("translate_cebpa_p42"),
     tr.Translation(message=message, free=tr.free, engaged=busy30, product=p30,

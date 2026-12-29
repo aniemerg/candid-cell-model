@@ -6,6 +6,7 @@ GTP with active RhoD. No second formin activation reaction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share
 from runs.contributions.destinations import filament
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_vps8 import early
 from runs.contributions.l12_diaph2 import inactive, active
@@ -51,6 +52,8 @@ loaded, resting, held = (
 parts: tuple[Component, ...] = (
     EndosomalPause(loaded=loaded, resting=resting, pi=phosphate_c, subunits=inactive,
                    dimer=active, actin=filament, mobile=early, held=held),
+    # l02_rhod_whamm also draws on active RhoD, so the pool is allocated.
+    Access(pool=loaded).named("endosomal_rhod_gtp_access"),
 )
 # Initially match the previously assumed sustained signal.
 start: dict[Stock, Quantity] = {loaded: 1 * U, resting: 0 * U, held: 0 * U}

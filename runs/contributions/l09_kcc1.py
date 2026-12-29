@@ -5,7 +5,10 @@ reference amount of 1 U per 1 U water for each ion. Track the
 transport-competent surface cohort in a permissive osmotic state.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share,
+)
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
 from runs.contributions.l10_nak import potassium_in, potassium_out
 from runs.contributions.l12_aqp8 import inside, outside
@@ -41,6 +44,8 @@ active = cell.stock(cytosol, "surface_active_kcc1", U)
 parts: tuple[Component, ...] = (
     SurfaceKCC1(active=active, ki=potassium_in, ko=potassium_out,
                 ci=chloride_in, co=chloride_out, wi=inside, wo=outside),
+    # SPAK marking in l09_kcc1_spak draws on the same cohort as the loss here.
+    Access(pool=active).named("l09_surface_active_kcc1_access"),
     synthesis(active, 0 * U / T, source="Closed permissive pulse as in KCC2."),
     degradation(active, 0.05 / T, source="Borrow KCC2 20 T surface lifetime."),
 )

@@ -65,6 +65,9 @@ parts: tuple[Component, ...] = (
     MatrixFolding(ring=ring, cap=cap, chain=chain, bound=bound, closed=closed, folded=folded,
                   assembled=otc, atp=pam.atp_m, adp=pam.adp_m, pi=pam.phosphate),
     Access(pool=cap).named("hspe1_access"),
+    # Client loading here and lysine methacrylation in l03_kmea both
+    # draw on the free ring.
+    Access(pool=ring).named("hspd1_ring_access"),
     synthesis(cap, 0 * U / T, source="Optional matrix delivery in heptamers."),
     degradation(cap, loss / T, source="Free HSPE1 cap turnover proxy above."),
 )

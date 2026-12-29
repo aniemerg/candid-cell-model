@@ -19,7 +19,10 @@ class IleToBranchedEster(Component):
         "Approximate isoleucine by the valine arm: one T for each "
         "initial PLP transfer and half T each for E1 CO2 loss, "
         "intracomplex DBT reduction with C5 transfer and DBT "
-        "thiolysis at unit partners. No separate E3 or PLP pool."
+        "thiolysis at unit partners. No separate E3 or PLP pool. "
+        "PMID 3593587 gives KMV 0.51 against KIV 0.86 at equal Km on "
+        "purified human liver BCKDH, so scale the E1 capture by 0.593. "
+        "See l03_bckdha for the measurement and its scale."
     )
     plp: Stock = reads_amount(U)
     pmp: Stock = reads_amount(U)
@@ -33,7 +36,7 @@ class IleToBranchedEster(Component):
     coa: Stock = reads_amount(U)
     ester: Stock = reads_amount(U)
     k = parameter(1 / (U * T), nonnegative=True)
-    e1 = parameter(2 / (U * T), nonnegative=True)
+    e1 = parameter(0.593 * 2 / (U * T), nonnegative=True)
     load = parameter(2 / T, nonnegative=True)
     e2 = parameter(2 / (U * T), nonnegative=True)
     accept = cycle(rate=k * plp * amino,

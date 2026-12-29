@@ -30,7 +30,8 @@ class CollisionEditing(Component):
         "RQT. The paper measured RPS10 (eS10). Assume both go together "
         "when OTUD1 acts. Borrow 1/(U T) from other deubiquitinases, a "
         "third of dilute marking at 1 U ZNF598. Ubiquitin stays buffered "
-        "as in l06_splitting. OTUD3, USP21 and USP10 are not added."
+        "as in l06_splitting. OTUD3 and USP21 are in l09_otud3_rps10. "
+        "USP10 is not added."
     )
     enzyme: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)

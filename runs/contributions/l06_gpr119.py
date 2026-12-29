@@ -12,6 +12,7 @@ from cellmodel import Component, Flow, Quantity, Stock, T, U, control, parameter
 from runs.contributions import l01_gipr as gs, l05_progip as gip
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l06_adrb1 import camp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -45,5 +46,8 @@ parts: tuple[Component, ...] = (
     LipidSensing(ligand=lipid, receptor=receptor, occupied=occupied,
                  resting=gs.trimer, signal=gs.active, partner=gs.partner, donor=gs.gtp, released=gs.gdp),
     SensitizedRelease(cyclic=camp, calcium=calcium, basal=gip.parts[1].release),
+    # Receptor binding here and luminal CEL hydrolysis (l05b_cel_monoacylglycerol)
+    # both draw on the agonist, so this pool needs one policy, kept with its owner.
+    Access(pool=lipid).named("outside_2_oleoylglycerol_access"),
 )
 start: dict[Stock, Quantity] = {lipid: 0 * U, receptor: 0 * U, occupied: 0 * U}
