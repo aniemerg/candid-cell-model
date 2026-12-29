@@ -13,7 +13,7 @@ from cellmodel import (
 from runs.contributions.l01_pcolce2 import collagen
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class SurfaceCollagenase(Component):
@@ -54,7 +54,6 @@ route = SurfaceCollagenase(monomer=monomer, dimer=dimer, substrate=collagen,
                            bound=bound, fragments=fragments)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(monomer, 0 * U / T, source="Pulse of processed surface enzyme."),
     degradation(monomer, 0.05 / T, source="Borrow MMP1 20 T free lifetime including surface clearance."),
 )
 # At fixed monomer load vary pairing and compare MMP1 fragments and
