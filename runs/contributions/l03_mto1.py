@@ -24,8 +24,15 @@ from runs.protein_turnover import degradation, synthesis
 
 class WobbleMaturation(Component):
     source = (
-        "Q9Y2Z2. Assume dilute reactants with 0.25 U/T conversion at unit "
-        "pools over a 4 T pulse. Proportional 2/T limits as for matrix CoA."
+        "Q969Y2, PMID 33619562 Table 1. Purified mature human GTPBP3 "
+        "hydrolysis at 37 C, pH 8 with potassium and magnesium: apparent "
+        "GTP Km 9.5 micromolar and kcat 1.49/min. This is not turnover "
+        "of coupled RNA modification. For a sensitivity scale alone set "
+        "1 U matrix GTP to 9.5 micromolar at fixed volume, hence Kg=1 U. "
+        "Use active complexes once, absorbing oligomerization. Assume "
+        "unit half saturation of taurine, folate and pooled RNA. Pick "
+        "4/T so one unit RNA alone retains the former 0.25 U/T at "
+        "unit inputs. Equal RNA affinity and productive coupling assumed."
     )
     enzyme: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
@@ -42,16 +49,22 @@ class WobbleMaturation(Component):
     amino_access = share(amino, capacity=limit * amino, grant=proportional)
     folate = share(donor, capacity=limit * donor, grant=proportional)
     guanine = share(fuel, capacity=limit * fuel, grant=proportional)
-    activity = parameter(0.25 / (U * U * U * U * T), nonnegative=True)
+    kg = parameter(1 * U, nonnegative=True)
+    activity = parameter(4 / T, nonnegative=True)
+    _shared = (
+        activity * enzyme * fuel / (kg + fuel)
+        * donor / (1 * U + donor) * amino / (1 * U + amino)
+        / (1 * U + precursor + leu_precursor)
+    )
     modify = cycle(
-        rate=activity * enzyme * precursor * amino * donor * fuel,
+        rate=_shared * precursor,
         per_cycle=[spend(1, precursor), spend(1, amino), spend(1, donor), spend(1, fuel),
                    form(1, ready), form(1, spent), form(1, gdp), form(1, pi)],
         publish_extent=True,
     )
     # At dilute load assume equal activity per available RNA.
     modify_leu = cycle(
-        rate=activity * enzyme * leu_precursor * amino * donor * fuel,
+        rate=_shared * leu_precursor,
         per_cycle=[spend(1, leu_precursor), spend(1, amino), spend(1, donor), spend(1, fuel),
                    form(1, leu_ready), form(1, spent), form(1, gdp), form(1, pi)],
         publish_extent=True,
