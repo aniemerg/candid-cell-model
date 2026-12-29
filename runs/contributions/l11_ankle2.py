@@ -60,6 +60,9 @@ parts: tuple[Component, ...] = (
                        dimer=dimer, lamin=lamin, emerin=emerin, bridge=bridge, pi=phosphate_c),
     Access(pool=lamin).named("nucleoplasmic_lamin_access"),
     Access(pool=scaffold).named("ankle2_access"),
+    # One policy for the dephosphorylated BANF1 dimer, spent by the
+    # chromatin bridge here and by VRK1 phosphorylation (l06_vrk1_banf1).
+    Access(pool=dimer).named("available_banf1_dimer_access"),
     synthesis(scaffold, 0 * U / T, source="Optional ER-associated mitotic exit cohort."),
     degradation(scaffold, 0.1 / T, source="Borrow PTPA 10 T free lifetime."),
 )
