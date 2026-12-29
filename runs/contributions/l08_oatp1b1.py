@@ -36,6 +36,13 @@ BSEP Km 4.8 µM (PMID 12404240). Test the effect on taurocholate
 export of high occupancy at low relative entry capacity. Sum the
 three taurochenodeoxycholate pools and one ADP per net secretion.
 
+MAR01874, RHEA:50061. GCDCA uses OATP1B1 Km 9.6 µM and Vmax
+17.1 pmol/min/mg (PMC5218478). Choose 4.6 µM BSEP midpoint
+within the reported 1.7–7.5 µM range (PII S0928098718300071).
+Follow GCDCA in sinusoid, cytosol and bile separately from BAAT
+product. Compare TCDCA efflux at fixed TCDCA uptake drive as the
+input glycine conjugate varies.
+
 PMID 19129463 reports bicarbonate efflux with OATP uptake in CHO
 cells. Treat one bicarbonate per pigment as a reconstruction
 assumption, not a measured coupling ratio for this substrate.
@@ -75,6 +82,9 @@ class PigmentCapture(Component):
     tcdca_bath: Stock = reads_amount(U)
     tcdca_acid: Stock = reads_amount(U)
     tcdca_half = parameter(2.9 * U, within=(0.001, 1000))
+    gcdca_bath: Stock = reads_amount(U)
+    gcdca_acid: Stock = reads_amount(U)
+    gcdca_half = parameter(9.6 * U, within=(0.001, 1000))
     ga_bath: Stock = reads_amount(U)
     ga_acid: Stock = reads_amount(U)
     ga_half = parameter(14.7 * U, within=(0.001, 1000))
@@ -85,7 +95,8 @@ class PigmentCapture(Component):
     _capacity = turnover * sites * bi / (1 * U + bi) / (
         1 + external / half + bath / salt_half + gly_bath / gly_half
         + tca_bath / tca_half
-        + tcdca_bath / tcdca_half + ga_bath / ga_half
+        + tcdca_bath / tcdca_half
+        + gcdca_bath / gcdca_half + ga_bath / ga_half
     )
     tca_uptake = cycle(
         rate=_capacity * (15.7 / 10.5) * tca_bath / tca_half,
@@ -94,6 +105,10 @@ class PigmentCapture(Component):
     tcdca_uptake = cycle(
         rate=_capacity * (2.6 / 10.5) * tcdca_bath / tcdca_half,
         per_cycle=[move(1, tcdca_bath, tcdca_acid), move(1, bi, bo)], publish_extent=True,
+    )
+    gcdca_uptake = cycle(
+        rate=_capacity * (17.1 / 10.5) * gcdca_bath / gcdca_half,
+        per_cycle=[move(1, gcdca_bath, gcdca_acid), move(1, bi, bo)], publish_extent=True,
     )
     ga_uptake = cycle(rate=_capacity * (3.5 / 10.5) * ga_bath / ga_half,
                       per_cycle=[move(1, ga_bath, ga_acid), move(1, bi, bo)], publish_extent=True)
@@ -127,13 +142,16 @@ class BileSaltExport(Component):
     tcdca: Stock = reads_amount(U)
     tcdca_bile: Stock = reads_amount(U)
     tcdca_half = parameter(4.8 * U, within=(0.001, 1000))
+    gcdca: Stock = reads_amount(U)
+    gcdca_bile: Stock = reads_amount(U)
+    gcdca_half = parameter(4.6 * U, within=(0.001, 1000))
     ga: Stock = reads_amount(U)
     ga_bile: Stock = reads_amount(U)
     ga_half = parameter(11.1 * U, within=(0.001, 1000))
     half = parameter(11.9 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     _available = turnover * active * atp / (1 * U + atp) / (
-        1 + (substrate + gly) / half + tca / tca_half + tcdca / tcdca_half + ga / ga_half
+        1 + (substrate + gly) / half + tca / tca_half + tcdca / tcdca_half + gcdca / gcdca_half + ga / ga_half
     )
     tca_export = cycle(
         rate=_available * tca / tca_half,
@@ -142,6 +160,10 @@ class BileSaltExport(Component):
     tcdca_export = cycle(
         rate=_available * tcdca / tcdca_half,
         per_cycle=[move(1, tcdca, tcdca_bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
+    )
+    gcdca_export = cycle(
+        rate=_available * gcdca / gcdca_half,
+        per_cycle=[move(1, gcdca, gcdca_bile), move(1, atp, adp), form(1, pi)], publish_extent=True,
     )
     ga_export = cycle(
         rate=_available * ga / ga_half,
@@ -163,6 +185,9 @@ tca_out = cell.stock(cytosol, "canalicular_tca", U)
 tcdca_in = cell.stock(cytosol, "sinusoidal_tcdca", U)
 tcdca = cell.stock(cytosol, "taurochenodeoxycholate", U)
 tcdca_out = cell.stock(cytosol, "canalicular_tcdca", U)
+gcdca_in = cell.stock(cytosol, "sinusoidal_gcdca", U)
+gcdca = cell.stock(cytosol, "glycochenodeoxycholate", U)
+gcdca_out = cell.stock(cytosol, "canalicular_gcdca", U)
 gca_in = cell.stock(cytosol, "sinusoidal_gca", U)
 gca = cell.stock(cytosol, "glycocholate", U)
 gca_out = cell.stock(cytosol, "canalicular_gca", U)
@@ -178,13 +203,15 @@ route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bic
                       bath=sinusoid, acid=tudca, gly_bath=gly_in, gly_acid=gudca,
                       tca_bath=tca_in, tca_acid=tca,
                       tcdca_bath=tcdca_in, tcdca_acid=tcdca,
+                      gcdca_bath=gcdca_in, gcdca_acid=gcdca,
                       ga_bath=gca_in, ga_acid=gca)
 parts: tuple[Component, ...] = (
     route,
     BileSaltExport(active=bsep, substrate=tudca, bile=bile, atp=atp_c, adp=adp_c, pi=phosphate_c,
                    gly=gudca, gly_bile=gly_out,
                    tca=tca, tca_bile=tca_out,
-                   tcdca=tcdca, tcdca_bile=tcdca_out, ga=gca, ga_bile=gca_out),
+                   tcdca=tcdca, tcdca_bile=tcdca_out,
+                   gcdca=gcdca, gcdca_bile=gcdca_out, ga=gca, ga_bile=gca_out),
     synthesis(bsep, 0 * U / T, source="Optional canalicular ABCB11 delivery."),
     degradation(bsep, 0.1 / T, source=(
         "Borrow OATP1B1 10 T residence. Human hepatocyte ABCB11 half-lives "
@@ -195,5 +222,6 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     tca_in: 0 * U, tca: 0 * U, tca_out: 0 * U,
     tcdca_in: 0 * U, tcdca: 0 * U, tcdca_out: 0 * U,
+    gcdca_in: 0 * U, gcdca: 0 * U, gcdca_out: 0 * U,
     **{s: 0 * U for s in (surface, sinusoid, tudca, bile, bsep, gly_in, gudca, gly_out, gca_in, gca, gca_out)},
 }
