@@ -46,5 +46,6 @@ parts: tuple[Component, ...] = (
     PassengerKinase(scaffold=scaffold, partner=kinase, assembled=pair),
     BorealinAllocation(pair=pair, borealin=borealin, ready=kit),
     Access(pool=pair).named("incenp_aurkb_access"),
+    Access(pool=borealin).named("mitotic_free_cdca8_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
