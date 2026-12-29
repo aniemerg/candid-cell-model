@@ -4,7 +4,7 @@ Q16880 row 452948 (ISS), GO:0098553 and RHEA:13093. PMID 12925779
 (CHOlec8 and human intestinal cells) supports ER access to UDP-galactose
 through retention of a nucleotide sugar transporter. Use a finite lumenal
 donor pulse, keeping the existing Golgi UDP-Gal pool separate. Membrane
-addresses follow l12_osbp. ER UDP feeds ENTPD5. Donor import and GalCer transit are omitted.
+addresses follow l12_osbp. ER UDP feeds ENTPD5. Donor import is implicit. GalCer transit belongs to l05_gba3.
 
 Assume rapid leaflet equilibration and a shared substrate class accessible
 to both routes. The synthetic activity absorbs the fraction with suitable
