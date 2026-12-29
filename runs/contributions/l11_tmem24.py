@@ -3,7 +3,7 @@ DAG-bound PKC and mobile calcineurin pulses. Include one PI per
 loaded carrier, one phosphate per detached molecule. TMEM24 remains
 ER anchored throughout.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_tau_calcineurin import TauRecovery, mobile, phosphate_c
 from runs.contributions.l06_sdc4_pkca import loaded as pkc
 from runs.contributions.l09_turnover import Access
