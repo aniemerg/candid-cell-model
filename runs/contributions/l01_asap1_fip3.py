@@ -18,7 +18,7 @@ class RodSorting(Component):
     source = (
         "PMID 25673879, vertebrate photoreceptors and ciliary receptor "
         "trafficking. Use Rab11A, distinct from endosomal Rab11B. Begin "
-        "with targeting-competent ASAP1, upstream Arf4 processing implicit. "
+        "with targeting-competent ASAP1, after Arf4 hydrolysis. "
         "Assume one ASAP1 dimer, one FIP3 dimer and one Rab11A. FIP3 recruitment releases "
         "direct cargo contact but keeps opsin on the same carrier. "
         "Assume a single short pulse with buffered Rab11A nucleotide state."
@@ -32,14 +32,11 @@ class RodSorting(Component):
     # Borrow SPATA7 encounter and release, and unit partner kinetics. At
     # unit partners assume commitment as fast as capture and allow both
     # competing exit requests up to twice that nominal rate.
-    capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.25 / T, nonnegative=True)
     commitment = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     cargo_access = share(cargo, capacity=ceiling * cargo, grant=proportional)
     sorting_access = share(sorted_pool, capacity=ceiling * sorted_pool, grant=proportional)
-    sort = cycle(rate=capture * cargo * scaffold,
-                 per_cycle=[move(1, cargo, sorted_pool), spend(1, scaffold)])
     abort = cycle(rate=release * sorted_pool,
                   per_cycle=[move(1, sorted_pool, cargo), form(1, scaffold)])
     commit = cycle(rate=commitment * sorted_pool * fip * rab,
