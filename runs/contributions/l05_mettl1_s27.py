@@ -14,7 +14,7 @@ XPOT occupancy and delivery to TRMT5 during a short pulse before reset.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
-from runs.contributions.l04_brf1_akt import active as akt
+from runs.contributions.l04_brf1_akt import nuclear_active as akt  # nuclear METTL1:WDR4 client
 from runs.contributions.l05_mettl1 import active
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.nuclear_inventory import cell, nucleus

@@ -13,6 +13,7 @@ extracellular cartilage protein, unrelated to total hepatocyte copies.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_has1 import repeats
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -43,5 +44,6 @@ acan, hapln1, bound, retained = states = tuple(
     for label in ("acan", "hapln1", "acan_ha", "acan_ha_hapln1")
 )
 route = AggrecanRetention(ha=repeats, core=acan, link=hapln1, binary=bound, ternary=retained)
-parts: tuple[Component, ...] = (route,)
+# Aggrecan here and versican in l02_hapln1_vcan both draw on link protein.
+parts: tuple[Component, ...] = (route, Access(pool=hapln1).named("matrix_hapln1_access"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
