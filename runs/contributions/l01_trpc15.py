@@ -7,7 +7,7 @@ counterion balance or absolute current is inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l01_cardiac import calcium
-from runs.contributions.l10_nak import IonAccess, sodium_in, sodium_out
+from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -44,7 +44,7 @@ closed = cell.stock(cytosol, "trpc1_c5_desensitized", U)
 pulse = TrpcPulse(
     conducting=opened, closed=closed, na_bath=sodium_out, ca_bath=bath, na=sodium_in, ca=calcium,
 )
-access = IonAccess(ion=bath).named("external_calcium_access")
-parts: tuple[Component, ...] = (pulse, access)
+# l11_trpm1 owns proportional access to the shared calcium bath.
+parts: tuple[Component, ...] = (pulse,)
 # No pulse by default. Neglect channel replacement during a single opening.
 start: dict[Stock, Quantity] = {opened: 0 * U, closed: 0 * U}
