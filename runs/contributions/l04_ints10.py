@@ -46,3 +46,18 @@ parts: tuple[Component, ...] = (
                    enzyme=base.assembly.active, engaged=base.first),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (ints10, pair, trimer, bound)}
+
+
+# PMID 32647223. The INTS13:14 heterodimer precedes INTS10
+# recruitment. Vary free INTS14 instead of supplying a preformed
+# pair. Count one copy of each in pair, trimer and U1-bound states.
+# Assume a stable submodule over the capture window with a longer
+# residence (10 T) than the reversible INTS10 contact (2 T).
+ints13 = cell.stock(nucleus, "free_ints13", U)
+ints14 = cell.stock(nucleus, "free_ints14", U)
+parts += (
+    Access(pool=pair).named("ints13_14_access"),
+    CapPartner(cap=ints13, partner=ints14, occupied=pair,
+               dissociation=0.1 / T).named("ints13_14_assembly"),
+)
+start.update({ints13: 0 * U, ints14: 0 * U})
