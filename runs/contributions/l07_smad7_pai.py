@@ -57,6 +57,9 @@ trimer, local, occupied, blocked = (
     )
 )
 parts: tuple[Component, ...] = (
+    # SMURF2 monoubiquitination in l09_smurf2_smad3 draws on the
+    # dual-phosphorylated factor beside the trimer entry below.
+    RemodelerAccess(pool=dual).named("smad3_dual_p_access"),
     *(SmadThreeMark(enzyme=receptor.active, before=x, after=y, atp=receptor.atp_c,
                     adp=receptor.adp_c).named(f"smad3_mark_{i}")
       for i, (x, y) in enumerate(((plain, mono), (mono, dual)))),
