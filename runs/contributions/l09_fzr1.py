@@ -12,7 +12,7 @@ from runs.contributions import l09_fbxl7 as aurora, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_securin import active as early
 from runs.contributions.l09_per2 import E2Exchange
-from runs.contributions.l09_uba1 import loaded, enzyme as uba1
+from runs.contributions.l09_uba1 import loaded, enzyme as uba1, ubiquitin
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -191,6 +191,43 @@ class AuroraTransfer(Component):
                 publish_extent=True)
 
 
+class CdcTwentyHandoff(Component):
+    source = (
+        "R-HSA-174105, PMID 16413484. Select displaced CDC20 and "
+        "retain APC/C through four transfers as in AuroraTransfer. "
+        "Borrow Aurora capture 1/(U T) and escape 0.5/T. Assume "
+        "direct handoff to a free 26S slot at 1/(U T) with immediate "
+        "chain recovery. Use pooled proteasome energy approximation. "
+        "Compare late cyclin tagging and Ub return for UBA1 when "
+        "slots are scarce. Bulk hepatocyte subunits do not fix "
+        "mitotic complex abundance."
+    )
+    ligase: Stock = reads_amount(U)
+    displaced: Stock = reads_amount(U)
+    bound: Stock = reads_amount(U)
+    mature: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    ub: Stock = reads_amount(U)
+    on = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    commit = parameter(1 / (U * T), nonnegative=True)
+    capture = cycle(rate=on * ligase * displaced,
+                    per_cycle=[spend(1, ligase), spend(1, displaced), form(1, bound)])
+    escape = cycle(rate=off * bound,
+                   per_cycle=[spend(1, bound), form(1, ligase), form(1, displaced)])
+    handoff = cycle(rate=commit * mature * free,
+                    per_cycle=[spend(1, mature), spend(1, free), form(1, occupied),
+                               form(1, ligase), form(4, ub)], publish_extent=True)
+
+
+# Each stage holds one APC/C-FZR1, one CDC20 and its index in Ub.
+# Occupied and processed count only CDC20 among those three species.
+cdc_stages = tuple(cell.stock(cytosol, f"apc_fzr1_cdc20_ub{i}", U) for i in range(5))
+cdc_busy = cell.stock(cytosol, "proteasome_displaced_cdc20", U)
+cdc_digested = cell.stock(cytosol, "displaced_cdc20_peptide_equivalents", U)
+
+
 # Count each stage in APC and AURKA totals, index in Ub. After release
 # pool the four Ub as one tag set with the FBXL7 route. Compare cyclin
 # availability during UBE2S limitation and FBXL7 capture before loading.
@@ -223,14 +260,20 @@ parts: tuple[Component, ...] = (
     p.Access(pool=aurora.client).named("aurka_tagging_access"),
     synthesis(fzr1, 0 * U / T, source="Optional preactivated FZR1 cohort with no further input."),
     degradation(active, 0.1 / T, source="Assume same assembled lifetime as APC–CDC20."),
-    degradation(cdc20, 1 / T, source="Assume rapid displaced coactivator loss over 1 T."),
+    CdcTwentyHandoff(ligase=active, displaced=cdc20, bound=cdc_stages[0], mature=cdc_stages[4],
+                     free=p.free, occupied=cdc_busy, ub=ubiquitin),
+    p.Access(pool=cdc_stages[0]).named("apc_fzr1_cdc20_access"),
+    *(AuroraTransfer(current=cdc_stages[i], product=cdc_stages[i + 1],
+                     charged=charged_s if i else charged_c, idle=ube2s if i else ube2c)
+      .named(f"apc_cdc20_add_{i + 1}") for i in range(4)),
+    p.Process(bound=cdc_busy, free=p.free, products=cdc_digested).named("process_displaced_cdc20"),
 )
 # Add an FZR1 pulse to engage the exchange. The initial residual cyclin is synthetic.
 start: dict[Stock, Quantity] = {
     # Match UBE2R2 pulse size. Supply free ubiquitin with active FZR1.
     ube2c: 0.25 * U, ube2s: 0.25 * U, charged_c: 0 * U, charged_s: 0 * U,
     **{s: 0 * U for s in (*chain, *held, docked, recognized)},
-    **{s: 0 * U for s in aurora_stages},
+    **{s: 0 * U for s in (*aurora_stages, *cdc_stages, cdc_busy, cdc_digested)},
     fzr1: 0 * U, active: 0 * U, cdc20: 0 * U, cyclin: 0.5 * U,
     tagged: 0 * U, occupied: 0 * U, products: 0 * U,
 }
