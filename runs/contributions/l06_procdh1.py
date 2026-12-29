@@ -15,7 +15,7 @@ class PrecursorLoading(Component):
         "association and A431 mutually exclusive catenin binding. Assume "
         "equivalent JUP access in ER, one phosphorylated glycosylated tail "
         "per U. Assume 1/(U T) capture, 2/T beta access, 2 T effective "
-        "processing and transit including prodomain removal. Free JUP "
+        "ER exit to Golgi. Free JUP "
         "eligible for nuclear entry on same 1 T scale as CTNNB1."
     )
     precursor: Stock = reads_amount(U)
@@ -45,9 +45,11 @@ precursor, gamma, first, second, alternative = (
         "er_phospho_procdh1", "free_jup", "er_procdh1_ctnnb1", "er_procdh1_jup", "surface_cdh1_jup",
     )
 )
+golgi_beta = cell.stock(cytosol, "golgi_cdh1_ctnnb1", U)
+golgi_gamma = cell.stock(cytosol, "golgi_cdh1_jup", U)
 parts: tuple[Component, ...] = (
     PrecursorLoading(precursor=precursor, beta=surface.beta, gamma=gamma,
-                     first=first, second=second, delivered=surface.pair,
-                     alternative=alternative, nuclear=jup),
+                     first=first, second=second, delivered=golgi_beta,
+                     alternative=golgi_gamma, nuclear=jup),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gamma, first, second, alternative)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gamma, first, second, alternative, golgi_beta, golgi_gamma)}
