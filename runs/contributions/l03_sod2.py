@@ -20,27 +20,27 @@ class Dismutation(Component):
         "hazards of 1/T at unit enzyme state. Track the intermediate "
         "reducing equivalent explicitly during short pulses."
     )
-    mn3: Stock = reads_amount(U)
-    mn2: Stock = reads_amount(U)
+    oxidized_site: Stock = reads_amount(U)
+    reduced_site: Stock = reads_amount(U)
     radical: Stock = reads_amount(U)
     gas: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     first = parameter(1 / (U * T), nonnegative=True)
     second = parameter(1 / (U * T), nonnegative=True)
     reduce_metal = cycle(
-        rate=first * mn3 * radical,
-        per_cycle=[move(1, mn3, mn2), spend(1, radical), form(1, gas)], publish_extent=True,
+        rate=first * oxidized_site * radical,
+        per_cycle=[move(1, oxidized_site, reduced_site), spend(1, radical), form(1, gas)], publish_extent=True,
     )
     oxidize_metal = cycle(
-        rate=second * mn2 * radical,
-        per_cycle=[move(1, mn2, mn3), spend(1, radical), form(1, product)], publish_extent=True,
+        rate=second * reduced_site * radical,
+        per_cycle=[move(1, reduced_site, oxidized_site), spend(1, radical), form(1, product)], publish_extent=True,
     )
 
 
 rest = cell.stock(matrix, "sod2_mn3_sites", U)
 reduced = cell.stock(matrix, "sod2_mn2_sites", U)
 radical = cell.stock(matrix, "superoxide", U)
-route = Dismutation(mn3=rest, mn2=reduced, radical=radical, gas=oxygen, product=peroxide)
+route = Dismutation(oxidized_site=rest, reduced_site=reduced, radical=radical, gas=oxygen, product=peroxide)
 # PMID 29449567 Data 2 row 4539 nondividing human hepatocytes.
 # Mean of 72.494 and 70.33 h for resting site lifetime proxy at
 # local 10 min/T. Assume transient reduced sites protected.
