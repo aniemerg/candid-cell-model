@@ -7,6 +7,7 @@ over a fixed glutamate drive. No electrical model or inferred current.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l11_copii as coat
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -48,6 +49,10 @@ channel = GluA4Assembly(monomer=monomer, pair=pair, assembled=er, exposed=surfac
 export = coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,
                       arrived=golgi).named("gria4_export")
 dispatch = coat.SurfaceDelivery(arrived=golgi, exposed=surface).named("gria4_dispatch")
-parts: tuple[Component, ...] = (channel, export, dispatch)
+# One policy for surface tetramers, which uptake (l12_prrt1) and outside
+# partners (l06_nptx1) both draw on.
+parts: tuple[Component, ...] = (
+    channel, export, dispatch, Access(pool=surface).named("gria4_surface_access"),
+)
 # Optional 4 U pulse. All stages from ER tetramer onward count four chains.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (monomer, pair, er, loaded, outbound, golgi, surface)}
