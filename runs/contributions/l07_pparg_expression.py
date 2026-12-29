@@ -1,79 +1,76 @@
-"""R-HSA-381283. Give PPARG2 a source, from a C/EBPbeta element.
+"""R-HSA-381283. A C/EBPbeta element feeds the existing PPARG message.
 
-The gap this fills. Mobile PPARG2 is declared in l09_fbxo9, which
-tags it for the proteasome, and l04_pparg_rxra pairs it with RXRalpha
-into the dimer that drives the whole white-adipocyte cohort this cell
-builds: ELOVL3, ADIPOQ, FABP4, ANGPTL4, CEBPA, LPL, PLIN1, PLIN2,
-PNPLA2, SCD, LPIN1, AGPAT2, PDK4 and the LEP element added beside
-this change. That receptor had no source at all. It could only be
-supplied by hand, so the clearance route in l09_fbxo9 was a loss with
-nothing behind it and every target element waited on a manual pulse.
-This change makes the receptor itself expressed.
+Correction to an earlier draft of this file. It first claimed mobile
+PPARG2 had no source and gave it a message, a decay and a translation
+of its own. That was wrong: l04_vstm2a already owns the PPARG2 message,
+its decay and the one translation into the mobile receptor, driven by
+BMP4 receptor occupancy and nuclear SMAD1/4 with a VSTM2A-dependent
+increment. This file now adds only what was actually missing, a second
+transcriptional input to that same message, and declares no message,
+no translation and no loss.
+
+What is new. l04_vstm2a drives PPARG2 message from the BMP and SMAD
+route alone. The adipogenic cascade's other input to this gene is
+C/EBPbeta, and this cell translates the LAP isoform in l04_cebpb and
+already draws on it in l09_atf6_dapk1. Here one C/EBPbeta-LAP occupies
+a PPARG element and the occupied element templates into the existing
+PPARG2 message, so the two inputs add on one transcript rather than
+running as parallel genes.
 
 How well sourced, honestly. Reactome records this as a black box and
-cites Farmer 2006 (PMID 17011499, Cell Metab), which is a review of
-the transcriptional control of adipocyte formation rather than a
-primary measurement, and it names KLF5 and SREBF2 as regulators.
-Neither has a stock in this cell, so neither is used. The activator
-taken here is C/EBPbeta, specifically the LAP isoform that l04_cebpb
-already translates and that l09_atf6_dapk1 already draws on: inducing
-PPARG through C/EBPbeta is the step the review describes as the
-canonical cascade, and it is the only one of the factors involved that
-this cell can supply. That makes the identity of the activator the
-weakest part of this file and the first thing to replace, with a
+cites Farmer 2006 (PMID 17011499, Cell Metab), a review of the
+transcriptional control of adipocyte formation, naming KLF5 and SREBF2
+as regulators. Neither has a stock here, so neither is used, and the
+primary reference for the C/EBPbeta step is the review rather than an
+experiment in this packet. The identity of the activator is therefore
+the weakest part of this file and the first thing to replace, with a
 primary human experiment or with KLF5 and SREBF2 pools. The
-architecture, one factor on one element feeding one message, is the
-same as the ten sibling target genes.
+architecture, one factor on one element feeding an existing message,
+is the same as the ten PPARG target genes this cell already builds.
 
-What changes over time, and what sees it. One C/EBPbeta-LAP occupies a
-PPARG element, the occupied element templates PPARG message off the
-shared Pol II completion share, and that message loads the shared
-ribosomes to make mobile PPARG2. From there the receptor pairs with
-RXRalpha, and the pair reaches every element listed above, so a
-C/EBPbeta pulse now raises the whole cohort together instead of one
-gene at a time. It also raises what FBXO9 has to clear, which is the
-other side of the same pool. No degradation is added here: the SCF
-route in l09_fbxo9 is the one owner of that loss, and this file adds
-only the source it was missing.
+What sees it. More PPARG2 message means more mobile receptor from the
+l04_vstm2a translation, hence more PPARG:RXRA pair in l04_pparg_rxra,
+hence more drive at every element that pair reaches: ELOVL3, ADIPOQ,
+FABP4, ANGPTL4, CEBPA, LPL, PLIN1, PLIN2, PNPLA2, SCD, LPIN1, AGPAT2,
+PDK4 and the LEP element added beside this change, where occupancy
+represses instead. It also means more for the SCF-FBXO9 route in
+l09_fbxo9 to clear, which keeps the one loss on that pool. Because
+C/EBPbeta and the BMP route now share one message, raising either
+competes with the other for nothing and simply adds; what they do
+compete for is the shared Pol II completion share and, downstream, the
+ribosomes that l04_vstm2a's translation uses.
 
 Why the default run is unchanged. C/EBPbeta-LAP starts at zero in
 l04_cebpb, which needs its own message, and the element starts vacant,
-so nothing is templated by default. Free RXRalpha keeps its own supply
-in l10_fxr_p160, so even a supplied receptor still needs its partner
-to form the dimer. The cohort therefore stays silent unless a scenario
-supplies the factor, exactly as it did before.
+so nothing is templated by default and the BMP route is left as it
+was.
 
 Borrowed. The l04_nkx28 open-dependent 1/(U T) capture and 2 T
 residence for the factor at the element, and the 0.001 U synthetic
 locus weight the sibling PPARG target elements use. The l04_mnt
-completion share and background denominator, and the shared message
-decay. Translation keeps the default loading and completion, since no
-mass convention is needed for a factor whose chain length is not at
-issue here.
+completion share and background denominator.
 
 Assumed. One C/EBPbeta-LAP per element, and the LAP isoform rather
 than the full-length or LIP forms, which the review does not resolve
 at this promoter; LIP in particular is the dominant-negative form and
 is unknown here, not zero. The element stands for the whole responsive
 locus, with the two PPARG promoters and the gamma1 and gamma2
-transcript forms not separated, so what is made is counted as the
-gamma2 receptor the cell already uses. Rapid nuclear entry after
-translation, as elsewhere in this cell.
+transcript forms not separated, which is already l04_vstm2a's
+convention for this message.
 
-Conditional on an adipogenic cohort. Compare PPARG message, mobile
+Conditional on an adipogenic cohort. Compare PPARG2 message, mobile
 PPARG2, the PPARG:RXRA pair, the ADIPOQ and FABP4 elements, the LEP
-element and FBXO9 clearance across C/EBPbeta-LAP at fixed RXRalpha.
-Count one factor and one element per occupied state. The receptor
-keeps one source, here, and one loss, in l09_fbxo9. Implemented and
-parsed only, not run.
+element and FBXO9 clearance across C/EBPbeta-LAP at fixed BMP input,
+which separates the two inputs to the one message. Count one factor
+and one element per occupied state. The message keeps its one decay
+and the receptor its one translation and one loss, all elsewhere.
+Implemented and parsed only, not run.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
-from runs.contributions import l04_cebpb as factor, transcription as tx, translation as tr
+from runs.contributions import l04_cebpb as factor, l04_vstm2a as route, transcription as tx
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l04_nkx28 import PromoterBinding
-from runs.contributions.l09_fbxo9 import mobile
-from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -90,31 +87,23 @@ class PpargElement(PromoterBinding):
 class PpargOutput(MNTTemplate):
     source = (
         "PMID 17011499, direction only. Borrow the l04_mnt completion share "
-        "per occupied element, as the PPARG target genes themselves use."
+        "per occupied element, writing into the PPARG2 message l04_vstm2a "
+        "owns, so the BMP and C/EBPbeta inputs add on one transcript."
     )
 
 
-vacant, occupied = nuclear = tuple(cell.stock(nucleus, key, U) for key in (
+vacant, occupied = states = tuple(cell.stock(nucleus, key, U) for key in (
     "pparg_promoter_vacant", "pparg_promoter_cebpb_lap",
 ))
-message, inactive, engaged = cytosolic = tuple(cell.stock(cytosol, key, U) for key in (
-    "pparg_mrna", "pparg_inactive_mrna", "pparg_ribosomes",
-))
-# C/EBPbeta-LAP keeps its one policy in l04_cebpb and mobile PPARG2 its one
-# in l09_fbxo9, which also keeps its single loss; this file adds only the
-# source. Ribosomes keep their policy in translation. Each stock declared
-# here is drawn by a single component.
+# C/EBPbeta-LAP keeps its one policy in l04_cebpb. The PPARG2 message, its
+# decay, the translation into the mobile receptor and that receptor's single
+# SCF-FBXO9 loss all stay with l04_vstm2a and l09_fbxo9; this file adds one
+# input and nothing else. Each stock declared here has a single spender.
 parts: tuple[Component, ...] = (
     PpargElement(free=factor.products["lap"], vacant=vacant, bound=occupied,
                  opened=ac.opened, closed=ac.closed).named("l07b_pparg_cebpb_binding"),
     PpargOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                available=occupied, message=message).named("l07b_pparg_output"),
-    tr.MessageDecay(message=message, inactive=inactive).named("l07b_pparg_message_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=engaged,
-                   product=mobile).named("l07b_translate_pparg"),
+                available=occupied, message=route.message).named("l07b_pparg_output"),
 )
 # One synthetic locus weight, vacant to begin with; the factor is conditional.
-start: dict[Stock, Quantity] = {
-    vacant: 0.001 * U,
-    **{s: 0 * U for s in (occupied, *cytosolic)},
-}
+start: dict[Stock, Quantity] = {vacant: 0.001 * U, occupied: 0 * U}
