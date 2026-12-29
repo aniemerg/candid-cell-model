@@ -4,11 +4,12 @@ Supply WEE1 with Tyr15-inhibited cyclin B1-CDK1 and compare WEE1
 disposal in l06_wee1_turnover and the active cyclin B1-CDK1 left for
 RNMT with and without nuclear cyclin A2-CDK1. WEE1 holds cyclin B1-CDK1
 inactive, so the cyclin B1 route there cannot start its own priming.
-Cyclin A2-CDK1 is not a WEE1 target in this cell and supplies the first
-mark. PLK1 then adds the second and SCF-BTRC removes WEE1. Each mark
-uses one ATP and the kinase is retained. No new stock. The primed form
-keeps its catalytic activity until capture, as l06_wee1_turnover
-assumes. Implemented and parse-checked only. Not run.
+Cyclin A2-CDK1 supplies the first mark. WEE1 can inhibit it in turn in
+l10_cdc25a_ccna, where CDC25A restores it. PLK1 then adds the second
+mark and SCF-BTRC removes WEE1. Each mark uses one ATP and the kinase
+is retained. No new stock. The primed form keeps its catalytic activity
+until capture, as l06_wee1_turnover assumes. Implemented and
+parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock
 from runs.contributions.l06_wee1 import active as wee1, adp_c, atp_c
