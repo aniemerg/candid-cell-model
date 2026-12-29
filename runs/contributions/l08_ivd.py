@@ -43,8 +43,12 @@ active = cell.stock(matrix, "active_ivd", U)
 methylcrotonyl = cell.stock(matrix, "3_methylcrotonyl_coa", U)
 reaction = IsovalerylOxidation(enzyme=active, substrate=isovaleryl, product=methylcrotonyl,
                                acceptor=oxidized, reduced=radical)
-supply = synthesis(active, 0.1 * U / T, source="Assume import and maturation balance at 1 U.")
-loss = degradation(active, 0.1 / T, source="Use the DBT 10 T assumed lifetime.")
+# Measured: non-dividing primary human hepatocyte IVD half-lives 209.557
+# and 229.617 h (Mathieson et al., PMID 29449567, row 2254, gene-level).
+# Mean on a 10 min per T clock, replacing a borrowed 10 T lifetime.
+rate = 0.693147 / (219.587 * 6 * T)
+supply = synthesis(active, rate * (1 * U), source="Assume import and maturation balance at 1 U.")
+loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 2254.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # No new substrate. Include product in the DBT carbon and bound CoA balances.
 start: dict[Stock, Quantity] = {active: 1 * U, methylcrotonyl: 0 * U}

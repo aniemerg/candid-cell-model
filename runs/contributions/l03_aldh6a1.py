@@ -70,8 +70,9 @@ second = SemialdehydeAcylation(enzyme=active, aldehyde=aldehyde, oxidized=nad, r
 loss = 0.693147 / (335.33 * 6 * T)
 parts: tuple[Component, ...] = (
     first, second,
-    synthesis(hibadh, 0.05 * U / T, source="Assume balanced HIBADH maturation at 1 U."),
-    degradation(hibadh, 0.05 / T, source="Illustrative 20 T lifetime."),
+    # HIBADH 267.575 and 303.228 h in the same hepatocytes, row 1998.
+    synthesis(hibadh, 0.693147 / (285.4015 * 6 * T) * (1 * U), source="Assume balanced HIBADH maturation at 1 U."),
+    degradation(hibadh, 0.693147 / (285.4015 * 6 * T), source="Measured hepatocyte half-life, PMID 29449567 row 1998."),
     synthesis(active, loss * (1 * U), source="Assume balanced ALDH6A1 maturation at 1 U."),
     degradation(active, loss, source="Hepatocyte ALDH6A1 proxy above."),
 )

@@ -52,12 +52,16 @@ reaction = BranchedChainOxidation(
     nadh=nadh,
     co2=co2,
 )
-parts: tuple[Component, ...] = (reaction, *(
-    process for enzyme in (active,) for process in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
-        degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
-    )
-))
+# Measured: non-dividing primary human hepatocyte BCKDHA half-lives 124.84
+# and 145.99 h (Mathieson et al., PMID 29449567, row 495, gene-level).
+# Mean on a 10 min per T clock, replacing an assumed 10 T lifetime.
+# BCKDHA stands for the whole complex here. BCKDHB and DBT have no row.
+loss = 0.693147 / (135.415 * 6 * T)
+parts: tuple[Component, ...] = (
+    reaction,
+    synthesis(active, loss * (1 * U), source="Assume balanced supply at 1 U active enzyme."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 495."),
+)
 start: dict[Stock, Quantity] = {
     active: 1 * U,
     product: 0 * U,
