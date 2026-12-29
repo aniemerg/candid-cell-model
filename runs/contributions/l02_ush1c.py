@@ -8,9 +8,11 @@ No inference that all CDHR5 cargo needs this preassembled pair.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_cdhr5 import cargo
-from runs.contributions.l12_cdhr2 import Budding, SurfaceDelivery, CargoCommitment, free, pair
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l12_cdhr2 import Budding, SurfaceDelivery, CargoCommitment, cdhr2_loss, free, pair
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation
 
 
 class SecondBrushCargo(CargoCommitment):
@@ -24,6 +26,17 @@ parts: tuple[Component, ...] = (
     Budding(cargo=er, capacity=free, loaded=loaded, outbound=transit, arrived=golgi).named("cdhr5_export"),
     SurfaceDelivery(arrived=golgi, exposed=exposed).named("cdhr5_surface"),
     SecondBrushCargo(exposed=exposed, pair=pair, ready=cargo),
+    # Commitment and retirement both draw on the unpaired surface pool,
+    # so the owner publishes the split once here.
+    Access(pool=exposed).named("basal_unpaired_cdhr5_access"),
+    # CDHR5 has no half-life or copy number in either hepatocyte table,
+    # so the unpaired cohort borrows the measured CDHR2 coefficient that
+    # l12_cdhr2 owns (PMID 29449567 Data 2 row 6829, 16.154 and 15.397 h
+    # at 10 min per T), taken from there rather than restated so a
+    # correction reaches both partners. Unknown, not zero.
+    degradation(exposed, cdhr2_loss,
+                source="Borrow the measured CDHR2 half-life for the unpaired CDHR5 cohort, "
+                       "a partner in the same complex with no estimate of its own."),
 )
 # Vary CDHR5 at fixed CDHR2, USH1C and coat. Compare CDHR2 motor
 # occupancy and tip bridges. Each basal cargo, moving or delivered
