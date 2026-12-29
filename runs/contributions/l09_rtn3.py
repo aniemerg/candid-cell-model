@@ -50,6 +50,8 @@ parts: tuple[Component, ...] = (
     Access(pool=ph.charged).named("charged_lc3_access"),
     Access(pool=ph.lipid).named("phagophore_lipid_access"),
     Access(pool=ph.ready).named("autophagosome_snare_access"),
+    # ER tubule patches are also taken by the CCPG1 route in l05_ccpg1. One policy, owned here.
+    Access(pool=tubules).named("l09_er_tubule_patch_access"),
 )
 # Add tubules to compete with a fixed generic pulse. Compare both fusion
 # extents. Lysosome capacity remains in ready, spent and reforming states.

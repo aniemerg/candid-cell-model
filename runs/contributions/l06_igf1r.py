@@ -5,6 +5,7 @@ with extracellular IGF1 in the SYT10 balance. No direct ligand catalysis.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l11_syt10 import released
 from runs.contributions.l01_tns2 import bare, marked
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -44,5 +45,7 @@ active = cell.stock(cytosol, "active_igf1_igf1r", U)
 parts: tuple[Component, ...] = (
     IgfReceptorSignal(ligand=released, receptor=free, bound=bound, active=active,
                       target=bare, product=marked, atp=atp_c, adp=adp_c),
+    # Owner policy: IRS2 docking (l06_igf1r_irs2) and the GRB10 mask (l06_gigyf1) both take active receptor.
+    Access(pool=active).named("active_igf1_igf1r_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U, active: 0 * U}

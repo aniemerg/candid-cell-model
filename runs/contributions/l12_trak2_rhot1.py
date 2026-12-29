@@ -17,7 +17,8 @@ PMID 19135897.
 
 Another component sees less mobile TRAK2 for Kir2.1 delivery, less
 mobile kinesin-1 for the SYNE4, Gadkin and Kir2.1 routes, and less
-untagged RHOT1 for Parkin. Compare Kir2.1 surface arrival and RHOT1
+untagged RHOT1 for Parkin and for the TRAK1 route of l01b_kif5c_trak1,
+which loads the same RHOT1 in one step and has no calcium arrest. Compare Kir2.1 surface arrival and RHOT1
 tagging as RHOT1 or TRAK2 varies, and run extent across calcium at
 fixed partners. With calcium high, kinesin-1 stays held on arrested
 units. Position of mitochondria is not tracked. Only the run count

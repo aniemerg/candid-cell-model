@@ -22,6 +22,7 @@ from cellmodel import (
 )
 from runs import accessibility as ac
 from runs.contributions import l05_catalase as cat, transcription as tx
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import Synthesis
@@ -73,5 +74,6 @@ response = CatalaseResponse(
     nuclear=foxo3, productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
     message=message, supply=cat_supply.produce,
 )
-parts: tuple[Component, ...] = (shuttle, response)
+# Return with YWHAZ here and MK5 marking in l11_foxo3_s215 both draw on the exported pair.
+parts: tuple[Component, ...] = (shuttle, response, Access(pool=bound).named("exported_foxo3_ywhaz_access"))
 start: dict[Stock, Quantity] = {foxo3: 1 * U, ywhaz: 1 * U, bound: 0 * U, message: 0 * U}

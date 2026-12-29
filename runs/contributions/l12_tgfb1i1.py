@@ -39,6 +39,8 @@ smad7, hic5, blocked, held = (
 parts: tuple[Component, ...] = (
     Access(pool=active).named("active_tgfbr1_access"),
     Access(pool=smad7).named("smad7_access"),
+    # SMAD7 here and MAPK15 in l01b_tgfb1i1_mapk15 both draw on accessible Hic-5.
+    Access(pool=hic5).named("accessible_hic5_access"),
     InhibitorBinding(inhibitor=smad7, partner=active, bound=blocked).named("inhibit_tgfbr1"),
     InhibitorBinding(inhibitor=smad7, partner=hic5, bound=held).named("neutralize_smad7"),
 )

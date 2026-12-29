@@ -85,10 +85,22 @@ route = DHTKD1Cycle(intermediate=bound, e1=active, e3=dld, substrate=substrate, 
                         product=glutaryl, acceptor=nad, donor=nadh)
 # DLD supply and loss moved to l03_dld, which exchanges this cohort
 # with the free matrix pool shared with BCKDH and glycine cleavage.
+# Measured: non-dividing primary human hepatocyte DHTKD1 half-lives 94.47
+# and 104.948 h (Mathieson et al., PMID 29449567, row 1229, gene-level).
+# Use their mean on this file family's 10 min per T clock.
+loss = 0.693147 / (99.709 * 6 * T)
 parts: tuple[Component, ...] = (route, *(
     part for enzyme in (active,) for part in (
-        synthesis(enzyme, 0.05 * U / T, source="Assume balanced import and cofactor loading."),
-        degradation(enzyme, 0.05 / T, source="Borrow illustrative PDK4 20 T lifetime."),
+        synthesis(
+            enzyme, loss * (1 * U),
+            source=(
+                "Balance 1 U of ThDP:Mg2+ loaded E1a at the measured loss. "
+                "Absorbs import and loading of new chains from a cofactor "
+                "reserve the baseline does not resolve. l03_slc25a19 loads "
+                "any extra apo cohort from matrix ThDP and free Mg2+."
+            ),
+        ),
+        degradation(enzyme, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1229."),
     )
 ))
 # Net CO2 here equals bound C5 plus glutarylated arms and cumulative

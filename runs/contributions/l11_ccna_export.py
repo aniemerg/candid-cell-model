@@ -6,6 +6,7 @@ and one CDK1 in each transported unit and in subsequent APC states.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l01_fmnl2 import enzyme
 from runs.contributions.l08_nup98 import resident, primed
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -31,5 +32,7 @@ class CyclinRedistribution(Component):
 nuclear = cell.stock(nucleus, "exportable_ccna2_cdk1", U)
 parts: tuple[Component, ...] = (
     CyclinRedistribution(cargo=nuclear, resident=resident, primed=primed, arrived=enzyme),
+    # Export here and WEE1 inhibition in l10_cdc25a_ccna both draw on the nuclear pair.
+    Access(pool=nuclear).named("nuclear_ccna2_cdk1_access"),
 )
 start: dict[Stock, Quantity] = {nuclear: 0 * U}

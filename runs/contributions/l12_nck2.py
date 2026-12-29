@@ -23,6 +23,8 @@ class MotifExchange(Component):
     held: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     access = share(motif, capacity=limit * motif, grant=proportional)
+    # Release here and SOS1 capture in l12b_sos1_nck2 both draw on docked NCK2.
+    exits = share(held, capacity=limit * held, grant=proportional)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     bind = cycle(rate=capture * adaptor * motif,

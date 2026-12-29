@@ -52,6 +52,8 @@ parts: tuple[Component, ...] = (
     Access(pool=dimer).named("norrin_presentation_access"),
     Access(pool=contact).named("tspan12_contact_access"),
     Access(pool=presented).named("tspan12_handoff_access"),
+    # Free TSPAN12 is also taken by ADAM10 in l05_tspan12. One policy, owned here.
+    Access(pool=free).named("l11_surface_tspan12_access"),
     CoReceptorPair(first=free, second=surface, pair=contact),
     LigandPresentation(contact=contact, ligand=dimer, presented=presented, second=surface, released=free, pair=pair),
 )

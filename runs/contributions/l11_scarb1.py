@@ -9,6 +9,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l03_osbpl2 import surface
 from runs.contributions.l06_abcg4 import cargo
 from runs.contributions.l08_ildr1 import hdl
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,6 +47,7 @@ class HdlExchange(Component):
 free = cell.stock(cytosol, "surface_scarb1_sites", U)
 bound = cell.stock(cytosol, "scarb1_bound_hdl", U)
 route = HdlExchange(free=free, particle=hdl, bound=bound, membrane=surface, tracer=cargo)
-parts: tuple[Component, ...] = (route,)
+# Intact release here and disassembly in l08_scarb1_hdl both draw bound HDL.
+parts: tuple[Component, ...] = (route, Access(pool=bound).named("scarb1_bound_hdl_access"))
 # Stable receptor cohort on the short binding timescale.
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
