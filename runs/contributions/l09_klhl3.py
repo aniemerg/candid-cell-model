@@ -27,6 +27,18 @@ class KLHL3Mark(AKTResponse):
     )
 
 
+class PKCResponse(KLHL3Mark):
+    source = (
+        "OmniPath Q96J92-Q9UH77 direction corrected from PMID 25313067. "
+        "In cultured cells PKC marks KLHL3 S433 and blocks WNK4 "
+        "binding. WNK4 is the protected client. Assume the same paired "
+        "mark and 1 T transfer at unit ATP and kinase as the AKT arm. "
+        "Pool accessible activated PKC isoforms, with upstream receptor "
+        "and membrane recruitment absorbed in this conditional pulse."
+    )
+
+
+pkc = cell.stock(cytosol, "distal_active_pkc", U)
 adaptor = cell.stock(cytosol, "available_klhl3_sets", U)
 active = cell.stock(cytosol, "active_crl3_klhl3", U)
 blocked = cell.stock(cytosol, "crl3_klhl3_ps433_pair", U)
@@ -37,6 +49,9 @@ parts: tuple[Component, ...] = (
     synthesis(adaptor, 0 * U / T, source="Optional distal tubule cohort matched to WNK4."),
     Assembly(core=core_c, adaptor=adaptor, active=active).named("assemble_klhl3"),
     Access(pool=active).named("klhl3_assembled_access"),
+    PKCResponse(kinase=pkc, substrate=active, modified=blocked, atp=atp_c, adp=adp_c),
+    synthesis(pkc, 0 * U / T, source="Optional distal epithelial signaling cohort."),
+    degradation(pkc, 0.1 / T, source="Borrow 10 T PRKCA lifetime."),
     KLHL3Mark(kinase=akt, substrate=active, modified=blocked, atp=atp_c, adp=adp_c),
     *(degradation(pool, 0.1 / T, source="Borrow 10 T CRL3 lifetime for either form.")
       for pool in (active, blocked)),
@@ -48,3 +63,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     adaptor: 0 * U, active: 0 * U, blocked: 0 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U,
 }
+
+start[pkc] = 0 * U
