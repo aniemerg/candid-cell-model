@@ -38,6 +38,7 @@ from runs import accessibility as ac
 from runs.contributions import transcription as tx
 from runs.contributions.l05_lef1 import LefRecruitment, lef
 from runs.contributions.l09_kdm2a import client as beta
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_ncoa5 import MycOutput, message, vacant
 from runs.nuclear_inventory import cell, nucleus
 
@@ -63,6 +64,9 @@ occupied = cell.stock(nucleus, "myc_slot_lef1_ctnnb1", U)
 # occupied state.
 parts: tuple[Component, ...] = (
     LefMycContact(lef=lef, beta=beta, site=vacant, occupied=occupied).named("l04_myc_lef1_contact"),
+    # The occupied slot is drawn by its own release here and by the TLE1
+    # exchange of l07_myc_tle1, so its one policy sits here.
+    Access(pool=occupied).named("l04_myc_lef1_slot_access"),
     LefMycOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                  available=occupied, message=message).named("l04_myc_lef1_output"),
 )
