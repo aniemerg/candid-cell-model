@@ -75,7 +75,7 @@ class IntronRelease(Component):
     # Compare free PRP19 and DBR1 substrate with equal intron input.
     # Fast exchange is limited here to a small occupied cohort.
     gcfc2: Stock = reads_amount(U)
-    midpoint = parameter(1 * U, within=(0.01 * U, 100 * U))
+    midpoint = parameter(1 * U, within=(0.01, 100))
     load = cycle(rate=loading * helicase * docked * (0.5 + gcfc2 / (midpoint + gcfc2)),
                  per_cycle=[spend(1, helicase), move(1, docked, second)], publish_extent=True)
     release = cycle(
