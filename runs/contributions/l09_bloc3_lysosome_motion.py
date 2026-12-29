@@ -2,7 +2,7 @@
 
 PMID 12663659 (Nazarian et al. 2003, human and mouse cells, abstract
 read): HPS1 and HPS4 form BLOC-3, and cells without HPS4 also lack HPS1.
-PMID 16249233 (2005, BLOC-3-deficient fibroblasts, live LAMP1-GFP
+PMID 16249233 (2005, BLOC-3-deficient mouse fibroblasts, LAMP1-GFP
 imaging, abstract read): late endocytic organelles make fewer
 microtubule-dependent runs in both directions, with run duration and
 speed unchanged, so BLOC-3 helps attachment to motors, directly or not.
