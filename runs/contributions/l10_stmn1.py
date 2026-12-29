@@ -8,6 +8,7 @@ and cumulative repair extent for the tubulin balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_ift74 import soluble
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -36,6 +37,9 @@ class StathminTrap(Component):
 free = cell.stock(cytosol, "binding_competent_stmn1", U)
 bound = cell.stock(cytosol, "stmn1_tubulin_pair", U)
 trap = StathminTrap(dimer=soluble, free=free, occupied=bound)
-parts: tuple[Component, ...] = (trap,)
+# Sequestration here and the loss that came with the ERBB4s80-driven
+# source in l07_stmn1_erbb4 both draw the binding-competent pool, so
+# its one sharing policy sits here with the owner of the stock.
+parts: tuple[Component, ...] = (trap, Access(pool=free).named("binding_competent_stmn1_access"))
 # Closed binding cohort on the IFT pulse timescale, initially unoccupied.
 start: dict[Stock, Quantity] = {free: 0.25 * U, bound: 0 * U}
