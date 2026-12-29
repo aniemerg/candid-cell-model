@@ -9,6 +9,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l12_apc_axin as scaffold
 from runs.contributions.l09_hectd1 import active, donor, PerRecognition
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l09_b56a import holo
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -27,6 +29,10 @@ class PersistentScaffold(Component):
     beta: Stock = reads_amount(U)
     complexed: Stock = reads_amount(U)
     primed: Stock = reads_amount(U)
+    complete: Stock = reads_amount(U)
+    handed: Stock = reads_amount(U)
+    phosphatase: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
     degron: Stock = reads_amount(U)
     ck1: Stock = reads_amount(U)
     gsk: Stock = reads_amount(U)
@@ -39,11 +45,25 @@ class PersistentScaffold(Component):
     escape = cycle(rate=off * complexed, per_cycle=[move(1, complexed, pair), form(1, beta)])
     prime = cycle(rate=activity * ck1 * complexed * atp,
                   per_cycle=[move(1, complexed, primed), move(1, atp, adp)])
+    # R-HSA-195280, PMIDs 15327768 and 15327769 structural displacement model.
+    # Resolve one effective 20-residue repeat phosphate on APC after
+    # CTNNB1 degron completion. Assume CK1-limited transfer, followed
+    # by client handoff without losing Axin from the scaffold. Use
+    # rapidly exchanging B56A-associated PP2A as a candidate reset (B56-APC interaction,
+    # doi:10.1016/S1359-6101(00)00011-3). Identity and order assumed.
+    reset = parameter(1 / (U * T), nonnegative=True)
     finish = cycle(rate=activity * gsk * primed * atp / 3,
-                   per_cycle=[move(1, primed, pair), form(1, degron), move(3, atp, adp)],
+                   per_cycle=[move(1, primed, complete), move(3, atp, adp)],
                    publish_extent=True)
+    handoff = cycle(rate=activity * ck1 * complete * atp,
+                    per_cycle=[move(1, complete, handed), move(1, atp, adp)], publish_extent=True)
+    # Borrow unit reset at 1 U PP2A. One Pi returns, four stay on CTNNB1.
+    unload = cycle(rate=reset * phosphatase * handed,
+                   per_cycle=[move(1, handed, pair), form(1, degron), form(1, pi)], publish_extent=True)
 
 
+complete = cell.stock(cytosol, "k63_apc_axin_bound_beta_four_p", U)
+handed = cell.stock(cytosol, "k63_phospho_apc_bound_beta_four_p_axin", U)
 held, pair, loaded, primed = (cell.stock(cytosol, key, U) for key in (
     "hectd1_apc_axin_beta", "k63_apc_axin", "k63_apc_axin_beta", "k63_apc_axin_beta_ps45"))
 parts: tuple[Component, ...] = (
@@ -51,7 +71,8 @@ parts: tuple[Component, ...] = (
     Access(pool=held).named("hectd1_apc_access"),
     Access(pool=loaded).named("k63_apc_beta_access"),
     PersistentScaffold(pair=pair, beta=scaffold.beta, complexed=loaded, primed=primed,
+                       complete=complete, handed=handed, phosphatase=holo, pi=phosphate_c,
                        degron=scaffold.degron, ck1=scaffold.ck1, gsk=scaffold.gsk3,
                        atp=scaffold.atp_c, adp=scaffold.adp_c),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (held, pair, loaded, primed)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (held, pair, loaded, primed, complete, handed)}
