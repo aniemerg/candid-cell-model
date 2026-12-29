@@ -28,7 +28,7 @@ class LightChainExchange(Component):
     # Borrow l03_mylk rapid calcium gate at 1 U and l11_myo1c
     # encounter and dissociation scales. No persistent Ca capture.
     limit = parameter(2 / T, nonnegative=True)
-    motors = share(full, capacity=limit * full, grant=proportional)
+    # l12_nphs1 shares free assembled MYO1C among cargo and IQ routes.
     vacant_sites = share(open_iq, capacity=limit * open_iq, grant=proportional)
     off = parameter(1 / T, nonnegative=True)
     bind = parameter(1 / (U * T), nonnegative=True)
