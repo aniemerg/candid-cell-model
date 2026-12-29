@@ -2,11 +2,13 @@
 
 Compare PANK2 access and cysteine use at fixed vitamin input across
 PANK3 amounts. One precursor committed through both steps transfers
-one phosphate from ATP and spends a second ATP as AMP plus PPi.
+one phosphate from ATP and spends ATP or CTP as AMP or CMP plus PPi.
 Cysteine stays in the ligated product before decarboxylation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_naa80 import donor
+from runs.contributions.l03_slc25a36 import cmp_c
+from runs.contributions.l12_sgpl1 import ctp
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_cth import cysteine
 from runs.contributions.l06_pank2 import pantothenate, precursor
@@ -23,8 +25,7 @@ class CoaEntry(Component):
         "kinetics with acetyl-CoA regulation. Use apparent ATP Km 311 "
         "micromolar at 100 micromolar/U. Keep 175 micromolar from PMID "
         "30927326 separate. Assume rapid ATP binding with PANK2 inhibitor "
-        "and vitamin scales and 1/T turnover per dimer. Human PPCS EC "
-        "6.3.2.51 ATP-dependent ligation at 1 U/T for unit stocks. "
+        "and vitamin scales and 1/T turnover per dimer. "
         "Mg and protons buffered."
     )
     kinase: Stock = reads_amount(U)
@@ -37,13 +38,29 @@ class CoaEntry(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     amp: Stock = reads_amount(U)
+    ctp: Stock = reads_amount(U)
+    cmp: Stock = reads_amount(U)
     ppi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    activity = parameter(1 / (U * U * U * T), nonnegative=True)
+    activity = parameter(1 / T, nonnegative=True)
     _primed = kinase * atp / (atp + 3.11 * (1 * U + inhibitor))
     activate = cycle(rate=turnover * _primed * vitamin / (0.5 * U + vitamin),
                      per_cycle=[move(1, vitamin, substrate), move(1, atp, adp)], publish_extent=True)
-    ligate = cycle(rate=activity * ligase * substrate * cysteine * atp,
+    # MAR04723. PMID 19683078 recombinant human PPCS Km in µM
+    # (NTP, phosphopantothenate, cysteine) ATP 269/13/14, CTP
+    # 265/57/16. Use 100 µM/U, transfer kcat ratio 0.53/0.56
+    # from s^-1 to assumed 1/T ATP ceiling. Competitive occupancy
+    # and separable saturation approximate the ping-pong mechanism
+    # without ATP cooperativity or delayed PPi release.
+    _a = atp / (2.69 * U)
+    _c = ctp / (2.65 * U)
+    _capacity = activity * ligase / (1 + _a + _c)
+    _adenyl = _capacity * _a * substrate / (0.13 * U + substrate) * cysteine / (0.14 * U + cysteine)
+    _cytidyl = _capacity * _c * substrate / (0.57 * U + substrate) * cysteine / (0.16 * U + cysteine)
+    ligate_ctp = cycle(rate=(0.53 / 0.56) * _cytidyl,
+                       per_cycle=[move(1, substrate, product), spend(1, cysteine),
+                                  move(1, ctp, cmp), form(1, ppi)], publish_extent=True)
+    ligate = cycle(rate=_adenyl,
                    per_cycle=[move(1, substrate, product), spend(1, cysteine),
                               move(1, atp, amp), form(1, ppi)], publish_extent=True)
 
@@ -53,9 +70,10 @@ ppcs = cell.stock(cytosol, "active_ppcs", U)
 product = cell.stock(cytosol, "phosphopantothenoyl_cysteine", U)
 route = CoaEntry(kinase=pank3, ligase=ppcs, vitamin=pantothenate, substrate=precursor,
                  cysteine=cysteine, product=product, inhibitor=donor,
-                 atp=atp_c, adp=adp_c, amp=amp, ppi=ppi)
+                 atp=atp_c, adp=adp_c, amp=amp, ppi=ppi, ctp=ctp, cmp=cmp_c)
 parts: tuple[Component, ...] = (
     route, Access(pool=pantothenate).named("pantothenate_access"),
+    Access(pool=precursor).named("phosphopantothenate_access"),
     *(part for enzyme in (pank3, ppcs) for part in (
         synthesis(enzyme, 0.025 * U / T, source="Match initial 0.25 U PANK2 cohort."),
         degradation(enzyme, 0.1 / T, source="Illustrative 10 T mean lifetime."),
