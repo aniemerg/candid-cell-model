@@ -8,6 +8,7 @@ Assume pseudo-first-order export with unsaturated transport and no return.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l08_zinc import lysosome
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -57,8 +58,13 @@ trim = Trimming(dimer=dimer, glycan=glycan, remainder=remainder, lumen=lumen, su
 salvage = Salvage(kinase=kinase, sugar=sugar, phosphate=phosphate, atp=atp_c, adp=adp_c)
 # Assumed low-load laws give 1 U/T at unit reactants, resolving three
 # stages over 4 T. Assembly and delivery balance loss on a slower scale.
+# The neutral chain is trimmed here by the HEXB dimer and, since
+# R-HSA-1638053 was wired, by the HEXA heterodimer in l10_hexa_keratan, so the
+# pool is contested and needs the one policy it lacked. It lives here, where
+# the stock is declared. No import of that module is added, so nothing points
+# back into it.
 parts: tuple[Component, ...] = (
-    trim, salvage,
+    trim, salvage, Access(pool=glycan).named("neutral_glcnac_chain_access"),
     *(synthesis(s, 0.1 * U / T, source="Illustrative supply maintaining 1 U.")
       for s in (dimer, kinase)),
     *(degradation(s, 0.1 / T, source="Assume a 10 T mean lifetime.") for s in (dimer, kinase)),
