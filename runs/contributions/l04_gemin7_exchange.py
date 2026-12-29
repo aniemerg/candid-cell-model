@@ -50,3 +50,15 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {held: 0 * U, assisted: 0 * U}
 
+
+# PMID 15939020. Human Gemin6/7 binds Sm proteins. Assume one
+# pair can engage the existing SmF-containing five-Sm subcore as
+# an alternative to direct B/D3 closure. Keep SmF within that RNA
+# throughout. Borrow Gemin6/7 1 T capture at 0.25 U and 2 T residence.
+# Vary pair availability for STRAP occupancy and direct closure.
+parts += (
+    gem.Access(pool=ring.first).named("u1_five_sm_access"),
+    gem.Access(pool=held).named("u1_gemin67_access"),
+    gem.CapPartner(cap=ring.first, partner=gem.pair, occupied=held,
+                   association=4 / (U * T)).named("u1_subcore_gemin67"),
+)
