@@ -4,13 +4,13 @@ O77932 RHEA:60880, PMID 28283058 and PMID 31101919 distinguish
 intact NAD release by DXO from the cytosolic NUDT12 route returning
 NMN. Count only eligible nuclear NAD-capped RNA, separately from the
 NUDT12 input. Remove the cap adenosine with NAD, leaving a shortened
-5'-monophosphate RNA. Stop before further exonucleolysis. Assume water
+5'-monophosphate RNA. First excision follows in l04_dxo_digest. Assume water
 and metal available, protons implicit. No NMNAT1 step for intact NAD.
 
 Compare 0.1 and 1 U nuclear DXO at fixed capped pulse and H4K16ac.
 Track SIRT1 substrate use and nicotinamide production. One NAD
 equivalent moves from the cap into the same nuclear pool as NMNAT1
-product. Count remaining capped plus shortened RNA as the fixed
+product. Count remaining capped plus all downstream RNA as the fixed
 backbone cohort and include transfer extent in the free NAD balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
