@@ -43,6 +43,16 @@ class GolgiProdomainRemoval(Component):
                     per_cycle=[move(1, second, other), form(1, kinase)], publish_extent=True)
 
 
+class ConvertaseAccess(Component):
+    source = (
+        "Scale simultaneous requests on a convertase pool in proportion to "
+        "demand above a finite ceiling, as elsewhere in this cell."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 furin, pcsk7, first, second, peptide = (
     cell.stock(cytosol, "golgi_" + name, U) for name in (
         "active_furin", "active_pcsk7", "mature_cdh1_beta_kinase",
@@ -59,6 +69,12 @@ parts: tuple[Component, ...] = (
         synthesis(enzyme, 0.025 * U / T, source="Assume equal 0.5 U convertase cohorts."),
         degradation(enzyme, 0.05 / T, source="Assume 20 T active Golgi residence."),
     )),
+    # The Golgi furin pool is now requested by its own loss and by the
+    # plasma-membrane partition of l07_furin_surface, following PMID 15100235,
+    # which places furin at the surface as well as the Golgi. Its one
+    # allocation policy belongs here, with its declaration and start. The
+    # prodomain removal above reads it and does not spend it.
+    ConvertaseAccess(pool=furin).named("golgi_active_furin_access"),
 )
 start: dict[Stock, Quantity] = {
     ready_beta: 0 * U, ready_gamma: 0 * U, furin: 0.5 * U, pcsk7: 0.5 * U, first: 0 * U, second: 0 * U, peptide: 0 * U,
