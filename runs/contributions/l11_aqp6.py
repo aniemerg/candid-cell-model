@@ -7,6 +7,7 @@ such as BBOX1 decarboxylation. No proposed co-ion is debited.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l03_bbox1 import gas
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -56,6 +57,9 @@ exchange = GasExchange(channel=channel, cyt=gas, lumen=lumen)
 reaction = Hydration(enzyme=enzyme, cyt=gas, bicarbonate=bicarbonate)
 parts: tuple[Component, ...] = (
     exchange, reaction,
+    # CA2 is now also taken into the band 3 metabolon of
+    # l08_slc4a1_metabolon alongside its own retirement.
+    Access(pool=enzyme).named("active_ca2_access"),
     synthesis(enzyme, 0 * U / T, source="Pulse of mature CA2 only unless supply is specified."),
     degradation(enzyme, 0.05 / T, source="Synthetic 20 T lifetime exceeds gas exchange time."),
     synthesis(channel, 0 * U / T, source="Optional preassembled vesicular channel pulse."),

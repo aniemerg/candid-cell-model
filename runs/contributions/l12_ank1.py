@@ -7,6 +7,7 @@ fraction in intact cells. Count membrane clients by cytosolic face.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_adducin import junction, protected
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +38,12 @@ mobile = cell.stock(cytosol, "mobile_slc4a1", U)
 anchored = cell.stock(cytosol, "ank1_slc4a1_tethered", U)
 retention = BandThreeRetention(open_junction=junction, capped=protected, adapter=ank,
                                client=mobile, bound=anchored)
-parts: tuple[Component, ...] = (retention,)
+parts: tuple[Component, ...] = (
+    retention,
+    # Tethering here and the CA2 metabolon of l08_slc4a1_metabolon
+    # both draw on the untethered band 3, so the owner publishes one
+    # allocation for it.
+    Access(pool=mobile).named("mobile_slc4a1_access"),
+)
 # Add 1 U mobile and 0.125 U ank to the spectrin scenario. No erythroid pulse by default.
 start: dict[Stock, Quantity] = {ank: 0 * U, mobile: 0 * U, anchored: 0 * U}
