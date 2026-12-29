@@ -12,7 +12,6 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l01_cacnb2 import beta2, auxiliary
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l08_cavassembly import CavAssembly
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,7 +46,9 @@ pore, folded, assembled, surface, opened, inactive = (
 assembly = CavAssembly(pore=pore, beta=beta2, auxiliary=auxiliary, folded=folded,
                        assembled=assembled, surface=surface, conducting=opened).named("cav13_assembly")
 route = Cav13Pulse(opened=opened, inactive=inactive, external=bath, internal=calcium)
-parts: tuple[Component, ...] = (assembly, route, Access(pool=beta2).named("cacnb2_access"))
+# The shared beta2 allocation policy moved to l01_cacnb2, which declares
+# and starts that pool; this file is one of its users and keeps no policy.
+parts: tuple[Component, ...] = (assembly, route)
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (pore, folded, assembled, surface, opened, inactive)
 }
