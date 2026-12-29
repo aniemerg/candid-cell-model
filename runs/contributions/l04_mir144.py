@@ -8,7 +8,12 @@ PC fixed. R-HSA-9618486, PMID 22673513, LXR-responsive
 miR-26 repression. Assume a single miR-26 complex also suppresses
 delivery. Pool overlapping occupancy into mutually exclusive states.
 Use miR-26a as for PTEN and compare CDC6 availability at fixed
-loaded input. Borrow PTEN binding and release (1 T at unit inputs). Keep the existing implicit synthesis and degradation.
+loaded input. Borrow PTEN binding and release (1 T at unit inputs). R-HSA-9624925, PMC2951399, human HuS-E/2 cells.
+Collapse three putative sites to one effective inhibitory miR-33a
+occupancy. Assume miR-132 kinetics (1 T capture at unit inputs,
+1 T residence and 0.25/T guide loss). Compare matched miR-33a
+and miR-26a inputs for shared AGO2 depletion and PC movement.
+Keep the existing implicit synthesis and degradation.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, reads_amount, reads_flow, spend
 from runs.contributions import l06_mir132 as risc, l09_abca1 as transporter
@@ -32,6 +37,7 @@ class SecondSite(Component):
     single: Stock = reads_amount(U)
     double: Stock = reads_amount(U)
     bound26: Stock = reads_amount(U)
+    bound33: Stock = reads_amount(U)
     supply: Flow = reads_flow(U / T)
     capture = parameter(1 / (U * U * T), nonnegative=True)
     off = parameter(2 / T, nonnegative=True)
@@ -41,7 +47,7 @@ class SecondSite(Component):
     release = cycle(rate=off * double,
                     per_cycle=[move(1, double, single), form(1, loaded), form(1, effector)])
     suppress = control(target=supply, replace=supply.baseline * (
-        (background + free + single) / (background + free + single + double + bound26)
+        (background + free + single) / (background + free + single + double + bound26 + bound33)
     ))
 
 
@@ -50,6 +56,9 @@ guide, loaded, message, single, double = (
     ("mir144", "ago2_mir144", "abca1_message", "abca1_one_mir144", "abca1_two_mir144")
 )
 bound26 = cell.stock(cytosol, "abca1_mir26a", U)
+guide33, loaded33, bound33 = (
+    cell.stock(cytosol, key, U) for key in ("mir33a", "ago2_mir33a", "abca1_mir33a")
+)
 delivery = next(p for p in transporter.parts if isinstance(p, Synthesis))
 parts: tuple[Component, ...] = (
     risc.Mecp2Target(guide=guide, ago2=risc.ago.ago2, loaded=loaded, effector=risc.effector,
@@ -59,8 +68,12 @@ parts: tuple[Component, ...] = (
     Access(pool=message).named("abca1_message_access"),
     family.FamilyCapture(loaded=family.loaded26, effector=family.scaffold,
                          template=message, bound=bound26).named("abca1_mir26a_capture"),
-    SecondSite(bound26=bound26, loaded=loaded, effector=risc.effector, free=message, single=single,
+    Access(pool=loaded33).named("mir33a_loaded_access"),
+    risc.Mecp2Target(guide=guide33, ago2=risc.ago.ago2, loaded=loaded33, effector=risc.effector,
+                     message=message, bound=bound33).named("abca1_mir33a_capture"),
+    SecondSite(bound33=bound33, bound26=bound26, loaded=loaded, effector=risc.effector, free=message, single=single,
                double=double, supply=delivery.produce),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (guide, loaded, message, single, double, bound26)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (guide, loaded, message, single, double, bound26, guide33, loaded33, bound33)}
+
 
