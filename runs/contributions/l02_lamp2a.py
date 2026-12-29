@@ -2,8 +2,10 @@
 
 R-HSA-9626276 and PMID 18644871 (isolated rat lysosomes, GAPDH uptake
 and receptor assembly). Use lumenal HSP90 only, distinct from cytosolic
-R2TP. Count one docking monomer per functional receptor set, absorbing
-other multimer subunits into capture and translocation rates.
+R2TP. R-HSA-9624158. Represent polymerization by two functional
+units, a loaded docking site and a recruited receptor cohort. Both draw
+from the same free capacity. Empty and HSPA8-engaged multimers still
+carry two units until disassembly returns the recruited capacity.
 No molecular copy number inferred for the translocon. Only a small
 assumed accessible fraction of GAPDH is presented during induced CMA.
 Basal GAPDH loss remains with l10_gapdh. Stop at lumenal delivery.
@@ -34,6 +36,7 @@ class LampTransition(Component):
     ternary: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     chaperone: Stock = reads_amount(U)
+    pore: Stock = reads_amount(U)
     stable: Stock = reads_amount(U)
     empty: Stock = reads_amount(U)
     lumenal: Stock = reads_amount(U)
@@ -49,6 +52,9 @@ class LampTransition(Component):
     # average, faster than stabilization. Nucleotide exchange implicit.
     off_rate = parameter(2 / T, nonnegative=True)
     stabilize = parameter(1 / (U * T), nonnegative=True)
+    # Match 1/T uptake scale at 0.25 U receptor. Free receptor
+    # depletion by docking can slow polymerization.
+    recruit = parameter(4 / (U * T), nonnegative=True)
     dissociate = parameter(0.5 / T, nonnegative=True)
     # R-HSA-9625188. Lumenal HSPA8 is physically distinct from
     # cytosolic delivery and reset HSPA8. Assume one per unfolded cargo,
@@ -93,9 +99,14 @@ class LampTransition(Component):
         per_cycle=[move(1, stable, docked), form(1, chaperone)],
         publish_extent=True,
     )
+    polymerize = cycle(
+        rate=recruit * stable * receptor,
+        per_cycle=[move(1, stable, pore), spend(1, receptor)],
+        publish_extent=True,
+    )
     uptake = cycle(
-        rate=transport * stable * lumenal,
-        per_cycle=[move(1, stable, exiting), form(1, chaperone), spend(1, lumenal)],
+        rate=transport * pore * lumenal,
+        per_cycle=[move(1, pore, exiting), form(1, chaperone), spend(1, lumenal)],
         publish_extent=True,
     )
     clear_pore = cycle(
@@ -139,7 +150,7 @@ class LampDisassembly(Component):
     )
     reset = cycle(
         rate=split * occupied * atp,
-        per_cycle=[move(1, occupied, retained),
+        per_cycle=[move(1, occupied, retained), form(1, monomer),
                    move(1, atp, adp), form(1, pi)],
         publish_extent=True,
     )
@@ -162,13 +173,14 @@ receptor = cell.stock(lysosome, "lamp2a_docking_sets", U)
 ternary = cell.stock(lysosome, "lamp2a_gapdh_hspa8", U)
 docked = cell.stock(lysosome, "lamp2a_gapdh", U)
 hsp90 = cell.stock(lysosome, "lumenal_hsp90_sets", U)
+pore = cell.stock(lysosome, "lamp2a_gapdh_hsp90_multimer", U)
 stable = cell.stock(lysosome, "lamp2a_gapdh_hsp90", U)
 cargo = cell.stock(lysosome, "lumenal_gapdh", U)
 parts: tuple[Component, ...] = (
     LampTransition(donor=gapdh, carrier=hspa8, client=presented,
                     receptor=receptor, ternary=ternary, docked=docked, chaperone=hsp90,
                    lumenal=lys_hsc70, held=held, exiting=exiting,
-                   stable=stable, empty=empty, delivered=cargo),
+                   stable=stable, pore=pore, empty=empty, delivered=cargo),
     LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, retained=retained,
                     monomer=receptor,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
@@ -179,7 +191,7 @@ parts: tuple[Component, ...] = (
 )
 # Match available docking sets to the free HSPA8 cohort. Finite chaperone cohort.
 start: dict[Stock, Quantity] = {
-    exiting: 0 * U, lys_hsc70: 0.25 * U, held: 0 * U,
+    pore: 0 * U, exiting: 0 * U, lys_hsc70: 0.25 * U, held: 0 * U,
     retained: 0 * U, presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
     receptor: 0.25 * U, ternary: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
 }
