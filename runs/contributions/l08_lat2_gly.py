@@ -29,7 +29,7 @@ from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l05_snat1 import glutamine, outside
 from runs.contributions.l06_cth import cysteine
 from runs.contributions.l06_wars1 import trp
-from runs.contributions.l08_atb_histidine import asn_out, asn
+from runs.contributions.l08_atb_histidine import asn_out, asn, trp_o
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_lat2 import carrier, leucine, outside_leu
 from runs.expression_inventory import cytosol
@@ -72,9 +72,8 @@ class GlycineExchange(Component):
 
 
 cys_o = cell.stock(cytosol, "cysteine_outside", U)
-trp_o = cell.stock(cytosol, "tryptophan_outside", U)
 route = GlycineExchange(active=carrier, gi=glycine, go=gly_o, qi=glutamine, qo=outside,
                         wi=trp, wo=trp_o, li=leucine, lo=outside_leu, ci=cysteine, co=cys_o,
                         ni=asn, no=asn_out)
 parts: tuple[Component, ...] = (route, Access(pool=asn_out).named("external_asparagine_access"))
-start: dict[Stock, Quantity] = {trp_o: 0 * U, cys_o: 0 * U}
+start: dict[Stock, Quantity] = {cys_o: 0 * U}
