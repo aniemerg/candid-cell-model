@@ -8,6 +8,7 @@ new heme b destined for the HCCS-accessible intermembrane space.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l01_niaufx import iron
 from runs.contributions.l03_cyc1 import heme
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
@@ -40,6 +41,10 @@ product = cell.stock(matrix, "heme_b", U)
 parts: tuple[Component, ...] = (
     HemeFormation(enzyme=active, fe=iron, ring=ring, product=product, available=heme),
     synthesis(active, 0.05 * U / T, source="Assume maintenance of one U loaded sites."),
+    # The free-iron route here and the holofrataxin route of
+    # l03_fech_frataxin both draw on the ring and on the sites.
+    Access(pool=ring).named("l03b_protoporphyrin_ix_access"),
+    Access(pool=active).named("l03b_competent_fech_access"),
     # Loss of competent sites is owned by l03_fech_bridge, where ABCB7
     # sets how exposed FECH is. At one U ABCB7 it equals the former 0.05/T.
 )
