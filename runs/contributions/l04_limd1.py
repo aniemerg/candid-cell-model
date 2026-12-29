@@ -37,6 +37,8 @@ parts: tuple[Component, ...] = (
     Ago2Mark(enzyme=akt3, before=target.loaded, after=marked, atp=atp_c, adp=adp_c),
     Access(pool=paired).named("limd1_ago2_access"),
     Access(pool=ready).named("limd1_tnrc6a_access"),
+    # The LIMD1 route here and direct AGO2:miR-26 pairing (l04_tnrc6a_ago2) both draw TNRC6A.
+    Access(pool=tnrc6a).named("available_tnrc6a_access"),
     # Match the miR-132 unit encounter and 1 T residence per contact.
     *(CapPartner(cap=previous, partner=partner, occupied=joint, association=1 / (U * T),
                  dissociation=1 / T).named("limd1_" + name)
