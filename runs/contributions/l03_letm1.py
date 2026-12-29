@@ -9,6 +9,7 @@ Use the shared IMS pool supplied by VDAC pores.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l03_uniporter import matrix_calcium, calcium
 from runs.contributions.l03_slc8b1 import transport as other
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -42,6 +43,8 @@ parts: tuple[Component, ...] = (
     transport,
     synthesis(active, 0.1 * U / T, source="Balance a unit competent membrane cohort."),
     degradation(active, 0.1 / T, source="Borrow GHITM 10 T residence."),
+    # Retirement here and Thr192 marking in l03_letm1_pink1 both draw.
+    Access(pool=active).named("active_letm1_access"),
 )
 # At fixed MCU loading vary turnover and compare SERCA access.
 # Before allocation zero net at outside Ca = H ratio squared times
