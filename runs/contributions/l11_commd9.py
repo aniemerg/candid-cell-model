@@ -42,7 +42,6 @@ internal, loaded, committed = states = tuple(cell.stock(cytosol, name, U) for na
 ))
 parts: tuple[Component, ...] = (
     NotchRetrieval(internal=internal, sorter=localized, loaded=loaded, surface=surface, committed=committed),
-    Access(pool=localized).named("endosomal_commander_access"),
     Access(pool=internal).named("intact_endosomal_notch_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
