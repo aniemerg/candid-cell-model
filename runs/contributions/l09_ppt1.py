@@ -8,6 +8,7 @@ requirement for proteolysis.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l05_snat7 import lumen as lysosomal_glutamine
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_phagophore import delivered
 from runs.contributions.l09_turnover import Access
@@ -57,15 +58,18 @@ class LeucineRecovery(Component):
         "arginine transport, not activation. Assume permissive lumenal "
         "arginine and a forward gradient during cargo digestion. "
         "Use 1 U half-response since no lumen volume maps U to molarity. "
-        "Assume unit carrier capacity of 1 U/T matching digestion."
+        "Assume unit carrier capacity of 1 U/T matching digestion. "
+        "Lysosomal glutamine competes for the site at equal half-response, "
+        "see l09_slc38a9_gln for its own export."
     )
     carrier: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
+    rival: Stock = reads_amount(U)
     cytosolic: Stock = reads_amount(U)
     half = parameter(1 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     export = flow(source=lumen, target=cytosolic,
-                  rate=turnover * carrier * lumen / (half + lumen))
+                  rate=turnover * carrier * lumen / (half + lumen + rival))
 
 
 lumen = cell.stock(lysosome, "free_leucine", U)
@@ -83,7 +87,7 @@ terminal = TerminalDigestion(incoming=delivered, acylated=acylated, accessible=a
                              lipid=lipid, lumen=lumen, products=products, thioesterase=ppt1, protease=protease)
 # Synthetic service times of 1 T at 1 U enzyme, faster than replacement.
 parts: tuple[Component, ...] = (
-    LeucineRecovery(carrier=carrier, lumen=lumen, cytosolic=leucine),
+    LeucineRecovery(carrier=carrier, lumen=lumen, rival=lysosomal_glutamine, cytosolic=leucine),
     synthesis(carrier, 0.1 * U / T, source="Assume mature carrier delivery matching protease supply."),
     degradation(carrier, 0.1 / T, source="Borrow 10 T lysosomal protease lifetime."),
     terminal, Access(pool=delivered).named("lysosome_arrival_access"),

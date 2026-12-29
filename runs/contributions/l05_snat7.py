@@ -17,6 +17,7 @@ in this cohort by default.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import l05_snat1 as gln, l06_queuine as decoding, l08_zinc as lys, l10_nak
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -75,6 +76,10 @@ elongation = GlnIncorporation(
 )
 supply = synthesis(active, 0.1 * U / T, source="Synthetic delivery matching SNAT1 turnover.")
 loss = degradation(active, 0.1 / T, source="Assume a 10 T lifetime at the lysosomal membrane.")
-parts: tuple[Component, ...] = (transport, elongation, supply, loss)
+parts: tuple[Component, ...] = (
+    transport, elongation, supply, loss,
+    # SNAT7 here and SLC38A9 in l09_slc38a9_gln both export from it.
+    Access(pool=lumen).named("l09_lysosomal_glutamine_access"),
+)
 # Synthetic sodium reserve. Track an explicitly supplied lysosomal digest.
 start: dict[Stock, Quantity] = {active: 1 * U, sodium: 1 * U, lumen: 0 * U, waiting: 0 * U}
