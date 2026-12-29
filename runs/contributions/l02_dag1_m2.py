@@ -7,7 +7,9 @@ POMGNT1 supplies beta1,2 GlcNAc before MGAT5B adds beta1,6 GlcNAc
 (PMID 14617637, glycan MS). Assume the assigned site is accessible
 to both enzymes. Hold the resulting M2 branch before further extension.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend,
+)
 from runs.contributions.l02_dolichol import dol_p
 from runs.contributions.l02_pomgnt1 import scaffold
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
@@ -17,6 +19,49 @@ from runs.contributions.l12_pigb import MannoseTransfer, donor, pomt
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class CoreOneTransfer(Component):
+    source = (
+        "Q8WZA1 RHEA:54128, PMIDs 11709191 and 11742540. Borrow "
+        "apparent Km 1.85 mM mannosylpeptide and 0.73 mM UDP-GlcNAc "
+        "at assumed 1 mM/U for these two Golgi substrates. Approximate "
+        "the selected DAG1 site by this peptide, assume independent "
+        "saturation and adequate Mn. Normalize to 1 U/T at unit stocks."
+    )
+    active: Stock = reads_amount(U)
+    substrate: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    sugar: Stock = reads_amount(U)
+    released: Stock = reads_amount(U)
+    site_half = parameter(1.85 * U, within=(0.001, 1000))
+    donor_half = parameter(0.73 * U, within=(0.001, 1000))
+    turnover = parameter((2.85 * 1.73) / T, nonnegative=True)
+    extend = cycle(
+        rate=turnover * active * substrate / (site_half + substrate) * sugar / (donor_half + sugar),
+        per_cycle=[move(1, substrate, product), move(1, sugar, released)], publish_extent=True,
+    )
+
+
+class StemRecognition(Component):
+    source = (
+        "PMC4995984 Table 1 and structures support POMGNT1 stem binding "
+        "to core M1 glycopeptide. Assume one site held until dissociation, "
+        "inaccessible to MGAT5B. For this single-site cohort ignore "
+        "neighboring-site catalysis. Borrow FKTN docking rates, without "
+        "interpreting catalytic Km as binding affinity."
+    )
+    stem: Stock = reads_amount(U)
+    site: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    release = parameter(0.5 / T, nonnegative=True)
+    limit = parameter(2 / T, nonnegative=True)
+    access = share(site, capacity=limit * site, grant=proportional)
+    capture = cycle(rate=association * stem * site,
+                    per_cycle=[move(1, site, occupied), spend(1, stem)])
+    detach = cycle(rate=release * occupied,
+                   per_cycle=[move(1, occupied, site), form(1, stem)])
 
 
 class OManExtension(Component):
@@ -47,19 +92,22 @@ initiate = MannoseTransfer(active=pomt, donor=donor, carrier=dol_p, target_site=
                            product=mannosylated).named("dag1_m2_initiation")
 export = Budding(cargo=mannosylated, capacity=free, loaded=loaded, outbound=outbound,
                  arrived=arrived).named("dag1_m2_export")
-first = OManExtension(active=scaffold, substrate=arrived, product=m1, sugar=lumen,
-                      released=udp).named("dag1_pomgnt1")
+occupied = golgi_stock("pomgnt1_dag1_m1")
+recognition = StemRecognition(stem=scaffold, site=m1, occupied=occupied)
+first = CoreOneTransfer(active=scaffold, substrate=arrived, product=m1, sugar=lumen,
+                        released=udp).named("dag1_pomgnt1")
 branch = OManExtension(active=mgat5b, substrate=m1, product=m2, sugar=lumen,
                        released=udp).named("dag1_mgat5b")
 parts: tuple[Component, ...] = (
-    initiate, export, first, branch,
+    initiate, export, first, recognition, branch,
     synthesis(mgat5b, 0.05 * U / T, source="Assume steady delivery at unit abundance."),
     degradation(mgat5b, 0.05 / T, source="Match POMGNT1 illustrative 20 T lifetime."),
 )
 # At equal positive Dol-P-Man and UDP-GlcNAc input compare M2 with or
 # without competing GPI precursor. Count one carrier returned per initiation
-# and M1 + 2*M2 UDP produced. No brain-specific client in default context.
+# and M1 + occupied + 2*M2 UDP produced. Compare FKTN recruitment
+# with and without stem capture at fixed M1 input.
 start: dict[Stock, Quantity] = {
     bare: 0 * U, mannosylated: 0 * U, loaded: 0 * U, outbound: 0 * U,
-    arrived: 0 * U, m1: 0 * U, m2: 0 * U, mgat5b: 1 * U,
+    arrived: 0 * U, m1: 0 * U, m2: 0 * U, mgat5b: 1 * U, occupied: 0 * U,
 }
