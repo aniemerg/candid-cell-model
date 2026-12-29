@@ -11,6 +11,14 @@ All starts are synthetic. No pre-existing gradient or reduced cytochrome c in
 this cohort. Forward-only encounter laws approximate the initially driven
 regime without feedback, reverse flux, leak or transport costs. Coefficients
 chosen for turnover on the order of one T at the initial pool scale.
+
+R-HSA-9866171 cytochrome c reductase (Reactome release 99): MT-CYB,
+CYC1, UQCRFS1, UQCRC1, UQCRC2, UQCRB, UQCRQ, UQCRH, UQCR10 and UQCR11
+with hemes and the 2Fe-2S cluster. The assembled complex is the
+stock used below. It had no loss, so every assembly pulse in
+l03_uqcc6 raised it for good. It now retires at a measured rate with
+a balancing supply. Free subunits stay in the l03 assembly files, and
+complexes held in the COX7A2L supercomplex of l03_cox7a2l are spared.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -18,6 +26,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class ComplexIII(Component):
@@ -105,8 +114,22 @@ complex_iii = ComplexIII(active=active_iii, qh2=ubiquinol, q=ubiquinone,
 assembly = CristaAssembly(monomer=active_v, dimer=dimer, row=row)
 synthase = ATPSynthase(active=active_v, dimer=dimer, row=row, drive=gradient, phosphate=phosphate,
                         adp=adp_m, atp=atp_m)
+# Mathieson PMID 29449567 Data 2, non-dividing primary human hepatocytes,
+# gene level: UQCR10 180.023 and 180.576 h (row 5249), UQCRC2 214.456
+# and 205.073 (row 5252), UQCRC1 224.995 and 218.812 (row 5251), UQCRFS1
+# 288.077 and 200.609 (row 5253). Take the shortest, UQCR10, as the bound
+# on a whole particle, at the 10 min/T clock of l03_slc25a13. Niu PMID
+# 35579278 EV2 Tab3 copies per hepatocyte span MT-CYB 2.72e5 (row 2942)
+# to UQCRC2 9.14e6 (row 3813), so cytochrome b is the scarcest listed
+# chain by more than threefold. Not mapped to U.
+iii_loss = 0.693147 / (180.2995 * 6 * T)
 parts: tuple[Component, ...] = (
     complex_iii, synthase, assembly, Access(pool=dimer).named("atp_synthase_dimer_access"),
+    # Supply balances 1 U and absorbs the basal assembly route. Pulses
+    # through l03_uqcc6 add to it. Loss and the supercomplex both draw.
+    synthesis(active_iii, iii_loss * (1 * U), source="Balance unit assembled complex III."),
+    degradation(active_iii, iii_loss, source="Hepatocyte UQCR10 half-life proxy above."),
+    Access(pool=active_iii).named("active_complex_iii_access"),
 )
 start: dict[Stock, Quantity] = {
     dimer: 0 * U, row: 0 * U,
