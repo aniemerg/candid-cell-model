@@ -19,8 +19,8 @@ routes. The intestinal cohort is optional and starts at zero, so the
 default cell is unchanged.
 
 The route is lumped: no ligase, chain or retrotranslocation is assigned, and
-the paper shows the degradation, not its machinery, which is why the
-commitment is first order and spends no ubiquitin. Compare particle output
+the paper shows the degradation, not its machinery, so the commitment is
+the plain proteasome encounter of this cell and spends no ubiquitin. Compare particle output
 and peptide equivalents across lipid allotments. Implemented, not exercised.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
