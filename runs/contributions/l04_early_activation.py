@@ -9,7 +9,7 @@ tracked route are assumptions. Other factors and later activation stages
 are lumped. No ATPase step or splicing product is inferred here.
 
 The tri-particle cycle now releases U4 before U5 and U6 recovery.
-Use a bounded fraction of that throughput to drive marker occupancy,
+Use the SF3B1-marked subset of that throughput to drive marker occupancy,
 leaving particle and transcript accounting with their existing owners.
 Count only the KIN17-positive route. Two closed marker cohorts start
 available over the short observation window. Choose synthetic rates on
@@ -21,6 +21,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, function, parameter, reads_amount, spend,
 )
 from runs.contributions import l04_u46 as particles
+from runs.contributions.l04_cdk11a import marked
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -56,7 +57,7 @@ cwc22 = cell.stock(nucleus, "cwc22_free", U)
 pre_act = cell.stock(nucleus, "kin17_pre_b_act", U)
 act_i = cell.stock(nucleus, "cwc22_b_act_i", U)
 activation = EarlyActivation(
-    precursor=particles.activated, kin17=kin17, cwc22=cwc22, pre_act=pre_act, act_i=act_i,
+    precursor=marked, kin17=kin17, cwc22=cwc22, pre_act=pre_act, act_i=act_i,
 )
 parts: tuple[Component, ...] = (activation,)
 start: dict[Stock, Quantity] = {kin17: 1 * U, cwc22: 1 * U, pre_act: 0 * U, act_i: 0 * U}
