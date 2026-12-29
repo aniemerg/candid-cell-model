@@ -38,6 +38,6 @@ enzyme = cell.stock(cytosol, "active_tmt1b", U)
 parts: tuple[Component, ...] = (
     synthesis(enzyme, 0.1 * U / T, source="Assume cytosolic supply including membrane association."),
     degradation(enzyme, 0.1 / T, source="Borrow SELENBP1 10 T lifetime."),
-    SulfurTransfer(active=enzyme, available=sulfur, methylated=substrate, donor=sam, spent=sah),
+    SulfurTransfer(active=enzyme, available=sulfur, methylated=substrate, donor=sam, spent=sah).named("tmt1b_sulfurtransfer"),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U}

@@ -26,6 +26,5 @@ class HexanoylTransfer(CarnitineBuffer):
 ester = cell.stock(peroxisome, "hexanoylcarnitine", U)
 parts: tuple[Component, ...] = (
     HexanoylTransfer(enzyme=active, donor=donor, carnitine=carnitine, ester=ester, free=coa),
-    Access(pool=donor).named("peroxisomal_hexanoyl_access"),
 )
 start: dict[Stock, Quantity] = {ester: 0 * U}

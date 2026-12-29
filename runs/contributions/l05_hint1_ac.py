@@ -52,11 +52,8 @@ class HintWriter(mitf.transfer.K18Writing):
 class HintReset(sirt.H4K16Turnover):
     source = "R-HSA-9825772. Borrow 0.5/(U^2 T) per free dimer regardless of mark count."
 
- /    HintRetention(pair=chain[0]/i
-    *(HintReset(enzyme=sirt.sirt1, modified=chain[i], available=chain[i-1], cofactor=sirt.nad,
-                released=sirt.nicotinamide, acetyl_product=sirt.acetyl_adpr).named("hint1_reset_" + str(i))
-      for i in range(1, 5)),
-    *(Access(pool=chain[i]).named("hint1_ac_access_" + str(i)) for i in range(1, 5)),chain = tuple(cell.stock(nucleus, "hint1_dimer_ac_" + str(i), U) for i in range(5))
+
+chain = tuple(cell.stock(nucleus, "hint1_dimer_ac_" + str(i), U) for i in range(5))
 plain = cell.stock(nucleus, "hint1_mitf", U)
 marked = cell.stock(nucleus, "hint1_ac4_mitf", U)
 entry = HintImport(sites=enzyme, nuclear=chain[0])
@@ -65,6 +62,10 @@ parts: tuple[Component, ...] = (
     Access(pool=chain[0]).named("hint1_nuclear_access"),
     *(HintWriter(enzyme=mitf.crebbp, acceptor=chain[i], marked=chain[i+1], donor=mitf.transfer.donor,
                  coa=mitf.transfer.coa).named("hint1_transfer_" + str(i)) for i in range(4)),
+    *(HintReset(enzyme=sirt.sirt1, modified=chain[i], available=chain[i-1], cofactor=sirt.nad,
+                released=sirt.nicotinamide, acetyl_product=sirt.acetyl_adpr).named("hint1_reset_" + str(i))
+      for i in range(1, 5)),
+    *(Access(pool=chain[i]).named("hint1_ac_access_" + str(i)) for i in range(1, 5)),
     HintRetention(pair=chain[0], factor=mitf.free, bound=plain).named("hint1_unmarked"),
     HintRetention(pair=chain[4], factor=mitf.free, bound=marked, off=2 / T).named("hint1_acetylated"),
 )

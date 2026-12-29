@@ -46,7 +46,7 @@ class CytosolicAspartateTransfer(Component):
 active = cell.stock(cytosol, "active_got1_sites", U)
 route = CytosolicAspartateTransfer(enzyme=active, aspartate=asp, akg=keto, glutamate=glutamate, oaa=oaa)
 parts: tuple[Component, ...] = (
-    route, Access(pool=oaa).named("cytosolic_oaa_access"),
+    route, 
     synthesis(active, 0.05 * U / T, source="Steady 1 U sites. Hepatocyte total 752000 copies/cell "
               "(PMID 35579278) lacks active fraction and copies/U."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime. Hepatocyte half-lives 195 and 182 h "

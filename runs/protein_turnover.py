@@ -68,19 +68,29 @@ def check_owners(parts: Iterable[Component]) -> None:
 
     Binding, transport, catalysis and dissociation are distinct from birth
     and retirement. Do not count all incoming or outgoing flows as turnover.
+
+    One protein may be translated from several messages, or from one message
+    in several states, such as two transcript forms or a bound and a free
+    cohort. Each is an explicit path with its own message, so several
+    translations of one product are allowed. An effective supply beside any
+    of them, two effective supplies, and two losses are still refused.
     """
     from runs.contributions.translation import Translation
 
     owners: set[tuple[str, str]] = set()
+    translated: set[str] = set()
     for part in parts:
         if isinstance(part, Translation):
-            role, stock = "synthesis", part.product
-        elif isinstance(part, Synthesis):
+            if ("synthesis", part.product.key) in owners:
+                raise ValueError(f"Duplicate synthesis for {part.product.key}")
+            translated.add(part.product.key)
+            continue
+        if isinstance(part, Synthesis):
             role, stock = "synthesis", part.protein
         elif isinstance(part, Degradation):
             role, stock = "degradation", part.protein
         else:
             continue
-        if (role, stock.key) in owners:
+        if (role, stock.key) in owners or (role == "synthesis" and stock.key in translated):
             raise ValueError(f"Duplicate {role} for {stock.key}")
         owners.add((role, stock.key))

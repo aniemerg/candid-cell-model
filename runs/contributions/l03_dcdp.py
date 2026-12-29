@@ -33,7 +33,7 @@ class DeoxycytidineReturn(MatrixCTPReturn):
 dcdp = cell.stock(matrix, "dcdp", U)
 parts: tuple[Component, ...] = (
     DeoxycytidinePhosphorylation(enzyme=kinase, acceptor=dcmp, product=dcdp, atp=atp_m, adp=adp_m),
-    DeoxycytidineRecovery(enzyme=active, acceptor=dcdp, product=dctp, atp=atp_m, adp=adp_m),
+    DeoxycytidineRecovery(enzyme=active, acceptor=dcdp, product=dctp, atp=atp_m, adp=adp_m).named("dcdp_deoxycytidinerecovery"),
     DeoxycytidineReturn(enzyme=active, ctp=dctp, cdp=dcdp, adp=adp_m, atp=atp_m),
 )
 # Two ATP to ADP after TK2 per net dCMP reaching dCTP. A high ADP

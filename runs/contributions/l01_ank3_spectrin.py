@@ -63,7 +63,6 @@ carrier = cell.stock(cytosol, "tgn_cdh1_ctnnb1_ank3_sptbn1", U)
 parts: tuple[Component, ...] = (
     Access(pool=anchored).named("cdh1_ank3_access"),
     Access(pool=sites).named("sptbn1_export_access"),
-    Access(pool=ready_beta).named("tgn_cdh1_beta_export_access"),
     LateralRetention(receptor=anchored, sites=sites, occupied=held),
     LateralExport(cargo=ready_beta, adaptor=ank3, site=sites, carrier=carrier,
                   track=polymer, surface=held),

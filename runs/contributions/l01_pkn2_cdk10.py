@@ -51,7 +51,7 @@ local, substrate, marked, held = states = tuple(cell.stock(cytosol, label, U) fo
 ))
 parts: tuple[Component, ...] = (
     BasalTransfer(nuclear=active, local=local, substrate=substrate, marked=marked,
-                  atp=atp_c, adp=adp_c),
+                  atp=atp_c, adp=adp_c).named("pkn2_cdk10_basaltransfer"),
     PknRetention(receptor=marked, sites=signal, occupied=held),
     Access(pool=active).named("cdk10_export_access"),
     degradation(local, 0.1 / T, source="Match nuclear CDK10 complex 10 T lifetime."),

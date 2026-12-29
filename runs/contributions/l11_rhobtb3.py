@@ -117,12 +117,12 @@ class Unpair(Component):
 
 
 vamp3 = cell.stock(cytosol, "late_carrier_vamp3", U)
+partners = cell.stock(cytosol, "golgi_stx10_vti1a", U)
 spent = cell.stock(cytosol, "retrieval_cis_vamp3_stx10_stx16_vti1a", U)
 reset = Unpair(enzyme=nsf, bundle=spent, capacity=ready, vamp=vamp3, stx=syntaxin,
                pair=partners, atp=atp_c, adp=adp_c, pi=phosphate_c)
 gcc185 = cell.stock(cytosol, "tgn_free_gcc185_sites", U)
 tethered = cell.stock(cytosol, "gcc185_tethered_rab9_mpr", U)
-partners = cell.stock(cytosol, "golgi_stx10_vti1a", U)
 paired = cell.stock(cytosol, "gcc185_rab9_mpr_stx10_trans_snare", U)
 free = cell.stock(cytosol, "tgn_free_rhobtb3", U)
 tip47 = cell.stock(cytosol, "released_tip47", U)

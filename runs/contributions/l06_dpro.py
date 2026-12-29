@@ -38,7 +38,7 @@ imine = cell.stock(dao.peroxisome, "pyrroline_2_carboxylate", U)
 parts: tuple[Component, ...] = (
     KetonePore(channel=pore, local=local, cyt=dpro).named("pxmp2_d_proline"),
     ProlineOxidation(enzyme=dao.active, competing=dao.local, substrate=local, product=imine,
-                     oxygen=dao.oxygen, peroxide=dao.peroxide),
+                     oxygen=dao.oxygen, peroxide=dao.peroxide).named("dpro_prolineoxidation"),
     KetonePore(channel=pore, local=imine, cyt=pyr2c).named("pxmp2_pyr2c"),
     Access(pool=local).named("peroxisomal_d_proline_access"),
     Access(pool=pyr2c).named("cytosolic_pyr2c_access"),

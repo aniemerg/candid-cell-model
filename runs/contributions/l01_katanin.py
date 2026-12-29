@@ -37,7 +37,6 @@ class LatticeDamage(Component):
     pi: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     sites = share(gap, capacity=ceiling * gap, grant=proportional)
-    dimers = share(lattice, capacity=ceiling * lattice, grant=proportional)
     turnover = parameter(1 / (U * U * U * T), nonnegative=True)
     fill = parameter(1 / (U * T), nonnegative=True)
     loss = parameter(0.5 / T, nonnegative=True)

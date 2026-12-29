@@ -34,7 +34,6 @@ class CorticalPair(Component):
 gpsm2 = cell.stock(cytosol, "available_gpsm2", U)
 single = cell.stock(cytosol, "gpsm2_gnai1_gdp", U)
 parts: tuple[Component, ...] = (
-    Access(pool=alpha).named("free_gnai1_gdp_access"),
     Access(pool=single).named("single_gpsm2_access"),
     Access(pool=cortex).named("cortex_gpsm2_access"),
     SkaPairing(first=alpha, second=gpsm2, pair=single).named("gnai1_gpsm2_capture"),

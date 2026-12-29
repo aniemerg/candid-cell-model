@@ -11,6 +11,7 @@ from runs.contributions.l11_osbp import pip
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l06_pip5k1c import pip2 as bis
 
 
 class GolgiFivePhosphatase(Component):
@@ -33,9 +34,8 @@ class GolgiFivePhosphatase(Component):
 
 
 active = cell.stock(cytosol, "golgi_recruitable_inpp5b", U)
-bis = cell.stock(cytosol, "golgi_pi45p2", U)
 route = GolgiFivePhosphatase(enzyme=active, cue=rab, bis=bis, four=pip, pi=phosphate_c)
 supply = synthesis(active, 0.05 * U / T, source="Assume balanced supply at unit stock.")
 loss = degradation(active, 0.05 / T, source="Borrow OCRL illustrative 20 T lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
-start: dict[Stock, Quantity] = {active: 1 * U, bis: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U}

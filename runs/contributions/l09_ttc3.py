@@ -34,7 +34,7 @@ busy = cell.stock(nucleus, "proteasome_phospho_akt1", U)
 products = cell.stock(nucleus, "phospho_akt1_peptide_equivalents", U)
 route = AktCommitment(ligase=active, donor=nuclear_donor, client=akt, tagged=tagged)
 parts: tuple[Component, ...] = (
-    route, Access(pool=akt).named("active_akt1_access"),
+    route, 
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_akt1"),
     Process(bound=busy, free=nuclear_slots, products=products).named("process_akt1"),
     synthesis(active, 0 * U / T, source="Optional nuclear active TTC3 pulse only."),

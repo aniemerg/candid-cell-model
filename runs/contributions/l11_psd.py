@@ -47,7 +47,7 @@ free = cell.stock(cytosol, "soluble_efa6a", U)
 local = cell.stock(cytosol, "pip2_efa6a", U)
 parts: tuple[Component, ...] = (
     CorticalExchange(soluble=free, lipid=pip2, local=local, actin=filament, resting=mobile,
-                     loaded=active, donor=gtp, displaced=gdp),
+                     loaded=active, donor=gtp, displaced=gdp).named("psd_corticalexchange"),
     Access(pool=free).named("efa6a_recruitment_or_loss"),
     synthesis(free, 0 * U / T, source="Optional PSD-expressing cohort."),
     degradation(free, 0.1 / T, source="Assume soluble lifetime of 10 T, protected when membrane-bound."),

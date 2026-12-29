@@ -15,6 +15,8 @@ from runs.contributions.l10_nuclear_dtymk import DtymkPartition
 from runs.contributions.l10_pyruvate import dgdp, dgtp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
+from runs.contributions.l10_itpa import dimp
+from runs.contributions.l10_itpa import ditp
 
 
 class NmePartition(DtymkPartition):
@@ -96,7 +98,7 @@ class NuclearNmeExchange(Component):
 
 
 local = cell.stock(nucleus, "active_nme_ndpk", U)
-dimp, didp, ditp = (cell.stock(cytosol, name, U) for name in ("dimp", "didp", "ditp"))
+(didp,) = (cell.stock(cytosol, name, U) for name in ("didp",))
 partition = NmePartition(free=kinase, local=local)
 route = NuclearNmeExchange(sites=local, atp=atp_c, adp=adp_c, idp=didp, it=ditp,
                            ct=ctp, cd=cdp, td=dtdp, tt=dttp, gd=dgdp, gt=dgtp,
@@ -105,4 +107,4 @@ parts: tuple[Component, ...] = (
     partition, route, Access(pool=ditp).named("ditp_access"),
     DeoxyInosineHydrolysis(enzyme=active, substrate=ditp, competitor=itp, product=dimp, released=ppi),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (local, dimp, didp, ditp)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (local, didp)}

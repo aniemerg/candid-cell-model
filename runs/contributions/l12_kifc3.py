@@ -51,7 +51,7 @@ parts: tuple[Component, ...] = (
     JunctionDelivery(motor=motor, track=polymer, mobile=mobile, local=local, tagged=stages[-1],
                      unmarked=bound, ub=ubiquitin, atp=atp_c, adp=adp_c, pi=phosphate_c),
     Access(pool=stages[-1]).named("junctional_k48_cdh1_access"),
-    Access(pool=mobile).named("usp47_access"),
+    Access(pool=mobile).named("kifc3_usp47_access"),
     *(synthesis(s, 0 * U / T, source="Optional polarized epithelial supply.") for s in (motor, mobile)),
     *(degradation(s, 0.05 / T, source="Assume 20 T free lifetime.") for s in (motor, mobile)),
 )

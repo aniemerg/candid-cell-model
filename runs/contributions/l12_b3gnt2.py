@@ -31,7 +31,7 @@ class ChainExtension(Component):
 
 
 enzyme = golgi_stock("active_b3gnt2")
-extension = ChainExtension(active=enzyme, donor=lumen, lacnac=modified, acceptor=site, released=udp)
+extension = ChainExtension(active=enzyme, donor=lumen, lacnac=modified, acceptor=site, released=udp).named("b3gnt2_chainextension")
 supply = synthesis(enzyme, 0.05 * U / T, source="Assume steady supply at one active U.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow B4GALT1 model lifetime of 20 T.")
 parts: tuple[Component, ...] = (extension, supply, loss)

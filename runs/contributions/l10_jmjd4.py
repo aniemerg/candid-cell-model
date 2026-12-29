@@ -48,6 +48,18 @@ reaction = ReleaseFactorHydroxylation(
 )
 supply = synthesis(active, 0.05 * U / T, source="Assume steady production and metal loading.")
 loss = degradation(active, 0.05 / T, source="Borrow synthetic BBOX1 mean lifetime of 20 T.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (reaction, supply, loss,
+    SharedDraw(pool=modified).named("cytosol_hydroxylated_erf1_shared_draw"))
 # Initially unmodified pulse with demand for one quarter of the starting 2-oxoglutarate.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 0.25 * U, modified: 0 * U}

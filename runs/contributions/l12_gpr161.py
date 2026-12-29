@@ -56,7 +56,9 @@ class CiliaryWithdrawal(Component):
     signal = cycle(rate=exchange * receptor * gs * donor,
                    per_cycle=[move(1, gs, alpha), form(1, partners), move(1, donor, released)],
                    publish_extent=True)
-    capture = cycle(rate=coat.route.loading * coat_pool * receptor * switch * _total / (1 * U + _total),
+    # The borrowed loading scale is per U of one partner. Three partners meet here, so the
+    # switch enters relative to 1 U. That reference amount is an assumption, replaceable.
+    capture = cycle(rate=coat.route.loading * coat_pool * receptor * (switch / (1 * U)) * _total / (1 * U + _total),
                     per_cycle=[spend(1, coat_pool), spend(1, switch), move(1, receptor, coated)])
     export = cycle(rate=coat.route.passage * coated,
                    per_cycle=[move(1, coated, returned), form(1, basal), form(1, inactive), form(1, pi)],

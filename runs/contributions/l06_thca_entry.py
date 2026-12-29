@@ -73,7 +73,7 @@ parts: tuple[Component, ...] = (
                     donor=atp_c, spent=amp, phosphate=ppi),
     EsterDelivery(transporter=abcd3, outer=outer, inner=r, donor=atp_c, spent=adp_c, pi=phosphate_c),
     SterolOxidation(racemase=amacr, oxidase=acox2, r=r, s=s, product=enoyl,
-                    gas=oxygen, oxidant=peroxide),
+                    gas=oxygen, oxidant=peroxide).named("thca_entry_steroloxidation"),
     Access(pool=s).named("thca_25s_access"),
     synthesis(abcd3, 0.05 * U / T, source="Assume delivery balancing 1 U assembled dimers."),
     degradation(abcd3, 0.05 / T, source="Borrow illustrative ACOX2 20 T lifetime."),

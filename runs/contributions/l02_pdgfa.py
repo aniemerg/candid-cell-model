@@ -59,7 +59,7 @@ routes = {
                 for stage in ("er", "loaded", "outbound", "golgi", "secreted"))
     for kind in ("aa", "ab", "bb")
 }
-pairing = Pairing(a=a, b=b, aa=routes["aa"][0], ab=routes["ab"][0], bb=routes["bb"][0])
+pairing = Pairing(a=a, b=b, aa=routes["aa"][0], ab=routes["ab"][0], bb=routes["bb"][0]).named("pdgfa_pairing")
 components: list[Component] = [pairing]
 for kind, (er, loaded, outbound, golgi, secreted) in routes.items():
     components.append(coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound,

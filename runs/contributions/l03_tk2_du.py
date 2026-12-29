@@ -43,7 +43,7 @@ dgtp = cell.stock(matrix, "dgtp", U)
 dgdp = cell.stock(matrix, "dgdp", U)
 parts: tuple[Component, ...] = (
     DeoxyuridineSalvage(enzyme=active, donor=dgtp, spent=dgdp, acceptor=du,
-                        product=dump, thymidine=dt, cytidine=dc, atp=atp_m),
+                        product=dump, thymidine=dt, cytidine=dc, atp=atp_m).named("tk2_du_deoxyuridinesalvage"),
 )
 # NT5M closes one dU cycle with net dGTP -> dGDP + phosphate.
 start: dict[Stock, Quantity] = {dgtp: 0 * U, dgdp: 0 * U}

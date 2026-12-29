@@ -43,6 +43,6 @@ parts: tuple[Component, ...] = (
                     membrane=pits.bud, patch=pits.coated, epsin=pits.membrane, coat=pits.lattice,
                     adaptor=pits.amph, team=pits.dynamin, donor=pits.gtp, released=pits.gdp,
                     pi=pits.phosphate_c).named("epn1_vegfr2_entry"),
-    Unmask(entered=entered, adaptor=epn1, inside=pits.inside),
+    Unmask(entered=entered, adaptor=epn1, inside=pits.inside).named("epn1_unmask"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (bound, captured, entered)}

@@ -71,5 +71,5 @@ parts: tuple[Component, ...] = (
     cargo.export.HostDelivery(nuclear=decorated, receptor=cargo.export.tap.pair,
                               loaded=loaded, message=exported).named("rbm39_ejc_export"),
 )
-start: dict[Stock, Quantity] = {decorated: 0 * U, loaded: 0 * U, arrived: 0 * U}
+start: dict[Stock, Quantity] = {decorated: 0 * U, loaded: 0 * U, arrived: 0 * U, **{s: 0 * U for s in pulse}}
 

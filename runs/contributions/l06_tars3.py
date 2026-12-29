@@ -25,7 +25,6 @@ class ThrAcceptorAccess(Component):
 
 active = cell.stock(cytosol, "active_tars3", U)
 parts: tuple[Component, ...] = (
-    ThrAcceptorAccess(available=t.free),
     ThrParalog(ligase=active, free=t.thr, empty=t.free, charged=t.charged,
                atp=t.atp_c, released=t.amp, phosphate=t.ppi),
     synthesis(active, 0 * U / T, source="Conditional supply only, expression unresolved."),

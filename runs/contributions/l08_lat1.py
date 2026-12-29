@@ -107,7 +107,6 @@ route = LatOne(active=active, hi=his, ho=bath, li=leucine, lo=outside_leu,
 parts: tuple[Component, ...] = (
     route,
     Access(pool=kyn_out).named("external_kynurenine_access"),
-    Access(pool=phe_out).named("external_phenylalanine_access"),
     synthesis(active, 0 * U / T, source="Optional assembled LAT1-CD98 delivery."),
     degradation(active, 0.1 / T, source="Borrow y+LAT2 10 T lifetime."),
 )

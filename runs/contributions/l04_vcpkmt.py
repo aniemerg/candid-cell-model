@@ -60,6 +60,6 @@ parts: tuple[Component, ...] = (
     *(K315Transfer(before=held[i], after=held[i+1], donor=sam, spent=sah).named(f"k315_step_{i}")
       for i in range(3)),
     *(VcpCommit(chain=x, pool=pool).named(f"vcp_commit_{i}") for i, x in enumerate(free)),
-    RingAssembly(chain=pool, ring=hexamer),
+    RingAssembly(chain=pool, ring=hexamer).named("vcpkmt_ringassembly"),
 )
 start: dict[Stock, Quantity] = {x: 0 * U for x in (active, pool, *free, *held)}

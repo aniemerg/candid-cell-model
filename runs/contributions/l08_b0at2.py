@@ -70,8 +70,7 @@ outside_val = cell.stock(cytosol, "external_valine", U)
 outside_met = cell.stock(cytosol, "external_methionine", U)
 parts: tuple[Component, ...] = (
     NeuronalUptake(carrier=active, no=sodium_out, ni=sodium_in, lo=outside_leu, li=leucine, po=bath, pi=free,
-                   vo=outside_val, vi=valine, io=outside_ile, ii=ile, mo=outside_met, mi=met),
-    Access(pool=outside_ile).named("outside_isoleucine_access"),
+                   vo=outside_val, vi=valine, io=outside_ile, ii=ile, mo=outside_met, mi=met).named("b0at2_neuronaluptake"),
     synthesis(active, 0 * U / T, source="Optional neuronal transporter pulse."),
     degradation(active, 0.1 / T, source="Borrow SLC6A7 10 T lifetime."),
 )

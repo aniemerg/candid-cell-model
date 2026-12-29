@@ -70,7 +70,7 @@ parts: tuple[Component, ...] = (
     Access(pool=chsy1).named("er_chsy1_access"),
     Access(pool=chpf2).named("er_chpf2_access"),
     degradation(polymerase, 0.1 / T, source="Borrow CHSY1:CHPF 10 T Golgi lifetime."),
-    TerminalAccess(end=gal_end),
+    TerminalAccess(end=gal_end).named("cse_terminalaccess"),
     FinalGlucuronate(active=polymerase, site=gal_end, product=terminal, donor=uronate, released=udp),
     ChondroitinSulfation(active=chst11, donor=paps, spent=pap, acceptor=terminal, product=four).named("cs_e_4"),
     ChondroitinSulfation(active=chst15, donor=paps, spent=pap, acceptor=four, product=double).named("cs_e_6"),

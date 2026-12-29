@@ -73,7 +73,7 @@ parts: tuple[Component, ...] = (
     allocation, first, second, close,
     PartnerBinding(core=core, partner=free_wdr6, assembled=wdr6).named("assemble_g34"),
     PartnerBinding(core=core, partner=free_thada, assembled=thada).named("assemble_c32"),
-    *(LoopAccess(precursor=subunit) for subunit in (core, free_wdr6, free_thada)),
+    *(LoopAccess(precursor=subunit).named("ftsj1_loopaccess_" + subunit.key.rsplit(".", 1)[-1]) for subunit in (core, free_wdr6, free_thada)),
     *(
     part for enzyme in (core, free_thada, free_wdr6) for part in (
         synthesis(enzyme, 0.1 * U / T, source="Assume steady supply of one U free subunit."),

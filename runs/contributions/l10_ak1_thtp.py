@@ -41,6 +41,5 @@ class ThiamineExchange(Component):
 
 parts: tuple[Component, ...] = (
     ThiamineExchange(enzyme=active, diphosphate=tpp_c, triphosphate=thtp, donor=adp_c, spent=amp),
-    Access(pool=thtp).named("cytosolic_thtp_access"),
 )
 start: dict[Stock, Quantity] = {}

@@ -45,7 +45,6 @@ class CollagenMybOutput(Component):
 
 bound = cell.stock(nucleus, "col1a2_c_myb", U)
 parts: tuple[Component, ...] = (
-    synthesis(myb, 0 * U/T, source="Optional nuclear c-MYB supply independent of the airway pulse."),
     RemodelerAccess(pool=myb).named("nuclear_c_myb_access"),
     RemodelerAccess(pool=site).named("col1a2_site_access"),
     CollagenMybContact(free=myb, vacant=site, bound=bound, opened=ac.opened, closed=ac.closed),

@@ -39,7 +39,6 @@ class LdlClasp(Component):
     receptor: Stock = reads_amount(U)
     particle: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
-    access = share(adaptor, capacity=limit * adaptor, grant=proportional)
     site_access = share(ready, capacity=limit * ready, grant=proportional)
     cargo_access = share(selected, capacity=limit * selected, grant=proportional)
     binding = parameter(1 / (U * T), nonnegative=True)

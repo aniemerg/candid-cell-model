@@ -14,7 +14,10 @@ precursor. Track eL31/uL15 assembly. All intermediates retain one
 large-subunit coding set. The transferred phosphate leaves with the
 first excised spacer nucleotide. Other trimmed bases and water implicit.
 """
-from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter, reads_amount, reads_flow
+from cellmodel import (
+    Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter,
+    reads_amount, reads_flow, spend,
+)
 from runs.contributions import l05_tex10 as rix, l05_processome as ssu
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l04_zcchc7 import rrp6

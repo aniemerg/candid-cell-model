@@ -73,7 +73,7 @@ class AktActivation(Component):
 
 marked = cell.stock(cytosol, "surface_nhe1_chp1_pser648", U)
 active = cell.stock(cytosol, "surface_nhe1_chp1_sites", U)
-route = SurfaceExchange(carrier=active, ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out)
+route = SurfaceExchange(carrier=active, ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out).named("nhe1_surfaceexchange")
 parts: tuple[Component, ...] = (
     route,
     AktActivation(kinase=akt2, free=active, marked=marked, atp=atp_c, adp=adp_c),

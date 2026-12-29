@@ -104,7 +104,7 @@ parts: tuple[Component, ...] = (
     BiliaryPigment(retained=active, first=available, second=cyt, single=single, double=double,
                    fuel=atp_c, spent=adp_c, pi=phosphate_c),
     PigmentReturn(pump=mrp3, intermediate=mono, accessible=available, lumen=di, cyt=cyt, blood=blood, plasma=plasma,
-                  fuel=atp_c, spent=adp_c, pi=phosphate_c),
+                  fuel=atp_c, spent=adp_c, pi=phosphate_c).named("mrp2_pigment_pigmentreturn"),
     synthesis(mrp3, 0 * U / T, source="Optional hepatic ABCC3 delivery."),
     degradation(mrp3, 0.1 / T, source="Borrow ABCC2 10 T mobile lifetime."),
     Access(pool=cyt).named("bilirubin_diester_access"),

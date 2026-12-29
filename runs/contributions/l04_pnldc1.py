@@ -33,6 +33,6 @@ shorter = cell.stock(cytosol, "er_polya_message_minus_one", U)
 parts: tuple[Component, ...] = (
     synthesis(active, 0 * U / T, source="Optional active membrane enzyme pulse, insertion implicit."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow relative to cleavage."),
-    TerminalHydrolysis(enzyme=active, intact=incoming, shortened=shorter, product=amp),
+    TerminalHydrolysis(enzyme=active, intact=incoming, shortened=shorter, product=amp).named("pnldc1_terminalhydrolysis"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, incoming, shorter)}

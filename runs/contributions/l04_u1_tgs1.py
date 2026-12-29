@@ -21,6 +21,9 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
 
+# The class below has a port named smn, which hides the module of that name in its body.
+_delivery = smn.delivery
+
 class U1CapMaturation(Component):
     source = (
         "R-HSA-191784. Borrow 1/T TGS1 turnover, equal substrate weights "
@@ -45,8 +48,8 @@ class U1CapMaturation(Component):
                   publish_extent=True)
     second = cycle(rate=_hazard * di, per_cycle=[move(1, di, tri), move(1, donor, spent)],
                    publish_extent=True)
-    basal_di = flow(source=di, target=nuclear, rate=smn.delivery.transit * di)
-    basal_tri = flow(source=tri, target=nuclear, rate=smn.delivery.transit * tri)
+    basal_di = flow(source=di, target=nuclear, rate=_delivery.transit * di)
+    basal_tri = flow(source=tri, target=nuclear, rate=_delivery.transit * tri)
     # R-HSA-191763 and PMID 12095920. Assume reversible SMN
     # reassociation before cap capture on the explicitly routed U1
     # cohort. Borrow a 1 T residence in each state. Include staged

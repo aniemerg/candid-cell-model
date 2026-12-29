@@ -34,7 +34,7 @@ class CoreAssembly(Component):
 piga = cell.stock(cytosol, "er_free_piga", U)
 pigh = cell.stock(cytosol, "er_free_pigh", U)
 parts: tuple[Component, ...] = (
-    CoreAssembly(catalytic=piga, partner=pigh, assembled=core),
+    CoreAssembly(catalytic=piga, partner=pigh, assembled=core).named("piga_coreassembly"),
     *(part for subunit in (piga, pigh) for part in (
         synthesis(subunit, 0 * U / T, source="Optional free subunit pulse beyond initial cores."),
         degradation(subunit, 0.1 / T, source="Borrow PIGL 10 T lifetime for unassembled protein."),

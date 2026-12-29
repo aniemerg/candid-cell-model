@@ -35,7 +35,7 @@ parts: tuple[Component, ...] = (
     Access(pool=free).named("mvb12b_capture_or_loss"),
     PartnerCapture(core=free, adaptor=free_b, active=pair).named("mvb12b_vps37b"),
     PartnerCapture(core=vps28, adaptor=pair, active=trio).named("vps28_mvb12b"),
-    VariantAssembly(tsg=client, partners=trio, assembled=assembled),
+    VariantAssembly(tsg=client, partners=trio, assembled=assembled).named("mvb12b_variantassembly"),
     synthesis(free, 0 * U / T, source="Optional MVB12B pulse."),
     degradation(free, 0.2 / T, source=(
         "PMID 20654576 instability in COS-7 cells. Assume 5 T free lifetime "

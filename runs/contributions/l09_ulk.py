@@ -186,7 +186,7 @@ site = cell.stock(cytosol, "unprimed_beclin_atg14_sites", U)
 primed = cell.stock(cytosol, "primed_beclin_atg14_sites", U)
 client = cell.stock(cytosol, "pending_bulk_autophagy_cargo", U)
 initiation = Initiation(kinase=kinase, site=site, primed=primed,
-                        atp=atp_c, adp=adp_c)
+                        atp=atp_c, adp=adp_c).named("ulk_initiation")
 parts: tuple[Component, ...] = (
     initiation,
     Access(pool=second).named("alpha2_ulk1_access"),

@@ -30,7 +30,6 @@ class SmallSubunitS6(Component):
     adp: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     enzymes = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
-    particles = share(small, capacity=ceiling * small, grant=proportional)
     binding = parameter(1 / (U * T), nonnegative=True)
     activity = parameter(1 / (U * T), nonnegative=True)
     capture = cycle(rate=binding * enzyme * small, per_cycle=[spend(1, enzyme), move(1, small, bound)])

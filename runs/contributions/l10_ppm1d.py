@@ -38,7 +38,6 @@ active = cell.stock(cytosol, "active_ppm1d", U)
 remaining = cell.stock(cytosol, "p38_phosphotyrosine_only", U)
 parts: tuple[Component, ...] = (
     ThrRemoval(enzyme=active, kinase=p38, remaining=remaining, pi=phosphate_c),
-    Access(pool=p38).named("active_p38_access"),
     synthesis(active, 0 * U / T, source="Optional cytosolic PPM1D pulse."),
     degradation(active, 0.1 / T, source="Assume lifetime 10 T as for p38."),
 )

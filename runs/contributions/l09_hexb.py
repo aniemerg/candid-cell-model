@@ -53,7 +53,7 @@ lumen = cell.stock(lysosome, "released_glcnac", U)
 sugar = cell.stock(cytosol, "free_glcnac", U)
 kinase = cell.stock(cytosol, "active_nagk", U)
 phosphate = cell.stock(cytosol, "glcnac_6p", U)
-trim = Trimming(dimer=dimer, glycan=glycan, remainder=remainder, lumen=lumen, sugar=sugar)
+trim = Trimming(dimer=dimer, glycan=glycan, remainder=remainder, lumen=lumen, sugar=sugar).named("hexb_trimming")
 salvage = Salvage(kinase=kinase, sugar=sugar, phosphate=phosphate, atp=atp_c, adp=adp_c)
 # Assumed low-load laws give 1 U/T at unit reactants, resolving three
 # stages over 4 T. Assembly and delivery balance loss on a slower scale.

@@ -54,7 +54,7 @@ motor = cell.stock(cytosol, "active_kif16b", U)
 moving = cell.stock(cytosol, "kif16b_pi3p_tfrc_apo", U)
 parts: tuple[Component, ...] = (
     EndosomalReturn(motor=motor, lipid=product, cargo=returning1, moving=moving, track=polymer,
-                    receptor=tfrc, apo=apo, atp=atp_c, adp=adp_c, pi=phosphate_c),
+                    receptor=tfrc, apo=apo, atp=atp_c, adp=adp_c, pi=phosphate_c).named("kif16b_endosomalreturn"),
     synthesis(motor, 0 * U / T, source="Optional endosome-competent KIF16B supply."),
     degradation(motor, 0.05 / T, source="Assume 20 T free lifetime as for MYO5A."),
 )

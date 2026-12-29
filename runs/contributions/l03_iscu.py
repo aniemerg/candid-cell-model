@@ -54,7 +54,7 @@ marked = cell.stock(cytosol, "precursor_iscu_ps14", U)
 mature = cell.stock(matrix, "free_iscu", U)
 partners = cell.stock(matrix, "niaufx_complement_without_iscu_or_fxn", U)
 route = ScaffoldSupply(complex_one=mtor, precursor=plain, protected=marked,
-                       atp=atp_c, adp=adp_c, mature=mature, partners=partners, assembled=vacant)
+                       atp=atp_c, adp=adp_c, mature=mature, partners=partners, assembled=vacant).named("iscu_scaffoldsupply")
 parts: tuple[Component, ...] = (
     route,
     tr.Translation(message=message, free=tr.free, engaged=engaged,

@@ -33,7 +33,8 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, held, bound)}
 parts: tuple[Component, ...] = (
     h.HepaticReader(reader=h.factor, free=vacant, mark=h.me3, occupied=held).named("g6pc1_reader"),
     h.HepaticContact(reader=h.assembled, free=held, bound=bound).named("g6pc1_nurd"),
-    G6pcSupply(supply=er.supply.produce, free=vacant, occupied=held, blocked=bound),
+    # OPEN DECISION, see l11_g6pc1: the effective supply this replaced is out of the cell, so
+    # G6pcSupply(supply=er.supply.produce, free=vacant, occupied=held, blocked=bound) is too.
     Deacetylation(catalyst=bound, substrate=acetylated, recovered=unmarked).named("g6pc1_nurd_erase"),
     RemodelerAccess(pool=held).named("g6pc1_tcf19_access"),
 )

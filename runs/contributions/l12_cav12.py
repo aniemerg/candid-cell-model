@@ -35,8 +35,6 @@ class DyadPulse(Component):
     ready: Stock = reads_amount(U)
     open_ryr: Stock = reads_amount(U)
     refractory: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(outside, capacity=ceiling * outside, grant=proportional)
     permeability = parameter(1 / (U * T), nonnegative=True)
     closure = parameter(1 / T, nonnegative=True)
     coupling = parameter(2 / (U * U * T), nonnegative=True)

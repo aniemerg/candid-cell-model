@@ -37,7 +37,7 @@ single = cell.stock(nucleus, "h3_k23ub", U)
 dual = cell.stock(nucleus, "h3_k18ub_k23ub", U)
 occupied = cell.stock(nucleus, "h3_two_ub_dnmt1", U)
 # Both transfers are supplied explicitly by l09_ube2d1.
-recruit = Recruitment(marked=dual, reader=exposed, occupied=occupied)
+recruit = Recruitment(marked=dual, reader=exposed, occupied=occupied).named("uhrf1_recruitment")
 parts: tuple[Component, ...] = (
     recruit,
     synthesis(enzyme, 0.1 * U / T, source="Assume delivery maintaining 1 U competent enzyme."),

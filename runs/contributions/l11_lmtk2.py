@@ -60,7 +60,7 @@ surface, marked, inside, marked_inside = (
 )
 route = ChannelUptake(kinase=active, pit=pit, surface=surface, marked=marked, inside=inside,
                       marked_inside=marked_inside, atp=atp_c, adp=adp_c, pi=phosphate_c,
-                      cyt=chloride_in, bath=chloride_out)
+                      cyt=chloride_in, bath=chloride_out).named("lmtk2_channeluptake")
 supply = synthesis(active, 0 * U / T, source="Optional surface kinase pulse.")
 loss = degradation(active, 0.1 / T, source="Illustrative 10 T membrane lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)

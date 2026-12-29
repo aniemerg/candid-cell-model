@@ -66,5 +66,17 @@ transport = NoncardiacRecovery(
 )
 supply = synthesis(pump, 0 * U / T, source="Optional noncardiac pump delivery only.")
 loss = degradation(pump, 0.02 / T, source="Borrow 50 T lifetime for free pump, bound protected.")
-parts: tuple[Component, ...] = (transport, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (transport, supply, loss,
+    SharedDraw(pool=stored).named("cytosol_er_lumen_pulse_calcium_shared_draw"))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (pump, regulator, bound, stored)}

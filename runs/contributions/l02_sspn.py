@@ -44,7 +44,7 @@ span = golgi_stock("sspn_unit")
 scaffold = golgi_stock("sgc_sspn")
 assembled = golgi_stock("sgc_sspn_dag1")
 surface = cell.stock(cytosol, "sarcolemma_sgc_sspn_dag1", U)
-assembly = MuscleAssembly(quartet=quartet, span=span, scaffold=scaffold, pair=ready, assembled=assembled)
+assembly = MuscleAssembly(quartet=quartet, span=span, scaffold=scaffold, pair=ready, assembled=assembled).named("sspn_muscleassembly")
 delivery = SurfaceDelivery(arrived=assembled, exposed=surface).named("muscle_complex_delivery")
 parts: tuple[Component, ...] = (assembly, delivery)
 # Pulse core M3 and quartet with or without SSPN. Compare generic cargo

@@ -68,7 +68,7 @@ parts: tuple[Component, ...] = (
     Access(pool=cargo).named("fhf_cargo_access"),
     HookThreeLoading(cargo=cargo, adaptor=primed, motor=dynein, scaffold=dynactin, occupied=traveling),
     MotorRelease(free=adaptor, kinesin=motor, primed=primed, traveling=traveling, destination=arrived,
-                 motor=dynein, scaffold=dynactin, atp=atp_c, adp=adp_c, pi=phosphate_c),
+                 motor=dynein, scaffold=dynactin, atp=atp_c, adp=adp_c, pi=phosphate_c).named("fhip1b_motorrelease"),
     Access(pool=partner).named("free_fhip1b_access"),
     synthesis(partner, 0 * U / T, source="Optional soluble FHIP1B supply."),
     *(degradation(s, 0.05 / T, source="Borrow FHIP1A 20 T free lifetime.") for s in (partner, adaptor)),

@@ -8,6 +8,9 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions import l11_copii as coat
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l05_laminin211 import beta
+from runs.contributions.l05_laminin211 import gamma
+from runs.contributions.l05_laminin211 import paired as dimer
 
 
 class LamininAssembly(Component):
@@ -32,10 +35,7 @@ class LamininAssembly(Component):
                    per_cycle=[spend(1, alpha), spend(1, dimer), form(1, trimer)], publish_extent=True)
 
 
-beta = cell.stock(cytosol, "er_lamb1", U)
-gamma = cell.stock(cytosol, "er_lamc1", U)
 alpha = cell.stock(cytosol, "er_lama3a", U)
-dimer = cell.stock(cytosol, "er_lamb1_lamc1", U)
 trimer, loaded, outbound, golgi, secreted = (
     cell.stock(cytosol, "laminin311a_" + label, U)
     for label in ("er", "copii", "outbound", "golgi", "secreted")
@@ -47,5 +47,5 @@ delivery = coat.SurfaceDelivery(arrived=golgi, exposed=secreted).named("laminin3
 parts: tuple[Component, ...] = (assembly, transport, delivery)
 # No additional laminin cohort unless supplied.
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (alpha, beta, gamma, dimer, trimer, loaded, outbound, golgi, secreted)
+    s: 0 * U for s in (alpha, trimer, loaded, outbound, golgi, secreted)
 }

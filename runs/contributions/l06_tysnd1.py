@@ -39,7 +39,7 @@ active, held, peptide = (cell.stock(peroxisome, name, U) for name in (
     "active_tysnd1", "tysnd1_pro_acaa1", "released_acaa1_pts2",
 ))
 parts: tuple[Component, ...] = (
-    MatrixProcessing(enzyme=active, precursor=imported, held=held, mature=acaa1, peptide=peptide),
+    MatrixProcessing(enzyme=active, precursor=imported, held=held, mature=acaa1, peptide=peptide).named("tysnd1_matrixprocessing"),
     Access(pool=active).named("tysnd1_access"),
     synthesis(active, 0.05 * U / T, source="Assume full-length protease supply balances 1 U free."),
 )

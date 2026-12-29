@@ -30,8 +30,6 @@ class PyrimidineCompletion(Component):
     intermediate: Stock = reads_amount(U)
     mono: Stock = reads_amount(U)
     carbon: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(ribose, capacity=ceiling * ribose, grant=proportional)
     addition = parameter(1 / (U * U * T), nonnegative=True)
     removal = parameter(1 / (U * T), nonnegative=True)
     attach = cycle(rate=addition * synthase * base * ribose,

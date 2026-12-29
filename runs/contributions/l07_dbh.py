@@ -84,7 +84,7 @@ transfer = SecretoryDelivery(
 conversion = GranuleConversion(
     copper=delivered, apo=apo, active=active, substrate=granule.stored,
     product=product, reduced=reduced, oxidized=oxidized,
-)
+).named("dbh_granuleconversion")
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=copper.loaded).named("cu_atox1_access"),
     synthesis(pump, 0 * U / T, source="Optional ATP7A cohort without sustained input."),

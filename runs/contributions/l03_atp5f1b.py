@@ -50,7 +50,7 @@ beta, chaperone, bound, alpha, pair, complement = (
     )
 )
 route = HeadAssembly(beta=beta, chaperone=chaperone, bound=bound, alpha=alpha,
-                     pair=pair, complement=complement, product=rest)
+                     pair=pair, complement=complement, product=rest).named("atp5f1b_headassembly")
 # Compare one vs three beta with three alpha and unit complement.
 # Beta total = free + bound + pairs + three per completed set.
 parts: tuple[Component, ...] = (route,)

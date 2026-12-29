@@ -50,7 +50,7 @@ active = cell.stock(cytosol, "mylk2_cam_ca4", U)
 light = cell.stock(cytosol, "mylpf_sites", U)
 marked = cell.stock(cytosol, "phospho_mylpf_sites", U)
 route = SkeletalActivation(kinase=kinase, cam=repaired, ca=calcium, active=active,
-                           light=light, marked=marked, atp=atp_c, adp=adp_c)
+                           light=light, marked=marked, atp=atp_c, adp=adp_c).named("mylk2_skeletalactivation")
 parts: tuple[Component, ...] = (
     route,
     synthesis(kinase, 0 * U / T, source="Optional fast skeletal muscle cohort."),

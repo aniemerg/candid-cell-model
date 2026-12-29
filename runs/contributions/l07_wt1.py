@@ -41,6 +41,7 @@ start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
 output = WT1Template(bound=bound, opened=ac.opened, closed=ac.closed, productive=ac.productive,
                      actb=tx.actb_available, aldh2=tx.aldh2_available, rna=cdh.rna)
 parts: tuple[Component, ...] = (
+    output,
     WT1Contact(free=free, vacant=cdh.vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     RemodelerAccess(pool=free).named("wt1_promoter_access"),
     pt.synthesis(free, 0 * U / T, source="Conditional promoter-competent WT1 pulse."),

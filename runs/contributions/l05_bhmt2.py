@@ -22,6 +22,7 @@ from runs.contributions.l04_elp3 import met
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l05_keops import modified
 from runs.contributions.l10_exchange import atp_c
+from runs.contributions.l06_cbs import homocysteine as hcy
 
 
 class MethionineSalvage(Component):
@@ -68,7 +69,6 @@ class InitiatorCharging(Component):
 bhmt2 = cell.stock(cytosol, "active_bhmt2", U)
 mars1 = cell.stock(cytosol, "active_mars1", U)
 smm = cell.stock(cytosol, "s_methylmethionine", U)
-hcy = cell.stock(cytosol, "homocysteine", U)
 charged = cell.stock(cytosol, "charged_initiator_t6a", U)
 salvage = MethionineSalvage(enzyme=bhmt2, donor=smm, acceptor=hcy, met=met)
 charging = InitiatorCharging(
@@ -81,6 +81,4 @@ parts: tuple[Component, ...] = (salvage, charging, *(
         degradation(enzyme, 0.1 / T, source="Assume a 10 T lifetime."),
     )
 ))
-start: dict[Stock, Quantity] = {
-    bhmt2: 1 * U, mars1: 1 * U, smm: 0 * U, hcy: 1 * U, charged: 0 * U,
-}
+start: dict[Stock, Quantity] = {bhmt2: 1 * U, mars1: 1 * U, smm: 0 * U, charged: 0 * U}

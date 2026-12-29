@@ -27,7 +27,6 @@ active = cell.stock(nucleus, "active_rlim", U)
 displaced = cell.stock(nucleus, "vacated_trna_template_with_released_ub_tfiiib", U)
 parts: tuple[Component, ...] = (
     PromoterRelease(ligase=active, donor=nuclear_donor, client=template, tagged=displaced),
-    Access(pool=template).named("loaded_trna_template_access"),
     synthesis(active, 0 * U / T, source="Optional RLIM pulse in sensitive promoter context."),
     degradation(active, 0.05 / T, source="Borrow BDP1 20 T lifetime."),
 )

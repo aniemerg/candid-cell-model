@@ -18,6 +18,11 @@ from runs.contributions.l03_mib import curved
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
+from runs.contributions.l03_perm1 import bound
+from runs.contributions.l03_perm1 import engaged
+from runs.contributions.l03_perm1 import inactive
+from runs.contributions.l03_perm1 import message
+from runs.contributions.l03_perm1 import precursor
 
 
 class MuscleInduction(ErrInduction):
@@ -45,16 +50,12 @@ class SarcolemmalContact(Component):
 
 
 locus = cell.stock(nucleus, "perm1_response_sites", U)
-bound = cell.stock(nucleus, "perm1_erralpha_pgc1a", U)
-message, inactive, engaged, precursor, perm1, pair, ank, tether = states = tuple(
-    cell.stock(cytosol, name, U) for name in (
-        "perm1_mrna", "perm1_inactive", "perm1_ribosomes", "perm1_precursor",
-        "outer_membrane_perm1", "mib_perm1", "sarcolemmal_ank2", "mib_perm1_ank2",
-    )
+perm1, pair, ank, tether = states = tuple(
+    cell.stock(cytosol, name, U) for name in ("outer_membrane_perm1", "mib_perm1", "sarcolemmal_ank2", "mib_perm1_ank2")
 )
 parts: tuple[Component, ...] = (
     MuscleInduction(factor=receptor, coactivator=product, locus=locus, bound=bound,
-                    message=message, precursor=precursor, imported=perm1),
+                    message=message, precursor=precursor, imported=perm1).named("perm1_muscleinduction"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_perm1"),
     tr.MessageDecay(message=message, inactive=inactive).named("perm1_decay"),
     Access(pool=curved).named("mib_contact_access"),
@@ -62,4 +63,4 @@ parts: tuple[Component, ...] = (
     SarcolemmalContact(site=curved, partner=perm1, occupied=pair).named("mib_perm1"),
     SarcolemmalContact(site=pair, partner=ank, occupied=tether).named("perm1_ank2"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (locus, bound, *states)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (locus, *states)}

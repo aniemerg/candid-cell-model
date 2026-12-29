@@ -43,7 +43,7 @@ tagged, bridged, assembled, localized = (cell.stock(nucleus, name, U) for name i
 ))
 parts: tuple[Component, ...] = (
     GatadTransfer(loaded=charged, spent=free, reader=b.gatad2a, modified=tagged),
-    TaggedBridge(available=b.core, mbd=b.mbd3, gatad=tagged, bound=bridged),
+    TaggedBridge(available=b.core, mbd=b.mbd3, gatad=tagged, bound=bridged).named("gatad2a_sumo_taggedbridge"),
     motor.Chd4Assembly(available=bridged, mbd=motor.chd4, gatad=motor.partner,
                        bound=assembled).named("sumo_chd4_assembly"),
     motor.NuRDTargeting(reader=assembled, free=motor.sites, bound=localized).named("sumo_chd4_target"),

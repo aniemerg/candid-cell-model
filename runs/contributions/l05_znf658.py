@@ -58,7 +58,7 @@ sites = {
     for gene in ("slc30a5", "slc30a10")
 }
 parts: tuple[Component, ...] = (
-    FactorAccess(factor=factor),
+    FactorAccess(factor=factor).named("znf658_factoraccess"),
     *(ZincResponse(replacement=supply.produce, free=sites[gene][0], occupied=sites[gene][1],
                    factor=factor, zinc=lys.mobile, message=sites[gene][2]).named(gene + "_feedback")
       for gene, supply in (("slc30a5", golgi.supply), ("slc30a10", lys_supply))),

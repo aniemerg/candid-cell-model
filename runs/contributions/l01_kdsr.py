@@ -42,8 +42,6 @@ class SphinganineAcylation(Component):
     acyl: Stock = reads_amount(U)
     coa: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(acyl, capacity=ceiling * acyl, grant=proportional)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     convert = cycle(rate=activity * enzyme * base * acyl,
                     per_cycle=[spend(1, base), spend(1, acyl), form(1, coa), form(1, lipid)],

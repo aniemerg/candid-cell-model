@@ -30,5 +30,5 @@ class ParticleAccess(Component):
 free = cell.stock(cytosol, "surface_stab1", U)
 bound = cell.stock(cytosol, "stab1_oxldl", U)
 route = StabilinUptake(particle=particle, receptor=free, bound=bound, ester=ester)
-parts: tuple[Component, ...] = (route, ParticleAccess(outside=particle))
+parts: tuple[Component, ...] = (route, )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}

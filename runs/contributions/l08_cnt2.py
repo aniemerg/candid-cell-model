@@ -40,6 +40,7 @@ from runs.contributions.l09_ada2 import inside as ino, outside as ino_out
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_ent1 import cyt, adenosine
 from runs.contributions.l10_nak import sodium_in, sodium_out
+from runs.contributions.l10_nt5e import guanosine as bath
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -97,7 +98,6 @@ class Cnt2(Component):
 
 
 carrier = cell.stock(cytosol, "apicolateral_cnt2", U)
-bath = cell.stock(cytosol, "outside_guanosine", U)
 di_out = cell.stock(cytosol, "outside_deoxyinosine", U)
 deoxy = cell.stock(cytosol, "outside_deoxyguanosine", U)
 route = Cnt2(carrier=carrier, no=sodium_out, ni=sodium_in, ao=adenosine, ai=cyt,
@@ -108,4 +108,4 @@ parts: tuple[Component, ...] = (
     synthesis(carrier, 0 * U / T, source="Optional epithelial surface pulse."),
     degradation(carrier, 0.05 / T, source="Borrow ENT1 mean lifetime of 20 T."),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U, deoxy: 0 * U, di_out: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U, deoxy: 0 * U, di_out: 0 * U}

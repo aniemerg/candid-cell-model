@@ -53,7 +53,7 @@ tether, first, primed, second, exposed, released = states = tuple(
 )
 parts: tuple[Component, ...] = (
     AnchorRelease(kinase=nek2, tether=tether, first=first, primed=primed, second=second,
-                  exposed=exposed, released=released, atp=atp_c, adp=adp_c),
+                  exposed=exposed, released=released, atp=atp_c, adp=adp_c).named("cep250_anchorrelease"),
     Access(pool=first).named("nek2_cep250_access"),
     Access(pool=second).named("nek2_p_cep250_access"),
 )

@@ -51,7 +51,7 @@ vacant = cell.stock(cytosol, "open_centriole_sites", U)
 built = cell.stock(cytosol, "incorporated_poc1b", U)
 closed = cell.stock(cytosol, "closed_centriole_sites", U)
 growth = GrowthWindow(soluble=soluble, resident=resident, material=material, vacant=vacant,
-                      built=built, closed=closed, cplane=mobile)
+                      built=built, closed=closed, cplane=mobile).named("ccdc15_growthwindow")
 parts: tuple[Component, ...] = (growth,)
 # Add soluble, material and vacant at 1 U each with mobile CPLANE and
 # abundant filament. Built counts in material and growth-site balances.

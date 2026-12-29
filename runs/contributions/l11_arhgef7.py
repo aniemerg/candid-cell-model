@@ -44,7 +44,7 @@ gef = cell.stock(cytosol, "recruitable_beta_pix", U)
 empty = cell.stock(cytosol, "beta_pix_nucleotide_free_rac1", U)
 parts: tuple[Component, ...] = (
     AdhesionExchange(adhesion=contact, available=gef, resting=inactive, empty=empty,
-                     active=rac, donor=gtp, released=gdp),
+                     active=rac, donor=gtp, released=gdp).named("arhgef7_adhesionexchange"),
     Access(pool=gef).named("beta_pix_access"),
     synthesis(gef, 0 * U / T, source="Optional focal adhesion PIX supply."),
     degradation(gef, 0.1 / T, source="Assume free lifetime of 10 T as for kalirin."),

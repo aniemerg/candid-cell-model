@@ -13,14 +13,14 @@ from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l04_lsm6 import fifth
+from runs.contributions.l04_lsm6 import seventh
 
 
-fifth = cell.stock(cytosol, "available_lsm5", U)
-seventh = cell.stock(cytosol, "available_lsm7", U)
 parts: tuple[Component, ...] = (
     # Assume the same 1 T unit-pool capture and 2 T residence as LSM2:3.
     CapPartner(cap=fifth, partner=seventh, occupied=units.pair,
                association=1 / (U * T)).named("lsm5_lsm7_pair"),
     Access(pool=units.pair).named("lsm57_access"),
 )
-start: dict[Stock, Quantity] = {fifth: 0 * U, seventh: 0 * U}
+start: dict[Stock, Quantity] = {}

@@ -62,9 +62,21 @@ reaction = Methylthiolation(
     enzyme=active, substrate=t6a, product=modified, sulfur=sulfur,
     sam=pool.sam, sah=pool.sah, met=radical.met, deoxy=radical.deoxy,
 )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     TCAllocation(donor=k.donor), prime, reaction,
     synthesis(active, 0.025 * U / T, source="Effective supply including Fe-S installation."),
     degradation(active, 0.1 / T, source="Assumed loss of active CDKAL1."),
+    SharedDraw(pool=modified).named("cytosol_lys_ms2t6a_trna_shared_draw"),
 )
 start: dict[Stock, Quantity] = {lys: 0.1 * U, t6a: 0 * U, modified: 0 * U, sulfur: 1 * U, active: 0.25 * U}

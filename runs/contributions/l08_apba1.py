@@ -60,7 +60,19 @@ delivery = DendriticCargo(scaffold=vacant, cargo=cargo, bound=bound, distal=dist
                           motor=motor, atp=atp_c, adp=adp_c)
 supply = synthesis(motor, 0 * U / T, source="Pulse without continued motor synthesis.")
 loss = degradation(motor, 0.02 / T, source="Borrow l08_kif3 effective 50 T lifetime.")
-parts: tuple[Component, ...] = (delivery, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (delivery, supply, loss,
+    SharedDraw(pool=motor).named("cytosol_active_dendritic_kif17_shared_draw"))
 # Seed e.g. 1 U each of cargo, motor, l08_lin7b.core and l08_lin7a.lin.
 # Count bound once in each of the cargo, Mint1-core and LIN7A balances.
 start: dict[Stock, Quantity] = {cargo: 0 * U, bound: 0 * U, motor: 0 * U, distal: 0 * U}

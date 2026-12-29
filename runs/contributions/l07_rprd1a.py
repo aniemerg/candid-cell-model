@@ -46,7 +46,7 @@ parts: tuple[Component, ...] = (
     P15Contact(scaffold=a, partner=b, assembled=ab).named("rprd_mixed"),
     P15Contact(scaffold=aa, partner=free, assembled=enzyme).named("rprd1a_hdac2_capture"),
     P15Contact(scaffold=marked, partner=enzyme, assembled=bound).named("ccnd1_rprd1a"),
-    CyclinErasure(bound=bound, enzyme=enzyme, unmarked=plain, acetate=acetate),
+    CyclinErasure(bound=bound, enzyme=enzyme, unmarked=plain, acetate=acetate).named("rprd1a_cyclinerasure"),
     *(RemodelerAccess(pool=s).named(f"rprd1a_access_{i}") for i, s in enumerate((a, b, aa, enzyme, bound))),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

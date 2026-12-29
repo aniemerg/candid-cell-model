@@ -17,13 +17,13 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l09_fbxl3 as fb
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
+from runs.contributions.l07_cry1_s280 import double
 
 
 class CrySecondSite(fb.CryPriming):
     source = "Borrow first encounter 1/(U² T) at rapid nuclear ATP exchange. One ATP for the second mark."
 
 
-double = cell.stock(nucleus, "cry1_s71p_s280p", U)
 bound = cell.stock(nucleus, "scf_fbxl3_cry1_s71p_s280p", U)
 parts: tuple[Component, ...] = (
     CrySecondSite(kinase=fb.ampk, substrate=fb.primed, primed=double, atp=fb.atp_c, adp=fb.adp_c),
@@ -31,4 +31,4 @@ parts: tuple[Component, ...] = (
                       package=fb.nuclear_donor, tagged=fb.tagged).named("fbxl3_cry1_double"),
     Access(pool=bound).named("fbxl3_cry1_double_access"),
 )
-start: dict[Stock, Quantity] = {double: 0 * U, bound: 0 * U}
+start: dict[Stock, Quantity] = {bound: 0 * U}

@@ -49,7 +49,7 @@ gamma, dimer, precursor_pair, complete, loaded, outbound, golgi, partial = state
         "copii_gnptab_gnptg", "outbound_gnptab_gnptg", "golgi_uncut_gnptab_gnptg", "golgi_half_cut_gnptab_gnptg"))
 parts: tuple[Component, ...] = (
     RecognitionAssembly(gamma=gamma, dimer=dimer, precursor_pair=precursor_pair, complete=complete,
-                        golgi=golgi, enzyme=s1p, partial=partial, sites=active),
+                        golgi=golgi, enzyme=s1p, partial=partial, sites=active).named("gnptg_recognitionassembly"),
     Budding(cargo=complete, capacity=free, loaded=loaded, outbound=outbound, arrived=golgi).named("gnpt_export"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

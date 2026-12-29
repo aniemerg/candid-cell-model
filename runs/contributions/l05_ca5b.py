@@ -37,7 +37,7 @@ reaction = MatrixHydration(
     active=active,
     co2=co2,
     bicarbonate=bicarbonate,
-)
+).named("ca5b_matrixhydration")
 parts: tuple[Component, ...] = (reaction, *(
     process for enzyme in (active,) for process in (
         synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),

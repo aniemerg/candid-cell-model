@@ -30,8 +30,6 @@ class MatrixGlycineEntry(Component):
     carrier: Stock = reads_amount(U)
     cyt: Stock = reads_amount(U)
     inner: Stock = reads_amount(U)
-    limit = parameter(4 / T, nonnegative=True)
-    access = share(inner, capacity=limit * inner, grant=proportional)
     permeability = parameter(1 / (U * T), nonnegative=True)
     entry = flow(source=cyt, target=inner,
                  rate=permeability * carrier * downhill.of(cyt, inner), publish_total=True)

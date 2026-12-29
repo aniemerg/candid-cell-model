@@ -6,7 +6,10 @@ tails. Each modified tail competes for one ATP with adenylyl cyclase
 and returns one ADP. Keep the sum of tail states fixed over the pulse.
 No effect on the separate homomeric PKD2 channels is inferred.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount,
+    share,
+)
 from runs.contributions.l06_adrb1 import camp
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
@@ -46,11 +49,23 @@ tail = cell.stock(cytosol, "accessible_polycystin1_tail", U)
 product = cell.stock(cytosol, "phospho_polycystin1_tail", U)
 pulse = PrkxPulse(signal=camp, latent=latent, active=active, substrate=tail,
                   modified=product, donor=atp_c, spent=adp_c)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     pulse,
     synthesis(latent, 0.05 * U / T, source="Assume synthesis maintains 1 U total PRKX."),
     *(degradation(e, 0.05 / T, source="Assume 20 T lifetime in either state.")
       for e in (latent, active)),
+    SharedDraw(pool=latent).named("cytosol_regulated_prkx_shared_draw"),
 )
 # Supply tails only for the illustrative renal cohort.
 start: dict[Stock, Quantity] = {latent: 1 * U, active: 0 * U, tail: 0 * U, product: 0 * U}

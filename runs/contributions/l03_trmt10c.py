@@ -36,17 +36,21 @@ class ReaderAssembly(Component):
 
 class PurineNine(Component):
     source = (
-        "Assume one RNA reacted per occupied scaffold and METTL8-like "
-        "1 U/T at unit complex, RNA and SAM. No net NAD use."
+        "CPX-6161. Assume mutually exclusive Ile and Lys binding at "
+        "one productive site and independent SAM occupancy. Use unit "
+        "RNA and donor midpoints and 1/T turnover per assembled reader "
+        "to retain the dilute slope. No net NAD use."
     )
     enzyme: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     unmarked: Stock = reads_amount(U)
+    competitor: Stock = reads_amount(U)
     folded: Stock = reads_amount(U)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    activity = parameter(1 / T, nonnegative=True)
     methylate = cycle(
-        rate=activity * enzyme * unmarked * donor,
+        rate=activity * enzyme * unmarked / (1 * U + unmarked + competitor)
+             * donor / (1 * U + donor),
         per_cycle=[spend(1, unmarked), spend(1, donor), form(1, folded), form(1, product)],
         publish_extent=True,
     )
@@ -55,7 +59,8 @@ class PurineNine(Component):
 active = cell.stock(matrix, "competent_trmt10c", U)
 unmarked = cell.stock(matrix, "mt_lys_before_m1a9", U)
 paired = cell.stock(matrix, "trmt10c_pair_sdr5c1_tetramer", U)
-writer = PurineNine(enzyme=paired, donor=sam, product=sah,
+ile = cell.stock(matrix, "mt_ile_before_m1g9", U)
+writer = PurineNine(competitor=ile, enzyme=paired, donor=sam, product=sah,
                     unmarked=unmarked, folded=precursor).named("lys_trmt10c")
 parts: tuple[Component, ...] = (
     ReaderAssembly(reader=active, partner=sdr5c1, paired=paired),
@@ -67,4 +72,4 @@ parts: tuple[Component, ...] = (
 )
 # Vary TRMT10C at fixed unit RNA input. Each SAH produced by this
 # route accounts for one new PUS1 substrate destined for KARS1.
-start: dict[Stock, Quantity] = {paired: 0 * U, active: 1 * U, unmarked: 0 * U}
+start: dict[Stock, Quantity] = {ile: 0 * U, paired: 0 * U, active: 1 * U, unmarked: 0 * U}

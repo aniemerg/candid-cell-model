@@ -82,7 +82,7 @@ class SinusoidalExchange(Component):
 surface = cell.stock(cytosol, "surface_oatp1b3", U)
 parts: tuple[Component, ...] = (
     SinusoidalExchange(active=surface, bi=bicarbonate, bo=outside, ci=cholate, co=ca_in,
-                       gcai=gca, gcao=gca_in),
+                       gcai=gca, gcao=gca_in, tcai=tca, tcao=tca_in, tcdcai=tcdca, tcdcao=tcdca_in),
     Access(pool=gca).named("cytosolic_gca_access"),
     Access(pool=ca_in).named("sinusoidal_cholate_access"),
     synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),

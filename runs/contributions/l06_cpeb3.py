@@ -51,7 +51,7 @@ message, repressor, held, engaged, a1, a2, dimer = (
 parts: tuple[Component, ...] = (
     UtrOccupancy(cap=message, partner=repressor, occupied=held),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=a2).named("translate_gria2"),
-    ReceptorAssembly(a1=a1, a2=a2, dimer=dimer, channel=er),
+    ReceptorAssembly(a1=a1, a2=a2, dimer=dimer, channel=er).named("cpeb3_receptorassembly"),
     Access(pool=repressor).named("cpeb3_access"),
     synthesis(repressor, 0 * U / T, source="Optional basal neuronal fraction."),
     degradation(repressor, 0.05 / T, source="Borrow free LARP1 lifetime."),

@@ -15,6 +15,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l11_zng1c import active
 
 
 class ZincInsertion(Component):
@@ -59,7 +60,6 @@ free = cell.stock(cytosol, "zng1f_gtp", U)
 loaded = cell.stock(cytosol, "zinc_zng1f_gtp", U)
 apo = cell.stock(cytosol, "metap1_missing_zinc", U)
 bound = cell.stock(cytosol, "metap1_zng1f_gdp", U)
-active = cell.stock(cytosol, "zinc_loaded_metap1", U)
 maturation = ZincInsertion(
     available=free, zinc=mobile, loaded=loaded, apo=apo, docked=bound,
     product=active, donor=gtp, displaced=gdp, pi=phosphate_c,
@@ -69,4 +69,4 @@ maturation = ZincInsertion(
 supply = synthesis(free, 0 * U / T, source="No new preloaded chaperone during the pulse.")
 loss = degradation(free, 0.05 / T, source="Assume slow 20 T turnover of unoccupied ZNG1F.")
 parts: tuple[Component, ...] = (maturation, supply, loss)
-start: dict[Stock, Quantity] = {s: 0 * U for s in (free, loaded, apo, bound, active)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (free, loaded, apo, bound)}

@@ -65,7 +65,6 @@ parts: tuple[Component, ...] = (
                         ran=pore.ran_gtp, arrived=arrived, stripped=pore.stripped, ranbp2=pore.ranbp2,
                         held=held, motor=motor, atp=atp_c, adp=adp_c, pi=phosphate_c, empty=empty,
                         protein=protein, delivered=route.ddx.release.particle),
-    Access(pool=route.loaded).named("nmd3_loaded_access"),
     Access(pool=placeholder).named("rlp24_access"),
     Access(pool=protein).named("rpl24_access"),
     *(rule for stock in (placeholder, motor, protein) for rule in (

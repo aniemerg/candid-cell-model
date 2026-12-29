@@ -21,7 +21,6 @@ from runs.contributions.l09_turnover import Access
 parts: tuple[Component, ...] = (
     KetoacidExchange(sites=mpc, left=phenylpyruvate, cosubstrate=matrix_pyruvate,
                      right=keto, coproduct=pyruvate).named("mpc_phenylpyruvate"),
-    Access(pool=phenylpyruvate).named("cytosolic_phenylpyruvate_access"),
     Access(pool=keto).named("matrix_phenylpyruvate_access"),
 )
 start: dict[Stock, Quantity] = {}

@@ -32,5 +32,5 @@ class CiliaryRetention(Component):
 
 sites = cell.stock(cytosol, "ciliary_cenexin3_sites", U)
 retained = cell.stock(cytosol, "ciliary_cenexin3_rab8a_gtp", U)
-parts: tuple[Component, ...] = (CiliaryRetention(sites=sites, active=active, retained=retained),)
+parts: tuple[Component, ...] = (CiliaryRetention(sites=sites, active=active, retained=retained).named("cenexin3_ciliaryretention"),)
 start: dict[Stock, Quantity] = {sites: 0 * U, retained: 0 * U}

@@ -6,7 +6,7 @@ Count one SUMO2 on free or bound intermediate and two on the final
 form. Restrict the comparison to INHA before removal or redistribution
 of the tagged cohort to other promoters.
 """
-from cellmodel import Component, Flow, Quantity, Stock, T, U, control, reads_amount, reads_flow
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, parameter, reads_amount, reads_flow
 from runs import accessibility as ac
 from runs.contributions import l10_nr5a1 as sf, transcription as tx
 from runs.contributions.l04_nr0b1 import sf1

@@ -52,7 +52,7 @@ target = cell.stock(nucleus, "prp3_diub", U)
 double = cell.stock(nucleus, "sart3_prp3_diub", U)
 single = cell.stock(nucleus, "sart3_prp3_monoub", U)
 product = cell.stock(nucleus, "edited_prp3", U)
-capture = Recruitment(target=target, carrier=sart3, complexed=double)
+capture = Recruitment(target=target, carrier=sart3, complexed=double).named("usp4_recruitment")
 edit = PrpEditing(enzyme=enzyme, double=double, single=single, product=product,
                   carrier=sart3, ubiquitin=released)
 parts: tuple[Component, ...] = (

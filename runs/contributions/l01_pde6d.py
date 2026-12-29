@@ -54,7 +54,7 @@ inactive = cell.stock(cilium, "arl3_gdp", U)
 route = CiliaryDelivery(
     cargo=cargo, carrier=carrier, loaded=loaded, switch=switch, delivered=active,
     recycling=recycling, inactive=inactive, pi=phosphate_c,
-)
+).named("pde6d_ciliarydelivery")
 parts: tuple[Component, ...] = (
     route,
     synthesis(cargo, 0.05 * U / T, source="Move prior effective INPP5E delivery upstream of sorting."),

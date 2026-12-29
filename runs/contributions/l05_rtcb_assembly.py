@@ -45,7 +45,7 @@ reaction = LigaseAssembly(
     single=single,
     active=active,
     mn=mn,
-)
+).named("rtcb_assembly_ligaseassembly")
 parts: tuple[Component, ...] = (reaction, )
 start: dict[Stock, Quantity] = {
     rtcb: 0 * U,

@@ -47,7 +47,7 @@ free, cargo, loaded, docked, surface = stocks = tuple(cell.stock(cytosol, name, 
     "ttpa_alpha_tocopherol_pip2", "surface_alpha_tocopherol"))
 parts: tuple[Component, ...] = (
     LoadVitamin(first=free, second=cargo, pair=loaded),
-    Presentation(loaded=loaded, lipid=pip2, docked=docked, free=free, surface=surface),
+    Presentation(loaded=loaded, lipid=pip2, docked=docked, free=free, surface=surface).named("ttpa_presentation"),
     Access(pool=free).named("free_ttpa_access"),
     Access(pool=loaded).named("loaded_ttpa_access"),
     synthesis(free, 0 * U / T, source="Optional hepatic TTPA pulse."),

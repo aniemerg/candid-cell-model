@@ -66,6 +66,6 @@ gastrin, cck, g, c, gi, ci = (
 parts: tuple[Component, ...] = (
     PeptideBinding(receptor=free, ligand=gastrin, occupied=g, internal=gi).named("gastrin_binding"),
     PeptideBinding(receptor=free, ligand=cck, occupied=c, internal=ci).named("cck_binding"),
-    PeptideExchange(receptor=free, gastrin=g, cck=c, inactive=resting, engaged=active, donor=gtp, displaced=gdp),
+    PeptideExchange(receptor=free, gastrin=g, cck=c, inactive=resting, engaged=active, donor=gtp, displaced=gdp).named("cckbr_peptideexchange"),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, gastrin: 0 * U, cck: 0 * U, g: 0 * U, c: 0 * U, gi: 0 * U, ci: 0 * U}

@@ -36,7 +36,6 @@ class BundleGrowth(Component):
 cores = cell.stock(cytosol, "flg_dsc2_keratin_pair", U)
 additions = cell.stock(cytosol, "flg_dsc2_bundle_extensions", U)
 parts: tuple[Component, ...] = (
-    Access(pool=decorated).named("flg_decorated_access"),
     BundleGrowth(mobile=decorated, cores=cores, additions=additions),
 )
 start: dict[Stock, Quantity] = {cores: 0 * U, additions: 0 * U}

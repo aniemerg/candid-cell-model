@@ -46,7 +46,7 @@ active = cell.stock(cytosol, "contact_competent_atg2b", U)
 wipi4 = cell.stock(cytosol, "available_wipi4", U)
 bound = cell.stock(cytosol, "patch_atg2b_wipi4", U)
 route = BridgeRecruitment(bridge=active, adaptor=wipi4, bound=bound,
-                          signal=pi3p, ps=patch, delivery=growth.expand)
+                          signal=pi3p, ps=patch, delivery=growth.expand).named("atg2b_bridgerecruitment")
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("atg2b_access"),
     synthesis(active, 0.1 * U / T, source="Match ATG2A idle supply."),

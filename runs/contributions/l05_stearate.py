@@ -47,7 +47,6 @@ reaction = StearoylHydrolysis(
 parts: tuple[Component, ...] = (reaction, 
     Access(pool=active).named("free_acot1_access"),
     Access(pool=held).named("acot1_c18_access"),
-    Access(pool=stearoyl).named("cytosolic_stearoyl_access"),
     LongAcidActivation(enzyme=ligase, acid=acid, free=coa, acyl=stearoyl,
                        atp=atp_c, amp=amp, ppi=ppi).named("acsl1_stearate"),
 )

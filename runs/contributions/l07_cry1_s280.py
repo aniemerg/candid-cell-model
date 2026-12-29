@@ -44,7 +44,7 @@ bound21 = cell.stock(nucleus, "scf_fbxl21_cry1_2p", U)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (double, bound3, bound21)}
 parts: tuple[Component, ...] = (
     CrySecondSite(trimer=active, kinase=f3.primed, marked=double,
-                  atp=atp_c, adp=adp_c, signal=amp, boost=9),
+                  atp=atp_c, adp=adp_c, signal=amp, boost=9).named("cry1_s280_second_site"),
     DoubleRecognition(ligase=f3.active, client=double, bound=bound3, package=f3.nuclear_donor,
                       tagged=f3.tagged, encounter=1.25 / (U * T)),
     f21.WeakTagging(ligase=f21.active, client=double, bound=bound21, package=f3.nuclear_donor,

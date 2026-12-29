@@ -9,7 +9,7 @@ from runs.contributions.l06_ppip5k2 import enzyme, ip8, atp_c, adp_c, phosphate_
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_ip6k3 import ThirdInsP6Kinase, active
 from runs.contributions.l10_nuclear_ip8 import OneFirst
-from runs.contributions.l10_nudt4 import ip6, ip6k1
+from runs.contributions.l10_nudt4 import ip6, ip6k1, ip7 as five_ip7
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -32,7 +32,7 @@ class ThirdKinaseCompletion(ThirdInsP6Kinase):
 
 ip7 = cell.stock(cytosol, "one_ip7", U)
 parts: tuple[Component, ...] = (
-    CytosolicOneFirst(one=enzyme, five=ip6k1, precursor=ip6, intermediate=ip7, product=ip8,
+    CytosolicOneFirst(one=enzyme, five=ip6k1, precursor=ip6, intermediate=ip7, alternate=five_ip7, product=ip8,
                        atp=atp_c, adp=adp_c, pi=phosphate_c, second=0.5 / (U * U * T)),
     ThirdKinaseCompletion(enzyme=active, six=ip7, seven=ip8, atp=atp_c, adp=adp_c),
     Access(pool=ip7).named("cytosolic_one_ip7_access"),

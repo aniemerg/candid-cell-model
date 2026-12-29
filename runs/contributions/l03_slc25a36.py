@@ -11,11 +11,14 @@ used as a CMP counterexchange rate.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs import accessibility as ac
+from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l06_st6galnac2 import cytosolic_cmp as cmp_c
 
 
 class MatrixPyrimidineSupply(Component):
@@ -69,7 +72,6 @@ active = cell.stock(matrix, "active_slc25a36", U)
 polrmt = cell.stock(matrix, "active_polrmt", U)
 ctp_m = cell.stock(matrix, "ctp", U)
 cmp_m = cell.stock(matrix, "cmp", U)
-cmp_c = cell.stock(cytosol, "cmp", U)
 ends = cell.stock(matrix, "rna_ends_awaiting_c", U)
 extended = cell.stock(matrix, "rna_ends_plus_c", U)
 # At fixed CTP and free promoter, pulse nonribosomal MRPL12.
@@ -130,9 +132,5 @@ parts: tuple[Component, ...] = (
     degradation(polrmt, 0.05 / T, source="Retain 20 T POLRMT lifetime with explicit replacement."),
 )
 # Pre-existing polymerase can decline while new transcripts mature.
-start: dict[Stock, Quantity] = {
-    active: 1 * U, polrmt: 1 * U, ctp_m: 0 * U, cmp_m: 1 * U,
-    cmp_c: 0 * U, ends: 1 * U, extended: 0 * U,
-    nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U,
-}
+start: dict[Stock, Quantity] = {active: 1 * U, polrmt: 1 * U, ctp_m: 0 * U, cmp_m: 1 * U, ends: 1 * U, extended: 0 * U, nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U}
 start.update({mrpl12: 0 * U, occupied: 0 * U})

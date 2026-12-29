@@ -18,7 +18,7 @@ from runs.contributions.l02_ndufb10 import B10Oxidation, oxidized, reduced
 from runs.contributions.l02_cox14 import paired, extra, first, free
 from runs.contributions.l02_cox17 import loaded, two
 from runs.contributions.l09_turnover import Access
-from runs.expression_inventory import matrix
+from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 

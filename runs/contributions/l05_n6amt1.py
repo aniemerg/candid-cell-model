@@ -38,8 +38,6 @@ class FactorPresentation(Component):
     both: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(bare, capacity=ceiling * bare, grant=proportional)
     binding = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
     activity = parameter(0.25 / (U * U * T), nonnegative=True)

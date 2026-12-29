@@ -28,7 +28,7 @@ class OleateRelease(n9.er.UnsaturatedCeramidase):
 
 ceramide = cell.stock(cytosol, "er_ceramide_c18_1", U)
 parts: tuple[Component, ...] = (
-    OleoylTransfer(synthase=n9.active, acyl=oleoyl, base=n9.sphingosine, product=ceramide, coa=coa),
+    OleoylTransfer(synthase=n9.active, acyl=oleoyl, base=n9.sphingosine, product=ceramide, coa=coa).named("acer3_oleate_oleoyltransfer"),
     OleateRelease(enzyme=n9.er.active, substrate=ceramide, sphingoid=n9.sphingosine, acyl=oleate),
 )
 start: dict[Stock, Quantity] = {ceramide: 0 * U}

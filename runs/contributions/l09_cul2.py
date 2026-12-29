@@ -47,9 +47,8 @@ core, assembled, tagged, busy, products = (
 )
 parts: tuple[Component, ...] = (
     VHLCommitment(core=core, recognized=occupied, assembled=assembled,
-                  receptor=bound, donor=nuclear_donor, tagged=tagged),
+                  receptor=bound, donor=nuclear_donor, tagged=tagged).named("cul2_vhlcommitment"),
     Access(pool=core).named("cul2_rbx1_access"),
-    Access(pool=occupied).named("vhl_hif2a_access"),
     Access(pool=assembled).named("crl2_vhl_hif2a_access"),
     Delivery(extracted=tagged, available=nuclear_slots, occupied=busy).named("deliver_hif2a"),
     Process(bound=busy, free=nuclear_slots, products=products).named("process_hif2a"),

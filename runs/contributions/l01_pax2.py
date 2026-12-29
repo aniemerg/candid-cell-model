@@ -65,7 +65,7 @@ parts: tuple[Component, ...] = (
                    available=occupied, message=message),
     tr.MessageDecay(message=message, inactive=inactive).named("avpr2_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_avpr2"),
-    SurfaceDelivery(precursor=precursor, surface=surface),
+    SurfaceDelivery(precursor=precursor, surface=surface).named("pax2_surfacedelivery"),
     degradation(surface, 0.05 / T, source="Assume 20 T mean free receptor lifetime."),
     V2Exchange(ligand=avp, receptor=surface, bound=bound, assembled=vip.trimer,
                alpha=vip.active, beta_gamma=vip.partner, donor=vip.gtp, released=vip.gdp),

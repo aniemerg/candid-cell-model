@@ -11,7 +11,9 @@ through each occupied site. Include both occupied pools alongside free
 and GFRP-bound sites. Assume only free sites retire or bind regulator.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend,
+)
 from runs.contributions.l05_lss import formate
 from runs.contributions.l05_spr import precursor
 from runs.contributions.l09_prune1 import p3
@@ -77,7 +79,6 @@ route = PterinEntry(
 )
 parts: tuple[Component, ...] = (
     route,
-    synthesis(gch1, 0 * U / T, source="Optional cohort of active GCH1."),
     synthesis(pts, 0.05 * U / T, source="Assume steady 0.5 U as for SPR."),
     *(degradation(e, 0.1 / T, source="Borrow SPR active lifetime of 10 T.") for e in (gch1, pts)),
 )

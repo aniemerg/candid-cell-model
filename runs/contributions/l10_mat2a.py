@@ -42,7 +42,7 @@ active = cell.stock(nucleus, "active_mat2a_sites", U)
 route = NuclearMethionineActivation(sites=active, met=met, atp=atp_c, sam=sam,
                                     pi=phosphate_c, ppi=ppi)
 parts: tuple[Component, ...] = (
-    route, Access(pool=met).named("cytosolic_methionine_access"),
+    route, 
     synthesis(active, 0.05 * U / T, source="Assume balanced import of 1 U assembled sites."),
     degradation(active, 0.05 / T, source="Borrow MTR illustrative mean lifetime of 20 T."),
 )

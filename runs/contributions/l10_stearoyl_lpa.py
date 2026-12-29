@@ -37,7 +37,7 @@ class SecondChain(PolyunsaturatedAcylation):
 
 lpa = cell.stock(cytosol, "er_1_stearoyl_lpa", U)
 parts: tuple[Component, ...] = (
-    StearoylEntry(active=enzyme, donor=stearoyl, acceptor=glycerol3p, product=lpa, released=coa),
+    StearoylEntry(active=enzyme, donor=stearoyl, acceptor=glycerol3p, product=lpa, released=coa).named("stearoyl_lpa_stearoylentry"),
     SecondChain(active=active, donor=acyl, acceptor=lpa, product=pa, released=coa).named("agpat4_180"),
     SecondChain(active=active, donor=acyl, acceptor=monoene, product=pa, released=coa).named("agpat4_161"),
 )

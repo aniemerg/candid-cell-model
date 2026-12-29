@@ -7,7 +7,7 @@ charging on both forms and counting only the first loading pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l03_trmt10c import PurineNine, paired
+from runs.contributions.l03_trmt10c import PurineNine, paired, unmarked, ile as bare
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_exchange import atp_m
@@ -53,14 +53,14 @@ class IleCharging(Component):
     )
 
 
-iars2, amino, bare, marked, first, second = (
+iars2, amino, marked, first, second = (
     cell.stock(matrix, name, U) for name in (
-        "active_iars2", "isoleucine", "mt_ile_before_m1g9", "mt_ile_m1g9",
+        "active_iars2", "isoleucine", "mt_ile_m1g9",
         "ile_trna_before_m1g9", "ile_trna_m1g9",
     )
 )
 writer = PurineNine(enzyme=paired, donor=sam, product=sah,
-                    unmarked=bare, folded=marked).named("ile_trmt10c")
+                    competitor=unmarked, unmarked=bare, folded=marked).named("ile_trmt10c")
 charging = IleCharging(enzyme=iars2, amino=amino, bare=bare, marked=marked,
                        loaded_bare=first, loaded_marked=second, atp=atp_m, amp=amp, ppi=ppi)
 
@@ -99,5 +99,5 @@ parts: tuple[Component, ...] = (
 # AMP made here. Vary IARS2 and compare TUFM left for VARS2.
 start: dict[Stock, Quantity] = {
     early_complex: 0 * U, late_complex: 0 * U,
-    iars2: 1 * U, amino: 0 * U, bare: 0 * U, marked: 0 * U, first: 0 * U, second: 0 * U,
+    iars2: 1 * U, amino: 0 * U, marked: 0 * U, first: 0 * U, second: 0 * U,
 }

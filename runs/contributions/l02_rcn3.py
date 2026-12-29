@@ -10,7 +10,10 @@ matched proPACE4 instead of direct active supply. Count one RCN3
 in the ER complex, one PCSK6 through every transit state and
 one proregion equivalent retired per active enzyme delivered.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional,
+    reads_amount, share, spend,
+)
 from runs.contributions.l02_pcsk6 import enzyme
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
@@ -51,6 +54,17 @@ rcn3, precursor, bound, cleaved, loaded, outbound, arrived, fragments = states =
         "copii_pace4", "outbound_pace4", "golgi_pace4", "retired_pace4_proregion",
     )
 )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     PaceMaturation(chaperone=rcn3, precursor=precursor, bound=bound, cleaved=cleaved,
                    arrived=arrived, active=enzyme, fragments=fragments),
@@ -61,5 +75,8 @@ parts: tuple[Component, ...] = (
     )),
     synthesis(rcn3, 0 * U/T, source="Optional luminal RCN3 supply."),
     degradation(rcn3, 0.1/T, source="Assume 10 T mean residence for free RCN3."),
+    SharedDraw(pool=loaded).named("cytosol_copii_pace4_shared_draw"),
+    SharedDraw(pool=arrived).named("cytosol_golgi_pace4_shared_draw"),
+    SharedDraw(pool=outbound).named("cytosol_outbound_pace4_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

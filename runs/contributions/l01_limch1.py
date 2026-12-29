@@ -57,6 +57,6 @@ parts: tuple[Component, ...] = (
     Access(pool=tail).named("myh9_exposed_access"),
     Access(pool=modified).named("smooth_rlc_p_access"),
     SecondMark(heads=bound, enzyme=kinase, rho=signal, erase=active, single=modified,
-               double=double, atp=atp_c, adp=adp_c, pi=phosphate_c),
+               double=double, atp=atp_c, adp=adp_c, pi=phosphate_c).named("limch1_secondmark"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U, double: 0 * U}

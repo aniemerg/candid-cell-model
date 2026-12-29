@@ -78,7 +78,7 @@ class ApicalExchange(Component):
 
 carrier = cell.stock(cytosol, "apical_slc26a6", U)
 route = ApicalExchange(carrier=carrier, ci=chloride_in, co=chloride_out, bi=bicarbonate,
-                       bo=outside, xi=oxalate, xo=external, si=sulfate, so=sulfate_out)
+                       bo=outside, xi=oxalate, xo=external, si=sulfate, so=sulfate_out).named("slc26a6_apicalexchange")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional apical delivery in protomer equivalents."),

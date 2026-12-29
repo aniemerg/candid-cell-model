@@ -55,7 +55,7 @@ released, stub, bound = tuple(cell.stock(cytosol, label, U) for label in (
 parts: tuple[Component, ...] = (
     *membrane, *soluble,
     TectorinRelease(tether=beta[-1], outside=released, stub=stub),
-    MatrixProtection(first=released, second=partner[-1], pair=bound),
+    MatrixProtection(first=released, second=partner[-1], pair=bound).named("tectb_matrixprotection"),
     Access(pool=released).named("tectb_access"),
     degradation(released, 0.1/T, source="Assume unretained TECTB leaves patch after five contact times."),
 )

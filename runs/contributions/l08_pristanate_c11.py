@@ -50,7 +50,7 @@ parts: tuple[Component, ...] = (
                           cut=px.cut, unsaturated=enoyl, hydroxy=hydroxy, keto=keto,
                           nad=px.dbp.nad, nadh=px.dbp.nadh, coa=px.coa,
                           shorter=donor, propionyl=px.propionyl).named("branched_c14_turn"),
-    BranchedTransfer(enzyme=active, octanoyl=donor, carnitine=local, ester=ester, coa=px.coa),
+    BranchedTransfer(enzyme=active, octanoyl=donor, carnitine=local, ester=ester, coa=px.coa).named("pristanate_c11_branchedtransfer"),
     EsterReturn(inside=ester, outside=outer, free_in=local,
                 free_out=carnitine).named("peroxisomal_c11_exchange"),
     Access(pool=outer).named("cytosolic_branched_c11_ester_access"),

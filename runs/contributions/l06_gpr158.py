@@ -46,5 +46,17 @@ signal = GlycineBrake(bath=glycine, ready=free, inhibited=bound,
                       loaded=active, reset=resting, pi=phosphate_c)
 supply = synthesis(free, 0 * U / T, source="Optional pulse of intact signaling assemblies.")
 loss = degradation(free, 0.05 / T, source="Assume only unoccupied assemblies retire over 20 T.")
-parts: tuple[Component, ...] = (signal, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (signal, supply, loss,
+    SharedDraw(pool=free).named("cytosol_gpr158_rgs7_gnb5_shared_draw"))
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}

@@ -13,7 +13,8 @@ and enzyme cofactors. Approximate net downstream flow during the pulse.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional,
+    reads_amount, share, spend,
 )
 from runs.contributions.l03_bbox1 import keto
 from runs.contributions.l03_bpgm import reserve, bpg, phosphate_c

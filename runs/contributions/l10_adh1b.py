@@ -150,7 +150,7 @@ route = RedoxRetinolOxidation(
 )
 parts: tuple[Component, ...] = (
     route,
-    SterolTransfer(inner=tetrol_m, outer=tetrol, aldehyde=sterol_al, acceptor=aldehyde_m),
+    SterolTransfer(inner=tetrol_m, outer=tetrol, aldehyde=sterol_al, acceptor=aldehyde_m).named("adh1b_steroltransfer"),
     Access(pool=tetrol_m).named("matrix_thca_alcohol_access"),
     Access(pool=tetrol).named("cytosol_thca_alcohol_access"),
     RetinolHydroxylation(por=por, cyp=cyp, substrate=retinol, product=hydroxy,

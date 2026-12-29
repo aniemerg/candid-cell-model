@@ -57,7 +57,6 @@ parts: tuple[Component, ...] = (
     SurfaceDelivery(arrived=golgi, exposed=free).named("grm6_delivery"),
     Occupancy(first=free, second=outside, pair=bound),
     GoActivation(receptor=bound, resting=trimer, active=active, partner=partner, gtp=gtp, gdp=gdp),
-    Access(pool=trimer).named("go_trimer_access"),
     closure, Access(pool=channels).named("trpm1_channel_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in stocks}

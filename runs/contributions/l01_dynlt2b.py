@@ -10,6 +10,7 @@ from runs.contributions.l08_ift_train import passenger
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l01_dync2i1 import pair
 
 
 class DyneinLightPair(Component):
@@ -32,13 +33,11 @@ class DyneinLightPair(Component):
                    per_cycle=[move(1, core, complete), spend(1, pair)], publish_extent=True)
 
 
-two, three, pair, core = (
-    cell.stock(cytosol, name, U) for name in (
-        "free_dynlt2b", "free_dynlt3", "dynlt2b_dynlt3", "dynein2v7_before_tctex_pair",
-    )
+two, three, core = (
+    cell.stock(cytosol, name, U) for name in ("free_dynlt2b", "free_dynlt3", "dynein2v7_before_tctex_pair")
 )
 parts: tuple[Component, ...] = (
     DyneinLightPair(two=two, three=three, pair=pair, core=core, complete=passenger),
     Access(pool=pair).named("dynein2_tctex_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (two, three, pair, core)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (two, three, core)}

@@ -67,12 +67,12 @@ active = cell.stock(cytosol, "cortical_rab13_gtp", U)
 inactive = cell.stock(cytosol, "cortical_rab13_gdp", U)
 captured = cell.stock(cytosol, "rab13_gtp_cortical_glut4", U)
 route = CorticalCapture(active=active, inactive=inactive, cargo=mobile, captured=captured,
-                        exocyst=free, tethered=held, pi=phosphate_c)
+                        exocyst=free, tethered=held, pi=phosphate_c).named("rab13_corticalcapture")
 gef = cell.stock(cytosol, "cortical_dennd2b", U)
 empty = cell.stock(cytosol, "nucleotide_free_rab13_dennd2b", U)
 parts: tuple[Component, ...] = (
     route,
-    CorticalExchange(gef=gef, resting=inactive, empty=empty, active=active, gdp=gdp, gtp=gtp),
+    CorticalExchange(gef=gef, resting=inactive, empty=empty, active=active, gdp=gdp, gtp=gtp).named("rab13_corticalexchange"),
     synthesis(gef, 0 * U / T, source="Optional cortical GEF cohort."),
     degradation(gef, 0.1 / T, source="Borrow DENND5A 10 T free lifetime."),
 )

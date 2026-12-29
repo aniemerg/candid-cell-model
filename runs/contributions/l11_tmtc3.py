@@ -27,7 +27,6 @@ class AdditionalGStrand(CadherinMannose):
 
 double = cell.stock(cytosol, "er_procdh1_two_oman_0p", U)
 parts: tuple[Component, ...] = (
-    TailAccess(substrate=marked).named("single_oman_cdh1_access"),
     AdditionalGStrand(active=active, donor=donor, carrier=dol_p, target_site=marked, product=double),
     tail.CadherinTailTransfer(kinase=tail.active, before=double, after=tail.mono,
                               atp=atp_c, adp=adp_c).named("cdh1_two_oman_tail_transfer"),

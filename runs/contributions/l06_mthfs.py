@@ -13,6 +13,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l01_ftcd import methenyl
 
 
 class FolateMobilization(Component):
@@ -63,7 +64,6 @@ class GarFormylation(Component):
 mthfs = cell.stock(cytosol, "active_mthfs", U)
 mthfd1 = cell.stock(cytosol, "active_mthfd1", U)
 stored = cell.stock(cytosol, "five_formyl_thf", U)
-methenyl = cell.stock(cytosol, "methenyl_thf", U)
 donor = cell.stock(cytosol, "ten_formyl_thf", U)
 fgar = cell.stock(cytosol, "formyl_gar", U)
 mobilize = FolateMobilization(ligase=mthfs, hydrolase=mthfd1, stored=stored, methenyl=methenyl,
@@ -76,6 +76,4 @@ parts: tuple[Component, ...] = (mobilize, formylate, *(
         degradation(protein, 0.1 / T, source="Borrow illustrative SHMT1 retirement rate."),
     )
 ))
-start: dict[Stock, Quantity] = {
-    mthfs: 1 * U, mthfd1: 1 * U, stored: 0 * U, methenyl: 0 * U, donor: 0 * U, fgar: 0 * U,
-}
+start: dict[Stock, Quantity] = {mthfs: 1 * U, mthfd1: 1 * U, stored: 0 * U, donor: 0 * U, fgar: 0 * U}

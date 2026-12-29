@@ -29,7 +29,7 @@ class ScavengerAccess(Component):
 
 contact = cell.stock(cytosol, "surface_msr1_gelatin_i", U)
 parts: tuple[Component, ...] = (
-    ScavengerAccess(free=receptor),
+    ScavengerAccess(free=receptor).named("msr1_matrix_scavengeraccess"),
     ScavengerContact(receptor=receptor, matrix=gelatin, bound=contact),
 )
 start: dict[Stock, Quantity] = {contact: 0 * U}

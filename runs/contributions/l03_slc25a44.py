@@ -45,7 +45,7 @@ active = cell.stock(matrix, "active_slc25a44", U)
 route = BranchedImport(enzyme=active, leu=leucine, val=valine, ile=ile, ile_m=amino,
                        leu_m=matrix_pool.leucine, val_m=matrix_pool.valine)
 parts: tuple[Component, ...] = (
-    route, Access(pool=valine).named("cytosolic_valine_access"),
+    route, 
     synthesis(active, 0 * U / T, source="Optional brown adipocyte carrier cohort."),
     degradation(active, 0.05 / T, source="Borrow BCAT2 mean lifetime of 20 T."),
 )

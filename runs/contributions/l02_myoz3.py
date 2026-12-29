@@ -6,7 +6,10 @@ equivalents. Assume independent binding surfaces permitting simultaneous
 occupancy, with recruitment of calcineurin after Z-disc docking. No
 phosphatase activity or competition with cardiac actin is implied.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions import translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,7 +50,19 @@ supply = tr.Translation(message=message, free=tr.free, engaged=engaged,
 loss = degradation(mobile, 0.1 / T, source="Assume 10 T mean lifetime of undocked scaffold.")
 assembly = ZDiscRecruitment(mobile=mobile, sites=sites, docked=docked,
                             calcineurin=calcineurin, joint=joint)
-parts: tuple[Component, ...] = (supply, loss, assembly)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (supply, loss, assembly,
+    SharedDraw(pool=mobile).named("cytosol_myoz3_free_shared_draw"))
 # Synthetic equal partner capacities await an optional stable message pulse.
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, mobile: 0 * U, sites: 1 * U,

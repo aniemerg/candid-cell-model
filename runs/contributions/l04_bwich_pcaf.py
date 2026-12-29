@@ -45,6 +45,6 @@ parts: tuple[Component, ...] = (
     Access(pool=held).named("rdna_pcaf_bound_access"),
     NucleolarRecruitment(remodeler=remodel.active, promoter=remodel.sl1_ready, enzyme=writer.pcaf,
                          held=held, donor=histone.acetyl_coa, coa=histone.coa,
-                         lysine=histone.k9_free, marked=histone.k9_ac),
+                         lysine=histone.k9_free, marked=histone.k9_ac).named("bwich_pcaf_nucleolarrecruitment"),
 )
 start: dict[Stock, Quantity] = {held: 0 * U}

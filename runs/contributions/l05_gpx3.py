@@ -34,7 +34,7 @@ active, gsh, gssg = (
     cell.stock(cytosol, name, U) for name in ("extracellular_gpx3_sites", "extracellular_gsh", "extracellular_gssg")
 )
 parts: tuple[Component, ...] = (
-    MatrixPeroxidase(sites=active, oxidant=peroxide, thiol=gsh, disulfide=gssg),
+    MatrixPeroxidase(sites=active, oxidant=peroxide, thiol=gsh, disulfide=gssg).named("gpx3_matrixperoxidase"),
     synthesis(active, 0 * U / T, source="Optional local arrival of mature GPX3."),
     degradation(active, 0.05 / T, source="Assume 20 T extracellular lifetime."),
 )

@@ -42,6 +42,6 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Assume nuclear supply at 1 U reference."),
     degradation(active, 0.1 / T, source="Borrow SSU72 mean active lifetime of 10 T."),
     SmadReset(enzyme=active, mixed=heterotrimer, reset=cargo, remaining=smad1_p,
-              partner=smad4, pi=phosphate_c),
+              partner=smad4, pi=phosphate_c).named("ctdsp2_smadreset"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}

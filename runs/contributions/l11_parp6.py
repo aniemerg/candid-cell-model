@@ -36,7 +36,7 @@ class AutoModification(Component):
 active = cell.stock(cytosol, "parp6_unmarked", U)
 modified = cell.stock(cytosol, "parp6_mono_adp_ribosylated", U)
 parts: tuple[Component, ...] = (
-    AutoModification(active=active, modified=modified, donor=nad, released=nicotinamide),
+    AutoModification(active=active, modified=modified, donor=nad, released=nicotinamide).named("parp6_automodification"),
     synthesis(active, 0 * U / T, source="Optional unmodified enzyme pulse."),
     degradation(active, 0.05 / T, source="Borrow PARP16 20 T lifetime."),
     degradation(modified, 0.05 / T, source="Assume equal retirement including bound ADP-ribose."),

@@ -53,7 +53,6 @@ allocation = Allocation(arf=arf, mdm=mdm, modified=modified, inactive=inactive,
                         competent=nab1, charged=charged, free=free, released=released)
 parts: tuple[Component, ...] = (
     allocation, Access(pool=charged).named("charged_ubc9_access"),
-    synthesis(arf, 0 * U / T, source="Induced ARF pulse only, no basal supply in this comparison."),
     degradation(arf, 0.1 / T, source="Assume 10 T lifetime as for nuclear readers."),
 )
 # Supply additional NAB1 and ARF for the comparison. Pre-existing NAB1
