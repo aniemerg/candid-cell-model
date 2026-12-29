@@ -13,6 +13,7 @@ the PACSIN1 pool. No polymer or additional lattice inventory created.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l07_mark1 import tau
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -36,5 +37,12 @@ class TauPartition(Component):
 
 site = cell.stock(cytosol, "pacsin1_sh3_sites", U)
 paired = cell.stock(cytosol, "pacsin1_tau4r", U)
-parts: tuple[Component, ...] = (TauPartition(site=site, mobile=tau, paired=paired),)
+parts: tuple[Component, ...] = (
+    TauPartition(site=site, mobile=tau, paired=paired),
+    # The SH3 site pool gained a second consumer: l01b_cobl_pacsin1
+    # captures COBL on the same sites (Schwintzer et al. 2011, syndapin I
+    # SH3 binding the COBL proline-rich region). The ceiling is declared
+    # once here in the owner's file so both captures share the pool.
+    Access(pool=site).named("pacsin1_sh3_site_access"),
+)
 start: dict[Stock, Quantity] = {site: 0 * U, paired: 0 * U}
