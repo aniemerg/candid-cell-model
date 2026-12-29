@@ -2,16 +2,30 @@
 2-oxobutyrate Km 26 micromolar and Vmax 38 percent of the
 3-methyl-2-oxobutanoate reference. Rat liver mitochondrial
 extracts also support PDH activity. Select just BCKDH here.
-Assume fast uptake during oxidation as for KIC in l05_dbt.
+MAR03800. PMID 1156402 supports 2-oxobutyrate exchange
+with pyruvate in isolated mitochondria. Assign this mode to
+human MPC1:MPC2 as a hypothesis. Do not infer exclusivity.
 Use the CTH/SDS supply and allocation to GPT from l10_gpt_c4.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_bckdha import active, spent, co2, coa
+from runs.contributions.l03_pdk4 import mpc, substrate as matrix_pyruvate, pyruvate
+from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_oleoyl import ReversiblePair
 from runs.contributions.l06_cth import ketoacid
 from runs.contributions.l10_propionyl import propionyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+
+
+class KetoacidExchange(ReversiblePair):
+    source = (
+        "Assume symmetric 1/(U² T) exchange under low occupancy. "
+        "Each monocarboxylate carries a proton in opposite directions "
+        "so this mode does not consume gradient. Cytosolic uptake "
+        "by the ordinary MPC cycle can replenish matrix pyruvate."
+    )
 
 
 class PropionylArm(Component):
@@ -21,7 +35,7 @@ class PropionylArm(Component):
         "Use 2 T / 0.38 - 1.5 T for saturated E1 waiting time. "
         "Scale the entry half response by total/entry wait so the "
         "isolated cycle has apparent Km 0.26 U at 100 micromolar/U. "
-        "Assume equal accessible ketoacid concentrations and no "
+        "Assume fixed matrix ketoacid and no "
         "regulation or competition in this reference calculation."
     )
     enzyme: Stock = reads_amount(U)
@@ -44,12 +58,17 @@ class PropionylArm(Component):
                      per_cycle=[move(1, arm, dithiol), move(1, free, ester)], publish_extent=True)
 
 
+inside = cell.stock(matrix, "oxobutanoate", U)
+exchange = KetoacidExchange(sites=mpc, left=ketoacid, cosubstrate=matrix_pyruvate,
+                            right=inside, coproduct=pyruvate)
 adduct = cell.stock(matrix, "bckdh_hydroxypropyl_thdp", U)
 arm = cell.stock(matrix, "bckdh_propionyl_dihydrolipoyl", U)
-route = PropionylArm(enzyme=active, substrate=ketoacid, thdp=adduct, arm=arm, dithiol=spent,
+route = PropionylArm(enzyme=active, substrate=inside, thdp=adduct, arm=arm, dithiol=spent,
                      gas=co2, free=coa, ester=propionyl)
 # At matched CTH input compare valine oxidation and PCC flux.
 # Each C4 captured gives CO2 and C3 on E1, DBT or CoA. E3 in
 # l03_bckdha returns one unit per NADH after any DBT transfer.
-parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {adduct: 0 * U, arm: 0 * U}
+parts: tuple[Component, ...] = (
+    exchange, route, Access(pool=inside).named("matrix_oxobutanoate_access"),
+)
+start: dict[Stock, Quantity] = {inside: 0 * U, adduct: 0 * U, arm: 0 * U}
