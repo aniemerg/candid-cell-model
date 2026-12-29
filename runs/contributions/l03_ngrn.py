@@ -6,7 +6,7 @@ a catalytic site, direct RNA contact or fixed module stoichiometry.
 """
 
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, parameter, reads_amount, reads_flow
-from runs.contributions.l03_fastkd2 import parts as processing
+from runs.contributions.l03_fastkd2 import MatrixUridineIsomerization, parts as processing
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -26,7 +26,8 @@ class PrecursorStability(Component):
 
 
 active = cell.stock(matrix, "granule_available_ngrn", U)
-route = PrecursorStability(factor=active, retirement=processing[0].retire)
+route = PrecursorStability(factor=active, retirement=next(
+    part for part in processing if isinstance(part, MatrixUridineIsomerization)).retire)
 parts: tuple[Component, ...] = (
     route, synthesis(active, 0.05 * U / T, source="Maintain unit granule-competent pool."),
     degradation(active, 0.05 / T, source="Borrow RPUSD4 mean lifetime."),

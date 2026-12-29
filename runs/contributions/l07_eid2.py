@@ -39,7 +39,7 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (eid, local, held)}
 parts: tuple[Component, ...] = (
     pt.synthesis(eid, 0 * U / T, source="Optional nuclear EID2 supply."),
     pt.degradation(eid, 0.1 / T, source="Assume 10 T lifetime while free."),
-    SmadExchange(outside=dual, inside=local),
+    SmadExchange(outside=dual, inside=local).named("eid2_smadexchange"),
     EidCapture(reader=eid, free=local, bound=held),
     *(RemodelerAccess(pool=s).named(f"eid2_access_{i}") for i, s in enumerate((eid, local, dual))),
 )

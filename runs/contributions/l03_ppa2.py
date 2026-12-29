@@ -32,7 +32,7 @@ class PyrophosphateHydrolysis(Component):
 
 
 active = cell.stock(matrix, "active_ppa2", U)
-route = PyrophosphateHydrolysis(enzyme=active, metal=mg, substrate=ppi, product=phosphate)
+route = PyrophosphateHydrolysis(enzyme=active, metal=mg, substrate=ppi, product=phosphate).named("ppa2_pyrophosphatehydrolysis")
 # PMID 29449567 data 2 row 3546 primary human nondividing
 # hepatocytes. Use mean of 127.455 and 129.999 h for mature
 # site turnover at local 10 min/T.

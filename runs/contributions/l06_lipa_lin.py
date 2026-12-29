@@ -38,7 +38,7 @@ carrier = cell.stock(cytosol, "lc3_pe_cholesteryl_linoleate", U)
 ester = cell.stock(ldl.lysosome, "cholesteryl_linoleate", U)
 acid = cell.stock(ldl.lysosome, "linoleate", U)
 parts: tuple[Component, ...] = (
-    DropletPartition(stored=stored, patch=patch),
+    DropletPartition(stored=stored, patch=patch).named("lipa_lin_dropletpartition"),
     Access(pool=stored).named("er_cholesteryl_linoleate_access"),
     ph.Expansion(catalyst=ph.active, cargo=patch, charged=ph.charged, lipid=ph.lipid,
                  closed=carrier).named("linoleate_lipophagy"),

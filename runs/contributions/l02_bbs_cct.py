@@ -57,7 +57,6 @@ six, twelve, seed, partial = states = tuple(cell.stock(cytosol, name, U) for nam
 parts: tuple[Component, ...] = (
     BbsCctLoading(six=six, twelve=twelve, two_four=right, one=tcp1, three=three, five=five,
                   eight=eight, seed=seed, partial=partial, complete=factors),
-    Access(pool=right).named("cct24_bbs_choice"),
     Access(pool=seed).named("bbs_cct_seed_access"),
     Access(pool=partial).named("bbs_cct_partial_access"),
 )

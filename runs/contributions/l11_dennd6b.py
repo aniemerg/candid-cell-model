@@ -24,7 +24,7 @@ class RecyclingExchange(RabThirtyNineExchange):
 gef = cell.stock(cytosol, "recycling_endosome_dennd6b", U)
 empty = cell.stock(cytosol, "dennd6b_nucleotide_free_rab14", U)
 parts: tuple[Component, ...] = (
-    RecyclingExchange(gef=gef, resting=inactive, empty=empty, active=active, gdp=gdp, gtp=gtp),
+    RecyclingExchange(gef=gef, resting=inactive, empty=empty, active=active, gdp=gdp, gtp=gtp).named("dennd6b_recyclingexchange"),
     Access(pool=inactive).named("rab14_gdp_access"),
     synthesis(gef, 0 * U / T, source="Optional endosome-localized DENND6B cohort."),
     degradation(gef, 0.1 / T, source="Borrow DENND6A 10 T free lifetime."),

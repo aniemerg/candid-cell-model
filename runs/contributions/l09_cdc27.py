@@ -39,7 +39,6 @@ kit = cell.stock(cytosol, "apc_kit_except_cdc27", U)
 ready = cell.stock(cytosol, "apc_before_cdc20", U)
 parts: tuple[Component, ...] = (
     APCLoading(dimer=dimer, kit=kit, ready=ready, coactivator=cdc20, competent=active),
-    Access(pool=cdc20).named("checkpoint_cdc20_access"),
     *(synthesis(s, 0.1 * U / T, source="Replace 0.1 U/T intact supply with stoichiometric inputs.")
       for s in (dimer, cdc20)),
 )

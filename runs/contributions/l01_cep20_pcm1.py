@@ -8,6 +8,7 @@ from runs.contributions.l01_ofip import satellite_pair
 from runs.contributions.l12_c2cd3_capture import slots, polymer
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l12_talpid3 import remote as dispersed
 
 
 class SatelliteRecovery(Component):
@@ -32,8 +33,7 @@ class SatelliteRecovery(Component):
                    publish_total=True)
 
 
-dispersed = cell.stock(cytosol, "dispersed_pcm1_sites", U)
 parts: tuple[Component, ...] = (
     SatelliteRecovery(directed=satellite_pair, tracks=polymer, dispersed=dispersed, vacant=slots),
 )
-start: dict[Stock, Quantity] = {dispersed: 0 * U}
+start: dict[Stock, Quantity] = {}

@@ -62,7 +62,7 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_polg2"),
     tr.MessageDecay(message=message, inactive=inactive).named("polg2_decay"),
     PolymeraseAssembly(subunit=single, pair=pair, catalytic=catalytic, holo=holo,
-                       ends=ends, nucleotide=dctp, extended=extended, diphosphate=ppi),
+                       ends=ends, nucleotide=dctp, extended=extended, diphosphate=ppi).named("polg2_polymeraseassembly"),
     Access(pool=single).named("polg2_access"),
     degradation(single, 0.05 / T, source="Borrow free POLRMT loss scale."),
     degradation(holo, 0.05 / T, source="Assume intact complex retirement at POLRMT scale."),

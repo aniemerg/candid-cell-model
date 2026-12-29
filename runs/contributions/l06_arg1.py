@@ -61,12 +61,24 @@ partition = CytosolicArginine(
     hydrolase=arg1, ligase=rars1, arg=arginine, orn=ornithine, urea=urea,
     free=free, charged=charged, atp=atp_c, amp=amp, ppi=ppi,
 )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     partition,
     *(synthesis(e, 0.05 * U / T, source="Assume balanced supply at 1 U active enzyme.")
       for e in (arg1, rars1)),
     *(degradation(e, 0.05 / T, source="Borrow synthetic AARS1 lifetime of 20 T.")
       for e in (arg1, rars1)),
+    SharedDraw(pool=charged).named("cytosol_arginyl_trna_shared_draw"),
 )
 start: dict[Stock, Quantity] = {
     arg1: 1 * U, rars1: 1 * U, arginine: 0 * U, ornithine: 0 * U,

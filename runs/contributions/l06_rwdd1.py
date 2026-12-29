@@ -42,7 +42,7 @@ free = cell.stock(cytosol, "free_rwdd1", U)
 native = cell.stock(cytosol, "rwdd1_drg2", U)
 hydroxy = cell.stock(cytosol, "rwdd1_hydroxylated_drg2", U)
 parts: tuple[Component, ...] = (
-    PartnerAccess(free=free, modified=drg.hydroxy),
+    PartnerAccess(free=free, modified=drg.hydroxy).named("rwdd1_partneraccess"),
     Protection(client=drg.native, factor=free, protected=native).named("protect_drg2"),
     Protection(client=drg.hydroxy, factor=free, protected=hydroxy).named("protect_hydroxy_drg2"),
     drg.DrgHydroxylation(active=drg.active, client=native, modified=hydroxy, donor=drg.keto,

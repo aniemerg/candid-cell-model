@@ -30,7 +30,6 @@ trimer, loaded, outbound, golgi, outside = states = tuple(
     )
 )
 parts: tuple[Component, ...] = (
-    Access(pool=a1).named("col5a1_hybrid_access"),
     HybridThree(first=xi, second=a1, third=a2, trimer=trimer),
     Budding(cargo=trimer, capacity=free, loaded=loaded, outbound=outbound,
             arrived=golgi).named("cpx1752_export"),

@@ -31,7 +31,7 @@ active, free, charged, product = (
     )
 )
 charging = ProlineCharging(enzyme=active, amino=proline, free=free, loaded=charged,
-                           atp=model.atp_m, amp=model.amp, ppi=model.ppi)
+                           atp=model.atp_m, amp=model.amp, ppi=model.ppi).named("pars2_prolinecharging")
 extension = ProExtension(ribosomes=model.small, donor=charged, free=free,
                          acceptor=acceptor, product=product)
 parts: tuple[Component, ...] = (

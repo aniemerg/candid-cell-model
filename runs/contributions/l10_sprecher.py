@@ -13,6 +13,7 @@ from runs.contributions.l10_eicosatriene import LinoleoylDesaturation, fads2, na
 from runs.contributions.l10_elovl2 import product as five
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l10_dpa_perox import c24 as inner6
 
 
 class LongDesaturation(LinoleoylDesaturation):
@@ -54,7 +55,6 @@ class PolyeneImport(Component):
 outer6 = cell.stock(cytosol, "tetracosapentaenoyl_n6_coa", U)
 outer3 = cell.stock(cytosol, "tetracosahexaenoyl_n3_coa", U)
 # Shared with l10_dpa_perox, which initializes this pool.
-inner6 = cell.stock(abc.peroxisome, "tetracosapentaenoyl_n6_coa", U)
 parts: tuple[Component, ...] = (
     LongDesaturation(sites=fads2, substrate=four, product=outer6,
                      donor=nadh, spent=nad, oxidant=oxygen).named("delta6_c24_n6"),

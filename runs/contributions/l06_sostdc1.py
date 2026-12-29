@@ -65,7 +65,7 @@ bmp2, antagonist, complex_bmp, free, bound = (
     )
 )
 competition = BmpCapture(ligand=bmp2, trap=antagonist, trapped=complex_bmp, surface=free, active=bound)
-kinase = SmadActivation(active=bound, substrate=smad1, product=smad1_p, atp=atp_c, adp=adp_c)
+kinase = SmadActivation(active=bound, substrate=smad1, product=smad1_p, atp=atp_c, adp=adp_c).named("sostdc1_smadactivation")
 parts: tuple[Component, ...] = (competition, kinase)
 start: dict[Stock, Quantity] = {
     bmp2: 0 * U, antagonist: 0 * U, complex_bmp: 0 * U, free: 1 * U, bound: 0 * U,

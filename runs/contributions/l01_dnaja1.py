@@ -56,6 +56,17 @@ client, occupied, folded, loaded, outbound, golgi, arrived = cohort = tuple(
         "er_immature", "dnaja1_hspa8", "er_folded", "copii", "outbound", "golgi", "surface_unprimed",
     )
 )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     ChannelFolding(cofactor=cofactor, chaperone=hspa8, client=client, occupied=occupied,
                    folded=folded, kinase=active, arrived=arrived, primed=surface,
@@ -65,5 +76,6 @@ parts: tuple[Component, ...] = (
     coat.SurfaceDelivery(arrived=golgi, exposed=arrived).named("cftr_delivery"),
     synthesis(cofactor, 0 * U / T, source="Optional ER-associated DNAJA1 supply."),
     degradation(cofactor, 0.05 / T, source="Borrow free HSPA8 lifetime."),
+    SharedDraw(pool=arrived).named("cytosol_cftr_surface_unprimed_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cofactor, *cohort)}

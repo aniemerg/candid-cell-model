@@ -41,7 +41,7 @@ active = golgi_stock("active_galnt16")
 peptide = golgi_stock("muc5ac_reporter_site")
 primed = golgi_stock("muc5ac_primed_reporter_site")
 route = MucinInitiation(enzyme=active, peptide=peptide, primed=primed, donor=donor, released=udp,
-                        product=initiated)
+                        product=initiated).named("galnt16_mucininitiation")
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Assume steady unit delivery to Golgi."),

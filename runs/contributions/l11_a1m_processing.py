@@ -35,6 +35,6 @@ class CarrierProcessing(Component):
 
 fragment = cell.stock(cytosol, "external_a1m_terminal_fragment", U)
 parts: tuple[Component, ...] = (
-    CarrierProcessing(intact=a1m, exposure=fast, processed=truncated, fragment=fragment),
+    CarrierProcessing(intact=a1m, exposure=fast, processed=truncated, fragment=fragment).named("a1m_processing_carrierprocessing"),
 )
 start: dict[Stock, Quantity] = {fragment: 0 * U}

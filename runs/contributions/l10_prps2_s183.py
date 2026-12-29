@@ -12,6 +12,7 @@ from runs.contributions.l10_prps2 import prps2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation
+from runs.contributions.l10_prps_ampk import s183 as monomer
 
 
 class PrpsTwoDisassembly(AMPKInput):
@@ -37,13 +38,7 @@ class MusclePrpsTwo(PrpsTwoDisassembly):
     )
 
 
-monomer = cell.stock(cytosol, "prps2_ps183_monomer", U)
-parts: tuple[Component, ...] = (
-    PrpsTwoDisassembly(trimer=active, kinase=prps2, marked=monomer, atp=atp_c,
-                       adp=adp_c, signal=amp, boost=9, activity=1 / (U * U * T)),
-    MusclePrpsTwo(trimer=gamma3, kinase=prps2, marked=monomer, atp=atp_c,
-                  adp=adp_c, signal=amp, boost=0, activity=1 / (U * U * T)),
-    Access(pool=prps2).named("prps2_active_access"),
-    degradation(monomer, 0.05 / T, source="Assume same mean 20 T lifetime as competent sites."),
-)
-start: dict[Stock, Quantity] = {monomer: 0 * U}
+parts: tuple[Component, ...] = (PrpsTwoDisassembly(trimer=active, kinase=prps2, marked=monomer, atp=atp_c,
+                       adp=adp_c, signal=amp, boost=9, activity=1 / (U * U * T)), MusclePrpsTwo(trimer=gamma3, kinase=prps2, marked=monomer, atp=atp_c,
+                  adp=adp_c, signal=amp, boost=0, activity=1 / (U * U * T)), )
+start: dict[Stock, Quantity] = {}

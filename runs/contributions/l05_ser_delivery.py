@@ -45,7 +45,7 @@ bound = cell.stock(cytosol, "eef1a1_gtp_ser_trna", U)
 waiting = cell.stock(cytosol, "serine_waiting_80s", U)
 returned = cell.stock(cytosol, "recycled_trna_ser", U)
 delivery = SerineDelivery(bound=bound, waiting=waiting, free=returned, charged=ser.charged,
-                          loaded=loaded, inactive=inactive, ready=ready, phosphate=ser.phosphate_c)
+                          loaded=loaded, inactive=inactive, ready=ready, phosphate=ser.phosphate_c).named("ser_delivery_serinedelivery")
 reuse = ReuseSerineCarrier(enzyme=ser.sars1, carrier=returned, product=ser.charged,
                            amino=ser.serine, atp=ser.atp_c, amp=ser.amp, ppi=ser.ppi)
 parts: tuple[Component, ...] = (delivery, reuse)

@@ -8,7 +8,10 @@ to access shared SUMO1-UBC9 during reassembly as for l10_aurka_sumo.
 Compare fusion and competing SUMO transfer with equal membrane pulses
 and different supplies of accessible unmodified RanGAP1.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l09_arf import charged, free, released
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -54,6 +57,18 @@ route = RanEnvelopeFusion(precursor=precursor, gap=gap, donor=charged, ubc9=free
                           sumo=released, vesicles=vesicles, envelope=envelope, ran=ran, pi=phosphate_c)
 supply = synthesis(precursor, 0 * U / T, source="No new dimers in the default pulse.")
 loss = degradation(precursor, 0.05 / T, source="Assume 20 T mean unmodified lifetime.")
-parts: tuple[Component, ...] = (route, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route, supply, loss,
+    SharedDraw(pool=precursor).named("cytosol_rangap1_dimer_shared_draw"))
 # Count two SUMOs per active dimer and one Ran per unfused membrane unit.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, gap, vesicles, envelope, ran)}

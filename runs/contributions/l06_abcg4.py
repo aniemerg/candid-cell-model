@@ -50,7 +50,7 @@ active = cell.stock(cytosol, "active_surface_abcg4_complexes", U)
 exposed = cell.stock(cytosol, "abcg4_exposed_cholesterol", U)
 cargo = cell.stock(cytosol, "hdl_cholesterol_tracer", U)
 transfer = SterolTransfer(active=active, membrane=surface, exposed=exposed, acceptor=hdl,
-                          cargo=cargo, atp=atp_c, adp=adp_c, phosphate=phosphate_c)
+                          cargo=cargo, atp=atp_c, adp=adp_c, phosphate=phosphate_c).named("abcg4_steroltransfer")
 parts: tuple[Component, ...] = (
     transfer,
     synthesis(active, 0.05 * U / T, source="Assume steady effective assembly and surface delivery."),

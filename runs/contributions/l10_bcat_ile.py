@@ -34,6 +34,5 @@ parts: tuple[Component, ...] = (
     IsoleucineTransamination(active=active, leu=ile, oxoglutarate=keto, kic=kmv, glu=glutamate),
     KetoacidEntry(outside=kmv, inside=matrix_kmv),
     Access(pool=kmv).named("cytosolic_kmv_access"),
-    Access(pool=ile).named("cytosolic_isoleucine_access"),
 )
 start: dict[Stock, Quantity] = {kmv: 0 * U}

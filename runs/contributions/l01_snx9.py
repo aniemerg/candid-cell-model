@@ -50,7 +50,7 @@ snx9 = cell.stock(cytosol, "pit_available_snx9", U)
 docked = cell.stock(cytosol, "pip2_snx9", U)
 wasl = cell.stock(cytosol, "pit_available_wasl", U)
 active = cell.stock(cytosol, "pip2_snx9_wasl", U)
-route = PitRecruitment(adaptor=snx9, lipid=pip2, docked=docked, regulator=wasl, active=active)
+route = PitRecruitment(adaptor=snx9, lipid=pip2, docked=docked, regulator=wasl, active=active).named("snx9_pitrecruitment")
 branch = PitBranchRecruitment(exposed=active, filament=destinations.filament, free=l01_arp.free, bound=l01_arp.bound)
 parts: tuple[Component, ...] = (route, branch)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (snx9, docked, wasl, active)}

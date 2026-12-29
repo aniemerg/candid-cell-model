@@ -12,7 +12,9 @@ At equal message pulses compare surviving free plus bound RNA and
 shared free ribosomes with or without PABPC4. Each binding reserves
 one PABPC4 until release. Default zero inputs omit this tissue context.
 """
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import (
+    Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share,
+)
 from runs.contributions import translation as tr
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
@@ -28,6 +30,17 @@ inactive = cell.stock(cytosol, "alpha_globin_inactive", U)
 product = cell.stock(cytosol, "alpha_globin_chain", U)
 unbound_loading = cell.stock(cytosol, "alpha_globin_ribosomes", U)
 bound_loading = cell.stock(cytosol, "alpha_globin_protected_ribosomes", U)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     synthesis(factor, 0 * U / T, source="Finite optional erythroid factor pulse."),
     degradation(factor, 0.05 / T, source="Assume free lifetime 20 T beyond the message window."),
@@ -43,6 +56,7 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=protected, free=tr.free, engaged=bound_loading,
                    product=product).named("translate_alpha_globin_protected"),
     degradation(product, 0.05 / T, source="Assume 20 T free chain lifetime."),
+    SharedDraw(pool=product).named("cytosol_alpha_globin_chain_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (
     factor, message, protected, inactive, product, unbound_loading, bound_loading,

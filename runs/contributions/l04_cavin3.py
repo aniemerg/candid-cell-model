@@ -33,7 +33,6 @@ class Cavin3Allocation(Component):
 partner = cell.stock(cytosol, "available_cavin3", U)
 occupied = cell.stock(cytosol, "caveolar_cavin1_cavin3", U)
 parts: tuple[Component, ...] = (
-    Access(pool=coat.mobile).named("mobile_cavin1_access"),
     Cavin3Allocation(mobile=coat.mobile, partner=partner, occupied=occupied),
 )
 start: dict[Stock, Quantity] = {partner: 0 * U, occupied: 0 * U}

@@ -12,6 +12,7 @@ from cellmodel import (
 from runs.contributions.l03_mettl17 import immature
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs.contributions.l01_niaufx import small as donor
 
 
 class ClusterDelivery(Component):
@@ -50,7 +51,6 @@ class ClusterDelivery(Component):
     )
 
 
-donor = cell.stock(matrix, "transferable_2fe2s", U)
 empty = cell.stock(matrix, "bola3_glrx5_apo_capacity", U)
 loaded = cell.stock(matrix, "cpx6863_loaded", U)
 precursor = cell.stock(matrix, "mtssu_awaiting_ms25_cluster", U)
@@ -60,4 +60,4 @@ delivery = ClusterDelivery(
 parts: tuple[Component, ...] = (delivery,)
 # A unit pulse of donor and precursor can reuse the quarter-unit carrier
 # capacity. Donor + loaded + delivery extent counts the cluster input.
-start: dict[Stock, Quantity] = {donor: 0 * U, empty: 0.25 * U, loaded: 0 * U, precursor: 0 * U}
+start: dict[Stock, Quantity] = {empty: 0.25 * U, loaded: 0 * U, precursor: 0 * U}

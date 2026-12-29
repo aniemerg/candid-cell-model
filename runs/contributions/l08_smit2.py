@@ -9,7 +9,9 @@ Count free bath and cytosolic inositol, CDIPT extent and MIOX
 oxidation extent, accounting separately for IMPA-derived inositol.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l05_impa1 import inositol
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
@@ -44,9 +46,21 @@ InositolSymport = symport_type(0.158 * U)
 carrier = cell.stock(cytosol, "apical_smit2", U)
 bath = cell.stock(cytosol, "outside_myo_inositol", U)
 route = InositolSymport(carrier=carrier, bath=bath, product=inositol, no=sodium_out, ni=sodium_in)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional pre-existing apical cohort."),
     degradation(carrier, 0.1 / T, source="Borrow SMVT 10 T mean residence."),
+    SharedDraw(pool=bath).named("cytosol_outside_myo_inositol_shared_draw"),
 )
 start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U}

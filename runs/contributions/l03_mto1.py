@@ -82,7 +82,19 @@ maturation = WobbleMaturation(enzyme=active, precursor=precursor, ready=unthiola
                               donor=methylene, spent=dhf, fuel=gtp, gdp=gdp, pi=phosphate)
 supply = synthesis(active, 0.05 * U / T, source="Assume balanced delivery of assembled complexes.")
 loss = degradation(active, 0.05 / T, source="Borrow the illustrative 20 T EARS2 lifetime.")
-parts: tuple[Component, ...] = (maturation, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (maturation, supply, loss,
+    SharedDraw(pool=gdp).named("mitochondrial_matrix_gdp_shared_draw"))
 # At fixed Glu precursor vary Leu precursor and watch TRMU access.
 # GDP and DHF made here each count the combined taurine debit.
 start: dict[Stock, Quantity] = {

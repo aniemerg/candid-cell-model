@@ -43,7 +43,6 @@ docked, primed, opened, second = states = tuple(cell.stock(cytosol, name, U) for
     "docked_orexin_granules", "cadps2_primed_orexin", "open_orexin_granules", "orexin_b_outside"))
 parts: tuple[Component, ...] = (
     Access(pool=dcv.caps).named("caps2_priming_access"),
-    Access(pool=dcv.ready).named("dense_core_snare_access"),
     Access(pool=primed).named("orexin_primed_access"),
     OrexinPriming(docked=docked, caps=dcv.caps, occupied=primed, fused=opened, signal=dcv.calcium,
                   ready=dcv.ready, cis=dcv.cis),

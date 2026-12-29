@@ -42,7 +42,6 @@ assembly = SomaticE1Assembly(alpha=alpha, beta=beta, vacant=vacant, active=empty
 # free beta from assembled enzyme. Retain short-pulse stability.
 parts: tuple[Component, ...] = (
     FirstSite(empty=empty, donor=tpp_m, partial=apo),
-    Access(pool=tpp_m).named("matrix_tpp_access"),
     assembly, Access(pool=beta).named("pdhb_access"), Access(pool=vacant).named("e1_site_access"),
 )
 # Compare 1 and 2 U beta at 2 U alpha and one vacancy without

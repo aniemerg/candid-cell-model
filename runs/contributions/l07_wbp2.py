@@ -49,6 +49,6 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=inside).named("imported_py_yap_access"),
     RemodelerAccess(pool=single).named("wbp2_prb_access"),
     Coactivation(single=single, joint=joint, productive=ac.productive, actb=tx.actb_available,
-                 aldh2=tx.aldh2_available, rna=pr.rna),
+                 aldh2=tx.aldh2_available, rna=pr.rna).named("wbp2_coactivation"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, single, joint)}

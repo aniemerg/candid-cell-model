@@ -49,6 +49,17 @@ gamma, ag, closed, opened = (
     cell.stock(cytosol, name, U)
     for name in ("available_chrng", "chrna1_chrng", "closed_fetal_achr", "open_fetal_achr")
 )
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     FetalEndplate(gamma=gamma, alpha=alpha, ag=ag, ad=ad, beta=beta,
                   ligand=ligand, closed=closed, opened=opened),
@@ -57,5 +68,6 @@ parts: tuple[Component, ...] = (
                   permeability=(0.2 * 37.9 / 62.2) / (U * T)).named("fetal_endplate_current"),
     synthesis(gamma, 0 * U / T, source="Conditional fetal muscle gamma supply."),
     degradation(gamma, 0.05 / T, source="Assume 20 T lifetime for unmatched gamma."),
+    SharedDraw(pool=gamma).named("cytosol_available_chrng_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (gamma, ag, closed, opened)}

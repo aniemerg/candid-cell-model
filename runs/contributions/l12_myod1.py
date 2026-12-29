@@ -28,7 +28,6 @@ parts: tuple[Component, ...] = (
     MyodPairing(scaffold=chain, partner=heb, assembled=myod),
     RemodelerAccess(pool=chain).named("myod1_monomer_access"),
     RemodelerAccess(pool=heb).named("tcf12_beta_access"),
-    synthesis(chain, 0 * U / T, source="Optional nuclear myoblast MYOD1 delivery."),
     synthesis(heb, 0 * U / T, source="Optional nuclear HEB beta supply."),
     degradation(chain, 0.1 / T, source="Assume 10 T lifetime for unpaired MyoD."),
     degradation(heb, 0.1 / T, source="Match unpaired MyoD to isolate partner availability."),

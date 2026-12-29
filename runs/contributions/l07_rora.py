@@ -37,7 +37,7 @@ inactive = cell.stock(cytosol, "inactive_rora_mrna", U)
 engaged = cell.stock(cytosol, "rora_ribosomes", U)
 parts: tuple[Component, ...] = (
     RoraResponse(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                 activator=c.clock_bmal1, available=template, message=message),
+                 activator=c.clock_bmal1, available=template, message=message).named("rora_roraresponse"),
     tr.MessageDecay(message=message, inactive=inactive).named("rora_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=rora).named("translate_rora"),
     degradation(rora, 0.25 / T, source="Assume rapid nuclear entry and 4 T lifetime as for RORγ1."),

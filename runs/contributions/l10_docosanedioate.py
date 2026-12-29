@@ -25,6 +25,6 @@ class TerminalOxidation(UnsaturatedAldehydeRecovery):
 oxo = cell.stock(cytosol, "22_oxodocosanoate", U)
 acid = cell.stock(cytosol, "docosanedioate", U)
 route = TerminalOxidation(sites=dehydrogenase, substrate=oxo, product=acid,
-                           c16=saturated, c17=odd, ox=nad, red=nadh)
+                           c16=saturated, c17=odd, ox=nad, red=nadh).named("docosanedioate_terminaloxidation")
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {oxo: 0 * U, acid: 0 * U}

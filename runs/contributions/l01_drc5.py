@@ -47,7 +47,7 @@ five, six, first, second, rest = (cell.stock(cilium, name, U) for name in (
     "free_drc5", "free_drc6", "ndrc_9103_5", "ndrc_9103_56", "ndrc_remaining_after_910356",
 ))
 parts: tuple[Component, ...] = (
-    LinkerCompletion(scaffold=occupied, five=five, six=six, first=first, second=second, rest=rest, ready=drc),
+    LinkerCompletion(scaffold=occupied, five=five, six=six, first=first, second=second, rest=rest, ready=drc).named("drc5_linkercompletion"),
     Access(pool=first).named("drc5_access"),
     Access(pool=second).named("drc56_access"),
 )

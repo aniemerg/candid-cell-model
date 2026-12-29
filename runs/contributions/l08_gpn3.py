@@ -6,7 +6,10 @@ GPN1:GPN3 heterodimer (Q9HCN4, PMIDs 21768307 and 25241168) and assign
 GTP turnover to GPN1. Human association and nuclear accumulation data
 support a productive role but leave ordering relative to RPAP3 open.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l02_rpap3 import pol_sets
 from runs.contributions.l08_gpn1 import pair as dimer
 from runs.contributions.l10_cyclase import gdp, gtp
@@ -45,12 +48,24 @@ three = cell.stock(cytosol, "free_gpn3", U)
 waiting = cell.stock(cytosol, "pol_ii_prior_to_gpn", U)
 route = GpnPreparation(one=one, three=three, dimer=dimer, waiting=waiting,
                        prepared=pol_sets, gtp=gtp, gdp=gdp, pi=phosphate_c)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     *(synthesis(s, 0 * U / T, source="Finite precursor pulse, no continuing supply.")
       for s in (one, three)),
     *(degradation(s, 0.05 / T, source="Assume 20 T lifetime before pairing.")
       for s in (one, three)),
+    SharedDraw(pool=three).named("cytosol_free_gpn3_shared_draw"),
 )
 # At equal waiting sets and PAQosome vary GPN3 and follow nuclear Pol II.
 # Each preparation moves one client and releases one GDP and phosphate.

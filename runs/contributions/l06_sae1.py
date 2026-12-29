@@ -29,5 +29,5 @@ class E1Assembly(Component):
 
 small = cell.stock(nucleus, "free_sae1", U)
 large = cell.stock(nucleus, "free_uba2", U)
-parts: tuple[Component, ...] = (E1Assembly(small=small, catalytic=large, enzyme=e1),)
+parts: tuple[Component, ...] = (E1Assembly(small=small, catalytic=large, enzyme=e1).named("sae1_e1assembly"),)
 start: dict[Stock, Quantity] = {small: 0 * U, large: 0 * U}

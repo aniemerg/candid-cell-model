@@ -35,7 +35,7 @@ class Gpr83Loading(Component):
 receptor = cell.stock(cytosol, "surface_gpr83_basal", U)
 occupied = cell.stock(cytosol, "gpr83_gnaq_gdp", U)
 parts: tuple[Component, ...] = (
-    BasalCapture(scaffold=receptor, partner=resting, assembled=occupied, release=1 / T),
+    BasalCapture(scaffold=receptor, partner=resting, assembled=occupied, release=1 / T).named("gpr83_basalcapture"),
     Gpr83Loading(occupied=occupied, receptor=receptor, alpha=active, donor=gtp, displaced=gdp),
     Access(pool=receptor).named("gpr83_access"),
     Access(pool=occupied).named("gpr83_gnaq_access"),

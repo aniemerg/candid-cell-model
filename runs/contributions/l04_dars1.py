@@ -65,7 +65,7 @@ free = cell.stock(cytosol, "free_trna_asp", U)
 charged = cell.stock(cytosol, "aspartyl_trna", U)
 waiting = cell.stock(cytosol, "aspartate_waiting_80s", U)
 charging = AspCharging(enzyme=active, substrate=asp, free=free, loaded=charged,
-                       atp=atp_c, amp=amp, ppi=ppi)
+                       atp=atp_c, amp=amp, ppi=ppi).named("dars1_aspcharging")
 delivery = AspDelivery(waiting=waiting, loaded=charged, free=free, downstream=engaged)
 parts: tuple[Component, ...] = (
     charging, delivery,

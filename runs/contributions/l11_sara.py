@@ -55,6 +55,6 @@ parts: tuple[Component, ...] = (
     Access(pool=docked).named("sara_detach_or_bind"),
     Access(pool=loaded).named("sara_release_or_present"),
     EndosomalPresentation(free=free, lipid=product, docked=docked, client=smad2, loaded=loaded,
-                          receptor=active, signaling=signaling, modified=dual, donor=atp_c, spent=adp_c),
+                          receptor=active, signaling=signaling, modified=dual, donor=atp_c, spent=adp_c).named("sara_endosomalpresentation"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

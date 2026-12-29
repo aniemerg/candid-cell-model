@@ -9,6 +9,7 @@ moves one uridyl group each way. No luminal donor recycling is implied.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l02_glycan import donor
 from runs.contributions.l02_dolichol import ump
+from runs.contributions.l03_gale import counter
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -43,7 +44,6 @@ class GolgiDonorExchange(Component):
 active = cell.stock(cytosol, "golgi_slc35a5", U)
 carriers = cell.stock(cytosol, "golgi_udp_glcnac_transport_capacity", U)
 lumen = cell.stock(cytosol, "golgi_udp_glcnac", U)
-counter = cell.stock(cytosol, "golgi_ump", U)
 transport = GolgiDonorExchange(
     facilitator=active, background=carriers, donor=donor, lumen=lumen, counter=counter, released=ump,
 )
@@ -54,4 +54,4 @@ parts: tuple[Component, ...] = (
         degradation(protein, 0.1 / T, source="Assume slow replacement over ten donor times."),
     )),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, carriers: 1 * U, lumen: 0 * U, counter: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, carriers: 1 * U, lumen: 0 * U}

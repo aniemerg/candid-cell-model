@@ -25,7 +25,6 @@ class CapRetention(SkaPairing):
 held = cell.stock(cytosol, "sorbs1_pxn_vcl_actb", U)
 parts: tuple[Component, ...] = (
     Access(pool=cap).named("sorbs1_partition_access"),
-    Access(pool=tether).named("pxn_vcl_actb_access"),
-    CapRetention(first=tether, second=cap, pair=held),
+    CapRetention(first=tether, second=cap, pair=held).named("sorbs1_pxn_capretention"),
 )
 start: dict[Stock, Quantity] = {held: 0 * U}

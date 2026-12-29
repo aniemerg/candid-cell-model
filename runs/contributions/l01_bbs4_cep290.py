@@ -28,6 +28,6 @@ class SatelliteCoat(TransContact):
 
 held = cell.stock(cytosol, "satellite_cep290_bbs4_coat", U)
 parts: tuple[Component, ...] = (
-    SatelliteCoat(receptor=assembled, sites=satellite, occupied=held),
+    SatelliteCoat(receptor=assembled, sites=satellite, occupied=held).named("bbs4_cep290_satellitecoat"),
 )
 start: dict[Stock, Quantity] = {held: 0 * U}

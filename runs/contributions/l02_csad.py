@@ -6,7 +6,6 @@ ER face with flavin retained. No implicit exchange with matrix taurine.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_bbox1 import gas
-from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +36,8 @@ class TaurineProduction(Component):
                    publish_extent=True)
 
 
+# Declared here, with its 1 U start, so that this file and l10_maoa do not import each other.
+oxygen = cell.stock(cytosol, "oxygen", U)
 csad, fmo, substrate, intermediate, product = (
     cell.stock(cytosol, name, U) for name in
     ("holo_csad", "active_fmo1", "sulfinoalanine", "hypotaurine", "taurine")
@@ -49,5 +50,6 @@ parts: tuple[Component, ...] = (route,) + tuple(
                  degradation(stock, 0.1 / T, source="Assume active lifetime of 10 T."))
 )
 start: dict[Stock, Quantity] = {
+    oxygen: 1 * U,
     csad: 1 * U, fmo: 1 * U, substrate: 0 * U, intermediate: 0 * U, product: 0 * U,
 }

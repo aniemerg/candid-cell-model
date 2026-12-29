@@ -45,7 +45,7 @@ free = cell.stock(cytosol, "free_snf8", U)
 vps36 = cell.stock(cytosol, "free_vps36", U)
 start: dict[Stock, Quantity] = {free: 0 * U, vps36: 0 * U}
 parts: tuple[Component, ...] = (
-    CoreExchange(scaffold=vps36, partner=free, assembled=core),
+    CoreExchange(scaffold=vps36, partner=free, assembled=core).named("snf8_coreexchange"),
     RemodelerAccess(pool=core).named("vps22_vps36_access"),
     RemodelerAccess(pool=free).named("free_snf8_access"),
     synthesis(free, 0.025 * U / T, source="Assume replacement of 5% of reference core equivalents per T."),

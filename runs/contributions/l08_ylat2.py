@@ -30,6 +30,7 @@ from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.contributions.l11_lat2 import leucine, outside_leu, alanine, outside_ala
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 def exchange_type(affinity: Quantity):

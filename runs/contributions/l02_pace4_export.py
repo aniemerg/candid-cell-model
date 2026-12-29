@@ -18,6 +18,10 @@ from runs.contributions.l11_copii import Budding, SurfaceDelivery, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
+from runs.contributions.l02_rcn3 import arrived as golgi
+from runs.contributions.l02_rcn3 import loaded
+from runs.contributions.l02_rcn3 import outbound as transit
+from runs.contributions.l02_rcn3 import precursor
 
 
 class PaceProcessing(Component):
@@ -30,10 +34,7 @@ class PaceProcessing(Component):
                    per_cycle=[move(1, precursor, ready), form(1, fragments)], publish_extent=True)
 
 
-precursor, ready, fragments, loaded, transit, golgi = states = tuple(cell.stock(cytosol, name, U) for name in (
-    "er_propace4", "er_processed_pace4", "pace4_propeptide_equivalents",
-    "copii_pace4", "outbound_pace4", "golgi_pace4",
-))
+ready, fragments = states = tuple(cell.stock(cytosol, name, U) for name in ("er_processed_pace4", "pace4_propeptide_equivalents"))
 parts: tuple[Component, ...] = (
     synthesis(precursor, 0 * U/T, source="Optional ER proPACE4 input after signal peptide processing."),
     PaceProcessing(precursor=precursor, ready=ready, fragments=fragments),

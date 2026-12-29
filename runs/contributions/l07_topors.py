@@ -49,7 +49,6 @@ parts: tuple[Component, ...] = (
     Sin3aReset(protease=senp1, tagged=tagged, plain=complex_free, sumo=released),
     Sin3aRetention(available=tagged, complex_site=eligible, recruited=bound).named("sumo_sin3a_dock"),
     Sin3aErasure(active=bound, marked=acetylated, vacant=unmarked).named("sumo_sin3a_erase"),
-    RemodelerAccess(pool=complex_free).named("sin3a_free_access"),
     RemodelerAccess(pool=eligible).named("sin3a_slot_access"),
     RemodelerAccess(pool=tagged).named("sumo_sin3a_access"),
     pt.synthesis(active, 0 * U / T, source="Optional SUMO-active TOPORS pulse."),

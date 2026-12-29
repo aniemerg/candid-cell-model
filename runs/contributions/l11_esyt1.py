@@ -51,7 +51,7 @@ free, tether, loaded = (
     cell.stock(cytosol, name, U) for name in ("er_esyt1", "esyt1_pip2_contact", "esyt1_pip2_dag")
 )
 parts: tuple[Component, ...] = (
-    ContactExchange(protein=free, lipid=pip2, ca=calcium, tether=tether, loaded=loaded, surface=dag, reticulum=er),
+    ContactExchange(protein=free, lipid=pip2, ca=calcium, tether=tether, loaded=loaded, surface=dag, reticulum=er).named("esyt1_contactexchange"),
     Access(pool=free).named("er_esyt1_access"),
     Access(pool=tether).named("esyt1_tether_access"),
     Access(pool=loaded).named("esyt1_dag_access"),

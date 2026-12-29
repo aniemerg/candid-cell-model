@@ -5,7 +5,9 @@ Include the late endosome contact fraction in the sterol balance.
 This slowly exchanging fraction excludes the rapidly accessible sterol
 used as an ORP1L proxy by l12_rilp. No inference about motor response.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l02_sc5d import cholesterol
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -34,5 +36,17 @@ late = cell.stock(cytosol, "late_endosome_contact_cholesterol", U)
 transfer = SterolContact(complex=contact, er=cholesterol, late=late)
 supply = synthesis(contact, 0.05 * U / T, source="Assume abundant VAP and steady assembly at unit abundance.")
 loss = degradation(contact, 0.05 / T, source="Assume lifetime 20 T, long compared with transfer.")
-parts: tuple[Component, ...] = (transfer, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (transfer, supply, loss,
+    SharedDraw(pool=late).named("cytosol_late_endosome_contact_cholesterol_shared_draw"))
 start: dict[Stock, Quantity] = {contact: 1 * U, late: 0 * U}

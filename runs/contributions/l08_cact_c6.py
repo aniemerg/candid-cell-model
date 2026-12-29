@@ -20,10 +20,10 @@ from runs.contributions.l08_perox_crat import EsterReturn, local, coa, peroxisom
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
+from runs.contributions.l08_crot_c6 import ester as lumen
 
 
 ester = cell.stock(matrix, "hexanoylcarnitine", U)
-lumen = cell.stock(peroxisome, "hexanoylcarnitine", U)
 cyt = cell.stock(cytosol, "hexanoylcarnitine", U)
 parts: tuple[Component, ...] = (
     CarnitineBuffer(enzyme=crot, donor=donor, carnitine=local, ester=lumen,
@@ -41,4 +41,4 @@ parts: tuple[Component, ...] = (
     Access(pool=cyt).named("cytosolic_hexanoylcarnitine_access"),
     Access(pool=ester).named("matrix_hexanoylcarnitine_access"),
 )
-start: dict[Stock, Quantity] = {ester: 0 * U, lumen: 0 * U, cyt: 0 * U}
+start: dict[Stock, Quantity] = {ester: 0 * U, cyt: 0 * U}

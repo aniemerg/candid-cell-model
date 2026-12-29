@@ -25,6 +25,6 @@ cis = cell.stock(px.peroxisome, "cis_3_decenoyl_coa", U)
 second, i14 = turn("14_n7", c14, c12)
 third, i12 = turn("12_n7", c12, cis)
 parts: tuple[Component, ...] = (
-    *second, *third, DecenoylShift(cis=cis, enzyme=isomerase, common=c10_steps[0]),
+    *second, *third, DecenoylShift(cis=cis, enzyme=isomerase, common=c10_steps[0]).named("px_n7_c14_decenoylshift"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (c12, cis, *i14, *i12)}

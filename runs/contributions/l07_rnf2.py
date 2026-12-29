@@ -13,7 +13,9 @@ activity but still binds. Free and bound RYBP account for one shared
 pool across all routes. Existing PR-DUB acts on their pooled marks.
 """
 
-from cellmodel import Component, Quantity, Stock, U
+from cellmodel import (
+    Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share,
+)
 from runs.contributions import l07_pcgf6 as p
 from runs.contributions.l07_ring2 import ring2
 from runs.contributions.l07_rybp import rybp
@@ -25,4 +27,16 @@ assembly = p.Assembly(
     ring=ring2, partners=p.pcgf6, reader=rybp, active=active,
 ).named("assemble_2555")
 writer = p.Writer(enzyme=active, available=h2a, modified=h2aub).named("write_2555")
-parts: tuple[Component, ...] = (assembly, writer)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (assembly, writer,
+    SharedDraw(pool=active).named("nucleus_prc16_ring2_rybp_shared_draw"))

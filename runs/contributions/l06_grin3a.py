@@ -58,7 +58,6 @@ parts: tuple[Component, ...] = (
     ExcitatoryGlycineChannel(first=one, third=three, dimer=pair, channel=er, shut=closed,
                              conducting=opened, refractory=refractory, gly=glycine,
                              external=bath, internal=calcium),
-    Access(pool=one).named("er_grin1_access"),
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded,
                  outbound=outbound, arrived=golgi).named("grin13a_export"),
     coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin13a_delivery"),

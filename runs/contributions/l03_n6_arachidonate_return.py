@@ -40,7 +40,7 @@ conjugated = cell.stock(matrix, "trans_2_4_cis_8_11_14_c20_coa", U)
 parts: tuple[Component, ...] = (
     MinorDieneShift(enzyme=eci1, direct=enoyl, shifted=shifted).named("eci1_n6_c20_divert"),
     EchOneShift(enzyme=ech1, direct=shifted, shifted=conjugated).named("ech1_n6_c20"),
-    C20Reduction(enzyme=decr1, substrate=conjugated, product=three, donor=nadph, oxidized=nadp),
+    C20Reduction(enzyme=decr1, substrate=conjugated, product=three, donor=nadph, oxidized=nadp).named("n6_arachidonate_return_c20reduction"),
     Access(pool=enoyl).named("n6_c20_hydration_access"),
     Access(pool=shifted).named("n6_c20_shifted_access"),
     Access(pool=conjugated).named("n6_c20_conjugated_access"),

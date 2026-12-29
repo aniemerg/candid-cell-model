@@ -9,7 +9,10 @@ for dilute, mature tRNAs. No conversion between U and micromolar.
 Glu-tRNA(Gln) awaits transamidation outside this step.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions import l03_mrps10 as m, l03_rars2 as arg
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
@@ -87,7 +90,19 @@ loss = degradation(
     active, 0.05 / T,
     source="Borrow the illustrative 20 T lifetime from matrix RARS2 for sensitivity to supply.",
 )
-parts: tuple[Component, ...] = (supply, loss, charging, elongation)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (supply, loss, charging, elongation,
+    SharedDraw(pool=extended).named("mitochondrial_matrix_glutamate_extended_peptide_shared_draw"))
 # Matched unit pools for comparison with RARS2. Track an optional glutamate pulse.
 start: dict[Stock, Quantity] = {
     active: 1 * U, glutamate: 0 * U, glu: 1 * U, gln: 1 * U,

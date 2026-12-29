@@ -30,7 +30,6 @@ class TyrosineTransfer(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     tyr_access = share(tyr, capacity=ceiling * tyr, grant=proportional)
     keto_access = share(keto, capacity=ceiling * keto, grant=proportional)
-    glu_access = share(glutamate, capacity=ceiling * glutamate, grant=proportional)
     donate = cycle(
         rate=forward * enzyme * tyr * keto,
         per_cycle=[spend(1, tyr), spend(1, keto), form(1, glutamate), form(1, hpp)],

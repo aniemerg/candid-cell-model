@@ -19,6 +19,7 @@ from runs.contributions.l10_fh import FumarateHydration, fumarate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l03_sdhb import fumarate as fumarate_m
 
 
 class FumarateMalate(Component):
@@ -41,7 +42,6 @@ class FumarateMalate(Component):
                         per_cycle=[move(1, fm, fc), move(1, mc, mm)], publish_extent=True)
 
 
-fumarate_m = cell.stock(matrix, "fumarate", U)
 fh = cell.stock(matrix, "matrix_fh_sites", U)
 exchange = FumarateMalate(carrier=active, fc=fumarate, fm=fumarate_m, mc=malate_c, mm=malate_m)
 # Transfer the cytosolic FH 4.4 equilibrium approximation to matrix sites.
@@ -51,4 +51,4 @@ parts: tuple[Component, ...] = (
     synthesis(fh, 0 * U / T, source="Optional mature tetramer site equivalents."),
     degradation(fh, 0.1 / T, source="Borrow cytosolic FH 10 T mean lifetime."),
 )
-start: dict[Stock, Quantity] = {fumarate_m: 0 * U, fh: 0 * U}
+start: dict[Stock, Quantity] = {fh: 0 * U}

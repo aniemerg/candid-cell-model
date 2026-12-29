@@ -7,8 +7,8 @@ All rates, amounts and pooled partners are synthetic.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter,
-    reads_amount, spend,
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount,
+    share, spend,
 )
 from runs.contributions import translation as tr
 from runs.contributions import l03_mrps33 as m33
@@ -77,7 +77,19 @@ uptake = MRPS10Import(precursor=precursor, imported=imported)
 assembly = SmallSubunitAssembly(imported=imported, partner=m33.imported, scaffold=scaffold, small=small)
 synthesis = MatrixTranslation(small=small, material=material, peptide=peptide)
 
-parts: tuple[Component, ...] = (supply, uptake, assembly, synthesis)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (supply, uptake, assembly, synthesis,
+    SharedDraw(pool=peptide).named("mitochondrial_matrix_mitochondrial_translation_products_shared_draw"))
 # One scaffold unit awaits a message pulse. Track only newly made material.
 start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, imported: 0 * U,

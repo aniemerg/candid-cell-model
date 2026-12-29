@@ -25,7 +25,6 @@ class TransitionZone(Component):
     organizer: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
     paired: Stock = reads_amount(U)
-    arrival: Flow = reads_flow(U / T)
     bind = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.25 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
@@ -33,12 +32,13 @@ class TransitionZone(Component):
                      per_cycle=[move(1, site, paired), spend(1, organizer)])
     leave = cycle(rate=off * paired,
                   per_cycle=[move(1, paired, site), form(1, organizer)])
-    retain = control(target=arrival, replace=arrival.baseline * (1 + paired / (half + paired)))
+    # The retention factor (1 + paired / (half + paired)) on ciliary channel delivery is applied in
+    # l11_rab19.MembraneGrowth.capacity. A rate takes one replacement, and that one carries both.
 
 
 organizer, site, paired = (cell.stock(cilium, name, U) for name in
                            ("dzip1l", "transition_zone_sept2_sites", "dzip1l_sept2"))
 parts: tuple[Component, ...] = (
-    TransitionZone(organizer=organizer, site=site, paired=paired, arrival=delivery.deliver),
+    TransitionZone(organizer=organizer, site=site, paired=paired),
 )
 start: dict[Stock, Quantity] = {organizer: 0 * U, site: 0 * U, paired: 0 * U}

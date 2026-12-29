@@ -70,9 +70,9 @@ active, trp, first, second, product = (
     )
 )
 route = TrpCharging(enzyme=active, trp=trp, bare=bare, marked=marked, first=first,
-                    second=second, atp=atp_m, amp=amp, ppi=ppi)
+                    second=second, atp=atp_m, amp=amp, ppi=ppi).named("wars2_trpcharging")
 parts: tuple[Component, ...] = (
-    route, PeptideAccess(peptide=extended),
+    route, PeptideAccess(peptide=extended).named("wars2_peptideaccess"),
     *(TrpExtension(ribosomes=small, donor=loaded, free=free, acceptor=extended,
                    product=product).named(name)
       for loaded, free, name in ((first, bare, "trp_unmarked"), (second, marked, "trp_m2g10"))),

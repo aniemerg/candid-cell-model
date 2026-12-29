@@ -8,7 +8,9 @@ Compare PMCA recovery with equal external calcium at different
 D-serine inputs. Count calcium across both faces and receptor
 tetramers across both states. No conversion of L-serine here.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share,
+)
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l11_pkd1l3 import bath
 from runs.expression_inventory import cytosol
@@ -43,5 +45,17 @@ refractory = cell.stock(cytosol, "desensitized_grid2", U)
 outside = cell.stock(cytosol, "external_d_serine", U)
 route = DeltaTwo(ready=ready, refractory=refractory, agonist=outside,
                  external=bath, internal=calcium)
-parts: tuple[Component, ...] = (route,)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (route,
+    SharedDraw(pool=outside).named("cytosol_external_d_serine_shared_draw"),)
 start: dict[Stock, Quantity] = {ready: 0 * U, refractory: 0 * U, outside: 0 * U}

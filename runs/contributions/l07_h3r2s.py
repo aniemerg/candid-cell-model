@@ -33,4 +33,4 @@ parts: tuple[Component, ...] = (
     WdrContact(scaffold=symmetric, partner=wdr5, assembled=held).named("r2s_wdr5_contact"),
     *(RemodelerAccess(pool=s).named("r2s_access_" + s.key.replace(".", "_")) for s in (mono, wdr5)),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (symmetric, wdr5, held)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (symmetric, held)}

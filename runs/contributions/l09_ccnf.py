@@ -17,14 +17,11 @@ from runs.contributions.l09_erad import Delivery
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l03_neurl4 import busy
 
 
-receptor, active, tagged, ubi_arrb, bound, paired, packages, busy, products = states = tuple(
-    cell.stock(cytosol, key, U) for key in (
-        "available_cyclin_f", "active_scf_ccnf", "ccnf_tagged_cp110", "tagged_mobile_arrb2",
-        "usp33_ub_cp110", "usp33_ub_arrb2", "usp33_released_packages",
-        "proteasome_cp110", "cp110_peptide_equivalents",
-    )
+receptor, active, tagged, ubi_arrb, bound, paired, packages, products = states = tuple(
+    cell.stock(cytosol, key, U) for key in ("available_cyclin_f", "active_scf_ccnf", "ccnf_tagged_cp110", "tagged_mobile_arrb2", "usp33_ub_cp110", "usp33_ub_arrb2", "usp33_released_packages", "cp110_peptide_equivalents")
 )
 # Borrow SCF assembly and 1/(U² T) tagging as for FBXL7. For both
 # USP33 clients borrow 1 T unit capture, 2 T escape and 1 T cleavage
@@ -43,7 +40,7 @@ parts: tuple[Component, ...] = (
         Usp21Capture(inhibitor=enzyme, partner=substrate, bound=held).named("usp33_bind_" + key),
         Usp21Hydrolysis(occupied=held, enzyme=enzyme, site=product, returned=packages).named("usp33_edit_" + key),
     )),
-    Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_cp110"),
-    Process(bound=busy, free=free, products=products).named("process_cp110"),
+    Delivery(extracted=tagged, available=free, occupied=busy).named("ccnf_deliver_cp110"),
+    Process(bound=busy, free=free, products=products).named("ccnf_process_cp110"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

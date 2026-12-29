@@ -41,7 +41,6 @@ parts: tuple[Component, ...] = (
     GsCapture(inhibitor=free, partner=active, bound=held),
     GsRelease(bound=held, reader=free, gdp=resting, pi=phosphate_c),
     Access(pool=free).named("snx14_access"),
-    Access(pool=active).named("gas_gtp_access"),
     Access(pool=held).named("snx14_gas_access"),
     synthesis(free, 0 * U / T, source="Optional accessible SNX14 cohort."),
     degradation(free, 0.1 / T, source="Assume five contact lifetimes for free SNX14."),

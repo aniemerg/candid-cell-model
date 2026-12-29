@@ -58,12 +58,25 @@ bound = golgi_stock("b4galt2_b3gat1")
 product = golgi_stock("unsulfated_hnk1")
 route = NeuralBranch(galt=galt, glcat=glcat, bound=bound, gal=gal, acid=uronate,
                      udp=udp, site=site, lacnac=modified, product=product)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     *(part for enzyme in (galt, glcat) for part in (
         synthesis(enzyme, 0 * U / T, source="Optional neural Golgi enzyme delivery."),
         degradation(enzyme, 0.05 / T, source="Match free B4GALT1 illustrative lifetime."),
     )),
+    SharedDraw(pool=glcat).named("cytosol_golgi_active_b3gat1_shared_draw"),
+    SharedDraw(pool=galt).named("cytosol_golgi_active_b4galt2_shared_draw"),
 )
 # Supply positive enzyme and uronate pulses. Compare B3GNT2 extension
 # with and without pairing. Count one of each enzyme per complex and

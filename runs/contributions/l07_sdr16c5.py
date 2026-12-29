@@ -44,6 +44,6 @@ parts: tuple[Component, ...] = (
     synthesis(enzyme, 0 * U / T, source="Optional epidermal ER input."),
     degradation(enzyme, 0.05 / T, source="Match RDH16 20 T lifetime."),
     EpidermalOxidation(enzyme=enzyme, alcohol=retinol, carried=bound, product=retinal,
-                       retained=aldehyde, donor=nad, reduced=nadh),
+                       retained=aldehyde, donor=nad, reduced=nadh).named("sdr16c5_epidermaloxidation"),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U}

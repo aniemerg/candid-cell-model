@@ -38,10 +38,22 @@ class NxnReservoir(Component):
 active = cell.stock(cytosol, "dvl_binding_competent_nxn", U)
 held = cell.stock(cytosol, "nxn_held_dvl3", U)
 route = NxnReservoir(free=active, scaffold=dvl3, bound=held)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.05 * U / T, source="Assume unit steady free NXN in reducing context."),
     degradation(active, 0.05 / T, source="Free NXN lifetime assumed ten binding residences."),
+    SharedDraw(pool=active).named("cytosol_dvl_binding_competent_nxn_shared_draw"),
 )
 # At equal DVL3, methylated G3BP2 and engaged receptor pulses, vary
 # capture and compare WntScaffold.prime. DVL3 = free + held + paired

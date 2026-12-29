@@ -42,7 +42,7 @@ active, ile, free, charged, bound = (
 )
 parts: tuple[Component, ...] = (
     IleCharging(ligase=active, free=ile, empty=free, charged=charged,
-                atp=atp_c, released=amp, phosphate=ppi),
+                atp=atp_c, released=amp, phosphate=ppi).named("iars1_ilecharging"),
     TernaryRecruitment(charged=charged, factor=loaded, bound=bound).named("ile_ternary"),
     synthesis(active, 0.025 * U / T, source="Assume 0.5 U steady active sites."),
     degradation(active, 0.05 / T, source="Borrow EPRS1 20 T lifetime."),

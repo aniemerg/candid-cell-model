@@ -40,7 +40,7 @@ dkc1, nop10, nhp2, pair = (
     ("free_dkc1", "free_nop10", "free_nhp2", "dkc1_nop10")
 )
 parts: tuple[Component, ...] = (
-    CoreAssembly(dkc1=dkc1, nop10=nop10, nhp2=nhp2, pair=pair, core=core),
+    CoreAssembly(dkc1=dkc1, nop10=nop10, nhp2=nhp2, pair=pair, core=core).named("dkc1_coreassembly"),
     *(part for name, subunit in (("dkc1", dkc1), ("nop10", nop10), ("nhp2", nhp2))
       for part in (
           Access(pool=subunit).named(name + "_assembly_access"),

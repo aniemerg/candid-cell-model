@@ -43,7 +43,7 @@ beta, alpha, held = states = tuple(cell.stock(cytosol, key, U) for key in (
     "free_p85_beta", "free_p110_alpha", "irs1_py612_unpaired_p85_beta",
 ))
 parts: tuple[Component, ...] = (
-    BetaAssembly(regulatory=beta, catalytic=alpha, assembled=free),
+    BetaAssembly(regulatory=beta, catalytic=alpha, assembled=free).named("pik3r2_betaassembly"),
     BetaOccupancy(site=marked, free=beta, bound=held),
     *(part for s, name in ((beta, "p85_beta"), (alpha, "p110_alpha")) for part in (
         Access(pool=s).named(name + "_access"),

@@ -12,6 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l05_catalase import cytosolic
+from runs.contributions.l02_csad import oxygen
 from runs.contributions.l12_upb1 import ammonium
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -52,7 +53,6 @@ resting = cell.stock(cytosol, "outer_membrane_maoa_fad", U)
 reduced = cell.stock(cytosol, "outer_membrane_maoa_fadh2", U)
 serotonin = cell.stock(cytosol, "serotonin", U)
 aldehyde = cell.stock(cytosol, "hydroxyindoleacetaldehyde", U)
-oxygen = cell.stock(cytosol, "oxygen", U)
 reaction = MonoamineTurnover(resting=resting, reduced=reduced, amine=serotonin, aldehyde=aldehyde,
                              nitrogen=ammonium, oxygen=oxygen, peroxide=cytosolic)
 parts: tuple[Component, ...] = (
@@ -62,5 +62,5 @@ parts: tuple[Component, ...] = (
 )
 # No serotonin pulse by default. One U oxygen can restore four quarter-U enzyme cohorts.
 start: dict[Stock, Quantity] = {
-    resting: 0.25 * U, reduced: 0 * U, serotonin: 0 * U, aldehyde: 0 * U, oxygen: 1 * U,
+    resting: 0.25 * U, reduced: 0 * U, serotonin: 0 * U, aldehyde: 0 * U,
 }

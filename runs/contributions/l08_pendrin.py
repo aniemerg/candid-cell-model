@@ -61,7 +61,6 @@ route = PendrinExchange(transporter=active, cyt_i=iodide, cyt_cl=chloride_in,
                         apical_i=lumen_i, apical_cl=lumen_cl, cyt_f=formate, apical_f=lumen_f)
 parts: tuple[Component, ...] = (
     route, Access(pool=iodide).named("cytosolic_iodide_access"),
-    Access(pool=lumen_cl).named("follicular_chloride_access"),
     synthesis(active, 0 * U / T, source="Optional thyroid surface cohort."),
     degradation(active, 0.1 / T, source="Assume a 10 T surface lifetime."),
 )

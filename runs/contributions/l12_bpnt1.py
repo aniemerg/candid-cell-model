@@ -5,7 +5,10 @@ illustration, mapping both midpoints to 1 U. No absolute conversion
 of cellular U to concentration. Cytosolic PAP is separate from Golgi PAP.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share,
+)
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -41,6 +44,18 @@ recycle = AlternativeHydrolysis(active=active, substrate=ip2, other=pap, product
                                 phosphate=phosphate_c).named("bpnt1_ip2")
 supply = synthesis(active, 0.1 * U / T, source="Synthetic supply balances unit active stock.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slow against turnover.")
-parts: tuple[Component, ...] = (repair, recycle, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (repair, recycle, supply, loss,
+    SharedDraw(pool=pap).named("cytosol_cytosolic_pap_shared_draw"))
 # Optional cytosolic challenges. Add both to expose competition for AMP production.
 start: dict[Stock, Quantity] = {active: 1 * U, pap: 0 * U, ip2: 0 * U, ip: 0 * U}

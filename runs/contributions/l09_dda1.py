@@ -35,7 +35,6 @@ parts: tuple[Component, ...] = (
     DddAssembly(scaffold=cul4a, adaptor=ddd, receptor=cop1, active=active).named("ddd_cop1"),
     JunRecognition(ligase=active, client=client, bound=bound,
                    package=nuclear_donor, tagged=tagged).named("ddd_jun_transfer"),
-    Access(pool=client).named("accessible_jun_access"),
     Access(pool=active).named("ddd_cop1_access"),
     Access(pool=bound).named("ddd_jun_access"),
     synthesis(dda1, 0 * U / T, source="Optional additional DDA1 pulse with finite DET1 and COP1."),

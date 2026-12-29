@@ -54,7 +54,7 @@ class IntegrinTraffic(Component):
 gef = cell.stock(cytosol, "pit_associated_iqsec1", U)
 gdp = cell.stock(cytosol, "arf5_gdp", U)
 gtp = cell.stock(cytosol, "surface_arf5_gtp", U)
-activation = SurfaceExchange(gef=gef, gdp=gdp, gtp=gtp)
+activation = SurfaceExchange(gef=gef, gdp=gdp, gtp=gtp).named("iqsec1_surfaceexchange")
 traffic = IntegrinTraffic(active=gtp, exposed=tail, early=early, internal=internal, sorter=localized)
 supply = synthesis(gef, 0.1 * U / T, source="Net synthesis and recruitment balance loss at one U.")
 loss = degradation(gef, 0.1 / T, source="Assumed 10 T functional lifetime, longer than exchange.")

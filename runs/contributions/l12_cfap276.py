@@ -30,7 +30,7 @@ position = cell.stock(cilium, "b_tubule_cfap276_position", U)
 small = cell.stock(cilium, "unincorporated_cfap276", U)
 scaffold = cell.stock(cilium, "unincorporated_cfap45", U)
 parts: tuple[Component, ...] = (
-    JunctionAssembly(site=position, small=small, scaffold=scaffold, available=anchor),
+    JunctionAssembly(site=position, small=small, scaffold=scaffold, available=anchor).named("cfap276_junctionassembly"),
 )
 # Replace preloaded anchor with components and compare AMP occupancy.
 # Count one CFAP276 in anchor and both AK8-bound states.

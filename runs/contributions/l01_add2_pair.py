@@ -37,7 +37,7 @@ class AdducinTetramer(Component):
 beta = cell.stock(cytosol, "mobile_add2", U)
 pair = cell.stock(cytosol, "add1_add2_pair", U)
 parts: tuple[Component, ...] = (
-    AlphaBetaPair(receptor=alpha, sites=beta, occupied=pair),
+    AlphaBetaPair(receptor=alpha, sites=beta, occupied=pair).named("add2_pair_alphabetapair"),
     Access(pool=alpha).named("mobile_add1_access"),
     Access(pool=pair).named("add1_add2_pair_access"),
     AdducinTetramer(pair=pair, tetramer=available),

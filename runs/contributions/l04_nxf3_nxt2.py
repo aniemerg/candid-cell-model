@@ -26,7 +26,6 @@ carrier = cell.stock(nucleus, "paired_nxf3_nxt2", U)
 arrived = cell.stock(cytosol, "nxf3_nxt2_xpo1_ran", U)
 parts: tuple[Component, ...] = (
     Access(pool=shuttle.free).named("nxf3_partner_access"),
-    Access(pool=testis.free).named("nxt2_partner_access"),
     Access(pool=pair).named("nxf3_nxt2_pair_access"),
     Access(pool=carrier).named("nxf3_nxt2_carrier_access"),
     CapPartner(cap=shuttle.free, partner=testis.free, occupied=pair,

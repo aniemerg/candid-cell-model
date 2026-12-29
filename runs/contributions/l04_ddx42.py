@@ -62,7 +62,7 @@ bound = cell.stock(nucleus, "ddx42_sf3b", U)
 core = cell.stock(nucleus, "additional_u2_core", U)
 assembled = cell.stock(nucleus, "ddx42_u2_intermediate", U)
 route = U2Maturation(helicase=active, sf3b=sf3b, bound=bound, core=core, assembled=assembled,
-                     successor=ddx46, ready=free_u2, atp=atp_c, adp=adp_c, pi=phosphate_c)
+                     successor=ddx46, ready=free_u2, atp=atp_c, adp=adp_c, pi=phosphate_c).named("ddx42_u2maturation")
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0.1 * U / T, source="Effective active DDX42 supply and nuclear entry."),

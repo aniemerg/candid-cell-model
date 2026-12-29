@@ -20,10 +20,10 @@ from runs.contributions.l11_lmtk2 import surface
 from runs.contributions.l12_prkg2 import ApicalMarking, kinase
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l01_dnaja1 import arrived as dormant
 
 
-dormant = cell.stock(cytosol, "cftr_surface_unprimed", U)
 prime = ApicalMarking(kinase=kinase, cyclic=cgmp, free=dormant, marked=surface,
                       atp=atp_c, adp=adp_c).named("cftr_apical_priming")
 parts: tuple[Component, ...] = (prime,)
-start: dict[Stock, Quantity] = {dormant: 0 * U}
+start: dict[Stock, Quantity] = {}

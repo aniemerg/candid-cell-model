@@ -47,7 +47,7 @@ active = cell.stock(cytosol, "apical_active_mast2", U)
 carrier = cell.stock(cytosol, "apical_nhe3", U)
 modified = cell.stock(cytosol, "apical_phospho_nhe3", U)
 route = ApicalExchange(enzyme=active, carrier=carrier, modified=modified,
-                       ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out, atp=atp_c, adp=adp_c)
+                       ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out, atp=atp_c, adp=adp_c).named("mast2_apicalexchange")
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional MAST2 supply pulse."),

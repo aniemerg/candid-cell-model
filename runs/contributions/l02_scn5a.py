@@ -31,7 +31,6 @@ class DiscChannelPulse(Component):
     outside: Stock = reads_amount(U)
     inside: Stock = reads_amount(U)
     limit = parameter(4 * U / T, nonnegative=True)
-    beta_access = share(beta, capacity=limit, grant=proportional)
     disc_access = share(disc, capacity=limit, grant=proportional)
     assembly = parameter(1 / (U * T), nonnegative=True)
     drive = parameter(0 / T, nonnegative=True)

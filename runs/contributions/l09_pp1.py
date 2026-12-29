@@ -7,7 +7,10 @@ adaptor (p37). Borrow the separation of recruitment and disassembly,
 without transferring p37 affinity or treating released PP1 as waste.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions import l09_vcp as v, l09_turnover as p
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -47,8 +50,20 @@ intermediate = cell.stock(cytosol, "sds22_pp1_i3", U)
 engaged = cell.stock(cytosol, "vcp_ubxn2a_spi", U)
 released = cell.stock(cytosol, "released_pp1", U)
 remodel = Disassembly(motor=v.motor, intermediate=intermediate, engaged=engaged,
-                      released=released, atp=atp_c, adp=adp_c)
-parts: tuple[Component, ...] = (p.Access(pool=v.motor).named("vcp_motor_access"), remodel)
+                      released=released, atp=atp_c, adp=adp_c).named("pp1_disassembly")
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (p.Access(pool=v.motor).named("vcp_motor_access"), remodel,
+    SharedDraw(pool=released).named("cytosol_released_pp1_shared_draw"))
 # With an SPI pulse, compare v.extraction.extract.extent at equal attached
 # cargo. Motor plus engaged changes only by v.supply minus v.loss.
 start: dict[Stock, Quantity] = {intermediate: 0 * U, engaged: 0 * U, released: 0 * U}

@@ -12,6 +12,7 @@ from runs.contributions.l11_arf1 import active
 from runs.contributions.l12_osbp import contact
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.contributions.l06_pip5k1c import pi4p as pip
 
 
 class GolgiCountertransport(Component):
@@ -37,8 +38,7 @@ class GolgiCountertransport(Component):
 
 
 sterol = cell.stock(cytosol, "golgi_cholesterol", U)
-pip = cell.stock(cytosol, "golgi_pi4p", U)
 route = GolgiCountertransport(scaffold=contact, arf=active, er=cholesterol, golgi=sterol,
                               er_pip=er_pi4p, golgi_pip=pip)
 parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {sterol: 0 * U, pip: 0 * U}
+start: dict[Stock, Quantity] = {sterol: 0 * U}

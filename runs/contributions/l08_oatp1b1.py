@@ -102,7 +102,10 @@ Count both pigment pools across ABCB6 export and uptake, and one
 opposing bicarbonate per entry. Shared exterior represents sinusoidal
 space in this conditional comparison. No claim of red-cell uptake.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share,
+)
 from runs.contributions.l08_oatp2b1 import outside as dheas_out, dheas
 from runs.contributions.l08_oatp5a1 import external as e1s_out, internal as e1s
 from runs.contributions.l08_mrp2_pigment import blood, cyt, available, plasma
@@ -349,7 +352,18 @@ route = PigmentCapture(sites=surface, external=exported, internal=inside, bi=bic
                       tcdca_bath=tcdca_in, tcdca_acid=tcdca,
                       gcdca_bath=gcdca_in, gcdca_acid=gcdca,
                       tdca_bath=tdca_in, tdca_acid=tdca,
-                      ga_bath=gca_in, ga_acid=gca, ca_bath=ca_in, ca_acid=cholate)
+                      ga_bath=gca_in, ga_acid=gca, ca_bath=ca_in, ca_acid=cholate).named("oatp1b1_pigmentcapture")
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     Access(pool=dheas_out).named("external_dheas_access"),
@@ -369,6 +383,7 @@ parts: tuple[Component, ...] = (
         "103 and 137 h (PMID 29449567) do not calibrate surface T.")),
     synthesis(surface, 0 * U / T, source="Optional hepatic surface pulse."),
     degradation(surface, 0.1 / T, source="Borrow OATP1A2 effective surface residence."),
+    SharedDraw(pool=tcdca).named("cytosol_taurochenodeoxycholate_shared_draw"),
 )
 start: dict[Stock, Quantity] = {
     free_hca: 0 * U, hca_out: 0 * U,

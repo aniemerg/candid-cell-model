@@ -49,4 +49,4 @@ parts: tuple[Component, ...] = (finish, entry)
 # At matched DNAH2 compare DNAH7 delivery across light-chain inputs.
 # Count one DNAH2 and DNAH10 in loaded, assembled, train and each
 # cumulative I1 delivery. Only train also retains a motor and IFT slot.
-start: dict[Stock, Quantity] = {lights: 0 * U, assembled: 0 * U, train: 0 * U}
+start: dict[Stock, Quantity] = {lights: 0 * U, assembled: 0 * U, train: 0 * U, arrived: 0 * U}

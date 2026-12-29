@@ -45,7 +45,7 @@ class GranuleContact(Component):
 
 held, single, tagged, busy, products = (cell.stock(cytosol, key, U) for key in (
     "gyg2_glucan_laforin", "released_laforin", "tagged_laforin", "proteasome_laforin", "laforin_peptides"))
-route = GranuleContact(enzyme=active, site=marked, held=held, malin=ligase, package=donor, tagged=tagged, single=single)
+route = GranuleContact(enzyme=active, site=marked, held=held, malin=ligase, package=donor, tagged=tagged, single=single).named("malin_laforin_granulecontact")
 parts: tuple[Component, ...] = (
     route, Access(pool=held).named("gyg2_laforin_access"),
     Access(pool=active).named("laforin_dimer_access"),

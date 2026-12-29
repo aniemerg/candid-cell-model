@@ -8,7 +8,10 @@ latent CEP290 site becomes available to NPHP5 on uncapping. This
 timing hypothesis does not require direct competition for a binding site.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_spop import Tagging
@@ -100,6 +103,17 @@ ligase, tagged, processing, marked = (cell.stock(cytosol, name, U) for name in (
 route = CapClearance(dock=docked, support=occupied, kinase=kinase, capped=capped, phospho=phospho, marked=marked,
                      available=sites, fragments=fragments, cp110=cp110, cep97=cep97,
                      atp=atp_c, adp=adp_c)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     recruitment,
@@ -112,6 +126,7 @@ parts: tuple[Component, ...] = (
     degradation(mark4, 0.05 / T, source="Borrow TTBK2 lifetime for unbound MARK4."),
     synthesis(kinase, 0.05 * U / T, source="Assume effective supply maintaining 1 U."),
     degradation(kinase, 0.05 / T, source="Assume slow 20 T turnover during docking."),
+    SharedDraw(pool=mark4).named("cytosol_available_mark4_shared_draw"),
 )
 # Supply capped sites separately from already available CEP290. Compare
 # NPHP5 binding and BBS2 entry. Each uncapping frees both partners once.

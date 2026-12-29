@@ -53,7 +53,7 @@ parts: tuple[Component, ...] = (
     IftContact(scaffold=hexamer, partner=free, assembled=motor).named("vcp_ubxn10"),
     IftContact(scaffold=motor, partner=b2, assembled=held).named("ubxn10_ift38"),
     AssistedJoining(core=b1, docked=held, released=motor, complete=slots,
-                    atp=atp_c, adp=adp_c, pi=phosphate_c),
+                    atp=atp_c, adp=adp_c, pi=phosphate_c).named("ubxn10_assistedjoining"),
     Access(pool=motor).named("vcp_ubxn10_access"),
     Access(pool=held).named("ubxn10_ift38_access"),
     Access(pool=b1).named("basal_ift_b1_access"),

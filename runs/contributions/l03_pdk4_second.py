@@ -45,7 +45,7 @@ class SecondMark(Component):
 double = cell.stock(matrix, "pdc_pdha1_phospho_sites_1_2", U)
 parts: tuple[Component, ...] = (
     SecondMark(kinase=pdk4, one=phosphorylated, two=double, donor=atp_m, spent=adp_m,
-               free=pdp1, bound=complex_pool, magnesium=mg, calcium=matrix_calcium, second=pdp2, pi=phosphate),
+               free=pdp1, bound=complex_pool, magnesium=mg, calcium=matrix_calcium, second=pdp2, pi=phosphate).named("pdk4_second_secondmark"),
 )
 # Count double once for PDC but twice for phosphate. Removing one
 # phosphate still leaves E1 unavailable for pyruvate decarboxylation.

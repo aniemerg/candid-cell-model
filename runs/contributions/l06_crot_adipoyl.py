@@ -26,7 +26,6 @@ class AdipoylReturn(CrotReturn):
 
 ester = cell.stock(peroxisome, "adipoylcarnitine", U)
 parts: tuple[Component, ...] = (
-    Access(pool=adipoyl).named("peroxisomal_adipoyl_access"),
     AdipoylTransfer(enzyme=active, octanoyl=adipoyl, carnitine=carnitine, ester=ester, coa=coa),
     AdipoylReturn(enzyme=active, stored=ester, free=coa, carnitine=carnitine, chain=adipoyl),
 )

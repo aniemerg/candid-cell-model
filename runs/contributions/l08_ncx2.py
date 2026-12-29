@@ -25,7 +25,7 @@ class NeuronalExchange(SodiumCalciumExchange):
 
 active = cell.stock(cytosol, "surface_ncx2", U)
 exchange = NeuronalExchange(active=active, na_in=sodium_in, na_out=sodium_out,
-                            ca_in=calcium, ca_out=bath)
+                            ca_in=calcium, ca_out=bath).named("ncx2_neuronalexchange")
 parts: tuple[Component, ...] = (
     exchange,
     synthesis(active, 0 * U / T, source="Optional neuronal surface delivery."),

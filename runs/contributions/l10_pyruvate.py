@@ -61,10 +61,22 @@ dgtp = cell.stock(cytosol, "dgtp", U)
 kinase = PyruvateKinase(donor=pep, product=pyruvate, adp=adp_c, atp=atp_c,
                         sites=active, dgdp=dgdp, dgtp=dgtp)
 access = CytosolicADPAccess(available=adp_c)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     access, kinase,
     synthesis(active, 0.05 * U / T, source="Effective assembly balancing unit site supply."),
     degradation(active, 0.05 / T, source="Borrow PGK1 active lifetime of 20 T."),
+    SharedDraw(pool=dgtp).named("cytosol_dgtp_shared_draw"),
 )
 # Synthetic pulse, no preexisting product in this cohort. Rates above are illustrative.
 start: dict[Stock, Quantity] = {pep: 2 * U, pyruvate: 0 * U, active: 1 * U, dgdp: 0 * U, dgtp: 0 * U}

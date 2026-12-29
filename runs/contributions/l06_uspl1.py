@@ -36,7 +36,7 @@ class DimerExchange(Component):
 active = cell.stock(nucleus, "accessible_uspl1", U)
 dimer = cell.stock(nucleus, "unanchored_sumo3_dimer", U)
 parts: tuple[Component, ...] = (
-    DimerExchange(donor=charged, released=free, monomer=mature, dimer=dimer, enzyme=active),
+    DimerExchange(donor=charged, released=free, monomer=mature, dimer=dimer, enzyme=active).named("uspl1_dimerexchange"),
     Access(pool=mature).named("mature_sumo3_access"),
     synthesis(active, 0 * U / T, source="Optional accessible USPL1 supply."),
     degradation(active, 0.1 / T, source="Match free E1 illustrative 10 T lifetime."),

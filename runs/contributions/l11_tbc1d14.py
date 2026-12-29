@@ -31,7 +31,6 @@ class RecyclingScaffold(Component):
     release = parameter(1 / T, nonnegative=True)
     ceiling = parameter(3 / T, nonnegative=True)
     rab_access = share(rab, capacity=ceiling * rab, grant=proportional)
-    kinase_access = share(kinase, capacity=ceiling * kinase, grant=proportional)
     free_access = share(free, capacity=ceiling * free, grant=proportional)
     docked_access = share(docked, capacity=ceiling * docked, grant=proportional)
     bind = cycle(rate=binding * free * rab,

@@ -49,7 +49,7 @@ inner, adapted, syntenin, alix = stocks = tuple(
 parts: tuple[Component, ...] = (
     Access(pool=inner).named("endosomal_sdc1_access"),
     Access(pool=adapted).named("adapted_sdc1_access"),
-    TailBinding(scaffold=inner, partner=syntenin, assembled=adapted),
+    TailBinding(scaffold=inner, partner=syntenin, assembled=adapted).named("sdc1_mvb_tailbinding"),
     Sorting(outer=surface, inner=inner, adapted=adapted, alix=alix, cargo=internal),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in stocks}

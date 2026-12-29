@@ -39,7 +39,7 @@ engaged, moving, apical = tuple(
 parts: tuple[Component, ...] = (
     ApicalCapture(cargo=pigment.delivered, rab=pigment.rab, adaptor=adaptor, engaged=engaged,
                   motor=motor, moving=moving, tracks=pigment.filament, peripheral=apical,
-                  atp=pigment.atp_c, adp=pigment.adp_c, pi=pigment.phosphate_c),
+                  atp=pigment.atp_c, adp=pigment.adp_c, pi=pigment.phosphate_c).named("myo7a_apicalcapture"),
     ApicalReturn(retained=apical, mobile=pigment.delivered),
     Access(pool=pigment.delivered).named("pigment_adaptor_access"),
     Access(pool=pigment.rab).named("pigment_rab27a_access"),

@@ -44,7 +44,7 @@ class MatrixDecarboxylation(OxidativeDecarboxylation):
 # At fixed pyruvate vary PRDX1. Compare ACSS2 substrate supply
 # with LDH flux. Three pyruvate carbons leave as two plus one.
 parts: tuple[Component, ...] = (
-    MatrixDecarboxylation(substrate=substrate, oxidant=peroxide, product=local, co2=co2),
+    MatrixDecarboxylation(substrate=substrate, oxidant=peroxide, product=local, co2=co2).named("pyruvate_peroxide_matrixdecarboxylation"),
     OxidativeDecarboxylation(substrate=pyruvate, oxidant=cytosolic, product=acetate, co2=gas),
 )
 start: dict[Stock, Quantity] = {}

@@ -90,7 +90,7 @@ loss = 0.693147 / (74.3655 * 6 * T)
 parts: tuple[Component, ...] = (
     TerminalTransfer(waiting=waiting, charged=loaded, carrier=factor, gtp=gtp, spent=spent, ready=ready,
                      pi=phosphate, ternary=ternary, accommodated=accommodated, docked=docked, product=before),
-    FactorExchange(enzyme=tsfm, spent=spent, open_pair=pair, nucleotide=gdp, incoming=gtp, ready=ready),
+    FactorExchange(enzyme=tsfm, spent=spent, open_pair=pair, nucleotide=gdp, incoming=gtp, ready=ready).named("terminal_arg_factorexchange"),
     Access(pool=tsfm).named("tsfm_access"),
     synthesis(tsfm, loss * (1 * U), source="Balance unit free exchange factor."),
     degradation(tsfm, loss, source="Hepatocyte half-life proxy above."),

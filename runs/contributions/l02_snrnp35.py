@@ -7,7 +7,10 @@ order of assembly. Pre-existing complete U11 and paired capacity
 already contain their own 35K. Newly paired particles recycle through
 l04_minor_preb, without extra factor use per message.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions.l01_u12 import u11
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
@@ -33,6 +36,18 @@ partial = cell.stock(nucleus, "minor_u11_lacking_35k", U)
 assembly = MinorCompletion(factor=factor, partial=partial, complete=u11)
 supply = synthesis(factor, 0.01 * U / T, source="Assume supply maintains a free 0.1 U reference.")
 loss = degradation(factor, 0.1 / T, source="Assume mean free lifetime 10 T.")
-parts: tuple[Component, ...] = (assembly, supply, loss)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
+parts: tuple[Component, ...] = (assembly, supply, loss,
+    SharedDraw(pool=factor).named("nucleus_free_snrnp35_shared_draw"))
 # Supply the additional particle pulse alongside l01_u12.u12.
 start: dict[Stock, Quantity] = {factor: 0.1 * U, partial: 0 * U}

@@ -43,7 +43,7 @@ class DropletEsterRelease(SterolEsterRelease):
 active = cell.stock(cytosol, "droplet_active_ldah", U)
 stored = cell.stock(cytosol, "droplet_cholesteryl_oleate", U)
 parts: tuple[Component, ...] = (
-    SterolStorage(contact=rab18, source_pool=ester, stored=stored),
+    SterolStorage(contact=rab18, source_pool=ester, stored=stored).named("ldah_sterolstorage"),
     DropletEsterRelease(active=active, substrate=stored, sterol=cholesterol, fatty=oleate,
                         activity=0.05 / (U * T)),
     synthesis(active, 0 * U / T, source="Optional droplet enzyme pulse."),

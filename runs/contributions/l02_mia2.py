@@ -13,7 +13,10 @@ coated in both adaptor and SAR1A totals. Staged and coated each carry
 one VII protomer and one generic coat slot, only staged still holds
 HSP47, TANGO1 and cTAGE5. One phosphate released per uncoating.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
+    share, spend,
+)
 from runs.contributions.l01_mia3 import occupied, site
 from runs.contributions.l02_col7_export import outbound
 from runs.contributions.l02_hsp47 import active
@@ -82,15 +85,26 @@ ctage = cell.stock(cytosol, "er_ctage5_site", U)
 staged = cell.stock(cytosol, "er_ctage5_tango1_hsp47_col7_coat", U)
 ready = cell.stock(cytosol, "er_sar1a_sec23a_sec24c", U)
 coated = cell.stock(cytosol, "copii_col7_sar1a_sec23a_sec24c", U)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     DualReceptorExit(sec12=gef, gtp=gtp, gdp=gdp, receptor=ctage, cargo=occupied, coat=free, staged=staged,
                      tango=site, hsp=active, carrier=coated, subunit=sec23,
                      adapter=adaptor, switch=sar, inactive=resting, ready=ready,
                      transit=outbound, pi=phosphate_c),
-    Access(pool=gef).named("sec12_exit_site_allocation"),
     Access(pool=ready).named("col7_coat_commitment"),
     Access(pool=sec23).named("sec23a_tango_or_edge"),
     synthesis(ctage, 0.01 * U / T, source=DualReceptorExit.source),
     degradation(ctage, 0.01 / T, source=DualReceptorExit.source),
+    SharedDraw(pool=ctage).named("cytosol_er_ctage5_site_shared_draw"),
 )
 start: dict[Stock, Quantity] = {ctage: 1 * U, staged: 0 * U, ready: 0 * U, coated: 0 * U}

@@ -42,7 +42,7 @@ class Usp20Editing(Deconjugation):
 active = cell.stock(cytosol, "endosomal_usp20", U)
 parts: tuple[Component, ...] = (
     Access(pool=entered).named("entered_adrb2_arrb2_access"),
-    ReceptorSorting(ligase=nedd4, client=entered, donor=donor, marked=tagged, adapter=arrestin, pi=phosphate_c),
+    ReceptorSorting(ligase=nedd4, client=entered, donor=donor, marked=tagged, adapter=arrestin, pi=phosphate_c).named("usp20_receptorsorting"),
     Usp20Editing(enzyme=active, adduct=tagged, peptide=internal, free=released),
     synthesis(active, 0 * U / T, source="Optional endosomal cohort."),
     degradation(active, 0.05 / T, source="Borrow 20 T USP33 lifetime."),

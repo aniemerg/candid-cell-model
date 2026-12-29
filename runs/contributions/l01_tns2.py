@@ -45,7 +45,6 @@ class InsulinDockingSite(Component):
     removal = parameter(1 / (U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(marked, capacity=ceiling * marked, grant=proportional)
-    kinase_access = share(available, capacity=ceiling * available, grant=proportional)
     mark = cycle(rate=marking * kinase * bare * atp,
                  per_cycle=[move(1, bare, marked), move(1, atp, adp)])
     erase = cycle(rate=removal * phosphatase * marked,

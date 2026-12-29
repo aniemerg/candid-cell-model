@@ -46,7 +46,6 @@ parts: tuple[Component, ...] = (
     TipSelection(first=adaptor, second=active, pair=binary).named("ulk4_kinase"),
     TipSelection(first=binary, second=gli2, pair=ternary).named("ulk4_substrate"),
     TipTransfer(ternary=ternary, scaffold=binary, product=marked, atp=atp_c, adp=adp_c),
-    Access(pool=active).named("ciliary_stk36_access"),
     Access(pool=binary).named("ulk4_stk36_access"),
     Access(pool=ternary).named("ulk4_stk36_gli2_access"),
 )

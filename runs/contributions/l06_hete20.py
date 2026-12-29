@@ -50,7 +50,7 @@ parts: tuple[Component, ...] = (
     OmegaHydroxylation(por=er.active, cyp=active, substrate=acid, product=hete,
                        reductant=er.nadph, oxidized=er.nadp, oxygen=er.oxygen),
     TerminalOxidation(enzyme=adh5, alcohol=hete, aldehyde=aldehyde, product=diacid,
-                      donor=nad, spent=nadh),
+                      donor=nad, spent=nadh).named("hete20_terminaloxidation"),
     synthesis(active, 0 * U/T, source="Conditional renal ER P450 maturation."),
     degradation(active, 0.05/T, source="Assume 20 T lifetime versus 1 T turnover."),
 )

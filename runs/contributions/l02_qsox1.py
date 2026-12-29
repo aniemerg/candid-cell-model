@@ -7,7 +7,10 @@ activation step in a human epithelial context. Count only luminal
 activity of the membrane form. Assume rapid oxygen exchange, retained
 FAD, and no peroxide removal in this short window.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount,
+    share,
+)
 from runs.contributions.l03_dystroglycan import cmp, golgi_stock
 from runs.contributions.l06_st6galnac2 import donor
 from runs.contributions.l10_maoa import oxygen
@@ -53,12 +56,24 @@ outside = cell.stock(cytosol, "secreted_glycopeptide_26_sialyl_lacnac", U)
 route = GolgiOxidation(oxidase=oxidase, precursor=precursor, active=active, oxygen=oxygen,
                        peroxide=peroxide, site=processed, capped=capped, donor=donor, released=cmp,
                        outside=outside)
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     route,
     synthesis(oxidase, 0.05 * U / T, source="Assume steady insertion at 1 U."),
     synthesis(precursor, 0 * U / T, source="Optional reduced ST6GAL1 cohort."),
     *(degradation(s, 0.05 / T, source="Borrow Golgi 20 T lifetime from GALNT1.")
       for s in (oxidase, precursor, active)),
+    SharedDraw(pool=precursor).named("cytosol_golgi_reduced_st6gal1_shared_draw"),
 )
 # Compare alpha2,3 vs alpha2,6 secretion with matched reduced ST6GAL1
 # pulses and different QSOX1 availability. Include capped and outside

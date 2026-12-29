@@ -102,6 +102,7 @@ class TefmElongation(Component):
     contact: Stock = reads_amount(U)
     clear: Stock = reads_amount(U)
     barrier: Stock = reads_amount(U)
+    arrested: Stock = reads_amount(U)
     beyond: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     short: Stock = reads_amount(U)
@@ -121,14 +122,22 @@ class TefmElongation(Component):
     traverse = cycle(rate=transit * assisted,
                      per_cycle=[move(1, assisted, contact), form(1, transcript)],
                      publish_extent=True)
+    # R-HSA-9986204. Assume one T to release the arrested complex,
+    # matching MTERF1 residence. Return the still DNA-bound factor
+    # to its own dissociation step. Prevent concurrent occupancy.
+    dissociate = parameter(1 / T, nonnegative=True)
     blocked = cycle(rate=binding * contact * barrier,
-                    per_cycle=[move(1, contact, released), form(1, factor)], publish_extent=True)
+                    per_cycle=[move(1, contact, arrested), spend(1, barrier)], publish_extent=True)
+    release_all = cycle(rate=dissociate * arrested,
+                        per_cycle=[move(1, arrested, released), form(1, factor),
+                                   form(1, barrier)], publish_extent=True)
     bypass = cycle(rate=binding * contact * clear,
                    per_cycle=[move(1, contact, beyond)], publish_extent=True)
     finish = cycle(rate=recovery * beyond,
                    per_cycle=[move(1, beyond, released), form(1, factor)])
 
 
+arrested = cell.stock(matrix, "mterf1_arrested_tefm_polrmt", U)
 contact = cell.stock(matrix, "tefm_polrmt_at_mterf1", U)
 beyond = cell.stock(matrix, "tefm_antisense_rrna_polrmt", U)
 two = cell.stock(matrix, "tfam_lsp_polrmt_tfb2m_two_nt", U)
@@ -149,8 +158,9 @@ parts: tuple[Component, ...] = (
     LightInitiation(atp=atp_m, two=two, closed=closed, five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
-                   short=short, contact=contact, clear=vacant, barrier=roadblock,
+                   short=short, arrested=arrested, contact=contact, clear=vacant, barrier=roadblock,
                    beyond=beyond, transcript=primary),
+    Access(pool=roadblock).named("occupied_mterf1_access"),
     Access(pool=contact).named("tefm_mterf1_access"),
     Access(pool=elongating).named("light_polrmt_access"),
     Access(pool=factor).named("tefm_dimer_access"),
@@ -174,5 +184,7 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, close
 # three further PPi per committed eight-base RNA.
 # At equal entry less bound MTERF1 prolongs TEFM sequestration
 # downstream, reducing dimer availability for subsequent rounds.
-start.update({contact: 0 * U, beyond: 0 * U})
+# Each arrested unit also retains one MTERF1 site and monomer.
+# Slower release reduces available POLRMT for subsequent initiation.
+start.update({arrested: 0 * U, contact: 0 * U, beyond: 0 * U})
 start.update({five: 0 * U, factor: 1 * U, assisted: 0 * U, short: 0 * U})

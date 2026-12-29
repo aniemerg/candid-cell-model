@@ -31,7 +31,6 @@ class LocalPiRecovery(Component):
 active = cell.stock(cytosol, "initiation_patch_mtmr3", U)
 parts: tuple[Component, ...] = (
     LocalPiRecovery(enzyme=active, signal=pi3p, lipid=pi, phosphate=phosphate_c),
-    Access(pool=pi3p).named("initiation_pi3p_access"),
     synthesis(active, 0 * U / T, source="Optional local activity pulse as for MTMR14."),
     degradation(active, 0.1 / T, source="Borrow 10 T patch-associated lifetime."),
 )

@@ -36,7 +36,6 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T UCHL3 lifetime."),
     Tagging(ligase=skp2, donor=nuclear_donor, client=inside, tagged=marked).named("skp2_mark_yap"),
     Access(pool=marked).named("k63_yap_access"),
-    Access(pool=tead).named("yap_tead_partner_access"),
     YapEditing(enzyme=active, adduct=marked, peptide=inside, free=released),
     EnhancedPairing(marked=marked, partner=tead, paired=factor),
 )

@@ -21,6 +21,6 @@ class FragmentRecognition(MatrixContact):
 fragment = cell.stock(cytosol, "exposed_tnc_fragment", U)
 held = cell.stock(cytosol, "tnc_fragment_itga8_itgb1_talin", U)
 parts: tuple[Component, ...] = (
-    FragmentRecognition(receptor=attached, matrix=fragment, bound=held),
+    FragmentRecognition(receptor=attached, matrix=fragment, bound=held).named("tnc_a8_fragmentrecognition"),
 )
 start: dict[Stock, Quantity] = {fragment: 0 * U, held: 0 * U}

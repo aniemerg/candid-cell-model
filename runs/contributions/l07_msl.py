@@ -31,7 +31,6 @@ parts: tuple[Component, ...] = (
     MslAssembly(reader=partners, free=pair.msl, bound=assembled_msl),
     RemodelerAccess(pool=pair.msl).named("msl_pair_access"),
     RemodelerAccess(pool=partners).named("msl_partners_access"),
-    RemodelerAccess(pool=pair.methyl).named("msl_k79_access"),
     pair.Tagging(ligase=assembled_msl, donor=pair.nuclear_donor, client=pair.empty,
                  tagged=pair.tagged).named("intact_msl_k34"),
     pair.Tagging(ligase=assembled_msl, donor=pair.nuclear_donor, client=pair.methyl,

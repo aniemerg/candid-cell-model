@@ -57,8 +57,6 @@ class Transamination(Component):
     acceptor: Stock = reads_amount(U)
     pyr: Stock = reads_amount(U)
     glu: Stock = reads_amount(U)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(acceptor, capacity=limit * acceptor, grant=proportional)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     transfer = cycle(
         rate=activity * active * ala * acceptor,

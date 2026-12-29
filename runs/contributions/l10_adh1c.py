@@ -37,7 +37,7 @@ class RetinoidExchange(Component):
 
 
 active = cell.stock(cytosol, "active_adh1c_gamma1_sites", U)
-route = RetinoidExchange(enzyme=active, alcohol=retinol, aldehyde=retinal, nad=nad, nadh=nadh)
+route = RetinoidExchange(enzyme=active, alcohol=retinol, aldehyde=retinal, nad=nad, nadh=nadh).named("adh1c_retinoidexchange")
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional hepatic enzyme cohort."),

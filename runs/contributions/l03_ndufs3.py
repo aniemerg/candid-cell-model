@@ -41,7 +41,7 @@ factors, two, three, held = (
         "ndufaf3_4_sets", "free_ndufs2", "free_ndufs3", "ndufaf3_4_on_ndufs2_3",
     )
 )
-route = Pairing(factors=factors, two=two, three=three, held=held, product=pair)
+route = Pairing(factors=factors, two=two, three=three, held=held, product=pair).named("ndufs3_pairing")
 # Closed subunit pulse. PMID 29449567 row 2967 hepatocyte half-lives
 # 135.021 and 134.495 h do not resolve unassembled NDUFS3.
 parts: tuple[Component, ...] = (

@@ -37,7 +37,7 @@ class TailExtension(Component):
 
 active = cell.stock(matrix, "active_mtpap_dimer", U)
 short = cell.stock(matrix, "short_tail_mt_co3", U)
-extension = TailExtension(enzyme=active, short=short, long=co3[0], atp=atp_m, ppi=ppi)
+extension = TailExtension(enzyme=active, short=short, long=co3[0], atp=atp_m, ppi=ppi).named("mtpap_tailextension")
 parts: tuple[Component, ...] = (
     extension,
     synthesis(active, 0.05 * U / T, source="Assume balanced import and dimer assembly."),

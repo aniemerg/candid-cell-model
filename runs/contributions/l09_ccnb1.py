@@ -63,7 +63,6 @@ class CyclinRelease(Component):
 docked = cell.stock(cytosol, "apc_cdc20_cdk1_cyclin_b1", U)
 chain = tuple(cell.stock(cytosol, f"cdk1_cyclin_b1_ub_{n}", U) for n in range(1, 5))
 parts: tuple[Component, ...] = (
-    Access(pool=pair).named("ccnb1_cdk1_access"),
     CyclinDocking(ligase=early, opposed=paired, kinase=pair, bound=docked),
     Access(pool=docked).named("cdc20_cyclin_b1_access"),
     *(CyclinCommitment(current=current, modified=product,

@@ -42,7 +42,7 @@ intermediate, partial, piece, bound, opened, once, twice = states = tuple(
     )
 )
 parts: tuple[Component, ...] = (
-    AutoProcessing(precursor=intermediate, product=partial, piece=piece),
+    AutoProcessing(precursor=intermediate, product=partial, piece=piece).named("mmp1_autoprocessing"),
     PartialCollagenase(enzyme=partial, substrate=full.collagen, bound=bound, open_helix=opened,
                         once=once, twice=twice, long=full.long, short=full.short,
                         capture=0.2 / (U * T), off=0.1 / T, unwind=0.1 / T, cut=0.2 / T),

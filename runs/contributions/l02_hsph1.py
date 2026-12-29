@@ -42,7 +42,7 @@ docked = cell.stock(cytosol, "hsph1_apo_hspa8_gr", U)
 parts: tuple[Component, ...] = (
     Access(pool=nef).named("hsph1_access"),
     ReceptorExchange(factor=nef, occupied=early, docked=docked, released=client,
-                     free=hspa8, adp=adp_c, atp=atp_c),
+                     free=hspa8, adp=adp_c, atp=atp_c).named("hsph1_receptorexchange"),
 )
 # Vary DNAJC7 at matched GR and stripped coat inputs. Compare lattice
 # recovery and GR folding. Docked holds one HSPH1, HSPA8 and GR with

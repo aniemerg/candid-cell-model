@@ -35,7 +35,6 @@ class MatrixExchange(Component):
 available = cell.stock(cytosol, "fn_vacant_vegfa165_sites", U)
 parts: tuple[Component, ...] = (
     MatrixExchange(ligand=vegf, available=available, matrix=loaded),
-    Access(pool=vegf).named("external_vegfa165_access"),
     Access(pool=loaded).named("fn_bound_vegfa165_access"),
 )
 start: dict[Stock, Quantity] = {available: 0 * U}

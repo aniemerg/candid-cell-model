@@ -30,7 +30,7 @@ class EndAccess(Component):
 pair = cell.stock(cytosol, "tip_eb3_clip170", U)
 loaded = cell.stock(cytosol, "tip_eb3_clip170_dynactin", U)
 parts: tuple[Component, ...] = (
-    EndAccess(linker=tip.clip, end=eb3),
+    EndAccess(linker=tip.clip, end=eb3).named("clip1_endaccess"),
     AlternativeTip(eb1=eb3, clip=tip.clip, lattice=tip.polymer, pair=pair,
                    scaffold=tip.dynactin, loaded=loaded, motor=tip.dynein,
                    adaptor=tip.bicd2, assembled=tip.active),

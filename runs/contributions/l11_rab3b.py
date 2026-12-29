@@ -35,10 +35,10 @@ inactive, recruited, held = (
     cell.stock(cytosol, name, U) for name in
     ("rab3b_gdp", "dense_core_rab3b_gtp", "dense_core_rab3b_gtp_rph3a")
 )
-access = GranuleAccess(available=mobile, effector=rabphilin)
+access = GranuleAccess(available=mobile, effector=rabphilin).named("rab3b_granuleaccess")
 route = DenseCoreDocking(mobile=mobile, inactive=inactive, donor=gtp, displaced=gdp,
-                         gef=gef, gap=gap, recruited=recruited, pi=phosphate_c, target=docked)
+                         gef=gef, gap=gap, recruited=recruited, pi=phosphate_c, target=docked).named("rab3b_densecoredocking")
 protection = Rab3aResidence(loaded=recruited, rabphilin=rabphilin, held=held,
-                            free=inactive, vesicle=mobile, pi=phosphate_c)
+                            free=inactive, vesicle=mobile, pi=phosphate_c).named("rab3b_rab3aresidence")
 parts: tuple[Component, ...] = (access, route, protection)
 start: dict[Stock, Quantity] = {inactive: 0 * U, recruited: 0 * U, held: 0 * U}

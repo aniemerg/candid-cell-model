@@ -39,5 +39,9 @@ active = cell.stock(cytosol, "er_active_g6pc1", U)
 release = GlucoseRelease(enzyme=active, sugar=g6p, free=glucose, phosphate=pi)
 supply = synthesis(active, 0 * U / T, source="Optional hepatic cohort with no ongoing supply.")
 loss = degradation(active, 0.1 / T, source="Borrow ADPGK mean lifetime of 10 T.")
-parts: tuple[Component, ...] = (release, supply, loss)
+# OPEN DECISION. l07_ncoa2_g6pc translates this enzyme from its own message, and a translated
+# product may not also have an effective supply (runs.protein_turnover.check_owners). The
+# effective supply is therefore left out of the cell, and with it the basal delivery that
+# l07_g6pc_tcf19 set through it. Restoring basal G6PC1 means moving it onto transcription.
+parts: tuple[Component, ...] = (release, loss)
 start: dict[Stock, Quantity] = {active: 0 * U}

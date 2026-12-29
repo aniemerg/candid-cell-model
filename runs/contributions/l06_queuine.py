@@ -30,9 +30,10 @@ class TgtAssembly(Component):
                      publish_extent=True)
 
 
- /^ready = cell/i
 qtrt1 = cell.stock(cytosol, "free_qtrt1", U)
 qtrt2 = cell.stock(cytosol, "free_qtrt2", U)
+
+
 class BaseExchange(Component):
     source = (
         "R03 CPX-6662 Identifiers and Description, one active QTRT1-QTRTD1 "

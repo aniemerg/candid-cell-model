@@ -22,7 +22,7 @@ class K14Transfer(H3Transfer):
 
 active = cell.stock(nucleus, "active_phf7", U)
 marked = cell.stock(nucleus, "h3k14_monoubiquitinated", U)
-route = K14Transfer(ligase=active, charged=charged, site=site, tail=h3, marked=marked)
+route = K14Transfer(ligase=active, charged=charged, site=site, tail=h3, marked=marked).named("phf7_k14transfer")
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Tissue-restricted pulse only."),

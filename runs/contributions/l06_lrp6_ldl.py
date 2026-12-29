@@ -51,6 +51,5 @@ parts: tuple[Component, ...] = (
     LipoproteinEntry(coreceptor=receptor, receptor=surface, particle=ldl, loaded=loaded,
                      pits=pit, returning=returning, internal=internal, delivered=delivered),
     Access(pool=loaded).named("lrp6_ldlr_ldl_access"),
-    Access(pool=receptor).named("free_surface_lrp6_access"),
 )
 start: dict[Stock, Quantity] = {loaded: 0 * U, returning: 0 * U}

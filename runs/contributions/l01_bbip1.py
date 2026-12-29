@@ -31,7 +31,7 @@ class ScaffoldReservation(BbsAddition):
 one, eight, bbip1, pair = states = tuple(cell.stock(cytosol, name, U) for name in
     ("free_bbs1", "free_bbs8", "free_bbip1", "bbs8_bbip1"))
 parts: tuple[Component, ...] = (
-    ScaffoldBinding(first=eight, second=bbip1, pair=pair),
+    ScaffoldBinding(first=eight, second=bbip1, pair=pair).named("bbip1_scaffoldbinding"),
     Access(pool=pair).named("bbs8_bbip1_access"),
     ScaffoldReservation(precursor=pair, incoming=one, product=sets),
 )

@@ -40,7 +40,6 @@ bound = cell.stock(nucleus, "tfam_nrf1_pgc1a_2p_gabp", U)
 parts: tuple[Component, ...] = (
     PartnerChoice(nrf1=nrf1, coactivator=product, gabp=dimer, promoter=promoter, bound=bound, message=message),
     Access(pool=promoter).named("tfam_promoter_access"),
-    Access(pool=product).named("pgc1a_2p_access"),
 )
 # Vary SIRT1 at fixed PPRC1. Count TFAM loci as free plus both
 # occupied forms. Bound coactivator is unavailable to CPT1A.

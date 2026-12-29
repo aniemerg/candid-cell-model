@@ -11,7 +11,10 @@ KPNA3 in the latter two and CAS return. Keep delivered UTP3 in
 the nucleus for this short pulse. Nuclear MPP10 turnover stays
 with the trimer module.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
+    spend,
+)
 from runs.contributions.l05_mpp10 import mpp10
 from runs.contributions import l08_kpna6 as imp, l08_cse1l as ret
 from runs.expression_inventory import cytosol
@@ -44,11 +47,23 @@ factor, chain, pair, adapter, adapted, loaded = (cell.stock(cytosol, name, U) fo
 inside, retained, nuclear, returning = (cell.stock(nucleus, name, U) for name in (
     "utp3_mpp10", "nucleolar_utp3", "free_kpna3", "cas_ran_gtp_kpna3",
 ))
+class SharedDraw(Component):
+    source = (
+        "Default added so competing draws on one pool have a published split: "
+        "proportional grants under two pool turnovers per T. Illustrative "
+        "and replaceable. It binds only when combined demand exceeds it."
+    )
+    pool: Stock = reads_amount(U)
+    ceiling = parameter(2 / T, nonnegative=True)
+    access = share(pool, capacity=ceiling * pool, grant=proportional)
+
+
 parts: tuple[Component, ...] = (
     EscortPair(factor=factor, chain=chain, pair=pair, inside=inside, retained=retained, delivered=mpp10),
     Utp3Transport(adapter=adapter, cargo=pair, pair=adapted, beta=imp.target, loaded=loaded,
                   ran=imp.ran_gtp, complexed=imp.complexed, inside=nuclear, delivered=inside),
     ret.CasReturn(adapter=nuclear, mobile=adapter, bound=returning, **ret.common).named("cas_kpna3"),
+    SharedDraw(pool=retained).named("nucleus_nucleolar_utp3_shared_draw"),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (factor, chain, pair, adapter, adapted, loaded, inside, retained, nuclear, returning)
