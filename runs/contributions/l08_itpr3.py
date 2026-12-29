@@ -28,14 +28,13 @@ class TypeThreeRelease(Ip3Release):
     inhibition = parameter(4 / T, nonnegative=True)
     recovery = parameter(0.5 / T, nonnegative=True)
     _pair = Ip3Release.occupancy * Ip3Release.occupancy
-    _ca = Ip3Release.cytoplasm
     gate = flow(source=Ip3Release.closed, target=Ip3Release.opened,
                 rate=Ip3Release.activation * Ip3Release.closed * _pair * _pair
-                * _ca / (high_affinity + _ca))
+                * Ip3Release.cytoplasm / (high_affinity + Ip3Release.cytoplasm))
     inhibit = flow(source=Ip3Release.opened, target=refractory,
-                   rate=inhibition * Ip3Release.opened * _ca / (low_affinity + _ca))
+                   rate=inhibition * Ip3Release.opened * Ip3Release.cytoplasm / (low_affinity + Ip3Release.cytoplasm))
     reset = flow(source=refractory, target=Ip3Release.closed,
-                 rate=recovery * refractory * low_affinity / (low_affinity + _ca))
+                 rate=recovery * refractory * low_affinity / (low_affinity + Ip3Release.cytoplasm))
 
 
 single, closed, opened, refractory = (
