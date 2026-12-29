@@ -90,6 +90,8 @@ parts: tuple[Component, ...] = (
     # Dimer release and the CITED2 and p300 dock (l07_cited2_ap2) both
     # draw on the occupied site. Its one policy sits here with the owner.
     Access(pool=bound).named("l07b_tgfa_ap2_bound_access"),
+    # The bare dimer here and the DEK-bound dimer (l04_dek_tfap2a) both draw the vacant site.
+    Access(pool=vacant).named("l07b_tgfa_vacant_access"),
     TgfaOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=bound, message=message).named("l07b_tgfa_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l07b_tgfa_message_decay"),
