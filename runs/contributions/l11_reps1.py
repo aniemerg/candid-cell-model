@@ -55,6 +55,8 @@ parts: tuple[Component, ...] = (
     RestingPair(first=reps, second=effector, pair=pair),
     Access(pool=pair).named("reps1_ralbp1_access"),
     Access(pool=protected).named("ralbp1_rala_access"),
+    # REPS1 here and REPS2 in l12b_reps2_rala both draw on free RalBP1.
+    Access(pool=effector).named("free_ralbp1_access"),
     VesicleProtection(pair=pair, reps=reps, effector=effector, ral=active,
                       cargo=mobile, protected=protected, tether=free, locked=locked),
 )
