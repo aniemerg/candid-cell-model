@@ -8,8 +8,9 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l06_cth import cysteine
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_ctns import lumen
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class LysosomalThiolExchange(Component):
@@ -41,7 +42,8 @@ reduced = cell.stock(lysosome, "reduced_protein_thiol_pairs", U)
 parts: tuple[Component, ...] = (
     LysosomalThiolExchange(carrier=active, substrate=cysteine, imported=imported,
                            disulfide=disulfide, reduced=reduced, cystine=lumen),
-    synthesis(active, 0 * U / T, source="Optional lysosomal import cohort."),
+    # Supply enters as the resting form and mTORC1 activates it in l09_mfsd12_t254.
+    Access(pool=active).named("l09_active_mfsd12_access"),
     degradation(active, 0.1 / T, source="Borrow CTNS lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, imported: 0 * U, disulfide: 0 * U, reduced: 0 * U}
