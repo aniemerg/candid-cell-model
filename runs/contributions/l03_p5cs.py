@@ -107,11 +107,10 @@ uptake = PamEntry(precursor=precursor, free=slots, held=held).named("p5cs_pam")
 translocation = MatrixMotor(held=held, free=slots, motor=motor, complexed=bound,
                              imported=active, atp=atp_m, adp=adp_m, pi=phosphate)
 supply = synthesis(precursor, 0.05 * U / T, source="Prior P5CS supply now covers translation and TOM only.")
-loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow versus charging.")
 parts: tuple[Component, ...] = (
-    p5cs, supply, loss, uptake, translocation,
+    p5cs, supply, uptake, translocation,
     synthesis(motor, 0.05 * U / T, source="Assume import balances free motor at unit amount."),
-    degradation(motor, 0.05 / T, source="Borrow P5CS functional lifetime 20 T."),
+    degradation(motor, 0.05 / T, source="Assume motor lifetime of 20 T."),
 )
 # One reducing equivalent per 1 U glutamate pulse. Compare EARS2 direct
 # charging at fixed input with and without P5CS catalytic activity.
