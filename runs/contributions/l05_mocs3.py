@@ -6,7 +6,7 @@ with equal affinity, 1 U half-saturation for either carrier alone. Pool
 persulfide transfer with adenylation and stop at charged MOCS2A.
 Q7Z7A3 (UniProt CTU1 Function) supports CTU1-CTU2 participation.
 Direct handoff and a further ATP to AMP per tRNA are assumptions.
-Start with a closed mcm5U cohort downstream of methylation and supply
+Start with mcm5U plus any incoming ALKBH8 product and supply
 sulfur explicitly. Assume unit catalytic rates per T at unit substrate
 amounts and saturation by carriers for the first reaction."""
 
@@ -56,6 +56,30 @@ class SulfurAllocation(Component):
     )
 
 
+class ThiolaseAssembly(Component):
+    source = (
+        "Q2VPK5, R-HSA-6782264, PMID 19017811. Conserved Ctu1-Ctu2 "
+        "interaction (PMC2291126, fission yeast) motivates one of each "
+        "per active unit. Assume stable binding with 0.1 U/T assembly at "
+        "unit pools to balance existing 0.1/T retirement of intact pairs. "
+        "Lower CTU2 supply limits sulfur transfer and leaves more activated "
+        "URM1 available for protein conjugation."
+    )
+    first: Stock = reads_amount(U)
+    second: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    binding = parameter(0.1 / (U * T), nonnegative=True)
+    assemble = cycle(
+        rate=binding * first * second,
+        per_cycle=[spend(1, first), spend(1, second), form(1, pair)], publish_extent=True,
+    )
+    ceiling = parameter(2 / T, nonnegative=True)
+    first_access = share(first, capacity=ceiling * first, grant=proportional)
+    second_access = share(second, capacity=ceiling * second, grant=proportional)
+
+
+ctu1 = cell.stock(cytosol, "free_ctu1", U)
+ctu2 = cell.stock(cytosol, "free_ctu2", U)
 active = cell.stock(cytosol, "active_mocs3", U)
 ctu = cell.stock(cytosol, "active_ctu1_ctu2", U)
 sulfur = cell.stock(cytosol, "mocs3_donatable_sulfur", U)
@@ -79,14 +103,18 @@ reaction = SulfurAllocation(
     amp=amp,
     ppi=ppi,
 )
-parts: tuple[Component, ...] = (reaction, *(
-    process for enzyme in (active, ctu,) for process in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
-        degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
-    )
-))
+parts: tuple[Component, ...] = (
+    reaction, ThiolaseAssembly(first=ctu1, second=ctu2, pair=ctu),
+    synthesis(active, 0.1 * U / T, source="Balance unit active MOCS3."),
+    *(synthesis(subunit, 0.2 * U / T, source="Balance free loss and CTU assembly at unit pools.")
+      for subunit in (ctu1, ctu2)),
+    *(degradation(enzyme, 0.1 / T, source="Assume 10 T lifetime for free and assembled forms.")
+      for enzyme in (active, ctu, ctu1, ctu2)),
+)
 start: dict[Stock, Quantity] = {
     active: 1 * U,
+    ctu1: 1 * U,
+    ctu2: 1 * U,
     ctu: 1 * U,
     sulfur: 0 * U,
     urm: 1 * U,
