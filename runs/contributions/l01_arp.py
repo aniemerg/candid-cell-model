@@ -12,8 +12,8 @@ from runs.nuclear_inventory import cell
 class SideBinding(Component):
     source = (
         "CPX-2592 Description, GO:0003779. Use filament subunits as a proxy "
-        "for accessible sides, with implicit basal activators and ATP. Assume "
-        "reversible binding without resolving geometry or site exclusion."
+        "for accessible sides, with implicit basal activators. Assume "
+        "reversible binding of competent complexes without resolving geometry or site exclusion."
     )
     polymer: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
