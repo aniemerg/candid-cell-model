@@ -41,6 +41,8 @@ free, scaffold, held, local = (cell.stock(cytosol, label, U) for label in (
 parts: tuple[Component, ...] = (
     GlialContact(receptor=free, sites=rod, occupied=scaffold).named("glial_septin_capture"),
     GlialContact(receptor=scaffold, sites=carrier, occupied=held).named("glial_eaat1_capture"),
+    # TC10-GTP in l02_rhoq_borg4 also draws on free CDC42EP4.
+    Access(pool=free).named("glial_cdc42ep4_access"),
     Access(pool=scaffold).named("cdc42ep4_scaffold_access"),
     Access(pool=carrier).named("mobile_eaat1_access"),
     Access(pool=local).named("perisynaptic_glutamate_access"),
