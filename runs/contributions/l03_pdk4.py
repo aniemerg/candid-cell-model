@@ -22,15 +22,36 @@ from runs.protein_turnover import Synthesis, degradation
 
 
 class PDK4Inhibition(Component):
-    source = "Q16654. Assume 0.3/T initial inactivation at 3 U ATP and 1 U kinase."
+    source = (
+        "Q16654. Assume 0.3/T initial inactivation at 3 U ATP and 1 U kinase. "
+        "Measured feedback, PMID 9405293 (Bowker-Kinley 1998, abstract read; "
+        "the four mammalian PDK isoenzymes compared under one set of "
+        "conditions): NADH alone stimulated PDK1 by 20% and PDK2 by 30%, "
+        "NADH plus acetyl-CoA activated those two nearly 200% and 300%, and "
+        "PDK4 was activated almost 2-fold by NADH with no further rise on "
+        "adding acetyl-CoA. So PDK4 takes gain 1 from NADH and none from "
+        "acetyl-CoA; l03_pdk1 overrides both for PDK1. The paper gives "
+        "percentages, not midpoints, so 1 U half-saturation is assumed for "
+        "each effector. Both are read, not consumed, since the complex "
+        "itself turns them over. This closes the loop: acetyl-CoA and NADH "
+        "made by PDC now switch the kinase on and so switch PDC off."
+    )
     kinase: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
+    reduced: Stock = reads_amount(U)
+    acetyl: Stock = reads_amount(U)
     activity = parameter(0.1 / (U * U * T), nonnegative=True)
+    nadh_gain = parameter(1.0, nonnegative=True)
+    acetyl_gain = parameter(0.0, nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    _reduced = reduced / (half + reduced)
+    _acetyl = acetyl / (half + acetyl)
     inhibit = cycle(
-        rate=activity * kinase * active * atp,
+        rate=activity * kinase * active * atp
+             * (1 + nadh_gain * _reduced + acetyl_gain * _reduced * _acetyl),
         per_cycle=[spend(1, active), spend(1, atp), form(1, inactive), form(1, adp)],
         publish_extent=True,
     )
@@ -124,7 +145,8 @@ acetyl_coa = cell.stock(matrix, "acetyl_coa", U)
 oxaloacetate = cell.stock(matrix, "oxaloacetate", U)
 cs = cell.stock(matrix, "active_citrate_synthase", U)
 citrate = cell.stock(matrix, "citrate", U)
-inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
+inhibition = PDK4Inhibition(kinase=pdk4, active=pdc, inactive=phosphorylated, atp=atp_m,
+                            adp=adp_m, reduced=nadh, acetyl=acetyl_coa)
 intermediate = cell.stock(matrix, "pdc_e1_hydroxyethyl_thdp", U)
 acyl_arm = cell.stock(matrix, "pdc_dlat_acetyldihydrolipoyl", U)
 dithiol = cell.stock(matrix, "pdc_dlat_dihydrolipoyl", U)

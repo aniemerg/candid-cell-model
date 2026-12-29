@@ -5,8 +5,8 @@ site 1. PMID 11485553 supports site 3 specifically for PDK1.
 Track nested site occupancy as a coarse approximation.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l03_pdk4 import PDK4Inhibition, pdc, phosphorylated
+from cellmodel import Component, Quantity, Stock, T, U, parameter
+from runs.contributions.l03_pdk4 import PDK4Inhibition, acetyl_coa, nadh, pdc, phosphorylated
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l03_pdk4_second import SecondMark, double, pdp1, pdp2, complex_pool, mg, matrix_calcium, phosphate
 from runs.contributions.l09_turnover import Access
@@ -19,8 +19,14 @@ class PDK1Inhibition(PDK4Inhibition):
     source = (
         "PDK1 associated with PDC. Borrow PDK4's illustrative 0.3/T "
         "at 3 U ATP and 1 U active kinase. Use shared active PDC "
-        "allocation with SIRT4. Buffer protons."
+        "allocation with SIRT4. Buffer protons. PMID 9405293 measured "
+        "PDK1 stimulated 20% by NADH alone and nearly 200% by NADH with "
+        "acetyl-CoA, so gain 0.2 from NADH and 1.8 more when both are "
+        "saturating, a threefold ceiling. PDK4 keeps its own twofold "
+        "NADH response in l03_pdk4."
     )
+    nadh_gain = parameter(0.2, nonnegative=True)
+    acetyl_gain = parameter(1.8, nonnegative=True)
 
 
 class ThirdMark(SecondMark):
@@ -35,7 +41,8 @@ class ThirdMark(SecondMark):
 
 triple = cell.stock(matrix, "pdc_pdha1_three_phosphates", U)
 active = cell.stock(matrix, "pdc_bound_pdk1", U)
-route = PDK1Inhibition(kinase=active, active=pdc, inactive=phosphorylated, atp=atp_m, adp=adp_m)
+route = PDK1Inhibition(kinase=active, active=pdc, inactive=phosphorylated, atp=atp_m,
+                       adp=adp_m, reduced=nadh, acetyl=acetyl_coa)
 parts: tuple[Component, ...] = (
     route,
     ThirdMark(kinase=active, one=double, two=triple, donor=atp_m, spent=adp_m,
