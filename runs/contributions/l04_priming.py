@@ -17,6 +17,7 @@ one U with a tenfold longer renewal time. No physical time calibration.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
 from runs.contributions import l04_early_activation as early, l10_exchange as energy
+from runs.contributions import l04_gpkow as gpkow
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -33,6 +34,9 @@ class CatalyticPriming(Component):
     phosphate: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
     prp2: Stock = reads_amount(U)
+    cofactor: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
+    relative = parameter(0.5, within=(0, 1))
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     remodeling = parameter(1 / (U * U * T), nonnegative=True)
@@ -47,7 +51,7 @@ class CatalyticPriming(Component):
         rate=early.activation.return_rate * early_stage * dependent, publish_total=True,
     )
     prime = cycle(
-        rate=remodeling * prp2 * waiting * atp,
+        rate=remodeling * prp2 * waiting * atp * (cofactor + relative * modified) / (1 * U),
         per_cycle=[spend(1, waiting), spend(1, atp), form(1, adp), form(1, phosphate), form(1, intermediate)],
         publish_extent=True,
     )
@@ -71,6 +75,7 @@ pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
+    cofactor=gpkow.free, modified=gpkow.marked,
     early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
     intermediate=intermediate, aquarius=aqr, phosphate=phosphate_c,
     atp=energy.atp_c, adp=energy.adp_c,

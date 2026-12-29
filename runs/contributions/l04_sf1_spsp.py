@@ -26,12 +26,11 @@ class SpspModification(Component):
 
 
 class ModifiedCommitment(Component):
-    source = "Match early SF1 capture scale and U2 displacement except for the relative RNA effect."
+    source = "Match early SF1 capture scale and U2AF handoff except for the relative RNA effect."
     marked: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     recognized: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
-    particle: Stock = reads_amount(U)
     joint: Stock = reads_amount(U)
     relative = parameter(0.5, nonnegative=True)
     association = parameter(4 / (U * T), nonnegative=True)
@@ -41,8 +40,8 @@ class ModifiedCommitment(Component):
         per_cycle=[spend(1, marked), move(1, recognized, bound)],
     )
     advance = cycle(
-        rate=recruitment * bound * particle,
-        per_cycle=[move(1, bound, joint), spend(1, particle), form(1, marked)],
+        rate=recruitment * bound * (1 * U),
+        per_cycle=[move(1, bound, joint), form(1, marked)],
         publish_extent=True,
     )
 
@@ -54,9 +53,9 @@ parts: tuple[Component, ...] = (
     SpspModification(enzyme=kinase.enzyme, free=early.sf1, marked=marked,
                      atp=kinase.atp_c, adp=kinase.adp_c),
     early.af.FactorAccess(available=marked).named("phospho_sf1_access"),
-    ModifiedCommitment(marked=marked, occupied=early.u1.actb_u1, recognized=early.af.actb_u2af,
-                       bound=actb, particle=early.af.free_u2, joint=early.af.actb_u2).named("actb_psf1"),
-    ModifiedCommitment(marked=marked, occupied=early.u1.aldh2_u1, recognized=early.af.aldh2_u2af,
-                       bound=aldh2, particle=early.af.free_u2, joint=early.af.aldh2_u2).named("aldh2_psf1"),
+    ModifiedCommitment(marked=marked, occupied=early.u1.actb_u1, recognized=early.actb_initial,
+                       bound=actb, joint=early.af.actb_u2af).named("actb_psf1"),
+    ModifiedCommitment(marked=marked, occupied=early.u1.aldh2_u1, recognized=early.aldh2_initial,
+                       bound=aldh2, joint=early.af.aldh2_u2af).named("aldh2_psf1"),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U, actb: 0 * U, aldh2: 0 * U}
