@@ -12,6 +12,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions import l11_copii as coat, l11_rab11b as motor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -64,7 +65,13 @@ route = RabChoice(active=active, inactive=inactive, pi=phosphate_c, adaptor=adap
 export = coat.Budding(cargo=ready, capacity=coat.free, loaded=loaded,
                       outbound=outbound, arrived=golgi).named("glua2_export")
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=surface).named("glua2_delivery")
-parts: tuple[Component, ...] = (route, export, delivery)
+# The assembled ER receptor pool is now drawn both by the selection here
+# and by the FRRS1L inner-core licensing of l12b_frrs1l_glua, so its
+# policy is added here with its declaration.
+parts: tuple[Component, ...] = (
+    route, export, delivery,
+    Access(pool=er).named("er_glua2_receptor_access"),
+)
 # Compare RAB11B recycling and surface deliveries as PICK1 varies.
 # Count held in both motor and Rab totals and sorting in PICK1 and Rab.
 start: dict[Stock, Quantity] = {
