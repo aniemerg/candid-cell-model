@@ -16,6 +16,7 @@ from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
+from runs.contributions.l07_chd6 import NqoSupply
 from runs.contributions.l07_cpt1a import CptSite, CptPartner
 from runs.contributions.l07_ncoa1 import free
 from runs.contributions.l08_fabp1 import apo
@@ -25,7 +26,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
 
-def responsive_locus(label: str, partner: Stock, product: Stock):
+def responsive_locus(label: str, partner: Stock, product: Stock, supply=None):
     """One inducible hepatic transcript with a single coactivator choice."""
     site, bound, held = nuclear = tuple(cell.stock(nucleus, label + "_" + k, U)
                                          for k in ("ppre", "ppara_rxr", "ppara_coactivated"))
@@ -38,7 +39,8 @@ def responsive_locus(label: str, partner: Stock, product: Stock):
         MNTTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                     available=held, message=message).named(label + "_output"),
         tr.MessageDecay(message=message, inactive=inactive).named(label + "_decay"),
-        tr.Translation(message=message, free=tr.free, engaged=engaged, product=product).named(label + "_chain"),
+        (tr.Translation(message=message, free=tr.free, engaged=engaged, product=product)
+         if supply is None else NqoSupply(supply=supply.produce, message=message)).named(label + "_chain"),
     )
     return rules, {s: 0 * U for s in (*nuclear, *cyt)}, site, message
 
