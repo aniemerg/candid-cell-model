@@ -33,8 +33,6 @@ class NectinLateral(Component):
 
 paired = cell.stock(cytosol, "cis_nectin3_pair", U)
 parts: tuple[Component, ...] = (
-    Access(pool=surface).named("nectin3_surface_access"),
-    Access(pool=opposed).named("opposed_nectin1_access"),
     Access(pool=paired).named("nectin3_cis_access"),
     NectinLateral(mobile=surface, paired=paired, opposite=opposed, contact=tail),
 )
