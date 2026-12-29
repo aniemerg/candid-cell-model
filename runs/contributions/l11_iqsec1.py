@@ -2,12 +2,13 @@
 
 Supply GDP-bound ARF5 with the adhesion pulse. Unoccupied surface tails
 can leave the talin/ICAP1 competition and return via endosomal Commander.
-Include internalized in the beta1 balance alongside tail, blocked and attached.
+Include early and internal in the beta1 balance alongside tail, blocked and attached.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l08_commander import localized
 from runs.contributions.l12_krit1 import tail
+from runs.contributions.l11_vps8 import early, internal
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -41,21 +42,21 @@ class IntegrinTraffic(Component):
     )
     active: Stock = reads_amount(U)
     exposed: Stock = reads_amount(U)
+    early: Stock = reads_amount(U)
     internal: Stock = reads_amount(U)
     sorter: Stock = reads_amount(U)
     uptake = parameter(0.5 / (U * T), nonnegative=True)
     return_rate = parameter(1 / (U * T), nonnegative=True)
-    enter = flow(source=exposed, target=internal, rate=uptake * active * exposed, publish_total=True)
+    enter = flow(source=exposed, target=early, rate=uptake * active * exposed, publish_total=True)
     recycle = flow(source=internal, target=exposed, rate=return_rate * sorter * internal)
 
 
 gef = cell.stock(cytosol, "pit_associated_iqsec1", U)
 gdp = cell.stock(cytosol, "arf5_gdp", U)
 gtp = cell.stock(cytosol, "surface_arf5_gtp", U)
-internal = cell.stock(cytosol, "internalized_beta1_tail", U)
 activation = SurfaceExchange(gef=gef, gdp=gdp, gtp=gtp)
-traffic = IntegrinTraffic(active=gtp, exposed=tail, internal=internal, sorter=localized)
+traffic = IntegrinTraffic(active=gtp, exposed=tail, early=early, internal=internal, sorter=localized)
 supply = synthesis(gef, 0.1 * U / T, source="Net synthesis and recruitment balance loss at one U.")
 loss = degradation(gef, 0.1 / T, source="Assumed 10 T functional lifetime, longer than exchange.")
 parts: tuple[Component, ...] = (activation, traffic, supply, loss)
-start: dict[Stock, Quantity] = {gef: 1 * U, gdp: 0 * U, gtp: 0 * U, internal: 0 * U}
+start: dict[Stock, Quantity] = {gef: 1 * U, gdp: 0 * U, gtp: 0 * U}
