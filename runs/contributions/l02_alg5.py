@@ -11,7 +11,7 @@ from glucose donors. Keep PP-Dol returned by OST separate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
 from runs.contributions.l02_alg11 import m5
-from runs.contributions.l02_alg9 import man6, man9
+from runs.contributions.l02_alg9 import man6, man9, mpdu1
 from runs.contributions.l02_dolichol import dol_p
 from runs.contributions.l02_glycan import udp
 from runs.contributions.l02_ost import donor as mature
@@ -55,7 +55,7 @@ class LuminalDonorUse(Component):
         "and Dol-P-Glc. Model availability at transfer without "
         "assigning flippase activity. Assume half response at 1 U "
         "MPDU1 and 2/(U² T) maximal coefficient, preserving the "
-        "previous unit-input rate. Apply here to ALG3,6,8,10 only. "
+        "previous unit-input rate. ALG9 uses the same response. "
         "Other consumer modules retain implicit reference availability."
     )
     active: Stock = reads_amount(U)
@@ -72,9 +72,9 @@ class LuminalDonorUse(Component):
     )
 
 
-mpdu1, rft1, alg3, alg5, alg6, alg8, alg10 = enzymes = tuple(
+rft1, alg3, alg5, alg6, alg8, alg10 = enzymes = tuple(
     cell.stock(cytosol, "er_active_" + name, U)
-    for name in ("mpdu1", "rft1", "alg3", "alg5", "alg6", "alg8", "alg10")
+    for name in ("rft1", "alg3", "alg5", "alg6", "alg8", "alg10")
 )
 inner5, loaded, inside, first, second = lipids = tuple(
     cell.stock(cytosol, "er_" + name, U)
