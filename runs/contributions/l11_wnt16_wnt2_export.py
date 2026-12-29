@@ -64,3 +64,5 @@ _wnt2_states, _wnt2_parts = _route("wnt2", external_wnt2)
 parts: tuple[Component, ...] = _wnt16_parts + _wnt2_parts
 # Optional ER pulses. No translation of either ligand exists to reuse.
 start: dict[Stock, Quantity] = {s: 0 * U for s in _wnt16_states + _wnt2_states}
+# WLS-bound forms awaiting COPII, named for the TMED5 exit gate in l11_tmed5_wnt.
+ready_wnt16, ready_wnt2 = _wnt16_states[2], _wnt2_states[2]
