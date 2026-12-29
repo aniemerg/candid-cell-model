@@ -85,12 +85,16 @@ parts: tuple[Component, ...] = (
     degradation(sp7, 0.1 / T, source="Assume 10 T free factor lifetime, as for DLX5."),
 )
 messages: dict[str, Stock] = {}
+# Promoter sites by gene, for other occupants such as l02_nap1l2.
+sites: dict[str, Stock] = {}
 for gene, regulator, binding in (("sp7", dlx, OsterixSite), ("ucma", pair, UcmaSite)):
     site, occupied = (cell.stock(nucleus, gene + suffix, U) for suffix in ("_site", "_induced"))
     message, inactive = (cell.stock(cytosol, gene + suffix, U) for suffix in ("_mrna", "_inactive"))
     messages[gene] = message
+    sites[gene] = site
     start.update({s: 0 * U for s in (site, occupied, message, inactive)})
     parts += (
+        Access(pool=site).named("l05_" + gene + "_site_access"),
         binding(free=regulator, vacant=site, bound=occupied, opened=ac.opened,
                 closed=ac.closed).named("l05_" + gene + "_contact"),
         OsteoTemplate(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
