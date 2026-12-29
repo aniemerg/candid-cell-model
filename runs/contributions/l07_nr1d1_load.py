@@ -10,7 +10,8 @@ pools. Binding alone does not transfer phosphate or histone marks.
 At equal first-site occupancy compare absent and 1 U free CREBBP
 with KMT2A and CLOCK present. Loading competes with DBP and allows
 REV-ERBα production and heme-dependent ARNTL repression. Count
-rev.site + rev.active + tandem + loaded once each toward 0.001 U.
+rev.site, rev.active, tandem, loaded, ROR states and autorepressed
+footprints once each toward 0.001 U.
 Both new states hold two dimers, only loaded holds one of each cofactor.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, reads_amount, reads_flow
