@@ -1,5 +1,10 @@
 """Glutamine has first access to ATB0+ in the shared cell.
 
+MAR09591. PMC13188214 SLC6A14 reversal potentials favor three
+Na and one chloride per L-alanine. Extend the Trp affinity class
+to L-alanine based on PMC8637194. Compare ASCT2 exchange and
+AARS1 charging. Assume the same neutral coupling for beta-alanine.
+
 MAR07595. PMC8637194 HEK293 transport indicates high apparent
 affinity for tryptophan. Assume twice the threonine weight and
 the same three-Na neutral mode. Compare WARS1 supply and LAT2
@@ -19,7 +24,7 @@ residual sites, retaining the cationic histidine pulse convention.
 Compare HARS1 charging and Na pump demand at matched histidine supply
 with varied glutamine outside. Per entry count one bath histidine,
 two Na and one chloride transferred to cytosol.
-MAR09601 adds beta-alanine with the same ion coupling. Compare
+MAR09601 adds beta-alanine with neutral cargo coupling. Compare
 HARS1 and CARNS1 as external CNDP1 releases both competing products.
 Count each imported beta-alanine separately from PAT1 influx.
 """
@@ -29,6 +34,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.contributions.l05_cndp1 import beta as beta_out
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l11_lat2 import alanine, outside_ala
 from runs.contributions.l12_upb1 import beta
 from runs.contributions.l05_snat1 import outside
 from runs.contributions.l06_wars1 import trp
@@ -57,6 +63,8 @@ class HistidineEntry(Component):
     ci: Stock = reads_amount(U)
     ao: Stock = reads_amount(U)
     ai: Stock = reads_amount(U)
+    lo: Stock = reads_amount(U)
+    li: Stock = reads_amount(U)
     wo: Stock = reads_amount(U)
     wi: Stock = reads_amount(U)
     to: Stock = reads_amount(U)
@@ -72,11 +80,15 @@ class HistidineEntry(Component):
     _na = no / (1 * U + no)
     # Equal histidine and asparagine occupancy scales as a comparison.
     _capacity = turnover * _residual * _na * _na * co / (1 * U + co)
-    _available = _capacity / (1 + (external + ao + to + 2 * wo) / half + bo / kb)
+    _available = _capacity / (1 + (external + ao + to + 2 * (wo + lo)) / half + bo / kb)
     _base = _available / half
+    ala_entry = cycle(
+        rate=_base * 2 * lo * _na,
+        per_cycle=[move(1, lo, li), move(3, no, ni), move(1, co, ci)], publish_extent=True,
+    )
     beta_entry = cycle(
-        rate=_available * bo / kb,
-        per_cycle=[move(1, bo, bi), move(2, no, ni), move(1, co, ci)], publish_extent=True,
+        rate=_available * bo / kb * _na,
+        per_cycle=[move(1, bo, bi), move(3, no, ni), move(1, co, ci)], publish_extent=True,
     )
     trp_entry = cycle(
         rate=_base * 2 * wo * _na,
@@ -103,7 +115,8 @@ asn_out = cell.stock(cytosol, "outside_asparagine", U)
 parts: tuple[Component, ...] = (
     HistidineEntry(surface=carrier, gln=outside, external=bath, internal=his,
                    bo=beta_out, bi=beta, no=sodium_out, ni=sodium_in, co=chloride_out, ci=chloride_in,
-                   ao=asn_out, ai=asn, to=thr_out, ti=thr, wo=trp_o, wi=trp),
+                   ao=asn_out, ai=asn, to=thr_out, ti=thr, wo=trp_o, wi=trp,
+                   lo=outside_ala, li=alanine),
     Access(pool=beta_out).named("external_beta_alanine_access"),
 )
 start: dict[Stock, Quantity] = {asn_out: 0 * U, trp_o: 0 * U}
