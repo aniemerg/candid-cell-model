@@ -9,7 +9,6 @@ release at fixed PHYH import. CO2 comes from 2-oxoglutarate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions import l06_phyh as ph, l10_pristanate as local
 from runs.contributions.l10_pristanal import hacl1, formyl
-from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -39,6 +38,5 @@ parts: tuple[Component, ...] = (
     PristanalRRelease(enzyme=hacl1, substrate=hydroxy, one=formyl, aldehyde=internal),
     local.LocalOxidation(enzyme=local.active, aldehyde=internal, acid=acid,
                          oxidized=local.nad, reduced=local.nadh).named("pristanal_2r_oxidation"),
-    Access(pool=ph.keto).named("peroxisomal_phyh_keto_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
