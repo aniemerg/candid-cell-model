@@ -71,8 +71,11 @@ marked = cell.stock(nucleus, "cdk4_phosphorylated_rbl1", U)
 # The module, free p107 and E2F4:DP1 keep their sharing policies in
 # l07_smad_rbl1_myc and l07_gmnc.
 parts: tuple[Component, ...] = (
+    # The lumped 0.25/T return is switched off: the PP2A B55 holoenzyme of
+    # l04_phax now owns that dephosphorylation in l06_rbl1_pp2a, so leaving
+    # both would remove the same phosphates twice.
     PocketRelease(d1=d1_cdk4, d2=d2_cdk4, d3=d3_cdk4, module=module, freed=e2f4_dp1,
-                  marked=marked, restored=rbl1, atp=atp_c, adp=adp_c,
+                  marked=marked, restored=rbl1, atp=atp_c, adp=adp_c, removal=0 / T,
                   phosphate=phosphate_c).named("l10_rbl1_cdk4_release"),
     Access(pool=marked).named("l10_rbl1_cdk4_marked_access"),
     degradation(marked, 0.05 / T, source="Retire phosphorylated p107 at the free rate of l07_smad_rbl1_myc."),
