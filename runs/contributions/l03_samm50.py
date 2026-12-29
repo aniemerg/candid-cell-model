@@ -17,7 +17,7 @@ class BarrelInsertion(Component):
     source = (
         "Assume 1 T for capture at unit SAM, insertion and assembly "
         "at unit partner sets, matching TOM transit. A set contains "
-        "all core partners apart from TOMM40 and TOMM20. Ignore oligomer pairing."
+        "one each of TOMM5, TOMM6 and TOMM7. Ignore oligomer pairing."
     )
     sam: Stock = reads_amount(U)
     client: Stock = reads_amount(U)
@@ -28,6 +28,11 @@ class BarrelInsertion(Component):
     # contacts. Count one membrane receptor per newly available
     # PINK1 site. Treat all shared entry sites as receptor-equipped
     # for this pulse, leaving dynamic exchange unresolved.
+    # Q9NS69, human dimer doi:10.1038/s41421-020-00198-2.
+    # Count one TOMM22 per TOMM40. Assume the core forms
+    # before TOMM20 docking and remains stable in this pulse.
+    anchor: Stock = reads_amount(U)
+    core: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     pores: Stock = reads_amount(U)
     binding = parameter(1 / (U * T), nonnegative=True)
@@ -37,8 +42,11 @@ class BarrelInsertion(Component):
     insert = cycle(rate=insertion * bound,
                    per_cycle=[form(1, sam), move(1, bound, barrel)], publish_extent=True)
     completion = parameter(1 / (U * U * T), nonnegative=True)
-    finish = cycle(rate=completion * barrel * partners * receptor,
-                   per_cycle=[move(1, barrel, pores), spend(1, partners), spend(1, receptor)], publish_extent=True)
+    assemble = cycle(rate=completion * barrel * partners * anchor,
+                     per_cycle=[move(1, barrel, core), spend(1, partners), spend(1, anchor)],
+                     publish_extent=True)
+    finish = cycle(rate=binding * core * receptor,
+                   per_cycle=[move(1, core, pores), spend(1, receptor)], publish_extent=True)
 
 
 active, incoming, bound, inserted, rest = (
@@ -51,8 +59,15 @@ active, incoming, bound, inserted, rest = (
 # nondividing hepatocyte half-life for available sites at 10 min/T.
 loss = 0.693147 / (121.225 * 6 * T)
 tomm20 = cell.stock(cytosol, "membrane_tomm20_unpaired", U)
+anchor = cell.stock(cytosol, "membrane_tomm22_unpaired", U)
+core = cell.stock(cytosol, "tom_core_awaiting_tomm20", U)
+# PMID 29449567 Data 2 row 4993. Average human nondividing
+# hepatocyte total half-lives in h as free TOMM22 proxy, 10 min/T.
+anchor_loss = 0.693147 / (((119.408 + 110.591) / 2) * 6 * T)
 parts: tuple[Component, ...] = (
-    BarrelInsertion(sam=active, client=incoming, bound=bound, barrel=inserted, partners=rest, receptor=tomm20, pores=free),
+    Access(pool=anchor).named("tomm22_access"),
+    degradation(anchor, anchor_loss, source="Unpaired receptor loss during this closed supply pulse."),
+    BarrelInsertion(anchor=anchor, core=core, sam=active, client=incoming, bound=bound, barrel=inserted, partners=rest, receptor=tomm20, pores=free),
     Access(pool=active).named("samm50_access"),
     synthesis(active, loss * (1 * U), source="Balance one assumed U of free sites."),
     degradation(active, loss, source="MTX1 proxy. Bound sites protected."),
@@ -65,3 +80,6 @@ start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0 * U, bound: 0 * U, in
 # The standing pool already carries TOMM20. Total hepatocyte copies
 # (Niu PMID 35579278) cannot specify unpaired receptor.
 start[tomm20] = 1 * U
+# Limit anchor at fixed TOMM20. Count anchor in free, lost,
+# core and completed sites including those stalled with PINK1.
+start.update({anchor: 1 * U, core: 0 * U})
