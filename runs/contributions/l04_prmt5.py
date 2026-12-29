@@ -5,16 +5,20 @@ active CLNS1A-PRMT5 complexes in cytosol. Rapid exchange lets this route
 draw on the shared nuclear SAM pool. Count two separate SAM transfers
 to one representative SmD1 arginine. Human pICln complex studies
 (PMID 11747828) support enhanced SMN association after dimethylation.
-Allow slower basal assembly from untreated material. Assume other Sm
-proteins, U1 RNA, SMN and import available. Count only extra U1 furnished
-by a closed precursor pulse one tenth the preassembled U1 cohort.
+R-HSA-191790. Count one prepared Sm allotment per tracked SmD1.
+Supply other Sm proteins implicitly. Both forms now occupy the same
+finite SMN slots as preprocessed Sm sets. A supplied U1 RNA and ATP
+are required by l01_smn before import. Compare 0 vs 1 U active PRMT5
+at matched U1 RNA input, tracking prepared Sm waiting for SMN and U1
+delivery. Each load removes one allotment and one free complex, and
+only the existing assembly step releases SMN.
 
 Assume turnover of the active methylosome over 10 T. Each methyl step
 runs at 1/T at one U enzyme and four U SAM before competition. The twofold
 assembly preference is illustrative, without a measured kinetic ratio.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
-from runs.contributions import l04_u1 as u1, l07_kmt2a as pool
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions import l01_smn as smn, l07_kmt2a as pool
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -36,23 +40,29 @@ class SmTransfer(Component):
 
 
 class U1Supply(Component):
-    source = "PMID 11747828. Lump SMN handoff, assembly and nuclear arrival."
+    source = "PMID 11747828. Faster SMN capture of symmetric dimethylarginine."
     plain: Stock = reads_amount(U)
     modified: Stock = reads_amount(U)
-    particle: Stock = reads_amount(U)
+    available: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     allocation = share(plain, capacity=ceiling * plain, grant=proportional)
-    basal = parameter(0.5 / T, nonnegative=True)
-    favored = parameter(1 / T, nonnegative=True)
-    direct = flow(source=plain, target=particle, rate=basal * plain, publish_total=True)
-    assisted = flow(source=modified, target=particle, rate=favored * modified, publish_total=True)
+    # Preserve nominal 0.5 and 1 per T hazards at 0.25 U free SMN.
+    basal = parameter(2 / (U * T), nonnegative=True)
+    favored = parameter(4 / (U * T), nonnegative=True)
+    direct = cycle(rate=basal * plain * available,
+                   per_cycle=[spend(1, plain), spend(1, available), form(1, loaded)],
+                   publish_extent=True)
+    assisted = cycle(rate=favored * modified * available,
+                     per_cycle=[spend(1, modified), spend(1, available), form(1, loaded)],
+                     publish_extent=True)
 
 
 enzyme = cell.stock(cytosol, "active_clns1a_prmt5", U)
 plain = cell.stock(cytosol, "u1_smd1_unmodified", U)
 mono = cell.stock(cytosol, "u1_smd1_mma", U)
 di = cell.stock(cytosol, "u1_smd1_sdma", U)
-assembly = U1Supply(plain=plain, modified=di, particle=u1.free_u1)
+assembly = U1Supply(plain=plain, modified=di, available=smn.smn, loaded=smn.loaded)
 parts: tuple[Component, ...] = (
     assembly,
     synthesis(enzyme, 0.1 * U / T, source="Effective cytosolic methylosome assembly."),
