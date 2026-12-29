@@ -1,27 +1,68 @@
-"""From an author worktree, merge its tip into the shared worktree and run the cell."""
+"""Merge a local author tip in isolation. Advance the runnable branch only on success.
 
+Run from the author worktree with the destination worktree as the argument.
+The shared application and changed tests run on the merged tree, even when
+several authors started from the same commit. Only integration is serialized.
+"""
+import argparse
 import fcntl
+import os
 from pathlib import Path
 import subprocess
-import sys
+import tempfile
 
 
-def main() -> None:
-    source = Path(__file__).resolve().parents[1]
-    target = Path(sys.argv[1]).resolve()
-    tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
-    # Serialize authors sharing one destination. The lock is released on exit.
-    with (target / ".venv" / "integration.lock").open("a") as lock:
+def git(root: Path, *args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+
+def check(tree: Path, python: Path, previous: str) -> None:
+    env = dict(os.environ, PYTHONPATH=str(tree / "src"))
+    changed = git(tree, "diff", "--name-only", "--diff-filter=ACMR", previous, "HEAD")
+    tests = {p for p in changed.splitlines() if p.startswith("tests/test_") and p.endswith(".py")}
+    tests.add("tests/test_shared_intervals.py")
+    # This test executes the whole composition, carries all stocks to the next
+    # interval and checks two different trajectories after the same restart.
+    subprocess.run([str(python), "-B", "-m", "pytest", "-q", *sorted(tests)],
+                   cwd=tree, env=env, check=True)
+
+
+def integrate(source: Path, target: Path) -> None:
+    if source == target or git(source, "rev-parse", "--path-format=absolute", "--git-common-dir") != git(
+        target, "rev-parse", "--path-format=absolute", "--git-common-dir"
+    ):
+        raise ValueError("Use separate worktrees of the same repository.")
+    tip = git(source, "rev-parse", "HEAD")
+    python = target / ".venv/bin/python"
+    with (target / ".venv/integration.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        python = str(target / ".venv" / "bin" / "python")
-        subprocess.run(["git", "merge", "--no-ff", "--no-edit", tip], cwd=target, check=True)
-        subprocess.run([python, "-B", "-m", "runs.shared_cell"], cwd=target, check=True)
-        paths = sorted(p.name for p in (target / "tests").glob("test_*.py")
-                       if p.stem.startswith(("test_shared_", "test_prc2_", "test_ezh1",
-                                             "test_methylation", "test_acetylation", "test_accessibility")))
-        subprocess.run([python, "-B", "-m", "pytest", "-q", *("tests/" + p for p in paths)],
-                       cwd=target, check=True)
+        base = git(target, "rev-parse", "HEAD")
+        if git(target, "merge-base", tip, base) == tip:
+            print("Already integrated", tip)
+            return
+        if git(target, "status", "--porcelain", "--untracked-files=no"):
+            raise RuntimeError("Shared tracked files are being edited. Retry after the edit.")
+        merged = subprocess.run(["git", "merge-tree", "--write-tree", base, tip],
+                                cwd=target, capture_output=True, text=True)
+        if merged.returncode:
+            raise RuntimeError(merged.stdout + merged.stderr + "\nResolve in the author worktree.")
+        candidate = git(target, "commit-tree", merged.stdout.splitlines()[0], "-p", base, "-p", tip,
+                        "-m", f"Integrate {git(source, 'show', '-s', '--format=%s', tip)}")
+        with tempfile.TemporaryDirectory(prefix="shared-cell-") as temp:
+            tree = Path(temp) / "candidate"
+            git(target, "worktree", "add", "--quiet", "--detach", str(tree), candidate)
+            try:
+                check(tree, python, base)
+            finally:
+                git(target, "worktree", "remove", str(tree))
+        if git(target, "rev-parse", "HEAD") != base:
+            raise RuntimeError("Shared tip moved during the run. Retry against its new tip.")
+        print(git(target, "merge", "--ff-only", candidate))
+        print("Integrated", tip, "as", candidate)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    integrate(Path(git(Path.cwd(), "rev-parse", "--show-toplevel")), args.target.resolve())
