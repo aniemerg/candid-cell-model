@@ -77,5 +77,10 @@ parts: tuple[Component, ...] = (
     synthesis(cofactor, 0 * U / T, source="Optional ER-associated DNAJA1 supply."),
     degradation(cofactor, 0.05 / T, source="Borrow free HSPA8 lifetime."),
     SharedDraw(pool=arrived).named("cytosol_cftr_surface_unprimed_shared_draw"),
+    # The immature pool is now spent by chaperone capture above and by
+    # commitment to ERAD in l08_cftr_erad, the failed folding this module
+    # leaves out, so the two draws need one published split. Declared
+    # here with the stock; no import of that module is added.
+    SharedDraw(pool=client).named("cytosol_cftr_er_immature_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cofactor, *cohort)}
