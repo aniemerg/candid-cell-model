@@ -11,6 +11,7 @@ an entire primer or a prediction of genome replication.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_rrm1 import datp
 from runs.contributions.l05_dtd1 import ppi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c
 from runs.nuclear_inventory import cell, nucleus
 
@@ -57,7 +58,10 @@ primed = cell.stock(nucleus, "rna_primed_sites", U)
 handed = cell.stock(nucleus, "hybrid_primers_handed_off", U)
 reaction = Primosome(available=active, site=site, bound=bound, primed=primed, handed=handed,
                       ribo=atp_c, deoxy=datp, released=ppi)
-parts: tuple[Component, ...] = (reaction,)
+# Correct handoff here and the 2-oxo-dATP misincorporation in
+# l05b_nudt1_oxo_datp both draw on the RNA-primed sites, so this pool
+# needs one policy, kept with its owner.
+parts: tuple[Component, ...] = (reaction, Access(pool=primed).named("rna_primed_site_access"))
 # Closed preassembled enzyme sets over a short pulse. Assume capture twice
 # as fast as each subsequent step at unit inputs. No cycling sites initially.
 start: dict[Stock, Quantity] = {
