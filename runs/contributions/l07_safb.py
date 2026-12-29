@@ -4,8 +4,8 @@ R-HSA-4085347, PMID 21527249. Track K231 and K294 separately in
 either order. Assume independent PIAS1 modification, SENP1 removal
 and maximal HDAC3 recruitment only after both sites are marked.
 Omit residual binding rather than infer a measured threshold. Select
-SUMO1-compatible UBC9 and the phospho-SMRT-HDAC3 subset. No SUMO2/3
-or direct regulation of a specific promoter. Assume protection from
+SUMO1-compatible UBC9 and the phospho-SMRT-HDAC3 subset. See l07_safb_paralogs for SUMO2/3. No
+direct regulation of a specific promoter. Assume protection from
 editing and PP4 while bound, retaining bulk catalytic activity.
 
 With 0.1 U active HDAC3 compare 0 and 0.5 U scaffold. Follow PIAS1
