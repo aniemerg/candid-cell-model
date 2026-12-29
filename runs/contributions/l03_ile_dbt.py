@@ -1,0 +1,51 @@
+"""Human-GEM MAR06420 P11182. Use BCAT2 O15382 to supply
+(3S)-3-methyl-2-oxopentanoate from L-isoleucine and form the
+(2S)-2-methylbutyryl arm in TPP-loaded BCKDH. l03_bcat2 returns
+PMP to PLP with oxoglutarate. The l03_bckdha DLD cycle recovers
+the same resting sites from reduced DBT after transfer.
+"""
+
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l03_bcat2 import plp, pmp
+from runs.contributions.l03_bckdha import active, spent, coa, co2
+from runs.contributions.l03_m1g9 import amino
+from runs.contributions.l11_acadsb import precursor
+from runs.expression_inventory import matrix
+from runs.nuclear_inventory import cell
+
+
+class IleToBranchedEster(Component):
+    source = (
+        "Approximate isoleucine by the valine arm: one T for each "
+        "initial transfer and decarboxylation and half T for DBT "
+        "thiolysis at unit partners. No separate E3 or PLP pool."
+    )
+    plp: Stock = reads_amount(U)
+    pmp: Stock = reads_amount(U)
+    amino: Stock = reads_amount(U)
+    keto: Stock = reads_amount(U)
+    unit: Stock = reads_amount(U)
+    acyl: Stock = reads_amount(U)
+    dithiol: Stock = reads_amount(U)
+    gas: Stock = reads_amount(U)
+    coa: Stock = reads_amount(U)
+    ester: Stock = reads_amount(U)
+    k = parameter(1 / (U * T), nonnegative=True)
+    e2 = parameter(2 / (U * T), nonnegative=True)
+    accept = cycle(rate=k * plp * amino,
+                   per_cycle=[move(1, plp, pmp), move(1, amino, keto)], publish_extent=True)
+    oxidize = cycle(rate=k * unit * keto,
+                    per_cycle=[move(1, unit, acyl), spend(1, keto), form(1, gas)], publish_extent=True)
+    transfer = cycle(rate=e2 * acyl * coa,
+                     per_cycle=[move(1, acyl, dithiol), move(1, coa, ester)], publish_extent=True)
+
+
+keto = cell.stock(matrix, "s_3_methyl_2_oxopentanoate", U)
+acyl = cell.stock(matrix, "bckdh_s_2_methylbutyryl_dihydrolipoyl", U)
+route = IleToBranchedEster(plp=plp, pmp=pmp, amino=amino, keto=keto, unit=active,
+                          acyl=acyl, dithiol=spent, gas=co2, coa=coa, ester=precursor)
+parts: tuple[Component, ...] = (route,)
+# At equal Ile compare IARS2 access with and without transamination.
+# Each C6 diverted reaches C5 plus CO2. Acyl remaining plus transfer
+# extent counts CO2 made even if CoA is limiting.
+start: dict[Stock, Quantity] = {keto: 0 * U, acyl: 0 * U}
