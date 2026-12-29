@@ -80,6 +80,9 @@ parts: tuple[Component, ...] = (
     *(synthesis(s, 0.1 * U / T, source="Assume replacement at 1 U idle protein.") for s in enzymes),
     *(degradation(s, 0.1 / T, source="Assume 10 T lifetime. Thioesters protected.") for s in enzymes),
     Access(pool=uba5).named("uba5_access"), Access(pool=ufc1).named("ufc1_access"),
+    # Owner policies for pools that l06_ufsp1 also draws on: free UFM1
+    # loss beside E1 loading, and the Lys122 lock beside ligase transfer.
+    Access(pool=ufm1).named("free_ufm1_access"), Access(pool=charged).named("ufc1_ufm1_access"),
 )
 # Optional mature modifier pulse against unit enzyme and 60S supplies.
 start: dict[Stock, Quantity] = {
