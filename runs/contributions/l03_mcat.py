@@ -7,6 +7,7 @@ Changing the donor pulse at fixed carrier tests supply for condensation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_pdk4 import coa
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -31,6 +32,16 @@ class MatrixMalonylTransfer(Component):
         per_cycle=[spend(1, donor), spend(1, free), form(1, malonyl), form(1, released)],
         publish_extent=True,
     )
+    # Human-GEM 2.2.0 MAR01517 permits reverse transfer. Use a symmetric
+    # dilute comparison (unknown equilibrium), with matched 1 U pools.
+    # Raising free CoA then opposes OXSM supply while preserving both
+    # free + loaded ACP and CoA + malonyl-CoA across these transfers.
+    back = parameter(1 / (U * U * T), nonnegative=True)
+    unload = cycle(
+        rate=back * enzyme * malonyl * released,
+        per_cycle=[spend(1, malonyl), spend(1, released), form(1, donor), form(1, free)],
+        publish_extent=True,
+    )
 
 
 active = cell.stock(matrix, "active_mcat", U)
@@ -38,8 +49,13 @@ donor = cell.stock(matrix, "malonyl_coa", U)
 free = cell.stock(matrix, "free_holo_acp", U)
 malonyl = cell.stock(matrix, "malonyl_acp", U)
 transfer = MatrixMalonylTransfer(enzyme=active, donor=donor, free=free, malonyl=malonyl, released=coa)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady processed MCAT supply at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime, slow relative to loading.")
-parts: tuple[Component, ...] = (transfer, supply, loss)
+# PMID 29449567 Data 2 row 2582, nondividing human hepatocytes.
+# Whole-protein proxy with a local illustrative 10 min/T clock.
+decay = 0.693147 / (((66.609 + 72.616) / 2) * 6 * T)
+supply = synthesis(active, decay * (1 * U), source="Balance processed MCAT at assumed 1 U.")
+loss = degradation(active, decay, source="Use mean hepatocyte half-life for active MCAT.")
+parts: tuple[Component, ...] = (
+    transfer, supply, loss, Access(pool=malonyl).named("matrix_malonyl_acp_access"),
+)
 # Reference condition has no added malonyl-CoA. No background abundance inferred.
 start: dict[Stock, Quantity] = {active: 1 * U, donor: 0 * U, free: 1 * U, malonyl: 0 * U}
