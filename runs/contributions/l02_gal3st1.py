@@ -64,7 +64,7 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.02 / T, source="Borrow l12_osbp SGMS1 lifetime of 50 T.")
       for s in (gal3st1, tpst2)),
 )
-# Pulse ER client and vary GalCer. PAP equals sulfatide plus modified cargo.
+# Pulse ER client and vary GalCer. Include GAL3ST4 and other transfers in PAP yield.
 # No added cargo by default. Donor and enzyme amounts are illustrative.
 start: dict[Stock, Quantity] = {
     paps: 1 * U, pap: 0 * U, gal3st1: 1 * U, tpst2: 1 * U, galcer: 0 * U, sulfatide: 0 * U,
