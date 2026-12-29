@@ -7,12 +7,29 @@ ULK complex per recruited ATG14–Beclin–VPS34 patch as an effective unit,
 without assigning a unique oligomeric state.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions import l09_ulk as u, l09_turnover as p
 from runs.contributions.l09_phagophore import cargo
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+
+
+class SurfaceExchange(Component):
+    source = (
+        "R-HSA-5679239 and PMID 24013547, mammalian live imaging of "
+        "ULK association with ER omegasomes. Restrict to ER-derived "
+        "patches. Assume excess membrane, effective 1 T targeting "
+        "matching unit-input priming and 2 T unbound residence. "
+        "Only soluble complex remains available for NEDD4L."
+    )
+    soluble: Stock = reads_amount(U)
+    surface: Stock = reads_amount(U)
+    arrival = parameter(1 / T, nonnegative=True)
+    departure = parameter(0.5 / T, nonnegative=True)
+    target_er = flow(source=soluble, target=surface, rate=arrival * soluble)
+    return_free = flow(source=surface, target=soluble, rate=departure * surface)
 
 
 class Patch(Component):
@@ -27,6 +44,7 @@ class Patch(Component):
     primed: Stock = reads_amount(U)
     recruited: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     pi3p: Stock = reads_amount(U)
     incorporated: Stock = reads_amount(U)
@@ -49,20 +67,28 @@ class Patch(Component):
     load = cycle(
         rate=loading * recruited * pi3p * client,
         per_cycle=[spend(1, recruited), spend(1, pi3p), spend(1, client),
-                   form(1, scaffold), form(1, site), form(1, incorporated), form(1, clustered)],
+                   form(1, scaffold), form(1, site), form(1, phosphate), form(1, incorporated), form(1, clustered)],
         publish_extent=True,
     )
 
 
+# Cytosolic leaflet, with no entry into the ER lumen. Include both
+# surface and recruited stocks in the ULK balance. Priming phosphate
+# returns on patch recycling, independently of lipid incorporation.
+surface = cell.stock(cytosol, "er_face_active_ulk1_complex", U)
 recruited = cell.stock(cytosol, "scaffold_bound_pi3kc3_c1", U)
 pi = cell.stock(cytosol, "initiation_patch_pi", U)
 pi3p = cell.stock(cytosol, "initiation_patch_pi3p", U)
 incorporated = cell.stock(cytosol, "loaded_membrane_pi3p", U)
-patch = Patch(scaffold=u.kinase, primed=u.primed, recruited=recruited, site=u.site,
+patch = Patch(scaffold=surface, phosphate=phosphate_c, primed=u.primed, recruited=recruited, site=u.site,
               pi=pi, pi3p=pi3p, incorporated=incorporated, client=u.client, clustered=cargo,
               atp=atp_c, adp=adp_c)
 # Only free scaffold enters the NEDD4L route. The finite preassembled site
 # cohort has no replenishment during the pulse. PI + PI3P + incorporated
 # stays fixed when comparing association rates at equal initial lipid.
-parts: tuple[Component, ...] = (p.Access(pool=u.kinase).named("ulk_access"), patch)
-start: dict[Stock, Quantity] = {recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
+parts: tuple[Component, ...] = (
+    p.Access(pool=u.kinase).named("ulk_access"),
+    p.Access(pool=surface).named("er_ulk_access"),
+    SurfaceExchange(soluble=u.kinase, surface=surface), patch,
+)
+start: dict[Stock, Quantity] = {surface: 0 * U, recruited: 0 * U, pi: 0 * U, pi3p: 0 * U, incorporated: 0 * U}
