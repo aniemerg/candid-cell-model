@@ -26,6 +26,14 @@ class MatrixPyrimidineSupply(Component):
         "and a shared 2/T cytosolic CTP ceiling. No transcript identity."
     )
     carrier: Stock = reads_amount(U)
+    # P52815, PMID 22003127. Free human MRPL12 binds POLRMT
+    # and stimulates transcription in vitro. Test that effect at
+    # extension alone, without assigning it to ribosome-bound L12.
+    # Assume one contact, 1 T encounter at unit concentration,
+    # 2 T residence and a hypothetical twofold enhancement while
+    # occupied. Neither the stoichiometry nor rate ratio is fitted.
+    accessory: Stock = reads_amount(U)
+    stimulated: Stock = reads_amount(U)
     polymerase: Stock = reads_amount(U)
     outside_ctp: Stock = reads_amount(U)
     inside_ctp: Stock = reads_amount(U)
@@ -44,8 +52,14 @@ class MatrixPyrimidineSupply(Component):
                    form(1, inside_ctp), form(1, outside_cmp)],
         publish_extent=True,
     )
+    on = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    occupancy = cycle(rate=on * accessory * polymerase,
+                      per_cycle=[spend(1, accessory), spend(1, polymerase), form(1, stimulated)])
+    release = cycle(rate=off * stimulated,
+                    per_cycle=[spend(1, stimulated), form(1, accessory), form(1, polymerase)])
     add = cycle(
-        rate=activity * polymerase * inside_ctp * ends,
+        rate=activity * (polymerase + 2 * stimulated) * inside_ctp * ends,
         per_cycle=[spend(1, inside_ctp), spend(1, ends), form(1, extended), form(1, diphosphate)],
         publish_extent=True,
     )
@@ -58,7 +72,13 @@ cmp_m = cell.stock(matrix, "cmp", U)
 cmp_c = cell.stock(cytosol, "cmp", U)
 ends = cell.stock(matrix, "rna_ends_awaiting_c", U)
 extended = cell.stock(matrix, "rna_ends_plus_c", U)
-route = MatrixPyrimidineSupply(carrier=active, polymerase=polrmt, outside_ctp=ctp,
+# At fixed CTP and free promoter, pulse nonribosomal MRPL12.
+# Complex retains one POLRMT away from LSP initiation and
+# free enzyme decay. Access for POLRMT is in l03_lsp.
+mrpl12 = cell.stock(matrix, "nonribosomal_mrpl12", U)
+occupied = cell.stock(matrix, "polrmt_mrpl12", U)
+route = MatrixPyrimidineSupply(accessory=mrpl12, stimulated=occupied,
+                               carrier=active, polymerase=polrmt, outside_ctp=ctp,
                                inside_ctp=ctp_m, outside_cmp=cmp_c, inside_cmp=cmp_m,
                                ends=ends, extended=extended, diphosphate=ppi)
 
@@ -115,3 +135,4 @@ start: dict[Stock, Quantity] = {
     cmp_c: 0 * U, ends: 1 * U, extended: 0 * U,
     nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U,
 }
+start.update({mrpl12: 0 * U, occupied: 0 * U})
