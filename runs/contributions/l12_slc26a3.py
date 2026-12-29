@@ -9,6 +9,7 @@ on both sides. Both internal substrates reuse existing allocations.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l02_slc4a7 import outside
 from runs.contributions.l06_slc6a14 import chloride_in, chloride_out
 from runs.contributions.l11_aqp6 import bicarbonate
 from runs.expression_inventory import cytosol
@@ -39,11 +40,10 @@ class ChlorideExchange(Component):
 
 
 carrier = cell.stock(cytosol, "surface_slc26a3", U)
-outside = cell.stock(cytosol, "bicarbonate_outside", U)
 exchange = ChlorideExchange(carrier=carrier, ci=chloride_in, co=chloride_out, bi=bicarbonate, bo=outside)
 parts: tuple[Component, ...] = (
     exchange,
     synthesis(carrier, 0 * U / T, source="Optional surface pulse, no replenishment assumed."),
     degradation(carrier, 0.1 / T, source="Borrow SLC6A14 10 T surface lifetime."),
 )
-start: dict[Stock, Quantity] = {carrier: 0 * U, outside: 0 * U}
+start: dict[Stock, Quantity] = {carrier: 0 * U}
