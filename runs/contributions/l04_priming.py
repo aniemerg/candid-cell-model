@@ -24,6 +24,8 @@ from runs.protein_turnover import degradation, synthesis
 class CatalyticPriming(Component):
     source = "CPX-26448. Use the same rate as CWC22 recycling for stage entry."
     early_stage: Stock = reads_amount(U)
+    pending: Stock = reads_amount(U)
+    dependent = parameter(0.5, within=(0, 1))
     waiting: Stock = reads_amount(U)
     competent: Stock = reads_amount(U)
     prp2: Stock = reads_amount(U)
@@ -33,7 +35,11 @@ class CatalyticPriming(Component):
     branching = parameter(1 / T, nonnegative=True)
     enter = flow(
         source=external("post_b_act_i_opportunities"), target=waiting,
-        rate=early.activation.return_rate * early_stage, publish_total=True,
+        rate=early.activation.return_rate * early_stage * (1 - dependent), publish_total=True,
+    )
+    require_coactivator = flow(
+        source=external("post_b_act_i_opportunities"), target=pending,
+        rate=early.activation.return_rate * early_stage * dependent, publish_total=True,
     )
     prime = cycle(
         rate=remodeling * prp2 * waiting * atp,
@@ -48,10 +54,11 @@ class CatalyticPriming(Component):
 
 
 dhx16 = cell.stock(nucleus, "active_dhx16", U)
+pending = cell.stock(nucleus, "srrm1_dependent_opportunities", U)
 waiting = cell.stock(nucleus, "late_b_act_opportunities", U)
 competent = cell.stock(nucleus, "branching_competent", U)
 priming = CatalyticPriming(
-    early_stage=early.act_i, waiting=waiting, competent=competent, prp2=dhx16,
+    early_stage=early.act_i, pending=pending, waiting=waiting, competent=competent, prp2=dhx16,
     atp=energy.atp_c, adp=energy.adp_c,
 )
 parts: tuple[Component, ...] = (
@@ -59,4 +66,4 @@ parts: tuple[Component, ...] = (
     synthesis(dhx16, 0.1 * U / T, source="Assume effective DHX16 production and nuclear entry."),
     degradation(dhx16, 0.1 / T, source="Assume slow loss of active nuclear DHX16."),
 )
-start: dict[Stock, Quantity] = {dhx16: 1 * U, waiting: 0 * U, competent: 0 * U}
+start: dict[Stock, Quantity] = {dhx16: 1 * U, pending: 0 * U, waiting: 0 * U, competent: 0 * U}
