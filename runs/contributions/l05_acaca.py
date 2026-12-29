@@ -7,9 +7,11 @@ CoA, reappearing as CO2 on FASN extension. Buffer Mg and protons.
 Compare FASN output and ACC2 loading at fixed biotin and increasing
 apo-ACC1 delivery. Count one biotin on either loaded state and one
 extra carbon in carboxybiotin. Retirement carries bound biotin out.
-Primary hepatocyte totals 84600 copies/cell (PMID 35579278) and
-half-lives 41.9 and 47.6 h (PMID 29449567) lack active fraction,
-copies/U and hours/T calibration.
+Primary hepatocyte totals 84600 copies/cell (PMID 35579278) still lack
+an active fraction and a copies/U scale. The measured half-lives 41.9
+and 47.6 h (PMID 29449567) now set protein loss, at the 10 min per T
+mapping the rest of the cell uses, in place of the borrowed ACC2
+residence.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_acacb import donor, malonyl, atp_c, adp_c, phosphate_c, bicarbonate
@@ -52,14 +54,33 @@ class AccOne(Component):
 apo, active, charged = (
     cell.stock(cytosol, name, U) for name in ("apo_acc1", "active_acc1", "acc1_carboxybiotin")
 )
+# R-HSA-2993814 gives HLCS the metal-loaded enzyme ACACA:Mn2+, not bare
+# apo-ACC1, and UniProt Q13085 annotates two manganese ions per subunit
+# on the biotin carboxylase domain (inferred by similarity, not measured
+# on the human protein). Declare that species here, with the rest of the
+# ACC1 forms, and let l08_acaca_manganese own the loading and release
+# that fill it from the shared cytosolic manganese pool.
+metalled = cell.stock(cytosol, "acaca_mn2", U)
+# Measured non-dividing primary human hepatocyte half-lives, two
+# replicates, PMID 29449567 Data 2 row 42: ACACA 41.907 and 47.59 h,
+# mean 44.7485 h, gene level. At 10 min per T this replaces the borrowed
+# ACC2 residence used before; l08_acaca_manganese returns the bound
+# cofactor at the same coefficient.
+loss = 0.693147 / (44.7485 * 6 * T)
 parts: tuple[Component, ...] = (
-    AccOne(loaded=bound, ligase=ligase, amp=amp, apo=apo, holo=active, charged=charged,
+    AccOne(loaded=bound, ligase=ligase, amp=amp, apo=metalled, holo=active, charged=charged,
            atp=atp_c, adp=adp_c, pi=phosphate_c, base=bicarbonate, acetyl=donor, product=malonyl),
     Access(pool=bound).named("cytosolic_hlcs_biotinyl_amp_access"),
     Access(pool=apo).named("apo_acc1_access"),
     Access(pool=active).named("active_acc1_access"),
+    # Spent by the HLCS transfer above and by metal release in
+    # l08_acaca_manganese.
+    Access(pool=metalled).named("acaca_mn2_access"),
     synthesis(apo, 0 * U / T, source="Optional cytosolic ACC1 input."),
-    *(degradation(s, 0.05 / T, source="Borrow ACC2 residence. Protect carboxylated intermediate.")
+    *(degradation(s, loss, source="Measured hepatocyte ACACA half-life, PMID 29449567 row 42.")
       for s in (apo, active)),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (apo, active, charged)}
+# The metal-loaded form is not retired here: it returns to apo through
+# l08_acaca_manganese, which also returns the two ions carried out on
+# retired holo enzyme. Carboxybiotin stays protected as before.
+start: dict[Stock, Quantity] = {s: 0 * U for s in (apo, active, charged, metalled)}
