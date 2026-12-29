@@ -35,9 +35,21 @@ rpt5, rpt4, psmd9, pair54 = (
     cell.stock(cytosol, name, U)
     for name in ("free_psmc3", "free_psmc6", "free_psmd9", "psmc3_psmc6")
 )
+# R-HSA-9907951 and R-HSA-9907979. One Rpt3:Rpt6 pair
+# recruits p28 and Rpn14. Assume PAAF1 first for this branch,
+# without requiring an exclusive order of chaperone association.
+rpt3, rpt6, psmd10, paaf1, pair36, supported = (
+    cell.stock(cytosol, name, U) for name in (
+        "free_psmc4", "free_psmc5", "free_psmd10", "free_paaf1",
+        "psmc4_psmc5", "psmc4_psmc5_paaf1",
+    )
+)
 parts: tuple[Component, ...] = tuple(
     BaseAssociation(scaffold=a, partner=b, product=c).named(name)
     for a, b, c, name in (
+        (rpt3, rpt6, pair36, "pair_rpt3_rpt6"),
+        (pair36, paaf1, supported, "engage_paaf1"),
+        (supported, psmd10, p28, "form_p28_module"),
         (rpt5, rpt4, pair54, "pair_rpt5_rpt4"),
         (pair54, psmd9, p27, "form_p27_module"),
         (rpt1, rpt2, pair, "pair_rpt1_rpt2"),
@@ -48,6 +60,7 @@ parts: tuple[Component, ...] = tuple(
     )
 )
 start: dict[Stock, Quantity] = {
-    **{s: 0.5 * U for s in (rpt1, rpt2, partners, p28, rpt5, rpt4, psmd9, rpn2)},
-    **{s: 0 * U for s in (pair54, p27, pair, s5b, partial, hexamer)},
+    **{s: 0.5 * U for s in (rpt1, rpt2, partners, rpt3, rpt6, psmd10, paaf1,
+                                 rpt5, rpt4, psmd9, rpn2)},
+    **{s: 0 * U for s in (pair36, supported, p28, pair54, p27, pair, s5b, partial, hexamer)},
 }
