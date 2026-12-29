@@ -3,6 +3,7 @@ at equal translation input and track CK2 substrate and ER ADPGK sugar.
 One terminal glucose returns per trimming event. Count free and bound CANX.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l06_mogs import glycosylated, diglucosylated
 from runs.contributions.l06_cdh1_ck2 import bare
 from runs.contributions.l10_adpgk import glucose
 from runs.expression_inventory import cytosol
@@ -47,14 +48,13 @@ canx, mono, bound, folded, enzyme = (
         "free_canx", "glc1man9_cdh1", "canx_cdh1", "folded_glc1man9_cdh1", "active_ganab_prkcsh",
     )
 )
-glycosylated = cell.stock(cytosol, "er_glc2man9_cdh1", U)
 parts: tuple[Component, ...] = (
     CalnexinPass(free=canx, client=mono, bound=bound, folded=folded,
-                 diglucose=glycosylated, hydrolase=enzyme, sugar=glucose, product=bare),
+                 diglucose=diglucosylated, hydrolase=enzyme, sugar=glucose, product=bare),
     synthesis(enzyme, 0.1 * U / T, source="Assume assembly maintaining 1 U glucosidase II."),
     degradation(enzyme, 0.1 / T, source="Borrow ADPGK illustrative 10 T residence."),
 )
 # Closed reusable lectin cohort during the pulse.
 start: dict[Stock, Quantity] = {
-    glycosylated: 0 * U, canx: 1 * U, mono: 0 * U, bound: 0 * U, folded: 0 * U, enzyme: 1 * U,
+    canx: 1 * U, mono: 0 * U, bound: 0 * U, folded: 0 * U, enzyme: 1 * U,
 }
