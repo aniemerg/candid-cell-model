@@ -55,6 +55,10 @@ parts: tuple[Component, ...] = (
                       second=second, dual=dual, ligase=ligase).named("nedd4l_tag_tgfbr1_smad7"),
     *(Access(pool=s).named("nedd4l_smad7_" + name + "_access") for s, name in (
         (nuclear, "free"), (bound, "bound"), (returned, "returned"), (held, "held"),
+        # The dual-tagged complex is now drawn by both fates in
+        # l09b_tgfbr_degradation (proteasomal destruction and chain removal),
+        # so its one shared policy belongs here with the declaration.
+        (second, "dual_tagged"),
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (nuclear, bound, *states)}
