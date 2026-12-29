@@ -1,6 +1,6 @@
 """Reactome R-HSA-6785478. PMID 9660920 supports RanGTP-dependent
 XPOT binding and rate-limiting export in Xenopus oocytes. Assume
-other folding and splicing requirements met for the tracked cohort.
+other folding requirements met for the tracked cohort.
 Use one XPOT and one precharged Ran per cargo. At 1 U partners use
 1/T capture and transit. Collapse pore passage, RanGAP hydrolysis
 and XPOT return. Buffer water. Finite Ran supply until GDP recycling.
@@ -14,7 +14,7 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
-from runs.contributions.l05_elac2 import extended
+from runs.contributions.l05_tsen import eligible as extended
 from runs.contributions.l05_keops import substrate
 from runs.contributions.l10_nak import phosphate_c
 
