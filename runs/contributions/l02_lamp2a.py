@@ -36,6 +36,8 @@ class LampTransition(Component):
     chaperone: Stock = reads_amount(U)
     stable: Stock = reads_amount(U)
     empty: Stock = reads_amount(U)
+    lumenal: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
     # Set to 0.2/(U T) under induced CMA. Zero disables the optional
     # presentation input when no accessible GAPDH cohort is specified.
@@ -47,7 +49,14 @@ class LampTransition(Component):
     off_rate = parameter(2 / T, nonnegative=True)
     stabilize = parameter(1 / (U * T), nonnegative=True)
     dissociate = parameter(0.5 / T, nonnegative=True)
-    transport = parameter(1 / T, nonnegative=True)
+    # R-HSA-9625188. Lumenal HSPA8 is physically distinct from
+    # cytosolic delivery and reset HSPA8. Assume one per unfolded cargo,
+    # maintaining the earlier 1/T uptake hazard at 0.25 U free. Lumenal
+    # nucleotide cycling is implicit. Release supplies proteolysis.
+    transport = parameter(4 / (U * T), nonnegative=True)
+    discharge = parameter(1 / T, nonnegative=True)
+    recycle_limit = parameter(3 / T, nonnegative=True)
+    lumenal_access = share(lumenal, capacity=recycle_limit * lumenal, grant=proportional)
     limit = parameter(1 / T, nonnegative=True)
     access = share(donor, capacity=limit * donor, grant=proportional)
     recognize = cycle(
@@ -81,8 +90,13 @@ class LampTransition(Component):
         publish_extent=True,
     )
     uptake = cycle(
-        rate=transport * stable,
-        per_cycle=[move(1, stable, empty), form(1, chaperone), form(1, delivered)],
+        rate=transport * stable * lumenal,
+        per_cycle=[move(1, stable, empty), form(1, chaperone), move(1, lumenal, held)],
+        publish_extent=True,
+    )
+    unload = cycle(
+        rate=discharge * held,
+        per_cycle=[move(1, held, lumenal), form(1, delivered)],
         publish_extent=True,
     )
 
@@ -127,6 +141,8 @@ class LampDisassembly(Component):
     )
 
 
+lys_hsc70 = cell.stock(lysosome, "lumenal_hspa8", U)
+held = cell.stock(lysosome, "lumenal_hspa8_gapdh", U)
 retained = cell.stock(lysosome, "lamp2a_monomer_hspa8", U)
 presented = cell.stock(cytosol, "hspa8_gapdh", U)
 hspa8 = cell.stock(cytosol, "recruitable_hspa8_cma", U)
@@ -141,15 +157,18 @@ cargo = cell.stock(lysosome, "lumenal_gapdh", U)
 parts: tuple[Component, ...] = (
     LampTransition(donor=gapdh, carrier=hspa8, client=presented,
                     receptor=receptor, ternary=ternary, docked=docked, chaperone=hsp90,
-                   stable=stable, empty=empty, delivered=cargo),
+                   lumenal=lys_hsc70, held=held, stable=stable, empty=empty, delivered=cargo),
     LampDisassembly(vacant=empty, free=hspa8, occupied=engaged, retained=retained,
                     monomer=receptor,
                     atp=atp_c, adp=adp_c, pi=phosphate_c),
+    synthesis(lys_hsc70, 0.0125 * U / T, source="Effective delivery as for free CMA HSPA8."),
+    degradation(lys_hsc70, 0.05 / T, source="Borrow free CMA HSPA8 lifetime."),
     synthesis(hspa8, 0.0125 * U / T, source="Assume balance at 0.25 U free."),
     degradation(hspa8, 0.05 / T, source="Borrow GAPDH 20 T lifetime for free HSPA8."),
 )
 # Match available docking sets to the free HSPA8 cohort. Finite chaperone cohort.
 start: dict[Stock, Quantity] = {
+    lys_hsc70: 0.25 * U, held: 0 * U,
     retained: 0 * U, presented: 0 * U, empty: 0 * U, engaged: 0 * U, hspa8: 0.25 * U,
     receptor: 0.25 * U, ternary: 0 * U, docked: 0 * U, hsp90: 0.25 * U, stable: 0 * U, cargo: 0 * U,
 }
