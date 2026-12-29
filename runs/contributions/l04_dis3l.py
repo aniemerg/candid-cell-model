@@ -17,11 +17,20 @@ At unit active enzyme and low RNA, match that fraction of each basal
 clearance hazard. Higher RNA saturates the shared route. Compare
 0.1 vs 1 U exosome at matched inactive inputs. Sum residual caps and
 cytosolic DcpS hydrolysis extent against digested body equivalents.
-Add all four digestion extents to ordinary clearance when counting mRNA.
+Add all four intact-message digestion extents to ordinary clearance.
+
+doi:10.1038/nsmb.1530, Fig 1, human surveillance fragments. Assign
+the capped upstream piece to cytoplasmic DIS3L after ribosome release.
+Assume an exposed end with equal access, no remaining tail or SKI
+opening. Count one DcpS substrate per cleared upstream piece and track
+it independently of the downstream XRN1 product. Compare matched
+inactive RNA with increasing incision for diversion of ALDH2 to LSM.
+Include cleared upstream pieces in the residual cap balance.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, proportional, reads_amount, reads_flow, share, spend
 from runs.contributions import l05_dtd1 as products, l04_dcps as cyt, translation as tr
 from runs.contributions import l10_exchange as energy, l10_nak as ions
+from runs.contributions.l04_smg6 import upstream
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -39,6 +48,8 @@ class CytoplasmicExosome(Component):
     enzyme: Stock = reads_amount(U)
     actb: Stock = reads_amount(U)
     aldh2: Stock = reads_amount(U)
+    fragment: Stock = reads_amount(U)
+    pieces: Stock = reads_amount(U)
     caps: Stock = reads_amount(U)
     amp: Stock = reads_amount(U)
     bodies: Stock = reads_amount(U)
@@ -51,7 +62,14 @@ class CytoplasmicExosome(Component):
     ordinary_a = control(target=first, replace=first.baseline * (1 - fraction))
     # l04_dcp2 now carries the remaining ALDH2 exit through LSM1-7.
     ordinary_b = control(target=second, replace=0 * second.baseline)
-    _availability = fraction * enzyme / (1 * U + actb + aldh2)
+    _common = enzyme / (1 * U + actb + aldh2 + fragment)
+    _availability = fraction * _common
+    # The upstream fragment is fully assigned to the exosome. Borrow
+    # the 0.5/T low-input clearance scale at unit enzyme.
+    clear_fragment = cycle(
+        rate=tr.actb_decay.clearance * fragment * _common,
+        per_cycle=[spend(1, fragment), form(1, pieces), form(1, caps)], publish_extent=True,
+    )
     assisted = parameter(0.5, within=(0, 1))
     # Assume independent saturation at 1 U SKI and ATP. Normalize to
     # the original presentation rate with both partners at 1 U.
@@ -81,7 +99,9 @@ class CytoplasmicExosome(Component):
 ski = cell.stock(cytosol, "active_skic2_ski_complex", U)
 active = cell.stock(cytosol, "active_dis3l_exosome", U)
 bodies = cell.stock(cytosol, "dis3l_digested_bodies", U)
-route = CytoplasmicExosome(ski=ski, atp=energy.atp_c, adp=energy.adp_c, phosphate=ions.phosphate_c,
+pieces = cell.stock(cytosol, "dis3l_smg6_upstream_cleared", U)
+route = CytoplasmicExosome(fragment=upstream, pieces=pieces,
+                           ski=ski, atp=energy.atp_c, adp=energy.adp_c, phosphate=ions.phosphate_c,
                            enzyme=active, actb=tr.actb_inactive, aldh2=tr.aldh2_inactive,
                            amp=products.amp, caps=cyt.caps, bodies=bodies, first=tr.actb_decay.clear,
                            second=tr.aldh2_decay.clear)
@@ -92,4 +112,5 @@ parts: tuple[Component, ...] = (
     synthesis(active, 0.1 * U / T, source="Effective cytosolic exosome assembly for 1 U reference."),
     degradation(active, 0.1 / T, source="Borrow nuclear exosome 10 T turnover."),
 )
-start: dict[Stock, Quantity] = {ski: 1 * U, active: 1 * U, bodies: 0 * U}
+start: dict[Stock, Quantity] = {pieces: 0 * U, ski: 1 * U, active: 1 * U, bodies: 0 * U}
+
