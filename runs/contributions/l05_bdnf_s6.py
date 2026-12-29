@@ -17,6 +17,7 @@ Follow marked 40S joining. The model does not specify a global gain.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l05_processome import mature
+from runs.contributions.l06_bp1_priming import deptor
 from runs.contributions.l06_gator import active as mtor
 from runs.contributions.l06_s6k2_rps6 import marked
 from runs.contributions.l07_mecp2 import message
@@ -38,6 +39,7 @@ class TrophicSignal(Component):
     receptor: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     mtor: Stock = reads_amount(U)
+    inhibitor: Stock = reads_amount(U)
     poised: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     small: Stock = reads_amount(U)
@@ -54,7 +56,14 @@ class TrophicSignal(Component):
     capture = cycle(rate=binding * ligand * receptor,
                     per_cycle=[move(1, receptor, occupied), spend(1, ligand)])
     release = cycle(rate=escape * occupied, per_cycle=[move(1, occupied, receptor), form(1, ligand)])
-    activate = cycle(rate=activation * mtor * poised * atp * occupied / (0.5 * U + occupied),
+    # OPM-Q8TB45-P62753 is indirect. PMC2758791 supports inhibition of
+    # mTORC1-dependent S6K1 marking by DEPTOR. Borrow the 1 U midpoint
+    # from cap priming and assume 50% maximal inhibition for S6K1.
+    # Compare Thr389 extent then marked 40S joining at fixed TrkB input
+    # across DEPTOR pulses. Poised plus active kinase stays constant.
+    inhibition = parameter(0.5, within=(0, 1))
+    _available = mtor * (1 - inhibition * inhibitor / (1 * U + inhibitor))
+    activate = cycle(rate=activation * _available * poised * atp * occupied / (0.5 * U + occupied),
                      per_cycle=[move(1, poised, active), move(1, atp, adp)], publish_extent=True)
     mark = cycle(rate=phosphorylation * active * small * atp,
                  per_cycle=[move(1, small, marked), move(1, atp, adp)], publish_extent=True)
@@ -68,7 +77,7 @@ engaged, precursor, ligand, receptor, occupied, poised, active = (
 )
 translation = tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("bdnf_translation")
 signal = TrophicSignal(precursor=precursor, ligand=ligand, receptor=receptor, occupied=occupied,
-                       mtor=mtor, poised=poised, active=active, small=mature, marked=marked,
+                       mtor=mtor, inhibitor=deptor, poised=poised, active=active, small=mature, marked=marked,
                        atp=atp_c, adp=adp_c)
 parts: tuple[Component, ...] = (translation, signal)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (engaged, precursor, ligand, receptor, occupied, poised, active)}
