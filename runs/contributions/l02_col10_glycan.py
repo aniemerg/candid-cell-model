@@ -1,4 +1,9 @@
-"""Resolve capture before sugar addition on procollagen X.
+"""Resolve capture, transfer and product release on procollagen X.
+
+R-HSA-8948231 separates release from sugar transfer. A product-bound
+complex still holds one COLGALT and one substrate equivalent after UDP
+release. Only dissociation frees enzyme for type IV or VI and exposes
+the new Gal-Hyl to LH3. Assume a 0.5 T post-transfer residence.
 
 R-HSA-8948228, PMIDs 19075007 and 20470363. COLGALT1 and COLGALT2
 are alternatives. Select a site destined for both transfers, based
@@ -33,11 +38,13 @@ class CollagenCapture(Component):
     free: Stock = reads_amount(U)
     site: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    modified: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     udp: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
+    dissociation = parameter(2 / T, nonnegative=True)
     transfer = parameter(1 / T, nonnegative=True)
     half = parameter((18.7 / 20) * U, within=(0.001, 1000))
     limit = parameter(2 / T, nonnegative=True)
@@ -47,8 +54,10 @@ class CollagenCapture(Component):
                  per_cycle=[move(1, site, held), spend(1, free)])
     detach = cycle(rate=release * held, per_cycle=[move(1, held, site), form(1, free)])
     add = cycle(rate=transfer * held * donor / (half + donor),
-                per_cycle=[move(1, held, product), form(1, free), move(1, donor, udp)],
+                per_cycle=[move(1, held, modified), move(1, donor, udp)],
                 publish_extent=True)
+    separate = cycle(rate=dissociation * modified,
+                     per_cycle=[move(1, modified, product), form(1, free)], publish_extent=True)
 
 
 class TypeXCompletion(Component):
@@ -70,14 +79,15 @@ class TypeXCompletion(Component):
                      publish_extent=True)
 
 
-site, bound1, bound2, intermediate = (
+site, bound1, bound2, intermediate, post1, post2 = (
     cell.stock(cytosol, "er_col10a1_" + label, U)
-    for label in ("hyl", "hyl_colgalt1", "hyl_colgalt2", "gal_hyl")
+    for label in ("hyl", "hyl_colgalt1", "hyl_colgalt2", "gal_hyl",
+                  "gal_hyl_colgalt1", "gal_hyl_colgalt2")
 )
 shared = dict(site=site, donor=galactose, udp=udp, product=intermediate)
 parts: tuple[Component, ...] = (
-    CollagenCapture(free=first, held=bound1, **shared).named("col10a1_colgalt1"),
-    CollagenCapture(free=second, held=bound2, half=(33.5 / 20) * U, **shared).named("col10a1_colgalt2"),
+    CollagenCapture(free=first, held=bound1, modified=post1, **shared).named("col10a1_colgalt1"),
+    CollagenCapture(free=second, held=bound2, modified=post2, half=(33.5 / 20) * U, **shared).named("col10a1_colgalt2"),
     TypeXCompletion(loaded=loaded, site=site, intermediate=intermediate, product=folded,
                     spent=spent),
 )
