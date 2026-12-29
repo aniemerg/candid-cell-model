@@ -53,7 +53,7 @@ class PyrimidineSwap(Component):
 route = PyrimidineSwap(carrier=active, cmp=cmp_m, ci=ctp_m, co=ctp, di=dcmp, do=cyt,
                        ti=matrix_dctp, to=dctp, gi=matrix_dgmp, go=dgmp)
 parts: tuple[Component, ...] = (
-    route, Access(pool=matrix_dctp).named("matrix_dctp_access"),
+    route,  # l08_pync1 allocates shared matrix dCTP.
     Access(pool=dgmp).named("cytosolic_dgmp_access"),
 )
 start: dict[Stock, Quantity] = {}
