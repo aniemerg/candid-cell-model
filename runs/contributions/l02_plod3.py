@@ -5,7 +5,8 @@ for lysyl hydroxylation. The UDP-galactose value describes a different
 activity. See doi:10.1038/s41467-025-57768-9 for distinct collagen
 modification activities. Select an optional exposed lysine per early
 alpha5(IV) equivalent. Ordering relative to P3H2 is illustrative.
-Both paths reach the nascent pool. Follow lysine outcome by extent
+Hydroxylated chains pass through l02_colgalt1 before the nascent pool.
+Follow lysine outcome by extent
 without imposing a requirement on alpha345 or alpha556 assembly.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
@@ -26,6 +27,7 @@ class Plod3Hydroxylation(Component):
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     ready: Stock = reads_amount(U)
+    hyl: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     oxygen: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
@@ -35,7 +37,7 @@ class Plod3Hydroxylation(Component):
     escape = parameter(0.5 / T, nonnegative=True)
     hydroxylate = cycle(
         rate=activity * enzyme * substrate * oxygen * donor / (half + donor),
-        per_cycle=[move(1, substrate, ready), move(1, donor, acid),
+        per_cycle=[move(1, substrate, hyl), move(1, donor, acid),
                    spend(1, oxygen), form(1, gas)],
         publish_extent=True,
     )
@@ -44,10 +46,11 @@ class Plod3Hydroxylation(Component):
 
 active = collagen("er_active_plod3")
 early = collagen("er_early_alpha5_lys")
+hyl = collagen("er_early_alpha5_hyl")
 parts: tuple[Component, ...] = (
-    Plod3Hydroxylation(enzyme=active, substrate=early, ready=nascent,
+    Plod3Hydroxylation(enzyme=active, substrate=early, ready=nascent, hyl=hyl,
                        donor=keto, oxygen=oxygen, acid=succinate, gas=gas),
     synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U active."),
     degradation(active, 0.05 / T, source="Borrow P3H2 20 T ER lifetime."),
 )
-start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U}
+start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, hyl: 0 * U}
