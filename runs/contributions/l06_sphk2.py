@@ -9,6 +9,7 @@ unsaturated products remain distinct.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l09_sphingosine as sk
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l12_sgpl1 import substrate as phosphate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -47,11 +48,10 @@ class SphingoidKinase(Component):
 
 active = cell.stock(cytosol, "active_sphk2", U)
 sphinganine = cell.stock(cytosol, "sphinganine", U)
-phosphate = cell.stock(cytosol, "sphinganine_1_phosphate", U)
 kinase = SphingoidKinase(
     enzyme=active, dha=sphinganine, dhp=phosphate, sph=sk.lipid, s1p=sk.s1p, atp=atp_c, adp=adp_c,
 )
 supply = synthesis(active, 0 * U / T, source="No ongoing expression during this pulse.")
 loss = degradation(active, 0.1 / T, source="Slow illustrative turnover with 10 T mean lifetime.")
 parts: tuple[Component, ...] = (kinase, supply, loss)
-start: dict[Stock, Quantity] = {active: 0 * U, sphinganine: 0 * U, phosphate: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, sphinganine: 0 * U}
