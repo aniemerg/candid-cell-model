@@ -12,6 +12,7 @@ from cellmodel import (
 )
 from runs.contributions import l11_copii as coat
 from runs.contributions.l02_sc5d import cholesterol
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -46,7 +47,12 @@ transfer = SterolTransfer(precursor=precursor, sterol=cholesterol, modified=modi
 export = coat.Budding(cargo=precursor, capacity=coat.free, loaded=loaded,
                       outbound=outbound, arrived=golgi).named("dhh_export")
 delivery = coat.SurfaceDelivery(arrived=golgi, exposed=surface).named("dhh_surface")
-parts: tuple[Component, ...] = (transfer, export, delivery)
+parts: tuple[Component, ...] = (
+    transfer, export, delivery,
+    # Both lectins in l11_hh_cterm_erad capture the released C fragment.
+    # One policy for them, owned here with the stock.
+    Access(pool=detached).named("dhh_cleaved_c_access"),
+)
 # Pulse precursor at varied cholesterol input. Each modified fragment accounts
 # for one cholesterol debit and one precursor, with a matching C fragment.
 start: dict[Stock, Quantity] = {

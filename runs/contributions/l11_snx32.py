@@ -45,12 +45,11 @@ class SortingHandoff(Component):
 free, pair, selected = states = tuple(cell.stock(cytosol, name, U) for name in (
     "free_snx32", "snx4_snx32", "snx4_snx32_tfrc_apo"))
 parts: tuple[Component, ...] = (
-    # The SNX4 pairing here and the ESCPE-1 pairing of l11b_snx1_snx32 both
-    # draw on free SNX32, with different destinations for the same molecule.
+    # The SNX4 pairing here and the ESCPE-1 pairings of l11b_snx1_snx32 and
+    # l11_snx2_snx32 all draw on free SNX32, with different destinations for
+    # the same molecule. One policy for the three, owned here.
     Access(pool=free).named("free_snx32_access"),
     Access(pool=pair).named("snx32_pair_access"),
-    # SNX4 here and SNX2 in l11_snx2_snx32 both pair with free SNX32.
-    Access(pool=free).named("free_snx32_access"),
     Access(pool=selected).named("snx32_tfrc_access"),
     NexinPair(first=four, second=free, pair=pair).named("snx4_snx32_assembly"),
     NexinPair(first=pair, second=returning1, pair=selected).named("snx32_tfrc_selection"),
