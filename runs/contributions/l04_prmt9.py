@@ -5,8 +5,8 @@ support R508 symmetric dimethylation and SMN recognition. Assume
 SF3B4 associated with the supplied SF3B2 pulse. Model two successive
 transfers with freely accessible monomethyl intermediate. Use rapid
 nucleocytosolic SAM exchange as for PRMT5. Keep SMN-dependent delivery
-conditional on this mark for this cohort only. Assume other SF3b
-components available and pool nuclear entry with handoff.
+conditional on this mark for this cohort only. Resolve further SF3b
+assembly in l04_sf3b1 after nuclear handoff.
 
 At matched additional SF3B2 and U2 core input compare 0.1 and 1 U
 PRMT9. Track availability of SMN for U1 and nuclear SF3b for DDX42.
@@ -16,7 +16,7 @@ delivery extent accounts for one of the supplied SF3B2 units.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_smn import smn
-from runs.contributions.l04_ddx42 import sf3b
+from runs.contributions.l04_sf3b1 import delivered
 from runs.contributions.l04_prmt5 import SmTransfer
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
@@ -51,7 +51,7 @@ plain = cell.stock(cytosol, "sf3b2_r508", U)
 mono = cell.stock(cytosol, "sf3b2_r508_mma", U)
 di = cell.stock(cytosol, "sf3b2_r508_sdma", U)
 held = cell.stock(cytosol, "smn_sf3b2_sdma", U)
-delivery = Sap145Delivery(reader=smn, marked=di, held=held, nuclear=sf3b)
+delivery = Sap145Delivery(reader=smn, marked=di, held=held, nuclear=delivered)
 parts: tuple[Component, ...] = (
     delivery,
     Sap145Transfer(enzyme=active, donor=sam, spent=sah, substrate=plain, product=mono).named("sf3b2_first"),
