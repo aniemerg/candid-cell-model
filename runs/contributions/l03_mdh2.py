@@ -10,6 +10,7 @@ A high malate pulse alone need not make this a net OAA source.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_oxidation import nad, nadh
+from runs.contributions.l03_slc25a1 import malate_m as malate
 from runs.contributions.l03_pdk4 import oxaloacetate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -30,6 +31,7 @@ class MatrixMalateExchange(Component):
     reverse = parameter(0.5 / (U * U * T), nonnegative=True)
     equilibrium = parameter(0.000029, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
+    malate_access = share(malate, capacity=ceiling * malate, grant=proportional)
     access = share(reduced, capacity=ceiling * reduced, grant=proportional)
     oxidize = cycle(rate=equilibrium * reverse * enzyme * malate * oxidized,
                     per_cycle=[spend(1, malate), spend(1, oxidized), form(1, oaa), form(1, reduced)],
@@ -40,11 +42,10 @@ class MatrixMalateExchange(Component):
 
 
 active = cell.stock(matrix, "active_mdh2", U)
-malate = cell.stock(matrix, "malate", U)
 exchange = MatrixMalateExchange(enzyme=active, malate=malate, oaa=oxaloacetate,
                                 oxidized=nad, reduced=nadh)
 supply = synthesis(active, 0.05 * U / T, source="Assume balanced delivery of active matrix MDH2.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T GOT2 lifetime.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
-# Synthetic malate pulse matched to the starting OAA cohort.
-start: dict[Stock, Quantity] = {active: 1 * U, malate: 1 * U}
+# Matrix malate arrives by SLC25A1 exchange or OAA reduction.
+start: dict[Stock, Quantity] = {active: 1 * U}
