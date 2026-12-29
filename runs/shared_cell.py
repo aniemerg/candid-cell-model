@@ -7,6 +7,7 @@ No measurements, cell type, genomic locations or expression outcomes are implied
 """
 
 from argparse import ArgumentParser
+from functools import cache
 
 from cellmodel import (
     Approximate, Component, Known, Quantity, Result, Run, Stock, T, U, compose,
@@ -89,7 +90,17 @@ def _combined() -> Run:
 # successive empty RNA and protein pools begin to fill. Approximate only
 # this expanded scenario with rates held at each 0.01 T step's left edge.
 # Values depend on step size. This is a numerical choice, not a cell delay.
-expanded = _combined().solved_by(left_edge(0.01 * T))
+# Built on first use, so the small examples run while the whole cell does not assemble.
+@cache
+def _expanded() -> Run:
+    return _combined().solved_by(left_edge(0.01 * T))
+
+
+def __getattr__(name: str) -> Run:
+    """Let other modules read `shared_cell.expanded` as if it were built here."""
+    if name == "expanded":
+        return _expanded()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def stop_writing(at: Quantity = 4 * T) -> Run:
@@ -98,16 +109,16 @@ def stop_writing(at: Quantity = 4 * T) -> Run:
     Only continuous stocks carry state here. Elapsed time and cumulative totals
     restart at zero. An unresolved state cannot seed a restart.
     """
-    return _stop_after(expanded.execute(until=at))
+    return _stop_after(_expanded().execute(until=at))
 
 
 def _stop_after(previous: Result) -> Run:
-    if previous.run.model is not expanded.model:
+    if previous.run.model is not _expanded().model:
         raise ValueError("Expected the expanded cell")
     if previous.status != "settled":
         raise ValueError(f"Cannot restart from {previous.status} state")
     amounts: dict[str, Quantity] = {}
-    for key in expanded.start:
+    for key in _expanded().start:
         answer = previous.value(key)
         if not isinstance(answer, (Known, Approximate)) or not isinstance(answer.value, Quantity):
             raise ValueError(f"Cannot carry {key} forward: {answer}")
@@ -139,7 +150,7 @@ def sc01() -> None:
 
 def persistence() -> tuple[Result, Result, Result]:
     """Start both comparison intervals from the very same computed inventory."""
-    writing = expanded.execute()
+    writing = _expanded().execute()
     stopped = _stop_after(writing)
     retained = stopped.with_parameters(
         {methylation.eraser.activity: 0 / T}, label="PRC2 and erasure stopped"

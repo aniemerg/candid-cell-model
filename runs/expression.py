@@ -15,7 +15,9 @@ COLUMNS = (
 )
 
 
-def comparison(plan: Run = sc.expanded) -> tuple[Result, Result, Result]:
+def comparison(plan: Run | None = None) -> tuple[Result, Result, Result]:
+    plan = plan or sc.expanded
+
     def shut(gene: tx.Transcript, label: str) -> Result:
         return plan.with_parameters({gene.activation: 0 / (U * T)}, label=label).execute()
 
