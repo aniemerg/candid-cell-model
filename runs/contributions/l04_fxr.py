@@ -4,7 +4,7 @@ R03 CPX-8306 lists one each of P51114 and Q06787. FMRP-dependent
 granule trapping and reporter repression in STEK cells (PMID 12417522)
 motivate withholding the template from cap licensing. MAP1B is an FMRP
 target (PMC10293283). Its partition specifically via the FXR1 heterodimer
-is hypothetical. Count a closed cohort distinct from CYFIP1-bound FMRP.
+is hypothetical. Free pairs exchange via l04_fxr_exchange.
 One retained eIF4E-loaded message occupies one effective dimer site.
 Exchange rates borrow the cap partner scale in U and T. No concentration
 threshold, granule geometry or additional 40S sequestration is assumed.
