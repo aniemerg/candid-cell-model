@@ -5,13 +5,19 @@ active DCXR abundances. One pentose crosses each step with NADPH
 oxidation, NAD reduction and ATP conversion to ADP in that order.
 Separate free L and D isomers. Restrict to net forward initial flux
 at low product in a cytosolic glucuronate pathway context.
+
+At matched xylitol compare fructose delivery to KHK with increasing
+AKR1B1 product. Both alcohols share SORD capacity. Each oxidation
+consumes one NAD+ and conserves the corresponding sugar backbone.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l02_akr1b1 import sorbitol
 from runs.contributions.l02_rpel1 import xylulose as x5p
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l08_cryl1 import xylulose
 from runs.contributions.l10_exchange import atp_c, adp_c
+from runs.contributions.l10_khk import fructose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -23,8 +29,13 @@ class PentoseConversion(Component):
         "Km 0.21 mM L-xylulose and 0.002 mM NADPH. Assume 0.1 mM/U "
         "locally and separable saturation, 1/T maximum per active site. "
         "R-HSA-5662471 and R-HSA-5662466 for SORD and XYLB. Assume "
-        "1/T per site at unit inputs for dilute downstream substrates, "
-        "no competing polyols, buffered Mg and protons. Track active "
+        "1/T per site at unit XYLB inputs, buffered Mg and protons. "
+        "Q00796, R-HSA-5652195, PMID 12962626 human SORD apparent "
+        "Km 1.5 mM sorbitol and 225 µM NAD+, assay pH unspecified here. "
+        "Borrow KHK scale of 1 mM/U for hexoses and assume the same "
+        "scale for NAD+. PMID 3365415 supports xylitol as an alternative. "
+        "Assume 1 U xylitol half-response, shared NAD saturation and "
+        "equal limiting turnover of 1/T per zinc-loaded site. Track active "
         "sites in assembled tetramers for DCXR and SORD."
     )
     reductase: Stock = reads_amount(U)
@@ -32,6 +43,8 @@ class PentoseConversion(Component):
     kinase: Stock = reads_amount(U)
     left: Stock = reads_amount(U)
     polyol: Stock = reads_amount(U)
+    hexitol: Stock = reads_amount(U)
+    hexose: Stock = reads_amount(U)
     right: Stock = reads_amount(U)
     pentose: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
@@ -43,12 +56,21 @@ class PentoseConversion(Component):
     km = parameter(2.1 * U)
     kp = parameter(0.02 * U)
     maximum = parameter(1 / T, nonnegative=True)
-    oxidation = parameter(1 / (U * U * T), nonnegative=True)
+    oxidation = parameter(1 / T, nonnegative=True)
+    ks = parameter(1.5 * U)
+    kn = parameter(0.225 * U)
+    kx = parameter(1 * U)
+    _capacity = oxidation * oxidase * acceptor / (kn + acceptor)
+    _available = _capacity / (1 + polyol / kx + hexitol / ks)
     phosphorylation = parameter(1 / (U * U * T), nonnegative=True)
     reduce = cycle(rate=maximum * reductase * left / (km + left) * donor / (kp + donor),
                    per_cycle=[move(1, left, polyol), move(1, donor, spent)], publish_extent=True)
-    oxidize = cycle(rate=oxidation * oxidase * polyol * acceptor,
+    oxidize = cycle(rate=_available * polyol / kx,
                     per_cycle=[move(1, polyol, right), move(1, acceptor, reduced)], publish_extent=True)
+    fructose_supply = cycle(
+        rate=_available * hexitol / ks,
+        per_cycle=[move(1, hexitol, hexose), move(1, acceptor, reduced)], publish_extent=True,
+    )
     trap = cycle(rate=phosphorylation * kinase * right * atp,
                  per_cycle=[move(1, right, pentose), move(1, atp, adp)], publish_extent=True)
 
@@ -61,7 +83,7 @@ dcxr, sord, xylb, xylitol, d_xylulose = (
 route = PentoseConversion(
     reductase=dcxr, oxidase=sord, kinase=xylb, left=xylulose, polyol=xylitol,
     right=d_xylulose, pentose=x5p, donor=nadph, spent=nadp, acceptor=nad,
-    reduced=nadh, atp=atp_c, adp=adp_c,
+    reduced=nadh, atp=atp_c, adp=adp_c, hexitol=sorbitol, hexose=fructose,
 )
 parts: tuple[Component, ...] = (
     route,
