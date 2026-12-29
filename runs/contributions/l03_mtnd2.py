@@ -16,7 +16,7 @@ class ND2Provision(Component):
     source = (
         "Borrow unmodified MT-ND1 protein output per material unit "
         "with 1 U template and ribosome subunits. Assume rapid insertion "
-        "and 1 T allocation at unit inputs. Ignore free loss over the pulse."
+        "and 1 T allocation at unit inputs. Orphan loss resides in l03_yme_nd."
     )
     template: Stock = reads_amount(U)
     small: Stock = reads_amount(U)
