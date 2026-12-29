@@ -2,7 +2,8 @@
 
 PMID 30181260 (Shen and Sabatini 2018, purified proteins): Ragulator
 triggers GTP release from RagC and so resolves the locked inactive
-state of the Rag heterodimer. SLC38A9 acts on RagA separately. The
+state of the Rag heterodimer. SLC38A9 acts on RagA separately, in
+l10_slc38a9_raga. The
 GDP-bound RagC is the form that recruits mTORC1. Reactome extends
 the step to RagD by inference only.
 
