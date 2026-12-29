@@ -8,6 +8,7 @@ of completed complexes remain in l09_rheb. No new constitutive source.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l09_rheb import gap
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_fkbp8 import empty
@@ -62,6 +63,9 @@ parts: tuple[Component, ...] = (
     TuberinPass(scaffold=pair, held=first, product=partial, **shared).named("first_tuberin"),
     TuberinPass(scaffold=partial, held=second, product=tetramer, **shared).named("second_tuberin"),
     TscCompletion(client=client, tetramer=tetramer, final=final, active=gap),
+    # Capping here competes with separation and free TBC1D7 loss in l09_tbc1d7.
+    Access(pool=tetramer).named("tsc1_tsc2_tetramer_access"),
+    Access(pool=final).named("free_tbc1d7_access"),
 )
 # With fixed TSC1 pairs vary CDK4 load and compare RHEB-GTP depletion.
 # Both held states count one dimer. Two ATP spent per new tetramer.
