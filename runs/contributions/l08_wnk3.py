@@ -53,6 +53,9 @@ parts: tuple[Component, ...] = (
     route,
     Access(pool=idle).named("spak_activation_access"),
     Access(pool=transporter).named("nkcc1_activation_access"),
+    # Active SPAK is drawn by loss here and by RELT docking in l06_relt.
+    # Its one policy sits here with its owner.
+    Access(pool=kinase).named("active_spak_access"),
     synthesis(client, 0 * U / T, source="No continued WNK3 input after the KLHL2 pulse."),
     synthesis(idle, 0 * U / T, source="Optional resting kinase pulse."),
     synthesis(transporter, 0 * U / T, source="Optional inactive membrane cohort."),

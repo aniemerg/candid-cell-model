@@ -33,6 +33,8 @@ class MuscleEnvelope(Component):
     # encounters and dwell on the same scale. Buffer water.
     limit = parameter(2 / T, nonnegative=True)
     access = share(docked, capacity=limit * docked, grant=proportional)
+    # Motor docking here and SUN2 uncoupling in l12b_syne1_sun2 both draw on free sites.
+    site_access = share(site, capacity=limit * site, grant=proportional)
     bind = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
     turnover = parameter(1 / (U * T), nonnegative=True)

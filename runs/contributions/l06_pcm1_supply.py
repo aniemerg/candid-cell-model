@@ -6,13 +6,17 @@ no source or loss. Give that scaffold one supply and one loss per form
 and a cargo-independent clustering step, so the amount of PCM1 limits
 how many sites those routes compete for.
 
-PMID 12403812 (Dammermann and Merdes 2002, vertebrate cultured cells):
-PCM-1 granules gather around the centrosome only with intact
-microtubules and dynactin, and their loss lowers centrosomal centrin,
-pericentrin and ninein. Read this as newly made PCM1 starting dispersed
-and becoming a usable pericentriolar site only through track- and
-dynactin-dependent clustering. l01_cep20_pcm1 owns the FOR20-promoted
-return and the 0.1/T scatter. This is the FOR20-independent remainder.
+PMID 12403812 (Dammermann and Merdes 2002, J Cell Biol; antibody
+injection, deletion mutants and siRNA in cultured cells): blocking
+PCM-1 lowers centrosomal centrin, pericentrin and ninein and disrupts
+radial microtubule organization, and dynactin inhibition by dynamitin
+has similar effects. Together with the minus-end-directed movement of
+PCM-1 granules reported earlier (Kubo et al. 1999, J Cell Biol 147:969,
+as recalled, not re-read), read this as newly made PCM1 starting
+dispersed and becoming a usable pericentriolar site only through track-
+and dynactin-dependent clustering. l01_cep20_pcm1 owns the
+FOR20-promoted return and the 0.1/T scatter. This is the
+FOR20-independent remainder.
 
 Dispersed plus vacant plus cargo-held sites is no longer fixed. Set the
 supply and both losses to zero to recover the fixed-capacity
@@ -28,8 +32,9 @@ from runs.protein_turnover import degradation, synthesis
 
 class PericentriolarClustering(Component):
     source = (
-        "PMID 12403812: microtubule depolymerization or dynactin disruption "
-        "(p50 dynamitin excess) disperses PCM-1 granules. Qualitative "
+        "PMID 12403812: dynamitin excess mimics PCM-1 inhibition at the "
+        "centrosome. Granule dispersal on microtubule or dynactin "
+        "disruption is from earlier satellite work as recalled. Qualitative "
         "dependence only, no rate measured. Assumed: saturating in polymer "
         "and in free dynactin with 1 U half effects (the polymer scale is "
         "borrowed from l12_c2cd3_capture). 0.4/T is chosen so that at 1 U "

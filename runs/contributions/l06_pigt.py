@@ -1,11 +1,12 @@
 """Q969N2 PIGT. Free PIGT rescues PIGK and gates the transamidase chain sets.
 
-PMID 11483512 (Ohishi et al. 2001, human and mouse mutant cells): PIG-T
-and PIG-S sit in one complex with GAA1 and GPI8, and without PIG-T the
-amounts of GAA1 and GPI8 fall. PMID 12582175 (Ohishi et al. 2003): PIG-T
-Cys182 and GPI8 (PIGK) Cys92 form an intermolecular disulfide needed for
-full activity. Human structure doi:10.1038/s41594-022-00726-6 gives one
-of each chain.
+PMID 11483512 (Ohishi et al. 2001, EMBO J; mouse F9 knockout cells):
+PIG-T and PIG-S sit in one complex with GAA1 and GPI8, and PIG-T
+maintains it by stabilizing GAA1 and GPI8. PMID 12582175 (Ohishi et al.
+2003, J Biol Chem): conserved cysteines of PIG-T and GPI8 (PIGK) form an
+intermolecular disulfide that is not essential but is required for full
+transamidase activity. Human structure doi:10.1038/s41594-022-00726-6
+gives one of each chain.
 
 l05_gpaa1 supplies PIGK, PIGU, PIGT and PIGS as one matched set per
 GPAA1. Resolve the PIGT step in front of that set. Free PIGT meets free
