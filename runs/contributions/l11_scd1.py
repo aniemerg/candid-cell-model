@@ -6,6 +6,7 @@ from l02_sc5d. SCD5 retains its separate effective NADH-linked route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_sc5d import reduced, oxidized
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_scd5 import stearoyl, oleoyl
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -39,11 +40,23 @@ class DiironDesaturation(Component):
 
 
 active = cell.stock(cytosol, "er_diiron_scd1", U)
-route = DiironDesaturation(enzyme=active, saturated=stearoyl, unsaturated=oleoyl,
+# R-HSA-8854942 gives the enzyme as a dimer, and PMID 15610069 reports improved
+# activity and stability for the cross-linked oligomer, so the pair is the
+# catalytic species here and the chain alone is silent. l11b_scd_dimer owns the
+# pairing and the dimer's retirement; the state is declared with the chain, as
+# its owner, to keep the two files from importing each other. The palmitoyl
+# reaction in l10_palmitoleoyl reads the same dimer.
+dimer = cell.stock(cytosol, "er_diiron_scd1_dimer", U)
+route = DiironDesaturation(enzyme=dimer, saturated=stearoyl, unsaturated=oleoyl,
                            ferrous=reduced, ferric=oxidized, gas=oxygen)
 # The holoenzyme now arrives from the translation of the
 # PPARgamma-driven SCD message in l07_scd_pparg, which owns that
 # source. The zero-rate optional pulse that stood here was removed.
 loss = degradation(active, 0.02 / T, source="Borrow SCD5 illustrative 50 T mean lifetime.")
-parts: tuple[Component, ...] = (route, loss)
-start: dict[Stock, Quantity] = {active: 0 * U}
+parts: tuple[Component, ...] = (
+    route, loss,
+    # Retirement of the chain and the pairing of l11b_scd_dimer both draw
+    # on this pool, which translation in l07_scd_pparg fills.
+    Access(pool=active).named("er_diiron_scd1_access"),
+)
+start: dict[Stock, Quantity] = {active: 0 * U, dimer: 0 * U}
