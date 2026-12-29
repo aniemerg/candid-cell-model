@@ -32,15 +32,31 @@ class VesicleTraffic(Component):
     inside: Stock = reads_amount(U)
     movement = parameter(0.8 / (U * T), nonnegative=True)
     reset = parameter(0.2 / T, nonnegative=True)
+    # R03 Q9UM54 757944 (IMP, endocytosis) and 757941 (ISS, protein
+    # transport). Assume mean load scales with accessible surface cargo.
+    # Both flows use the same unshared inward rate. No uptake on return.
+    exposed: Stock = reads_amount(U)
+    delivered: Stock = reads_amount(U)
+    capture = parameter(0.6 / U, nonnegative=True)
+    inward_rate = movement * tracks * surface * (1 + enhancement * adaptor)
+    uptake = flow(
+        source=exposed, target=delivered, rate=inward_rate * capture * exposed,
+        publish_total=True,
+    )
     inward = flow(
         source=surface, target=inside, publish_total=True,
-        rate=movement * tracks * surface * (1 + enhancement * adaptor),
+        rate=inward_rate,
     )
     recycle = flow(source=inside, target=surface, rate=reset * inside, publish_total=True)
 
 
 membrane = cell.stock(cytosol, "myo6_surface_vesicles", U)
 internal = cell.stock(cytosol, "myo6_internal_vesicles", U)
-traffic = VesicleTraffic(adaptor=pit, tracks=filament, surface=membrane, inside=internal)
+surface_cargo = cell.stock(cytosol, "myo6_surface_cargo", U)
+internal_cargo = cell.stock(cytosol, "myo6_internalized_cargo", U)
+traffic = VesicleTraffic(
+    adaptor=pit, tracks=filament, surface=membrane, inside=internal,
+    exposed=surface_cargo, delivered=internal_cargo,
+)
 parts: tuple[Component, ...] = (traffic,)
 start: dict[Stock, Quantity] = {membrane: 1 * U, internal: 0 * U}

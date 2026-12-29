@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions import translation as tr
+from runs.contributions.l06_splitting import stalled, waiting
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -17,17 +18,17 @@ from runs.nuclear_inventory import cell
 class Stall(Component):
     source = (
         "R03 CPX-2656 Description (ECO:0005547, inferred), stalled substrate "
-        "recognition and splitting pooled here. The independent challenge "
+        "before recognition. The independent challenge "
         "rates are synthetic and imply no gene specificity. A diverted "
         "engagement leaves the ordinary completion pathway without product."
     )
     engaged: Stock = reads_amount(U)
-    waiting: Stock = reads_amount(U)
+    blocked: Stock = reads_amount(U)
     hazard = parameter(0 / T, nonnegative=True)
     # Share competing exits proportionally above a synthetic joint rate limit.
     ceiling = parameter(4 / T, nonnegative=True)
     exits = share(engaged, capacity=ceiling * engaged, grant=proportional)
-    divert = flow(source=engaged, target=waiting, rate=hazard * engaged, publish_total=True)
+    divert = flow(source=engaged, target=blocked, rate=hazard * engaged, publish_total=True)
 
 
 class Rescue(Component):
@@ -56,17 +57,16 @@ class Rescue(Component):
     )
 
 
-waiting = cell.stock(cytosol, "stalled_60s_chains", U)
 available = cell.stock(cytosol, "free_rqc_slots", U)
 occupied = cell.stock(cytosol, "occupied_rqc_slots", U)
 extracted = cell.stock(cytosol, "extracted_stalled_chains", U)
-actb_stall = Stall(engaged=tr.actb_engaged, waiting=waiting).named("actb_stall")
-aldh2_stall = Stall(engaged=tr.aldh2_engaged, waiting=waiting).named("aldh2_stall")
+actb_stall = Stall(engaged=tr.actb_engaged, blocked=stalled).named("actb_stall")
+aldh2_stall = Stall(engaged=tr.aldh2_engaged, blocked=stalled).named("aldh2_stall")
 release = Rescue(
     waiting=waiting, available=available, occupied=occupied, reusable=tr.free, chains=extracted,
 ).named("rqc_rescue")
 parts: tuple[Component, ...] = (actb_stall, aldh2_stall, release)
 # Empty tracked cohort and arbitrary initial service capacity.
 start: dict[Stock, Quantity] = {
-    waiting: 0 * U, available: 0.1 * U, occupied: 0 * U, extracted: 0 * U,
+    available: 0.1 * U, occupied: 0 * U, extracted: 0 * U,
 }
