@@ -6,11 +6,18 @@ at 1 µM/U. Assume one-for-one exchange in a neutral-pH bath,
 with a buffered charge difference and no SLC44A4 in this case.
 Only exchangeable 5-formyl-THF monoglutamate is represented.
 
+MAR00053. doi:10.1038/s41421-022-00508-w resolves human
+SLC19A1 with 5-methyl-THF. Use the same 5 µM proxy within
+the reported range. Compare GNMT sequestration as competing
+5-formyl-THF varies. Assume the accessible methyl pool is also
+monoglutamate and include both folate transfers in TPP return.
+
 At fixed available TPP compare MTHFS flux and PDC cofactor
 delivery as external 5-formyl-THF rises. Track each net folate
 entering against one TPP released. No water stock is debited.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l01_mthfr import methyl
 from runs.contributions.l06_mthfs import stored
 from runs.contributions.l06_tpk1 import tpp_c
 from runs.contributions.l08_slc44a4 import lumen
@@ -29,14 +36,20 @@ class ReducedFolateExchange(Component):
     carrier: Stock = reads_amount(U)
     fi: Stock = reads_amount(U)
     fo: Stock = reads_amount(U)
+    mi: Stock = reads_amount(U)
+    mo: Stock = reads_amount(U)
     ti: Stock = reads_amount(U)
     to: Stock = reads_amount(U)
     folate_half = parameter(5 * U, within=(0.001, 1000))
     tpp_half = parameter(1 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
-    _capacity = turnover * carrier / (1 + fi / folate_half + ti / tpp_half) / (
-        1 + fo / folate_half + to / tpp_half
+    _capacity = turnover * carrier / (1 + (fi + mi) / folate_half + ti / tpp_half) / (
+        1 + (fo + mo) / folate_half + to / tpp_half
     )
+    methyl_entry = cycle(rate=_capacity * mo / folate_half * ti / tpp_half,
+                         per_cycle=[move(1, mo, mi), move(1, ti, to)], publish_extent=True)
+    methyl_exit = cycle(rate=_capacity * mi / folate_half * to / tpp_half,
+                        per_cycle=[move(1, mi, mo), move(1, to, ti)], publish_extent=True)
     entry = cycle(rate=_capacity * fo / folate_half * ti / tpp_half,
                   per_cycle=[move(1, fo, fi), move(1, ti, to)], publish_extent=True)
     exit_cell = cycle(rate=_capacity * fi / folate_half * to / tpp_half,
@@ -44,11 +57,13 @@ class ReducedFolateExchange(Component):
 
 
 active = cell.stock(cytosol, "surface_slc19a1", U)
+methyl_out = cell.stock(cytosol, "outside_5_methyl_thf", U)
 outside = cell.stock(cytosol, "outside_5_formyl_thf", U)
 parts: tuple[Component, ...] = (
-    ReducedFolateExchange(carrier=active, fi=stored, fo=outside, ti=tpp_c, to=lumen),
+    ReducedFolateExchange(carrier=active, fi=stored, fo=outside, ti=tpp_c, to=lumen,
+                          mi=methyl, mo=methyl_out),
     Access(pool=lumen).named("external_thiamine_diphosphate_access"),
     synthesis(active, 0 * U / T, source="Optional surface RFC cohort."),
     degradation(active, 0.05 / T, source="Borrow SLC44A4 20 T residence."),
 )
-start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U}
+start: dict[Stock, Quantity] = {active: 0 * U, outside: 0 * U, methyl_out: 0 * U}
