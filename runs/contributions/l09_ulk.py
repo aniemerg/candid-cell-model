@@ -16,7 +16,7 @@ from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis
+from runs.protein_turnover import degradation, synthesis
 
 
 class Initiation(Component):
@@ -53,6 +53,14 @@ class EnergyActivation(Component):
     # ADP competition on the illustrative l10_ampk 0.5 U scale.
     # At unit AMP, no competing nucleotide and unit regulator,
     # docking takes 1 T on average. Assume a 2 T abort time.
+    # Q8TD08, PMC6187625: MAPK15 associates with the ULK complex
+    # and enhances AMPK-dependent ULK1 activity in cultured human
+    # cells. Model facilitation of productive transfer after docking.
+    # Direct substrate unknown, so retain the AMPK ATP charge only.
+    # Assume at most twofold gain and half occupancy at 1 U active
+    # MAPK15, the same amount scale as the starting ULK cohort.
+    facilitator: Stock = reads_amount(U)
+    half = parameter(1 * U, within=(0.001, 1000))
     signal: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
     regulator: Stock = reads_amount(U)
@@ -71,13 +79,14 @@ class EnergyActivation(Component):
     )
     dissociate = cycle(rate=abort * docked,
                        per_cycle=[spend(1, docked), form(1, regulator), form(1, signal), form(1, resting)])
-    activate = cycle(rate=activity * docked * atp,
+    activate = cycle(rate=activity * docked * atp * (1 + facilitator / (half + facilitator)),
                      per_cycle=[spend(1, docked), spend(1, atp), form(1, active),
                                 form(1, adp), form(1, regulator), form(1, signal)])
     relax = cycle(rate=reset * active,
                   per_cycle=[spend(1, active), form(1, resting), form(1, pi)])
 
 
+mapk15 = cell.stock(cytosol, "active_mapk15", U)
 docked = cell.stock(cytosol, "pampk_amp_ulk1_complex", U)
 resting = cell.stock(cytosol, "resting_ulk1_atg13_fip200_atg101", U)
 kinase = cell.stock(cytosol, "active_ulk1_atg13_fip200_atg101", U)
@@ -89,10 +98,12 @@ initiation = Initiation(kinase=kinase, site=site, primed=primed,
 parts: tuple[Component, ...] = (
     initiation,
     Access(pool=docked).named("ampk_ulk1_access"),
-    EnergyActivation(signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
+    synthesis(mapk15, 0 * U / T, source="Conditional MAPK15 activity pulse."),
+    degradation(mapk15, 0.1 / T, source="Assume 10 T active lifetime like ULK relaxation."),
+    EnergyActivation(facilitator=mapk15, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(resting, 0.1 * U / T, source="Assume 0.1 U per T assembly. NEDD4L now owns loss."),
 )
 # Supply site, lipid and client together for the scarcity cohort. Preclustered
 # cargo bypasses initiation. Site plus primed plus recruited stays fixed as cargo moves
 # through clustered, closed and lysosome-delivered states.
-start: dict[Stock, Quantity] = {docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
+start: dict[Stock, Quantity] = {mapk15: 0 * U, docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
