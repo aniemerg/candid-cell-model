@@ -23,10 +23,13 @@ sulfated = cell.stock(cytosol, "golgi_chondroitin_galnac6s", U)
 transfer = Sulfation(active=active, donor=paps, spent=pap, acceptor=sites, product=sulfated).named("chst7")
 supply = synthesis(active, 0.05 * U / T, source="Assume Golgi delivery balancing unit enzyme stock.")
 loss = degradation(active, 0.05 / T, source="Assume effective 20 T lifetime.")
-# The transfer here and the CHST3 transfer in l05b_chst3 both spend the
+# The transfer here, the CHST3 transfer in l05b_chst3 and the
+# glucuronate elongation of l05_chondroitin_glca all spend the
 # unmodified GalNAc sites, so that pool needs one policy, kept with its
-# declaration.
+# declaration; its ceiling now covers three unit demands rather than
+# the default two, since sulfation and further elongation compete.
 parts: tuple[Component, ...] = (
-    transfer, supply, loss, Access(pool=sites).named("chondroitin_galnac6oh_access"),
+    transfer, supply, loss,
+    Access(pool=sites, ceiling=3 / T).named("chondroitin_galnac6oh_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, sites: 0 * U, sulfated: 0 * U}
