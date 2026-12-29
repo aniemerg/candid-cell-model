@@ -7,6 +7,7 @@ and pooled membrane beta-gamma. No specific human pairing fraction inferred.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,7 +54,12 @@ signal = GiCycle(alpha=alpha, anchor=anchor, resting=resting, active=active,
                  receptor=receptor, donor=gtp, displaced=gdp)
 supply = synthesis(receptor, 0 * U / T, source="Isolated active receptor pulse without replacement.")
 loss = degradation(receptor, 0.1 / T, source="Assume 10 T effective active lifetime.")
-parts: tuple[Component, ...] = (signal, supply, loss)
+parts: tuple[Component, ...] = (
+    signal, supply, loss,
+    # The active receptor is drawn by loss here and by adenosine release in
+    # l06_adora1. Its one policy sits here with its owner.
+    Access(pool=receptor).named("active_adora1_access"),
+)
 # Add unit alpha, anchor and receptor with a shared GTP pulse. Both
 # membrane states count toward both partner totals. Cyclase sees free GTP.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (alpha, anchor, resting, active, receptor)}
