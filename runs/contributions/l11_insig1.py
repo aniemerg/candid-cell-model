@@ -1,12 +1,13 @@
 """Two SCAP cohorts compete for ER retention and shared COPII capacity.
 
-Preload er1 and er2 for a pulse. Compare each export.deliver.total to
+Preload free ER cholesterol around 1 U and er1 and er2 for a pulse. Compare each export.deliver.total to
 its input. Identical kinetics imply identical fractional export for
 simultaneous free pulses. Prior occupation of INSIG1 can break this
 symmetry. Empty pulses do not estimate background expression.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -18,11 +19,22 @@ class ScapRetention(Component):
         "multiplicities unresolved. Count one INSIG site per SCAP complex "
         "as capacity units. PMID 15899885: in microsomes, sterol-dependent "
         "inhibition of SEC23/24 binding requires INSIG1. Exclude retained "
-        "complexes from COPII. Assume buffered sterols, no INSIG turnover "
+        "complexes from COPII. Assume no INSIG turnover "
         "during the pulse. High-sterol capture at unit INSIG is twice the "
         "reference COPII capture hazard, with a five-T mean residence. "
-        "Both synthetic. Set both capture rates to zero for low sterol."
+        "Both synthetic. Q12770, PMID 19041766, CHO cells. Borrow the "
+        "5 mol% ER switch and approximate Hill slope four for capture of "
+        "both cargos. Assume 19 U other membrane lipids so 1 U free ER "
+        "cholesterol gives half capture. Rapid reversible sensing with "
+        "negligible bound sterol. Keep finite SCAP in each cargo state."
     )
+    sterol: Stock = reads_amount(U)
+    background = parameter(19 * U, within=(0.001, 1000))
+    midpoint = parameter(0.05, within=(0.001, 1))
+    _fraction = sterol / (sterol + background)
+    _square = _fraction * _fraction
+    _half = midpoint * midpoint
+    _response = _square * _square / (_square * _square + _half * _half)
     sites: Stock = reads_amount(U)
     mobile: Stock = reads_amount(U)
     retained: Stock = reads_amount(U)
@@ -32,7 +44,7 @@ class ScapRetention(Component):
     capture = parameter(1.8 / (U * T), nonnegative=True)
     release = parameter(0.2 / T, nonnegative=True)
     hold = cycle(
-        rate=capture * sites * mobile,
+        rate=capture * sites * mobile * _response,
         per_cycle=[spend(1, sites), spend(1, mobile), form(1, retained)],
     )
     detach = cycle(
@@ -54,7 +66,7 @@ held1 = cell.stock(cytosol, "insig1_srebf1_scap", U)
 loaded1 = cell.stock(cytosol, "copii_srebf1_scap", U)
 outbound1 = cell.stock(cytosol, "outbound_srebf1_scap", U)
 golgi1 = cell.stock(cytosol, "golgi_srebf1_scap", U)
-retain1 = ScapRetention(sites=insig1, mobile=er1, retained=held1).named("insig1_srebf1")
+retain1 = ScapRetention(sterol=cholesterol, sites=insig1, mobile=er1, retained=held1).named("insig1_srebf1")
 export1 = Budding(
     cargo=er1, capacity=free, loaded=loaded1, outbound=outbound1, arrived=golgi1,
 ).named("export_srebf1")
@@ -63,7 +75,7 @@ held2 = cell.stock(cytosol, "insig1_srebf2_scap", U)
 loaded2 = cell.stock(cytosol, "copii_srebf2_scap", U)
 outbound2 = cell.stock(cytosol, "outbound_srebf2_scap", U)
 golgi2 = cell.stock(cytosol, "golgi_srebf2_scap", U)
-retain2 = ScapRetention(sites=insig1, mobile=er2, retained=held2).named("insig1_srebf2")
+retain2 = ScapRetention(sterol=cholesterol, sites=insig1, mobile=er2, retained=held2).named("insig1_srebf2")
 export2 = Budding(
     cargo=er2, capacity=free, loaded=loaded2, outbound=outbound2, arrived=golgi2,
 ).named("export_srebf2")
