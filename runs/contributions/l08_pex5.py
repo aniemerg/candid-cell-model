@@ -81,6 +81,7 @@ parts: tuple[Component, ...] = (
 )
 # Pulse occupied sites with PEX26 translation. Count PEX5 in occupied,
 # engaged, conjugate and free. Count both engaged forms in the site balance.
+# Assume one unit of free docking sites for the ongoing ACAA1 supply.
 start: dict[Stock, Quantity] = {
-    zfand6: 1 * U, engaged: 0 * U, motor: 1 * U, usp9x: 1 * U, occupied: 0 * U, available: 0 * U, conjugate: 0 * U, pex5: 0 * U,
+    zfand6: 1 * U, engaged: 0 * U, motor: 1 * U, usp9x: 1 * U, occupied: 0 * U, available: 1 * U, conjugate: 0 * U, pex5: 0 * U,
 }

@@ -63,6 +63,7 @@ route = PtsTwoRecovery(site=site, anchor=delivered, motor=motor, adaptor=zfand6,
                        atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (route,)
 # Site pulse optional. Count PEX7 in site, engaged, pending and free.
+# Assume one unit of free PEX7 for the ongoing ACAA1 supply.
 start: dict[Stock, Quantity] = {
-    long_conjugate: 0 * U, site: 0 * U, engaged: 0 * U, pending: 0 * U, pex7: 0 * U,
+    long_conjugate: 0 * U, site: 0 * U, engaged: 0 * U, pending: 0 * U, pex7: 1 * U,
 }
