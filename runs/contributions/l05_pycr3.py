@@ -33,7 +33,7 @@ class CytosolicP5C(Component):
     spent: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     apparent = parameter(0.45, within=(0.45, 3.7))
-    reduce = cycle(rate=turnover * enzyme * substrate / (1 * U + substrate) * donor / (apparent * U + donor),
+    reduce = cycle(rate=turnover * enzyme * substrate / (1 * U + substrate) * donor / (apparent * (1 * U) + donor),
                    per_cycle=[move(1, substrate, product), move(1, donor, spent)], publish_extent=True)
 
 
