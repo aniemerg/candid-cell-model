@@ -49,6 +49,16 @@ class SurfaceExchange(Component):
                     per_cycle=[move(1, ni, no), move(1, ho, hi)], publish_extent=True)
 
 
+class MarkedExchange(SurfaceExchange):
+    source = "Assume twofold faster turnover after Ser648 phosphorylation at unchanged reversal."
+    entry = cycle(rate=2 * SurfaceExchange._rate * SurfaceExchange.no * SurfaceExchange.hi,
+                  per_cycle=[move(1, SurfaceExchange.no, SurfaceExchange.ni),
+                             move(1, SurfaceExchange.hi, SurfaceExchange.ho)], publish_extent=True)
+    reverse = cycle(rate=2 * SurfaceExchange._rate * SurfaceExchange.ni * SurfaceExchange.ho,
+                    per_cycle=[move(1, SurfaceExchange.ni, SurfaceExchange.no),
+                               move(1, SurfaceExchange.ho, SurfaceExchange.hi)], publish_extent=True)
+
+
 class AktActivation(Component):
     source = "Assume 1/T marking at unit active kinase and ATP. Buffer Mg and protons."
     kinase: Stock = reads_amount(U)
@@ -68,8 +78,7 @@ parts: tuple[Component, ...] = (
     route,
     AktActivation(kinase=akt2, free=active, marked=marked, atp=atp_c, adp=adp_c),
     # Assume a twofold increase in exchange capacity at unchanged reversal.
-    SurfaceExchange(carrier=marked, ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out,
-                    turnover=1.8 / T).named("nhe1_pser648_exchange"),
+    MarkedExchange(carrier=marked, ni=sodium_in, no=sodium_out, hi=h_in, ho=h_out),
     Access(pool=active).named("free_nhe1_access"),
     degradation(marked, 0.1 / T, source="Same residence as unmarked NHE1."),
     synthesis(active, 0 * U / T, source="No new membrane insertion during the surface pulse."),
