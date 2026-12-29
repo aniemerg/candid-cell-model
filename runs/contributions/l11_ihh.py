@@ -9,6 +9,7 @@ from runs.contributions.l01_naa80 import coa
 from runs.contributions.l02_dhh import SterolTransfer
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l03_bbox1 import acyl_c
+from runs.contributions.l09_turnover import Access
 from runs.contributions import l11_copii as coat
 from runs.contributions.l11_hhat import DhhPalmitoylation, enzyme
 from runs.expression_inventory import cytosol
@@ -45,6 +46,9 @@ parts: tuple[Component, ...] = (
     coat.Budding(cargo=product, capacity=coat.free, loaded=loaded, outbound=outbound,
                  arrived=golgi).named("ihh_export"),
     coat.SurfaceDelivery(arrived=golgi, exposed=surface).named("ihh_surface"),
+    # Surface IHH is spent by the GPC3 route of l02_ihh_gpc3 and the
+    # HHIP trap of l02_hhip_ihh. One policy for both, here.
+    Access(pool=surface).named("surface_ihh_access"),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (precursor, modified, detached, product, loaded, outbound, golgi, surface)
