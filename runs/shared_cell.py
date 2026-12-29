@@ -1,7 +1,7 @@
 """One illustrative nuclear inventory from PRC2 assembly to Pol II recycling.
 
 Run with python -m runs.shared_cell. U and T are arbitrary units.
-Use --sc01 for the original example. Sources are given with each component.
+Use --sc01 for the original example or --kdm6a for a protein turnover comparison. Sources are given with each component.
 Coexistence, shared material, stoichiometry, allocation and rates are assumptions.
 No measurements, cell type, genomic locations or expression outcomes are implied.
 """
@@ -19,6 +19,7 @@ from runs.nuclear_inventory import (
     nucleus as nucleus, nurd as nurd, sc01_inventory, shared as shared,
     specific1 as specific1, specific2 as specific2, unmarked as unmarked,
 )
+from runs.protein_turnover import check_owners
 from runs.prc2_assembly import VariantAssembly
 from runs.prc2_sites import SiteAccess, VariantMarking
 
@@ -67,6 +68,7 @@ def _combined() -> Run:
     """Wire every active component to one cell. A missing initial value is an error."""
     modules = (methylation, acetylation, accessibility, *contributions.installed())
     parts = [part for module in modules for part in module.parts]
+    check_owners(parts)
     combined = compose(cell, *core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
     if len(keys) != len(set(keys)):
@@ -145,10 +147,25 @@ def persistence() -> tuple[Result, Result, Result]:
     return writing, stopped.execute(), retained.execute()
 
 
+def kdm6a_comparison() -> tuple[Result, Result, Result]:
+    """Pause writing once, then separate loss of catalysis from loss of supply."""
+    control = stop_writing()
+    inactive = control.with_parameters(
+        {methylation.eraser.activity: 0 / T}, label="KDM6A catalysis off",
+    )
+    depleting = control.with_parameters(
+        {methylation.kdm6a_supply.rate: 0 * U / T}, label="KDM6A synthesis off",
+    )
+    return control.execute(), inactive.execute(), depleting.execute()
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--sc01", action="store_true", help="print the original two-writer comparison")
-    if parser.parse_args().sc01:
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument("--sc01", action="store_true", help="print the original two-writer comparison")
+    view.add_argument("--kdm6a", action="store_true", help="compare loss of synthesis and catalysis")
+    args = parser.parse_args()
+    if args.sc01:
         sc01()
         return
     columns = {
@@ -158,9 +175,16 @@ def main() -> None:
     }
     print("Illustrative amounts (U) and time (T). CDYL2 and BRD4 show recruited amounts.")
     print("Approximate expanded run with a fixed left-edge step of 0.01 T.")
-    print("Both stop scenarios start from the end of writing. Their clocks restart at zero.")
+    if args.kdm6a:
+        print("All three runs start when both PRC2 writers stop. Only the indicated KDM6A process changes.")
+        columns = {"KDM6A": methylation.kdm6a, "H3K27me": marked, "H3K27ac": acetylated,
+                   "CDYL2": methylation.cdyl2_bound, "Open": accessibility.opened}
+        results = kdm6a_comparison()
+    else:
+        print("Both stop scenarios start from the end of writing. Their clocks restart at zero.")
+        results = persistence()
     print(f"{'Phase':<26} {'T':>2} " + " ".join(f"{label:>10}" for label in columns))
-    for result in persistence():
+    for result in results:
         if result.status != "settled":
             raise RuntimeError(f"{result.run.label} ended with status {result.status}")
         for t in (0, 1, 2, 4):
