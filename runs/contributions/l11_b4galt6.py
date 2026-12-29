@@ -7,6 +7,7 @@ from runs.contributions.l11_arf1 import active as arf1
 from runs.contributions.l02_b4galt3 import laccer
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
 from runs.contributions.l08_gltp import golgi
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_lactose import gal
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -64,6 +65,12 @@ route = LacCerSupply(carrier=carrier, loaded=loaded, arf=arf1, outer=golgi, er=e
                      donor=gal, released=udp, product=laccer)
 parts: tuple[Component, ...] = (
     route,
+    # The loaded carrier is now unloaded at two destinations: the ER
+    # lumen above and the plasma-membrane cytosolic leaflet in
+    # l08_plekha8_pm, the second route R-HSA-9845055 asserts. Declare the
+    # one allocation policy here, with the stock; no import of that
+    # module is added. The free carrier keeps its own share above.
+    Access(pool=loaded).named("glccer_bound_fapp2_access"),
     *(synthesis(s, 0.05 * U / T, source="Assume unit active pool at steady supply.") for s in (carrier, enzyme)),
     *(degradation(s, 0.05 / T, source="Borrow 20 T Golgi lifetime.") for s in (carrier, enzyme)),
 )
