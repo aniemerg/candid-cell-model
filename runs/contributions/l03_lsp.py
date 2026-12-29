@@ -11,7 +11,7 @@ from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l03_tfam import free
 from runs.contributions.l03_tfb1m import minor
 from runs.contributions.l03_slc25a36 import polrmt
-from runs.contributions.l03_mterf1 import approaching
+from runs.contributions.l03_mterf1 import approaching, occupied as roadblock, vacant
 from runs.contributions.l03_light_glu import primary
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -79,9 +79,12 @@ class TefmElongation(Component):
     factor: Stock = reads_amount(U)
     early: Stock = reads_amount(U)
     assisted: Stock = reads_amount(U)
+    contact: Stock = reads_amount(U)
+    clear: Stock = reads_amount(U)
+    barrier: Stock = reads_amount(U)
+    beyond: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     short: Stock = reads_amount(U)
-    late: Stock = reads_amount(U)
     transcript: Stock = reads_amount(U)
     binding = parameter(1 / (U * T), nonnegative=True)
     stop = parameter(0.5 / T, nonnegative=True)
@@ -90,11 +93,24 @@ class TefmElongation(Component):
                       per_cycle=[move(1, early, released), form(1, short)], publish_extent=True)
     engage = cycle(rate=binding * factor * early,
                    per_cycle=[move(1, early, assisted), spend(1, factor)])
+    # R-HSA-9986199 and PMID 20550934. Retain one dimer up to
+    # termination. Assume the same encounter and bypass residence
+    # as unassisted POLRMT in l03_mterf1. DNA-bound MTERF1 stays
+    # in place after each brief occupied-site collision.
+    recovery = parameter(0.25 / T, nonnegative=True)
     traverse = cycle(rate=transit * assisted,
-                     per_cycle=[move(1, assisted, late), form(1, transcript), form(1, factor)],
+                     per_cycle=[move(1, assisted, contact), form(1, transcript)],
                      publish_extent=True)
+    blocked = cycle(rate=binding * contact * barrier,
+                    per_cycle=[move(1, contact, released), form(1, factor)], publish_extent=True)
+    bypass = cycle(rate=binding * contact * clear,
+                   per_cycle=[move(1, contact, beyond)], publish_extent=True)
+    finish = cycle(rate=recovery * beyond,
+                   per_cycle=[move(1, beyond, released), form(1, factor)])
 
 
+contact = cell.stock(matrix, "tefm_polrmt_at_mterf1", U)
+beyond = cell.stock(matrix, "tefm_antisense_rrna_polrmt", U)
 five = cell.stock(matrix, "polrmt_tfb2m_five_nt", U)
 docked = cell.stock(matrix, "tfam_lsp_polrmt", U)
 factor = cell.stock(matrix, "free_tefm_dimer", U)
@@ -110,7 +126,9 @@ parts: tuple[Component, ...] = (
     LightInitiation(five=five, diphosphate=ppi, docked=docked, site=site, tfam=free, occupied=occupied, polymerase=polrmt, opener=minor,
                     complexed=complexed, elongating=elongating, late=approaching, transcript=primary),
     TefmElongation(factor=factor, early=elongating, assisted=assisted, released=polrmt,
-                   short=short, late=approaching, transcript=primary),
+                   short=short, contact=contact, clear=vacant, barrier=roadblock,
+                   beyond=beyond, transcript=primary),
+    Access(pool=contact).named("tefm_mterf1_access"),
     Access(pool=elongating).named("light_polrmt_access"),
     Access(pool=factor).named("tefm_dimer_access"),
     synthesis(factor, 0.05 * U / T, source="Assume balanced delivery of unit active dimers."),
@@ -129,4 +147,7 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (site, occupied, docked, compl
 # Slower extension retains TFB2M and POLRMT in five, reducing
 # TEFM substrates. PPA2 receives four PPi per five-base RNA and
 # three further PPi per committed eight-base RNA.
+# At equal entry less bound MTERF1 prolongs TEFM sequestration
+# downstream, reducing dimer availability for subsequent rounds.
+start.update({contact: 0 * U, beyond: 0 * U})
 start.update({five: 0 * U, factor: 1 * U, assisted: 0 * U, short: 0 * U})
