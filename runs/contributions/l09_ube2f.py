@@ -20,7 +20,7 @@ class CullinActivation(Component):
         "PMC2725360. Assume one modification sufficient for a preassembled "
         "CUL5–RBX2 ligase. Count competent ligase before client selection. "
         "Borrow the illustrative 1/(U T) per-site transfer scale from "
-        "l09_ube2m. No deneddylation over this pulse."
+        "l09_ube2m. Optional COP9 returns unmodified core."
     )
     loaded: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
@@ -49,7 +49,7 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow UBE2M idle lifetime. Loaded state protected."),
     synthesis(nascent, 0.05 * U / T, source="Match synthetic KEAP1 precursor input."),
 )
-# To the existing activated NEDD8 balance add loaded, active and cumulative
+# To the existing activated NEDD8 balance add loaded, active COP9-bound and cumulative
 # retirement. The modest synthetic free E2 pool can recycle on excess CUL5.
 start: dict[Stock, Quantity] = {
     free: 0.25 * U, loaded: 0 * U, nascent: 0.5 * U, active: 0 * U,
