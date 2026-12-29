@@ -66,17 +66,48 @@ class CyclinTransfer(Component):
                 per_cycle=[spend(1, current), spend(1, charged), form(1, product), form(1, idle)])
 
 
+class APC11Extension(Component):
+    source = (
+        "Q9NYG5. PMC4991212 supports an APC11 RING exosite for "
+        "acceptor ubiquitin with APC2 positioning UBE2S. Assume one "
+        "engaged cyclin chain per APC/C-FZR1, with distributive "
+        "recruitment on each K11 extension. Use unit-input 1 T "
+        "capture and transfer and 2 T abortive binding. Compare "
+        "Aurora A tagging at fixed FZR1 with varied UBE2S."
+    )
+    apc: Stock = reads_amount(U)
+    current: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    charged: Stock = reads_amount(U)
+    idle: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    off = parameter(0.5 / T, nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
+    orient = cycle(rate=association * apc * current,
+                   per_cycle=[spend(1, apc), spend(1, current), form(1, held)])
+    release = cycle(rate=off * held,
+                    per_cycle=[spend(1, held), form(1, apc), form(1, current)])
+    add = cycle(rate=transfer * held * charged,
+                per_cycle=[spend(1, held), spend(1, charged), form(1, apc),
+                           form(1, product), form(1, idle)], publish_extent=True)
+
+
 ube2c = cell.stock(cytosol, "free_ube2c", U)
 ube2s = cell.stock(cytosol, "free_ube2s", U)
 charged_c = cell.stock(cytosol, "ube2c_ub", U)
 charged_s = cell.stock(cytosol, "ube2s_ub", U)
 chain = tuple(cell.stock(cytosol, f"late_cyclin_b_ub_{i}", U) for i in range(1, 4))
 stages = (cyclin, *chain, tagged)
-tag_b = tuple(
-    CyclinTransfer(apc=active, current=stages[i], product=stages[i + 1],
-                   charged=charged_c if i == 0 else charged_s,
-                   idle=ube2c if i == 0 else ube2s).named(f"cyclin_b_transfer_{i+1}")
-    for i in range(4)
+# Include held in both ligase and cyclin balances. Each held species
+# retains the same number of ubiquitins as the corresponding chain.
+held = tuple(cell.stock(cytosol, f"apc11_late_cyclin_b_ub_{i}", U) for i in range(1, 4))
+tag_b = (
+    CyclinTransfer(apc=active, current=cyclin, product=chain[0],
+                   charged=charged_c, idle=ube2c).named("cyclin_b_transfer_1"),
+    *(APC11Extension(apc=active, current=stages[i], held=held[i - 1], product=stages[i + 1],
+                     charged=charged_s, idle=ube2s).named(f"cyclin_b_transfer_{i+1}")
+      for i in range(1, 4)),
 )
 tag_a = Tagging(ligase=active, donor=donor, client=aurora.client,
                 tagged=aurora.tagged).named("apc_tag_aurka")
@@ -92,6 +123,8 @@ parts: tuple[Component, ...] = (
       for s in (ube2c, ube2s)),
     *(degradation(s, 0.1 / T, source="Borrow UBE2R2 idle lifetime of 10 T.")
       for s in (ube2c, ube2s)),
+    p.Access(pool=active).named("apc_fzr1_access"),
+    *(p.Access(pool=s).named(f"apc11_cyclin_access_{i}") for i, s in enumerate(held, 1)),
     exchange, *tag_b, tag_a, delivery, processing,
     p.Access(pool=early).named("apc_cdc20_access"),
     p.Access(pool=aurora.client).named("aurka_tagging_access"),
@@ -103,7 +136,7 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     # Match UBE2R2 pulse size. Supply free ubiquitin with active FZR1.
     ube2c: 0.25 * U, ube2s: 0.25 * U, charged_c: 0 * U, charged_s: 0 * U,
-    **{s: 0 * U for s in chain},
+    **{s: 0 * U for s in (*chain, *held)},
     fzr1: 0 * U, active: 0 * U, cdc20: 0 * U, cyclin: 0.5 * U,
     tagged: 0 * U, occupied: 0 * U, products: 0 * U,
 }
