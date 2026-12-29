@@ -13,7 +13,7 @@ from cellmodel import (
 )
 from runs.contributions import l02_fkbp10 as proc, l11_copii as coat
 from runs.contributions.l01_pcolce2 import bmp1, pcpe, fragment
-from runs.contributions.l02_hydroxyallysine import tip
+from runs.contributions.l02_adamts2 import pn_hyl
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -55,7 +55,7 @@ class ModifiedCleavage(Component):
     source = (
         "Match l01_pcolce2 PCPE2 exchange and cleavage on modified "
         "procollagen. Its existing free pools already account for BMP1 "
-        "inhibition. Assume N processing and fibril access as in l09_bmp1."
+        "inhibition. Pass pN-collagen to ADAMTS2 before LOX access."
     )
     substrate: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
@@ -94,7 +94,7 @@ processing = proc.ProcollagenReadiness(enzyme=proc.enzyme, immature=immature, re
 transport = coat.Budding(cargo=ready, capacity=coat.free, loaded=loaded,
                          outbound=outbound, arrived=golgi).named("tip_hyl_export")
 cleavage = ModifiedCleavage(substrate=secreted, bound=decorated, pcpe=pcpe,
-                            enzyme=bmp1, product=tip, fragment=fragment)
+                            enzyme=bmp1, product=pn_hyl, fragment=fragment)
 # PMID 29449567 row 7278 hepatocyte gene-level half-lives 19.97,
 # 19.93 h cannot distinguish forms or establish a mapping to T.
 parts: tuple[Component, ...] = (
@@ -105,6 +105,6 @@ parts: tuple[Component, ...] = (
 )
 # At fixed immature chains, pro-LOX and PCPE2 vary dimer abundance.
 # Compare both LOX oxidation extents. Modified trimer balance includes
-# stages, tip, occupied LOX, hydroxyallysine and linked product. Include
+# stages, pN intermediates, tip, occupied LOX, hydroxyallysine and linked product. Include
 # decorated in PCPE2 totals, loaded and outbound per coat accounting.
 start: dict[Stock, Quantity] = {monomer: 1 * U, active: 1 * U, **{s: 0 * U for s in stages}}
