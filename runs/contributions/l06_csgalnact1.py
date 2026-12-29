@@ -6,6 +6,7 @@ Count linker + primed + extended. No complete or sulfated chains inferred.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l01_galnt1 import donor as galnac
 from runs.contributions.l01_has1 import uronate
 from runs.contributions.l03_dystroglycan import golgi_stock, udp
 from runs.protein_turnover import degradation, synthesis
@@ -46,7 +47,6 @@ polymerase = golgi_stock("active_chsy3_chpf")
 linker = golgi_stock("gag_linker_tetrasaccharide")
 primed = golgi_stock("galnac_primed_linker")
 extended = golgi_stock("chondroitin_first_glca")
-galnac = golgi_stock("udp_galnac")
 reaction = ChondroitinStart(initiator=initiator, polymerase=polymerase, linker=linker,
                             primed=primed, extended=extended, galnac=galnac, glca=uronate, released=udp)
 # Borrow unit-input HAS1 transfer scales and assumed replacement rates.
@@ -57,6 +57,6 @@ parts: tuple[Component, ...] = (reaction, *(
     )
 ))
 start: dict[Stock, Quantity] = {
-    initiator: 1 * U, polymerase: 1 * U, galnac: 1 * U,
+    initiator: 1 * U, polymerase: 1 * U,
     linker: 0 * U, primed: 0 * U, extended: 0 * U,
 }
