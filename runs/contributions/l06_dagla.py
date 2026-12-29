@@ -35,8 +35,9 @@ class SurfaceDagLipase(Component):
 active = cell.stock(cytosol, "surface_active_dagla", U)
 mono = cell.stock(cytosol, "surface_2_monoacylglycerol", U)
 acid = cell.stock(cytosol, "dagla_unresolved_sn1_fatty_acid", U)
-# MGLL (l10_mgll) hydrolyzes this 2-MAG and PNPLA2 (l10_pnpla2_2mag_to_dag)
-# transacylates two of them back to DAG, so the pool is contested. Its one
+# MGLL (l10_mgll) hydrolyzes this 2-MAG, PNPLA2 (l10_pnpla2_2mag_to_dag)
+# transacylates two of them back to DAG and AWAT2 (l10_awat2_mag) acylates one
+# of them to DAG from acyl-CoA, so the pool is contested. Its one
 # allocation policy lives here with the owner, on the same synthetic 2/T
 # ceiling and proportional grant used for the DAG substrate above.
 parts: tuple[Component, ...] = (
