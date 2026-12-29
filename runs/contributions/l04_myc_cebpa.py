@@ -15,42 +15,46 @@ affinity, occupancy or fold change is given in these abstracts.
 
 Reused stocks, no new supply. Nuclear C/EBP alpha p42 is the
 translated pool of l04_cebpa, an optional myeloid template whose
-two isoforms share one message. The MYC slot is the shared
-transcription allocation declared in l12_ncoa5 and owned for sharing
-by l07_tcf7l2_myc, which the Wnt loop, LEF1:CTNNB1, the NICD1
-ternary, ATAD2:ESR1 and the SMAD:RBL1 repressor already compete
-for. E2F3:DP1 (l07_e2f) stands in for the E2F1 of the event, which
-has no stock: the contact rate is scaled by its saturable
-availability, and it is read, not spent, so no new share is needed.
+two isoforms share one message. The substrate is the E2F-occupied
+MYC promoter of l04_myc_e2f, in which E2F3:DP1 stands in for the
+E2F1 of the event: that is the MYC gene:E2F1 complex the event
+names, built on the shared transcription slot of l12_ncoa5 that the
+Wnt loop, LEF1:CTNNB1, the NICD1 ternary, ATAD2:ESR1 and the
+SMAD:RBL1 repressor also compete for.
 
-Model. One p42 takes one vacant MYC slot into a silenced state at a
-rate proportional to E2F3:DP1 over a 1 U half response, and returns
-both on release. The silenced slot has no output: MYC message comes
-only from the occupied states of the other routes.
+Model. One p42 takes one E2F-occupied MYC promoter into a silenced
+ternary state and both return on release. The silenced state keeps
+its E2F dimer and its slot but makes no message, so the measured
+negative regulation acts on the E2F route and not on the Wnt, LEF1
+or NICD1 routes, which have their own occupied states.
 
 What limits. At promoter scale the 0.001 U of slots limits, not
-either protein, so the silenced state competes directly with every
-other MYC route for the same allocation. Without myeloid C/EBP
-alpha, zero by default, nothing is withheld. As p42 rises, MYC
-message and the HuR-accessible MYC pool fall, and with them MYC:MAX
-dimers, the ODC1 and miR-9-3 loci, and the B56A dephosphorylation
-and SCF handling of MYC protein. Each silenced slot also withdraws
-one p42 from the GATA2 contact of l07_gata2 for its residence. Sum
-vacant, this silenced state and the other occupied states for slots.
+either protein, and the substrate exists only while E2F3:DP1 holds
+the slot: with no E2F there is nothing for C/EBP alpha to bind,
+which is the measured requirement for the E2F element. Without
+myeloid C/EBP alpha, zero by default, nothing is withheld. As p42
+rises, the E2F-driven share of MYC message and the HuR-accessible
+MYC pool fall, and with them MYC:MAX dimers, the ODC1 and miR-9-3
+loci, and the B56A dephosphorylation and SCF handling of MYC
+protein. Silencing also shields that slot from RB1 masking, and
+each silenced promoter withdraws one p42 from the GATA2 contact of
+l07_gata2 for its residence. Sum the vacant slot, the E2F-occupied,
+RB1-masked and silenced states and the other routes' occupied
+states for slots, and the last three for E2F3:DP1.
 
-Assumed. One p42 per slot, the 1/(U T) encounter and 2 T residence
-used for other nuclear promoter contacts, and a 1 U half response
-for the E2F requirement. The p30 isoform is deliberately left out:
+Assumed. One p42 per occupied promoter, with the 1/(U T) encounter
+and 2 T residence used for other nuclear promoter contacts. The
+p30 isoform is deliberately left out:
 it lacks the amino-terminal region that PMID 12869508 and PMID
 12702500 report as required, so giving it the same repression would
-overstate it. Its own effect here is unknown, not zero. The E2F
-site and the slot are not claimed to overlap as DNA elements, in
-keeping with l07_tcf7l2_myc. Implemented without a run.
+overstate it. Its own effect here is unknown, not zero. Whether
+C/EBP alpha displaces the dimer or binds beside it is not resolved:
+the dimer is retained, which keeps the slot accounted for.
+Implemented without a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_cebpa import p42
-from runs.contributions.l07_e2f import factor
-from runs.contributions.l12_ncoa5 import vacant
+from runs.contributions.l04_myc_e2f import active
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -59,32 +63,31 @@ class CebpaMycSilencing(Component):
         "R-HSA-9618582; PMIDs 11340171 and 12869508: C/EBPalpha "
         "negatively regulates c-Myc through an E2F site in its "
         "promoter and needs its E2F interaction domain. Assume one "
-        "p42 per slot, 1/(U T) encounter and 2 T residence, with the "
-        "rate scaled by available E2F3:DP1 over an assumed 1 U half "
-        "response. E2F is read, not consumed. Not measured."
+        "p42 per E2F-occupied promoter, 1/(U T) encounter and 2 T "
+        "residence. The dimer is retained. Not measured."
     )
     repressor: Stock = reads_amount(U)
-    e2f: Stock = reads_amount(U)
-    slot: Stock = reads_amount(U)
+    occupied: Stock = reads_amount(U)
     silenced: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
-    half = parameter(1 * U, within=(0.001, 1000))
     bind = cycle(
-        rate=association * repressor * slot * e2f / (half + e2f),
-        per_cycle=[spend(1, repressor), move(1, slot, silenced)],
+        rate=association * repressor * occupied,
+        per_cycle=[spend(1, repressor), move(1, occupied, silenced)],
         publish_extent=True,
     )
     leave = cycle(rate=release * silenced,
-                  per_cycle=[form(1, repressor), move(1, silenced, slot)])
+                  per_cycle=[form(1, repressor), move(1, silenced, occupied)])
 
 
-silenced = cell.stock(nucleus, "myc_slot_cebpa_p42", U)
-# The MYC slot keeps its one policy in l07_tcf7l2_myc and p42 its own
-# in l12_trib2, which already covers the GATA2 contact and p42 loss.
-# The silenced state is drawn only by its own release.
+silenced = cell.stock(nucleus, "myc_slot_e2f3_dp1_cebpa_p42", U)
+# p42 keeps its one policy in l12_trib2, which already covers the GATA2
+# contact and p42 loss. The E2F-occupied promoter keeps the policy that
+# E2FOccupancy brings with it in l04_myc_e2f, and that covers vacating,
+# RB1 masking and this silencing together. The silenced state is drawn
+# only by its own release.
 parts: tuple[Component, ...] = (
-    CebpaMycSilencing(repressor=p42, e2f=factor, slot=vacant,
+    CebpaMycSilencing(repressor=p42, occupied=active,
                       silenced=silenced).named("l04_myc_cebpa_p42_silencing"),
 )
 start: dict[Stock, Quantity] = {silenced: 0 * U}
