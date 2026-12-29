@@ -11,6 +11,7 @@ from runs.contributions.l07_rbpms import imported
 from runs.contributions.l07_smad import smad4
 from runs.contributions.l08_usp9x import ReleaseReceptor, usp9x
 from runs.contributions.l09_uba6 import ubiquitin
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_ube2d1 import charged, site
 from runs.contributions.l10_tgfbr1 import dual
 from runs.expression_inventory import cytosol
@@ -57,6 +58,10 @@ parts: tuple[Component, ...] = (
     SmadExchange(ligase=active, donor=charged, discharged=site, pair=imported,
                  phospho=dual, modified=exiting),
     SmadRecovery(enzyme=usp9x, client=modified, bound=occupied, receptor=smad4, ub=ubiquitin),
+    # Free nuclear TRIM33 is drawn by its own loss, by this transfer and
+    # by the SMAD3:SMAD4 trimer contact in l04b_trim33_trimer, so its one
+    # policy is published here with the declaration.
+    Access(pool=active).named("nuclear_trim33_access"),
     synthesis(active, 0.05 * U / T, source="Assume steady nuclear delivery at 0.5 U."),
     degradation(active, 0.1 / T, source="Borrow 10 T free UBE2D1 lifetime."),
 )
