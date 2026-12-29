@@ -4,7 +4,7 @@ P55735, PMID 17499046 and UniProt SEC31A describe a 2:2 outer-coat
 edge. CPX-873 and the homologous Nup145C-Sec13 structure
 doi:10.1038/nsmb.1713 motivate one SEC13 per NUP96-containing human
 Y assembly. Accessibility to both sets of partners in a common pulse
-is an assumption. Other SEC13 cohorts, including GATOR2, remain intact.
+is an assumption. Pre-existing GATOR2 retains its own SEC13.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_ran_nup import accessible
