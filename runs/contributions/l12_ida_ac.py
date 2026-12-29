@@ -4,9 +4,9 @@ IDAc. Exclude DNAH11, already in proximal outer arms. Use one complete
 DNALI1-containing accessory set per single head with remaining partners
 and multiplicity pooled. Assume the TTC12-sensitive class in PMID
 31978331 includes these arms. Do not also supply their equivalents
-through generic spoke precursors or the preloaded DNAH1 branch.
+through generic spoke precursors.
 
-At limiting accessory supply vary the a:c ratio and compare DNAH7
+With DNALI1 also shared by l12_ida_d, vary the a:c ratio and compare DNAH7
 transport on the same IFT slots. Count each heavy chain and accessory
 set once through cargo, transit and arrival, then track cumulative
 installation into pooled motors. No return from retired motors.
@@ -47,7 +47,7 @@ class SetAccess(Component):
     access = share(pool, capacity=limit * pool, grant=proportional)
 
 
-accessory = cell.stock(cytosol, "ida_ac_dnali1_set", U)
+accessory = cell.stock(cytosol, "ida_acd_dnali1_set", U)
 parts: tuple[Component, ...] = (SetAccess(pool=accessory),)
 start: dict[Stock, Quantity] = {accessory: 0 * U}
 for gene in ("dnah12", "dnah3"):
