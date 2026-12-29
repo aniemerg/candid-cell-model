@@ -3,13 +3,21 @@ the long PEX5 isoform (doi:10.1038/s41436-019-0713-9). Cargo release
 precedes receptor ubiquitination (PMID 24865970). Keep recovered
 PEX5L separate from PEX5 of unspecified isoform to preserve specificity.
 
+O00628. doi:10.1038/srep11806, in vitro mammalian prePHYH
+binding. PEX7 alone binds weakly while PEX5L stabilized cargo
+for ~3 h. Allow binary dissociation until PEX5L capture, then
+assume stable commitment over the pulse. Apply this to ACAA1
+and AGPS by analogy. No conversion of hours to T. At limiting
+PEX5L compare PHYH maturation and ACAA1 supply as binary escape
+varies. Return exactly one receptor and intact precursor per escape.
+
 Count imported ACAA1 in precursor subunit equivalents. TYSND1
 processing (R-HSA-9033529) precedes l08_acot4 thiolase activity. For sustained import supply charged donor packages
 and PEX26. Count membrane sites in available, cargo-docked, occupied, E2-bound,
 tagged and motor-bound forms across both receptor routes.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_catalase import peroxisome
 from runs.contributions.l08_pex5 import available
 from runs.contributions.l08_pex5l_tag import occupied
@@ -21,7 +29,7 @@ from runs.protein_turnover import synthesis
 
 class ThiolaseImport(Component):
     source = (
-        "Assume stable productive encounters and matrix release after "
+        "Assume stable ternary encounters and matrix release after "
         "docking. Borrow 1 T unit-input scale from PEX19 delivery. "
         "Track a closed cohort of import receptors."
     )
@@ -41,6 +49,13 @@ class ThiolaseImport(Component):
     import_rate = parameter(1 / T, nonnegative=True)
     load = cycle(rate=capture * precursor * receptor,
                  per_cycle=[move(1, precursor, loaded), spend(1, receptor)])
+    # At unit PEX5L assume escape twice as frequent as commitment.
+    # Share each cargo-specific binary pool at the summed unit hazards.
+    escape = parameter(2 / T, nonnegative=True)
+    ceiling = parameter(3 / T, nonnegative=True)
+    choice = share(loaded, capacity=ceiling * loaded, grant=proportional)
+    dissociate = cycle(rate=escape * loaded,
+                       per_cycle=[move(1, loaded, precursor), form(1, receptor)], publish_extent=True)
     recruit = cycle(rate=recruitment * loaded * long,
                     per_cycle=[move(1, loaded, competent), spend(1, long)], publish_extent=True)
     dock = cycle(rate=docking * competent * vacant,
