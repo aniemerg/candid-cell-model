@@ -40,6 +40,9 @@ parts: tuple[Component, ...] = (
     JunctionContact(inhibitor=idle, partner=docked, bound=active).named("usp53_tjp1"),
     EnBlocRemoval(enzyme=active, adduct=tagged, peptide=recovered, free=chain).named("usp53_marveld2"),
     Access(pool=idle).named("usp53_access"),
+    # l09_itch_marveld2 tags junction MARVELD2 and moves the tagged form.
+    Access(pool=tagged).named("marveld2_k63_diub_access"),
+    Access(pool=recovered).named("junction_marveld2_access"),
     synthesis(idle, 0 * U / T, source="Optional polarized epithelial USP53 pulse."),
     degradation(idle, 0.1 / T, source="Borrow UCHL3 10 T free lifetime."),
 )
