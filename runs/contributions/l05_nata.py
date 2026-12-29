@@ -40,7 +40,9 @@ class NatA(Component):
     half = parameter(0.5 * U, within=(0.001, 1000))
     activity = parameter(2 / (U * T), nonnegative=True)
     # Synthetic proportional limits for competition with NAA80 and completion.
-    ceiling = parameter(4 / T, nonnegative=True)
+    # Five unit demands on cytosolic acetyl-CoA now, counting the
+    # ACAT2 condensation of l05_acat2, which spends two per turn.
+    ceiling = parameter(5 / T, nonnegative=True)
     donor_access = share(donor, capacity=ceiling * donor, grant=proportional)
     chain_access = share(engaged, capacity=ceiling * engaged, grant=proportional)
     transfer = cycle(
