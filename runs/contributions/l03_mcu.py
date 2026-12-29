@@ -8,6 +8,7 @@ recruitment and the cooperative channel in l03_uniporter.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_smdt1 import bare, free, EMREAssembly
 from runs.contributions.l03_uqcrq import membrane_pulse
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
@@ -35,6 +36,9 @@ chain, pair, empty, one, two = states = tuple(
 pulse, initial = membrane_pulse("mcu", chain)
 parts: tuple[Component, ...] = (
     *pulse, PoreAssembly(chain=chain, pair=pair, pore=empty),
+    # l08_mcub also pairs MCU chains and dimers with MCUB.
+    Access(pool=chain).named("mcu_monomer_access"),
+    Access(pool=pair).named("mcu_dimer_access"),
     # Borrow effective final-site capture for each earlier addition.
     *(EMREAssembly(free=free, pore=pore, ready=target).named("mcu_emre_" + str(i))
       for i, (pore, target) in enumerate(((empty, one), (one, two), (two, bare)), 1)),
