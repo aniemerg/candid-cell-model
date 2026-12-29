@@ -48,12 +48,26 @@ class ClientSelection(Component):
         "with K14 SUMO. Only the direction is borrowed from experiment."
     )
     e2: Stock = reads_amount(U)
+    regulatory: Stock = reads_amount(U)
+    double: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     sp: Stock = reads_amount(U)
     marked_sp: Stock = reads_amount(U)
     gap: Stock = reads_amount(U)
     marked_gap: Stock = reads_amount(U)
     sp_rate = parameter(1 / (U * T), nonnegative=True)
+    faster = parameter(2 / (U * T), nonnegative=True)
+    slower = parameter(0.5 / (U * T), nonnegative=True)
+    prefer_sp = cycle(
+        rate=faster * double * sp,
+        per_cycle=[move(1, double, regulatory), move(1, sp, marked_sp)],
+        publish_extent=True,
+    )
+    slower_gap = cycle(
+        rate=slower * double * gap,
+        per_cycle=[move(1, double, regulatory), move(1, gap, marked_gap)],
+        publish_extent=True,
+    )
     gap_rate = parameter(1 / (U * T), nonnegative=True)
     tag_sp = cycle(
         rate=sp_rate * donor * sp,
@@ -77,12 +91,9 @@ clients = dict(sp=sp, marked_sp=tag_sp, gap=gap, marked_gap=tag_gap)
 regulate = RegulatorySumo(
     donor=charged, acceptor=free, modified=k14, double=both, activated=loaded, discharged=e1,
 )
-plain = ClientSelection(e2=free, donor=charged, **clients).named("plain_ubc9_clients")
-biased = ClientSelection(
-    e2=k14, donor=both, sp_rate=2 / (U * T), gap_rate=0.5 / (U * T), **clients,
-).named("k14_ubc9_clients")
+selection = ClientSelection(e2=free, donor=charged, regulatory=k14, double=both, **clients)
 parts: tuple[Component, ...] = (
-    regulate, plain, biased,
+    regulate, selection,
     Access(pool=loaded).named("sumo1_e1_access"),
     Access(pool=both).named("k14_thioester_access"),
     Access(pool=sp).named("sp100_access"),
