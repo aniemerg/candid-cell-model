@@ -1,4 +1,12 @@
-"""P62857. Human cell data PMID 29186115 link LeuCAG 3' RNA binding
+"""P62847, PMID 34516797 human processome. Resolve a second
+site-2-first cohort with both eS28 and eS24 outstanding, rather
+than introducing 30S independently. Replace part of l05_rps24
+diversion with this coefficient at matched total MRP activity.
+Assume other MRP cofactors and earlier processing as there. One
+large-subunit equivalent is released before either loading step.
+Compare eS24 incorporation as the eS28 template pulse varies.
+
+P62857. Human cell data PMID 29186115 link LeuCAG 3' RNA binding
 to RPS28 translation and pre-18S processing. Represent the fragment
 as a conditional closed pool. Assume 1/T encounter at unit input,
 2 T residence, and twice basal initiation while bound. Both starts
@@ -14,7 +22,19 @@ from runs.nuclear_inventory import cell
 from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
 from runs.contributions import translation as tr
-from runs.contributions.l05_rps24 import pending
+from runs.contributions.l05_rps24 import pending, mrp, pre_rrna, remainder
+
+
+class DualRequirement(Component):
+    source = "Use up to the illustrative 1/(U T) RPS24 branch rate by reallocation."
+    enzyme: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    small: Stock = reads_amount(U)
+    large: Stock = reads_amount(U)
+    diversion = parameter(0 / (U * T), nonnegative=True)
+    split = cycle(rate=diversion * enzyme * precursor,
+                  per_cycle=[spend(1, precursor), form(1, small), form(1, large)],
+                  publish_extent=True)
 
 
 class Es28Translation(Component):
@@ -65,7 +85,8 @@ reaction = Es28Translation(
     pending=pending,
     free=tr.free,
 )
-parts: tuple[Component, ...] = (reaction, 
+parts: tuple[Component, ...] = (reaction,
+    DualRequirement(enzyme=mrp, precursor=pre_rrna, small=substrate, large=remainder),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=protein).named("translate_rps28"),
     degradation(protein, 0.1 / T, source="Borrow RPL31 loss for free cytosolic protein."),
 )
