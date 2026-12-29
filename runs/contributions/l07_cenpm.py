@@ -6,12 +6,12 @@ motivate requiring CENP-M for stable HIKM and CENP-T/W recruitment.
 Human reconstitution (PMID 28012276) gives one MIS12:NDC80 module each
 for CENP-C and phosphorylated CENP-T. The two extra direct NDC80 contacts
 are excluded from the MIS12 count. Assume a competent CENP-C on every
-renewed position as in l07_mis18 and buffered mitotic phosphorylation.
+renewed position as in l07_mis18 and resolve mitotic phosphorylation in l07_cenpt.
 
 Supply up to 1 U CENP-M during renewal, then switch the existing mitotic
 parameter on in the next interval. Each occupied position spends one
 partner set (H/I/K plus T/W). It exits renewal only once. Its presentation
-counts two docking modules and retains the occupied scaffold separately.
+counts one CENP-C dock and releases a CENP-T scaffold for marking.
 The unoccupied route still supplies one. No change in chromosome number.
 """
 
@@ -30,7 +30,7 @@ class InnerAssembly(Component):
     cenpm: Stock = reads_amount(U)
     partners: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
-    presented: Stock = reads_amount(U)
+    exposed: Stock = reads_amount(U)
     docks: Stock = reads_amount(U)
     association = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
@@ -41,7 +41,7 @@ class InnerAssembly(Component):
     )
     present = cycle(
         rate=renewal.renewal.exposure * renewal.renewal.mitotic * occupied,
-        per_cycle=[spend(1, occupied), form(1, presented), form(2, docks)],
+        per_cycle=[spend(1, occupied), form(1, exposed), form(1, docks)],
         publish_extent=True,
     )
 
@@ -49,12 +49,13 @@ class InnerAssembly(Component):
 cenpm = cell.stock(nucleus, "free_cenpm", U)
 partners = cell.stock(nucleus, "cenp_hik_tw_sets", U)
 occupied = cell.stock(nucleus, "cenpm_occupied_positions", U)
+exposed = cell.stock(nucleus, "cenpm_exposed_cenpt", U)
 presented = cell.stock(nucleus, "cenpm_presented_scaffolds", U)
 start: dict[Stock, Quantity] = {
-    cenpm: 0 * U, partners: 1 * U, occupied: 0 * U, presented: 0 * U,
+    cenpm: 0 * U, partners: 1 * U, occupied: 0 * U, presented: 0 * U, exposed: 0 * U,
 }
 assembly = InnerAssembly(
     position=renewal.deposited, cenpm=cenpm, partners=partners,
-    occupied=occupied, presented=presented, docks=sites,
+    occupied=occupied, exposed=exposed, docks=sites,
 )
 parts: tuple[Component, ...] = (assembly,)
