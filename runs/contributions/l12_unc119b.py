@@ -5,7 +5,7 @@ its own effective GAP activity. Represent ciliary boundary encounters
 on the ciliary side and allow rapid Pi exchange with cytosol.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l01_pde6d import switch
 from runs.contributions.l08_dynein2 import cilium
 from runs.expression_inventory import cytosol
@@ -16,21 +16,16 @@ from runs.protein_turnover import degradation, synthesis
 class CargoRelease(Component):
     source = (
         "Assume 1/T hazards at unit inputs as for PDE6D, sharing ARL3-GTP "
-        "at two pool equivalents per T. Lump entry with capture and membrane "
+        "at two pool equivalents per T. Resolve entry in l12_nphp3. Lump membrane "
         "insertion with displacement. RP2 reset in l12_rp2. "
     )
-    substrate: Stock = reads_amount(U)
-    carrier: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     membrane: Stock = reads_amount(U)
     active: Stock = reads_amount(U)
     busy: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     access = share(active, capacity=limit * active, grant=proportional)
-    capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(1 / (U * T), nonnegative=True)
-    enter = cycle(rate=capture * substrate * carrier,
-                  per_cycle=[spend(1, substrate), move(1, carrier, loaded)])
     deliver = cycle(rate=release * loaded * active,
                     per_cycle=[move(1, loaded, membrane), move(1, active, busy)], publish_extent=True)
 
@@ -41,7 +36,7 @@ loaded = cell.stock(cilium, "unc119b_nphp3", U)
 membrane = cell.stock(cilium, "membrane_nphp3", U)
 busy = cell.stock(cilium, "arl3_gtp_unc119b", U)
 rp2 = cell.stock(cilium, "available_rp2", U)
-delivery = CargoRelease(substrate=cargo, carrier=carrier, loaded=loaded, membrane=membrane,
+delivery = CargoRelease(loaded=loaded, membrane=membrane,
                         active=switch, busy=busy)
 parts: tuple[Component, ...] = (
     delivery,
