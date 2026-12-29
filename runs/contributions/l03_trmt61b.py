@@ -41,17 +41,32 @@ class CompetitiveMethylation(Component):
     three: Stock = reads_amount(U)
     nd1: Stock = reads_amount(U)
     nd1_marked: Stock = reads_amount(U)
+    cyb: Stock = reads_amount(U)
+    single: Stock = reads_amount(U)
+    double: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     limit = parameter(4 / T, nonnegative=True)
     access = share(donor, capacity=limit * donor, grant=proportional)
     # R-HSA-9937518. Count sites A333, A458 and A707 as exchangeable.
     # One donor per unoccupied site, no prescribed order or cooperativity.
-    _sites = nd1 + trna + rrna + co1 + co2 + nd4l + 3 * zero + 2 * one + two
+    _sites = 2 * cyb + single + nd1 + trna + rrna + co1 + co2 + nd4l + 3 * zero + 2 * one + two
     _per_site = turnover * enzyme * donor / (1 * U + donor) / (1 * U + _sites)
     # R-HSA-9937512, polyadenylated MT-ND1 A371.
     mark_nd1 = cycle(
         rate=_per_site * nd1,
         per_cycle=[spend(1, nd1), spend(1, donor), form(1, nd1_marked), form(1, product)],
+        publish_extent=True,
+    )
+    # R-HSA-9937529, MT-CYB A616 and A617. Pool either singly marked
+    # form and assume equal access to the remaining adjacent site.
+    cyb_first = cycle(
+        rate=_per_site * 2 * cyb,
+        per_cycle=[spend(1, cyb), spend(1, donor), form(1, single), form(1, product)],
+        publish_extent=True,
+    )
+    cyb_second = cycle(
+        rate=_per_site * single,
+        per_cycle=[spend(1, single), spend(1, donor), form(1, double), form(1, product)],
         publish_extent=True,
     )
     mark_leu = cycle(
@@ -151,6 +166,27 @@ class Co3Output(Component):
     )
 
 
+class CybOutput(Component):
+    source = (
+        "Reactome R-HSA-9937510 double mark. Assume the same completion "
+        "penalty at either site as for CO3. Joint occupancy is unknown."
+    )
+    cyb: Stock = reads_amount(U)
+    single: Stock = reads_amount(U)
+    double: Stock = reads_amount(U)
+    ssu: Stock = reads_amount(U)
+    lsu: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    product: Stock = reads_amount(U)
+    relative = parameter(0.5, within=(0, 1))
+    activity = parameter(0.5 / (U * U * U * T), nonnegative=True)
+    _effective = cyb + relative * (single + relative * double)
+    translate = cycle(
+        rate=activity * ssu * lsu * _effective * precursor,
+        per_cycle=[spend(1, precursor), form(1, product)], publish_extent=True,
+    )
+
+
 class MaterialAccess(Component):
     source = "Share the finite MRPS10 peptide budget across all template outputs."
     precursor: Stock = reads_amount(U)
@@ -170,8 +206,11 @@ forms = dict(zip(("zero", "one", "two", "three"), co3))
 nd1 = cell.stock(matrix, "poly_a_mt_nd1", U)
 nd1_marked = cell.stock(matrix, "poly_a_mt_nd1_m1a371", U)
 nd1_protein = cell.stock(matrix, "new_mt_nd1_subunit", U)
+cyb = tuple(cell.stock(matrix, f"poly_a_mt_cyb_m1a_{n}", U) for n in range(3))
+cyb_protein = cell.stock(matrix, "new_mt_cyb_subunit", U)
 writer = CompetitiveMethylation(
     nd1=nd1, nd1_marked=nd1_marked,
+    cyb=cyb[0], single=cyb[1], double=cyb[2],
     enzyme=active, donor=sam, product=sah, trna=trna, marked=marked,
     rrna=rrna, particle=immature, nd4l=nd4l, nd4l_marked=nd4l_marked,
     **forms, co2=co2, co2_marked=co2_marked, co1=co1, modified=modified,
@@ -187,8 +226,12 @@ nd1_output = TemplateOutput(
     ssu=small, lsu=mature_large, unmarked=nd1, modified=nd1_marked,
     precursor=material, product=nd1_protein,
 ).named("translate_mt_nd1")
+cyb_output = CybOutput(
+    ssu=small, lsu=mature_large, cyb=cyb[0], single=cyb[1], double=cyb[2],
+    precursor=material, product=cyb_protein,
+)
 parts: tuple[Component, ...] = (
-    nd1_output,
+    cyb_output, nd1_output,
     writer, output, output2, output3, output4, MaterialAccess(precursor=material),
     synthesis(active, 0.05 * U / T, source="Balance unit competent oligomer delivery."),
     degradation(active, 0.05 / T, source="Borrow METTL8 mean life of 20 T."),
@@ -196,6 +239,7 @@ parts: tuple[Component, ...] = (
 # Template sum stays fixed. The methylation extents sum to SAH made here.
 start: dict[Stock, Quantity] = {
     nd1: 0 * U, nd1_marked: 0 * U, nd1_protein: 0 * U,
+    **{x: 0 * U for x in cyb}, cyb_protein: 0 * U,
     active: 1 * U, trna: 0 * U, marked: 0 * U, rrna: 0 * U,
     co1: 0 * U, modified: 0 * U, protein: 0 * U,
     co2: 0 * U, co2_marked: 0 * U, protein2: 0 * U,
