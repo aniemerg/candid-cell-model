@@ -66,7 +66,9 @@ parts: tuple[Component, ...] = (
     # QARS1 charging here, ASCT2 exchange, KYAT1, the purinosome and the
     # matrix entry of l03_glutamine_entry all draw on cytosolic glutamine,
     # which had no published split. One policy, with its owner.
-    Access(pool=glutamine).named("cytosolic_glutamine_access"),pulse, *(
+    Access(pool=glutamine).named("cytosolic_glutamine_access"),
+    pulse,
+    *(
     process for protein in (snat1, qars1) for process in (
         synthesis(protein, 0.1 * U / T, source="Assume arrival balanced at 1 U active protein."),
         degradation(protein, 0.1 / T, source="Assume 10 T lifetime, slow versus charging."),
