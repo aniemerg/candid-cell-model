@@ -35,6 +35,9 @@ active, gdp_short, gtp_short, remnant = (
 )
 parts: tuple[Component, ...] = (
     degradation(active, 0.5 / T, source="Assume transient activity spanning two exchange times."),
+    # This loss and the self-cleavage of l03_oma1_self both draw on the
+    # activated pool.
+    Access(pool=active).named("ims_active_oma1_access"),
     *(part for long, short, label in ((resting, gdp_short, "gdp"), (loaded, gtp_short, "gtp"))
       for part in (
           OpaCleavage(enzyme=active, long=long, short=short, remnant=remnant).named("oma1_" + label),
