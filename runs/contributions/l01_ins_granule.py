@@ -51,10 +51,14 @@ cargo, rab, ready, engaged, moving, cortical = (
         "myo5a_insulin", "cortical_insulin",
     )
 )
+# l11_insulin_exocytosis replaces the lumped release rate by fusion through assembled
+# STX1A:SNAP25:VAMP2 sets. Its residual parameter at 1 restores the law written here.
+potentiation = BetaPotentiation(kinase=active, plain=adaptor, ready=ready, donor=atp_c, spent=adp_c,
+                                trigger=calcium, cortical=cortical, outside=insulin)
 parts: tuple[Component, ...] = (
     Access(pool=adaptor).named("myrip_access"),
-    BetaPotentiation(kinase=active, plain=adaptor, ready=ready, donor=atp_c, spent=adp_c,
-                     trigger=calcium, cortical=cortical, outside=insulin),
+    Access(pool=cortical).named("beta_granule_cortical_access"),
+    potentiation,
     BetaGranuleTransit(cargo=cargo, rab=rab, adaptor=ready, engaged=engaged, motor=free,
                        moving=moving, tracks=filament, peripheral=cortical,
                        atp=atp_c, adp=adp_c, pi=phosphate_c),
