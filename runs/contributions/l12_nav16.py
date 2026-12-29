@@ -29,7 +29,7 @@ class NavAssembly(Component):
     complete: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     noncovalent_access = share(loose, capacity=ceiling * loose, grant=proportional)
-    covalent_access = share(covalent, capacity=ceiling * covalent, grant=proportional)
+    # l10_nav13 allocates the shared beta4 pool.
     assembly = parameter(1 / (U * U * T), nonnegative=True)
     form_channel = cycle(
         rate=assembly * pore * loose * covalent,
