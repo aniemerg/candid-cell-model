@@ -7,9 +7,17 @@ and PMM2 substrate as bath mannose rises. Use free mannose rather
 than GDP-mannose. Surface transport conserves this hexose across
 the bath and cytosol. P35557 GCK transfers one ATP phosphate onto
 each trapped hexose. Both products enter the existing MPI network.
+
+MAR04996. PMID 12750891 oocyte GLUT1 glucosamine and glucose
+Km were similar, with 3–4-fold lower glucosamine Vmax. Use the
+same half scale and 1/3.5 turnover for free glucosamine. Compare
+HK1 trapping and GNPDA1 supply in a GLUT1-expressing nonhepatic
+pulse with GCK absent. Account for nitrogen in both glucosamine
+pools, phosphorylated amino sugar and deamination products.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.contributions.l05_glucosamine import sugar
 from runs.contributions.l08_glut1 import carrier, outside, downhill
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_mpi import six
@@ -64,16 +72,21 @@ class MannoseExchange(Component):
     sites: Stock = reads_amount(U)
     gi: Stock = reads_amount(U)
     go: Stock = reads_amount(U)
+    ai: Stock = reads_amount(U)
+    ao: Stock = reads_amount(U)
     mi: Stock = reads_amount(U)
     mo: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     half = parameter(1.32 * U, within=(0.001, 1000))
     _free = sites * (1.32 * U) / (1.32 * U + gi + go)
-    _scale = turnover * _free / (half + mi + mo)
+    _scale = turnover * _free / (half + mi + mo + ai + ao)
+    take_glcn = flow(source=ao, target=ai, rate=_scale * downhill.of(ao, ai) / 3.5, publish_total=True)
+    send_glcn = flow(source=ai, target=ao, rate=_scale * downhill.of(ai, ao) / 3.5, publish_total=True)
     uptake = flow(source=mo, target=mi, rate=_scale * downhill.of(mo, mi), publish_total=True)
     release = flow(source=mi, target=mo, rate=_scale * downhill.of(mi, mo), publish_total=True)
 
 
+glcn_out = cell.stock(cytosol, "outside_glucosamine", U)
 mannose = cell.stock(cytosol, "mannose", U)
 bath = cell.stock(cytosol, "outside_mannose", U)
 released = cell.stock(nucleus, "released_hepatic_gck1", U)
@@ -82,9 +95,10 @@ route = HepaticGlucokinase(released=released, active=active, pore=resident, prim
                            substrate=glucose, product=g6p, atp=atp_c, adp=adp_c,
                            mannose=mannose, man6p=six)
 parts: tuple[Component, ...] = (
-    route, MannoseExchange(sites=carrier, gi=glucose, go=outside, mi=mannose, mo=bath),
+    route, MannoseExchange(sites=carrier, gi=glucose, go=outside, mi=mannose, mo=bath,
+                           ai=sugar, ao=glcn_out),
     Access(pool=mannose).named("cytosolic_mannose_access"),
     synthesis(active, 0 * U / T, source="No new translation during hepatic redistribution."),
     degradation(active, 0.02 / T, source="Assume 50 T active lifetime, long compared with export."),
 )
-start: dict[Stock, Quantity] = {released: 0 * U, active: 0 * U, mannose: 0 * U, bath: 0 * U}
+start: dict[Stock, Quantity] = {released: 0 * U, active: 0 * U, mannose: 0 * U, bath: 0 * U, glcn_out: 0 * U}
