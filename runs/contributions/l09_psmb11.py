@@ -1,6 +1,6 @@
 """R-HSA-9907928. Human cortical thymic epithelial context only
 (PMID 19289856). PMIDs 17540904 and 25033340 motivate the
-PSMB9/10/11 combination. Count assembled half cores only here.
+PSMB9/10/11 combination. Count mature cores separately.
 Keep these separate from the standard halves that supply 26S.
 """
 
@@ -44,15 +44,41 @@ class InnerAssembly(Component):
                    publish_extent=True)
 
 
+class ThymicMaturation(Component):
+    source = (
+        "R-HSA-9908108. Extrapolate standard human maturation "
+        "(PMID 39792683). Count two POMP equivalents lost and two "
+        "PAC1:PAC2 dimers recovered per paired particle. No assertion "
+        "of PAC protease activity. Use standard symmetric half-pairing "
+        "and intrinsic 1/T maturation as in l09_psmg3."
+    )
+    half: Stock = reads_amount(U)
+    precursor: Stock = reads_amount(U)
+    mature: Stock = reads_amount(U)
+    support: Stock = reads_amount(U)
+    fragments: Stock = reads_amount(U)
+    pairing = parameter(0.5 / (U * T), nonnegative=True)
+    processing = parameter(1 / T, nonnegative=True)
+    join = cycle(rate=pairing * half * half,
+                 per_cycle=[spend(2, half), form(1, precursor)])
+    finish = cycle(rate=processing * precursor,
+                   per_cycle=[move(1, precursor, mature), form(2, support), form(2, fragments)],
+                   publish_extent=True)
+
+
+precursor = cell.stock(cytosol, "thymic_preholoproteasome", U)
+mature = cell.stock(cytosol, "thymic_mature_20s", U)
 pair, early, partial, b5t, late, half = (
     cell.stock(cytosol, "thymic_" + label, U)
     for label in ("psmb9_psmb10_kit", "early_ring", "beta3_ring", "psmb11", "beta5t_ring", "half_core")
 )
 parts: tuple[Component, ...] = (
+    ThymicMaturation(half=half, precursor=precursor, mature=mature,
+                     support=core.support, fragments=core.fragments),
     InnerAssembly(ring=core.licensed, pair=pair, early=early, b3=core.b3, pac=core.available,
                   partial=partial, b4=core.b4, b5t=b5t, late=late, b6=core.b6, b7=core.b7, half=half),
     *(Access(pool=s).named("inner_ring_access_" + label)
       for label, s in (("licensed", core.licensed), ("b3", core.b3), ("b4", core.b4),
                        ("b6", core.b6), ("b7", core.b7))),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (pair, early, partial, b5t, late, half)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (pair, early, partial, b5t, late, half, precursor, mature)}
