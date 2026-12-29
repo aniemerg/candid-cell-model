@@ -51,13 +51,14 @@ class AutophagicDelivery(Component):
     ready: Stock = reads_amount(U)
     cis: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
+    outer: Stock = reads_amount(U)
     available: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     pairing = parameter(2 / (U * U * T), nonnegative=True)
     fuse = cycle(
         rate=pairing * closed * ready * available,
         per_cycle=[spend(1, closed), spend(1, ready), spend(1, available),
-                   form(1, delivered), form(1, cis), form(1, spent)],
+                   form(1, delivered), form(1, cis), form(1, spent), form(1, outer)],
         publish_extent=True,
     )
 
@@ -68,13 +69,14 @@ charged = cell.stock(cytosol, "atg3_charged_lc3", U)
 lipid = cell.stock(cytosol, "phagophore_pe", U)
 closed = cell.stock(cytosol, "closed_lc3_pe_carriers", U)
 delivered = cell.stock(cytosol, "lysosome_delivered_cargo", U)
+outer = cell.stock(cytosol, "accessible_fused_lc3_pe", U)
 ready = cell.stock(cytosol, "autophagosome_ready_snares", U)
 cis = cell.stock(cytosol, "autophagosome_cis_snares", U)
 precursor = cell.stock(cytosol, "unconjugated_atg12", U)
 supply = synthesis(precursor, 0.1 * U / T, source="Route the assumed supply through ATG7 before assembly.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slower than patch closure.")
 expansion = Expansion(catalyst=active, cargo=cargo, charged=charged, lipid=lipid, closed=closed)
-fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered,
+fusion = AutophagicDelivery(closed=closed, ready=ready, cis=cis, delivered=delivered, outer=outer,
                             available=lys.ready, spent=lys.spent)
 access = Access(pool=lys.ready).named("lysosome_fusion_access")
 reuse = g.SnareReuse(nsf=g.nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c).named("autophagy_nsf")
@@ -82,5 +84,5 @@ parts: tuple[Component, ...] = (supply, loss, expansion, fusion, reuse, access)
 # Synthetic one-patch supplies, no pulse by default and limited fusion sets.
 start: dict[Stock, Quantity] = {
     precursor: 0 * U, active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
-    closed: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
+    closed: 0 * U, outer: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
 }
