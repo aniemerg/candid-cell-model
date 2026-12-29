@@ -41,7 +41,17 @@ class ItpkPhosphateReturn(Component):
     reverse = parameter(1 / (U * U * T), nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
     capture = parameter(1 / (U * T), nonnegative=True)
-    load = cycle(rate=reverse * free * five * adp,
+    # Ho et al. 2002 Curr Biol 12:477 (PMID 11909533): Ins(1,3,4)P3 is
+    # an activator of the 1-phosphatase, by a ligand-binding model, not
+    # only an acceptor for the phosphate as it is below. Assume a
+    # saturable activation, at most a doubling with half of it at 1 U,
+    # since no constant is reported. The factor is one without
+    # Ins(1,3,4)P3, so the earlier behaviour is unchanged. See
+    # l05_ip4_chloride for what the product then restrains.
+    boost = parameter(1.0, within=(0, 10))
+    half = parameter(1 * U, within=(0.001, 1000))
+    _activation = 1 + boost * three / (half + three)
+    load = cycle(rate=reverse * _activation * free * five * adp,
                  per_cycle=[move(1, five, four), move(1, free, bound), spend(1, adp)],
                  publish_extent=True)
     exchange = cycle(rate=release * bound,
