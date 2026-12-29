@@ -16,9 +16,10 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l01_mthfr import dhf
 from runs.contributions.l05_shmt1 import thf
 from runs.contributions.l05_txnrd1 import nadph, nadp
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class FolateRecovery(Component):
@@ -43,7 +44,9 @@ class FolateRecovery(Component):
 
 active = cell.stock(cytosol, "active_dhfr", U)
 recovery = FolateRecovery(enzyme=active, substrate=dhf, product=thf, reduced=nadph, oxidized=nadp)
-supply = synthesis(active, 0.05 * U / T, source="Synthetic supply balancing 1 U active DHFR.")
+# DHFR is now made by the message in l03_dhfr_feedback, which free DHFR
+# represses. Free DHFR is drawn by its loss and by that message.
+access = Access(pool=active).named("cytosolic_dhfr_access")
 loss = degradation(active, 0.05 / T, source="Borrow the illustrative TYMS lifetime of 20 T.")
-parts: tuple[Component, ...] = (recovery, supply, loss)
+parts: tuple[Component, ...] = (recovery, access, loss)
 start: dict[Stock, Quantity] = {active: 1 * U}
