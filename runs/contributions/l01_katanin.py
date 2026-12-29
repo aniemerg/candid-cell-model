@@ -8,6 +8,7 @@ change polymer mass. No extra polymer is introduced with the sites.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l06_ift74 import polymer, soluble
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -61,5 +62,7 @@ parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional assembled katanin pulse."),
     degradation(active, 0.05 / T, source="Borrow spastin 20 T active lifetime."),
+    # Retirement here and ASPM capture in l12b_aspm_katna1 both draw on rings.
+    Access(pool=active).named("active_katna1_rings_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, positions, gap, repaired, ends)}
