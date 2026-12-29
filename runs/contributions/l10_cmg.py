@@ -46,6 +46,7 @@ class ForkDemand(Component):
         "inputs and at most two dCTP pools per T shared with hydrolysis."
     )
     active: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
     pending: Stock = reads_amount(U)
     copied: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
@@ -57,7 +58,7 @@ class ForkDemand(Component):
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(substrate, capacity=ceiling * substrate, grant=proportional)
     advance = cycle(
-        rate=turnover * active * pending * substrate * atp,
+        rate=turnover * (active + marked) * pending * substrate * atp,
         per_cycle=[spend(1, pending), form(1, copied), spend(1, substrate), form(1, released),
                    spend(1, atp), form(1, adp), form(1, pi)],
         publish_extent=True,
@@ -70,14 +71,17 @@ mcm, cdc45, gins, active, pending, copied = (
         "pending_cytidine_sites", "incorporated_cytidine_sites",
     )
 )
+# ETAA1-dependent MCM2 phosphorylation records a state, with no assumed
+# change in fork speed. Both populations retain the same CMG subunits.
+marked = cell.stock(nucleus, "cmg_phosphorylated_mcm2", U)
 assembly = ForkActivation(loaded=mcm, cdc45=cdc45, gins=gins, fork=active)
 demand = ForkDemand(
-    active=active, pending=pending, copied=copied, substrate=dctp, released=ppi,
+    active=active, marked=marked, pending=pending, copied=copied, substrate=dctp, released=ppi,
     atp=atp_c, adp=adp_c, pi=phosphate_c,
 )
 parts: tuple[Component, ...] = (assembly, demand)
 # No cycling cohort selected by default. Add loaded MCM and pending sites
 # for a pulse. Hold subunit totals fixed before replacement or termination.
 start: dict[Stock, Quantity] = {
-    mcm: 0 * U, cdc45: 1 * U, gins: 1 * U, active: 0 * U, pending: 0 * U, copied: 0 * U,
+    mcm: 0 * U, cdc45: 1 * U, gins: 1 * U, active: 0 * U, marked: 0 * U, pending: 0 * U, copied: 0 * U,
 }
