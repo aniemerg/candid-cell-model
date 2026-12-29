@@ -10,9 +10,16 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions import l09_spop as n, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.nuclear_inventory import cell, nucleus
+from runs.expression_inventory import cytosol
+from runs.contributions.l09_psmg3 import available, support
 from runs.protein_turnover import degradation
 
 
+# R-HSA-9908764. Count one matched pair of outer rings plus
+# reserved beta kits. Assume rapid access of assembly inputs to
+# the cytosolic chaperones and immediate nuclear delivery on
+# maturation. The nuclear index of the input kits labels their
+# destination. Apply the same assumption to both variants.
 class CoreCompletion(Component):
     source = (
         "CPX-9021 inferred human roster. Count paired alpha supplies in "
@@ -22,11 +29,21 @@ class CoreCompletion(Component):
     )
     common: Stock = reads_amount(U)
     alpha: Stock = reads_amount(U)
+    pac12: Stock = reads_amount(U)
+    pac34: Stock = reads_amount(U)
+    rings: Stock = reads_amount(U)
     assembled: Stock = reads_amount(U)
-    joining = parameter(0.5 / (U * T), nonnegative=True)
+    # Scale recruitment to 0.5 U free of each PAC pair.
+    joining = parameter(2 / (U * U * U * T), nonnegative=True)
+    maturation = parameter(1 / T, nonnegative=True)
+    recruit = cycle(
+        rate=joining * common * alpha * pac12 * pac34,
+        per_cycle=[spend(1, common), spend(2, alpha), spend(2, pac12),
+                   spend(2, pac34), form(1, rings)],
+    )
     finish = cycle(
-        rate=joining * common * alpha,
-        per_cycle=[spend(1, common), spend(2, alpha), form(1, assembled)],
+        rate=maturation * rings,
+        per_cycle=[spend(1, rings), form(2, pac12), form(2, pac34), form(1, assembled)],
         publish_extent=True,
     )
 
@@ -36,10 +53,14 @@ standard = cell.stock(nucleus, "assembly_ready_psma7", U)
 variant = cell.stock(nucleus, "assembly_ready_psma8", U)
 free = cell.stock(nucleus, "available_s20s_19s", U)
 occupied = cell.stock(nucleus, "s20s_19s_daxx", U)
+ordinary = cell.stock(cytosol, "reserved_psma7_outer_ring_pair", U)
+alternate = cell.stock(cytosol, "reserved_psma8_outer_ring_pair", U)
 constitutive = CoreCompletion(
+    pac12=support, pac34=available, rings=ordinary,
     common=common, alpha=standard, assembled=n.nuclear_slots,
 ).named("constitutive_20s")
-specialized = CoreCompletion(common=common, alpha=variant, assembled=free).named("spermatoproteasome")
+specialized = CoreCompletion(pac12=support, pac34=available, rings=alternate,
+                             common=common, alpha=variant, assembled=free).named("spermatoproteasome")
 # PMID 35377789 found preferential 19S binding and higher peptide
 # activities in vitro. Keep encounter and processing parameters separate
 # but initially matched: no measured advantage for whole tagged DAXX.
@@ -56,5 +77,6 @@ parts: tuple[Component, ...] = (
 # Supply common sets with either or both alpha pulses. Trace each route via
 # finish.extent. Free plus occupied plus retired equals specialized completion.
 start: dict[Stock, Quantity] = {
+    ordinary: 0 * U, alternate: 0 * U,
     common: 0 * U, standard: 0 * U, variant: 0 * U, free: 0 * U, occupied: 0 * U,
 }
