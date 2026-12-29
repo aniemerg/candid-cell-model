@@ -11,7 +11,7 @@ from runs.contributions.l03_tfam import free
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class TfamPromoter(Component):
@@ -57,7 +57,6 @@ parts: tuple[Component, ...] = (
     Access(pool=dimer).named("gabp_dimer_access"),
     *(p for factor, name in ((nrf1, "nrf1_dimer"), (prc, "pprc1")) for p in (
         Access(pool=factor).named(name + "_access"),
-        synthesis(factor, 0 * U / T, source="Optional nuclear pulse."),
         degradation(factor, 0.1 / T, source="Borrow GABP free lifetime of 10 T."),
     )),
 )
