@@ -82,8 +82,8 @@ held = cell.stock(nucleus, "ccar2_sirt1", U)
 parts: tuple[Component, ...] = (
     DeacetylaseRestraint(restraint=restraint, enzyme=sirt1, held=held).named("l05_ccar2_sirt1_restraint"),
     # Binding and loss draw on free CCAR2; release is the only draw on
-    # the complex. Nuclear SIRT1 had no spender before this one, so it
-    # needs no policy of its own.
+    # the complex. Nuclear SIRT1 is drawn here and by the resolved
+    # HSF1 engagement of l05_sirt1_hsf1, which declares its one policy.
     Access(pool=restraint).named("l05_free_ccar2_access"),
     synthesis(restraint, 0 * U / T, source=(
         "Optional CCAR2 supply, off by default so the resting cell "
