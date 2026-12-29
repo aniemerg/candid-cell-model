@@ -66,7 +66,17 @@ class IntronRelease(Component):
                   per_cycle=[spend(1, cwf19), move(1, ils, first)], publish_extent=True)
     bind = cycle(rate=capture * first * factor,
                  per_cycle=[spend(1, factor), move(1, first, docked)])
-    load = cycle(rate=loading * helicase * docked,
+    # P16383, PMID 24304693. Human nuclear extract data place
+    # GCFC2 on the large excised intron complex and suggest efficient
+    # turnover. Assume rapid reversible occupancy on TFIP11 particles,
+    # no direct helicase contact. Interpolate from half speed without
+    # GCFC2 to 1.5 times basal at saturation to preserve the original
+    # rate at 1 U free. One effective site, Kd 1 U, all assumed.
+    # Compare free PRP19 and DBR1 substrate with equal intron input.
+    # Fast exchange is limited here to a small occupied cohort.
+    gcfc2: Stock = reads_amount(U)
+    midpoint = parameter(1 * U, within=(0.01 * U, 100 * U))
+    load = cycle(rate=loading * helicase * docked * (0.5 + gcfc2 / (midpoint + gcfc2)),
                  per_cycle=[spend(1, helicase), move(1, docked, second)], publish_extent=True)
     release = cycle(
         rate=remodeling * second * atp,
@@ -78,6 +88,7 @@ class IntronRelease(Component):
                     rate=hydrolysis * hydrolase * lariat, publish_total=True)
 
 
+gcfc2 = cell.stock(nucleus, "available_gcfc2", U)
 cwf19 = cell.stock(nucleus, "available_cwf19l2", U)
 first = cell.stock(nucleus, "cwf19l2_major_ils1", U)
 tfip11 = cell.stock(nucleus, "available_tfip11", U)
@@ -87,19 +98,20 @@ docked = cell.stock(nucleus, "tfip11_ils", U)
 second = cell.stock(nucleus, "tfip11_dhx15_ils2", U)
 lariat = cell.stock(nucleus, "released_major_lariat", U)
 linear = cell.stock(nucleus, "linear_major_intron", U)
-route = IntronRelease(cdc40=cdc40, cwf19=cwf19, first=first, second=second,
+route = IntronRelease(gcfc2=gcfc2, cdc40=cdc40, cwf19=cwf19, first=first, second=second,
                       syf2=syf2, prp19=tetramer, ils=ils, factor=tfip11, docked=docked, helicase=dhx15, lariat=lariat,
                       hydrolase=dbr1, linear=linear, atp=atp_c, adp=adp_c, pi=phosphate_c)
 parts: tuple[Component, ...] = (
     route,
     Access(pool=dhx15).named("dhx15_ils_access"),
-    *(rule for enzyme in (dhx15, dbr1) for rule in (
+    *(rule for enzyme in (dhx15, dbr1, gcfc2) for rule in (
         synthesis(enzyme, 0.1 * U / T, source="Effective nuclear delivery of active sites."),
         degradation(enzyme, 0.1 / T, source="Borrow DHX8 mean lifetime of 10 T."),
     )),
 )
 start: dict[Stock, Quantity] = {
-    cwf19: 1 * U, first: 0 * U, second: 0 * U,
+    gcfc2: 1 * U, cwf19: 1 * U, first: 0 * U, second: 0 * U,
     tfip11: 1 * U, dhx15: 1 * U, dbr1: 1 * U, docked: 0 * U, lariat: 0 * U, linear: 0 * U,
 }
+
 
