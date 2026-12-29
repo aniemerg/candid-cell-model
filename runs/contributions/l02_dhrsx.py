@@ -1,16 +1,15 @@
-"""Begin the resolved dolichol route with a free polyprenol pulse.
+"""Oxidize free polyprenol from chain synthesis or a supplied pulse.
 
 Q8N5I4 RHEA:80719, PMID 38821050. Use the same active DHRSX stock
 as for later dolichal reduction. Assume rapid ER access from lipid
 droplets, cytosolic cofactor availability and buffered protons. Focus
 on NAD+ oxidation, leaving the secreted pool out. Do not seed the
-same chains in l02_dolichol's lumped de novo route.
+same chains in l02_dolichol's de novo route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l10_srd5a3 import dhrsx, polyprenal
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.contributions.l02_dolichol import polyprenol
 
 
 class PolyprenolOxidation(Component):
@@ -34,11 +33,10 @@ class PolyprenolOxidation(Component):
                     publish_extent=True)
 
 
-polyprenol = cell.stock(cytosol, "er_polyprenol", U)
 route = PolyprenolOxidation(enzyme=dhrsx, alcohol=polyprenol, aldehyde=polyprenal,
                            oxidized=nad, reduced=nadh)
 parts: tuple[Component, ...] = (route,)
 # Compare SRD5A3 and DOLK extent across DHRSX supply with 0.57 U
 # polyprenol, CTP and NADPH. Each completed lipid retains one chain
 # and produces one NADH while downstream reductions spend two NADPH.
-start: dict[Stock, Quantity] = {polyprenol: 0 * U}
+start: dict[Stock, Quantity] = {}

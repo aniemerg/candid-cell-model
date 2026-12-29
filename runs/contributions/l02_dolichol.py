@@ -10,10 +10,11 @@ enzyme supply replaces 25% per T, a synthetic turnover on the run scale.
 All other rates and starts illustrative. No added precursor at baseline.
 """
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional,
     reads_amount, share, spend,
 )
 from runs.contributions import l02_glycan as g
+from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -36,16 +37,19 @@ class ChainExtension(Component):
 
 class CarrierProcessing(Component):
     source = (
-        "Cell 2024 S0092867424004677, DHRSX and SRD5A3 biochemical studies. "
-        "Pool dephosphorylation, multistep redox processing and rephosphorylation "
-        "as effective capacity. Assume stable machinery, implicit cofactors and "
-        "phosphate exchange. Track only the lipid skeleton through processing."
+        "PMC2940322 Fig 5A and PMID 38821050. Resolve dephosphorylation "
+        "before DHRSX oxidation. Assume complete hydrolysis to two Pi "
+        "at the cytosolic ER face with water buffered. One effective "
+        "phosphatase pool, no gene assignment. Preserve 1 T at 1 U. "
+        "MAR07263 CTP consumption now occurs only in l10_srd5a3."
     )
     active: Stock = reads_amount(U)
     chain: Stock = reads_amount(U)
-    carrier: Stock = reads_amount(U)
+    alcohol: Stock = reads_amount(U)
+    phosphate: Stock = reads_amount(U)
     efficiency = parameter(1 / (U * T), nonnegative=True)
-    process = flow(source=chain, target=carrier, rate=efficiency * active * chain)
+    process = cycle(rate=efficiency * active * chain,
+                    per_cycle=[move(1, chain, alcohol), form(2, phosphate)], publish_extent=True)
 
 
 class Initiation(Component):
@@ -81,6 +85,7 @@ fpp = cell.stock(cytosol, "farnesyl_diphosphate", U)
 ipp = cell.stock(cytosol, "isopentenyl_diphosphate", U)
 ppi = cell.stock(cytosol, "chain_extension_ppi", U)
 chain = cell.stock(cytosol, "dehydrodolichyl_diphosphate", U)
+polyprenol = cell.stock(cytosol, "er_polyprenol", U)
 capacity = cell.stock(cytosol, "er_carrier_processing_capacity", U)
 dol_p = cell.stock(cytosol, "dolichyl_phosphate", U)
 dpagt1 = cell.stock(cytosol, "er_active_dpagt1", U)
@@ -89,14 +94,16 @@ ump = cell.stock(cytosol, "ump", U)
 supply = synthesis(dds, 0.25 * U / T, source="Assumed balanced assembly at 1 U.")
 loss = degradation(dds, 0.25 / T, source="Assumed retirement of intact complex.")
 extension = ChainExtension(active=dds, starter=fpp, units=ipp, chain=chain, ppi=ppi)
-processing = CarrierProcessing(active=capacity, chain=chain, carrier=dol_p)
+processing = CarrierProcessing(active=capacity, chain=chain, alcohol=polyprenol, phosphate=phosphate_c)
 initiation = Initiation(active=dpagt1, carrier=dol_p, donor=g.donor, product=g.lipid, ump=ump)
 parts: tuple[Component, ...] = (
     supply, loss, extension, processing, initiation,
+    synthesis(capacity, 0.1 * U / T, source="Balanced effective phosphatase arrival at 1 U."),
+    degradation(capacity, 0.1 / T, source="Borrow DPAGT1 lifetime."),
     synthesis(dpagt1, 0.1 * U / T, source="Assume ER delivery balances 1 U DPAGT1."),
     degradation(dpagt1, 0.1 / T, source="Borrow 10 T ALG5 lifetime."),
 )
 start: dict[Stock, Quantity] = {
     dds: 1 * U, capacity: 1 * U, dpagt1: 1 * U, fpp: 0 * U, ipp: 0 * U,
-    chain: 0 * U, ppi: 0 * U, dol_p: 0 * U, ump: 0 * U,
+    chain: 0 * U, polyprenol: 0 * U, ppi: 0 * U, dol_p: 0 * U, ump: 0 * U,
 }
