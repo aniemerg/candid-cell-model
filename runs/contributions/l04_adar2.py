@@ -4,6 +4,12 @@ without extrapolating a tissue editing fraction. Assume a single eligible
 adenosine per supplied RNA. Buffer water and protons, rapidly exchange
 released ammonia with cytosol. Assume zinc and cofactors already bound.
 
+R-HSA-77613. Human ADAR2 fragment structure (PMID 32597966)
+supports an asymmetric homodimer. Interpret each active unit as
+one assembled dimer and reserve one per bound message. Include bound
+in both enzyme and RNA totals. Only free dimers turn over. Assume
+equal 0.5 T capture and processing times at unit availability.
+
 Count both outcomes through common NXF1-NXT1 commitment, one receptor
 pair per loaded message. Only the accessible edited subset is represented
 here (see ENDOV, PMID 23912683). No RNA susceptibility is inferred for
@@ -21,17 +27,22 @@ from runs.protein_turnover import degradation, synthesis
 
 
 class HostDeamination(Component):
-    source = "Assume 1 T editing at unit active enzyme to compete with loading, 2/T joint access."
+    source = "Assume 2/T joint access to RNA and ADAR2."
     enzyme: Stock = reads_amount(U)
     incoming: Stock = reads_amount(U)
     edited: Stock = reads_amount(U)
     nitrogen: Stock = reads_amount(U)
-    activity = parameter(1 / (U * T), nonnegative=True)
+    bound: Stock = reads_amount(U)
+    association = parameter(2 / (U * T), nonnegative=True)
+    activity = parameter(2 / T, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(incoming, capacity=ceiling * incoming, grant=proportional)
+    supply = share(enzyme, capacity=ceiling * enzyme, grant=proportional)
+    engage = cycle(rate=association * enzyme * incoming,
+                   per_cycle=[spend(1, incoming), spend(1, enzyme), form(1, bound)])
     convert = cycle(
-        rate=activity * enzyme * incoming,
-        per_cycle=[spend(1, incoming), form(1, edited), form(1, nitrogen)],
+        rate=activity * bound,
+        per_cycle=[spend(1, bound), form(1, enzyme), form(1, edited), form(1, nitrogen)],
         publish_extent=True,
     )
 
@@ -51,13 +62,14 @@ class HostDelivery(Component):
 
 
 active = cell.stock(nucleus, "active_adarb1", U)
+bound = cell.stock(nucleus, "adar2_gabra3_bound", U)
 incoming = cell.stock(nucleus, "gabra3_eligible", U)
 edited = cell.stock(nucleus, "gabra3_inosine", U)
 original_pair = cell.stock(nucleus, "tap_gabra3_original", U)
 edited_pair = cell.stock(nucleus, "tap_gabra3_edited", U)
 original = cell.stock(cytosol, "gabra3_original", U)
 parts: tuple[Component, ...] = (
-    HostDeamination(enzyme=active, incoming=incoming, edited=edited, nitrogen=ammonium),
+    HostDeamination(enzyme=active, bound=bound, incoming=incoming, edited=edited, nitrogen=ammonium),
     HostDelivery(nuclear=incoming, receptor=tap.pair, loaded=original_pair,
                  message=original).named("gabra3_original_delivery"),
     HostDelivery(nuclear=edited, receptor=tap.pair, loaded=edited_pair,
@@ -66,6 +78,6 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T ENDOV scale."),
 )
 start: dict[Stock, Quantity] = {
-    active: 0 * U, incoming: 0 * U, edited: 0 * U, original: 0 * U,
+    active: 0 * U, bound: 0 * U, incoming: 0 * U, edited: 0 * U, original: 0 * U,
     original_pair: 0 * U, edited_pair: 0 * U,
 }
