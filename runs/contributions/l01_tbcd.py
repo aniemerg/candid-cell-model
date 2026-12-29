@@ -17,13 +17,17 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_tubulin_cct import sites, alpha
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.protein_turnover import degradation, synthesis
 
 
 class CofactorTransfer(Component):
     source = (
         "R-HSA-389955 and PMID 8706133, transfer from A to D. Interpret "
         "one l12_tubulin_cct site as a D-containing catalytic set with "
-        "E and C available. Assume 2 T dwell at unit sites and no reverse "
+        "E available. Resolve C on both D handoffs, leaving the separate "
+        "direct pathway's catalytic set lumped. PMID 11847227, assume "
+        "dilute TBCC-dependent completion 1/(U^2 T), recovering the "
+        "previous rate at 1 U active C. Assume 2 T dwell at unit sites and no reverse "
         "transfer. Borrow PMID 10446175 hydrolysis accounting and the "
         "direct route's unit assembly timescale. Assume 2/T access limits "
         "and turnover only of unoccupied sites."
@@ -33,6 +37,7 @@ class CofactorTransfer(Component):
     available: Stock = reads_amount(U)
     waiting: Stock = reads_amount(U)
     partner: Stock = reads_amount(U)
+    catalyst: Stock = reads_amount(U)
     resting: Stock = reads_amount(U)
     dimer: Stock = reads_amount(U)
     gtp: Stock = reads_amount(U)
@@ -44,7 +49,7 @@ class CofactorTransfer(Component):
     transfer = parameter(0.5 / (U * T), nonnegative=True)
     # R-HSA-389974. The beta nucleotide is already present. Assume net
     # forward exchange in a GTP-rich pulse, 1 T at unit soluble donor.
-    completion = parameter(1 / (U * T), nonnegative=True)
+    completion = parameter(1 / (U * U * T), nonnegative=True)
     renewal = parameter(1 / (U * T), nonnegative=True)
     handoff = cycle(
         rate=transfer * donor * available,
@@ -52,7 +57,7 @@ class CofactorTransfer(Component):
         publish_extent=True,
     )
     pair = cycle(
-        rate=completion * waiting * partner,
+        rate=completion * catalyst * waiting * partner,
         per_cycle=[spend(1, waiting), spend(1, partner),
                    form(1, available), form(1, resting), form(1, pi)],
         publish_extent=True,
@@ -65,10 +70,17 @@ class CofactorTransfer(Component):
 
 
 waiting = cell.stock(cytosol, "tbcd_beta_tubulin_gtp", U)
+tbcc = cell.stock(cytosol, "active_tbcc", U)
 resting = cell.stock(cytosol, "tubulin_alpha_gtp_beta_gdp", U)
 route = CofactorTransfer(
     donor=held, carrier=tbca, available=sites, waiting=waiting, partner=alpha.intermediate,
-    resting=resting, dimer=soluble, gtp=gtp, gdp=gdp, pi=phosphate_c,
+    catalyst=tbcc, resting=resting, dimer=soluble, gtp=gtp, gdp=gdp, pi=phosphate_c,
 )
-parts: tuple[Component, ...] = (route,)
-start: dict[Stock, Quantity] = {waiting: 0 * U, resting: 0 * U}
+# Compare waiting D occupancy and IFT74 supply at equal GTP with
+# varying active C. Liver total copies do not resolve this fraction.
+parts: tuple[Component, ...] = (
+    route,
+    synthesis(tbcc, 0.05 * U / T, source="Balance the illustrative unit handoff capacity."),
+    degradation(tbcc, 0.05 / T, source="Match pooled folding cofactors' 20 T lifetime."),
+)
+start: dict[Stock, Quantity] = {waiting: 0 * U, resting: 0 * U, tbcc: 1 * U}
