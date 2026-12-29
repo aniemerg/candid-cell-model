@@ -6,7 +6,8 @@ and pool mature scaffolds. No direct matrix action of mTOR.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l01_niaufx import active
+from runs.contributions import translation as tr
+from runs.contributions.l03_mpp_fxn import vacant
 from runs.contributions.l03_tfam_import import matrix_delivery
 from runs.contributions.l06_gator import active as mtor
 from runs.contributions.l09_turnover import Access
@@ -22,8 +23,8 @@ class ScaffoldSupply(Component):
         "precursor dephosphorylation before import. CPX-5641 "
         "dimeric bookkeeping as in l01_niaufx. One available "
         "complement holds two copies each of NFS1, ISD11, ACP "
-        "and FXN. Assume one assembly/T with 2 U scaffolds and "
-        "1 U complement. Model FXN exchange implicitly."
+        "only. Assume one assembly/T with 2 U scaffolds and "
+        "1 U complement. Recruit both FXN downstream."
     )
     complex_one: Stock = reads_amount(U)
     precursor: Stock = reads_amount(U)
@@ -43,14 +44,21 @@ class ScaffoldSupply(Component):
                  publish_extent=True)
 
 
+# Q9H1K1 mitochondrial isoform only. Keep this inducible cohort
+# distinct from basal replacement of pre-existing machinery in
+# l01_niaufx. Supply partner sets without either ISCU or FXN.
+message = cell.stock(cytosol, "mitochondrial_iscu_mrna", U)
+engaged = cell.stock(cytosol, "mitochondrial_iscu_ribosomes", U)
 plain = cell.stock(cytosol, "precursor_iscu", U)
 marked = cell.stock(cytosol, "precursor_iscu_ps14", U)
 mature = cell.stock(matrix, "free_iscu", U)
-partners = cell.stock(matrix, "niaufx_complement_without_iscu", U)
+partners = cell.stock(matrix, "niaufx_complement_without_iscu_or_fxn", U)
 route = ScaffoldSupply(complex_one=mtor, precursor=plain, protected=marked,
-                       atp=atp_c, adp=adp_c, mature=mature, partners=partners, assembled=active)
+                       atp=atp_c, adp=adp_c, mature=mature, partners=partners, assembled=vacant)
 parts: tuple[Component, ...] = (
     route,
+    tr.Translation(message=message, free=tr.free, engaged=engaged,
+                   product=plain).named("translate_mitochondrial_iscu"),
     Access(pool=plain).named("iscu_marking_access"),
     Access(pool=marked).named("iscu_protected_access"),
     # Total hepatocyte half-lives (PMID 29449567 row 2226)
@@ -59,11 +67,11 @@ parts: tuple[Component, ...] = (
     degradation(plain, 0.5 / T, source="Assume 2 T precursor lifetime."),
     degradation(marked, 0.25 / T, source="Assume 4 T after Ser14 modification."),
 )
-start: dict[Stock, Quantity] = {plain: 0 * U, marked: 0 * U, mature: 0 * U, partners: 0 * U}
+start: dict[Stock, Quantity] = {message: 0 * U, engaged: 0 * U, plain: 0 * U, marked: 0 * U, mature: 0 * U, partners: 0 * U}
 for label, cargo in (("iscu", plain), ("iscu_ps14", marked)):
     transit, initial = matrix_delivery(label, cargo, mature)
     parts += transit
     start.update(initial)
 # Compare extra transferable clusters at fixed precursor and
 # complement while varying mTORC1. Leaders released equal mature
-# stock plus twice the cumulative new assembly from this cohort.
+# stock plus twice the cumulative pairing extent, including FXN-vacant sets.
