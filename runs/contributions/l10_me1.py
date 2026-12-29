@@ -48,7 +48,7 @@ reaction = MalicDecarboxylation(
     enzyme=active, malate=malate_c, oxidized=nadp, keto=pyruvate, carbon=gas, reduced=nadph,
 )
 parts: tuple[Component, ...] = (
-    reaction,
+    reaction, Access(pool=malate_c).named("cytosolic_malate_access"),
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
