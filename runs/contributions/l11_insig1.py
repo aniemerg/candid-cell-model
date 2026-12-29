@@ -8,6 +8,7 @@ symmetry. Empty pulses do not estimate background expression.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_sc5d import cholesterol
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import Budding, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -79,7 +80,12 @@ retain2 = ScapRetention(sterol=cholesterol, sites=insig1, mobile=er2, retained=h
 export2 = Budding(
     cargo=er2, capacity=free, loaded=loaded2, outbound=outbound2, arrived=golgi2,
 ).named("export_srebf2")
-parts: tuple[Component, ...] = (InsigAllocation(sites=insig1), retain1, retain2, export1, export2)
+parts: tuple[Component, ...] = (
+    # Unanchored release in l07_srebp2 and the PAQR3 capture of
+    # l11b_paqr3_srebf2 both draw on the Golgi SCAP:SREBF2 precursor,
+    # as golgi_srebp1_capture does for the SREBF1 one.
+    Access(pool=golgi2).named("golgi_srebf2_capture"),
+InsigAllocation(sites=insig1), retain1, retain2, export1, export2)
 start: dict[Stock, Quantity] = {
     insig1: 1 * U, er1: 0 * U, er2: 0 * U, held1: 0 * U, held2: 0 * U,
     loaded1: 0 * U, loaded2: 0 * U, outbound1: 0 * U, outbound2: 0 * U,

@@ -22,20 +22,22 @@ What the changed form no longer does. Ins(1,3,4,5)P4 is what the RasGAP
 pleckstrin homology domains bind: RASA3 at the membrane in l08_rasa3 and
 RASA2 in its own module both take it from this pool, and that binding is
 how it suppresses Ras and Rap signaling. Ins(1,3,4)P3 does not do that.
-So every hydrolysis here is a unit those two reactions do not get, which
-is the competing reaction the question asks for, and the limiting
-partner is the free tetrakisphosphate itself, under the policy
-l10_itpk1_branch holds for it. One phosphate per hydrolysis joins the
-cytosolic pool l10_nak owns.
+So every hydrolysis here is a unit those two reactions do not get, and
+the limiting partner is the free tetrakisphosphate itself, under the
+policy l10_itpk1_branch holds for it. One phosphate per hydrolysis joins
+the cytosolic pool l10_nak owns.
 
-Where the product stops. Ins(1,3,4)P3 is terminal here. Its onward
-4-phosphatase step belongs to INPP4A and INPP4B, and both modules in
-this cell (l11_inpp4a, l06_inpp4b) run on the lipid PI(3,4)P2 rather
-than the soluble trisphosphate, so no consumer is asserted and the pool
-is a tally. That is the gap to close if the soluble branch is wanted,
-and it is why the pool is declared separately rather than folded into
-any existing Ins(1,4,5)P3 stock: this is the 1,3,4 isomer, which the
-l10_itpk1_branch and ITPKB routes treat as distinct.
+The other enzyme on this step, and where the product goes. INPP5A
+already makes the same cut in l10_itpk1_branch, which owns the
+Ins(1,3,4)P3 pool and its policy; Reactome keeps the two phosphatases as
+separate reactions and this is the INPP5B one, so both now draw on the
+tetrakisphosphate and both feed one product pool. That pool is not a
+dead end: ITPK1 there either restores position 5, returning the
+tetrakisphosphate at one ATP, or phosphorylates position 6 instead,
+sending the ring on to IPMK and IPPK toward InsP6. So which phosphatase
+cuts does not change the product's fate, but how much is cut decides how
+much of the RasGAP ligand survives and how much ring traffic reaches the
+higher inositol phosphates.
 
 Assumed. The kinetics. PMID 15474001, 1718960 and 7721860 establish the
 reaction and the enzyme family's activity on both substrate classes
@@ -48,11 +50,10 @@ Implemented and parse-checked only. Not exercised in a run.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l10_itpk1_branch import three as product
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_inpp5b import active as inpp5b
 from runs.contributions.l12_itpkb import ip4
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
 
 
 class SolubleFivePhosphatase(Component):
@@ -80,18 +81,18 @@ class SolubleFivePhosphatase(Component):
     )
 
 
-# Declared and owned here: only the 1,3,4 product. The enzyme keeps its
-# owner (l11_inpp5b, with its supply and loss and the RAB8A recruitment
-# in l01_inpp5b_rab8), the tetrakisphosphate l12_itpkb with the policy
-# l10_itpk1_branch holds for it, and the phosphate l10_nak. Nothing draws
-# on the pool declared here, so it needs no policy.
-product = cell.stock(cytosol, "inositol_134_trisphosphate", U)
+# Nothing is declared here. The enzyme keeps its owner (l11_inpp5b, with
+# its supply and loss and the RAB8A recruitment in l01_inpp5b_rab8), the
+# tetrakisphosphate l12_itpkb, the Ins(1,3,4)P3 product and both of their
+# allocation policies l10_itpk1_branch, and the phosphate l10_nak. This
+# module only adds to the product pool, so no policy of its own is
+# needed.
 parts: tuple[Component, ...] = (
     SolubleFivePhosphatase(enzyme=inpp5b, substrate=ip4, product=product,
                            phosphate=phosphate_c).named("l05b_inpp5b_ip4_hydrolysis"),
 )
-# Compare INPP5B present or absent after an ITPKB pulse: with it, the
-# tetrakisphosphate falls and the RASA3 and RASA2 occupancies fall with
-# it, so Ras and Rap suppression weakens while the 1,3,4 isomer
-# accumulates unused. Illustrative, since the rate is the house scale.
-start: dict[Stock, Quantity] = {product: 0 * U}
+# Compare INPP5B present or absent after an ITPKB pulse, at matched
+# INPP5A: with it, the tetrakisphosphate falls faster, the RASA3 and
+# RASA2 occupancies fall with it, and more ring traffic reaches the
+# ITPK1 branch. Illustrative, since the rate is the house scale.
+start: dict[Stock, Quantity] = {}

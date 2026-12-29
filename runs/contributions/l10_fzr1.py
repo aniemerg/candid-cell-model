@@ -35,7 +35,6 @@ class FzrPhosphorylation(Component):
 
 states = [fzr1] + [cell.stock(nucleus, f"fzr1_ccna_{n}_marks", U) for n in range(1, 5)]
 parts: tuple[Component, ...] = (
-    Access(pool=fzr1).named("competent_fzr1_access"),
     *(FzrPhosphorylation(kinase=nuclear, target=states[n], modified=states[n+1],
                          atp=atp_c, adp=adp_c, available=4-n).named(f"ccna_fzr1_step_{n+1}")
       for n in range(4)),

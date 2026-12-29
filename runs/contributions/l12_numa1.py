@@ -6,7 +6,6 @@ Interphase hepatocyte half-lives do not set mitotic exchange rates.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l11_dynactin import dynein, dynactin
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -48,12 +47,11 @@ numa, cortex, anchored, recruited = (
     )
 )
 parts: tuple[Component, ...] = (
-    # The dimer pool is now also spent by the CDK1 mark of l06b_numa_cdk1,
+    # This pool is now also spent by the CDK1 mark of l06b_numa_cdk1,
     # R-HSA-380278, which holds marked dimers off the cortex until kinase
-    # activity falls. Cortical recruitment below and that mark both draw on
-    # it, so it needs one shared ceiling, declared with the stock. No
-    # import of that module is added here.
-    Access(pool=numa).named("mitotic_numa1_dimer_access"),
+    # activity falls. Its one shared ceiling is already declared, in
+    # l01_ccsap as mitotic_numa_access, and covers that co-user too, so no
+    # second policy is added here and no import of either module is needed.
     CorticalMotor(numa=numa, cortex=cortex, anchored=anchored,
                   motor=dynein, adaptor=dynactin, recruited=recruited),
 )

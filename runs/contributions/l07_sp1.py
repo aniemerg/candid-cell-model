@@ -59,5 +59,4 @@ supply = pt.synthesis(sp1, 0 * U / T, source="Default to the existing finite Sp1
 parts: tuple[Component, ...] = (
     binding, output, supply,
     pt.degradation(sp1, 0.1 / T, source="Borrow MNT free lifetime of 10 T."),
-    RemodelerAccess(pool=sp1).named("available_sp1_access"),
 )

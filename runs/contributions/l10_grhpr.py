@@ -52,6 +52,10 @@ parts: tuple[Component, ...] = (
     route,
     TwoCarbonPore(channel=pore, local=glyoxylate, cyt=acid, permeability=0 / (U * T)).named("glyoxylate_pore"),
     TwoCarbonPore(channel=pore, local=glycolate, cyt=alcohol, permeability=0 / (U * T)).named("glycolate_pore"),
+    # This one ceiling now also covers the LDHA oxidation of glyoxylate to
+    # oxalate in l06b_glyoxylate_oxalate, R-HSA-389862, which spends this
+    # pool alongside the reduction above. One policy per stock, so no
+    # second one is added and no import of that module is needed here.
     Access(pool=acid).named("glyoxylate_c_access"),
     Access(pool=glyoxylate).named("glyoxylate_perox_access"),
     Access(pool=glycolate).named("glycolate_perox_access"),

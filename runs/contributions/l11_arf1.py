@@ -7,6 +7,7 @@ nucleotide pool. The start is an illustrative 1 U activated cohort.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -37,5 +38,10 @@ inactive = cell.stock(cytosol, "arf1_gdp", U)
 switch = ArfHydrolysis(enzyme=gap, active=active, inactive=inactive)
 supply = synthesis(gap, 0.1 * U / T, source="Assume steady assembly balancing loss at 1 U.")
 loss = degradation(gap, 0.1 / T, source="Assume 10 T lifetime, five times the switch duration.")
-parts: tuple[Component, ...] = (switch, supply, loss)
+# This activated pulse is spent by the GAP above and by every component
+# that hydrolyses or consumes ARF1-GTP: AP-1 and AP-4 recruitment
+# (l09_ap1_vamp4, l09_ap4_app), p24 carrier return (l11_p24) and the
+# coatomer-dependent ARFGAP3 of l08_arfgap3. Declare the one allocation
+# policy here, in the owner, as l11_copii does for coat capacity.
+parts: tuple[Component, ...] = (switch, supply, loss, Access(pool=active).named("golgi_arf1_gtp_access"))
 start: dict[Stock, Quantity] = {gap: 1 * U, active: 1 * U, inactive: 0 * U}
