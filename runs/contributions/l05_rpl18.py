@@ -2,7 +2,7 @@
 uL3 then eL18 assembly from yeast (PMC5961077), with no assigned
 human interval. Use l05_rpl3 imported protein and one shared large
 coding set. For the two-protein cohort set l05_rpl3.reaction.capture
-to zero. One eL18 from a stable template pulse completes each
+to zero and diversion to 1/(U T). One eL18 from a stable template pulse completes each
 waiting particle. Count both proteins through METTL18 modification
 and export. eL18 is separate from the uL18 in the 5S RNP.
 Reuse RPL31 import and loading rates, 2/T access to nuclear uL3."""
