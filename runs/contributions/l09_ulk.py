@@ -5,7 +5,7 @@ R03 CPX-373 Description, ECO:0000353. Russell et al., Nat Cell Biol
 Beclin-1 phosphorylation in ATG14L complexes in mammalian cells.
 Separate phosphorylation from subsequent cargo loading. Count one
 Beclin-containing patch per cargo packet without assigning a human
-residue number, ATG101 stoichiometry or absolute vesicle size.
+residue number or absolute vesicle size.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
@@ -122,6 +122,38 @@ class EnergyActivation(Component):
                   per_cycle=[spend(1, active), form(1, resting), form(2, pi)])
 
 
+class InitiationAssembly(Component):
+    source = (
+        "O75143 and PMC7337493, reconstituted human ULK complexes. "
+        "Use basal FIP200:ULK1:ATG13 stoichiometry 2:1:1 and one "
+        "ATG101 per ATG13. Assume HORMA pairing precedes productive "
+        "scaffolding. Free ULK1 is not available for Beclin priming. "
+        "Choose 1 T association at unit partners, omitting disassembly "
+        "and partner recovery after commitment to disposal."
+    )
+    atg13: Stock = reads_amount(U)
+    atg101: Stock = reads_amount(U)
+    pair: Stock = reads_amount(U)
+    dimer: Stock = reads_amount(U)
+    scaffold: Stock = reads_amount(U)
+    ulk: Stock = reads_amount(U)
+    resting: Stock = reads_amount(U)
+    association = parameter(1 / (U * T), nonnegative=True)
+    bind = cycle(rate=association * atg13 * atg101,
+                 per_cycle=[spend(1, atg13), spend(1, atg101), form(1, pair)])
+    recruit = cycle(rate=association * pair * dimer,
+                    per_cycle=[spend(1, pair), spend(1, dimer), form(1, scaffold)])
+    assemble = cycle(rate=association * scaffold * ulk,
+                     per_cycle=[spend(1, scaffold), spend(1, ulk), form(1, resting)],
+                     publish_extent=True)
+
+
+atg13, atg101, dimer, ulk, pair, scaffold = (
+    cell.stock(cytosol, name, U) for name in (
+        "free_atg13", "free_atg101", "free_fip200_dimer", "unassembled_ulk1",
+        "atg13_atg101_pair", "atg13_atg101_fip200_dimer",
+    )
+)
 second = cell.stock(cytosol, "ampk_alpha2_gamma3_ulk1_complex", U)
 pre_loop = cell.stock(cytosol, "ampk_primed_ulk1_before_t180", U)
 mapk15 = cell.stock(cytosol, "active_mapk15", U)
@@ -140,9 +172,21 @@ parts: tuple[Component, ...] = (
     synthesis(mapk15, 0 * U / T, source="Conditional MAPK15 activity pulse."),
     degradation(mapk15, 0.1 / T, source="Assume 10 T active lifetime like ULK relaxation."),
     EnergyActivation(alpha2=alpha2, second=second, intermediate=pre_loop, facilitator=mapk15, signal=amp, docked=docked, regulator=ampk, resting=resting, active=kinase, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    synthesis(resting, 0.1 * U / T, source="Assume 0.1 U per T assembly. NEDD4L now owns loss."),
+    InitiationAssembly(atg13=atg13, atg101=atg101, pair=pair, dimer=dimer,
+                       scaffold=scaffold, ulk=ulk, resting=resting),
+    # Equal 0.316 U intermediates give approximately 0.1 U/T
+    # assembly initially. Balance each free input against assembly
+    # plus 0.0316 U/T idle loss. Protect incorporated subunits.
+    *(synthesis(s, 0.1316 * U / T, source="Replace former intact assembly supply plus free loss.")
+      for s in (atg13, atg101, dimer, ulk)),
+    *(degradation(s, 0.1 / T, source="Assume 10 T unincorporated lifetime.")
+      for s in (atg13, atg101, dimer, ulk)),
+    *(Access(pool=s).named("ulk_assembly_access_" + s.key.replace(".", "_"))
+      for s in (atg13, atg101, dimer, ulk)),
 )
 # Supply site, lipid and client together for the scarcity cohort. Preclustered
 # cargo bypasses initiation. Site plus primed plus recruited stays fixed as cargo moves
 # through clustered, closed and lysosome-delivered states.
 start: dict[Stock, Quantity] = {second: 0 * U, pre_loop: 0 * U, mapk15: 0 * U, docked: 0 * U, resting: 0 * U, kinase: 1 * U, site: 0 * U, primed: 0 * U, client: 0 * U}
+
+start.update({s: 0.316 * U for s in (atg13, atg101, dimer, ulk, pair, scaffold)})
