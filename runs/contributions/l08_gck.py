@@ -11,6 +11,7 @@ each trapped hexose. Both products enter the existing MPI network.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l08_glut1 import carrier, outside, downhill
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_mpi import six
 from runs.contributions.l08_nup98 import resident, primed
 from runs.contributions.l08_trarg1 import glucose
@@ -82,6 +83,7 @@ route = HepaticGlucokinase(released=released, active=active, pore=resident, prim
                            mannose=mannose, man6p=six)
 parts: tuple[Component, ...] = (
     route, MannoseExchange(sites=carrier, gi=glucose, go=outside, mi=mannose, mo=bath),
+    Access(pool=mannose).named("cytosolic_mannose_access"),
     synthesis(active, 0 * U / T, source="No new translation during hepatic redistribution."),
     degradation(active, 0.02 / T, source="Assume 50 T active lifetime, long compared with export."),
 )
