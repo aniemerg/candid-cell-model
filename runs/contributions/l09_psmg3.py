@@ -64,7 +64,7 @@ class RingBiogenesis(Component):
     source = (
         "Q9BT73 GO:0080129. Count assembled PAC3:PAC4, "
         "one pair per nascent alpha ring. Return it at beta recruitment "
-        "and lump subsequent maturation into joining two half-particles. "
+        "and join two immature half-particles before maturation. "
         "Assume one T per stage at unit inputs. Ignore retirement "
         "of mature cores in this pulse."
     )
@@ -82,6 +82,12 @@ class RingBiogenesis(Component):
     fragments: Stock = reads_amount(U)
     capture = parameter(1 / (U * T), nonnegative=True)
     half: Stock = reads_amount(U)
+    # R-HSA-9907919, PMIDs 38600324 and 18650933. Both POMP
+    # and both PAC1:PAC2 pairs remain with the preholoproteasome.
+    # Treat propeptide processing and POMP loss as one intrinsic
+    # maturation event at the same 1/T scale as alpha assembly.
+    preholo: Stock = reads_amount(U)
+    maturation = parameter(1 / T, nonnegative=True)
     ready: Stock = reads_amount(U)
     # R-HSA-9907912, Q969U7 supports PAC1:PAC2 engagement of
     # alpha subunits. Lump encounter with the preseeded ring kit,
@@ -104,7 +110,12 @@ class RingBiogenesis(Component):
     )
     join = cycle(
         rate=pairing * half * half,
-        per_cycle=[spend(2, half), form(1, ready), form(2, fragments), form(2, support)],
+        per_cycle=[spend(2, half), form(1, preholo)],
+        publish_extent=True,
+    )
+    mature = cycle(
+        rate=maturation * preholo,
+        per_cycle=[spend(1, preholo), form(1, ready), form(2, fragments), form(2, support)],
         publish_extent=True,
     )
 
@@ -173,7 +184,8 @@ seed = cell.stock(cytosol, "psmg3_psmg4_psma5", U)
 pomp = cell.stock(cytosol, "available_pomp", U)
 licensed = cell.stock(cytosol, "pomp_pac_alpha_ring", U)
 fragments = cell.stock(cytosol, "pomp_peptide_equivalents", U)
-assembly = RingBiogenesis(support=support, pomp=pomp, licensed=licensed, fragments=fragments,
+preholo = cell.stock(cytosol, "standard_preholoproteasome", U)
+assembly = RingBiogenesis(preholo=preholo, support=support, pomp=pomp, licensed=licensed, fragments=fragments,
                           chaperone=available, alpha=remainder, seed=seed, beta=beta, ring=ring, half=half, ready=core)
 parts: tuple[Component, ...] = (
     OuterPair(pac3=pac1, pac4=pac2, pair=support),
@@ -206,7 +218,7 @@ start: dict[Stock, Quantity] = {
     # For either PAC3:PAC4 subunit, free + available + seed + ring + licensed changes only by turnover.
     psmd4: 0.5 * U, precursor: 0 * U,
     lp2: 0 * U, rpn12: 0.5 * U, base: 0.5 * U, lid: 0 * U, cap: 0 * U, core: 0 * U,
-    pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
+    preholo: 0 * U, pomp: 0.5 * U, licensed: 0 * U, fragments: 0 * U,
     psma5: 0 * U, remainder: 0 * U, seed: 0 * U,
     pac3: 0.5 * U, pac4: 0.5 * U,
     available: 0.5 * U, alpha: 0 * U, beta: 0 * U, ring: 0 * U, half: 0 * U,
