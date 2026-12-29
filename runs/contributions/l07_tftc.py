@@ -15,6 +15,7 @@ Only returned enzyme is available for existing free KAT2A turnover.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l07_saga as s
+from runs.contributions.l05_pcaf989 import h3 as k14_free, h3ac as k14_ac
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
@@ -53,9 +54,7 @@ class K14Transfer(Component):
 
 taf = cell.stock(nucleus, "tftc_taf_docks", U)
 bound = cell.stock(nucleus, "tftc_engaged_kat2a", U)
-k14_free = cell.stock(nucleus, "h3k14_free", U)
-k14_ac = cell.stock(nucleus, "h3k14_ac", U)
-start: dict[Stock, Quantity] = {taf: 0 * U, bound: 0 * U, k14_free: 4 * U, k14_ac: 0 * U}
+start: dict[Stock, Quantity] = {taf: 0 * U, bound: 0 * U}
 partition = TftcPartition(free=s.saga, taf=taf, bound=bound)
 writer = K14Transfer(
     enzyme=bound, donor=s.acetyl_coa, acceptor=k14_free, product=k14_ac, coa=s.coa,
