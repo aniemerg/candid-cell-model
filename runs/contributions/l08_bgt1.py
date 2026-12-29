@@ -7,6 +7,7 @@ competition or voltage feedback in the initial inward interval.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_taut import outside, inside, chloride_out, chloride_in
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_out, sodium_in
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -39,6 +40,7 @@ route = BgtOne(carrier=carrier, bath=outside, cyt=inside, na_o=sodium_out, na_i=
                cl_o=chloride_out, cl_i=chloride_in)
 supply = synthesis(carrier, 0 * U / T, source="Optional surface pulse.")
 loss = degradation(carrier, 0.1 / T, source="Borrow TauT mean residence.")
-parts: tuple[Component, ...] = (route, supply, loss)
+# Loss here and LIN7A capture and uptake in l08_lin7a_bgt1 all draw on the surface carrier.
+parts: tuple[Component, ...] = (route, supply, loss, Access(pool=carrier).named("basolateral_bgt1_access"))
 # Compare ABAT and Na/K pump demand with matched bath and differing BGT1.
 start: dict[Stock, Quantity] = {carrier: 0 * U}
