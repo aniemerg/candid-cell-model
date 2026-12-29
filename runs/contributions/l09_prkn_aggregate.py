@@ -26,6 +26,10 @@ class AggregateRecognition(Component):
     armed: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
+    # R-HSA-9641109. Reserve both proteins with the tagged
+    # client until release. Borrow 1 T mean release from RCHY1.
+    completed: Stock = reads_amount(U)
+    dissociation = parameter(1 / T, nonnegative=True)
     empty: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     encounter = parameter(1 / (U * T), nonnegative=True)
@@ -36,18 +40,21 @@ class AggregateRecognition(Component):
     abort = cycle(rate=escape * armed, per_cycle=[move(1, armed, ligase), form(1, donor)])
     capture = cycle(rate=encounter * armed * substrate,
                     per_cycle=[move(1, armed, held), spend(1, substrate)], publish_extent=True)
-    finish = cycle(rate=linkage * held,
-                   per_cycle=[move(1, held, ligase), form(1, empty), form(1, product)])
+    finish = cycle(rate=linkage * held, per_cycle=[move(1, held, completed)])
+    release = cycle(rate=dissociation * completed,
+                    per_cycle=[move(1, completed, ligase), form(1, empty), form(1, product)],
+                    publish_extent=True)
 
 
 armed = cell.stock(cytosol, "parkin_ube2n_ube2v1_ub", U)
 substrate = cell.stock(cytosol, "primed_misfolded_dj1", U)
 held = cell.stock(cytosol, "parkin_ube2n_ube2v1_ub_dj1", U)
+completed = cell.stock(cytosol, "parkin_ube2n_ube2v1_tagged_dj1", U)
 parts: tuple[Component, ...] = (
     AggregateRecognition(ligase=parkin, donor=charged, armed=armed, substrate=substrate,
-                         held=held, empty=idle, product=client),
+                         held=held, completed=completed, empty=idle, product=client),
     Access(pool=armed).named("parkin_ube2n_access"),
     Access(pool=charged).named("charged_ube2n_v1_access"),
     Access(pool=parkin).named("soluble_parkin_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (armed, substrate, held)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (armed, substrate, held, completed)}
