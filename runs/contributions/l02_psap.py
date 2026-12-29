@@ -13,6 +13,7 @@ from runs.contributions.l02_gm2a import gm2
 from runs.contributions.l09_gla import glb1, lysosome, sugar
 from runs.contributions.l09_gm1 import Gm1Removal, lumen
 from runs.contributions.l09_turnover import Access
+from runs.contributions.l10_saposin_b import saposin_b as b
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -49,9 +50,15 @@ class SapBPresentation(Gm1Removal):
     )
 
 
-protease, precursor, intermediate, a, b, c, d, rest, dimer, bound = states = tuple(
+# Saposin B itself is not declared here. l10_saposin_b owns that pool,
+# its 1 U start and its share policy; this file only fills it from
+# prosaposin trimming and spends it on the dimer. Before the repair this
+# file declared a second lysosome.saposin_b starting at 0 U, which no
+# component filled, because nothing forms prosaposin: the dimer below had
+# no monomer and the presentation downstream of it saw nothing.
+protease, precursor, intermediate, a, c, d, rest, dimer, bound = states = tuple(
     cell.stock(lysosome, name, U) for name in (
-        "mature_ctsd", "prosaposin", "prosaposin_intermediate_sets", "saposin_a", "saposin_b",
+        "mature_ctsd", "prosaposin", "prosaposin_intermediate_sets", "saposin_a",
         "saposin_c", "saposin_d", "psap_linker_sets", "saposin_b_dimer", "saposin_b_gm1",
     )
 )
@@ -67,7 +74,10 @@ parts: tuple[Component, ...] = (
     degradation(protease, 0.1 / T, source="Assume lysosomal 10 T mean lifetime as for AGA."),
 )
 # Compare GM2A availability and HexA turnover across PSAP pulses.
-# B + 2 dimer + 2 bound equals released A. One GM1 per bound unit.
-# Whole PSAP hepatic half-life does not fix individual product losses.
+# One GM1 per bound unit. B no longer balances against released A: the
+# monomer is l10_saposin_b's shared pool, which carries its own measured
+# loss and effective supply, so 2 dimer + 2 bound counts only the part of
+# it that passed through here. Whole PSAP hepatic half-life does not fix
+# individual product losses.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
 start[protease] = 1 * U
