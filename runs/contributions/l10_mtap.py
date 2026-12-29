@@ -20,9 +20,11 @@ from runs.protein_turnover import degradation, synthesis
 
 class MethylthioSalvage(Component):
     source = (
-        "Assume 1/T MTAP turnover and the HPRT1 illustrative "
-        "1/(U² T) coefficient for APRT at permissive magnesium. "
-        "Adenine competes with other bases through PRPP consumption."
+        "MAR04085. Assume 1/T maximal turnover for each enzyme at "
+        "permissive Mg. Use human APRT P07741 PRPP Km 8.9 µM and "
+        "borrow ~2 µM adenine Km from the assay in PMID 1106266 "
+        "at 100 µM/U. Approximate independent saturation. At matched "
+        "MTA, compare NAMPT supply as PRPP falls below APRT Km."
     )
     phosphorylase: Stock = reads_amount(U)
     transferase: Stock = reads_amount(U)
@@ -34,14 +36,16 @@ class MethylthioSalvage(Component):
     product: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    activity = parameter(1 / T, nonnegative=True)
+    adenine_km = parameter(0.02 * U, within=(0.001, 1000))
+    prpp_km = parameter(0.089 * U, within=(0.001, 1000))
     split = cycle(
         rate=turnover * phosphorylase * substrate / (0.05 * U + substrate) * pi / (5.8 * U + pi),
         per_cycle=[spend(1, substrate), spend(1, pi), form(1, base), form(1, sugar)],
         publish_extent=True,
     )
     salvage = cycle(
-        rate=activity * transferase * base * donor,
+        rate=activity * transferase * base / (adenine_km + base) * donor / (prpp_km + donor),
         per_cycle=[spend(1, base), spend(1, donor), form(1, product), form(1, released)],
         publish_extent=True,
     )
