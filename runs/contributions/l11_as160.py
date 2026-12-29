@@ -10,6 +10,8 @@ from runs.contributions.l05_mitf_ywha import AdapterBinding, gamma, eta
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_dennd4c import active, resting
+from runs.contributions.l11_rab14 import active as rab14, inactive as gdp14
+from runs.contributions.l08_rabin8 import active as rab8, resting as gdp8
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -32,6 +34,10 @@ class AS160Switch(Component):
     kinase: Stock = reads_amount(U)
     marked: Stock = reads_amount(U)
     rab: Stock = reads_amount(U)
+    eight: Stock = reads_amount(U)
+    fourteen: Stock = reads_amount(U)
+    off8: Stock = reads_amount(U)
+    off14: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
@@ -44,13 +50,20 @@ class AS160Switch(Component):
     release = parameter(0.5 / T, nonnegative=True)
     transfer = parameter((1 / 6) / (U * U * T), nonnegative=True)
     erase = parameter(0.5 / T, nonnegative=True)
-    activity = parameter(1 / (U * T), nonnegative=True)
+    # R-HSA-1445143 PMID 15971998 isolated GAP domain assays support
+    # Rab8A, Rab10 and Rab14. Assume equal 1 U apparent affinities for
+    # accessible free pools. Preserve 1 per T at 1 U Rab10 alone.
+    activity = parameter(2 / T, nonnegative=True)
+    half = parameter(1 * U, within=(0.001, 1000))
+    _rate = activity * (local + marked) / (half + rab + eight + fourteen)
     bind = cycle(rate=binding * enzyme * site, per_cycle=[move(1, enzyme, local), spend(1, site)])
     leave = cycle(rate=release * local, per_cycle=[move(1, local, enzyme), form(1, site)])
     mark = cycle(rate=transfer * kinase * local * atp,
                  per_cycle=[move(1, local, marked), move(6, atp, adp)], publish_extent=True)
     restore = cycle(rate=erase * marked, per_cycle=[move(1, marked, local), form(6, pi)])
-    reset = cycle(rate=activity * (local + marked) * rab,
+    reset8 = cycle(rate=_rate * eight, per_cycle=[move(1, eight, off8), form(1, pi)], publish_extent=True)
+    reset14 = cycle(rate=_rate * fourteen, per_cycle=[move(1, fourteen, off14), form(1, pi)], publish_extent=True)
+    reset = cycle(rate=_rate * rab,
                   per_cycle=[move(1, rab, inactive), form(1, pi)], publish_extent=True)
 
 
@@ -65,6 +78,7 @@ free, irap, local, marked, bound_g, bound_h = (
 )
 parts: tuple[Component, ...] = (
     AS160Switch(enzyme=free, site=irap, local=local, kinase=akt, marked=marked, rab=active,
+                eight=rab8, fourteen=rab14, off8=gdp8, off14=gdp14,
                 inactive=resting, atp=atp_c, adp=adp_c, pi=phosphate_c),
     AS160Capture(factor=marked, vacant=gamma, bound=bound_g).named("as160_gamma"),
     AS160Capture(factor=marked, vacant=eta, bound=bound_h).named("as160_eta"),
