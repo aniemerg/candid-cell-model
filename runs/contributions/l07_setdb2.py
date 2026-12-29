@@ -8,7 +8,7 @@ isolated enzyme rate or assuming that peptide kinetics hold on chromatin.
 Borrow the KMT2A transfer scale. Both writers draw from the same SAM.
 
 Initialize a 1 U dimethylated subset by moving 1 U from l07_saga.k9_free
-to me2. Keep free K9 + K9ac + me2 + me3 + both occupied states at 4 U.
+to me2. Keep free K9 + K9ac + me1 + me2 + me3 + both occupied states at 4 U.
 No lower methyl states are silently supplied. The two HP1 pools are
 illustrative binding equivalents. Restrict the readout to me3 recruitment
 without ruling out recognition of me2. No direct silencing law is inferred.
@@ -16,6 +16,7 @@ without ruling out recognition of me2. No direct silencing law is inferred.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import l07_kmt2a as donor
+from runs.contributions.l02_kdm3a import me2
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -54,20 +55,20 @@ class HP1Binding(Component):
 
 
 active = cell.stock(nucleus, "setdb2_associated_activity", U)
-me2 = cell.stock(nucleus, "h3k9_me2", U)
 me3 = cell.stock(nucleus, "h3k9_me3", U)
 alpha = cell.stock(nucleus, "hp1_alpha", U)
 beta = cell.stock(nucleus, "hp1_beta", U)
 bound_a = cell.stock(nucleus, "hp1_alpha_k9me3", U)
 bound_b = cell.stock(nucleus, "hp1_beta_k9me3", U)
 start: dict[Stock, Quantity] = {
-    active: 1 * U, me2: 0 * U, me3: 0 * U, alpha: 0.5 * U, beta: 0.5 * U,
+    active: 1 * U, me3: 0 * U, alpha: 0.5 * U, beta: 0.5 * U,
     bound_a: 0 * U, bound_b: 0 * U,
 }
 writer = FinalMethyl(enzyme=active, substrate=me2, product=me3, sam=donor.sam, sah=donor.sah)
 parts: tuple[Component, ...] = (
     synthesis(active, 0.05 * U / T, source="Match KMT2A-scale effective assembly."),
     degradation(active, 0.05 / T, source="Assume KMT2A-scale lifetime of 20 T."),
+    RemodelerAccess(pool=me2).named("k9_dimethyl_access"),
     writer, RemodelerAccess(pool=me3).named("hp1_tail_access"),
     HP1Binding(reader=alpha, tail=me3, bound=bound_a).named("hp1_alpha"),
     HP1Binding(reader=beta, tail=me3, bound=bound_b).named("hp1_beta"),
