@@ -8,6 +8,7 @@ from runs.contributions import translation as tr
 from runs.contributions.l03_timm23_sort import cua_loaded, competent
 from runs.contributions.l03_tfam_import import matrix_delivery
 from runs.contributions.l03_tom_transit import TomTransit, free
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 
@@ -69,6 +70,9 @@ parts: tuple[Component, ...] = (
     TomTransit(pore=free, cargo=precursor, engaged=held, delivered=inserted).named("cox6c_passage"),
     tr.Translation(message=message8, free=tr.free, engaged=engaged8, product=precursor8).named("translate_cox8a"),
     TomTransit(pore=free, cargo=precursor8, engaged=held8, delivered=inserted8).named("cox8a_passage"),
+    # The waiting COX8A precursor is drawn by TOM capture and by SIFI in
+    # l03_cox8a_sifi.
+    Access(pool=precursor8).named("cox8a_precursor_access"),
     tr.Translation(message=message5, free=tr.free, engaged=engaged5, product=precursor5).named("translate_cox5b"),
     *delivery5,
     tr.Translation(message=message7, free=tr.free, engaged=engaged7, product=precursor7).named("translate_cox7b"),
