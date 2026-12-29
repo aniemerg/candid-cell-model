@@ -25,7 +25,7 @@ class Sucrase(Component):
     sugar: Stock = reads_amount(U)
     aldose: Stock = reads_amount(U)
     ketose: Stock = reads_amount(U)
-    km = parameter(10.37 * U, within=(0.001 * U, 1000 * U))
+    km = parameter(10.37 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
     hydrolyze = cycle(rate=turnover * enzyme * sugar / (km + sugar),
                       per_cycle=[spend(1, sugar), form(1, aldose), form(1, ketose)],

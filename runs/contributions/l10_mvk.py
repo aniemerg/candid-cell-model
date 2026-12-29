@@ -30,7 +30,7 @@ class MevalonateEntry(Component):
     adp: Stock = reads_amount(U)
     inhibitor: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    km_atp = parameter(1.78 * U, within=(0.001 * U, 1000 * U))
+    km_atp = parameter(1.78 * U, within=(0.001, 1000))
     _capacity = turnover * enzyme * acid / (1 * U + acid)
     _km = km_atp * (1 + inhibitor / (1 * U))
     phosphorylate = cycle(rate=_capacity * atp / (_km + atp),
