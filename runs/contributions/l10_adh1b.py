@@ -10,15 +10,38 @@ Each oxidation returns one NADH and preserves the C2 or C20 chain.
 Assume trace propanediol during this comparison and buffered H+.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l03_por import SterolHydroxylation, active as por, nadph, nadp, oxygen
 from runs.contributions.l06_ldh4 import nad, nadh
+from runs.contributions.l06_cyp27a1 import alcohol as tetrol_m, aldehyde as aldehyde_m
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_hsd17b13 import retinal
 from runs.contributions.l10_dera import aldehyde as acetaldehyde
 from runs.contributions.l11_rbp1 import retinol
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
+
+
+class SterolTransfer(Component):
+    source = (
+        "MAR01608 and PMC3735944 human hepatic ADH1B bile alcohol "
+        "oxidation. Assume 0.1/T reversible exchange of free 25R "
+        "tetrol with cytosol and 1/T aldehyde return under sustained "
+        "CYP27A1 oxidation. Effective rates include membrane partition. "
+        "Compare THCA delivery and NADPH use at fixed triol. Each "
+        "cytosolic detour bypasses one mitochondrial O2 and NADPH "
+        "charge, generating one cytosolic NADH instead."
+    )
+    inner: Stock = reads_amount(U)
+    outer: Stock = reads_amount(U)
+    aldehyde: Stock = reads_amount(U)
+    acceptor: Stock = reads_amount(U)
+    exchange = parameter(0.1 / T, nonnegative=True)
+    delivery = parameter(1 / T, nonnegative=True)
+    expose = flow(source=inner, target=outer, rate=exchange * inner)
+    recover = flow(source=outer, target=inner, rate=exchange * outer)
+    finish = flow(source=aldehyde, target=acceptor, rate=delivery * aldehyde)
 
 
 class RetinolHydroxylation(SterolHydroxylation):
@@ -49,7 +72,9 @@ class RedoxRetinolOxidation(Component):
         "supplies oxidation direction, assay supports reduction. "
         "Assume equal turnover in both directions. Compare net "
         "4-oxo alcohol supply from a finite 4-oxo aldehyde pulse "
-        "against ethanol use. No implicit conversion of 4-OH to 4-oxo."
+        "against ethanol use. No implicit conversion of 4-OH to 4-oxo. "
+        "Assume same 1 U midpoint and 1/T turnover for accessible "
+        "5beta-cholestane-3alpha,7alpha,12alpha,26-tetrol."
     )
     enzyme: Stock = reads_amount(U)
     alcohol: Stock = reads_amount(U)
@@ -62,16 +87,24 @@ class RedoxRetinolOxidation(Component):
     hydroxy_aldehyde: Stock = reads_amount(U)
     oxo: Stock = reads_amount(U)
     oxo_aldehyde: Stock = reads_amount(U)
+    sterol: Stock = reads_amount(U)
+    sterol_al: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _retinol = alcohol / (1 * U)
     _ethanol = c2 / (0.05 * U)
     _oh = hydroxy / (0.4 * U)
     _ketol = oxo / (1 * U)
     _oxo_aldehyde = oxo_aldehyde / (2.5 * U)
+    _tetrol = sterol / (1 * U)
     _available = turnover * enzyme / (1 * U + oxidized + reduced) / (
-        1 + _retinol + _ethanol + _oh + _ketol + _oxo_aldehyde
+        1 + _retinol + _ethanol + _oh + _ketol + _oxo_aldehyde + _tetrol
     )
     _sites = _available * oxidized
+    oxidize_side_chain = cycle(
+        rate=_sites * _tetrol,
+        per_cycle=[move(1, sterol, sterol_al), move(1, oxidized, reduced)],
+        publish_extent=True,
+    )
     oxidize_oxo = cycle(
         rate=_sites * _ketol,
         per_cycle=[move(1, oxo, oxo_aldehyde), move(1, oxidized, reduced)],
@@ -106,7 +139,10 @@ hydroxy = cell.stock(cytosol, "all_trans_4_hydroxyretinol", U)
 hydroxy_aldehyde = cell.stock(cytosol, "all_trans_4_hydroxyretinal", U)
 oxo = cell.stock(cytosol, "all_trans_4_oxoretinol", U)
 oxo_aldehyde = cell.stock(cytosol, "all_trans_4_oxoretinal", U)
+tetrol = cell.stock(cytosol, "thca_25r_alcohol", U)
+sterol_al = cell.stock(cytosol, "thca_25r_aldehyde", U)
 route = RedoxRetinolOxidation(
+    sterol=tetrol, sterol_al=sterol_al,
     oxo=oxo, oxo_aldehyde=oxo_aldehyde,
     hydroxy=hydroxy, hydroxy_aldehyde=hydroxy_aldehyde,
     c2=ethanol, short=acetaldehyde,
@@ -114,6 +150,9 @@ route = RedoxRetinolOxidation(
 )
 parts: tuple[Component, ...] = (
     route,
+    SterolTransfer(inner=tetrol_m, outer=tetrol, aldehyde=sterol_al, acceptor=aldehyde_m),
+    Access(pool=tetrol_m).named("matrix_thca_alcohol_access"),
+    Access(pool=tetrol).named("cytosol_thca_alcohol_access"),
     RetinolHydroxylation(por=por, cyp=cyp, substrate=retinol, product=hydroxy,
                          reductant=nadph, oxidized=nadp, oxygen=oxygen),
     synthesis(cyp, 0 * U / T, source="Optional CYP26A1 cohort only."),
@@ -122,5 +161,6 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow ADH1A active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (active, ethanol, cyp, hydroxy, hydroxy_aldehyde, oxo, oxo_aldehyde)
+    s: 0 * U for s in (active, ethanol, cyp, hydroxy, hydroxy_aldehyde, oxo, oxo_aldehyde,
+                       tetrol, sterol_al)
 }
