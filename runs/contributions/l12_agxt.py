@@ -9,7 +9,7 @@ carbon as pyruvate and its nitrogen passes to glycine.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
 from runs.contributions.l05_catalase import peroxisome
 from runs.contributions.l11_lat2 import alanine
-from runs.expression_inventory import cytosol
+from runs.contributions.l05_shmt1 import glycine
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
@@ -46,7 +46,6 @@ enzyme = cell.stock(peroxisome, "active_agxt_dimer", U)
 glyoxylate = cell.stock(peroxisome, "glyoxylate", U)
 pyruvate = cell.stock(peroxisome, "pyruvate", U)
 gly = cell.stock(peroxisome, "glycine", U)
-glycine = cell.stock(cytosol, "glycine", U)
 agxt = PeroxisomalTransfer(donor=alanine, local=ala, active=enzyme, acceptor=glyoxylate,
                            keto=pyruvate, product=gly, exported=glycine)
 supply = synthesis(enzyme, 0.02 * U / T, source="Assume maturation and import balance 1 U active.")
@@ -54,5 +53,5 @@ loss = degradation(enzyme, 0.02 / T, source="Synthetic 50 T mean lifetime, slow 
 parts: tuple[Component, ...] = (agxt, supply, loss)
 # Illustrative glyoxylate pulse and initially empty product cohorts.
 start: dict[Stock, Quantity] = {
-    ala: 0 * U, enzyme: 1 * U, glyoxylate: 1 * U, pyruvate: 0 * U, gly: 0 * U, glycine: 0 * U,
+    ala: 0 * U, enzyme: 1 * U, glyoxylate: 1 * U, pyruvate: 0 * U, gly: 0 * U,
 }
