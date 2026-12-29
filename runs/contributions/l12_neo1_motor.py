@@ -28,6 +28,8 @@ loaded, tip, bound = states = tuple(
 parts: tuple[Component, ...] = (
     Access(pool=neo).named("neo1_surface_access"),
     Access(pool=loaded).named("myo10_neo1_access"),
+    # l01_ntn3_neo1 binds netrin-3 to the same tip receptors.
+    Access(pool=tip).named("filopodial_neo1_access"),
     NeoContact(receptor=neo, sites=motor, occupied=loaded).named("myo10_neo1_load"),
     FilopodialTransit(loaded=loaded, tip=tip, motor=motor, lattice=filament,
                       atp=atp_c, adp=adp_c, pi=phosphate_c).named("myo10_neo1_trip"),
