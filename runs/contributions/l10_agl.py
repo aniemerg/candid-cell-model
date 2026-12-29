@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
 )
 from runs.contributions.l08_trarg1 import glucose
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_fbp2 import f6p
 from runs.contributions.l10_khk import fructose
@@ -98,6 +99,8 @@ kinase = GlucoseTrapping(active=hk1, sugar=glucose, product=g6p, donor=atp_c, re
                          isomer=f6p, pi=phosphate_c, ketose=fructose)
 parts: tuple[Component, ...] = (
     debranch, kinase,
+    # Loss shares free HK1 with precursor pairing in l02_cox11_hk1.
+    Access(pool=hk1).named("active_hk1_access"),
     *(part for enzyme in (agl, hk1) for part in (
         synthesis(enzyme, 0.05 * U / T, source="Effective supply balances loss at unit activity."),
         degradation(enzyme, 0.05 / T, source="Assume 20 T protein lifetime, slow relative to pulse."),
