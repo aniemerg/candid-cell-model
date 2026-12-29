@@ -4,7 +4,7 @@ R03 Q6P587 rows 489699-700. Purified human FAHD1, direct assay in
 https://pmc.ncbi.nlm.nih.gov/articles/PMC4358102/ gave Km 32 micromolar
 and Vmax 0.21 micromol/min/mg. Use only the saturation scale, assuming
 1 U of this oxaloacetate pulse corresponds to 100 micromolar locally.
-No enzyme mass or minute-to-T calibration. Pool tautomers, buffer metal
+No enzyme mass or minute-to-T calibration. Treat available OAA as keto, buffer metal
 and protons and omit spontaneous decay and alternative substrates.
 """
 
