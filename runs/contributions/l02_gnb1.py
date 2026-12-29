@@ -9,7 +9,7 @@ release before gamma association. Assume phosphorylation-competent
 PDCL already primed. PMID 25675501 resolves a beta:CCT binary
 complex as well as a ternary complex. Allow initial CCT capture
 even when other folding cohorts occupy all PDCL.
-Retain PDCL until capture by GNG2 and reuse the
+Allow PDCL retention during capture and reuse the
 immature dimer route of l12_gng2 for lipid processing and delivery.
 """
 from cellmodel import (
@@ -19,7 +19,7 @@ from runs.contributions.l02_folding import cct
 from runs.contributions.l02_gnb5 import pdcl
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
-from runs.contributions.l12_gng2 import gamma, paired
+from runs.contributions.l12_gng2 import gamma
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -60,7 +60,7 @@ class BetaOneRelease(Component):
     release = cycle(rate=folding * loaded,
                     per_cycle=[move(1, loaded, intermediate), form(1, cage), form(4, adp), form(4, pi)])
     pair = cycle(rate=association * intermediate * gamma,
-                 per_cycle=[move(1, intermediate, paired), spend(1, gamma), form(1, helper)],
+                 per_cycle=[move(1, intermediate, paired), spend(1, gamma)],
                  publish_extent=True)
 
 
@@ -69,6 +69,7 @@ binary = cell.stock(cytosol, "gnb1_cct", U)
 captured = cell.stock(cytosol, "pdcl_gnb1_cct", U)
 loaded = cell.stock(cytosol, "pdcl_gnb1_cct_atp", U)
 intermediate = cell.stock(cytosol, "pdcl_gnb1", U)
+paired = cell.stock(cytosol, "pdcl_gnb1_gng2_immature", U)
 assembly = BetaOneRelease(client=client, cage=cct, helper=pdcl, binary=binary, captured=captured, loaded=loaded,
                           atp=atp_c, adp=adp_c, pi=phosphate_c, intermediate=intermediate,
                           gamma=gamma, paired=paired)
@@ -76,5 +77,5 @@ parts: tuple[Component, ...] = (assembly,)
 # Shift 0.1 U from folded beta into client at fixed GNG2 and compare
 # dimer insertion. Count four adenylates per loaded unit, one CCT per
 # binary, captured or loaded unit and one PDCL in each downstream
-# intermediate until GNG2 pairing. Scarce PDCL can delay ACTB via binary.
-start: dict[Stock, Quantity] = {client: 0 * U, binary: 0 * U, captured: 0 * U, loaded: 0 * U, intermediate: 0 * U}
+# intermediate including PDCL-bound GNG2. Scarce PDCL can delay ACTB via binary.
+start: dict[Stock, Quantity] = {client: 0 * U, binary: 0 * U, captured: 0 * U, loaded: 0 * U, intermediate: 0 * U, paired: 0 * U}
