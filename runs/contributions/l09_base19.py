@@ -28,9 +28,18 @@ rpt1, rpt2, partners, p28, p27, rpn2, pair, s5b, partial, hexamer = (
         "s5b_p28_base_intermediate", "six_atpase_base_before_rpn2",
     )
 )
+# R-HSA-9907948, PMIDs 19490896 and 28689658. HEK293T and
+# recombinant human proteins support pairing. Assume the dimer
+# precedes PSMD9 (p27) capture in this assembly pulse.
+rpt5, rpt4, psmd9, pair54 = (
+    cell.stock(cytosol, name, U)
+    for name in ("free_psmc3", "free_psmc6", "free_psmd9", "psmc3_psmc6")
+)
 parts: tuple[Component, ...] = tuple(
     BaseAssociation(scaffold=a, partner=b, product=c).named(name)
     for a, b, c, name in (
+        (rpt5, rpt4, pair54, "pair_rpt5_rpt4"),
+        (pair54, psmd9, p27, "form_p27_module"),
         (rpt1, rpt2, pair, "pair_rpt1_rpt2"),
         (pair, partners, s5b, "form_s5b_module"),
         (s5b, p28, partial, "join_s5b_p28"),
@@ -39,6 +48,6 @@ parts: tuple[Component, ...] = tuple(
     )
 )
 start: dict[Stock, Quantity] = {
-    **{s: 0.5 * U for s in (rpt1, rpt2, partners, p28, p27, rpn2)},
-    **{s: 0 * U for s in (pair, s5b, partial, hexamer)},
+    **{s: 0.5 * U for s in (rpt1, rpt2, partners, p28, rpt5, rpt4, psmd9, rpn2)},
+    **{s: 0 * U for s in (pair54, p27, pair, s5b, partial, hexamer)},
 }
