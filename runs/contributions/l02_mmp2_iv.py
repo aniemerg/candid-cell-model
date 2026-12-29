@@ -29,7 +29,6 @@ class BasementCollagenTurnover(Component):
     off = parameter(0.5 / T, nonnegative=True)
     turnover = parameter(0.1 / T, nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
-    available = share(enzyme, capacity=limit * enzyme, grant=proportional)
     access = share(held, capacity=limit * held, grant=proportional)
     bind = cycle(rate=capture * enzyme * substrate,
                  per_cycle=[move(1, substrate, held), spend(1, enzyme)])
@@ -38,10 +37,17 @@ class BasementCollagenTurnover(Component):
                     per_cycle=[move(1, held, product), form(1, enzyme)], publish_extent=True)
 
 
+class GelatinaseAccess(Component):
+    source = "Share MMP2 between substrate binding and free enzyme turnover."
+    enzyme: Stock = reads_amount(U)
+    limit = parameter(2 / T, nonnegative=True)
+    available = share(enzyme, capacity=limit * enzyme, grant=proportional)
+
+
 bound = collagen("mmp2_bound_112")
 fragments = collagen("fragments_112")
 route = BasementCollagenTurnover(enzyme=active, substrate=secreted, held=bound, product=fragments)
-parts: tuple[Component, ...] = (route,)
+parts: tuple[Component, ...] = (GelatinaseAccess(enzyme=active), route)
 # Vary MMP15-dependent gelatinase supply at matched 112 and 556
 # secretion. Compare mixed NC1 pairs and type I gelatin digestion.
 # Bound counts one MMP2. Each new state holds two alpha1 and one
