@@ -42,6 +42,8 @@ class Exonuclease(Component):
     body: Stock = reads_amount(U)
     fragment: Stock = reads_amount(U)
     cut_body: Stock = reads_amount(U)
+    vapa: Stock = reads_amount(U)
+    vapa_done: Stock = reads_amount(U)
     aldh: Stock = reads_amount(U)
     lsm: Stock = reads_amount(U)
     done: Stock = reads_amount(U)
@@ -52,7 +54,12 @@ class Exonuclease(Component):
     cleared: Stock = reads_amount(U)
     fragments: Stock = reads_amount(U)
     activity = parameter(0.5 / T, nonnegative=True)
-    _common = activity * enzyme / (body + fragment + cut_body + are + aldh + 1 * U)
+    _common = activity * enzyme / (body + fragment + cut_body + are + aldh + vapa + 1 * U)
+    clear_vapa = cycle(
+        rate=_common * vapa,
+        per_cycle=[spend(1, vapa), form(1, vapa_done), form(12, amp)],
+        publish_extent=True,
+    )
     clear_aldh = cycle(
         rate=_common * aldh,
         per_cycle=[spend(1, aldh), form(1, lsm), form(1, done), form(12, amp)],
@@ -78,7 +85,9 @@ decapping = Decapping(enzyme=dcp2, capped=nmd.committed, body=body, cap=cap)
 lsm = cell.stock(cytosol, "available_lsm1_7", U)
 aldh = cell.stock(cytosol, "lsm1_7_decapped_aldh2", U)
 done = cell.stock(cytosol, "digested_aldh2_bodies", U)
-clearance = Exonuclease(aldh=aldh, lsm=lsm, done=done, amp=products.amp,
+vapa = cell.stock(cytosol, "decapped_vapa_a12", U)
+vapa_done = cell.stock(cytosol, "cleared_vapa", U)
+clearance = Exonuclease(vapa=vapa, vapa_done=vapa_done, aldh=aldh, lsm=lsm, done=done, amp=products.amp,
                         are=are_body, are_done=are_cleared,
                         cut_body=smg6_body, cut_cleared=smg6_cleared,
                         enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
@@ -96,4 +105,5 @@ start: dict[Stock, Quantity] = {
 }
 
 
-start.update({lsm: 1 * U, aldh: 0 * U, done: 0 * U})
+start.update({vapa: 0 * U, vapa_done: 0 * U, lsm: 1 * U, aldh: 0 * U, done: 0 * U})
+
