@@ -143,10 +143,20 @@ class PtenCapture(PseudogeneCapture):
     )
 
 
-pten106 = cell.stock(cytosol, "pten_ago2_mir106_tnrc6c", U)
-start[pten106] = 0 * U
+# R-HSA-8944483, PMIDs 18327259 and 20388916. As for miR-106,
+# assume miR-17 competes for first occupancy, with one AGO2 and one
+# TNRC6C in either held state and no relative affinity inferred.
+def pten_capture(name: str, risc: Stock):
+    held = cell.stock(cytosol, f"pten_ago2_{name}_tnrc6c", U)
+    start[held] = 0 * U
+    capture = PtenCapture(loaded=risc, target=pten_message, held=held).named("pten_" + name)
+    return held, capture
+
+
+pten106, capture106 = pten_capture("mir106", ready)
+pten17, capture17 = pten_capture("mir17", ready17)
 parts += (
-    PtenCapture(loaded=ready, target=pten_message, held=pten106).named("pten_mir106"),
-    Access(pool=pten_message).named("pten_message_access"),
+    capture106, capture17, Access(pool=pten_message).named("pten_message_access"),
     Access(pool=ready).named("mir106_risc_access"),
+    Access(pool=ready17).named("mir17_risc_access"),
 )
