@@ -10,6 +10,7 @@ from cellmodel import (
 )
 from runs.contributions.destinations import filament
 from runs.contributions.l01_ipp import AdhesionBridges
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l02_parvin import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,5 +48,8 @@ crosslinked = cell.stock(cytosol, "cpx10314_actinin_actb_pair", U)
 parts: tuple[Component, ...] = (
     AffixinRecruitment(scaffold=free, dimer=dimer, anchored=anchored),
     AdhesionBridges(mobile=anchored, polymer=filament, bridges=crosslinked).named("actinin_ipp"),
+    # IPP docking here and the CSRP1 contact in l12_csrp1_actinin both spend
+    # this dimer pool, so the owner declares its one allocation policy.
+    Access(pool=dimer).named("adhesion_alpha_actinin_dimer_access"),
 )
 start: dict[Stock, Quantity] = {dimer: 0 * U, anchored: 0 * U, crosslinked: 0 * U}
