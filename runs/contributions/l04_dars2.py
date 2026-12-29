@@ -19,7 +19,7 @@ from runs.contributions import l03_rars2 as arg, l04_alkbh1 as met
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class AspAccess(Component):
@@ -48,9 +48,13 @@ charging = AspCharging(
 addition = AspAddition(
     ribosomes=mito.small, donor=charged, free=free, acceptor=met.extended, product=extended,
 )
+# Measured: non-dividing primary human hepatocyte DARS2 half-lives 81.902
+# and 89.894 h (Mathieson et al., PMID 29449567, row 1131, gene-level).
+# Mean on a 10 min per T clock. Supply moved to the cytosolic precursor
+# of l03_dars2_import, which imports chains and closes the dimer here.
+loss = 0.693147 / (85.898 * 6 * T)
 parts: tuple[Component, ...] = (
     AspAccess(available=got.aspartate), charging, addition,
-    synthesis(active, 0.025 * U / T, source="Lump mitochondrial DARS2 import and dimerization."),
-    degradation(active, 0.05 / T, source="Assume 20 T active lifetime."),
+    degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 1131."),
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, free: 1 * U, charged: 0 * U, extended: 0 * U}
