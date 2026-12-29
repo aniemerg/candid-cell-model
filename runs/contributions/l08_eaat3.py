@@ -17,27 +17,33 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class NeuronalUptake(Component):
-    source = (
-        "Borrow EAAT2 starting ion scales and saturated 1.6/T per site "
-        "so affinity and transporter amounts determine differences. "
-        "Use a single sodium saturation term despite 3:1 stoichiometry."
-    )
-    carrier: Stock = reads_amount(U)
-    bath: Stock = reads_amount(U)
-    inside: Stock = reads_amount(U)
-    no: Stock = reads_amount(U)
-    ni: Stock = reads_amount(U)
-    ko: Stock = reads_amount(U)
-    ki: Stock = reads_amount(U)
-    ho: Stock = reads_amount(U)
-    hi: Stock = reads_amount(U)
-    turnover = parameter(1.6 / T, nonnegative=True)
-    km = parameter((62 / 97) * U, within=(0.001, 1000))
-    _ions = (no / (no + 3 * U)) * (ki / (ki + 2 * U)) * (ho / (ho + 1 * U))
-    enter = cycle(rate=turnover * carrier * _ions * bath / (bath + km),
-                  per_cycle=[move(1, bath, inside), move(3, no, ni), move(1, ho, hi), move(1, ki, ko)],
-                  publish_extent=True)
+def uptake_type(affinity: Quantity, maximum_rate: Quantity):
+    class NeuronalUptake(Component):
+        source = (
+            "Borrow EAAT2 starting ion scales and saturated 1.6/T per site "
+            "so affinity and transporter amounts determine differences. "
+            "Use a single sodium saturation term despite 3:1 stoichiometry."
+        )
+        carrier: Stock = reads_amount(U)
+        bath: Stock = reads_amount(U)
+        inside: Stock = reads_amount(U)
+        no: Stock = reads_amount(U)
+        ni: Stock = reads_amount(U)
+        ko: Stock = reads_amount(U)
+        ki: Stock = reads_amount(U)
+        ho: Stock = reads_amount(U)
+        hi: Stock = reads_amount(U)
+        turnover = parameter(maximum_rate, nonnegative=True)
+        km = parameter(affinity, within=(0.001, 1000))
+        _ions = (no / (no + 3 * U)) * (ki / (ki + 2 * U)) * (ho / (ho + 1 * U))
+        enter = cycle(rate=turnover * carrier * _ions * bath / (bath + km),
+                      per_cycle=[move(1, bath, inside), move(3, no, ni), move(1, ho, hi), move(1, ki, ko)],
+                      publish_extent=True)
+
+    return NeuronalUptake
+
+
+NeuronalUptake = uptake_type((62 / 97) * U, 1.6 / T)
 
 
 carrier = cell.stock(cytosol, "surface_eaat3", U)

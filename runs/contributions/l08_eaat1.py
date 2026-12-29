@@ -11,17 +11,17 @@ the short inward gradient approximation without anion conductance.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l08_eaat3 import NeuronalUptake, pools
+from runs.contributions.l08_eaat3 import uptake_type, pools
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
 carrier = cell.stock(cytosol, "surface_eaat1", U)
-route = NeuronalUptake(carrier=carrier, bath=pools.outside, inside=pools.glutamate,
+Uptake = uptake_type((48 / 97) * U, 1.6 / T)
+route = Uptake(carrier=carrier, bath=pools.outside, inside=pools.glutamate,
                        no=pools.sodium_out, ni=pools.sodium_in, ko=pools.potassium_out,
-                       ki=pools.potassium_in, ho=pools.h_out, hi=pools.h_in,
-                       km=(48 / 97) * U).named("glial_eaat1")
+                       ki=pools.potassium_in, ho=pools.h_out, hi=pools.h_in).named("glial_eaat1")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional assembled surface pulse."),

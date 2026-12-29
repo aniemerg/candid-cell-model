@@ -17,22 +17,28 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class InositolSymport(Component):
-    source = (
-        "Assume two equivalent sodium occupancy terms with 3 U "
-        "midpoint and 1/T saturated turnover as for SMVT. Short "
-        "pulse with inward sodium drive and permissive voltage."
-    )
-    carrier: Stock = reads_amount(U)
-    bath: Stock = reads_amount(U)
-    product: Stock = reads_amount(U)
-    no: Stock = reads_amount(U)
-    ni: Stock = reads_amount(U)
-    maximum = parameter(1 / T, nonnegative=True)
-    km = parameter(0.158 * U, within=(0.001, 1000))
-    _na = no / (no + 3 * U)
-    uptake = cycle(rate=maximum * carrier * bath / (km + bath) * _na * _na,
-                   per_cycle=[move(1, bath, product), move(2, no, ni)], publish_extent=True)
+def symport_type(affinity: Quantity):
+    class InositolSymport(Component):
+        source = (
+            "Assume two equivalent sodium occupancy terms with 3 U "
+            "midpoint and 1/T saturated turnover as for SMVT. Short "
+            "pulse with inward sodium drive and permissive voltage."
+        )
+        carrier: Stock = reads_amount(U)
+        bath: Stock = reads_amount(U)
+        product: Stock = reads_amount(U)
+        no: Stock = reads_amount(U)
+        ni: Stock = reads_amount(U)
+        maximum = parameter(1 / T, nonnegative=True)
+        km = parameter(affinity, within=(0.001, 1000))
+        _na = no / (no + 3 * U)
+        uptake = cycle(rate=maximum * carrier * bath / (km + bath) * _na * _na,
+                       per_cycle=[move(1, bath, product), move(2, no, ni)], publish_extent=True)
+
+    return InositolSymport
+
+
+InositolSymport = symport_type(0.158 * U)
 
 
 carrier = cell.stock(cytosol, "apical_smit2", U)

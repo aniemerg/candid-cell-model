@@ -11,7 +11,7 @@ Each net outward arginine corresponds to one inward leucine and Na.
 
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l08_ylat2 import (
-    YLatExchange, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
+    exchange_type, arginine, bath, leucine, outside_leu, sodium_in, sodium_out,
 )
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -22,8 +22,9 @@ from runs.protein_turnover import degradation, synthesis
 # while varying only the leucine term. Count heavy chain once per
 # preassembled carrier, with no exchange of subunits in this pulse.
 carrier = cell.stock(cytosol, "basolateral_slc7a7_4f2hc", U)
-route = YLatExchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
-                     lo=outside_leu, ni=sodium_in, no=sodium_out, kl=0.317 * U).named("ylat1")
+Exchange = exchange_type(0.317 * U)
+route = Exchange(carrier=carrier, ai=arginine, ao=bath, li=leucine,
+                     lo=outside_leu, ni=sodium_in, no=sodium_out).named("ylat1")
 parts: tuple[Component, ...] = (
     route,
     synthesis(carrier, 0 * U / T, source="Optional assembled epithelial surface cohort."),

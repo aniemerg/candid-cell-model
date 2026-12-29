@@ -9,7 +9,7 @@ with and without GluN2C. Count one shared GluN1 per pair and two per
 receptor, including vesicles. Each calcium entry depletes the bath.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter
 from runs.contributions import l03_grin1 as shared
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -21,6 +21,11 @@ class GluN2C(shared.NMDAActivation):
         "Assume fixed voltage with permissive Mg relief. GluN1 is "
         "allocated with other GluN2 partners in l08_grin2d."
     )
+    opening = parameter((0.011 / 0.989) / T, nonnegative=True)
+    _closed = shared.NMDAActivation.shut
+    _occupied = shared.NMDAActivation._both
+    gate = flow(source=_closed, target=shared.NMDAActivation.conducting,
+                rate=opening * _closed * _occupied * _occupied)
 
 
 two = cell.stock(cytosol, "er_grin2c", U)
@@ -30,7 +35,7 @@ pair, er, loaded, outbound, golgi, closed, opened = (
 )
 activation = GluN2C(first=shared.one, second=two, dimer=pair, channel=er, shut=closed,
                     conducting=opened, glutamate=shared.outside, glycine=shared.glycine,
-                    external=shared.bath, internal=shared.calcium, opening=(0.011 / 0.989) / T)
+                    external=shared.bath, internal=shared.calcium)
 export = shared.coat.Budding(cargo=er, capacity=shared.coat.free, loaded=loaded,
                              outbound=outbound, arrived=golgi).named("grin12c_export")
 delivery = shared.coat.SurfaceDelivery(arrived=golgi, exposed=closed).named("grin12c_delivery")

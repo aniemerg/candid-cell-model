@@ -10,13 +10,13 @@ conserves the combined cAMP and AMP count.
 """
 
 from cellmodel import Component, Quantity, Stock, U, T
-from runs.contributions.l08_pde4a import BulkPde4a, amp, camp
+from runs.contributions.l08_pde4a import hydrolysis_type, amp, camp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class BulkPde7b(BulkPde4a):
+class BulkPde7b(hydrolysis_type(0.13 * U)):
     source = (
         "Borrow PDE4A 1/T saturated turnover per active site and assume "
         "uniform access to bulk cAMP, permissive metal loading and "
@@ -25,7 +25,7 @@ class BulkPde7b(BulkPde4a):
 
 
 active = cell.stock(cytosol, "active_pde7b_sites", U)
-route = BulkPde7b(enzyme=active, substrate=camp, product=amp, km=0.13 * U)
+route = BulkPde7b(enzyme=active, substrate=camp, product=amp)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional pulse of active sites."),

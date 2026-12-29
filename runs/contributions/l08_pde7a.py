@@ -10,13 +10,13 @@ Each successful cycle adds one AMP and removes one cAMP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l08_pde4a import BulkPde4a, amp, camp
+from runs.contributions.l08_pde4a import hydrolysis_type, amp, camp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class BulkPde7a1(BulkPde4a):
+class BulkPde7a1(hydrolysis_type(0.2 * U)):
     source = (
         "Assume uniform cytosolic access and 1/T maximum per active "
         "site as for PDE7B. Buffer metals, water and product protons."
@@ -24,7 +24,7 @@ class BulkPde7a1(BulkPde4a):
 
 
 active = cell.stock(cytosol, "active_pde7a1_sites", U)
-route = BulkPde7a1(enzyme=active, substrate=camp, product=amp, km=0.2 * U)
+route = BulkPde7a1(enzyme=active, substrate=camp, product=amp)
 parts: tuple[Component, ...] = (
     route,
     synthesis(active, 0 * U / T, source="Optional active cytosolic cohort."),
