@@ -1,0 +1,30 @@
+"""R-HSA-9929321. The shared DBP translation product can activate PER1.
+
+PMID 10848603, mouse promoter binding and reporter data. Transfer
+activation direction conditionally to a human cell with a competent
+D-box. Treat dimerization and site occupancy as fast and dilute relative
+to the nuclear DBP pool. No loss of factor upon transcription.
+
+Split the PER family evenly as in l07_znf704. Only PER1 can capture
+additional weight, capped by its unused third of the PER allocation.
+At saturating DBP the PER2 block still removes its original share.
+Hold CLOCK availability fixed to isolate this feed-forward response.
+"""
+from cellmodel import Component, Quantity, Stock, U, function
+from runs.nuclear_inventory import cell, nucleus
+
+
+dbp = cell.stock(nucleus, "dbp_transcription_factor", U)
+start: dict[Stock, Quantity] = {dbp: 0 * U}
+parts: tuple[Component, ...] = ()
+
+
+@function(units_of="weight")
+def with_per1(weight: Quantity, productive: Quantity, actb: Quantity,
+              aldh2: Quantity, protein: Quantity, half: Quantity,
+              vacant: Quantity, blocked: Quantity) -> Quantity:
+    maximum = productive * (0.125 * U / (actb + aldh2 + 1 * U))
+    occupancy = protein * protein / (protein * protein + half * half)
+    total = vacant + blocked
+    per2_loss = weight * (blocked / total) / 3 if total.value else 0 * U
+    return weight - per2_loss + (maximum - weight) * occupancy / 3

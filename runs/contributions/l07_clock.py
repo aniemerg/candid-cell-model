@@ -14,10 +14,11 @@ Unused weight stays with untracked genes. This changes the demand within
 that allocation and subsequently competes for shared cytosolic ribosomes.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, external, flow, function, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, external, flow, function, parameter, reads_amount
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions import l07_znf704 as znf
+from runs.contributions import l07_dbp_per1 as dbox
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
@@ -51,16 +52,18 @@ class ClockOutput(Component):
 
 
 class PerOutput(ClockOutput):
-    source = "PMID 32651256. Apply PER2 occupancy before the shared NAMPT control."
+    source = "PMIDs 32651256 and 10848603. Assume DBP half activation at 10% of DBP template scale."
+    dbp: Stock = reads_amount(U)
+    half = parameter(0.0001 * U, within=(0.00000001, 1000))
     vacant: Stock = reads_amount(U)
     blocked: Stock = reads_amount(U)
     transcribe = flow(
         source=external("implicit_nucleotides"), target=ClockOutput.message,
-        rate=ac.elongation.turnover * znf.remaining.of(
+        rate=ac.elongation.turnover * dbox.with_per1.of(
             per_family.of(
                 ClockOutput.productive, ClockOutput.actb, ClockOutput.aldh2,
                 ClockOutput.activator, ClockOutput.cry, ClockOutput.per,
-            ), vacant, blocked,
+            ), ClockOutput.productive, ClockOutput.actb, ClockOutput.aldh2, dbp, half, vacant, blocked,
         ),
         publish_total=True,
     )
@@ -78,7 +81,7 @@ def family(name: str, protein: Stock) -> tuple[Component, ...]:
     engaged = cell.stock(cytosol, name + "_ribosomes", U)
     start.update({message: 0 * U, inactive: 0 * U, engaged: 0 * U})
     output = PerOutput if protein is per else ClockOutput
-    sites = {"vacant": znf.vacant, "blocked": znf.blocked} if protein is per else {}
+    sites = {"dbp": dbox.dbp, "vacant": znf.vacant, "blocked": znf.blocked} if protein is per else {}
     return (
         output(
             productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
