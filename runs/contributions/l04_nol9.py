@@ -77,7 +77,7 @@ start: dict[Stock, Quantity] = {
 class TwelveSTrimming(Component):
     source = (
         "R-HSA-6791218, human exosome studies PMIDs 17412707 and "
-        "20531386. Assume DIS3, C1D, MPP6, MTR4 and ISG20L2 permissive "
+        "20531386. Assume DIS3, C1D, MTR4 and ISG20L2 permissive "
         "with shared EXOSC10-containing exosome. Borrow terminal ERI1 "
         "trimming from mouse as in l05_eri1. Resolve 12S after 28S "
         "for bookkeeping, without inferring obligatory order. Retain "
@@ -86,6 +86,12 @@ class TwelveSTrimming(Component):
     )
     precursor: Stock = reads_amount(U)
     exosome: Stock = reads_amount(U)
+    # PMID 16396833, human HEp-2 cells. MPP6 associates with a
+    # nucleolar exosome subset and supports 5.8S maturation. Assume
+    # one MPP6 per occupied 12S substrate, released on shortening.
+    # Compare 0.1 and 1 U MPP6 for ERI1 input and free EXOSC10.
+    # Free plus occupied is constant over this processing pulse.
+    mpp6: Stock = reads_amount(U)
     occupied: Stock = reads_amount(U)
     intermediate: Stock = reads_amount(U)
     nuclease: Stock = reads_amount(U)
@@ -93,17 +99,18 @@ class TwelveSTrimming(Component):
     capture = parameter(1 / (U * T), nonnegative=True)
     trimming = parameter(1 / T, nonnegative=True)
     final = parameter(4 / (U * T), nonnegative=True)
-    bind = cycle(rate=capture * precursor * exosome,
-                 per_cycle=[move(1, precursor, occupied), spend(1, exosome)])
+    bind = cycle(rate=capture * precursor * exosome * mpp6 / (1 * U),
+                 per_cycle=[move(1, precursor, occupied), spend(1, exosome), spend(1, mpp6)])
     shorten = cycle(rate=trimming * occupied,
-                    per_cycle=[move(1, occupied, intermediate), form(1, exosome)])
+                    per_cycle=[move(1, occupied, intermediate), form(1, exosome), form(1, mpp6)])
     # Excised spacer residues leave the pair inventory.
     mature = flow(source=intermediate, target=finished,
                   rate=final * nuclease * intermediate, publish_total=True)
 
 
+mpp6 = cell.stock(nucleus, "nucleolar_mphosph6", U)
 occupied = cell.stock(nucleus, "exosome_12s_with_28s", U)
 intermediate = cell.stock(nucleus, "extended_58s_with_28s", U)
-parts += (TwelveSTrimming(precursor=pending, exosome=rrp6, occupied=occupied,
+parts += (TwelveSTrimming(mpp6=mpp6, precursor=pending, exosome=rrp6, occupied=occupied,
                           intermediate=intermediate, nuclease=eri1, finished=rix.processed),)
-start.update({occupied: 0 * U, intermediate: 0 * U})
+start.update({mpp6: 1 * U, occupied: 0 * U, intermediate: 0 * U})
