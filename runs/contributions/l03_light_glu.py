@@ -9,15 +9,15 @@ from cellmodel import Component, Quantity, Stock, U
 from runs.contributions import l03_trnt1 as ends
 from runs.contributions.l03_fastkd2 import pre6
 from runs.contributions.l03_mto1 import precursor
-from runs.contributions.l03_prorp import LeaderRelease, active, prorp, sdr5c1
+from runs.contributions.l03_prorp import LeaderRelease, active, prorp, sdr5c1, primary, rna19, precursor as lys
 from runs.contributions.l03_rna19 import TrailerRelease, elac2
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 
 
-primary, leader, joined, cut, first, second = (
+leader, joined, cut, first, second = (
     cell.stock(matrix, name, U) for name in (
-        "light_transcript_glu_nd6", "released_glu_leader", "mt_glu_nd6",
+        "released_glu_leader", "mt_glu_nd6",
         "mt_glu_trimmed", "mt_glu_plus_c", "mt_glu_plus_cc",
     )
 )
@@ -26,10 +26,10 @@ primary, leader, joined, cut, first, second = (
 # Glu end costs two CTP and one ATP before wobble modification.
 parts: tuple[Component, ...] = (
     LeaderRelease(reader=active, partner=sdr5c1, nuclease=prorp, precursor=primary,
-                  leader=leader, trimmed=joined).named("light_glu_first_cut"),
+                  competitor1=rna19, competitor2=lys, leader=leader, trimmed=joined).named("light_glu_first_cut"),
     TrailerRelease(enzyme=elac2, joined=joined, trna=cut, message=pre6).named("light_glu_second_cut"),
     ends.MatrixEndCompletion(enzyme=ends.active, initial=cut, first=first, second=second,
                              mature=precursor, ctp=ends.ctp_m, atp=ends.atp_m,
                              ppi=ends.ppi).named("glu_end_completion"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (primary, leader, joined, cut, first, second)}
+start: dict[Stock, Quantity] = {s: 0 * U for s in (leader, joined, cut, first, second)}
