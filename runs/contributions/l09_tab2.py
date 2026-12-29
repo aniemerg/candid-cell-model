@@ -28,6 +28,8 @@ tab, tak, held, recruited = (
 )
 parts: tuple[Component, ...] = (
     Access(pool=tab).named("tab2_access"),
+    # TAB2:TAK1 pairs are also taken by receptor-bound EDARADD in l05_edaradd. One policy, owned here.
+    Access(pool=recruited).named("l09_tab2_tak1_pair_access"),
     TabPartition(inhibitor=tab, partner=site, bound=held).named("tab2_beclin"),
     TabPartition(inhibitor=tab, partner=tak, bound=recruited).named("tab2_tak1"),
 )
