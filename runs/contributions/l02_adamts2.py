@@ -15,6 +15,7 @@ from cellmodel import (
 from runs.contributions.l01_pcolce2 import collagen
 from runs.contributions.l02_fkbp14 import cleaved
 from runs.contributions.l02_hydroxyallysine import tip
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -56,6 +57,9 @@ first_fragment = cell.stock(cytosol, "collagen_i_n_propeptide_set", U)
 third_fragment = cell.stock(cytosol, "collagen_iii_n_propeptide_set", U)
 parts: tuple[Component, ...] = (
     NProteinaseAccess(free=active),
+    # ADAMTS2 and ADAMTS14 (l02_adamts14) both draw on the pN-collagen I pools.
+    Access(pool=pn_lys).named("pn_collagen_i_lys_access"),
+    Access(pool=pn_hyl).named("pn_collagen_i_hyl_access"),
     synthesis(active, 0.05 * U / T, source="Assume secretion and processing balance unit free enzyme."),
     degradation(active, 0.05 / T, source="Borrow extracellular BMP1 20 T lifetime."),
 )
