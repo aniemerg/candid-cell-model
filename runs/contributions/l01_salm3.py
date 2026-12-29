@@ -44,5 +44,8 @@ parts: tuple[Component, ...] = (
     SalmBridge(single=third, dimer=dimer, opposing=opposing, junction=junction),
     Access(pool=third).named("salm3_dlg4_access"),
     Access(pool=dimer).named("salm3_dimer_access"),
+    # The SALM3 bridge here and the LRFN5 bridge in l12_lrfn5_ptprs both
+    # spend this apposed cohort, so its owner declares its one policy.
+    Access(pool=opposing).named("apposed_meb_ptprs_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
