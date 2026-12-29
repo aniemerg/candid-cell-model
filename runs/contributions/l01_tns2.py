@@ -4,8 +4,12 @@ phosphate in each marked state and one PI3K in the docked state.
 """
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
-    proportional, reads_amount, share,
+    proportional, reads_amount, share, spend,
 )
+from runs.contributions.l03_sqstm1 import receptor as p62
+from runs.contributions.l09_erad import Delivery
+from runs.contributions.l09_fem1a import donor
+from runs.contributions.l09_turnover import Process, free as proteasome
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l06_insr import active as receptor
 from runs.contributions.l06_tek import path, pip3
@@ -50,6 +54,34 @@ class InsulinDockingSite(Component):
                    per_cycle=[move(1, lipid, product), move(1, atp, adp)], publish_extent=True)
 
 
+class TensinDisposal(Component):
+    source = (
+        "PMID 25101860. Sequestered C1-Ten loses access to IRS1. "
+        "Replace lumped TNS2 loss with one p62 cluster per captured "
+        "unit at the prior 0.1/T hazard with unit p62. Assume one "
+        "activated ubiquitin package per client, unit-input transfer "
+        "and rapid p62 release for proteasomal delivery. Ligase unknown."
+    )
+    client: Stock = reads_amount(U)
+    cluster: Stock = reads_amount(U)
+    held: Stock = reads_amount(U)
+    ligase: Stock = reads_amount(U)
+    donor: Stock = reads_amount(U)
+    tagged: Stock = reads_amount(U)
+    capture = parameter(0.1 / (U * T), nonnegative=True)
+    transfer = parameter(1 / (U * U * T), nonnegative=True)
+    sequester = cycle(rate=capture * client * cluster,
+                      per_cycle=[move(1, client, held), spend(1, cluster)])
+    tag = cycle(rate=transfer * held * ligase * donor,
+                per_cycle=[move(1, held, tagged), spend(1, donor), form(1, cluster)],
+                publish_extent=True)
+
+
+# Include held, tagged, busy and peptide equivalents in the TNS2 balance.
+held, ligase, tagged, busy, products = (
+    cell.stock(cytosol, "tns2_" + name, U) for name in
+    ("sqstm1", "competent_e3", "tagged", "proteasome", "peptides")
+)
 active, bare, marked, bound = (
     cell.stock(cytosol, name, U) for name in (
         "membrane_active_tns2", "irs1_available", "irs1_py612", "irs1_py612_pi3k",
@@ -61,6 +93,12 @@ parts: tuple[Component, ...] = (
                        atp=atp_c, adp=adp_c, pi=phosphate_c),
     EffectorBinding(site=marked, free=free, bound=bound).named("irs1_pi3k"),
     synthesis(active, 0 * U / T, source="Optional initial TNS2 pulse."),
-    degradation(active, 0.1 / T, source="Assume ten unit-input removal intervals."),
+    TensinDisposal(client=active, cluster=p62, held=held, ligase=ligase, donor=donor, tagged=tagged),
+    Delivery(extracted=tagged, available=proteasome, occupied=busy).named("deliver_tns2"),
+    Process(bound=busy, free=proteasome, products=products).named("process_tns2"),
+    synthesis(ligase, 0 * U / T, source="Optional effective active E3 supply."),
+    degradation(ligase, 0.1 / T, source="Assume free lifetime 10 T as for praja2."),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (active, bare, marked, bound)}
+start: dict[Stock, Quantity] = {
+    s: 0 * U for s in (active, bare, marked, bound, held, ligase, tagged, busy, products)
+}
