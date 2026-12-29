@@ -1,5 +1,7 @@
-"""R-HSA-200718. MTHFD1 oxidizes the serine carbon on hexaglutamate
-folate and its cyclohydrolase domain hands the product to GART.
+"""R-HSA-200718 and R-HSA-200711. MTHFD1 oxidizes the serine carbon on
+hexaglutamate folate, its cyclohydrolase domain hands the product to
+GART, and its synthetase domain loads free formate onto the same long
+tail under potassium.
 
 Reactome runs this on polyglutamylated folate: 5,10-methenyl-THFPG and
 5,10-methylene-THFPG with NADP+ and NADPH, catalysed by a cytosolic
@@ -33,8 +35,24 @@ are modeled on the same site pool at the same per-site scale, which is
 what the matched Km values support, and no separate dimer state is
 invented. Villar et al. also report that the synthetase activity needs
 ammonium or potassium for full activity while the dehydrogenase and
-cyclohydrolase do not; that ion dependence belongs to the formate step
-of l10_formate and is not added here.
+cyclohydrolase do not. That ion dependence does apply to R-HSA-200711
+below, the third activity of the same protein.
+
+R-HSA-200711, the synthetase on the same tail. Reactome ligates free
+formate to THFPG with ATP to give 10-formyl-THFPG. The monoglutamate
+version is the load step of l10_formate, which spends one ATP per
+captured carbon and has no ion term. On the hexaglutamate tail the step
+was absent: THF-Glu6 could only take a carbon from serine through SHMT1,
+so free formate, which l10_formate traps on monoglutamate THF and
+ALDH1L1 burns to CO2, had no route onto a long tail at all. Here it
+gets one, and that route carries the measured potassium requirement:
+Villar et al. found the 10-formyl-THF synthetase activity of the native
+enzyme needs ammonium or potassium ions for full catalytic activity,
+with the same ion effect on the isolated large fragment and no such
+requirement reported for the other two activities. The cytosolic
+potassium that the Na/K-ATPase of l10_nak maintains is read here as that
+activating ion, never spent, so the branch is conditional on the pump
+keeping the cytosol loaded.
 
 Which free partner becomes limiting, and what sees it. The shared
 active_mthfd1 site pool of l06_mthfs, which that module supplies and
@@ -45,7 +63,13 @@ draw on the same protein, so loading long tails with FPGS slows the
 monoglutamate routes at fixed enzyme. The second limiting partner is
 NADP+ and NADPH, shared with TXNRD1, the DHFR return routes and the
 hexaglutamate DHFR reductions in l10_dhf_tail, so the direction this
-branch runs depends on the same redox pair those spend.
+branch runs depends on the same redox pair those spend. For the
+synthetase the contested partners are cytosolic formate, which
+l10_formate's monoglutamate ligation and ALDH1L1 oxidation to CO2 draw
+on through the access policy that module owns; cytosolic ATP, which the
+whole cell spends; and THF-Glu6 itself, which SHMT1 long-tail loading
+and FPGS elongation already spend and which gets its missing split in
+l10_dhf_tail with this change.
 
 What the products are used for. Methenyl-THF-Glu6 is passed on by the
 cyclohydrolase to the 10-formyl-THF-Glu6 pool that GART already draws
@@ -57,22 +81,30 @@ has a route to purine synthesis without ever returning to the
 monoglutamate pool.
 
 Counts. One folate backbone with its six glutamates per molecule,
-conserved across methylene, methenyl and 10-formyl forms. One NADP(H)
-per dehydrogenase turnover. Water and protons buffered, as in the
-monoglutamate steps.
+conserved across THF, methylene, methenyl and 10-formyl forms. One
+NADP(H) per dehydrogenase turnover, one ATP to ADP and phosphate per
+formate loaded, and one carbon per loaded folate. Water and protons
+buffered, as in the monoglutamate steps.
 
 Optional context. With an FPGS pulse and serine, compare formyl-GAR
 made from the hexaglutamate route against the monoglutamate route at
 fixed MTHFD1, and follow methylene, methenyl and formyl hexaglutamate
-with NADPH left for TXNRD1. Implemented from the equations and
-parse-checked only. No run has exercised this module.
+with NADPH left for TXNRD1. Then add free formate and compare the two
+entry points for the same tail, and lower cytosolic potassium to see the
+synthetase branch fall while the other two hold. Implemented from the
+equations and parse-checked only. No run has exercised this module.
 """
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from cellmodel import (
+    Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend,
+)
+from runs.contributions.l05_lss import formate
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.contributions.l06_mthfs import mthfd1
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_dhf_tail import formyl, methylene6
+from runs.contributions.l10_dhf_tail import formyl, methylene6, thf6
+from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_mthfd1 import FolateRedox
+from runs.contributions.l10_nak import phosphate_c, potassium_in
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -117,6 +149,46 @@ class LongTailCyclohydrolase(Component):
                    rate=exchange * hydrolase * donor, publish_total=True)
 
 
+class LongTailFormateLigation(Component):
+    source = (
+        "R-HSA-200711, P11586 synthetase domain, EC 6.3.4.3, the step "
+        "l10_formate runs on monoglutamate THF, here on THF-Glu6. "
+        "Borrowed from that module: the 1/(U U U T) dilute capture with "
+        "one ATP hydrolysed per carbon trapped and the folate retained "
+        "until a consumer releases it. Measured, PMID 3871768: the "
+        "synthetase activity requires ammonium or potassium ions for full "
+        "catalytic activity, and the isolated large fragment carrying "
+        "that activity responds to the ions in the same way, while the "
+        "dehydrogenase and cyclohydrolase do not. That work is on rabbit "
+        "liver C1-tetrahydrofolate synthase, so the requirement is "
+        "borrowed as a direction for the human enzyme PMID 3053686 "
+        "cloned; the paper gives no activation constant. Assumed: a "
+        "hyperbolic ion term with a 0.5 U midpoint against the 2 U "
+        "resting cytosolic potassium of l10_nak, which leaves the branch "
+        "at about four-fifths of full activity at rest and sensitive in "
+        "both directions. The midpoint is positive, so the divisor is "
+        "never zero even if the pump is switched off. Assumed, following "
+        "l10_dhf_tail: no chain-length discrimination at low occupancy. "
+        "Not modeled: ammonium as the alternative ion, which has no stock "
+        "here, and the reverse hydrolysis of 10-formyl folate."
+    )
+    ligase: Stock = reads_amount(U)
+    carbon: Stock = reads_amount(U)
+    free: Stock = reads_amount(U)
+    loaded: Stock = reads_amount(U)
+    ion: Stock = reads_amount(U)
+    atp: Stock = reads_amount(U)
+    adp: Stock = reads_amount(U)
+    pi: Stock = reads_amount(U)
+    capture = parameter(1 / (U * U * U * T), nonnegative=True)
+    midpoint = parameter(0.5 * U, within=(0.001, 1000))
+    load = cycle(
+        rate=capture * ligase * carbon * free * atp * ion / (midpoint + ion),
+        per_cycle=[spend(1, carbon), move(1, free, loaded), move(1, atp, adp), form(1, pi)],
+        publish_extent=True,
+    )
+
+
 # One new stock, declared and started here only. The enzyme is the
 # active_mthfd1 pool of l06_mthfs, read as catalyst and retained; the
 # methylene hexaglutamate and the 10-formyl hexaglutamate belong to
@@ -132,6 +204,9 @@ parts: tuple[Component, ...] = (
                         reduced=nadph).named("l10b_mthfd1_glu6_dehydrogenase"),
     LongTailCyclohydrolase(hydrolase=mthfd1, methenyl=methenyl6,
                            donor=formyl[4]).named("l10b_mthfd1_glu6_cyclohydrolase"),
+    LongTailFormateLigation(ligase=mthfd1, carbon=formate, free=thf6, loaded=formyl[4],
+                            ion=potassium_in, atp=atp_c, adp=adp_c,
+                            pi=phosphate_c).named("l10b_mthfd1_glu6_formate_ligation"),
     Access(pool=methenyl6).named("l10b_methenyl_hexaglutamate_access"),
 )
 start: dict[Stock, Quantity] = {methenyl6: 0 * U}

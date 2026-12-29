@@ -201,8 +201,10 @@ parts: tuple[Component, ...] = (
     Access(pool=formyl[4]).named("formyl_hexaglutamate_access"),
     # The SHMT1 reverse step above and the MTHFD1 dehydrogenase of
     # l10b_mthfd1_glu6 both draw this pool, so it needs a split here,
-    # in its owner's file.
+    # in its owner's file. THF-Glu6 is drawn by SHMT1 loading, the sixth
+    # FPGS addition and the MTHFD1 formate ligation of the same module.
     Access(pool=methylene6).named("methylene_hexaglutamate_access"),
+    Access(pool=thf6).named("thf_hexaglutamate_access"),
     # Extend the same dilute 1/(U² T) GART approximation to Glu7.
     GarFormylation(enzyme=gart, gar=gar, donor=formyl[5], thf=thf7, product=fgar).named("gart_glu7"),
 )
