@@ -6,8 +6,8 @@ antiport and ATP-driven recovery. No pH or membrane potential inferred.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount,
-    share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount,
+    spend,
 )
 from runs.contributions import l08_zinc as zn
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -24,15 +24,13 @@ class ProlineExport(Component):
         "PMID 16531028, human Caco-2 uptake, proton gradient increased "
         "apparent proline affinity rather than maximal velocity. Borrow that "
         "shape only. At reference 2 U acid half saturation is 0.5 U proline. "
-        "Kinetic scales and shared acid allocation are synthetic."
+        "Synthetic scales. Use l11_znt4 shared acid allocation."
     )
     carrier: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
     displaced: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    budget = share(acid, capacity=ceiling * acid, grant=proportional)
     turnover = parameter(1 / T, nonnegative=True)
     export = cycle(
         rate=turnover * carrier * (acid * lumen / (acid * lumen + 1 * U * U)),
