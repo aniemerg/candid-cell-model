@@ -16,8 +16,8 @@ a delay conditional on an independently chosen transit rate.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount,
-    share, spend,
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount,
+    spend,
 )
 from runs import protein_turnover as pt
 from runs.contributions import l05_processome as ssu
@@ -40,8 +40,7 @@ class Emg1Modification(Component):
     eligible = parameter(1, within=(0, 1))
     activity = parameter(2 / (U * U * T), nonnegative=True)
     transit = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(4 / T, nonnegative=True)
-    access = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    # l06_riok2 owns the shared 4/T pre-40S allocation.
     methylate = cycle(
         rate=eligible * activity * active * donor * precursor,
         per_cycle=[spend(1, donor), spend(1, precursor), form(1, spent), form(1, modified)],
