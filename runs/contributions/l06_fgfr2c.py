@@ -1,5 +1,5 @@
 """Follow ESRP-dependent IIIc output through the early FGF2 response."""
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, spend, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, spend, reads_amount
 from runs.contributions import translation as tr
 from runs.contributions.l04_esrp1 import message_c
 from runs.contributions.l05_hpse import fgf2
@@ -45,13 +45,29 @@ class Fgfr2c(Component):
                      publish_extent=True)
 
 
-engaged, receptor, loaded, dimer, marked, bound = stocks = tuple(
+class CarrierDelivery(Component):
+    source = (
+        "Assume 1 T mean unassisted delivery of Golgi-derived FGFR2c "
+        "carriers to the surface, standing for routes other than the "
+        "KIF16B:Rab14 motor of l02_rab14_kif16b (PMID 21238925). It "
+        "keeps the earlier direct delivery to within one T."
+    )
+    carrier: Stock = reads_amount(U)
+    surface: Stock = reads_amount(U)
+    rate = parameter(1 / T, nonnegative=True)
+    arrive = flow(source=carrier, target=surface, rate=rate * carrier, publish_total=True)
+
+
+engaged, receptor, loaded, dimer, marked, bound, carrier = stocks = tuple(
     cell.stock(cytosol, "fgfr2c_" + name, U)
-    for name in ("ribosomes", "surface", "fgf2", "dimer", "marked", "plcg1")
+    for name in ("ribosomes", "surface", "fgf2", "dimer", "marked", "plcg1", "golgi_carrier")
 )
 parts: tuple[Component, ...] = (
-    # Completion includes effective ER/Golgi delivery to the membrane.
-    tr.Translation(message=message_c, free=tr.free, engaged=engaged, product=receptor).named("translate_fgfr2c"),
+    # Completion includes effective ER passage to a Golgi-derived
+    # carrier. Surface arrival is CarrierDelivery or the motor route.
+    tr.Translation(message=message_c, free=tr.free, engaged=engaged, product=carrier).named("translate_fgfr2c"),
+    CarrierDelivery(carrier=carrier, surface=receptor).named("fgfr2c_carrier_delivery"),
+    Access(pool=carrier).named("fgfr2c_carrier_access"),
     degradation(receptor, 0.05/T, source="Assume 20 T mean free receptor lifetime."),
     Access(pool=receptor).named("fgfr2c_access"),
     Access(pool=loaded).named("fgfr2c_loaded_access"),
