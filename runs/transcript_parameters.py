@@ -33,12 +33,17 @@ LOCI = {
     'AACS': ('NM_023928.5', 77882, 18, 3256, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'AADAT': ('NM_016228.4', 29735, 13, 2250, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'AATF': ('NM_012138.4', 107918, 12, 2062, 1.5, 1, 1, 'occupied', 0.5, 'parallel', 1),
+    'ABHD14B': ('NM_001146314.2', 5535, 4, 1657, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ACADSB': ('NM_001609.4', 49285, 11, 5848, 1.5, 1, 1, 'occupied', 4, 'parallel', 1),
     'ACOT2': ('NM_006821.6', 6443, 3, 1622, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSBG2': ('NM_030924.5', 57425, 15, 2734, 1.5, 2, 0.5, 'occupied', 0.5, 'parallel', 1),
     'ACSM3': ('NM_005622.4', 33568, 14, 2533, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ADAM21': ('NM_003813.4', 7732, 2, 2647, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1),
+    'ADAMTS16': ('NM_139056.4', 179975, 23, 4979, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1),
     'MATN2': ('NM_002380.5', 167661, 19, 4133, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
 }
 
 RNA_LOSS = {
     'AATF': 0.6931471805599453 / (6 * 11.12438),  # Median hours, S1 row 20
+    'ACADSB': 0.6931471805599453 / (6 * 13.99092),  # Median hours, S1 row 74
 }
