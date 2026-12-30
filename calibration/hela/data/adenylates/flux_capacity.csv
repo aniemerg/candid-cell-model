@@ -1,0 +1,4 @@
+source,condition,metric,value,unit,kind
+warburg2024,HeLa_FCCP_minus_nonmitochondrial,oxygen_consumption,0.34572,mmol_per_g_protein_per_h,reported_capacity
+warburg2024,HeLa_4h_medium_collection,lactate_release,1.41138,mmol_per_g_protein_per_h,reported_interval_rate
+warburg2024,combined_capacity_and_release,glucose_equivalent,0.76331,mmol_per_g_protein_per_h,author_inferred_not_measured

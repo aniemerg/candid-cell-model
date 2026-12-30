@@ -1,0 +1,66 @@
+{
+  "model": "array_ratio_two_rates",
+  "units": "1 T = h, 1 U = 0.94 amol. Pulse concentration in \u00b5M; external dose nM.",
+  "data_sha256": "bd8e70cc52c4c7f81f4d03455f178afcd648b1855348af457879dab23e96c1f2",
+  "pulse": {
+    "pools": [
+      0.04422692677577428,
+      0.373665071510288,
+      1.083130635727533,
+      0.4989773659864048
+    ],
+    "uptake_u_h": 5.349877358499818,
+    "kcat_h": 15.888277792526852,
+    "weights": [
+      3.9932540074012857,
+      0.3044184880631444,
+      12.080473821125675,
+      1.0
+    ],
+    "active_tgt": 0.10619104617869976,
+    "growth": 0.028096764513982377,
+    "trna_loss": 0.0,
+    "export": 0.0,
+    "law": "product",
+    "ramp_h": 0.0,
+    "kq": 0.26,
+    "kr": 0.34,
+    "accessible": [
+      1.0,
+      1.0,
+      0.8577885595984447,
+      0.6400848334078509
+    ],
+    "mixing_h": 0.2231159778582792,
+    "acid_recovery": [
+      1.0,
+      1.0
+    ]
+  },
+  "assumed_surface_fraction": 0.5,
+  "glyco_turnover_h_inv": [
+    3052.881752643673,
+    80.70622392985526
+  ],
+  "glyco_note": "Effective assuming all estimated chains active, GDP-Man 5 and UDP-Gal 30 uM.",
+  "initial_fractions": {
+    "1000": [
+      0.040574,
+      0.019086,
+      0.019968,
+      0.043811,
+      0.007907,
+      0.003787
+    ],
+    "10": [
+      0.03822,
+      0.019086,
+      0.01894,
+      0.040574,
+      0.01894,
+      0.007907
+    ]
+  },
+  "order": "Total His, Asn, Asp, Tyr, then APB Asp-Q and Tyr-Q subset fractions.",
+  "provenance": "calibration.hela.select_profile, retrospective development on Zhang Fig S2 and S3"
+}
