@@ -75,7 +75,8 @@ DNA = {
 # mixture by a single acyl class at the two explicit joins in network.py.
 # CMP returns to CTP via CMPK1 and NME, not a new drain of cytidine.
 MEMBRANE = {
-    "PC": (216, 217, 216, 217, 479, 493, 589, 597, -4954, 636, 638, 625, -4024, -4028)
+    "PC": (216, 217, 216, 217, 479, 493, 589, 597, 625, -4024, -4028),
+    "Cho_entry": (-4954,), "PCho": (636,), "CDP_Cho": (638,),
 }
 # RNA hydrolysis to reusable 5′ NMP equivalents is an effective boundary.
 # Reactivate recovered NMPs using the very same AK, CMPK, GUK and NME

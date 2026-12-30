@@ -8,7 +8,7 @@ from runs.hela import fuel, metabolism
 
 from .adapter import LEDGER, H
 from .material import CLIENTS, DNA_PER_BIRTH
-from .network import BATH, EXT, J, NAMES, R, D, PC, REUSE
+from .network import BATH, EXT, J, NAMES, R, D, PC, REUSE, STORES
 from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
 
@@ -45,6 +45,8 @@ def boundary_example(adapter, sample):
     inputs = asdict(d)
     inputs["pools"] = mapping(AA, d.pools)
     inputs["target"] = mapping(AA, d.target)
+    inputs["stocks"] = mapping(STORES, d.stocks)
+    inputs["stock_target"] = mapping(STORES, d.stock_target)
     inputs["medium_mm"] = mapping(BATH, d.medium_mm)
     inputs["active"] = mapping(a.enzymes.names, d.active)
     inputs["capacity"] = mapping(a.enzymes.names, d.capacity)
@@ -69,8 +71,11 @@ def boundary_example(adapter, sample):
             actual_incorporation=mapping(AA, r.made), actual_aa_s=r.made.sum() * F / H,
             exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
             amino_change_before_dilution=mapping(AA, r.pool_change),
+            stock_change_before_dilution=mapping(STORES, r.stock_change),
+            polymerized=mapping(STORES[:7], r.polymerized[:7]),
             extra_protein_factor=r.scale, transcription_factor=r.transcription,
             growth_ceiling=r.growth, renewal_factor=r.renewal, repair_factor=r.repair, limits=r.limiting,
+            requested_limits=r.requested_limits,
             paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
             amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
             retirement_ATP=d.request.retirement_cost, translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
@@ -124,9 +129,11 @@ def measure(adapter, sample):
     q0 = host._currency(c.snapshot(a.initial)[2])
     made = x[y.made].sum()
     retired = x[y.lost].sum()
-    rna = paths[R].sum() + paths[REUSE].sum()
+    precursor = (seed * a.stock_target + n.stores @ paths - np.r_[x[y.polymerized], np.zeros(3)]
+                 - x[y.removed_stocks] - live * d.stocks)
+    rna = paths[J["rA"]] + paths[J["reuseA"]] + x[y.polymerized][:3].sum()
     rna_loss = b["retired_ribosomal_rna_pmol"] + b["retired_message_rna_pmol"] + b["other_rna_loss_pmol"]
-    dna = paths[D].sum()
+    dna = x[y.polymerized][3:].sum()
     births = z.get("births_per_seed", z["population"] - 1.) * seed
     r0 = a.structure.rrna
     m0 = a.initial_message
@@ -134,6 +141,8 @@ def measure(adapter, sample):
     mrna = a.message_stock(x, phase[0])
     rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
+        precursor_error_pmol=float(np.max(np.abs(precursor))),
+        min_precursor_fmol=min(d.stocks),
         residue_error_pmol=float(np.max(np.abs(aa_error))),
         incorporation_error_pmol=made - b["host_aa_pmol"],
         glutamine_exchange_error_pmol=n.q_in @ paths - z["glutamine_in_pmol"],
@@ -182,12 +191,18 @@ def measure(adapter, sample):
         requested_aa_s=d.request.raw_aa.sum() * F / H,
         pre_gem_aa_s=d.request.aa.sum() * F / H, gem_factor=res.scale,
         rna_factor=res.transcription, renewal_factor=res.renewal, repair_factor=res.repair,
+        requested_limits="|".join(res.requested_limits),
+        reserve_O2_fmol=c.snapshot(x)[2].reserve_oxygen_equivalent,
         active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
         recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
         pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
         retirement_ATP_fmol_h=d.request.retirement_cost,
         translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made,
-        rna_fmol_h=res.paths[R].sum() + res.paths[REUSE].sum(), dna_fmol_h=res.paths[D].sum(), pc_fmol_h=res.paths[PC],
+        rna_fmol_h=res.paths[J["rA"]] + res.paths[J["reuseA"]] + res.polymerized[:3].sum(),
+        dna_fmol_h=res.polymerized[3:].sum(), pc_fmol_h=res.paths[PC],
+        gtp_cycling_fmol_h=res.made.sum()*2,
+        rna_supplied_pmol=paths[R].sum() + paths[REUSE].sum(), dna_supplied_pmol=paths[D].sum(),
+        **mapping([k + "_fmol" for k in STORES], d.stocks),
         pc_free_and_membrane_fmol=x[y.pc], other_rna_fmol=x[y.other_rna],
         rna_pmol=rna, de_novo_rna_pmol=paths[R].sum(), reused_rna_pmol=paths[REUSE].sum(),
         discarded_rna_pmol=rna_loss - paths[REUSE].sum(), dna_pmol=dna, pc_pmol=paths[PC],

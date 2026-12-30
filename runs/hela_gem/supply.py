@@ -11,8 +11,10 @@ import warnings
 import numpy as np
 from scipy.optimize import OptimizeWarning, linprog
 
-from .material import Boundary, Policy, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, NX
-from .network import BATH, EXT, NA, NAMES, J, network
+from .material import (Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
+                       JOBS, SUPPLY, NX, FEEDS)
+from .network import (BATH, EXT, NA, NAMES, J, network, STORES, NR, CHO, PCHO,
+                      CTP, GTP, CDP_CHO, REUSE, RNA_STORE)
 from .residues import AA, INDEX, Q, E
 from .routes import COUNTERS
 
@@ -21,6 +23,10 @@ ASP, GLY, SER, ASN = (INDEX[k] for k in "DGSN")
 # steps. They force a vanishing outward rate at each empty pool.
 CARBON_H = 1 / 60
 ENERGY_H = 1 / 30
+# Shorter than amino-acid storage. A dNTP pool can support replication
+# for only minutes. This is a replaceable kinetic access scale.
+STORE_H = 1 / 60
+LIMITED = (*AA, *STORES, "NADPH")
 # Generic AA carrier half-saturations in mM. See transport_data/README:
 # LAT1 64.5 and 111.6 uM in two borrowed human assays, system A 0.22 mM
 # for an analogue in starved HeLa. Other classes are estimates.
@@ -35,6 +41,9 @@ class Constraints:
     change: np.ndarray       # change of the free AA pools per client unit
     base: np.ndarray         # host net sources, including recovered chains
     priority: np.ndarray     # routing objective, not a biological likelihood
+    production: Production
+    store_change: np.ndarray
+    maximum: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -50,13 +59,16 @@ class Result:
     paths: np.ndarray
     exchange: np.ndarray
     made: np.ndarray
-    pool_change: np.ndarray  # before dilution and host residual Asp exit
+    pool_change: np.ndarray  # before dilution
+    stock_change: np.ndarray
+    polymerized: np.ndarray
     scale: float
     transcription: float
     growth: float
     renewal: float
     repair: float
     limiting: tuple[str, ...]
+    requested_limits: tuple[str, ...]
     min_margin: float
     spare_lat: float
     fuel_draw: float
@@ -138,6 +150,11 @@ def direct_services(x, cost, limit):
             if np.any(need):
                 x[k] = min(x[k], np.min(left[need] / use[need]))
                 left = np.maximum(0., left - x[k] * use)
+        # The non-buffered adenine incorporated here has been charged.
+        # Let soluble precursor producers compete for the remainder.
+        # Re-scaling all clients a second time would empty neither the
+        # available stocks nor the capacity, and suppress useful synthesis.
+        constrain(x[SUPPLY], cost[tight, SUPPLY], left)
     return tight
 
 
@@ -183,6 +200,7 @@ class Supply:
         self.charge = n.charge.copy()
         self.charge[J["SNAT_Q"]:] = 0
         self.price = np.zeros(NX)
+        self.price[SUPPLY] = .02
         # Alternative priorities among equal requests. Favor inexpensive
         # entry/processing or preserve glutamine for amide and fuel use.
         # A small strictly positive path toll excludes gratuitous cycles.
@@ -199,9 +217,16 @@ class Supply:
                                 np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh])
         self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
                       "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen",
-                      "ATP", "matrix ATP",
+                      "ATP", "matrix ATP", "GTP cycling",
                       *("entry " + NAMES[j] for j in self.carrier_columns))
         self.energy_row = self.names.index("ATP")
+        self.gtp_cost = np.zeros(NX)
+        self.gtp_cost[PROTEIN] = 2.
+        # The two measured choline kinases share a bulk expression
+        # cohort in this host. Compute each one's unsaturated fraction.
+        ck = e.groups[e.i["CHKA/CHKB"]]
+        rates = np.array(ck.copies) * ck.turnover_s
+        self.alpha_fraction = rates[ck.genes.index("CHKA")] / rates.sum()
         self.takes = np.eye(NX)[self.carrier_columns]
         # Finite intrinsic source bounds and signed reaction capacities
         # apply in addition to each much smaller expression-derived bound.
@@ -231,7 +256,9 @@ class Supply:
 
     def constraints(self, d: Boundary):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
-        b = req.conversion()
+        process, maximum = req.conversion(d.stocks, d.stock_target, p.restore_h)
+        b = process.paths
+        stores = np.maximum(d.stocks, 0.)
         free = np.maximum(d.pools, 0.)
         base = req.returned.copy()
         base[Q] += d.gln_transport - d.gls
@@ -247,6 +274,23 @@ class Supply:
         caps[i] = max(0., snat - max(0., d.gln_transport))
         caps[e.i["MPC"]] = max(0., caps[e.i["MPC"]] - d.pyruvate_oxidized)
         caps[e.i["AK1"]] = max(0., caps[e.i["AK1"]] - abs(d.adenylate_kinase))
+        # Human choline kinase Km values in mM, divided stoichiometric
+        # capacity from CHKA (alpha2 or alpha1) and CHKB (unmodified or
+        # PKA-treated). See kinetic_data. Whole-cell concentrations proxy
+        # the soluble cytosolic pools. CTL, PCYT1A, CEPT1 and CHPT1 have
+        # assumed accessibility scales and no extra synthesis or loss.
+        cho = stores[CHO] / d.whole_pl
+        atp = d.cyt_atp / d.whole_pl
+        ka, kt = (1.69, .35) if p.kinetics == "assay_low" else (.098, .41)
+        kb, kb_atp = (.42, .65) if p.kinetics == "assay_high" else (.62, .8751)
+        alpha = cho / (ka + cho) * atp / (kt + atp)
+        beta = cho / (kb + cho) * atp / (kb_atp + atp)
+        caps[e.i["CHKA/CHKB"]] *= self.alpha_fraction * alpha + (1 - self.alpha_fraction) * beta
+        external_cho = d.medium_mm[EXT["Cho"]]
+        caps[e.i["CTL"]] *= external_cho / (.02 + external_cho)
+        caps[e.i["PCYT1A/PCYT1B"]] *= (stores[PCHO] / (.05 + stores[PCHO])
+                                         * stores[CTP] / (.1 + stores[CTP]))
+        caps[e.i["CEPT1/CHPT1"]] *= stores[CDP_CHO] / (.005 + stores[CDP_CHO])
         # Restrict enzyme flow when its intracellular substrate disappears.
         # These fmol scales approximate near-saturation, not measured Km.
         caps[e.i["xCT"]] *= free[E] / (1. + free[E])
@@ -280,6 +324,12 @@ class Supply:
             inside = free[n.product[j]] / d.whole_pl
             sat[k] = max(0., c[k] - inside) / (self.km[k] + c[k] + inside)
         enzyme_cost = e.usage @ b
+        # Two elongation GTP turnovers per residue, regenerated through
+        # NME at the expense of the two ALREADY charged host ATP-to-ADP
+        # equivalents. No extra energy debit or GTP sink. An assumed
+        # 1/s recycling limit empties this channel at zero GTP.
+        cycling = self.gtp_cost * req.aa.sum()
+        enzyme_cost[e.i["NME"]] += cycling
         enzyme_cost[self.carriers, self.carrier_columns] /= np.maximum(1e-5, sat)
         # Apply the narrow SNAT2 bound as well as the common SNAT row.
         cost2 = self.snat2[:NA] * enzyme_cost[i, :NA]
@@ -300,11 +350,12 @@ class Supply:
                      - d.basal_matrix - req.retirement_cost)
         # Charge proline production to the matrix explicitly.
         cost = np.vstack((enzyme_cost, snat_row, self.imports @ b, self.carbon @ b,
-                          charge, n.matrix_cost @ b, self.takes))
+                          charge, n.matrix_cost @ b, cycling, self.takes))
         medium = d.medium_mm * (d.volume_ml * 1e9 / d.cells)  # mM*mL -> fmol
         cap = np.concatenate((caps, [snat2], medium / p.buffer_h, carbon,
-                              [budget, d.matrix_atp / ENERGY_H], entry))
-        return Constraints(b, cost, cap, change, base, self.price)
+                              [budget, d.matrix_atp / ENERGY_H, 3600 * stores[GTP]], entry))
+        return Constraints(b, cost, cap, change, base, self.price, process,
+                           n.stores @ b - process.use, maximum)
 
     def plan(self, d: Boundary, *, ranges=False):
         """Select routing for one interval. Fix maintenance and transcription
@@ -317,9 +368,10 @@ class Supply:
         # Frozen rates are an instantaneous estimate only, a poor predictor
         # of changing intracellular Gln when withdrawal begins.
         available = np.maximum(0., lin.base + accessible(stock) / d.interval_h)
-        a = np.vstack((lin.cost, -lin.change, -n.nadph @ lin.B))
-        b = np.concatenate((lin.limit, available, [0.]))
-        bounds = [(0., None)] * NA + [(0., 1.)] * (NX - NA)
+        a = np.vstack((lin.cost, -lin.change, -lin.store_change, -n.nadph @ lin.B))
+        b = np.concatenate((lin.limit, available, accessible(np.maximum(0., d.stocks)) / d.interval_h, [0.]))
+        bounds = [(0., None)] * NA + [(0., 1.)] * (JOBS.stop - NA)
+        bounds += [(0., v) for v in lin.maximum]
         # Lexicographic optima. No implicit biomass sink or growth target.
         # Fractional jobs remain possible under complete withdrawal.
         goal = np.zeros(NX)
@@ -335,18 +387,18 @@ class Supply:
         # Prefer maintaining inventories to borrowing from the initial pool.
         # Slacks permit a depleting bath. Once refill and clients are fixed,
         # minimize the stated routing objective.
-        refill = lin.base + (stock - d.target) / self.policy.restore_h
-        deficit = -lin.change.copy()
-        deficit[:, BIRTH] += d.request.growth * stock
-        expanded = np.block([[a, np.zeros((len(a), len(AA)))],
-                             [deficit, -np.eye(len(AA))]])
+        refill = np.r_[lin.base + (stock - d.target) / self.policy.restore_h, -lin.production.restoration]
+        deficit = -np.vstack((lin.change, lin.store_change))
+        deficit[:, BIRTH] += d.request.growth * np.r_[stock, d.stock_target]
+        expanded = np.block([[a, np.zeros((len(a), len(refill)))],
+                             [deficit, -np.eye(len(refill))]])
         rhs = np.r_[b, refill]
-        prices = np.full(len(AA), 12.)
+        prices = np.full(len(refill), 12.)
         # The large, fast host Q/E pools already have feedback. Never
         # displace useful production merely to avoid an initial Q/E change.
         prices[[Q, E]] = .01
         plan = solve(np.r_[lin.priority, prices], expanded, rhs,
-                     bounds + [(0., None)] * len(AA))[:NX]
+                     bounds + [(0., None)] * len(refill))[:NX]
         shares = np.zeros(NA)
         for aa, cols in self.by_product.items():
             made = plan[cols] * n.yield_aa[cols]
@@ -359,7 +411,7 @@ class Supply:
                 if ok:
                     shares[min(ok, key=lambda j: lin.priority[j])] = 1.
         fva = self.variability(lin, a, b, plan) if ranges else {}
-        return Plan(shares, plan[NA:], lin.B @ plan, fva)
+        return Plan(shares, plan[JOBS], lin.B @ plan, fva)
 
     def variability(self, lin, a, b, x):
         """Ranges at fixed service and gross AA arrivals. No stock cycling."""
@@ -386,10 +438,12 @@ class Supply:
         lin = self.constraints(d)
         available = np.maximum(0., lin.base + accessible(np.maximum(0., d.pools))
                                / self.release_h)
-        a = np.vstack((lin.cost, -lin.change, -self.net.nadph @ lin.B))
-        b = np.concatenate((lin.limit, available, [0.]))
+        a = np.vstack((lin.cost, -lin.change, -lin.store_change, -self.net.nadph @ lin.B))
+        b = np.concatenate((lin.limit, available, accessible(np.maximum(0., d.stocks)) / STORE_H, [0.]))
         growth = r.growth / d.request.growth if d.request.growth else 0.
-        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair]
+        outputs = r.paths[FEEDS]
+        outputs[RNA_STORE] += r.paths[REUSE][1:]
+        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair, outputs]
         return self.variability(lin, a, b, x)
 
     def allocate(self, d: Boundary, plan: Plan):
@@ -397,10 +451,11 @@ class Supply:
         n, p, req = self.net, self.policy, d.request
         lin = self.constraints(d)
         x = np.ones(NX)
+        x[SUPPLY] = lin.maximum
         # Net formation and restocking use the current living cell. A
         # translation decline can transiently leave previously requested
         # material in the free pools, never in a fictitious protein sink.
-        desired = (-(lin.change[:, NA:]).sum(axis=1) - lin.base
+        desired = (-lin.change[:, NA:] @ x[NA:] - lin.base
                    + (d.target - d.pools) / p.restore_h + req.growth * d.pools)
         if p.additional_donors:
             # Counter-substrates are withdrawn from their own dynamic
@@ -421,12 +476,16 @@ class Supply:
         # also constrains downstream consumers. Recompute after every cut.
         # Include cytosolic NADPH produced in the oxidative PPP, with no
         # invisible reduced cofactor import. Excess goes to an open boundary.
-        change = np.vstack((lin.change, n.nadph @ lin.B))
+        change = np.vstack((lin.change, lin.store_change, n.nadph @ lin.B))
         sources, sinks = np.maximum(change, 0.), np.maximum(-change, 0.)
-        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h), 0.]
+        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h),
+                        accessible(np.maximum(0., d.stocks)) / STORE_H, 0.]
         bound = set()
-        for _ in range(32):
+        for _ in range(48):
             x[BIRTH] = min(x[BIRTH], birth_fraction(req, x[PROTEIN]))
+            # Reduce upstream inventory requests if the actual consumers
+            # were limited. Soluble pools can still recover toward target.
+            np.minimum(x[SUPPLY], lin.production.needs(x), out=x[SUPPLY])
             avail = initial + sources @ x
             take = sinks @ x
             if np.max(take - avail) > 1.e-10:
@@ -473,12 +532,15 @@ class Supply:
         margin = lin.limit - lin.cost @ x
         labels = tuple(self.names[i] for i in sorted(limits)
                        if margin[i] < 1.e-7) + tuple(
-            "free " + (AA[i] if i < len(AA) else "NADPH") for i in sorted(bound)
+            "free " + LIMITED[i] for i in sorted(bound)
             if avail[i] - take[i] < 1.e-7)
         if np.any(np.abs(n.paths @ flux) > self.native + 1.e-7):
             raise ValueError("Host or unassigned flux exceeds a signed Human-GEM bound")
-        return Result(flux, exchange, actual, delta, x[PROTEIN], x[MESSAGE],
-                      req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], labels,
+        cuts = tuple(self.names[i] for i in sorted(limits)) + tuple(
+            "free " + LIMITED[i] for i in sorted(bound))
+        return Result(flux, exchange, actual, delta, lin.store_change @ x,
+                      lin.production.use @ x, x[PROTEIN], x[MESSAGE],
+                      req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], labels, cuts,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
                       float(max(0., margin[self.enzyme.i["LAT1"]])),
                       float(self.charge @ flux), d.basal_cyt + d.basal_matrix,

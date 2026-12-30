@@ -7,7 +7,8 @@ from math import isfinite
 import numpy as np
 
 from .kinetics import SCENARIOS
-from .network import BATH, DRY_PG, J, NAMES, NA, PC, R, D, REUSE
+from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, D, REUSE, STORES, NR,
+                      CTP, PCHO, CDP_CHO, CHO, RNA_STORE, DNA_STORE)
 from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
@@ -24,7 +25,16 @@ DNA_MIX = np.array([.2955, .2045, .2045, .2955])  # A,C,G,T
 # 0.6 nm^2/lipid, two leaflets, 50% PC (assumed), 1.45x for other
 # membranes (assumed). This is a target amount of PC equivalents only.
 ORGANELLE_PC = (9150 + 730) * 2e6 / 0.6 * 0.5 / F
-PC_PER_BIRTH = ORGANELLE_PC * 1.45
+# Use the per-cell PC estimate in Guy & Murray Table 3 (9.04 fmol,
+# independent HeLa diacyl lipidomics 9.675, Kjellberg et al. Table S3).
+# See choline_data/. The alternative mass-normalized transfer
+# uses HeLa lipid phosphorus (135 nmol/mg protein) and 55.5 mol% PC in
+# Hermansson et al. 2016, Table 1, doi:10.1016/j.bbalip.2016.06.007.
+# Approximate one P per lipid and 250 pg protein per reference cell.
+# The apparent labeled headgroup loss (8.5 h half-time) also includes
+# dilution and remodeling. The net replacement rate remains uncertain.
+PC_PROTEIN = 135 * .555 * .250
+PC_GEOMETRY = ORGANELLE_PC * 1.45
 PC_LOSS_H = 0.005  # assumed net damage/replacement after lipid reuse, h^-1
 RNA_LOSS_H = 0.012  # assumed other RNA loss (tRNA, small and noncoding RNA)
 # New stocks exclude both host pools. Never advance a shadow Gln/Glu stock.
@@ -32,7 +42,11 @@ EXTRA = tuple(a for a in AA if a not in "QE")
 POOLS = np.array([INDEX[k] for k in EXTRA])
 CLIENTS = ("protein", "messages", "birth", "rna_renewal", "membrane_repair")
 PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR = range(NA, NA + len(CLIENTS))
-NX = NA + len(CLIENTS)
+JOBS = slice(NA, NA + len(CLIENTS))
+NX = JOBS.stop + NR
+SUPPLY = slice(JOBS.stop, NX)
+FEEDS = np.array([J[x] for x in ("rC", "rG", "rU", "dA", "dC", "dG", "dT",
+                                "Cho_entry", "PCho", "CDP_Cho")])
 
 
 @dataclass(frozen=True)
@@ -60,6 +74,9 @@ class Policy:
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
+    pc_source: str = "cell"
+    pc_loss_h: float = PC_LOSS_H
+    reserve_scale: float = 1.
     # Human-GEM lists more LAT counter-substrates than are established
     # in the modeled HeLa preparation. Turn them on only as a sensitivity.
     additional_donors: bool = False
@@ -76,6 +93,8 @@ class Policy:
     reassign_glu: float = 0.25
 
     def __post_init__(self):
+        if self.pc_source not in ("protein", "cell", "geometry"):
+            raise ValueError("Unknown PC estimate")
         if self.kinetics not in SCENARIOS:
             raise ValueError("Unknown enzyme capacity scenario")
         if self.selection not in ("economy", "spare_gln") or self.pool_source not in ("low", "s3"):
@@ -83,7 +102,7 @@ class Policy:
         for k, v in vars(self).items():
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
-        if min(self.buffer_h, self.restore_h, self.dry_pg) <= 0 or max(
+        if min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0 or max(
             self.recycling, self.rna_recycling, self.formate_share, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
@@ -138,6 +157,56 @@ def starting_pools(whole_pl, source):
     return np.array([levels[a] for a in EXTRA]) * whole_pl
 
 
+@lru_cache(maxsize=1)
+def choline_pools():
+    # Guy & Murray, Cancer Res. 1982 Table 3, matched 2 h vehicle
+    # control. See choline_data/README.md for amounts and uncertainty.
+    with (DATA / "choline_data/hela_pools.csv").open() as f:
+        return {r["abbreviation"]: float(r["fmol_per_cell"]) for r in csv.DictReader(f)
+                if r["condition"] == "2 h vehicle control"}
+
+
+def soluble_stores(whole_pl, size):
+    # Røst et al. (doi:10.3390/metabo10020074), Table S2. Five HeLa S3
+    # extracts under high glucose. Use total concentrations as accessible
+    # concentrations. Micromolar times pL / 1000 gives fmol per cell.
+    with (DATA / "nucleotide_data/rost2020_hela_s3_nucleotide_pools.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    nt = [np.mean([float(r[name + "_uM"]) for r in rows]) * whole_pl / 1000
+          for name in STORES[:7]]
+    amount = choline_pools()
+    return np.array([*nt, *(amount[k] * size for k in ("Cho", "PCho", "CDP-Cho"))])
+
+
+@dataclass(frozen=True)
+class Production:
+    """Map new synthesis, consumption, turnover and storage onto one set of jobs."""
+
+    paths: np.ndarray
+    use: np.ndarray
+    target: np.ndarray
+    restoration: np.ndarray
+    growth: float
+
+    def needs(self, x, *, prelimit=True):
+        """Current production request, including dilution of stored material.
+
+        Upstream requests are tied to realized downstream fluxes. Each
+        PC consumes a CDP-choline and releases one CMP recharged to CTP.
+        Each new CDP-choline costs one CTP. Net cytidine follows the
+        actual difference, including deficits or accumulation in transit.
+        """
+        flow = self.use @ x
+        flow += self.restoration + (self.growth * x[BIRTH]) * self.target
+        pc = self.paths[PC] @ x
+        flow[CDP_CHO] = max(0., flow[CDP_CHO] + pc)
+        cct = min(flow[CDP_CHO], x[SUPPLY][CDP_CHO]) if prelimit else flow[CDP_CHO]
+        flow[PCHO] = max(0., flow[PCHO] + cct)
+        flow[CHO] += min(flow[PCHO], x[SUPPLY][PCHO]) if prelimit else flow[PCHO]
+        flow[CTP] += cct - pc
+        return np.maximum(flow, 0.)
+
+
 @dataclass(frozen=True)
 class Requests:
     # fmol of residues or incorporated nucleotides per living cell per h
@@ -169,31 +238,38 @@ class Requests:
     def growth(self):
         return max(0., (self.new_pg_h - self.loss_pg_h) / self.stock_pg)
 
-    def conversion(self):
-        # Each non-protein process is one stoichiometrically tied job.
-        # Only the residual noncoding RNA pool uses an equal-base prior.
+    def conversion(self, stocks, target, restore_h):
+        # Only the residual noncoding RNA uses an equal-base prior.
+        # Every structural RNA or DNA job consumes its substrates before
+        # incorporation. Only structural adenine (rA) has no extra pool.
+        rna = np.zeros((4, NX))
+        rna[:, PROTEIN] = self.ribosomal
+        rna[:, MESSAGE] = self.message
+        rna[:, BIRTH] = self.other_growth / 4
+        rna[:, RENEWAL] = self.other_renewal / 4
+        use = np.zeros((NR, NX))
+        use[RNA_STORE] = rna[1:]
+        use[DNA_STORE, BIRTH] = self.dna * DNA_MIX
         b = np.zeros((len(NAMES), NX))
         b[:NA, :NA] = np.eye(NA)
-        b[R, PROTEIN] = self.ribosomal
-        b[R, MESSAGE] = self.message
-        b[R, BIRTH] = self.other_growth / 4
-        b[R, RENEWAL] = self.other_renewal / 4
-        # Each client may request at most its share of current matched
-        # NMPs. A restricted client leaves unused salvage in the loss
-        # stream. There is no anticipatory recovery or accumulation.
-        wanted = b[R].sum(axis=1)
+        b[J["rA"]] = rna[0]
+        b[FEEDS, np.arange(SUPPLY.start, NX)] = 1.
+        b[PC, BIRTH] = self.membrane
+        b[PC, REPAIR] = self.repair
+        process = Production(b, use, target, (target - stocks) / restore_h, self.growth)
+        # Bound each reusable base by current intrinsic retirement. The
+        # unneeded part is a sink, never stored without a debit.
+        initial = np.ones(NX)
+        initial[SUPPLY] = process.needs(initial, prelimit=False)
+        wanted = b[R] @ initial
         share = np.divide(self.available_nmp, wanted, out=np.zeros(4), where=wanted > 0)
         b[REUSE] = b[R] * np.minimum(share, 1.)[:, None]
         b[R] -= b[REUSE]
-        b[D, BIRTH] = self.dna * DNA_MIX
-        # One formyl group for GART, another for ATIC. Recovered
-        # purine rings do not pass through these steps a second time.
+        # GART and ATIC require two formyl groups per de novo purine.
         formyl = 2 * (b[J["rA"]] + b[J["rG"]] + b[J["dA"]] + b[J["dG"]])
         b[J["formate_C1"]] = self.formate_share * formyl
         b[J["serine_C1"]] = formyl - b[J["formate_C1"]]
-        b[PC, BIRTH] = self.membrane
-        b[PC, REPAIR] = self.repair
-        return b
+        return process, initial[SUPPLY]
 
 
 @dataclass(frozen=True)
@@ -215,6 +291,8 @@ class Boundary:
     oxygen_mm: float
     pools: np.ndarray
     target: np.ndarray
+    stocks: np.ndarray
+    stock_target: np.ndarray
     active: np.ndarray
     capacity: np.ndarray
     snat2: float
@@ -243,7 +321,7 @@ class Boundary:
 
 
 class Structure:
-    def __init__(self, program):
+    def __init__(self, program, policy):
         self.r = program.names.index("ribosomal_proteins")
         messages, rrna = rna_counts()
         self.mrna_bases = np.array([messages[k] for k in program.names]) / F
@@ -254,7 +332,8 @@ class Structure:
         self.other = RNA_TOTAL * self.size - self.rrna - program.messages.copies @ self.nt_per_message
         if self.other < 0:
             raise ValueError("Reference RNA mass insufficient for the selected ribosomes")
-        self.pc = PC_PER_BIRTH * self.size
+        self.pc = {"protein": PC_PROTEIN, "geometry": PC_GEOMETRY,
+                   "cell": choline_pools()["PC"]}[policy.pc_source] * self.size
 
     def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
                  other_rna, membrane, policy, message, decay):
@@ -286,7 +365,7 @@ class Structure:
         # Renewal is independent of population expansion. An unmet repair
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
-        repair = max(0., PC_LOSS_H * membrane + 0.5 * (self.pc - membrane))
+        repair = max(0., policy.pc_loss_h * membrane + 0.5 * (self.pc - membrane))
         return Requests(raw, raw * availability, lost, lost * policy.recycling,
                         processing, tagging, birth, retired, stock,
                         msg, rrna, rna_loss, rna_loss * policy.rna_recycling, policy.formate_share,

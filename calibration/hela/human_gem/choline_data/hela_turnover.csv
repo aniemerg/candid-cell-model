@@ -1,0 +1,2 @@
+metabolite,abbreviation,pool,measurement,half_time_h,half_time_sd_h,apparent_first_order_rate_per_h,condition,source,locator
+phosphatidylcholine,PC,membrane lipid class,half-time of labeled-to-unlabeled choline headgroup ratio,8.5,0.9,0.0815,control siRNA,Hermansson et al. 2016,Table 2

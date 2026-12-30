@@ -27,6 +27,14 @@ R = slice(NA, NA + 4)
 D = slice(R.stop, R.stop + 4)
 PC = J["PC"]
 REUSE = slice(J["reuseA"], J["reuseU"] + 1)
+# Structural A is charged at incorporation. The host retains the only
+# dynamic ATP/ADP/AMP pool. The other products have finite inventories.
+STORES = ("CTP", "GTP", "UTP", "dATP", "dCTP", "dGTP", "dTTP",
+          "choline", "phosphocholine", "CDP-choline")
+NR = len(STORES)
+RNA_STORE, DNA_STORE = slice(0, 3), slice(3, 7)
+CTP, GTP, CHO, PCHO, CDP_CHO = (STORES.index(k) for k in (
+    "CTP", "GTP", "choline", "phosphocholine", "CDP-choline"))
 # Dry weight is an independent scenario, not mass of modeled proteins.
 # Ambion, Macromolecular Components of E. coli and HeLa Cells, HeLa
 # reference table (400 pg dry weight, 300 pg protein, 15 pg DNA):
@@ -105,6 +113,7 @@ class Network:
             if np.any(residual):
                 i, j = np.argwhere(residual)[0]
                 raise ValueError(f"Unbalanced {self.elements[i]} in {names[j]}")
+        self.stores = np.array([self.row(k + "[c]") for k in STORES])
         self.aa = np.array([self.row(name + "[c]") for name in AMINO_NAMES.values()])
         self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
         self.q_in = -self.row("glutamine[e]")
@@ -143,7 +152,7 @@ class Network:
                 "NADP+", "NADPH", "AKG", "NH3", "HCO3-", "CO2", "formate", "fumarate",
                 "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
                 "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
-                "dATP", "dCTP", "dGTP", "dTTP", "CMP", "GMP", "UMP", *EXTERNAL.values()}
+                *STORES, "CMP", "GMP", "UMP", *EXTERNAL.values()}
         # A single internal join between pathways must be zero for every
         # assembled job. Check each alternative against its exact demand.
         self.formyl = self.row("10-formyl-THF[c]")

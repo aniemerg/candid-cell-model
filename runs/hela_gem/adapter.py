@@ -9,9 +9,9 @@ from runs.hela import cell as host, fuel, metabolism, shared
 from runs.hela.salvage import Exposure
 
 from .enzymes import Enzymes
-from .material import (Boundary, Structure, Policy, EXTRA, POOLS, PC_LOSS_H,
+from .material import (Boundary, Structure, Policy, EXTRA, POOLS, soluble_stores,
                        RNA_LOSS_H, starting_pools)
-from .network import BATH, NAMES, J, R, D, PC, network
+from .network import NAMES, PC, NR, network
 from .residues import AA, Composition, MOLECULES_PER_FMOL as F, Q, E
 from .supply import Plan, Result, Supply
 
@@ -48,11 +48,14 @@ class Layout:
     def __init__(self, prefix):
         self.free = slice(prefix, prefix + len(EXTRA))
         self.pc, self.other_rna = self.free.stop, self.free.stop + 1
-        self.paths = slice(self.other_rna + 1, self.other_rna + 1 + len(NAMES))
+        self.stocks = slice(self.other_rna + 1, self.other_rna + 1 + NR)
+        self.paths = slice(self.stocks.stop, self.stocks.stop + len(NAMES))
         self.made = slice(self.paths.stop, self.paths.stop + len(AA))
         self.lost = slice(self.made.stop, self.made.stop + len(AA))
         self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
-        self.ledger = slice(self.removed.stop, self.removed.stop + len(LEDGER))
+        self.polymerized = slice(self.removed.stop, self.removed.stop + 7)
+        self.removed_stocks = slice(self.polymerized.stop, self.polymerized.stop + NR)
+        self.ledger = slice(self.removed_stocks.stop, self.removed_stocks.stop + len(LEDGER))
         self.size = self.ledger.stop
 
 
@@ -94,7 +97,7 @@ class Allocation:
         # disposal of dead-cell material separately from intrinsic loss.
         charge = host._currency(energy)
         per_cell = np.array((
-            RNA_LOSS_H * other, PC_LOSS_H * pc, hazard * pc, hazard * other,
+            RNA_LOSS_H * other, a.policy.pc_loss_h * pc, hazard * pc, hazard * other,
             req.message.sum() * r.transcription, req.ribosomal.sum() * r.scale, extra_rna,
             a.structure.pc * expr.growth, repair,
             expr.residues_s * H / F, req.raw_aa.sum(), d.atp_made,
@@ -110,9 +113,11 @@ class Allocation:
         totals[a.nadh_index] = a.net.nadh @ r.paths
         return np.concatenate((
             r.pool_change[POOLS] - expr.growth * x[y.free],
-            [r.paths[PC] - (PC_LOSS_H + expr.growth) * pc,
+            [r.paths[PC] - (a.policy.pc_loss_h + expr.growth) * pc,
              extra_rna - (RNA_LOSS_H + expr.growth) * other],
-            r.paths * pop, r.made * pop, req.retired * pop, hazard * d.pools * pop, totals,
+            r.stock_change - expr.growth * x[y.stocks],
+            r.paths * pop, r.made * pop, req.retired * pop, hazard * d.pools * pop,
+            r.polymerized[:7] * pop, hazard * d.stocks * pop, totals,
         ))
 
 
@@ -183,7 +188,7 @@ class Adapter:
         self.cell, self.policy, self.net = cell, policy, network()
         b = cell.program
         self.composition = Composition(b)
-        self.structure = Structure(b)
+        self.structure = Structure(b, policy)
         self.enzymes = Enzymes(b, policy.kinetics)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
@@ -200,6 +205,8 @@ class Adapter:
         self.volume = cell.config.energy.cell_pl
         self.initial[self.y.free] = starting_pools(self.volume, policy.pool_source)
         self.target = self.free(self.initial)
+        self.stock_target = soluble_stores(self.volume, b.c.size_scale) * policy.reserve_scale
+        self.initial[self.y.stocks] = self.stock_target
         self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
         self.nadh_index = LEDGER.index("nadh_side_fmol")
         self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
@@ -268,7 +275,7 @@ class Adapter:
             medium_mm=np.maximum(feed.bath(x, a, self.net, ml), 0.), gln_mm=s.bath,
             glucose_mm=max(0., glucose), oxygen_mm=inputs.condition.oxygen_mM,
             pools=self.free(x), target=self.target, active=active, capacity=capacity,
-            snat2=snat2, request=req,
+            stocks=x[a.stocks], stock_target=self.stock_target, snat2=snat2, request=req,
             gln_transport=H * s.uptake, gls=H * s.gls, aspartate=H * ox.aspartate,
             deamination=H * ox.deamination, glu_boundary=H * s.glutamate_loss * (1 - p.reassign_glu),
             pyruvate_oxidized=H * m.pyruvate_oxidation, pyruvate=max(0., e.pyruvate),

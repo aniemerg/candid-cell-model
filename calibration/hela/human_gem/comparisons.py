@@ -9,7 +9,7 @@ from runs.hela.cell import Condition
 from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.culture import Culture, advance
 from runs.hela_gem.material import medium
-from runs.hela_gem.network import J, NAMES
+from runs.hela_gem.network import J, STORES
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, record, stitched, summarize, write_csv, write_json
 from runs.hela_gem.residues import DATA
@@ -23,7 +23,8 @@ COLUMNS = (
     "glucose_net_pmol", "glutamine_in_pmol", "lactate_out_pmol", "oxygen_pmol",
     "atp_made_pmol", "atp_protein_pmol", "atp_paths_pmol", "atp_processing_pmol",
     "rna_factor", "renewal_factor", "repair_factor", "reused_rna_pmol", "rna_pmol",
-    "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints",
+    *(name + "_fmol" for name in STORES), "rna_supplied_pmol", "dna_supplied_pmol",
+    "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints", "requested_limits", "reserve_O2_fmol",
 )
 
 
@@ -39,7 +40,7 @@ def series(a, parts, name):
                  SNAT_methionine_pmol=p[J["SNAT_M"]], new_serine_pmol=p[J["PHGDH_S"]],
                  serine_to_purines_pmol=p[J["serine_C1"]], formate_to_purines_pmol=p[J["formate_C1"]])
         for k in ("residue_error_pmol", "carbon_error_pmol", "charge_error_pmol",
-                  "min_medium_mM", "min_free_aa_fmol", "min_metabolite_fmol",
+                  "precursor_error_pmol", "min_precursor_fmol", "min_medium_mM", "min_free_aa_fmol", "min_metabolite_fmol",
                   "min_energy_fmol", "min_flux_margin_fmol_h"):
             r[k] = check[k]
         rows.append(r)
@@ -92,6 +93,10 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("quarter_interval", policy, interval / 4, rtol),
         ("tighter_solver", policy, interval, rtol / 10),
         ("spare_gln", replace(policy, selection="spare_gln"), interval, rtol),
+        ("alternative_LAT_donors", replace(policy, selection="spare_gln", additional_donors=True), interval, rtol),
+        ("low_soluble_precursors", replace(policy, reserve_scale=.25), interval, rtol),
+        ("PC_from_protein", replace(policy, pc_source="protein"), interval, rtol),
+        ("PC_from_area", replace(policy, pc_source="geometry"), interval, rtol),
         ("no_recycling", replace(policy, recycling=0.), interval, rtol),
         ("recycling_40pct", replace(policy, recycling=.4), interval, rtol),
         ("full_recycling", replace(policy, recycling=1.), interval, rtol),

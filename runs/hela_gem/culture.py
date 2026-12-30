@@ -11,12 +11,14 @@ from runs.hela.cell import Condition, Inputs, MediumHistory
 
 from .adapter import Adapter, Feed, LEDGER, shared_cell
 from .material import EXTRA, Policy, medium
-from .network import BATH, NAMES
+from .network import BATH, NAMES, STORES
 from .residues import AA
 
 
 def fingerprint(a):
-    packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, LEDGER,
+    packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, STORES, LEDGER,
+              a.y.size, a.stock_target.tolist(), a.target.tolist(), a.structure.pc,
+              sha256(a.net.paths.tobytes()).hexdigest(),
               a.net.meta["revision"], asdict(a.cell.config), a.message_fmol.tolist(),
               a.structure.rrna_bases.tolist(), a.composition.mt.tolist())
     return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
