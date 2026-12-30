@@ -47,13 +47,22 @@ class AlphaInitiation(Component):
 
 enzyme = cell.stock(cytosol, "active_ttll5", U)
 bound = cell.stock(cytosol, "ttll5_alpha_tubulin", U)
+# Newly supplied TTLL5 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ttll5
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ttll5_location
+from runs.nuclear_inventory import cell as ttll5_inventory
+from runs.contributions.l09_turnover import Access as ttll5_access
+ttll5_unloaded = ttll5_inventory.stock(ttll5_location, "ttll5_unloaded", U)
+ttll5_retirement = 0.05 / T
+
 # TTLL5 (UniProt Q6EMB2, RHEA:60144) supplies the cytosol pool read by AlphaInitiation.
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(
-    "TTLL5", enzyme, 0 * U / T,
+    "TTLL5", ttll5_unloaded, 0 * U / T,
     source='Optional active cytosolic TTLL5 pulse.',
     route="rapid", existing_message=True,
 )
@@ -61,7 +70,11 @@ parts: tuple[Component, ...] = (
     AlphaInitiation(enzyme=enzyme, tail=bare, bound=bound, branch=marked,
                     glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c),
     *expression_birth.parts,
-    degradation(enzyme, 0.05 / T, source="Borrow TTLL1 20 T lifetime before docking."),
+    degradation(ttll5_unloaded, ttll5_retirement, source="Borrow TTLL1 20 T lifetime before docking."),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, bound: 0 * U}
 start.update(expression_birth.start)
+start[ttll5_unloaded] = 0 * U
+parts = (*parts,
+    ttll5_access(pool=ttll5_unloaded).named("bl_ttll5_unloaded_access"),
+)

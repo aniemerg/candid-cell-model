@@ -42,9 +42,18 @@ active, pant, acetyl, pap = (
 )
 route = CoADiphosphatase(enzyme=active, free=coa, acyl=acetyl_coa, pant=pant,
                           acetyl=acetyl, pap=pap)
+# Newly supplied NUDT8 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_nudt8
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as nudt8_location
+from runs.nuclear_inventory import cell as nudt8_inventory
+from runs.contributions.l09_turnover import Access as nudt8_access
+nudt8_unloaded = nudt8_inventory.stock(nudt8_location, "nudt8_unloaded", U)
+nudt8_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
-    route, synthesis(active, 0.05 * U / T, source="Assume unit matrix supply balance."),
-    degradation(active, 0.05 / T, source="Borrow NUDT6 model lifetime."),
+    route, synthesis(nudt8_unloaded, 0.05 * U / T, source="Assume unit matrix supply balance."),
+    degradation(nudt8_unloaded, nudt8_retirement, source="Borrow NUDT6 model lifetime."),
 )
 # Vary NUDT8 at equal CoA input. Compare PDC and citrate synthase.
 # Each diphosphate cleavage gives one PAP and one pantetheine fragment.
@@ -56,7 +65,12 @@ start: dict[Stock, Quantity] = {active: 1 * U, pant: 0 * U, acetyl: 0 * U, pap: 
 # once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
 expression_birth = expression_sources.replace_supply(
-    parts, "NUDT8", active, route="matrix", existing_message=True,
+    parts, "NUDT8", nudt8_unloaded, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+start[nudt8_unloaded] = 0 * U
+parts = (*parts,
+    nudt8_access(pool=nudt8_unloaded).named("bl_nudt8_unloaded_access"),
+    nudt8_access(pool=active).named("bl_nudt8_competent_access"),
+)

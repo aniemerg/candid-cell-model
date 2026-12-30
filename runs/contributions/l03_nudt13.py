@@ -28,11 +28,25 @@ class ReducedDinucleotideLoss(Component):
 
 
 active = cell.stock(matrix, "active_nudt13", U)
+# Newly supplied NUDT13 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_nudt13
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as nudt13_location
+from runs.nuclear_inventory import cell as nudt13_inventory
+from runs.contributions.l09_turnover import Access as nudt13_access
+nudt13_unloaded = nudt13_inventory.stock(nudt13_location, "nudt13_unloaded", U)
+nudt13_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     ReducedDinucleotideLoss(active=active, donor=nadh, reduced=nmnh, adenylate=amp),
-    synthesis(active, 0.05 * U / T, source="Balance illustrative matrix cohort."),
-    degradation(active, 0.05 / T, source="Borrow NUDT6 lifetime of 20 T."),
+    synthesis(nudt13_unloaded, 0.05 * U / T, source="Balance illustrative matrix cohort."),
+    degradation(nudt13_unloaded, nudt13_retirement, source="Borrow NUDT6 lifetime of 20 T."),
 )
 # Vary NUDT13 at matched NADH and Q. Each NADH diverted from
 # complex I retains the reducing equivalent in NMNH and releases AMP.
 start: dict[Stock, Quantity] = {active: 1 * U}
+start[nudt13_unloaded] = 0 * U
+parts = (*parts,
+    nudt13_access(pool=nudt13_unloaded).named("bl_nudt13_unloaded_access"),
+    nudt13_access(pool=active).named("bl_nudt13_competent_access"),
+)

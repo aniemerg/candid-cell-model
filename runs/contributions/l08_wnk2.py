@@ -47,9 +47,22 @@ class WnkTwo(Component):
 active = cell.stock(cytosol, "active_wnk2", U)
 bound = cell.stock(cytosol, "wnk2_spak", U)
 route = WnkTwo(enzyme=active, substrate=idle, bound=bound, product=kinase, donor=atp_c, spent=adp_c)
+# Newly supplied WNK2 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_wnk2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as wnk2_location
+from runs.nuclear_inventory import cell as wnk2_inventory
+from runs.contributions.l09_turnover import Access as wnk2_access
+wnk2_unloaded = wnk2_inventory.stock(wnk2_location, "wnk2_unloaded", U)
+wnk2_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("wnk2_access"),
-    synthesis(active, 0 * U / T, source="Optional competent neuronal WNK2."),
-    degradation(active, 0.1 / T, source="Assume 10 T free lifetime as for SPAK."),
+    synthesis(wnk2_unloaded, 0 * U / T, source="Optional competent neuronal WNK2."),
+    degradation(wnk2_unloaded, wnk2_retirement, source="Assume 10 T free lifetime as for SPAK."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+start[wnk2_unloaded] = 0 * U
+parts = (*parts,
+    wnk2_access(pool=wnk2_unloaded).named("bl_wnk2_unloaded_access"),
+)

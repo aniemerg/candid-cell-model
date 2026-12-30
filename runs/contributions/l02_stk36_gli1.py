@@ -63,15 +63,28 @@ class FusedRelease(Component):
 
 stk36 = cell.stock(cytosol, "available_stk36", U)
 engaged = cell.stock(cytosol, "stk36_sufu_gli1", U)
+# Newly supplied STK36 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_stk36
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as stk36_location
+from runs.nuclear_inventory import cell as stk36_inventory
+from runs.contributions.l09_turnover import Access as stk36_access
+stk36_unloaded = stk36_inventory.stock(stk36_location, "stk36_unloaded", U)
+stk36_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     Access(pool=stk36).named("l02_stk36_access"),
     Access(pool=engaged).named("l02_stk36_sufu_gli1_access"),
     FusedRelease(kinase=stk36, complexed=retained, engaged=engaged, free=client,
                  reader=sufu).named("l02_stk36_gli1_release"),
-    synthesis(stk36, 0 * U / T, source="Conditional ciliary STK36 supply. Assumed."),
-    degradation(stk36, 0.05 / T, source="Assume a 20 T free lifetime. Not measured."),
+    synthesis(stk36_unloaded, 0 * U / T, source="Conditional ciliary STK36 supply. Assumed."),
+    degradation(stk36_unloaded, stk36_retirement, source="Assume a 20 T free lifetime. Not measured."),
 )
 # The engaged state counts one STK36, one SUFU and one GLI1. Vary STK36
 # at matched SUFU and compare nuclear GLI1, intron occupancy and the
 # GLI1 message with the PKA-marked release.
 start: dict[Stock, Quantity] = {stk36: 0 * U, engaged: 0 * U}
+start[stk36_unloaded] = 0 * U
+parts = (*parts,
+    stk36_access(pool=stk36_unloaded).named("bl_stk36_unloaded_access"),
+)

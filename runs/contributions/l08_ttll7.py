@@ -40,9 +40,23 @@ bare = cell.stock(cytosol, "beta_tubulin_acceptor", U)
 marked = cell.stock(cytosol, "beta_tubulin_branch_glu", U)
 reaction = BetaTubulinInitiation(enzyme=enzyme, bare=bare, marked=marked,
                                  glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c)
-supply = synthesis(enzyme, 0.05 * U / T, source="Assume steady supply supporting 1 U.")
-loss = degradation(enzyme, 0.05 / T, source="Assume 20 T mean active lifetime.")
+# Newly supplied TTLL7 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ttll7
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ttll7_location
+from runs.nuclear_inventory import cell as ttll7_inventory
+from runs.contributions.l09_turnover import Access as ttll7_access
+ttll7_unloaded = ttll7_inventory.stock(ttll7_location, "ttll7_unloaded", U)
+ttll7_retirement = 0.05 / T
+
+supply = synthesis(ttll7_unloaded, 0.05 * U / T, source="Assume steady supply supporting 1 U.")
+loss = degradation(ttll7_unloaded, ttll7_retirement, source="Assume 20 T mean active lifetime.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Vary this quarter-ATP-equivalent site cohort to zero. Each marked
 # site accounts for one glutamate and one released phosphate.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, bare: 0.25 * U, marked: 0 * U}
+start[ttll7_unloaded] = 0 * U
+parts = (*parts,
+    ttll7_access(pool=ttll7_unloaded).named("bl_ttll7_unloaded_access"),
+    ttll7_access(pool=enzyme).named("bl_ttll7_competent_access"),
+)

@@ -39,10 +39,24 @@ active, initial, first, second = (
     cell.stock(cytosol, name, U) for name in
     ("active_papolb", "tbpl1_tail_initial", "tbpl1_tail_plus_one", "tbpl1_tail_plus_two")
 )
+# Newly supplied PAPOLB must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_papolb
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as papolb_location
+from runs.nuclear_inventory import cell as papolb_inventory
+from runs.contributions.l09_turnover import Access as papolb_access
+papolb_unloaded = papolb_inventory.stock(papolb_location, "papolb_unloaded", U)
+papolb_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     CytosolicTailExtension(enzyme=active, initial=initial, first=first, second=second,
                            atp=atp_c, ppi=ppi),
-    synthesis(active, 0 * U / T, source="Optional germ cell enzyme pulse."),
-    degradation(active, 0.1 / T, source="Borrow illustrative PAPOLA 10 T lifetime."),
+    synthesis(papolb_unloaded, 0 * U / T, source="Optional germ cell enzyme pulse."),
+    degradation(papolb_unloaded, papolb_retirement, source="Borrow illustrative PAPOLA 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, initial, first, second)}
+start[papolb_unloaded] = 0 * U
+parts = (*parts,
+    papolb_access(pool=papolb_unloaded).named("bl_papolb_unloaded_access"),
+    papolb_access(pool=active).named("bl_papolb_competent_access"),
+)

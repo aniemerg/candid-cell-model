@@ -59,9 +59,22 @@ routes = tuple(
                   active=active, atp=atp_c, adp=adp_c).named(name + "_pak3")
     for name, switch in (("rac1", rac), ("cdc42", gtp))
 )
+# Newly supplied PAK3 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pak3
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pak3_location
+from runs.nuclear_inventory import cell as pak3_inventory
+from runs.contributions.l09_turnover import Access as pak3_access
+pak3_unloaded = pak3_inventory.stock(pak3_location, "pak3_unloaded", U)
+pak3_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     *routes, PakAccess(free=free, rac=rac),
-    synthesis(free, 0 * U / T, source="Optional neuronal PAK3 pulse."),
-    degradation(free, 0.1 / T, source="Borrow Kalirin residence for free kinase."),
+    synthesis(pak3_unloaded, 0 * U / T, source="Optional neuronal PAK3 pulse."),
+    degradation(pak3_unloaded, pak3_retirement, source="Borrow Kalirin residence for free kinase."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, active: 0 * U, **{route.occupied: 0 * U for route in routes}}
+start[pak3_unloaded] = 0 * U
+parts = (*parts,
+    pak3_access(pool=pak3_unloaded).named("bl_pak3_unloaded_access"),
+)

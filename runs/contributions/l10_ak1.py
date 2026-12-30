@@ -145,9 +145,23 @@ reaction = DualAdenylateExchange(
     cdp=cdp, ctp=ctp, udp=udp, utp=utp, gdp=gdp, gtp=gtp,
     dtdp=dtdp, dttp=dttp, datp=datp, dcdp=dcdp, dctp=dctp,
 )
+# Newly supplied AK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ak1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ak1_location
+from runs.nuclear_inventory import cell as ak1_inventory
+from runs.contributions.l09_turnover import Access as ak1_access
+ak1_unloaded = ak1_inventory.stock(ak1_location, "ak1_unloaded", U)
+ak1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     reaction, Access(pool=dadp).named("cytosolic_dadp_access"),
-    synthesis(active, 0.05 * U / T, source="Assume unit active site maintenance."),
-    degradation(active, 0.05 / T, source="Borrow AK6 20 T mean lifetime."),
+    synthesis(ak1_unloaded, 0.05 * U / T, source="Assume unit active site maintenance."),
+    degradation(ak1_unloaded, ak1_retirement, source="Borrow AK6 20 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, damp: 0 * U}
+start[ak1_unloaded] = 0 * U
+parts = (*parts,
+    ak1_access(pool=ak1_unloaded).named("bl_ak1_unloaded_access"),
+    ak1_access(pool=active).named("bl_ak1_competent_access"),
+)

@@ -74,8 +74,17 @@ charging = AlaCharging(
     active=active, alanine=lat.alanine, free=free, charged=charged, atp=atp_c, amp=amp, ppi=ppi,
 )
 elongation = AlaElongation(waiting=waiting, charged=charged, free=free, engaged=q.engaged)
-supply = synthesis(active, 0.05 * U / T, source="Balance assumed slow AARS1 replacement.")
-loss = degradation(active, 0.05 / T, source="Borrow illustrative eEF2 turnover, 20 T mean life.")
+# Newly supplied AARS1 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_aars1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as aars1_location
+from runs.nuclear_inventory import cell as aars1_inventory
+from runs.contributions.l09_turnover import Access as aars1_access
+aars1_unloaded = aars1_inventory.stock(aars1_location, "aars1_unloaded", U)
+aars1_retirement = 0.05 / T
+
+supply = synthesis(aars1_unloaded, 0.05 * U / T, source="Balance assumed slow AARS1 replacement.")
+loss = degradation(aars1_unloaded, aars1_retirement, source="Borrow illustrative eEF2 turnover, 20 T mean life.")
 parts: tuple[Component, ...] = (charging, elongation, supply, loss)
 # Synthetic enzyme reference. No pulse or accumulated coproducts at entry.
 start: dict[Stock, Quantity] = {
@@ -88,7 +97,12 @@ start: dict[Stock, Quantity] = {
 # after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
 expression_birth = expression_sources.replace_supply(
-    parts, "AARS1", active, route="rapid", existing_message=True,
+    parts, "AARS1", aars1_unloaded, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+start[aars1_unloaded] = 0 * U
+parts = (*parts,
+    aars1_access(pool=aars1_unloaded).named("bl_aars1_unloaded_access"),
+    aars1_access(pool=active).named("bl_aars1_competent_access"),
+)
