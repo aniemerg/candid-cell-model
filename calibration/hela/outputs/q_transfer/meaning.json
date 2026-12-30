@@ -1,0 +1,7 @@
+{
+  "exposure": "Caption revealed 20 nM sufficiency. No other quantitative heights used before 4d426a780.",
+  "sensitivity": "Maximum and minimum MAE across coherent image extraction variants, not independent endpoints or statistical intervals. One gel.",
+  "n_variants": 27,
+  "basis": "SF (no serum) conditions the zero and is excluded. All positive lanes are included once. Contrast uses SF and highest dose for calibration. The three upper lanes are nearly saturated. The 0.2 and 2 nM pair carries more information.",
+  "limitations": "Model assumes 48 h and 1M starting cells in 2 mL, unspecified in the assay. See alternative durations and wells. Strong agreement does not identify an effective uptake rate or guarantee clinical or cellular transfer."
+}
