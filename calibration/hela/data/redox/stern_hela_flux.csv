@@ -1,0 +1,10 @@
+reaction,direction_as_written,lower_mM_h,upper_mM_h,best_mM_h
+v3,Glucose_media_to_Glc6P_cytosol,256.02,263.27,257.27
+v4,Lactate_cytosol_to_medium,506,516.5,506
+v53.1,AKG_cytosol_plus_malate_matrix_to_AKG_matrix_plus_malate_cytosol,0.9,14.4,4.4
+v57,Aspartate_matrix_plus_glutamate_cytosol_to_aspartate_cytosol_plus_glutamate_matrix,5.35,17.82,7.82
+v111,Malate_cytosol_plus_NAD_to_OAA_cytosol_plus_NADH,-8.54,-2.04,-4.54
+v113,OAA_cytosol_plus_glutamate_to_aspartate_cytosol_plus_AKG,-5.35,-0.35,-1.85
+v118,Pyruvate_cytosol_plus_NADH_to_lactate_cytosol_plus_NAD,506,516.5,506
+v122,GAP_cytosol_plus_NAD_plus_Pi_to_13BPG_cytosol_plus_NADH,508.04,518.54,510.54
+v212,Malate_matrix_plus_NAD_to_OAA_matrix_plus_NADH,7.9,20.9,10.9
