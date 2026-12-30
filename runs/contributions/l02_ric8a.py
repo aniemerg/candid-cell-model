@@ -8,6 +8,7 @@ One guanine equivalent passes from GTP through released GNAQ into
 the shared GDP-bound state, returning one phosphate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import translation as tr
 from runs.contributions.l09_mrgprx4 import resting, gtp
 from runs.contributions.l09_turnover import Access
@@ -54,3 +55,14 @@ parts: tuple[Component, ...] = (
     degradation(chain, 0.5 / T, source="Assume short 2 T lifetime while unprotected."),
 )
 start: dict[Stock, Quantity] = {s: (1 if s is free else 0) * U for s in states}
+
+
+# RIC8A (UniProt Q9NPQ8, GO:0001965) supplies the cytosol pool read by GqMaturation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RIC8A", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -103,3 +103,14 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# RBM22 (UniProt Q9NW64, GO:0071007) supplies the nucleus pool read by MajorCAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_rbm22 = expression_sources.replace_supply(
+    parts, "RBM22", rbm22, route="nuclear", existing_message=True,
+)
+parts = expression_birth_rbm22.parts
+start.update(expression_birth_rbm22.start)

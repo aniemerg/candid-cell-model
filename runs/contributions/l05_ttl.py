@@ -11,6 +11,7 @@ and one ATP, returning ADP plus phosphate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import l_tyr
 from runs.contributions.l06_ift74 import soluble
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -60,3 +61,14 @@ supply = synthesis(active, 0.05 * U / T, source="Assume steady arrival at 1 U fr
 loss = degradation(active, 0.05 / T, source="Assume 20 T free lifetime longer than one encounter.")
 parts: tuple[Component, ...] = (repair, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0 * U, bound: 0 * U}
+
+
+# TTL (UniProt Q8NG68, RHEA:17605) supplies the cytosol pool read by TailRepair.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TTL", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

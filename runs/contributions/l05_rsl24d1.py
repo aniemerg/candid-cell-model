@@ -13,6 +13,7 @@ NMD3 in each intermediate, one RLP24 until extraction, and one Ran
 and XPO1 until stripping. Track one incorporated RPL24 per handoff.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l05_nmd3 as route, l08_cby1 as pore
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -73,3 +74,26 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (placeholder, motor, protein, arrived, held, empty)}
+
+
+# RPL24 (UniProt P83731, GO:0003735) supplies the cytosol pool read by PlaceholderExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RPL24", protein, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# RSL24D1 (UniProt Q9UHA3, GO:0003735) supplies the nucleus pool read by
+# PlaceholderExchange.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_rsl24d1 = expression_sources.replace_supply(
+    parts, "RSL24D1", placeholder, route="nuclear", existing_message=True,
+)
+parts = expression_birth_rsl24d1.parts
+start.update(expression_birth_rsl24d1.start)

@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from cellmodel import move
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_cnt3 import inside
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, base: 0 * U, sugar: 0 * U}
+
+
+# TYMP (UniProt P19971, RHEA:16037) supplies the cytosol pool read by ThymidineExchange.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TYMP", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -8,6 +8,7 @@ the same isocitrate input, counting one succinate per precursor made.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l10_idh3 import alpha_ketoglutarate, co2
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -53,3 +54,15 @@ parts: tuple[Component, ...] = (hydroxylase, supply, loss)
 start: dict[Stock, Quantity] = {
     active: 1 * U, tml: 0 * U, oxygen: 1 * U, precursor: 0 * U, succinate: 0 * U,
 }
+
+
+# TMLHE (UniProt Q9NVH6, RHEA:14181) supplies the matrix pool read by
+# TrimethyllysineHydroxylation.
+# Combine matrix entry and maturation into one effective transit. Direct one chain to the
+# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TMLHE", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

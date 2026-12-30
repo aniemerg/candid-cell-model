@@ -131,3 +131,14 @@ expression_birth_cct6a = expression_sources.replace_supply(
 )
 parts = expression_birth_cct6a.parts
 start.update(expression_birth_cct6a.start)
+
+
+# TCP1 (UniProt P17987, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_tcp1 = expression_sources.replace_supply(
+    parts, "TCP1", tcp1, route="folding", existing_message=True,
+)
+parts = expression_birth_tcp1.parts
+start.update(expression_birth_tcp1.start)

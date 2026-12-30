@@ -59,6 +59,17 @@ parts: tuple[Component, ...] = (
 )
 
 
+# SMARCA1 (UniProt P28370, RHEA:13065) supplies the nucleus pool read by NurfContact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SMARCA1", motor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
 # BACC1 (UniProt Q8IXM2, GO:0016589) supplies the nucleus pool read by NurfContact.
 # Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
 # chain and leave partner requirements to the existing reaction.

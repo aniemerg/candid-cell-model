@@ -9,6 +9,7 @@ SRP14 pulses with and without competing cytosolic RNA, at fixed
 pair in each bound or assembled state and throughout SRP cycling.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_rpp40 import SubunitAccess
 from runs.contributions.l06_srp19 import scaffold
 from runs.expression_inventory import cytosol
@@ -55,3 +56,25 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (small, large, pair, competing, occupied, imported, precursor)}
+
+
+# SRP14 (UniProt P37108, GO:0005786) supplies the cytosol pool read by AluLoading.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SRP14", large, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# SRP9 (UniProt P49458, GO:0005047) supplies the cytosol pool read by AluLoading.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_srp9 = expression_sources.replace_supply(
+    parts, "SRP9", small, route="rapid", existing_message=True,
+)
+parts = expression_birth_srp9.parts
+start.update(expression_birth_srp9.start)

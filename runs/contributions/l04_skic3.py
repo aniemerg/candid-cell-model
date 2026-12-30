@@ -11,6 +11,7 @@ SKIC8 per intermediate and final particle, with the basal pool separate
 when accounting for supplemental assembly extent.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_dis3l import ski
 from runs.contributions.l09_turnover import Access
 from runs.protein_turnover import degradation, synthesis
@@ -53,3 +54,14 @@ for subunit, copies in ((skic2, 1), (skic3, 1), (skic8, 2)):
         synthesis(subunit, copies * 0.1 * U / T, source="Scale old complex input by CPX-2736 copy number."),
         degradation(subunit, 0.1 / T, source="Assume free lifetime equals assembled SKI lifetime of 10 T."),
     )
+
+
+# SKIC3 (UniProt Q6PGP7, GO:0055087) supplies the cytosol pool read by SkiAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SKIC3", skic3, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

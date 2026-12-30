@@ -17,6 +17,7 @@ scaffold onward. Existing GBAF cores are a separate preassembled input.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_esbaf_arid import scaffold
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -55,3 +56,14 @@ parts: tuple[Component, ...] = (
         pt.degradation(s, 0.05 / T, source="Borrow free ARID1A 20 T lifetime."),
     )),
 )
+
+
+# SMARCB1 (UniProt Q12824) supplies the nucleus pool read by CoreCommitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SMARCB1", b1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -21,6 +21,7 @@ since hepatocyte bulk half-lives do not resolve this free pool.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 from cellmodel import proportional, share
@@ -79,3 +80,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     rrp1: 0.25 * U, waiting: 0 * U, protein: 0.25 * U, spacer: 0 * U,
 }
+
+
+# RRP1 (UniProt P56182) supplies the nucleus pool read by SiteTwo.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RRP1", rrp1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

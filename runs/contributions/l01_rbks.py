@@ -6,6 +6,7 @@ mutase and isomerase routes, PRPP and NMN. Each ribose activated to
 PRPP consumes two ATP, returning one ADP and one AMP.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_adprm import r5p
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -63,3 +64,14 @@ parts: tuple[Component, ...] = (
     degradation(prps1, 0.05 / T, source="Borrow RBKS lifetime."),
 )
 start: dict[Stock, Quantity] = {rbks: 1 * U, prps1: 1 * U, ribose: 0 * U}
+
+
+# RBKS (UniProt Q9H477, RHEA:13697) supplies the cytosol pool read by PentoseActivation.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RBKS", rbks, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

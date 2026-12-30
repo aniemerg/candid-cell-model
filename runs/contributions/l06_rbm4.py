@@ -6,6 +6,7 @@ Count the bound state in both factor totals and in precursor equivalents.
 4R enters the existing MARK1 translation and track occupancy route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l08_srsf11 as tau
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -49,3 +50,15 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow SRSF11 free loss."),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, bound: 0 * U}
+
+
+# RBM4 (UniProt Q9BWF3, GO:0097157) supplies the nucleus pool read by ExonTen.
+# UniProt Q9BWF3 subunit annotation supports TNPO3-dependent entry and displacement of RBM4
+# by nuclear Ran-GTP. Entry needs the initially empty TNPO3 pool and nuclear Ran-GTP. Count
+# each completed chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RBM4", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

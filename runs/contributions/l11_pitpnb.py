@@ -6,6 +6,7 @@ Count one PI or PC per corresponding loaded shuttle in addition to
 free lipid. Only unloaded ER-facing carrier is exposed to loss.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, flow, form, spend, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions.l01_pitpna import er_pc, er_pi
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -87,3 +88,13 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (shuttle, kinase, *loaded)}
 
+
+# PI4KB (UniProt Q9UBF8, RHEA:19877) supplies the cytosol pool read by GolgiPiSupply.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PI4KB", kinase, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

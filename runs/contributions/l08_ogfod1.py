@@ -7,6 +7,7 @@ without resetting existing ribosomes or assigning a translation penalty.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_bbox1 import keto, succinate, gas
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (reaction, supply, loss)
 # At fixed eRF1 pulse add 0.25 U bare. Each modified RPS23 contributes
 # one succinate and CO2, competing with eRF1 for both cosubstrates.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, bare: 0 * U, modified: 0 * U}
+
+
+# OGFOD1 (UniProt Q8N543, RHEA:54156) supplies the cytosol pool read by Rps23Hydroxylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "OGFOD1", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

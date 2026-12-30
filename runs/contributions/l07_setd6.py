@@ -13,6 +13,7 @@ all three mark states and count every deposited form against canonical
 positions. One SAH per methylated and one CoA per acetylated dimer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l01_naa80 as acetyl, l07_h2az_return as recovery, l10_srcap as swap
 from runs.contributions.l07_h4 import kat5
 from runs.contributions.l07_k18 import K18Writing
@@ -62,3 +63,14 @@ for label, writer, donor, spent in (("me1", enzyme, sam, sah), ("ac", kat5, acet
         swap.SRCAPExchange(active=swap.active, canonical=h2a, variant=free, displaced=swap.displaced,
                            deposited=deposited, atp=atp_c, adp=adp_c, pi=phosphate_c).named("reuse_h2az_k7_" + label),
     )
+
+
+# SETD6 (UniProt Q8TBK2, RHEA:51736) supplies the nucleus pool read by K7Transfer.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SETD6", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -15,6 +15,7 @@ and each released kinase returns one ADP. Follow 60S pairing downstream.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_processome import immature, mature
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -75,3 +76,14 @@ parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {
     active: 0.25 * U, sets: 0 * U, late: 0 * U, rps26: 0 * U, locked: 0 * U, cleaved: 0 * U, trailer: 0 * U,
 }
+
+
+# RIOK1 (UniProt Q9BRS2, RHEA:17989) supplies the cytosol pool read by SmallSubunitRelease.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RIOK1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

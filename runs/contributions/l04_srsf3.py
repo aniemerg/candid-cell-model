@@ -10,6 +10,7 @@ with and without nuclear SRSF3. Include retained and inverted material
 in primary balance. Factor occupancy is fast at trace primary abundance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l04_lin28b import processor, dicer
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
     degradation(srsf3, 0.1 / T, source="Borrow Microprocessor 10 T renewal time."),
 )
 start: dict[Stock, Quantity] = {srsf3: 1 * U, fragments: 0 * U}
+
+
+# SRSF3 (UniProt P84103, GO:0006406) supplies the nucleus pool read by InverseProcessing.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SRSF3", srsf3, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -4,6 +4,7 @@ one SAH. Both ribose states reach THUMPD3 and then GARS1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions.l06_thumpd3 import precursor
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
@@ -46,3 +47,14 @@ supply = synthesis(active, 0.1 * U / T, source="Assume balanced active supply at
 loss = degradation(active, 0.1 / T, source="Borrow THUMPD3 lifetime 10 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, unmarked: 0 * U, marked: 0 * U}
+
+
+# TRMT13 (UniProt Q9NUP7, RHEA:32767) supplies the cytosol pool read by RiboseMethylation.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRMT13", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ assume 1/T conversion at 1 U holoenzyme, 1 U pyruvate and 4 U SAM.
 Supply the m1G37 tRNA-Phe cohort separately from finished tRNA."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -57,3 +58,14 @@ start: dict[Stock, Quantity] = {
     active: 1 * U,
     substrate: 0 * U,
 }
+
+
+# TYW1 (UniProt Q9NV66, RHEA:36347) supplies the cytosol pool read by WyosineRing.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TYW1", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

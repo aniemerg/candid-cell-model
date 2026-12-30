@@ -19,6 +19,7 @@ one per completion, one Sm core per supplied RNA, and equal
 commitment of PRPF3 and PRPF4.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_u46 import u4
 from runs.contributions.l06_nufip1 import snu
 from runs.contributions.l09_turnover import Access
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (core, held, loaded, partners)}
 start[prpf31] = 1 * U
+
+
+# PRPF31 (UniProt Q8WWY3) supplies the nucleus pool read by U4Recruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PRPF31", prpf31, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

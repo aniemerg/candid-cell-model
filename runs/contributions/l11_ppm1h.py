@@ -7,6 +7,7 @@ One phosphate released per restoration, independent of the bound GDP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_tbc1d10b import inactive
 from runs.expression_inventory import cytosol
@@ -43,3 +44,14 @@ supply = synthesis(enzyme, 0.1 * U / T, source="Assume supply balancing retireme
 loss = degradation(enzyme, 0.1 / T, source="Illustrative ten-T lifetime for accessible PPM1H.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, restricted: 0 * U}
+
+
+# PPM1H (UniProt Q9ULR3, RHEA:20629) supplies the cytosol pool read by Rab35Restoration.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PPM1H", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

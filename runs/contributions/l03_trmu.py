@@ -10,6 +10,7 @@ occupancy and ATP competition without imposing an obligatory decoding block.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions import l03_ears2 as e, l03_mrps10 as m, l03_rars2 as arg
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
@@ -74,3 +75,14 @@ parts: tuple[Component, ...] = (thiolation, elongation, supply, loss)
 start: dict[Stock, Quantity] = {
     active: 1 * U, donor: 1 * U, spent: 0 * U, substrate: 0 * U, loaded: 0 * U,
 }
+
+
+# TRMU (UniProt O75648, RHEA:47040) supplies the matrix pool read by WobbleSulfur.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRMU", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

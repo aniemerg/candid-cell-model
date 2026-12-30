@@ -8,6 +8,7 @@ adenylate balance. No Trp dependence assigned to untracked peptides.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_queuine as q, l10_exchange as energy
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.expression_inventory import cytosol
@@ -55,3 +56,14 @@ start: dict[Stock, Quantity] = {
     enzyme: 0.5 * U, trp: 0 * U, empty: 1 * U, charged: 0 * U,
     waiting: 0 * U,
 }
+
+
+# WARS1 (UniProt P23381, RHEA:24080) supplies the cytosol pool read by TrpCharging.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "WARS1", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

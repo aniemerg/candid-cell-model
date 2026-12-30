@@ -15,6 +15,7 @@ amidation is assumed here. Use the METTL8 teaching rate at unit donor
 and enzyme. No steady-state or measured charging effect is inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, function, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l03_ears2 as amino, l03_mettl8 as donor
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -54,3 +55,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assumed mean lifetime 20 T as for METTL8."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, marked: 0.33 * U}
+
+
+# TRMT2B (UniProt Q96GJ1, RHEA:42712) supplies the matrix pool read by Trmt2bTransfer.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRMT2B", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

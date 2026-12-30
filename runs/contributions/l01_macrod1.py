@@ -6,6 +6,7 @@ ADP-ribose yields one ribose phosphate and one shared matrix AMP upon
 hydrolysis, without consuming the cytosolic ADPRM substrate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_rars2 import amp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {macrod1: 1 * U, nudt9: 1 * U, tagged: 0 * U, restored: 0 * U, free: 0 * U, r5p: 0 * U}
+
+
+# NUDT9 (UniProt Q9BW91, RHEA:10412) supplies the matrix pool read by MatrixAdprRelease.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NUDT9", nudt9, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
