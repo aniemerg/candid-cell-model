@@ -187,3 +187,57 @@ def add(book):
         group="log2_concentration",
         labels=("Arrest only", "PI-calibrated loss"),
     )
+
+    g = book.group(OXYGEN, "HeLa · GSE186370", GEO, "onset/scores", "onset")
+    g.pair(
+        "induction_fit",
+        "Time constant for early RNA induction",
+        DEVELOPMENT,
+        "log₂ ratio",
+        "tau_h",
+        0,
+        0.7,
+        "Refit after opening the 1 h data. Fixed-growth analytic approximation. A first-order ramp gives a best time constant of 42 min on the chosen grid. Omitting individual genes gives 36 to 54 min.",
+        labels=("Immediate", "42 min response"),
+        subset="all",
+    )
+    wang = "https://doi.org/10.1080/15476286.2020.1804697"
+    g = book.group(
+        OXYGEN, "Wang · RNA-seq", wang, "onset/time_summary", "onset_transfer onset_release"
+    )
+    for panel, key, label in (
+        ("all", "wang_time", "RNA at 6, 12 and 24 h"),
+        ("glycolysis", "wang_glycolysis", "Glycolytic RNA at 6, 12 and 24 h"),
+    ):
+        g.pair(
+            key,
+            label,
+            TRANSFER if panel == "all" else LIMIT,
+            "log₂ ratio",
+            "scenario",
+            "oxygen",
+            "step",
+            "Input RNA libraries in GSE141941, 1% vs 20% O₂. Time points share one normoxia denominator. Fit the response to another study. The 42 min variant was the primary timing challenge. All three levels are reported.",
+            rival="onset",
+            labels=("O₂ only", "Immediate", "42 min response"),
+            panel=panel,
+            stat="Mean of three MAEs",
+        )
+    g = book.group(
+        OXYGEN, "Wang · RNA-seq", wang, "onset/time_metrics", "onset_transfer onset_release"
+    )
+    for t in (6, 12, 24):
+        g.pair(
+            "wang_" + str(t),
+            f"Induction delay · RNA at {t} h",
+            TRANSFER,
+            "log₂ ratio",
+            "scenario",
+            "step",
+            "onset",
+            "Same 36 genes as the three-time comparison. Both candidates are anchored to the 24 h ratio from an independent study. The early peaks of HK2 and SLC2A1 exceed both curves.",
+            rival="oxygen",
+            labels=("Immediate", "42 min response", "O₂ only"),
+            panel="all",
+            hours=t,
+        )
