@@ -47,7 +47,19 @@ def prepare(tag, oxygen, rtol=2e-7):
     return dict(a=pre, b=old)
 
 
-def dose(before, arm, tag, oxygen, *, samples=None, tgt=1.0, carrier=1.0, rtol=2e-7, method="BDF"):
+def dose(
+    before,
+    arm,
+    tag,
+    oxygen,
+    *,
+    samples=None,
+    tgt=1.0,
+    carrier=1.0,
+    q_nM=300.0,
+    rtol=2e-7,
+    method="BDF",
+):
     c = before.cell
     age = float(before.times[-1])
     times = samples or tuple(t for t in SAMPLES if arm == "a" or t <= 24.0)
@@ -56,7 +68,7 @@ def dose(before, arm, tag, oxygen, *, samples=None, tgt=1.0, carrier=1.0, rtol=2
         [age + t for t in times],
         condition=u,
         renew_carbon=arm == "a",
-        add_q_nM=300.0,
+        add_q_nM=q_nM,
         rtol=rtol,
         method=method,
     )
