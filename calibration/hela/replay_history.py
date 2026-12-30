@@ -156,3 +156,97 @@ def limitation(run, tag):
                 uncertainty="Source SD" if study == "levy" else "Reading range",
                 caption=detail[study],
             )
+
+
+def carrier(run, tag):
+    """Use the same two forms, matched knockout and WT dose schedule for every law."""
+    from itertools import groupby
+    from . import q_surface as q, q_recovery as recovery
+    from .ledger import subset
+
+    run.source(
+        "data/zhang/measurements",
+        "data/transport/s9_apb",
+        "data/transport/s9_lcms",
+        "data/transport/s10_apb",
+        "data/transport/s10_lcms",
+        "q_surface/points",
+        "q_recovery/points",
+    )
+    law = "constant" if tag == "shared" else tag
+    z, records, timing = q.trial(law, rtol=run.rtol)
+    wild = {
+        (r["form"], r["dose_nM"]): r for r in z if r["study"] == "burtnyak" and r["time_h"] == 48
+    }
+    by, contrast = recovery.protocols(law, wild=wild, rtol=run.rtol)
+    for key, block in groupby(z, key=lambda r: (r["study"], r["form"], r["dose_nM"])):
+        run.balance(f"{key[0]} · {key[1]} · {key[2]} nM", list(block))
+    for (form, d, g), v in by.items():
+        if g == recovery.KO:
+            run.balance(f"KO · {form} · {d} nM · 48 h", [v])
+
+    def index(r):
+        return r["form"], float(r["dose_nM"]), float(r["time_h"]), r["readout"]
+
+    reference = {index(r): r["predicted"] for r in subset("q_surface/points", scenario="constant")}
+    groups = {k: [] for k in ("pulse", "asn", "gel", "medium", "cytosol")}
+    for r in records:
+        key = r["category"]
+        form, d, t, name = index(r)
+        if key == "pulse":
+            series = f"{name.removeprefix('fraction_')} · {d:g} nM"
+            x, label = t, f"{t:g} h"
+        else:
+            species = name.split("_")[1]
+            series = f"{form} supplied · {species}"
+            x, label = d, f"{d:g} nM"
+        v = point(series, x, label, r["observed"], r["predicted"], reference[index(r)])
+        groups[key].append(v)
+        if key == "pulse" and d == 10 and name == "fraction_Asn":
+            groups["asn"].append(v)
+    for key, pts in groups.items():
+        early = key in ("pulse", "asn")
+        run.measure(
+            "surface_" + key,
+            pts,
+            plot="line" if early else "dot",
+            axis="Hours after q addition" if early else "Starting dose (nM)",
+            caption="All measured starts are inputs. Only post-dose samples appear here."
+            if early
+            else "Wild type at 48 h. Lowercase q denotes the base and uppercase Q the nucleoside. Select an analyte to see each dose series.",
+        )
+    run.scores["surface_pulse"]["crossings"] = [
+        dict(
+            label=f"{r['gene']} · {r['dose_nM']:g} nM",
+            observed_h=r["observed_h"],
+            predicted_h=r["predicted_h"],
+            error_h=r["error_h"],
+        )
+        for r in timing
+    ]
+    ref = {
+        (r["form"], float(r["dose_nM"])): r
+        for r in subset("q_recovery/points", scenario="constant", cells0="543243.1955")
+    }
+    for form, code in (("q", "base"), ("Q", "nucleoside")):
+        for label, name in (("ratio", "ratio"), ("cytosol", "cyt_difference_pmol")):
+            pts = []
+            for r in contrast:
+                if r["form"] != form or r["observed_" + name] is None:
+                    continue
+                d = r["dose_nM"]
+                pts.append(
+                    point(
+                        f"{form} supplied",
+                        d,
+                        f"{d:g} nM",
+                        r["observed_" + name],
+                        r["predicted_" + name],
+                        ref[form, d]["predicted_" + name],
+                    )
+                )
+            run.measure(
+                f"recovery_{code}_{label}",
+                pts,
+                caption="Same dose and molecular species in both genotypes. The knockout retains low-affinity base transport.",
+            )

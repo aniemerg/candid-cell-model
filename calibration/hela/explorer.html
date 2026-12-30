@@ -95,7 +95,15 @@ dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(
 @media(max-width:1060px){.workspace{grid-template-columns:minmax(355px,.89fr) minmax(0,1.3fr)}nav button{padding-inline:9px}#counts{gap:12px}#counts div{padding-left:10px}.tools{grid-template-columns:1fr 1fr}#only{grid-column:1/-1;padding:4px}#list{max-height:calc(100vh - 305px)}}
 @media(max-width:835px){.workspace{grid-template-columns:1fr;padding-top:13px;gap:10px}aside{position:static}.top{gap:13px;padding:16px 0 9px}#counts{display:none}.brand span{display:none}#mobile{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}#mobile button{background:var(--ink);color:white}aside:not(.open){display:none}#list{max-height:49vh}#detail{padding:16px}.summary .reading{font-size:23px}h2{font-size:27px}.tools{grid-template-columns:1fr 1fr auto}#only{grid-column:auto;padding:5px}.buttons{gap:6px}nav button{padding:10px 9px;font-size:13px}#plot svg{font-size:10.5px}.chartTools{gap:8px}.summary{gap:6px}.summary>div+div{padding-left:9px}.chartTools select{font-size:13px}.kicker{font-size:10px}.legend{gap:10px}.top p{font-size:13px}}
 @media(max-width:480px){header{flex-wrap:nowrap}.brand{font-size:10px;letter-spacing:.08em;gap:6px}.buttons button{font-size:12px;padding:5px 7px}.buttons{flex-wrap:nowrap}#detail{padding:13px}.summary .reading{font-size:20px}.summary .label{font-size:11px}.item{padding-inline:6px}.item .name{font-size:13px}.tablehead,.item{grid-template-columns:minmax(0,1fr) 56px 60px}.value{font-size:11px}.tools select{padding-inline:4px}.legend{font-size:11.5px}.stage{font-size:11.5px}h1{font-size:32px}}
-@media print{header,aside,nav,#mobile,.mode,footer,.buttons{display:none}main{padding:0}#detail{border:0;padding:0}.workspace{display:block}body{background:white}#plot svg{max-height:250px}details:not([open]){display:none}}
+#views:not([hidden]){display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;margin:0 0 11px}
+#views button{font-size:13px;font-weight:550;white-space:nowrap;padding:6px 11px;background:transparent}
+#views [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#viewDesc{font-size:13px;color:var(--muted);max-width:735px}
+body.shared #only,body.shared .sideNote{display:none}
+body.shared .tools{grid-template-columns:1fr 1fr}
+body.dual #list{max-height:max(345px,calc(100vh - 444px))}
+@media(max-width:835px){body.dual #list{max-height:49vh}#views:not([hidden]){margin-top:3px;margin-bottom:5px}#views button{font-size:12px;padding:6px 10px}#viewDesc{font-size:12px}}
+@media print{header,aside,nav,#mobile,.mode,footer,.buttons,#views{display:none}main{padding:0}#detail{border:0;padding:0}.workspace{display:block}body{background:white}#plot svg{max-height:250px}details:not([open]){display:none}}
 </style>
 </head>
 
@@ -114,6 +122,10 @@ dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(
 <p>Lower error is better. Compare models within each experiment. Several scores share data.</p></div>
 <div id="counts"></div>
 </div>
+<div id="views" hidden>
+<div class="segment" role="group" aria-label="Comparison type"><button id="switchAll">All experiments</button><button id="switchShared">One shared cell</button></div>
+<p id="viewDesc"></p>
+</div>
 <nav id="domains" aria-label="Biological process"></nav>
 <div class="workspace">
 <div id="mobile"><button id="browse" aria-controls="catalog" aria-expanded="false">Browse measurements</button><span id="mobileCount"></span></div>
@@ -127,7 +139,7 @@ dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(
 <select id="change" aria-label="Error direction"><option value="">All changes</option><option value="better">Lower error</option><option value="worse">Higher error</option><option value="same">Near tie</option></select>
 <button id="only" aria-pressed="false" title="Show only scores with matched simulated observations">Rerun only</button>
 </div>
-<div class="tablehead"><span id="total" aria-live="polite"></span><span>Reference</span><span>Model</span></div>
+<div class="tablehead"><span id="total" aria-live="polite"></span><span id="oldhead">Reference</span><span id="newhead">Model</span></div>
 <div id="list" aria-label="Results"></div>
 <p class="sideNote"><span class="runDot"></span> Rerun with individual measurements. Other rows show recorded comparisons.</p>
 </aside>
@@ -146,6 +158,7 @@ dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(
 </dl>
 <p>MAE is the mean absolute error. For log₂ ratios a one-unit error is a factor of two in either direction. The count is the number of scored items in the stated comparison. Time points, genes and alternative summaries often share data. They cannot be counted as independent replicates.</p>
 <p>Green dots identify simulations included in this file. An alternative simulation changes the model column while retaining the earlier score in the detail. The selected parameters can vary by assay. There is no single combined score.</p>
+<p id="pairHelp" hidden>In the shared-cell view, the reference is the study-specific simulation for each row. The candidate uses the same cell parameters across assays. Initial observations, cell numbers, treatments and medium can differ by protocol. Only identical observations and scoring rules are paired. The evidence stage describes the original comparison. This cross-study comparison is retrospective.</p>
 <p>Differences smaller than 0.5% of the larger error are grouped as near ties for browsing. This is a display convention. It says nothing about statistical significance. Error bars have the meaning stated on each plot.</p>
 <p id="versions" class="caption"></p>
 </dialog>
@@ -154,7 +167,14 @@ dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(
 <script>
 "use strict";
 const el = id => document.getElementById(id);
-const {rows,run,domains,stages,status:runStatus} = JSON.parse(el("payload").textContent);
+const full = JSON.parse(el("payload").textContent);
+const {domains,stages,status:runStatus,paired} = full;
+const hasShared = () => !!paired && location.hash.startsWith("#shared/");
+const usePair = hasShared();
+const {rows,run}=usePair?paired:full;
+const keyHash = () => location.hash.slice(usePair ? 8 : 1);
+const urlKey = (key,shared=usePair) => "#" + (shared?"shared/":"") + key;
+const modelLabel = usePair?"Shared":"Model", refLabel = usePair?"Study":"Reference";
 const e = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const unique = xs => Array.from(new Set(xs));
 const fm = (v,n=3) => {
@@ -169,12 +189,29 @@ const current = r => run.scores[r.key]?.current ?? r.new;
 const direction = r => Math.abs(current(r)-r.old)<=Math.max(1e-12,.005*Math.max(current(r),r.old))?"same":current(r)<r.old?"better":"worse";
 const keys = Object.fromEntries(rows.map(r=>[r.key,r]));
 const defaultKey = rows.find(r=>r.key==="asn_low" && run.scores[r.key])?.key || Object.keys(run.scores)[0] || rows[0].key;
-let picked = keys[location.hash.slice(1)]?.key || defaultKey, domain="", only=false, visible=[], series="", mode="values";
+let picked = keys[keyHash()]?.key || defaultKey, domain="", only=false, visible=[], series="", mode="values";
 const mobile = matchMedia("(max-width:835px)");
 const corpus = new Map(rows.map(r=>[r.key,[...Object.values(r),run.scores[r.key]?.assay,
   ...(run.scores[r.key]?.points || []).map(p=>p.series+" "+p.label)].join(" ").toLowerCase()]));
 const count = (v,label) => '<div><strong>'+v+'</strong>'+label+'</div>';
-el("counts").innerHTML=count(rows.length,"comparisons")+count(Object.keys(run.scores).length,"rerun scores")+count(unique(rows.map(r=>r.url)).length,"source links");
+el("counts").innerHTML=count(rows.length,usePair?"matched scores":"comparisons")+(usePair?count(run.jobs.length,"shared assays"):count(Object.keys(run.scores).length,"rerun scores"))+count(unique(rows.map(r=>r.url)).length,"source links");
+if(paired){
+  document.body.classList.add("dual");
+  document.body.classList.toggle("shared",usePair);
+  el("pairHelp").hidden=el("views").hidden=false;
+  el("viewDesc").textContent=usePair?"Same kinetics across studies. Compare with each study’s model on identical observations.":"Study-specific comparisons and earlier results. Green dots mark rerun scores.";
+  el("oldhead").textContent=refLabel;
+  el("newhead").textContent=modelLabel;
+  for(const [id,choice] of [["switchAll",false],["switchShared",true]]){
+    const b=el(id);b.setAttribute("aria-pressed",String(choice===usePair));
+    b.onclick=()=>{
+      if(choice===usePair)return;
+      const target=choice&&!paired.run.scores[picked]?"asn_low":picked;
+      location.hash=urlKey(target,choice);
+    };
+  }
+}
+if(!paired && run.jobs.length && run.jobs.every(j=>j.scenario==="shared"))only=true;
 el("runinfo").textContent=runStatus+" · "+run.jobs.length+" assays · relative tolerance "+run.rtol;
 el("versions").textContent=Object.entries(run.versions).map(([k,v])=>k+" "+v).join(" · ")+" · input fingerprint "+run.signature.slice(0,16);
 el("guide").onclick=()=>el("help").showModal();
@@ -211,7 +248,7 @@ function filter(reset=false){
       && (!el("stage").value||r.stage===el("stage").value)
       && (!el("change").value||direction(r)===el("change").value)
       && terms.every(t=>corpus.get(r.key).includes(t)));
-  const featured=["asn_low","q_joint4","s3_occupancy","stock_delivered","pgk_transfer","pi_transfer","protein_oxygen","singh_ratio","viable_counts"];
+  const featured=["asn_low","q_joint4","singh_ratio","protein_oxygen","pi_transfer","viable_counts","surface_asn","recovery_base_ratio","fresh_base_7","support_ratio","s3_occupancy","stock_delivered","pgk_transfer","history_five","oxygen_lactate"];
   const rank=r=>!run.scores[r.key]?100:featured.includes(r.key)?featured.indexOf(r.key):50;
   visible.sort((a,b)=>rank(a)-rank(b));
   if(visible.length && !visible.some(r=>r.key===picked)){picked=visible[0].key;series="";mode="values"}
@@ -245,14 +282,14 @@ function save(rows,name){
   a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-el("download").onclick=()=>save(visible.map(r=>({...r,assay:run.scores[r.key]?.assay,scenario:run.scores[r.key]?.scenario,rerun:run.scores[r.key]?.current,displayed_error:current(r),displayed_minus_reference:current(r)-r.old})),"HeLa-comparisons.csv");
+el("download").onclick=()=>save(visible.map(r=>({...r,assay:run.scores[r.key]?.assay,scenario:run.scores[r.key]?.scenario,rerun:run.scores[r.key]?.current,displayed_error:current(r),displayed_minus_reference:current(r)-r.old})),usePair?"HeLa-shared-vs-study.csv":"HeLa-comparisons.csv");
 
 function show(){
   if(!visible.length){el("detail").innerHTML='<p class="empty">Try another term or evidence stage.</p>';return}
   const r=keys[picked], v=run.scores[picked], value=current(r), d=direction(r);
-  if(location.hash.slice(1)!==picked)try{history.replaceState(null,"","#"+picked)}catch{}
+  if(keyHash()!==picked)try{history.replaceState(null,"",urlKey(picked))}catch{}
   const alternative=v && Math.abs(v.current-v.recorded)>2e-5*Math.max(1,v.recorded);
-  const model=alternative?v.scenario.replaceAll("_"," "):r.model;
+  const model=v?.scenario==="shared"?"Shared cell":alternative?v.scenario.replaceAll("_"," "):r.model;
   function reading(title,val,name,cls=""){
     return '<div><span class="label">'+title+'</span><span class="reading '+cls+'">'+val+'</span><span class="label">'+e(name)+'</span></div>';
   }
@@ -263,6 +300,17 @@ function show(){
     const max=Math.max(...z.map(a=>a[1]),1e-14);
     return '<div class="compare">'+z.map(([label,x,c])=>'<div class="barrow"><span>'+e(label)+'</span><div class="track"><i style="width:'+100*x/max+'%;background:'+c+'"></i></div><span class="value">'+fm(x,4)+'</span></div>').join("")+'</div>';
   }
+  function influence(){
+    const z=run.sensitivity?.[r.key]; if(!z)return "";
+    const item=(title,lo,hi)=>lo==null?"":'<p><b>'+title+'</b> &nbsp; '+signed(lo,4)+' to '+signed(hi,4)+' '+e(r.unit)+(lo<0&&hi>0?" · Ranking can reverse":"")+'</p>';
+    const ranges=item("Omit one scored item",z.omit_point_min,z.omit_point_max)
+      +item("Omit one series",z.omit_series_min,z.omit_series_max)
+      +item("Vary figure readings",z.reading_min,z.reading_max);
+    return '<details><summary>Sensitivity of this comparison</summary><div class="detailsBody"><p>Absolute error fell on '+z.absolute_improvements+' of '+z.n+' scored items and rose on '+z.absolute_deteriorations+'. Items can share a source or denominator.</p>'+
+      (ranges?'<p>Each range gives the change in mean absolute error ('+modelLabel.toLowerCase()+' minus '+refLabel.toLowerCase()+') without refitting. A negative value favors the '+modelLabel.toLowerCase()+' result.</p>'+ranges:'<p>One scored item gives no omission range.</p>')+
+      (z.reading_min==null?"":'<p>For each marker, both predictions use the same point within its reading range. This is a worst-case envelope for reading the figure.</p>')+
+      '<p>These comparisons do not estimate biological uncertainty or statistical significance.</p></div></details>';
+  }
   const note=v?'<span class="runDot"></span> '+e(runStatus)+' · '+e(v.assay)+' / '+e(v.scenario.replaceAll("_"," ")):'Recorded comparison';
   const details=v?'<div class="chartTools"><div id="seriesBox"></div><div class="segment"><button class="mode" id="values">Values</button><button class="mode" id="errors">Residuals</button></div></div><div id="legend" class="legend"></div><figure><div id="plot"></div><div id="probe"></div><figcaption class="chartNote" id="caption"></figcaption></figure>':bars();
   const rival=r.rival?'<p class="byline">Additional comparison · '+e(r.rival)+' <b>'+fm(r.simple,4)+'</b> '+e(r.unit)+'</p>':"";
@@ -270,19 +318,20 @@ function show(){
   const lines=r.command.split(" ").map(s=>s+".py").join(", ");
   const files=r.evidence.split(" | ").map(s=>'<code>'+e(s)+'</code>').join("<br>");
   const scenario=run.jobs.find(j=>j.assay===v?.assay)?.scenario;
-  const cmd=v?'<pre>PYTHONPATH=src:. python -B -m calibration.hela --live '+e(v.assay)+' --set '+e(v.assay+'='+scenario)+' --rtol '+run.rtol+'</pre>':"";
+  const flags = usePair ? "--compare" : scenario==="shared"?"--shared "+v.assay:v?"--live "+v.assay+" --set "+v.assay+"="+scenario:"";
+  const cmd=v?'<pre>PYTHONPATH=src:. python -B -m calibration.hela '+e(flags)+' --rtol '+run.rtol+'</pre>':"";
   el("detail").innerHTML=
     '<div class="line"><span class="kicker">'+e(r.domain)+'</span><span class="stage" data-type="'+e(r.stage)+'">'+e(r.stage)+'</span></div>'+
     '<h2>'+e(r.endpoint)+'</h2><div class="byline"><a rel="noopener noreferrer" target="_blank" href="'+e(r.url)+'">'+e(r.source)+' ↗</a> &nbsp;·&nbsp; '+e(r.statistic)+' in '+e(r.unit)+' &nbsp;·&nbsp; '+r.n+' scored</div>'+
-    '<div class="summary">'+reading("Reference",fm(r.old,4),r.reference)+reading("Model",fm(value,4),model,"model")+reading("Difference",signed(value-r.old),d==="better"?"Lower error":d==="worse"?"Higher error":"Near tie",d)+'</div>'+
-    details+'<section class="context"><h3>What this measures</h3><p>'+e(r.note)+'</p>'+rival+earlier+'</section>'+
+    '<div class="summary">'+reading(refLabel,fm(r.old,4),r.reference)+reading(modelLabel,fm(value,4),model,"model")+reading("Difference",signed(value-r.old),d==="better"?"Lower error":d==="worse"?"Higher error":"Near tie",d)+'</div>'+
+    details+'<section class="context"><h3>'+(usePair?"Original study comparison":"What this measures")+'</h3><p>'+e(r.note)+'</p>'+rival+earlier+'</section>'+
     (v?'<details><summary>Individual observations and errors</summary><div id="raw" class="detailsBody"></div></details>':"")+
-    '<details><summary>Source and calculation</summary><div class="detailsBody"><p>'+note+'</p>'+
+    influence()+'<details><summary>Source and calculation</summary><div class="detailsBody"><p>'+note+'</p>'+
     '<p><a target="_blank" rel="noopener noreferrer" href="'+e(r.url)+'">'+e(r.url)+'</a></p><p>Comparison <code>'+e(r.key)+'</code> · '+e(lines)+'</p><p>'+files+'</p>'+cmd+
     (v?'<p>Mean signed error '+signed(v.bias,4)+' · largest absolute error '+fm(v.worst,4)+' '+e(r.unit)+'. The full comparison includes all series.</p>'+bars():"")+'</div></details>';
   if(!v)return;
   const groups=unique(v.points.map(p=>p.series));
-  if(!groups.includes(series))series=(picked==="q_joint4"&&groups.includes("Asn · 10 nM"))?"Asn · 10 nM":groups[0];
+  if(!groups.includes(series))series=(["q_joint4","surface_pulse"].includes(picked)&&groups.includes("Asn · 10 nM"))?"Asn · 10 nM":groups[0];
   if(groups.length>1){
     const select=document.createElement("select");select.id="series";select.setAttribute("aria-label","Displayed series");
     for(const name of groups)select.add(new Option(name,name));
@@ -303,7 +352,7 @@ function draw(){
   const uncertainty=!resid&&z.some(p=>p.halfwidth!==null);
   const obs=resid?"":scatter?'<span><i class="sym guide"></i>Agreement</span>':'<span><i class="sym obs"></i>Measured</span>';
   const markers=scatter || dots || ranked;
-  el("legend").innerHTML=obs+'<span><i class="sym '+(markers?"keydot":"")+'"></i>Model</span><span><i class="sym '+(markers?"opendo":"ref")+'"></i>Reference</span>'+
+  el("legend").innerHTML=obs+'<span><i class="sym '+(markers?"keydot":"")+'"></i>'+modelLabel+'</span><span><i class="sym '+(markers?"opendo":"ref")+'"></i>'+refLabel+'</span>'+
       (uncertainty?'<span><i class="sym err"></i>'+e(v.uncertainty||"Reading range")+'</span>':"");
   for (const id of ["values","errors"])el(id).setAttribute("aria-pressed",String(mode===id));
   const W=Math.max(240,Math.round(plot.getBoundingClientRect().width)), small=W<440;
@@ -408,7 +457,7 @@ function draw(){
   plot.innerHTML=svg+'</svg>';
   function probe(i,highlight=true){
     const p=z[i], x=px(i);
-    el("probe").innerHTML='<strong>'+e(p.label)+(p.use?"":" · input")+'</strong><span>Measured '+fm(p.observed,4)+(p.halfwidth!==null?" ± "+fm(p.halfwidth):"")+'</span><span class="model">Model '+fm(p.predicted,4)+'</span><span class="reference">Ref. '+fm(p.reference,4)+'</span>'+(resid?'<span>Residual '+signed(p.error,4)+'</span>':"");
+    el("probe").innerHTML='<strong>'+e(p.label)+(p.use?"":" · input")+'</strong><span>Measured '+fm(p.observed,4)+(p.halfwidth!==null?" ± "+fm(p.halfwidth):"")+'</span><span class="model">'+modelLabel+' '+fm(p.predicted,4)+'</span><span class="reference">'+(usePair?"Study":"Ref.")+' '+fm(p.reference,4)+'</span>'+(resid?'<span>Residual '+signed(p.error,4)+'</span>':"");
     const h=el("hair");h.setAttribute("x1",x);h.setAttribute("x2",x);h.setAttribute("visibility",highlight&&!scatter?"visible":"hidden");
     const m=el("hot");m.setAttribute("cx",x+pad);m.setAttribute("cy",y(predicted(p)));m.setAttribute("visibility",highlight?"visible":"hidden");
   }
@@ -426,16 +475,16 @@ function draw(){
   const average=active.length?active.reduce((s,p)=>s+Math.abs(p.error),0)/active.length:undefined;
   const crossing=v.crossings?.find(p=>p.label===series);
   const crossingTime=t=>t==null?"not reached":fm(t)+" h";
-  const cross=crossing?' Time to 50% by interpolation · measured '+crossingTime(crossing.observed_h)+', model '+crossingTime(crossing.predicted_h)+'.':"";
+  const cross=crossing?' Time to 50% by interpolation · measured '+crossingTime(crossing.observed_h)+(usePair?", study "+crossingTime(crossing.reference_h):"")+', '+modelLabel.toLowerCase()+' '+crossingTime(crossing.predicted_h)+'.':"";
   const summary=(v.points.length>z.length?'Showing '+active.length+' of '+v.n+' scored. Series MAE '+fm(average,4)+' '+r.unit+'. ':"");
   el("caption").textContent=summary+(resid?"Signed errors use "+raw+". Zero means agreement. ":v.caption)+cross;
-  el("raw").innerHTML='<p>'+e(series)+' · '+e(v.unit)+'. Signed error in '+e(r.unit)+' uses '+e(raw)+'.</p><div class="twrap"><table><thead><tr><th>Item</th><th>Measured</th><th>Model</th><th>Reference</th><th>Error</th></tr></thead><tbody>'+
+  el("raw").innerHTML='<p>'+e(series)+' · '+e(v.unit)+'. Signed error in '+e(r.unit)+' uses '+e(raw)+'.</p><div class="twrap"><table><thead><tr><th>Item</th><th>Measured</th><th>'+modelLabel+'</th><th>'+refLabel+'</th><th>Error</th></tr></thead><tbody>'+
     z.map((p,i)=>'<tr><td>'+(dots?i+1+". ":"")+e(p.label)+'</td><td>'+fm(p.observed,5)+(p.halfwidth===null?"":" ± "+fm(p.halfwidth))+'</td><td>'+fm(p.predicted,5)+'</td><td>'+fm(p.reference,5)+'</td><td>'+(p.use?signed(p.error,4):"Input")+'</td></tr>').join("")+'</tbody></table></div><button id="pointcsv">All series ↓</button>';
-  el("pointcsv").onclick=()=>save(v.points.map(p=>({key:picked,unit:v.unit,error_unit:r.unit,...p})),picked+"-observations.csv");
+  el("pointcsv").onclick=()=>save(v.points.map(p=>({key:picked,model:v.scenario,reference_model:r.reference,unit:v.unit,error_unit:r.unit,...p})),(usePair?"shared-":"")+picked+"-observations.csv");
 }
 let resizeTimer;
 window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,90)});
-window.addEventListener("hashchange",()=>{if(keys[location.hash.slice(1)]){picked=location.hash.slice(1);resetFilters();series="";mode="values";filter()}});
+window.addEventListener("hashchange",()=>{if(usePair!==hasShared()){location.reload();return}if(keys[keyHash()]){picked=keyHash();resetFilters();series="";mode="values";filter()}});
 filter();
 </script>
 </body>

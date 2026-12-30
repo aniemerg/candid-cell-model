@@ -4,12 +4,17 @@ import json
 from pathlib import Path
 from .measures import HERE
 from .ledger import DOMAINS, STAGES
+from .tools.sensitivity import evaluate
 
 
-def render(target, rows, data, status):
+def render(target, rows, data, status, paired=None):
+    def display(run):
+        return dict(run, sensitivity={k: evaluate(v) for k, v in run["scores"].items()})
+
     payload = {
         "rows": rows,
-        "run": data,
+        "run": display(data),
+        "paired": dict(paired, run=display(paired["run"])) if paired is not None else None,
         "status": status,
         "domains": DOMAINS,
         "stages": STAGES,

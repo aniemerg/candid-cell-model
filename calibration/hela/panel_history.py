@@ -172,3 +172,82 @@ def add(book):
             rival=(other, rival["mae"]),
             extra=("glucose_entry/metrics",),
         )
+
+    zg = "https://doi.org/10.1261/rna.075556.120"
+    bt = "https://doi.org/10.1073/pnas.2425364122"
+    for endpoint, title, note in (
+        (
+            "asn",
+            "Asn at 10 nM · surface activity",
+            "Nine post-dose measurements. These also contribute to the four-family comparison.",
+        ),
+        (
+            "pulse",
+            "Four tRNA families · surface activity",
+            "Each post-dose sample at 10 and 1000 nM counts once. Includes the original retrospective challenge.",
+        ),
+        (
+            "gel",
+            "Apparent His and Asn modification at 48 h",
+            "Apparent fractions from processed APB gels. Boundary values and band intensities are approximate.",
+        ),
+        (
+            "medium",
+            "Medium analytes at 48 h",
+            "Includes measured products. Weighting errors in pmol gives the largest doses considerable influence.",
+        ),
+        (
+            "cytosol",
+            "Cytosolic analytes at 48 h",
+            "Whole-well amounts of the indicated analytes. A missing peak has unknown amount.",
+        ),
+    ):
+        early = endpoint in ("asn", "pulse")
+        g = book.group(
+            Q,
+            "Zhang · S2" if early else "Burtnyak · S9–10",
+            zg if early else bt,
+            "q_surface/metrics",
+            "q_surface",
+        )
+        g.pair(
+            "surface_" + endpoint,
+            title,
+            DEVELOPMENT,
+            "fraction" if early or endpoint == "gel" else "pmol",
+            "scenario",
+            "constant",
+            "traffic",
+            note
+            + " Starting with the common cell, raise SLC35F2 transport per accessible chain by 75% and allow ligand-dependent removal from the surface. "
+            "The fixed fast alternative keeps the increase without redistribution. All outcomes were known.",
+            endpoint=endpoint,
+            form="q" if early else "all",
+            rival="fast",
+            labels=("Common cell", "Redistribution", "Fixed fast"),
+        )
+    g = book.group(Q, "Burtnyak · S9–10", bt, "q_recovery/metrics", "q_surface q_recovery")
+    for form, molecule in (("q", "Queuine"), ("Q", "Queuosine")):
+        for k in ("ratio", "cytosol"):
+            medium = k == "ratio"
+            g.pair(
+                f"recovery_{'base' if form == 'q' else 'nucleoside'}_{k}",
+                molecule + (" in medium · WT / KO" if medium else " in cytosol · WT − KO"),
+                DEVELOPMENT,
+                "ratio" if medium else "pmol",
+                "scenario",
+                "constant",
+                "traffic",
+                (
+                    "A common recovery multiplier cancels in the medium ratio. A genotype-specific loss would remain. "
+                    if medium
+                    else "Subtract the observed SLC35F2 knockout amount from WT. The model allows residual q entry but misses the small positive Q signal in the knockout. "
+                )
+                + "Match the supplied form and initial dose after 48 h in 2 mL. Cell counts are assumed equal at seeding. Only marked pairs enter. "
+                "The weaker alternative halves the extra internalization rate.",
+                initial_cells="543243.1955",
+                endpoint=k,
+                form=form,
+                rival="weaker",
+                labels=("Common cell", "Redistribution", "Half redistribution"),
+            )

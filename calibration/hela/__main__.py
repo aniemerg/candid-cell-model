@@ -7,12 +7,13 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 from .ledger import Ledger
-from .measures import HERE, digest
+from .measures import HERE, digest, write
 from . import replay
 
 # Each first scenario reproduces the recorded model for the named assay.
 # There is no assumption that one preparation wins on all endpoints.
 SCENARIOS = {
+    "carrier": ("history", "traffic constant fast weaker stronger feedback slow"),
     "pulse": ("q", "finite renewal finite_export"),
     "fresh": ("history", "joint constant carrier exchange one_hour two_hours slow fast intact"),
     "conditioning": ("history", "matched utilization measured conditioned"),
@@ -57,6 +58,7 @@ SCENARIOS = {
 # Do not change the order or meaning of the primary scenario in each.
 SHARED = (
     "pulse",
+    "carrier",
     "s3",
     "expression",
     "matrix",
@@ -91,6 +93,11 @@ def parse(argv=None):
         "--output", type=Path, help="Destination, defaults to a fresh temporary directory"
     )
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--compare",
+        action="store_true",
+        help="Rerun the full study-specific suite and the shared cell, then align identical observations",
+    )
     mode.add_argument(
         "--shared",
         nargs="*",
@@ -130,6 +137,10 @@ def parse(argv=None):
         for job, (_, values) in SCENARIOS.items():
             print(f"{job:14s} {values}")
         return
+    if a.compare:
+        if a.set:
+            p.error("--compare uses the recorded study scenarios")
+        a.live = []
     if a.shared is not None:
         if a.set:
             p.error("--set is for assay-specific replays. --shared fixes the model.")
@@ -160,6 +171,25 @@ def parse(argv=None):
     return a
 
 
+def simulate(book, tasks, rtol):
+    result = replay.Replay(book, rtol)
+    for job, scenario in tasks.items():
+        family = SCENARIOS[job][0]
+        func = getattr(import_module(f"{__package__}.replay_{family}"), job)
+        result.run(job, func, scenario)
+    return result.serialize()
+
+
+def load(path):
+    data = json.loads(path.read_text())
+    if data["schema"] != 1:
+        raise ValueError("Unsupported replay schema")
+    altered = any(
+        not (HERE / f).is_file() or digest(HERE / f) != h for f, h in data["files"].items()
+    )
+    return data, altered or data["signature"] != replay.signature()
+
+
 def main(argv=None):
     a = parse(argv)
     if a is None:
@@ -167,24 +197,21 @@ def main(argv=None):
     book = register()
     target = a.output.resolve() if a.output else Path(mkdtemp(prefix="hela-comparison-"))
     target.mkdir(exist_ok=True, parents=True)
+    common = None
+    paired = None
     if a.tasks:
-        result = replay.Replay(book, a.rtol)
-        for job, scenario in a.tasks.items():
-            family = SCENARIOS[job][0]
-            func = getattr(import_module(f"{__package__}.replay_{family}"), job)
-            result.run(job, func, scenario)
-        data = result.serialize()
+        data = simulate(book, a.tasks, a.rtol)
+        if a.compare:
+            common = simulate(book, {k: "shared" for k in SHARED}, a.rtol)
         status = "Simulated"
     else:
         src = a.replay or HERE / "scorecard/replay.json"
-        data = json.loads(src.read_text())
+        data, changed = load(src)
+        if data.get("companion") == "shared/replay.json":
+            common, stale = load(src.parent / "shared/replay.json")
+            changed |= stale
         status = "Saved"
-        if data["schema"] != 1:
-            raise ValueError("Unsupported replay schema")
-        altered = [
-            f for f, h in data["files"].items() if not (HERE / f).is_file() or digest(HERE / f) != h
-        ]
-        if data["signature"] != replay.signature() or altered:
+        if changed:
             status = "Saved · code or data changed"
             print(
                 "Warning: this saved replay predates input or code changes. Use --live for new scores."
@@ -196,11 +223,44 @@ def main(argv=None):
                 f"A different endpoint was recorded for {k}. Supply a matching replay."
             )
     rows = book.export(target)
+    if common is not None:
+        comparison, paired = replay.pair(rows, data, common)
+        replay.export(target / "shared", common)
+        data["companion"] = "shared/replay.json"
+        write(target / "paired.csv", comparison)
+        write(
+            target / "paired_points.csv",
+            (
+                dict(
+                    key=k,
+                    assay=r["assay"],
+                    series=v["series"],
+                    label=v["label"],
+                    x=v["x"],
+                    use=v["use"],
+                    observed=v["observed"],
+                    halfwidth=v["halfwidth"],
+                    uncertainty=r["uncertainty"],
+                    unit=r["unit"],
+                    mode=r["mode"],
+                    study=v["reference"],
+                    shared=v["predicted"],
+                    study_error=v["reference_error"],
+                    shared_error=v["error"],
+                    absolute_error_change=abs(v["error"]) - abs(v["reference_error"])
+                    if v["use"]
+                    else None,
+                )
+                for k, r in paired["run"]["scores"].items()
+                for v in r["points"]
+            ),
+        )
+        print(f"Paired {len(comparison)} readouts across {len(common['jobs'])} shared assays.")
     replay.export(target, data)
     if not a.tables_only:
         from .dashboard import render
 
-        render(target, rows, data, status)
+        render(target, rows, data, status, paired)
     print(f"\n{len(rows)} comparisons from {len(set(r.url for r in book.rows))} source links.")
     print(f"{status} · {len(data['scores'])} matched scores across {len(data['jobs'])} assays.")
     for k, r in data["scores"].items():

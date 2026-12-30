@@ -52,7 +52,7 @@ def signature():
         [
             *(ROOT / "runs/hela").glob("*.py"),
             *(ROOT / "runs/hela").glob("*.json"),
-            *(p for p in HERE.glob("*.py") if p.name not in {"dashboard.py", "__main__.py"}),
+            *(p for p in HERE.glob("*.py") if p.name != "dashboard.py"),
             *(
                 p
                 for p in (HERE / "frozen").rglob("*")
@@ -205,3 +205,73 @@ def export(folder, data):
         write(folder / "crossings.csv", timings)
     if data["balances"]:
         write(folder / "balances.csv", data["balances"])
+
+
+def pair(rows, study, shared):
+    """Align two immutable replays, point by point, without refitting.
+
+    The paired display uses study-specific simulations as its reference.
+    A match requires the same measurements, scoring masks and units.
+    """
+    if study["signature"] != shared["signature"] or study["rtol"] != shared["rtol"]:
+        raise ValueError("Paired replays require the same code, observations and tolerance")
+    results, table, compare = [], [], {}
+    for row in rows:
+        k = row["key"]
+        if k not in shared["scores"]:
+            continue
+        a, b = study["scores"][k], shared["scores"][k]
+        if b["scenario"] != "shared" or a["scenario"] == "shared":
+            raise ValueError(f"Expected separate study and shared results for {k}")
+        for field in ("assay", "n", "mode", "unit", "plot", "axis"):
+            if a[field] != b[field]:
+                raise ValueError(f"Different {field} for {k}")
+        points = []
+        for x, y in zip(a["points"], b["points"], strict=True):
+            if any(
+                x[field] != y[field]
+                for field in ("series", "label", "x", "observed", "use", "halfwidth")
+            ):
+                raise ValueError(f"Cannot pair observations in {k}")
+            points.append(dict(y, reference=x["predicted"], reference_error=x["error"]))
+        old, new = a["current"], b["current"]
+        diff = new - old
+        compare[k] = dict(b, points=points, reference=old, recorded=new, change=0.0)
+        if a.get("crossings") or b.get("crossings"):
+            before = {t["label"]: t for t in a["crossings"]}
+            compare[k]["crossings"] = [
+                dict(t, reference_h=before[t["label"]]["predicted_h"]) for t in b["crossings"]
+            ]
+        results.append(
+            dict(
+                row,
+                reference=row["model"],
+                model="Shared cell",
+                old=old,
+                new=new,
+                change=diff,
+                rival="",
+                simple=None,
+            )
+        )
+        table.append(
+            dict(
+                key=k,
+                assay=b["assay"],
+                endpoint=row["endpoint"],
+                stage=row["stage"],
+                n=b["n"],
+                statistic=row["statistic"],
+                unit=row["unit"],
+                study_model=a["scenario"],
+                study_error=old,
+                shared_error=new,
+                shared_minus_study=diff,
+                study_bias=a["bias"],
+                shared_bias=b["bias"],
+                source=row["url"],
+            )
+        )
+    if set(shared["scores"]) != set(compare):
+        raise ValueError("A paired score was not registered")
+    return table, dict(rows=results, run=dict(shared, scores=compare))
