@@ -66,3 +66,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     carrier: 1 * U, synthase: 1 * U, outside: 0 * U, inside: 0 * U, apo: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=outside).named("bl_l03_slc25a32_outside_access"),
+)
