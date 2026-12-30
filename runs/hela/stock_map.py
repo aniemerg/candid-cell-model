@@ -25,6 +25,8 @@ from runs.contributions import (
     l10_glycogen as glycogen,
     l10_pygl as pygl,
     l10_gapdh as gap,
+    l10_phgdh as serine,
+    l10_pyruvate as pyruvate,
     l03_rars2 as matrix,
     l05_dtd1 as cyt,
     l06_qng1 as ng,
@@ -36,7 +38,7 @@ from runs.contributions import (
 from runs.nuclear_inventory import cell as inventory
 from runs.expression_inventory import cytosol
 from . import native as n
-from .cell import POS, BIO, _snapshot
+from .cell import POS, BIO, LOWER, _snapshot
 from .metabolism import I, complexes
 
 q = n.q
@@ -137,6 +139,19 @@ def amounts(cell, state):
                 ogc.active: totals[I["SLC25A11"]],
                 agc1.active: totals[I["SLC25A12"]],
                 agc2.active: totals[I["SLC25A13"]],
+            }
+        )
+    if cell.met is not None and cell.met.path is not None:
+        pools = cell.met.path.speciate(energy, state[LOWER])
+        cellular.update(
+            {
+                sugar.fbp: pools.fbp * fmol,
+                sugar.gap: pools.gap * fmol,
+                sugar.dhap: pools.dhap * fmol,
+                gap.bpg: pools.bpg * fmol,
+                gap.pg3: pools.pg3 * fmol,
+                serine.pg2: pools.pg2 * fmol,
+                pyruvate.pep: pools.pep * fmol,
             }
         )
     for i in range(4):

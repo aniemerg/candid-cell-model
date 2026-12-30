@@ -15,6 +15,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 from . import energetics as en
+from . import lower
 from .expression import GENES as ORIGINAL, OTHER, RIBOSOME, BASE_GROWTH
 from .redox import apparent_equilibrium
 
@@ -200,15 +201,17 @@ class Flux:
     external_pyruvate: float
     mct1: float
     mct4: float
+    lower_path: lower.Flux | None = None
 
     @property
     def net_atp(self):
         f = self.channel.base
-        return 4.0 * f.glycolysis - f.glucose_phosphorylation - self.pfk - self.store
+        formed = self.lower_path.ATP if self.lower_path is not None else 4.0 * f.glycolysis
+        return formed - f.glucose_phosphorylation - self.pfk - self.store
 
 
 class Model:
-    def __init__(self, p, channel, program, eligible, a4_reference):
+    def __init__(self, p, channel, program, eligible, a4_reference, pathway=None):
         self.p = p
         self.base = base = channel.base
         self.cell_pl = base.parameters.cell_pl
@@ -262,6 +265,7 @@ class Model:
         # cost, with lower glycolysis reduced by stored hexose. Infer
         # background ATP use once in the replete reference.
         self.background_adjustment = 4.0 * self.storage_ref / base.other_cyt_demand_ref
+        self.path = lower.Model(pathway, self) if pathway is not None else None
 
     def initial(self):
         z = np.zeros(len(STATE))
@@ -287,7 +291,7 @@ class Model:
             sites4,
         )
 
-    def rates(self, z, e, raw, protein, activity, a4, hk, oxygen, bath_l, bath_p):
+    def rates(self, z, e, raw, protein, activity, a4, hk, oxygen, bath_l, bath_p, path_state=None):
         """Apply each flux law to the states in this cell, in fmol/s."""
         p, ref = self.p, self.ref
         f = raw.base
@@ -339,6 +343,9 @@ class Model:
         # the next step is assumed. It prevents infinite phosphate trapping.
         v = g6 / self.g6
         primed = max(0.0, e.phosphorylated_glucose) / self.base.initial.phosphorylated_glucose
+        if self.path is not None:
+            forms = self.path.speciate(e, path_state)
+            primed = forms.fbp / self.base.initial.phosphorylated_glucose
         inhibit = (p.hk_product_ratio + 1.0) / (p.hk_product_ratio + v)
         hk_scale = hk * inhibit
         hk_rate = f.glucose_phosphorylation * hk_scale
@@ -367,19 +374,33 @@ class Model:
             * a_atp
             * (1.0 - starvation)
         )
-        # The lower pathway needs oxidized NAD, ADP and occupied enzyme.
-        aldolysis = p.lower_saturation * primed / (p.lower_saturation - 1.0 + primed)
-        gap = free / (GAPDH_NAD_K + free) * (GAPDH_NAD_K + p.nad_uM) / p.nad_uM
-        lower = (
-            self.pfk_ref
-            * aldolysis
-            * a_adp
-            * min(gap * relative[I["GAPDH"]], relative[I["PGK1"]], relative[I["PKM"]])
-        )
+        # GAPDH reaction extents create one NADH per triose. PGK and PK
+        # separately debit ADP when intermediate storage is enabled.
+        steps = None
+        if self.path is not None:
+            steps = self.path.flux(
+                forms,
+                e,
+                free,
+                reduced,
+                relative[I["GAPDH"]],
+                relative[I["PGK1"]],
+                relative[I["PKM"]],
+            )
+            lower_hexose = 0.5 * steps.gap
+        else:
+            aldolysis = p.lower_saturation * primed / (p.lower_saturation - 1.0 + primed)
+            gap = free / (GAPDH_NAD_K + free) * (GAPDH_NAD_K + p.nad_uM) / p.nad_uM
+            lower_hexose = (
+                self.pfk_ref
+                * aldolysis
+                * a_adp
+                * min(gap * relative[I["GAPDH"]], relative[I["PGK1"]], relative[I["PKM"]])
+            )
         updated = replace(
             f,
             glucose_phosphorylation=hk_rate,
-            glycolysis=lower,
+            glycolysis=lower_hexose,
             lactate=va + vb,
             pyruvate_biosynthesis=self.bio_ref * pyr_scale,
             oxygen_from_glucose=oxygen_carbon,
@@ -405,6 +426,7 @@ class Model:
             bath_p,
             mct1,
             mct4,
+            steps,
         )
 
 
@@ -417,12 +439,12 @@ def derivative(e, z, f, growth, cells):
     """
     h = f.channel.base
     de = np.asarray(en.channel_energy_derivative(e, f.channel))
-    correction = h.glucose_phosphorylation - f.pfk - f.store
+    correction = f.net_atp - h.glycolytic_atp_net
     de[0] += correction
     de[1] -= correction
     de[7] = f.pfk - h.glycolysis
     de[8] = (
-        2.0 * h.glycolysis
+        (2.0 * h.glycolysis if f.lower_path is None else f.lower_path.pk)
         - h.lactate
         - f.pyruvate_export
         - f.pyruvate_oxidation

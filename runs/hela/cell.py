@@ -23,6 +23,7 @@ from scipy.integrate import solve_ivp
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
+from . import lower
 from .metabolism import GENES, NAMES, I, N
 from .context import Context
 from .decoding import RATE_RATIO
@@ -67,7 +68,8 @@ AFTER = (
 )
 POS = {name: Q.stop + i for i, name in enumerate(AFTER)}
 BIO = slice(Q.stop + len(AFTER), Q.stop + len(AFTER) + len(met.STATE))
-SIZE = BIO.stop
+LOWER = slice(BIO.stop, BIO.stop + 2)
+SIZE = LOWER.stop
 
 # In the HeLa projection the measured effective catalytic assembly rate
 # of a single LDHA tetramer is not known. Adopt the structural rule from
@@ -145,6 +147,7 @@ class CellConfig:
         default_factory=lambda: en.EnergyParameters(pyruvate_reference_mM=0.06574382)
     )
     metabolism: met.Parameters | None = field(default_factory=met.Parameters)
+    lower_path: lower.Parameters | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -220,6 +223,8 @@ class Cell:
         self.frac_a4 = 4.0 * reference.ldha_reference / y.copies("LDHA")
         self.a4_eligible = self.frac_a4 * (1 + y.loss("LDHA") / LDHA_MATURATION_H)
         self.met = None
+        if config.lower_path is not None and config.metabolism is None:
+            raise ValueError("Lower glycolysis requires the redox and carbon pools")
         if config.metabolism is not None:
             model = self.energy.base
             state = replace(
@@ -228,7 +233,12 @@ class Cell:
             )
             self.energy = replace(self.energy, base=replace(model, initial=state))
             self.met = met.Model(
-                config.metabolism, self.energy, b, self.a4_eligible, reference.ldha_reference
+                config.metabolism,
+                self.energy,
+                b,
+                self.a4_eligible,
+                reference.ldha_reference,
+                config.lower_path,
             )
         self.k_surface = np.array([y.intrinsic(g) for g in ("SLC35F2", "SLC2A1")])
         self.f_surface = np.array([self.frac_q, self.frac_glc])
@@ -294,6 +304,10 @@ class Cell:
         z[POS["population"]] = 1.0
         if self.met is not None:
             z[BIO] = self.met.initial()
+            if self.met.path is not None:
+                # Treat the FBP coordinate as a hexose-equivalent pool.
+                z[ENERGY][7] = self.met.path.equivalent
+                z[LOWER] = self.met.path.initial()
         return z
 
     def assembly(self, totals, assembled, growth):
@@ -391,6 +405,7 @@ class Cell:
                 inputs.condition.oxygen_mM,
                 bl,
                 bp,
+                x[LOWER],
             )
             ef = revised.channel
             f = ef.base
@@ -457,6 +472,11 @@ class Cell:
         out[Q] = dz
         factor = 3.6 * cells  # fmol/cell/s to pmol/well/h
         out[BIO] = dbio
+        out[LOWER] = (
+            lower.derivative(x[LOWER], revised.lower_path, growth)
+            if revised is not None and revised.lower_path is not None
+            else 0.0
+        )
         out[Q.stop : BIO.start] = (
             *du,
             growth * pop,
@@ -466,7 +486,7 @@ class Cell:
             f.pyruvate_biosynthesis * factor,
             f.oxygen_from_glucose * factor,
             f.oxygen_from_reserve * factor,
-            growth * (_carbon(energy) + met.carbon(x[BIO])) * cells / 1000.0,
+            growth * (_carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum()) * cells / 1000.0,
             3600.0 * net_atp,
             3600.0 * f.mitochondrial_atp,
             3600.0 * 4 * f.residues_s / en.MOLECULES_PER_FMOL,
@@ -555,6 +575,22 @@ class Cell:
                 nadh_error_fmol=h_balance,
                 min_metabolites_fmol=min(*m[:4], self.met.total_nad - m[3]),
             )
+        if bio is not None and bio.lower_path is not None:
+            # e7 includes the rapidly equilibrating triose pool in units
+            # of hexose. It is already accounted in the terminal stock.
+            path = self.met.path
+            carbon += (
+                self.well.initial_cells * (path.triose + self.start[LOWER].sum())
+                - cells * x[LOWER].sum()
+            ) / 1000.0
+            forms = path.speciate(energy, x[LOWER])
+            extra.update(
+                **{name + "_fmol": v for name, v in vars(forms).items()},
+                GAPDH_fmol_h=3600.0 * bio.lower_path.gap,
+                PGK_fmol_h=3600.0 * bio.lower_path.pgk,
+                PK_fmol_h=3600.0 * bio.lower_path.pk,
+            )
+            extra["min_metabolites_fmol"] = min(extra["min_metabolites_fmol"], *x[LOWER])
         charge = (
             a["glycolytic_atp_fmol"]
             + a["oxidative_atp_fmol"]

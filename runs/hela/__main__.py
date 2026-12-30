@@ -10,6 +10,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, POS, s
 from .profile import load_profile
+from . import lower
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -115,6 +116,11 @@ def arguments(argv):
     p.add_argument(
         "--decoding", choices=("neutral", "historical", "sensitive", "eight", "empirical")
     )
+    p.add_argument(
+        "--lower",
+        action="store_true",
+        help="Track 1,3-BPG and phosphoglycerates with reversible GAPDH, PGK and PK kinetics",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -175,6 +181,8 @@ def setup(a):
     )
     cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
     cfg = preparation.configure(cfg, cells=a.cells)
+    if a.lower:
+        cfg = replace(cfg, lower_path=lower.Parameters())
     if pulse:
         cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
     if a.q_export is not None:
