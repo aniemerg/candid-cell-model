@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.1038/s42003-026-10272-2",
+  "role": "Untreated 6b initially reserved, now development.",
+  "correction": "The pre-release metadata called these FUCCI cells. Fig 6b is untreated HeLa, not the Fig 9 reporter experiment. The measured observable is object count percent.",
+  "note": "Object count percentages divided by own baseline. Four columns, statistical independence unspecified. Anchor excluded. Rates in h^-1, log2 errors on population ratios. Constant-growth and logistic approximations are fitted to mean log2 residuals using prior 24.67 h for the unrestricted logistic doubling. Fitted carrying amount in multiples of starting apparent abundance. It is not cells per cm\u00b2. Fits through each cutoff are retrospective temporal splits, with no 6c data."
+}

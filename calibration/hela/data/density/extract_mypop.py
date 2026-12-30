@@ -43,10 +43,10 @@ def extract(path):
             for column in ("B", "C", "D", "E"):
                 count = number(column + str(row))
                 rows.append(dict(time_h=time, source_column=column,
-                                 object_count=count if count is not None else ""))
+                                 object_count_percent=count if count is not None else ""))
     if not rows:
         raise ValueError("No Fig. 6b untreated time rows found")
-    with gzip.open(HERE / "hela_fucci_untreated.csv.gz", "wt", newline="") as out:
+    with gzip.open(HERE / "hela_untreated.csv.gz", "wt", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

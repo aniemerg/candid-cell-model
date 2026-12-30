@@ -7,18 +7,22 @@ provides numerical figure source data in Supplementary Data 2 at
 https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10272-2/MediaObjects/42003_2026_10272_MOESM4_ESM.xlsx
 The workbook is accessible. The Fig. 6 sheet contains a HeLa untreated
 series (Fig. 6b) and a WT/KO growth curve (Fig. 6c). Its time axes span
-0–72 h in 6 h steps. Only axis and text labels were inspected. Outcome
-cells have been withheld.
+0–72 h in 6 h steps. Fig. 6b untreated was released after the forecast was frozen. Fig. 6c
+WT/KO and the 3D chamber outcomes remain withheld.
 
-Fig. 6b uses HeLa with stable FUCCI reporters. The method describes 12-well
+Fig. 6b uses untreated HeLa. The method describes 12-well
 plates, quadruplicate samples, IncuCyte SX5 live-cell imaging and the
-AI Cell Health module's object counts and live/dead classification.
+AI Cell Health module's object counts and live/dead classification. The
+figure legend specifies object counts per image. The
+plotted y-axis is Object count (%), and every untreated column starts at
+100, consistent with normalization to its own baseline. Absolute counts
+cannot be recovered from these data.
 Acquisition is described at 2 h intervals for 72 h after transfection;
 the figure's time axis is sampled more coarsely. The untreated group is
 preferable to either transfected group for this comparison. Fig. 6c has
-WT and knockout labels, but its workbook header does not specify the
-vertical-axis units. Confirm the count definition before interpreting it
-as a cell count. General culture methods give DMEM with 10% FBS or EMEM
+WT and knockout labels and an Object count (%) axis. The article does
+not separately specify its measurement protocol. Its numeric outcomes
+remain withheld. General culture methods give DMEM with 10% FBS or EMEM
 with 10% heat-inactivated FBS, 37 °C and 5% CO₂. The text does not assign
 one of these media explicitly to HeLa in the general statement.
 
@@ -66,3 +70,7 @@ the uncertainty notation is retained as published. The corresponding
 doubling times at the central rates are 25.67 h and 18.24 h. These
 already-exposed values are development context. They are not a matched
 2D plate density-response experiment.
+
+The released file `hela_untreated.csv.gz` contains time_h,
+source_column and object_count_percent. The four source columns are kept
+separate. Source workbook SHA-256 is in `release.json`.
