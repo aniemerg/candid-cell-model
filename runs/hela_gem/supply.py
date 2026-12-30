@@ -144,6 +144,12 @@ class Supply:
     def __init__(self, enzymes, policy=Policy()):
         self.enzyme = e = enzymes
         self.policy = policy
+        # The host's fast Gln and Glu exchange and GLS can drain more
+        # than a full pool per 15 min after Gln withdrawal. Do not count
+        # that transient drain as an instantaneous absence of substrate.
+        # Give just the two pre-existing aqueous pools 3 min access.
+        self.release_h = np.full(len(AA), policy.buffer_h)
+        self.release_h[[Q, E]] = min(.05, policy.buffer_h)
         self.net = n = network()
         self.carrier_columns, self.carriers, self.km = [], [], []
         self.substrate = []
@@ -360,7 +366,7 @@ class Supply:
         """
         lin = self.constraints(d)
         available = np.maximum(0., lin.base + accessible(np.maximum(0., d.pools))
-                               / self.policy.buffer_h)
+                               / self.release_h)
         a = np.vstack((lin.cost, -lin.change, -self.net.nadph @ lin.B))
         b = np.concatenate((lin.limit, available, [0.]))
         growth = r.growth / d.request.growth if d.request.growth else 0.
@@ -392,7 +398,7 @@ class Supply:
         # invisible reduced cofactor import. Excess goes to an open boundary.
         change = np.vstack((lin.change, n.nadph @ lin.B))
         sources, sinks = np.maximum(change, 0.), np.maximum(-change, 0.)
-        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / p.buffer_h), 0.]
+        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h), 0.]
         bound = set()
         for _ in range(32):
             x[BIRTH] = min(x[BIRTH], birth_fraction(req, x[PROTEIN]))

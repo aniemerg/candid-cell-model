@@ -1,0 +1,135 @@
+"""Convert matched well extents to reaction, element and capacity tables."""
+import csv
+from dataclasses import asdict
+
+import numpy as np
+
+from runs.hela_gem.adapter import Adapter, shared_cell
+from runs.hela_gem.enzymes import ACTIVE_FRACTION, MULTIDOMAIN
+from runs.hela_gem.network import J, NAMES, formula
+from runs.hela_gem.report import write_csv, write_json
+from runs.hela_gem.residues import AA, MITO, members, MOLECULES_PER_FMOL
+
+
+def terminal_paths(path):
+    with path.open() as f:
+        rows = {r["arm"]: r for r in csv.DictReader(f)}
+    return {k: np.array([float(r[n]) for n in NAMES]) for k, r in rows.items()}
+
+
+def catalogue(n, e, extents):
+    """Gross throughput counts both directions on one common enzyme."""
+    group = {rid: g for g in e.groups for rid in g.reactions}
+    host = {"MAR05308": "host net Gln entry", "MAR05078": "host Gln reversal",
+            "MAR05101": "host fast Gln access", "MAR03892": "host GLS"}
+    for i, (rid, info) in enumerate(n.reactions.items()):
+        g = group.get(rid)
+        owner = host.get(rid, "GEM")
+        if rid == "MAR09737":
+            owner = "GEM overflow"
+        if rid == "MAR04002":
+            owner = "residual host AK1"
+        if rid == "MAR04926":
+            owner = "residual MPC"
+        if not g and owner == "GEM":
+            owner = "spontaneous" if rid == "MAR03820" else "open transport"
+        used = [f"{name} {v:+g}" for name, v in zip(NAMES, n.paths[i], strict=True) if v]
+        coefficients = n.s[:, i]
+        row = dict(reaction_id=rid, name=info["name"], owner=owner,
+                   compartments="".join(sorted({n.keys[j][-2] for j in np.flatnonzero(coefficients)})),
+                   gpr=info["symbols"], family=g.family if g else "",
+                   participating_paths=" | ".join(used),
+                   source_lower_mmol_gDW_h=info["lb"], source_upper_mmol_gDW_h=info["ub"])
+        for arm, v in extents.items():
+            row[arm + "_net_pmol"] = n.paths[i] @ v
+            row[arm + "_gross_pmol"] = abs(n.paths[i]) @ v
+        yield row
+
+
+def transfers(n, extents):
+    """All path endpoints, signed production before use at their boundaries."""
+    for i in np.flatnonzero(np.any(n.net, axis=1)):
+        key = n.keys[i]
+        molecule = n.molecules[n.names[i]]
+        counts = formula(molecule)
+        row = dict(metabolite=n.names[i], name=key, original_formula=molecule["formula"],
+                   carbon=counts.get("C", 0), nitrogen=counts.get("N", 0),
+                   phosphorus=counts.get("P", 0), charge=counts["charge"])
+        for arm, v in extents.items():
+            row[arm + "_made_minus_used_pmol"] = n.net[i] @ v
+        yield row
+
+
+def capacities(a, d):
+    """Groups and active amounts at the start of the matched fed window."""
+    for i, g in enumerate(a.enzymes.groups):
+        row = dict(family=g.family, rule=g.kind, selected="|".join(g.genes),
+                   unquantified="|".join(g.unquantified), reactions="|".join(g.reactions),
+                   assumed_competent_fraction=ACTIVE_FRACTION,
+                   capacity_rule="largest domain use" if g.family in MULTIDOMAIN else "summed usage",
+                   baseline_chains="|".join(f"{v:.6g}" for v in g.copies),
+                   turnover_s_inv="|".join(f"{v:g}" for v in g.turnover_s),
+                   active_at_8h=d["active"][g.family], gross_capacity_fmol_h=d["capacity"][g.family])
+        if g.family == "AK1":
+            row.update(turnover_s_inv="", capacity_rule="host Vmax less absolute net rate",
+                       assumed_competent_fraction="")
+        yield row
+
+
+def cohort_table(a):
+    b = a.cell.program
+    seen = members()
+    for i, name in enumerate((*b.names, MITO)):
+        m = [k for k in seen if k.cohort == name]
+        covered = a.composition.coverage.get(name, (0., 0.))
+        if name == MITO:
+            synthesis, loss = a.composition.mt
+            birth = b.mt_residues * (b.mt.intrinsic + b.c.growth)
+            retired = b.mt_residues * b.mt.intrinsic
+            mass = b.mt_mass
+            message = None
+        else:
+            synthesis, loss = a.composition.new[i], a.composition.lost[i]
+            birth = b.length[i] * b.budget_h[i]
+            retired = b.length[i] * b.chains[i] * b.intrinsic[i]
+            mass = b.mass[i]
+            message = a.nt_per_message[i] * MOLECULES_PER_FMOL
+        yield dict(cohort=name, accessions=len(m), sequence_matches=sum(k.counts is not None for k in m),
+                   reference_mass_pg=mass, template_nt=message,
+                   reference_synthesis_aa_h=birth, reference_retired_aa_h=retired,
+                   synthesis_coverage=covered[0], loss_coverage=covered[1],
+                   **{f"synthesis_{k}": v for k, v in zip(AA, synthesis, strict=True)},
+                   **{f"loss_{k}": v for k, v in zip(AA, loss, strict=True)})
+
+
+def ledgers(out, *, policy, interval, rtol, report):
+    """Derive tables from the matched arm extents without an extra simulation."""
+    import json
+    report("Projecting matched amounts onto reaction IDs and molecular formulas")
+    matched = out / "matched"
+    a = Adapter(shared_cell(), policy)
+    n = a.net
+    params = json.loads((matched / "parameters.json").read_text())
+    if params["policy"] != asdict(policy) or params["network"] != n.meta["revision"]:
+        raise ValueError("Produce matching arms before exporting the reference tables")
+    inputs = json.loads((matched / "boundary.json").read_text())["fed"]["inputs"]
+    terminal = terminal_paths(matched / "path_pmol.csv")
+    reactions = list(catalogue(n, a.enzymes, terminal))
+    write_csv(out / "reactions.csv", reactions)
+    write_csv(out / "path_endpoints.csv", transfers(n, terminal))
+    write_csv(out / "capacities.csv", capacities(a, inputs))
+    write_csv(out / "cohorts.csv", cohort_table(a))
+    totals = {k: np.abs(n.paths) @ v for k, v in terminal.items()}
+    active = np.max(np.array(list(totals.values())), axis=0)
+    # Below 10^-6 pmol/well = about 602,000 molecules per whole well.
+    counts = {k: int(np.sum(v > 1.e-6)) for k, v in totals.items()}
+    write_json(out / "coverage.json", dict(
+        original_shape=n.meta["original_shape"], selected_shape=n.s.shape,
+        active_above_1e6th_pmol=counts, union_active=int(np.sum(active > 1.e-6)),
+        selected_paths=len(NAMES), groups=len(a.enzymes.groups), elements=n.elements,
+        max_absolute_reaction_imbalance=np.max(abs(n.atoms @ n.s)),
+        max_absolute_path_imbalance=np.max(abs(n.atoms @ n.net)),
+        sign="Reaction flux follows source direction. Endpoint flux is formation minus depletion.",
+        precision="Unrounded in memory. Reconstructed well totals here use serialized path amounts.",
+        scope="Selected reactions including host boundaries, before sinks and polymerization.",
+    ))
