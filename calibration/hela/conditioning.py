@@ -1,7 +1,7 @@
 """Conditional 24 h metabolic history and an acute lactate challenge.
 
 Marín-Hernández et al., FEBS J 2014, doi:10.1111/febs.12864.
-Freeze before transcribing HeLa Table 4. Source prose already exposed
+Fixed before matching the full HeLa Table 4. Source prose already exposed
 an approximate 2.5-fold rise in glycolytic flux after severe limitation
 and a large glycogen drop (~80%). Treat this as retrospective, including
 the absolute values. Do not fit the challenge table.
@@ -176,7 +176,7 @@ def forecast(dest=LOCK):
         dict(
             source="https://doi.org/10.1111/febs.12864",
             prior="Methods, carrier activity in Table 1, glucose residual after 12 h, qualitative trend and approximate magnitudes (2.5-fold flux, ~80% glycogen drop) already known. "
-            "Same study. No HeLa Table 4 entries transcribed for model design. Measurement extractor exposed to the table. This is retrospective.",
+            "Correction to the original context at 07433e369: data/fuel already included the Table 4 glycogen and no-glucose flux values, and earlier sensitivity scenarios used the small store. Use all outcomes as retrospective development.",
             question="Can a concentration-dependent carrier explain metabolic memory after transfer to a common assay bath?",
             primary="matched",
             reference="utilization",
