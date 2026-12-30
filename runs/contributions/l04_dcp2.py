@@ -19,6 +19,7 @@ from runs import expression_sources
 from runs.clearance_inventory import cap, dcp2, xrn1
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
 from runs.contributions import l05_dtd1 as products
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -97,6 +98,9 @@ clearance = Exonuclease(epc=epc, epc_done=epc_done, vapa=vapa, vapa_done=vapa_do
                         cut_body=smg6_body, cut_cleared=smg6_cleared,
                         enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
 parts: tuple[Component, ...] = (
+    # Existing EDC4 docking owns the free DCP2 limit. Message-specific
+    # body capture also competes with turnover of free XRN1.
+    Access(pool=xrn1).named("xrn1_free_access"),
     decapping, clearance,
     *(part for enzyme in (dcp2, xrn1) for part in (
         synthesis(enzyme, 0.1 * U / T, source="Assume effective cytosolic enzyme supply."),

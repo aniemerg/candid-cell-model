@@ -69,7 +69,7 @@ class MessageArrival(Component):
 
 
 def message_path(gene: str, key: str, message: Stock, inactive: Stock, target: Quantity,
-                 start: dict[Stock, Quantity]) -> tuple[Component, tr.MessageDecay]:
+                 start: dict[Stock, Quantity]) -> tuple[Component, Component]:
     """Select one RNA source and match its nominal drive to the message hazard."""
     from runs.transcript_parameters import LOCI, RNA_LOSS
 
@@ -79,6 +79,10 @@ def message_path(gene: str, key: str, message: Stock, inactive: Stock, target: Q
         entry = locus(gene, key, message, loss * target, LOCI[gene], start)
     else:
         entry = MessageArrival(message=message, rate=loss * target).named(key + "entry")
+    from runs.decapping_targets import TARGETS
+    if gene in TARGETS:
+        from runs.message_clearance import clearance
+        return entry, clearance(gene, key, message, inactive, loss, TARGETS[gene], start)
     decay = tr.MessageDecay(
         message=message, inactive=inactive, shortening=loss,
     ).named(key + "decay")

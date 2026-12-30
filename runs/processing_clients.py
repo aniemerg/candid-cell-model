@@ -155,7 +155,7 @@ class LeaveWindow(Component):
 
 
 def translated_product(prefix: str, basal: Quantity, preexisting: bool, speed: Quantity,
-                       product: Stock) -> tuple[Component, tr.MessageDecay, tr.Translation, dict]:
+                       product: Stock) -> tuple[Component, Component, tr.Translation, dict]:
     """Make one protein by competition for the common cytosolic ribosomes."""
     message = cell.stock(cytosol, prefix + "mrna", U)
     inactive = cell.stock(cytosol, prefix + "inactive_mrna", U)
