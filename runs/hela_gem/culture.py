@@ -17,7 +17,7 @@ from .residues import AA
 
 def fingerprint(a):
     packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, STORES, LEDGER,
-              a.y.size, a.stock_target.tolist(), a.target.tolist(), a.structure.pc,
+              a.y.size, a.initial[a.y.waiting].tolist(), a.stock_target.tolist(), a.target.tolist(), a.structure.pc,
               sha256(a.net.paths.tobytes()).hexdigest(),
               a.net.meta["revision"], asdict(a.cell.config), a.message_fmol.tolist(),
               a.structure.rrna_bases.tolist(), a.composition.mt.tolist())

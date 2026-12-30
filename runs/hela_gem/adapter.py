@@ -8,6 +8,7 @@ from scipy.sparse import csc_matrix
 from runs.hela import cell as host, fuel, metabolism, shared
 from runs.hela.salvage import Exposure
 
+from .clearance import Clearance
 from .enzymes import Enzymes
 from .material import (Boundary, Structure, Policy, EXTRA, POOLS, soluble_stores,
                        RNA_LOSS_H, starting_pools)
@@ -29,6 +30,7 @@ LEDGER = (
     "path_AMP_pmol", "tagging_AMP_pmol", "host_AK_pmol", "amp_added_pmol",
     "shuttle_NADH_pmol", "shuttle_to_path_pmol", "foregone_atp_pmol",
     "host_oxygen_offer_pmol", "host_atp_offer_pmol",
+    "committed_chains_pmol", "cleared_chains_pmol", "removed_pending_chains_pmol",
 )
 
 
@@ -51,13 +53,17 @@ class Layout:
         self.free = slice(prefix, prefix + len(EXTRA))
         self.pc, self.other_rna = self.free.stop, self.free.stop + 1
         self.stocks = slice(self.other_rna + 1, self.other_rna + 1 + NR)
-        self.paths = slice(self.stocks.stop, self.stocks.stop + len(NAMES))
+        self.waiting = slice(self.stocks.stop, self.stocks.stop + len(AA) + 1)
+        self.paths = slice(self.waiting.stop, self.waiting.stop + len(NAMES))
         self.made = slice(self.paths.stop, self.paths.stop + len(AA))
         self.lost = slice(self.made.stop, self.made.stop + len(AA))
         self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
         self.polymerized = slice(self.removed.stop, self.removed.stop + 7)
         self.removed_stocks = slice(self.polymerized.stop, self.polymerized.stop + NR)
-        self.ledger = slice(self.removed_stocks.stop, self.removed_stocks.stop + len(LEDGER))
+        self.committed = slice(self.removed_stocks.stop, self.removed_stocks.stop + len(AA))
+        self.cleared = slice(self.committed.stop, self.committed.stop + len(AA))
+        self.removed_pending = slice(self.cleared.stop, self.cleared.stop + len(AA))
+        self.ledger = slice(self.removed_pending.stop, self.removed_pending.stop + len(LEDGER))
         self.size = self.ledger.stop
 
 
@@ -99,6 +105,7 @@ class Allocation:
         # disposal of dead-cell material separately from intrinsic loss.
         charge = host._currency(energy)
         actual = self.metabolism.channel.base
+        ups = req.ups
         per_cell = np.array((
             RNA_LOSS_H * other, a.policy.pc_loss_h * pc, hazard * pc, hazard * other,
             req.message.sum() * r.transcription, req.ribosomal.sum() * r.scale, extra_rna,
@@ -111,6 +118,7 @@ class Allocation:
             a.net.amp_release @ r.paths, req.tagging / 2., d.adenylate_kinase,
             energy.cyt_amp * (expr.growth - hazard),
             d.shuttle_nadh, r.diverted_nadh, r.foregone_atp, d.oxygen_used, d.atp_made,
+            ups.committed_chains, ups.cleared_chains, hazard * ups.pending_chains,
         ))
         totals = per_cell * pop
         # This redox identity is per cell, with a separate dilution term.
@@ -120,8 +128,11 @@ class Allocation:
             [r.paths[PC] - (a.policy.pc_loss_h + expr.growth) * pc,
              extra_rna - (RNA_LOSS_H + expr.growth) * other],
             r.stock_change - expr.growth * x[y.stocks],
+            ups.committed - ups.cleared - expr.growth * x[y.waiting][:-1],
+            [ups.committed_chains - ups.cleared_chains - expr.growth * x[y.waiting][-1]],
             r.paths * pop, r.made * pop, req.retired * pop, hazard * d.pools * pop,
-            r.polymerized[:7] * pop, hazard * d.stocks * pop, totals,
+            r.polymerized[:7] * pop, hazard * d.stocks * pop,
+            ups.committed * pop, ups.cleared * pop, hazard * ups.pending * pop, totals,
         ))
 
 
@@ -198,6 +209,7 @@ class Adapter:
         b = cell.program
         self.composition = Composition(b)
         self.structure = Structure(b, policy)
+        self.clearance = Clearance(b, self.composition, policy)
         self.enzymes = Enzymes(b, policy.kinetics)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
@@ -211,6 +223,7 @@ class Adapter:
         self.initial = np.zeros(self.y.size)
         self.initial[:cell.size] = cell.start
         self.initial[self.y.pc] = self.structure.pc
+        self.initial[self.y.waiting] = self.clearance.initial(cell.snapshot(self.initial)[0][2])
         self.volume = cell.config.energy.cell_pl
         self.initial[self.y.free] = starting_pools(self.volume, policy.pool_source)
         self.target = self.free(self.initial)
@@ -266,9 +279,10 @@ class Adapter:
         if cell.transit_slice is not None:
             transcribe = transcribe.copy()
             transcribe[cell.transit_indices] *= self.entry_factor(requested_growth)
+        ups = self.clearance.flux(phase[2], inputs.activity, x[a.waiting], e.cyt_atp, self.volume)
         req = self.structure.requests(
             b, self.composition, phase[2], mt, speed, requested_growth, transcribe,
-            availability, x[a.other_rna], x[a.pc], p, phase[0], inputs.decay,
+            availability, x[a.other_rna], x[a.pc], p, phase[0], inputs.decay, ups,
         )
         active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
         # Reuse the host AK1 stock and its already normalized capacity.

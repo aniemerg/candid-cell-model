@@ -26,6 +26,9 @@ def main():
     parser.add_argument("--cells", type=float)
     parser.add_argument("--volume-ml", type=float)
     parser.add_argument("--recycling", type=float)
+    parser.add_argument("--proteasome-fraction", type=float, help="cytosolic loss routed to the 26S")
+    parser.add_argument("--proteasome-activity", type=float, help="fraction of maximal active 19S ends")
+    parser.add_argument("--uba1-activity", type=float, help="fraction of assigned ubiquitin activation capacity")
     parser.add_argument("--kinetics", choices=SCENARIOS)
     parser.add_argument("--rna-recycling", type=float)
     parser.add_argument("--formate-share", type=float)
@@ -53,6 +56,7 @@ def main():
                        help="e.g. --set L=0 --set CySS=0.2 --set Cho=0.0286")
     v = parser.parse_args()
     fields = ("recycling", "selection", "lat_activity", "pool_source", "kinetics",
+              "proteasome_fraction", "proteasome_activity", "uba1_activity",
               "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity",
               "additional_donors", "pc_source", "pc_loss_h", "reserve_scale", "nnt_activity")
     config = {k: getattr(v, k) for k in fields if getattr(v, k) is not None}

@@ -7,6 +7,7 @@ from runs.hela import cell as host
 from runs.hela import fuel, metabolism
 
 from .adapter import LEDGER, H
+from .clearance import AA_PER_ATP, UB_PER_CHAIN
 from .material import CLIENTS, DNA_PER_BIRTH
 from .network import BATH, EXT, J, NAMES, R, D, PC, REUSE, STORES
 from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
@@ -52,6 +53,8 @@ def boundary_example(adapter, sample):
     inputs["capacity"] = mapping(a.enzymes.names, d.capacity)
     for key in ("raw_aa", "aa", "retired", "returned"):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
+    for key in ("pending", "committed", "cleared"):
+        inputs["request"]["ups"][key] = mapping(AA, inputs["request"]["ups"][key])
     for name in ("message", "ribosomal", "retired_rna", "available_nmp"):
         inputs["request"][name] = mapping("ACGU", inputs["request"][name])
     return dict(
@@ -120,7 +123,12 @@ def measure(adapter, sample):
     deamination = z["ammonium_pmol"] - z["GLS_pmol"]
     supply[E] += paths[J["GLS"]] - z["aspartate_out_pmol"] - deamination - b["unassigned_glu_pmol"]
     supply[ASP] += z["aspartate_out_pmol"]
-    rec = a.policy.recycling * x[y.lost]
+    released = x[y.lost] - x[y.committed] + x[y.cleared]
+    rec = a.policy.recycling * released
+    waiting0 = a.initial[y.waiting]
+    pending_errors = (waiting0[:-1] * seed + x[y.committed] - x[y.cleared] -
+                      x[y.removed_pending] - live * x[y.waiting][:-1])
+    ups = d.request.ups
     aa_error = (seed * a.target + supply + rec - x[y.made] - x[y.removed] - live * d.pools)
     # The extra withdrawals precede pyruvate. Count each once against
     # glucose carbon, including the ribose subsequently oxidized to CO2.
@@ -143,6 +151,13 @@ def measure(adapter, sample):
     mrna = a.message_stock(x, phase[0])
     rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
+        pending_error_pmol=max(abs(pending_errors)),
+        pending_chains_error_pmol=(waiting0[-1] * seed + b["committed_chains_pmol"]
+                                   - b["cleared_chains_pmol"] - b["removed_pending_chains_pmol"]
+                                   - live * x[y.waiting][-1]),
+        UPS_processing_error_pmol=b["atp_processing_pmol"] - x[y.cleared].sum() / AA_PER_ATP,
+        UPS_activation_error_pmol=b["tagging_AMP_pmol"] - UB_PER_CHAIN * b["cleared_chains_pmol"],
+        min_pending_fmol=min(x[y.waiting]),
         precursor_error_pmol=float(np.max(np.abs(precursor))),
         min_precursor_fmol=min(d.stocks),
         residue_error_pmol=float(np.max(np.abs(aa_error))),
@@ -202,7 +217,13 @@ def measure(adapter, sample):
         requested_limits="|".join(res.requested_limits),
         reserve_O2_fmol=c.snapshot(x)[2].reserve_oxygen_equivalent,
         active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
-        recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
+        recycled_pmol=rec.sum(), unrecovered_pmol=released.sum() - rec.sum(),
+        liberated_pmol=released.sum(), ups_committed_pmol=x[y.committed].sum(),
+        ups_cleared_pmol=x[y.cleared].sum(), ups_pending_fmol=ups.pending.sum(),
+        ups_pending_chains_fmol=ups.pending_chains, ups_removed_pmol=x[y.removed_pending].sum(),
+        ups_active_ends=ups.active_ends, ups_occupied_ends=ups.occupied_ends,
+        ups_core_copies=ups.core_copies, ups_cap_copies=ups.cap_copies, uba1_sites=ups.uba1_sites,
+        ups_cleared_fmol_h=ups.cleared.sum(), ups_committed_fmol_h=ups.committed.sum(),
         pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
         retirement_ATP_fmol_h=d.request.retirement_cost,
         translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made - res.foregone_atp,
@@ -235,6 +256,8 @@ def measure(adapter, sample):
             incorporation_fmol_h=res.made[i], returned_fmol_h=d.request.returned[i],
             uptake_pmol=z["glutamine_in_pmol"] if k == "Q" else gross_in[EXT[k]],
             incorporated_pmol=x[y.made][i], retired_pmol=x[y.lost][i],
+            pending_fmol=ups.pending[i], ups_committed_pmol=x[y.committed][i],
+            ups_cleared_pmol=x[y.cleared][i], liberated_pmol=released[i], pending_error_pmol=pending_errors[i],
             returned_pmol=rec[i], removed_free_pmol=x[y.removed][i],
             net_nonprotein_input_pmol=supply[i], free_balance_error_pmol=aa_error[i],
         ))

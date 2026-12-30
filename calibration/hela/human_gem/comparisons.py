@@ -22,7 +22,8 @@ COLUMNS = (
     "cyt_atp_fmol", "energy_charge", "incorporated_pmol", "recycled_pmol", "leucine_in_pmol",
     "glucose_net_pmol", "glutamine_in_pmol", "lactate_out_pmol", "oxygen_pmol",
     "atp_made_pmol", "atp_protein_pmol", "atp_paths_pmol", "atp_processing_pmol",
-    "nnt_pmol", "foregone_atp_pmol", "shuttle_NADH_pmol", "shuttle_to_path_pmol",
+    "ups_committed_pmol", "ups_cleared_pmol", "ups_pending_fmol", "ups_active_ends", "ups_occupied_ends",
+    "liberated_pmol", "nnt_pmol", "foregone_atp_pmol", "shuttle_NADH_pmol", "shuttle_to_path_pmol",
     "rna_factor", "renewal_factor", "repair_factor", "reused_rna_pmol", "rna_pmol",
     *(name + "_fmol" for name in STORES), "rna_supplied_pmol", "dna_supplied_pmol",
     "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints", "requested_limits", "reserve_O2_fmol",
@@ -41,7 +42,7 @@ def series(a, parts, name):
                  SNAT_methionine_pmol=p[J["SNAT_M"]], new_serine_pmol=p[J["PHGDH_S"]],
                  serine_to_purines_pmol=p[J["serine_C1"]], formate_to_purines_pmol=p[J["formate_C1"]])
         for k in ("residue_error_pmol", "carbon_error_pmol", "charge_error_pmol",
-                  "precursor_error_pmol", "min_precursor_fmol", "min_medium_mM", "min_free_aa_fmol", "min_metabolite_fmol",
+                  "pending_error_pmol", "precursor_error_pmol", "min_precursor_fmol", "min_medium_mM", "min_free_aa_fmol", "min_metabolite_fmol",
                   "min_energy_fmol", "min_flux_margin_fmol_h"):
             r[k] = check[k]
         rows.append(r)
@@ -98,6 +99,10 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("low_soluble_precursors", replace(policy, reserve_scale=.25), interval, rtol),
         ("PC_from_protein", replace(policy, pc_source="protein"), interval, rtol),
         ("PC_from_area", replace(policy, pc_source="geometry"), interval, rtol),
+        ("lower_UPS_share", replace(policy, proteasome_fraction=.5), interval, rtol),
+        ("half_proteasome", replace(policy, proteasome_activity=.5), interval, rtol),
+        ("no_UPS", replace(policy, proteasome_activity=0.), interval, rtol),
+        ("low_UBA1", replace(policy, uba1_activity=.01), interval, rtol),
         ("no_recycling", replace(policy, recycling=0.), interval, rtol),
         ("recycling_40pct", replace(policy, recycling=.4), interval, rtol),
         ("full_recycling", replace(policy, recycling=1.), interval, rtol),
@@ -157,6 +162,7 @@ def challenges(out, *, policy, interval, rtol, report):
         ("no_glucose", {}, {}, dict(glucose_mM=0.)),
         ("no_choline", {}, dict(Cho=0.), {}),
         ("no_serine_or_glycine", {}, dict(S=0., G=0.), {}),
+        ("no_leucine_no_UPS", dict(proteasome_activity=0.), dict(L=0.), {}),
         ("LAT1_off", dict(lat_activity=0.), {}, {}),
         ("NNT_off", dict(nnt_activity=0.), {}, {}),
         ("NNT_off_proline", dict(nnt_activity=0.), dict(P=.3), {}),

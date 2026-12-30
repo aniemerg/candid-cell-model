@@ -6,6 +6,7 @@ from math import isfinite
 
 import numpy as np
 
+from .clearance import Processing
 from .kinetics import SCENARIOS
 from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, D, REUSE, STORES, NR,
                       CTP, PCHO, CDP_CHO, CHO, RNA_STORE, DNA_STORE)
@@ -70,6 +71,8 @@ class Policy:
     # systems. Borrow for HeLa cytosolic translation products. No change
     # to the host's turnover rates or addition of independent proteolysis.
     proteasome_fraction: float = 2 / 3
+    proteasome_activity: float = 1.
+    uba1_activity: float = 1.
     lat_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
@@ -104,7 +107,7 @@ class Policy:
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0 or max(
-            self.recycling, self.rna_recycling, self.formate_share, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
+            self.recycling, self.rna_recycling, self.formate_share, self.proteasome_fraction, self.proteasome_activity, self.uba1_activity, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
 
@@ -230,6 +233,11 @@ class Requests:
     dna: float
     membrane: float
     repair: float
+    ups: Processing
+
+    @property
+    def liberated(self):
+        return self.retired - self.ups.committed + self.ups.cleared
 
     @property
     def retirement_cost(self):
@@ -341,18 +349,13 @@ class Structure:
                    "cell": choline_pools()["PC"]}[policy.pc_source] * self.size
 
     def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
-                 other_rna, membrane, policy, message, decay):
+                 other_rna, membrane, policy, message, decay, ups):
         raw = composition.request(speed, growth)
         lost = composition.degradation(protein, mt)
-        # Processing of the existing intrinsic loss only. Human 26S and
-        # cyclinB reporter, 2.6–3 aa/ATP (Fang et al., Fig 5A,
-        # doi:10.7554/eLife.71911). Transfer 2.8 to mixed substrates.
-        # Four ubiquitins per tagged chain assumed. E1 consumes ATP to
-        # AMP, two equivalents each (doi:10.1073/pnas.1905488116).
-        # Other proteolysis, trafficking and extraction stay in background.
-        tagged = np.maximum(protein, 0.) * b.intrinsic * b.chains * policy.proteasome_fraction / F
-        processing = tagged @ b.length / 2.8
-        tagging = 8. * tagged.sum()
+        # Remove all intrinsic losses immediately from active protein.
+        # Only the non-UPS fraction and products already processed are
+        # available for recovery on this step. Never recycle growth.
+        available = lost - ups.committed + ups.cleared
         production = speed * b.reference_birth * availability
         birth = production @ b.mass + availability * (b.mt.intrinsic + growth) * b.mt_mass
         retired = (protein * b.intrinsic) @ b.mass + mt * b.mt.intrinsic * b.mt_mass
@@ -371,8 +374,8 @@ class Structure:
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
         repair = max(0., policy.pc_loss_h * membrane + 0.5 * (self.pc - membrane))
-        return Requests(raw, raw * availability, lost, lost * policy.recycling,
-                        processing, tagging, birth, retired, stock,
+        return Requests(raw, raw * availability, lost, available * policy.recycling,
+                        ups.processing, ups.tagging, birth, retired, stock,
                         msg, rrna, rna_loss, rna_loss * policy.rna_recycling, policy.formate_share,
                         self.other * potential, extra, DNA_PER_BIRTH * potential,
-                        self.pc * potential, repair)
+                        self.pc * potential, repair, ups)
