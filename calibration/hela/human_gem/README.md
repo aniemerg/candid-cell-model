@@ -2,6 +2,14 @@
 
 The default experiment uses the **complete Human-GEM v2.2.0 reconstruction** in a living HeLa model derived from `e0cedf0c5`. Select [the 24-hour trajectories](results/response.html) or [explore all 12,677 reactions](results/reactions.html) offline. The model changes leucine in the medium and calculates supply, protein production, turnover, ATP use and growth together. These are conditional simulations of an average cell.
 
+## Saved analysis checkpoint
+
+The local `human-gem-hela` branch is paused before integration. [Endpoint totals](results/matched/summary.json), [time courses](results/matched/trajectory.csv), [medium balances](results/matched/full_exchanges.csv) and [reaction extents](results/matched/full_reactions.csv) come from the same matched experiment. Start with [the run parameters](results/matched/parameters.json) and [coverage by arm](results/matched/full_coverage.json) when comparing another analysis to these data. The input model and results are in Git. Neither viewer needs a server or the scratch directory.
+
+The saved full-network study covers the matched arms, reaction ledgers, single-state perturbations, the smaller-network control, the continuous batch and restart, the five leucine doses, the finite bath and conditional flux ranges. [Earlier exchange and valine results](reference/projection_219/) are preserved from the 219-reaction version at `c55132359`. The current [projection control](results/projection/) uses 223 kinetic columns.
+
+Additional sections are available in [the study driver](__main__.py). The broader sensitivity, intervention, rerouting, CD98 maturation and other assay series were left out of this checkpoint. In particular, the sensitivity of the full trajectories to the two-hour route selection interval is still open. For further numerical analysis, run `--section sensitivity` first. The [CD98 option](genome_data/glycans/CD98.md) is implemented but has no completed trajectory here.
+
 ## Run locally
 
 From the `human-gem-hela` worktree root, use the scientific Python environment specified for this checkpoint. All simulation data are bundled. The commands use one numerical thread. Execute them serially.
@@ -26,7 +34,17 @@ Restart the same depleted population from disk with a fresh, complete bath. The 
 cmp "$out/recovered/batch.json" "$out/matched/refed.json"
 ```
 
-For a matched smaller-network comparison run `"$py" -B -m runs.hela_gem --projection-only --output "$out/projection"` and regenerate the trajectory view. For the extended study use `"$py" -B -m calibration.hela.human_gem --output "$out/study"`. Select specific parts by repeating `--section`. The `ledgers`, `diagnostics` and `variability` sections read a previously completed `matched` section at the same location. Run the two view commands on the resulting study directory to include the additional comparisons.
+The renewed restart reproduced the saved refed ending state byte for byte on this machine. Replaying the four decisions through the [portable interface](../../../runs/hela_gem/README.md#two-interfaces) also reproduced `port.csv`, `budgets.csv` and `boundary.json` exactly. The runs used Python 3.13.3, NumPy 2.5.5 and SciPy 1.18.1 on Apple silicon.
+
+To reproduce the set of study sections saved here, use this command in place of the single matched experiment and run both view commands on `"$out/study"`.
+
+```sh
+"$py" -B -m calibration.hela.human_gem --output "$out/study" \
+    --section matched --section ledgers --section diagnostics --section projection \
+    --section batch --section dose --section depletion --section variability
+```
+
+For the smaller-network comparison alone, run `"$py" -B -m runs.hela_gem --projection-only --output "$out/projection"` and regenerate the trajectory view. Omitting `--section` from the study command runs all available sections. The `ledgers`, `diagnostics`, `variability` and `rerouting` sections read a previously completed `matched` section at the same location.
 
 ## Controlled leucine switch
 
@@ -60,6 +78,10 @@ The [finite-medium comparison](results/finite_bath.csv) starts 50,000 cells in 5
 Under the same three feed histories, the [projection-only calculation](results/projection/summary.json) retains host metabolism, amino acid uptake and charging, turnover, nucleotide supply and the selected membrane pathways. It lacks the additional full-network allocation. In continuous feeding it produced 120.59 nmol residues and 73,507 living cells. The full calculation produced 1.7% fewer residues over the day and ended with 1.7% fewer cells. At hour 24 the instantaneous rate per cell was 0.9% higher. Both models respond to leucine. Recovering the large response under the smaller model identifies the role of the depletion and charging equations shared by both.
 
 The [single-state comparisons](results/genome_diagnostics.csv) change one assumption at the same fed hour-8 cell. With NPC1L1 unavailable, the modeled growth rate falls from 0.01795 to 0.00362 h⁻¹ while the protein rate stays at 13.19 million residues per second. The alternative DPM1–DPM3 route preserves activity without DPM2 under the working assumptions. Requiring the full ternary complex in that condition prevents the model from supplying the specified glycan composition. This also blocks the entire fixed-composition protein request, an extreme consequence of grouping. It cannot establish whether cells can tolerate underglycosylated chains.
+
+### How much can the route vary?
+
+The [conditional ranges](results/full_ranges.csv) allow different pathways at the fed hour-8 and depleted hour-16 states with current demand, host transfers and enzyme budgets fixed. At hour 8, MAR09802 carried 0.0544 fmol per live cell per hour, with feasible values from zero to 0.0686. Riboflavin uptake through MAR09143 stayed at 0.00668 to the displayed precision. Native exchange flux is negative for uptake. Each endpoint comes from a separate optimization. The [cost ceiling](results/full_ranges.json) is 101% of the selected route cost, which can exceed the minimum joint cost. These ranges describe possible instantaneous allocations and cannot be combined into a trajectory.
 
 ## Network coverage
 
