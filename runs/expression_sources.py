@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 from cellmodel import Component, Quantity, Stock, T, U, external, flow, parameter, reads_amount
 from runs.contributions import translation as tr
+from runs.elongation_costs import translating
 from runs.elongation_parameters import completion
 from runs.expression_hepatocytes import HEPATOCYTE_RNA
 from runs.expression_inventory import cytosol, matrix
@@ -219,7 +220,8 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
                      "folding": "fold", "matrix_folding": "mature",
                      "nuclear_folding": "nuclear_entry"}[route]
             steps.append(Delivery(incoming=last, ready=protein).named(key + final))
-    translated = tr.Translation(
+    translated = translating(
+        gene,
         message=message, free=tr.free, engaged=engaged, product=product,
         turnover=completion(gene),
     ).named(key + "translate")

@@ -33,6 +33,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend,
 )
 from runs.contributions import translation as tr
+from runs.elongation_costs import translating
 from runs.contributions.l01_naa80 import coa, donor as acetyl_coa
 from runs.contributions.l02_ost import carrier, donor as llo, ost as ost_b
 from runs.contributions.l05_nata import ModifiedCompletion
@@ -163,7 +164,8 @@ def translated_product(prefix: str, basal: Quantity, preexisting: bool, speed: Q
     start = {message: basal if preexisting else 0 * U, inactive: 0 * U, engaged: 0 * U}
     gene = prefix.split("_", 1)[0].upper()
     entry, decay = message_path(gene, prefix, message, inactive, basal, start)
-    translation = tr.Translation(
+    translation = translating(
+        gene,
         message=message, free=tr.free, engaged=engaged, product=product, turnover=speed,
     ).named(prefix + "translate")
     return entry, decay, translation, start
