@@ -52,13 +52,22 @@ class GlutamateLigation(Component):
 
 active = cell.stock(cytosol, "active_rimklb", U)
 bcg = cell.stock(cytosol, "beta_citrylglutamate", U)
+# Newly supplied RIMKLB must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_rimklb
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as rimklb_location
+from runs.nuclear_inventory import cell as rimklb_inventory
+from runs.contributions.l09_turnover import Access as rimklb_access
+rimklb_unloaded = rimklb_inventory.stock(rimklb_location, "rimklb_unloaded", U)
+rimklb_retirement = 0.1 / T
+
 # RIMKLB (UniProt Q9ULI2, RHEA:40043) supplies the cytosol pool read by GlutamateLigation.
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(
-    "RIMKLB", active, 0 * U / T,
+    "RIMKLB", rimklb_unloaded, 0 * U / T,
     source='Optional neural RIMKLB cohort.',
     route="rapid", existing_message=True,
 )
@@ -66,7 +75,12 @@ parts: tuple[Component, ...] = (
     GlutamateLigation(enzyme=active, citrate=citrate_c, naa=naa, glu=glutamate,
                       atp=atp_c, adp=adp_c, pi=phosphate_c, bcg=bcg, naag=inside),
     *expression_birth.parts,
-    degradation(active, 0.1 / T, source="Borrow RIMKLA mean active lifetime 10 T."),
+    degradation(rimklb_unloaded, rimklb_retirement, source="Borrow RIMKLA mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bcg: 0 * U}
 start.update(expression_birth.start)
+start[rimklb_unloaded] = 0 * U
+parts = (*parts,
+    rimklb_access(pool=rimklb_unloaded).named("bl_rimklb_unloaded_access"),
+    rimklb_access(pool=active).named("bl_rimklb_competent_access"),
+)
