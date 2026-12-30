@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from runs.hela.cell import Cell, CellConfig, Condition, s, en
-from runs.hela import fuel
+from runs.hela import fuel, shared
 from .ledger import one, subset
 from .replay import point
 
@@ -11,6 +11,8 @@ def matrix(run, tag):
     src = "data/adenylates/depaoli_fig2e"
     run.source(src, "integrated/withdrawal")
     cfg = CellConfig()
+    if tag == "shared":
+        cfg = shared.configure(cfg)
     if tag == "uncoupled_HK":
         cfg = replace(cfg, matrix_hk=0.0)
     if tag == "previous":
@@ -48,7 +50,12 @@ def acute(run, tag):
     from . import adaptation_grid as grid, fuel_response, acute_release
 
     run.source("data/acute_fuel/summary", "adaptation_grid/acute_points")
-    cfg = grid.options(fuel.responsive(CellConfig(well=s.Exposure())))[tag]
+    initial = CellConfig(well=s.Exposure())
+    cfg = (
+        shared.configure(initial)
+        if tag == "shared"
+        else grid.options(fuel.responsive(initial))[tag]
+    )
     z = fuel_response.simulate(Cell(cfg), tag, 2.0, 0.0, rtol=run.rtol)
     run.balance("One-hour ATP", z)
     obs = acute_release.released()["ATP"]
@@ -95,7 +102,7 @@ def day(run, tag):
             finite_organic_acids=True,
         )
     )
-    cfg = grid.options(setup)[tag]
+    cfg = shared.configure(setup) if tag == "shared" else grid.options(setup)[tag]
     by = {}
     for g in (25.0, 0.0):
         rows = grid.response(tag, cfg, g, rtol=run.rtol)
@@ -145,7 +152,7 @@ def pgk(run, tag):
     by = {}
     for panel, level, g, q, n in pg.conditions():
         model = tag if tag != "primary" else ("joint" if panel == "12" else "revised")
-        cfg = pg.options(n)[model]
+        cfg = shared.configure(pg.options(n)["joint"]) if tag == "shared" else pg.options(n)[model]
         for condition, f in ((pg.NC, 1.0), (pg.KD, pg.RESIDUAL)):
             key = (model, g, q, n, f)
             if key not in cache:

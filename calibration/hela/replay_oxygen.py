@@ -8,7 +8,7 @@ from runs.hela import hypoxia
 
 def trajectory(run, study, tag):
     """Always solve a new pair. Never use a stored dynamic prediction for the candidate."""
-    if tag in ("full", "control", "entry", "onset", "hif", "direct_hif"):
+    if tag in ("full", "control", "entry", "onset", "hif", "direct_hif", "shared"):
         b, h = (hif.run(study, tag, o, run.rtol) for o in (hif.O2[study], 1))
     else:
         if study != "SILAC":
@@ -120,7 +120,7 @@ def exchange(run, tag):
     data = exchange_release.observations()
     by = {}
     for o in (21, 1):
-        if tag in ("entry", "onset", "hif", "direct_hif"):
+        if tag in ("entry", "onset", "hif", "direct_hif", "shared"):
             rows = hif.run("Liu", tag, o, run.rtol)
             flux = hif.fluxes(tag, o, rows)
         else:

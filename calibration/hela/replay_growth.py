@@ -12,7 +12,12 @@ def density(run, tag):
     from .density_transfer import options, TIMES, assay
 
     run.source("data/density/hela_wt.csv.gz", "density/wt_points", "density/development")
-    cfg, u = next((a, b) for name, a, b in options() if name == tag)
+    case = "unrestricted" if tag == "shared" else tag
+    cfg, u = next((a, b) for name, a, b in options() if name == case)
+    if tag == "shared":
+        from runs.hela.shared import configure
+
+        cfg = configure(cfg)
     rows = Cell(cfg).integrate(TIMES, u, rtol=run.rtol).rows()
     run.balance("WT", rows)
     obs = list(assay("hela_wt").values())
@@ -138,7 +143,9 @@ def stain(run, tag):
     for study in ("ramirez", "levy"):
         pts = []
         for i, arm in enumerate(("fed", "limited")):
-            rows = survival.simulate(study, arm, tag, calibrated(tag), rtol=run.rtol)
+            rows = survival.simulate(
+                study, arm, tag, calibrated("stain" if tag == "shared" else tag), rtol=run.rtol
+            )
             run.balance(f"{study} {arm}", rows)
             if study == "levy":
                 armkey = ("complete_vehicle", "starved_vehicle")[i]

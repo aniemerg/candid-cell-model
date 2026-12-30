@@ -75,6 +75,10 @@ def observations():
 
 
 def setup(tag):
+    if tag == "shared":
+        from runs.hela.shared import configure
+
+        return Cell(configure(CellConfig(well=s.Exposure(base_nm=10.0))))
     if tag not in OPTIONS:
         raise ValueError(tag)
     cfg = fuel.responsive(CellConfig(well=s.Exposure(base_nm=10.0)))

@@ -11,6 +11,7 @@ from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS
+from . import shared
 from calibration.hela.measures import write, write_json
 
 
@@ -48,6 +49,11 @@ def arguments(argv):
         choices=("culture", "pulse", "salvage", "withdrawal"),
         help="culture defaults to 10 nM q, pulse uses the measured Zhang start, "
         "salvage supplies Q, withdrawal restores glucose after 530 s",
+    )
+    p.add_argument(
+        "--shared",
+        action="store_true",
+        help="Use the common multi-assay HeLa parameters. Explicit overrides still apply.",
     )
     p.add_argument(
         "--hours", type=positive, help="Duration in hours. For withdrawal includes restoration."
@@ -205,7 +211,6 @@ def arguments(argv):
     p.add_argument(
         "--template-prior",
         choices=("original", "focused", "global"),
-        default="original",
         help="Estimate mRNA copies with a fixed total and a protein packing limit.",
     )
     p.add_argument(
@@ -255,6 +260,10 @@ def arguments(argv):
     )
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    if a.shared:
+        a.preparation = a.preparation or "common"
+        a.mito_turnover = True
+        a.survival = a.survival or "stain"
     if a.oxygen_mm is None:
         a.oxygen_mm = hypoxia.BATH if a.hypoxia else 0.2
     if a.hypoxia or a.mito_turnover:
@@ -320,6 +329,8 @@ def setup(a):
         c=s.Context(size_scale=a.protein_pg / 250.0, cytosol_pl=a.cytosol_pl),
     )
     cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
+    if a.shared:
+        cfg = shared.configure(cfg)
     cfg = preparation.configure(cfg, cells=a.cells)
     if a.fuel:
         cfg = replace(
@@ -382,7 +393,7 @@ def setup(a):
         cfg,
         translation=replace(
             cfg.translation,
-            template_prior=a.template_prior,
+            template_prior=a.template_prior or cfg.translation.template_prior,
             mitochondrial_turnover=a.mito_turnover,
             decoding=a.decoding or cfg.translation.decoding,
             speed_aa_s=a.elongation or cfg.translation.speed_aa_s,
@@ -538,6 +549,7 @@ def main(argv=None):
             d / "scenario.json",
             dict(
                 experiment=a.scenario,
+                shared_base=a.shared,
                 preparation=a.preparation or ("pulse" if a.scenario == "pulse" else "reference"),
                 parameters=asdict(cell.config),
                 intervals=[

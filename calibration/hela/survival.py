@@ -66,6 +66,10 @@ def scenario(study, arm, tag, law=None):
 
 def simulate(study, arm, tag, law=None, rtol=2e-7):
     cfg, cond = scenario(study, arm, tag, law)
+    if tag == "shared":
+        from runs.hela.shared import configure
+
+        cfg = configure(cfg)
     times = (0, 1, 4, 8, 12, 16, 20, 24)
     if study == "levy":
         times += (30, 36, 42, 48)

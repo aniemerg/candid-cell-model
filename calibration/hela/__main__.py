@@ -14,6 +14,12 @@ from . import replay
 # There is no assumption that one preparation wins on all endpoints.
 SCENARIOS = {
     "pulse": ("q", "finite renewal finite_export"),
+    "fresh": ("history", "joint constant carrier exchange one_hour two_hours slow fast intact"),
+    "conditioning": ("history", "matched utilization measured conditioned"),
+    "limitation": (
+        "history",
+        "net_partial net_growth net_utilization net_full free_growth free_partial free_utilization partial growth full utilization measured matched",
+    ),
     "s3": ("q", "late reference pulse small_bath large_bath"),
     "restoration": ("q", "fresh aged complete unchanged tp_only joint ungated"),
     "respiration": ("q", "capacity fraction reference raw weak"),
@@ -47,10 +53,32 @@ SCENARIOS = {
     ),
 }
 
+# Assays with explicit experimental inputs and a fixed-kinetics option.
+# Do not change the order or meaning of the primary scenario in each.
+SHARED = (
+    "pulse",
+    "s3",
+    "expression",
+    "matrix",
+    "acute",
+    "day",
+    "pgk",
+    "density",
+    "viable",
+    "stain",
+    "feeding",
+    "rna",
+    "protein",
+    "exchange",
+)
+for name in SHARED:
+    family, choices = SCENARIOS[name]
+    SCENARIOS[name] = (family, choices + " shared")
+
 
 def register():
     book = Ledger()
-    for domain in ("q", "expression", "energy", "growth", "oxygen"):
+    for domain in ("q", "expression", "energy", "growth", "oxygen", "history"):
         import_module(f"{__package__}.panel_{domain}").add(book)
     return book
 
@@ -62,7 +90,14 @@ def parse(argv=None):
     p.add_argument(
         "--output", type=Path, help="Destination, defaults to a fresh temporary directory"
     )
-    p.add_argument(
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--shared",
+        nargs="*",
+        metavar="ASSAY",
+        help="Use a single common HeLa parameter set across all supported assays or a subset",
+    )
+    mode.add_argument(
         "--live",
         nargs="*",
         metavar="ASSAY",
@@ -95,6 +130,13 @@ def parse(argv=None):
         for job, (_, values) in SCENARIOS.items():
             print(f"{job:14s} {values}")
         return
+    if a.shared is not None:
+        if a.set:
+            p.error("--set is for assay-specific replays. --shared fixes the model.")
+        a.live = a.shared or list(SHARED)
+        if any(job not in SHARED for job in a.live):
+            p.error("Shared scenarios available for " + ", ".join(SHARED))
+        a.set = [job + "=shared" for job in a.live]
     if a.live is not None and a.replay:
         p.error("Choose --live or --replay")
     if a.live is None and (a.set or a.rtol is not None):

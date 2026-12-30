@@ -41,6 +41,10 @@ SAMPLES = (
 
 def prepare(tag, oxygen, rtol=2e-7):
     cfg, u = design(tag, oxygen)
+    if tag == "shared":
+        from runs.hela.shared import configure
+
+        cfg = configure(cfg)
     c = Cell(cfg)
     pre = c.integrate((0.0, 48.0), u, rtol=rtol)
     old = pre.continue_with([96.0], renew_carbon=True, rtol=rtol)

@@ -23,7 +23,11 @@ def pulse(run, tag):
     for i, d in enumerate(DOSES):
         p = load_profile()
         cfg = CellConfig(well=s.Exposure(base_nm=d), start_fractions=tuple(p.starts[d]))
-        if tag == "finite":
+        if tag == "shared":
+            from runs.hela.shared import configure
+
+            cfg = configure(cfg)
+        elif tag == "finite":
             cfg = replace(cfg, kinetics=s.Salvage(trna_loss_h=0.0))
         elif tag == "renewal":
             cfg = replace(cfg, kinetics=s.Salvage())

@@ -53,7 +53,11 @@ def configuration(tag, glucose):
 
 
 def simulate(tag, glucose, rtol=2e-7, *, method="BDF"):
-    cfg, u = configuration(tag, glucose)
+    cfg, u = configuration("stain" if tag == "shared" else tag, glucose)
+    if tag == "shared":
+        from runs.hela.shared import configure
+
+        cfg = configure(cfg)
     cell = Cell(cfg)
     run = cell.integrate((0, 8, 16), u, rtol=rtol, method=method)
     rows = run.rows()

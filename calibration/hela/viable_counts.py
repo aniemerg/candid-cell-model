@@ -20,7 +20,11 @@ DEST = OUT / "viable_counts"
 def simulate(medium, base, model, *, rtol=2e-7):
     n = anchors()[medium][0]
     cfg, u = setup(base, n, GLUCOSE[medium])
-    if model != "arrest":
+    if model == "shared":
+        from runs.hela.shared import configure
+
+        cfg = configure(cfg)
+    elif model != "arrest":
         cfg = replace(cfg, survival=calibrated(model))
     data = []
     for r in Cell(cfg).integrate([0, 24, 48, 72], u, rtol=rtol).rows():

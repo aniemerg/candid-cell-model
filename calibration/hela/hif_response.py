@@ -25,6 +25,11 @@ O2 = {"GEO": 20, "SILAC": 19, "Liu": 21}
 
 def run(protocol, tag, oxygen, rtol=2e-7):
     cfg, u = configure(protocol, "assay", oxygen)
+    if tag == "shared":
+        from runs.hela import shared
+
+        cfg = shared.configure(cfg)
+        tag = "full"
     c = Cell(cfg)
     if oxygen == 1 and tag != "control":
         if tag in ("full", "onset"):
