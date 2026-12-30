@@ -177,6 +177,7 @@ class CellConfig:
     history: str = "HG"
     finite_glucose: bool = False
     start_fractions: tuple[float, ...] = (0.0,) * 6
+    glucose_support: glucose_transport.GrowthSupport | None = None
 
 
 @dataclass(frozen=True)
@@ -473,13 +474,23 @@ class Cell:
                 hif.state(t, tau)[2] if inputs.condition.hif_driver else -math.expm1(-t / tau)
             )
             rna_supply = rna_supply + induction * inputs.induced_delta
+        nutrient = 1.0 if response is None else response.growth_fraction
+        if self.config.glucose_support is not None:
+            # Actual delivered GLUT1 before transient ATP compensation.
+            relative = (
+                assembled[2]
+                * inputs.activity[I["SLC2A1"]]
+                * c.copies_per_u
+                / self.energy.base.carbon.glut1_reference
+            )
+            nutrient = min(nutrient, self.config.glucose_support.fraction(mM, relative))
         requested, transcribe, initiate = regulation.regulate(
             b,
             self.config.growth_limit,
             pop,
             rna_supply,
             inputs.load,
-            1.0 if response is None else response.growth_fraction,
+            nutrient,
         )
         speed, request = b.demand(busy, fractions, requested_growth=requested)
         totals = np.maximum(0.0, protein) * self.protein_u

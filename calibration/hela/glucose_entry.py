@@ -13,7 +13,7 @@ from statistics import mean, stdev
 import sys
 
 from runs.hela.cell import Cell
-from runs.hela.glucose_transport import CASES
+from runs.hela.glucose_transport import CASES, SUPPORT
 from runs.hela.survival import calibrated
 from . import singh, singh_release, survival, survival_revision, glucose_counts
 from .glucose_counts_release import released
@@ -28,6 +28,8 @@ STUDIES = ("feeding", "counts", "levy", "ramirez")
 def change(cfg, tag):
     if tag == "utilization":
         return cfg
+    if tag in SUPPORT:
+        return replace(cfg, glucose_support=SUPPORT[tag])
     return replace(cfg, glucose_carrier=CASES[tag])
 
 

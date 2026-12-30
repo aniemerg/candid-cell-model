@@ -103,6 +103,11 @@ def arguments(argv):
     )
     p.add_argument("--volume-ml", type=positive, default=2.0, help="Extracellular volume in mL")
     p.add_argument(
+        "--glucose-support",
+        choices=tuple(glucose_transport.SUPPORT),
+        help="Limit the biosynthetic request by surface glucose-carrier occupancy. Growth uses the nominal 5 versus 25 mM response.",
+    )
+    p.add_argument(
         "--glucose-transport",
         choices=tuple(glucose_transport.CASES),
         help="Replace the net-entry approximation by reversible HeLa GLUT transport. Measured uses absolute activity, matched preserves net reference flux.",
@@ -319,6 +324,8 @@ def setup(a):
                 uptake_reference_mM=a.gln_calibration_mm or 2.0,
             ),
         )
+    if a.glucose_support:
+        cfg = replace(cfg, glucose_support=glucose_transport.SUPPORT[a.glucose_support])
     if a.glucose_transport:
         cfg = replace(cfg, glucose_carrier=glucose_transport.CASES[a.glucose_transport])
     if a.responsive:

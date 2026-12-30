@@ -77,3 +77,45 @@ CASES = {
     "low": Carrier(capacity=13.0),
     "high": Carrier(capacity=33.0),
 }
+
+
+@dataclass(frozen=True)
+class GrowthSupport:
+    """A separate hypothesis about biosynthetic demand at moderate glucose.
+
+    The existing net glucose utilization law stays intact. The maximum
+    fraction of growth requested scales with the available surface carrier
+    occupancy. This proxy makes no claim that GLUT1 signals directly.
+    Nutrient stress and this limit act on the same request, so use the
+    more restrictive fraction only. No extra uptake, enzyme or ATP debit.
+
+    Marín-Hernández et al., doi:10.1111/febs.12864 Fig S1 and Results,
+    separate HeLa series with daily feeds. Reported 'growth' at 5 mM
+    fell 32% relative to 25 mM. For the middle scenario only, interpret
+    that as a relative growth-rate difference at 5 vs 25 mM, ignoring
+    depletion and arrest. The exact growth statistic is uncertain. This
+    conditional estimate is not a measured elasticity. See Table 1 for K.
+    """
+
+    share: float
+    half_mM: float = 7.0
+    fed_mM: float = 25.0
+
+    def __post_init__(self):
+        if not 0.0 <= self.share <= 1.0 or not all(
+            isfinite(x) and x > 0.0 for x in (self.half_mM, self.fed_mM)
+        ):
+            raise ValueError("Use a bounded growth share and positive glucose concentrations")
+
+    def fraction(self, glucose_mM, relative_surface):
+        occupied = glucose_mM / (glucose_mM + self.half_mM)
+        reference = self.fed_mM / (self.fed_mM + self.half_mM)
+        capacity = min(1.0, max(0.0, relative_surface) * occupied / reference)
+        return 1.0 - self.share * (1.0 - capacity)
+
+
+SUPPORT = {
+    "partial": GrowthSupport(0.5),
+    "growth": GrowthSupport(0.32 / (1.0 - (5.0 / 12.0) / (25.0 / 32.0))),
+    "full": GrowthSupport(1.0),
+}
