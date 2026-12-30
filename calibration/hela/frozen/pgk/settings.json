@@ -1,0 +1,13 @@
+{
+  "source": "https://doi.org/10.1074/jbc.RA119.012312",
+  "target": "HeLa, Jin et al. 2020, Fig 8A NC and siPGK1 glucose disappearance and lactate accumulation per million cells. Table 1 cellular concentrations. Next Fig 11. No isotope inference or other cell lines.",
+  "input": 0.30266600855989556,
+  "units": "PGK1 catalytic multiplier = KD/NC ratio in activity per mg lysate, applied to translated chains at the start of the measurement window. No claim that this is the time course of RNA or protein depletion.",
+  "medium": "Use the general method 8 mM and six hours for central comparison. Explore 2/4/6/8 mM and 0\u20139 h. Use actual plotted times for series and extend the identical laws if necessary. Cell count interval mean for the main divisor. Start and endpoint sensitivities. Buffered volume except finite scenario .25M in 1 mL.",
+  "primary": "reference",
+  "baseline": "lumped",
+  "score": "Absolute \u00b5mol/million cells, KD/NC fold changes vs null 1. Intermediates evaluated as KD/NC ratios at 6 h. G6P+F6P as a pooled amount. Exclude total NAD(H) vs free pool. 1,3-BPG is estimated, not measured. Shared support for cross-model comparisons, then extended panel.",
+  "exposure": "Qualitative small flux effect known, as is 1.48\u20132.04 estimated BPG ratio range across cells and Table 3 reaction quotients. NC pools and lysate activity in both conditions used, Table 1 siPGK1 concentrations and figure ordinates not extracted yet. Treat as a partially exposed transfer.",
+  "prediction_sha256": "28e843e374f7bc69de01b25cb072fb3d5ed34a75675c41172062b916a7c85e1a",
+  "ratio_sha256": "e7fc3659adffea89ed02cf606fda9389a16ccd6ae3a0c311261c30dc13aaf36f"
+}
