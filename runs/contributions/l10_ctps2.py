@@ -5,7 +5,7 @@ across CTPS2 abundance. Transfer one glutamine amide to each pyrimidine
 and hydrolyze one ATP. Count CTP with downstream cytidyl products.
 GTP activates without being consumed. Buffer magnesium, water and protons.
 
-MAR04194. Optional P17812 CTPS1 sites share these substrates. PMC8501788
+MAR04194. P17812 CTPS1 sites share these substrates. PMC8501788
 finds roughly fivefold higher CTP IC50 for isolated human CTPS1. Apply
 only the ratio to the illustrative 1 U CTPS2 midpoint. PMID 20739275
 reports lower UTP affinity for CTPS1. Assume twice the CTPS2 midpoint
@@ -27,7 +27,9 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.oligomerization import homomer
+from runs.processing_clients import translated_product
+from runs.protein_turnover import degradation
 
 
 class CytidineSynthesis(Component):
@@ -36,8 +38,8 @@ class CytidineSynthesis(Component):
         "HEK293 cells, pH 8.1. Use annotated apparent ATP and UTP Km "
         "20 and 190 micromolar at local 100 micromolar/U. Assume unit "
         "U scales for glutamine, GTP activation and CTP feedback, and "
-        "1/T turnover per active tetramer site as in PCYT2. Lump assembly "
-        "and phosphorylation into the active amount. No filament cooperativity. "
+        "1/T turnover per active tetramer site as in PCYT2. Count sites in competent "
+        "tetramers. Phosphorylation is implicit. No filament cooperativity. "
         "Q9NRF8 RHEA:16598, PMID 31873303 human CTPS2 domain organization. "
         "Assume direct ammonia access to synthetase without GTP activation "
         "only at glutamine-free sites. At fixed pH assume effective NHx "
@@ -87,9 +89,67 @@ reaction = CytidineSynthesis(enzyme=active, alternative=ctps1, uridine=utp, cyti
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=ammonium).named("cytosolic_ammonium_access"),
-    synthesis(ctps1, 0 * U / T, source="Optional CTPS1 pulse without ongoing expression."),
     degradation(ctps1, 0.05 / T, source="Borrow CTPS2 active lifetime."),
-    synthesis(active, 0.05 * U / T, source="Assume balanced delivery at one U active sites."),
     degradation(active, 0.05 / T, source="Borrow 20 T illustrative PRPS2 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, ctps1: 0 * U}
+
+
+# Human CTPS1, UniProtKB P17812. Cytosolic fraction only (PMID 24503052). Dimers and tetramers
+# are reported (PMIDs 20739275 and 28459447). Assume two dimers form one competent tetramer.
+# One chain supplies one site only after assembly. Dissociation spends four free sites to
+# recover two dimers. Keep the original loss on active sites.
+# Human Protein Atlas hepatocytes, ENSG00000171793, 94.9 nCPM. Use one U of mature message per
+# million nCPM as a reference. Whole-gene RNA does not determine the location, oligomer
+# distribution or active fraction. A preexisting message pool supplies single chains via
+# shared ribosomes. Protein starts are unchanged. Steady production can differ from the former
+# effective supply.
+# RefSeq Select NM_001905.4 matches the 591-residue reviewed chain. Borrow 10 residues/s from
+# human reporter data (Morisaki et al., PMID 27313040). Assume 600 seconds per T, rapid
+# soluble folding and no inter-isoform assembly.
+# The first CTPS1 sites require translation and two assembly steps. They can divert UTP, ATP
+# and glutamine from CTPS2 while retaining the weaker product response reported in PMID
+# 34583994.
+ctps1_assembly = homomer(
+    "CTPS1", cytosol, ctps1, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source="P17812, PMID 28459447. Assembly kinetics and precursor losses are assumed.",
+)
+ctps1_entry, ctps1_decay, ctps1_translation, ctps1_start = translated_product(
+    "ctps1_pyrimidine_", 94.9 * U / 1_000_000, True,
+    (600 * 10 / 591) / T, ctps1_assembly.chain,
+)
+parts += (ctps1_entry, ctps1_decay, ctps1_translation, *ctps1_assembly.parts)
+start.update(ctps1_start)
+start.update(ctps1_assembly.start)
+
+
+# Human CTPS2, UniProtKB Q9NRF8. Cytosolic fraction only (PMID 24503052). Dimers and tetramers
+# are reported (PMIDs 20739275 and 31873303). Assume two dimers form one competent tetramer.
+# One chain supplies one site only after assembly. Dissociation spends four free sites to
+# recover two dimers. Keep the original loss on active sites.
+# Human Protein Atlas hepatocytes, ENSG00000047230, 29.1 nCPM. Use one U of mature message per
+# million nCPM as a reference. Whole-gene RNA does not determine the location, oligomer
+# distribution or active fraction. A preexisting message pool supplies single chains via
+# shared ribosomes. Protein starts are unchanged. Steady production can differ from the former
+# effective supply.
+# RefSeq Select NM_175859.3 matches the 586-residue reviewed chain. Borrow 10 residues/s from
+# human reporter data (Morisaki et al., PMID 27313040). Assume 600 seconds per T, rapid
+# soluble folding and no inter-isoform assembly.
+# The initial CTPS2 sites can supply CTP before new tetramers form. The existing glutamine and
+# ammonium routes use the same sites. CTP feedback changes turnover without consuming a
+# tetramer.
+ctps2_assembly = homomer(
+    "CTPS2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source="Q9NRF8, PMID 31873303. Assembly kinetics and precursor losses are assumed.",
+)
+ctps2_entry, ctps2_decay, ctps2_translation, ctps2_start = translated_product(
+    "ctps2_pyrimidine_", 29.1 * U / 1_000_000, True,
+    (600 * 10 / 586) / T, ctps2_assembly.chain,
+)
+parts += (ctps2_entry, ctps2_decay, ctps2_translation, *ctps2_assembly.parts)
+start.update(ctps2_start)
+start.update(ctps2_assembly.start)
