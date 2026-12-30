@@ -2,6 +2,21 @@
 
 In [the shared cell](../runs/shared_cell.py), the amount a reaction reads as its enzyme can depend on ribosomes, assembly partners, cofactors and protein loss. These examples follow the same inventory across files. They describe the equations as written. No trajectory or fit to a whole cell has been established.
 
+## How an EZH1 molecule can change an H3K27 site
+
+1. [EZH1 delivery](../runs/contributions/bl_polycomb_ezh1.py) starts with a representative message. A ribosome held during translation is unavailable for other messages. Completion returns the ribosome and releases one precursor. Loss can intercept it before two delivery steps bring a chain into the nucleus.
+2. [Assembly](../runs/prc2_assembly.py) takes one free nuclear EZH1, one [MTF2](../runs/contributions/bl_polycomb_mtf2.py) and one common partner set. The same set can instead enter the EZH2 complex with [PHF19](../runs/contributions/bl_polycomb_phf19.py). Dissociation returns the constituents. With all sets occupied, more free EZH1 alone cannot create another writer.
+3. The standard cell treats methylated sites as one state. The alternative `runs.shared_cell.donor_limited()` substitutes [three transfers](../runs/prc2_transfers.py) for each of those writers. A site can pass from unmarked through mono- and dimethyl states to the terminal mark. Each step consumes one nuclear SAM, releases one SAH and retains the catalyst. Different writers can act on the same site in succession. The last-step feedback is an illustrative difference between the two variants.
+4. [KDM6A](../runs/methylation.py) draws on the same terminal sites. A molecule bound into an [MLL3 or MLL4 complex](../runs/contributions/l04_mll3_partners.py) leaves the free enzyme pool. The bound route can return sites to intermediate states. Free KDM6A retains a coarser net erasure.
+
+For the donor-limited case, the sum of the two `third` extents counts terminal additions by these two writers. It need not equal the change in terminal sites. Other writers and demethylases also act. Pre-existing enzyme and marks can mask changes in new protein supply.
+
+## How coding messages compete
+
+[Transcript parameters](../runs/transcript_parameters.py) select a representative coding record. For a selected gene with explicit expression, [transcription](../runs/transcript_production.py) replaces direct message arrival. Initiation removes a polymerase from a common pool. The full span, including introns, sets the mean elongation time. Completion releases the polymerase. Some precursors then hold U2 until processing finishes. Intronless messages skip U2. Export can hold an NXF1–NXT1 pair until cytosolic delivery.
+
+The initial amount of mature message is a separate choice. It can support immediate translation before the first new transcript arrives. A common ten minutes per T converts the borrowed speeds and half-lives in these modules. It does not calibrate the rest of the cell.
+
 ## GMPS connects expression to the purine pools
 
 Start in [l10_gmps.py](../runs/contributions/l10_gmps.py). The `expression_birth` object delivers **unassembled GMPS chains**. A completed chain frees a ribosome. It cannot aminate XMP yet.
@@ -19,6 +34,7 @@ The original mature supply at time zero is still present. Reducing transcript pr
 | A cofactor can limit activation | [PKLR](../runs/contributions/l10_pyruvate.py) and [magnesium loading](../runs/contributions/bl_cof_pklr.py) | Incoming protein is unloaded. Loading draws from shared magnesium. Dissociation and loaded-site retirement return it. Loaded sites consume PEP in the pyruvate kinase reactions. |
 | Two substrates compete for one enzyme | [PDE3A](../runs/contributions/bl_kin_pde3a.py) | cAMP and cGMP enter a common saturation denominator. At fixed enzyme and cAMP, raising cGMP lowers the requested cAMP flux. Products feed the existing AMP and GMP pools. |
 | A protein can have multiple names | [DNAJC10 maturation](../runs/contributions/bl_ost_dnajc10.py) and [ERdj5 activity](../runs/contributions/l02_erp18.py) | Both products of the tracked glycan window can enter the same ERdj5 stock. Available ERdj5 and reduced glutathione govern how many disulfide-locked clients become eligible for disposal. The initial client pool is empty. |
+| Folding can affect later folding | [ERO1A maturation](../runs/contributions/bl_fold_ero1a.py) and [PDI recycling](../runs/contributions/bl_ero1a_feedback.py) | ERO1A itself enters the folding machinery. Once activated, it uses oxygen to reoxidize PDI and produces peroxide. Other chains can then use the available oxidized PDI. |
 
 ## Choosing what to resolve
 
