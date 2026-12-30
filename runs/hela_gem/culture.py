@@ -12,7 +12,7 @@ from runs.hela.cell import Condition, Inputs, MediumHistory
 from .adapter import Adapter, Feed, LEDGER, shared_cell
 from .material import EXTRA, Policy, medium
 from .network import BATH, NAMES, STORES
-from .residues import AA
+from .units import AA
 
 
 def fingerprint(a):

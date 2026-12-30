@@ -10,7 +10,7 @@ from math import sqrt
 
 import numpy as np
 
-from .residues import MOLECULES_PER_FMOL as F, members
+from .units import MOLECULES_PER_FMOL as F
 
 # Constitutive core and regulatory particle proxies. Two copies of
 # each alpha/beta chain per mature core, up to two 19S motors per core.
@@ -67,6 +67,8 @@ class Clearance:
     """Reuse host synthesis, degradation and activity of each subunit."""
 
     def __init__(self, program, composition, policy):
+        from .residues import members
+
         self.program = program
         self.composition = composition
         self.policy = policy

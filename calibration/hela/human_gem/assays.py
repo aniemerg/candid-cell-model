@@ -16,7 +16,7 @@ from runs.hela_gem.material import medium
 from runs.hela_gem.network import EXT
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, write_csv, write_json
-from runs.hela_gem.residues import AA, DATA, L
+from runs.hela_gem.units import AA, DATA, L
 from runs.hela_gem.supply import HALF
 
 MET = AA.index("M")

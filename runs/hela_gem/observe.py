@@ -1,16 +1,16 @@
 """Report realized fluxes and independent, living-population balance identities."""
-from dataclasses import asdict
 
 import numpy as np
 
 from runs.hela import cell as host
 from runs.hela import fuel, metabolism
 
-from .adapter import LEDGER, H
+from .adapter import LEDGER
 from .clearance import AA_PER_ATP, UB_PER_CHAIN
-from .material import CLIENTS, DNA_PER_BIRTH
-from .network import BATH, EXT, J, NAMES, R, D, PC, REUSE, STORES
-from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
+from .material import DNA_PER_BIRTH
+from .port import fixture, mapping
+from .network import EXT, J, R, D, PC, REUSE, STORES
+from .units import AA, H, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
 
 
@@ -29,10 +29,6 @@ HOST_CHECKS = ("adenine_error_fmol", "energy_error_fmol", "translation_error_fmo
                "nitrogen_error_pmol", "carbon_error_pmol", "nadh_error_fmol", "population_error")
 
 
-def mapping(keys, values):
-    return {k: float(v) for k, v in zip(keys, values, strict=True)}
-
-
 def host_columns(z):
     return {k: z.get(k) for k in COMMON}
 
@@ -43,54 +39,7 @@ def boundary_example(adapter, sample):
     t, x, u = sample.time_h, sample.state, sample.inputs
     flow = a.cell.rhs(t, x, u, expose=True).allocation
     d, r, plan = flow.boundary, flow.result, u.resources.plan
-    inputs = asdict(d)
-    inputs["pools"] = mapping(AA, d.pools)
-    inputs["target"] = mapping(AA, d.target)
-    inputs["stocks"] = mapping(STORES, d.stocks)
-    inputs["stock_target"] = mapping(STORES, d.stock_target)
-    inputs["medium_mm"] = mapping(BATH, d.medium_mm)
-    inputs["active"] = mapping(a.enzymes.names, d.active)
-    inputs["capacity"] = mapping(a.enzymes.names, d.capacity)
-    for key in ("raw_aa", "aa", "retired", "returned"):
-        inputs["request"][key] = mapping(AA, inputs["request"][key])
-    for key in ("pending", "committed", "cleared"):
-        inputs["request"]["ups"][key] = mapping(AA, inputs["request"]["ups"][key])
-    for name in ("message", "ribosomal", "retired_rna", "available_nmp"):
-        inputs["request"][name] = mapping("ACGU", inputs["request"][name])
-    return dict(
-        units=dict(time="h", amount="fmol/living cell", rate="fmol/living cell/h",
-                   volume="mL", whole_pl="pL", medium="mM", active="competent sites/living cell",
-                   protein="pg/living cell, pg/living cell/h", sign="positive into cell",
-                   growth="gross h^-1", interconversion="3600 s/h; 1000 fmol/pmol"),
-        inputs=inputs,
-        frozen_plan=dict(
-            horizon_h=d.interval_h, fraction=plan.forecast.tolist(),
-            order=CLIENTS,
-            rates=mapping(NAMES, plan.paths), ranges=plan.ranges,
-        ),
-        output=dict(
-            live_ranges=a.solver.live_ranges(d, r) if plan.ranges else {},
-            remaining_LAT1_capacity=r.spare_lat,
-            actual_incorporation=mapping(AA, r.made), actual_aa_s=r.made.sum() * F / H,
-            exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
-            amino_change_before_dilution=mapping(AA, r.pool_change),
-            stock_change_before_dilution=mapping(STORES, r.stock_change),
-            polymerized=mapping(STORES[:7], r.polymerized[:7]),
-            extra_protein_factor=r.scale, transcription_factor=r.transcription,
-            growth_ceiling=r.growth, renewal_factor=r.renewal, repair_factor=r.repair, limits=r.limiting,
-            requested_limits=r.requested_limits, asct_factor=r.exchange_factor,
-            paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
-            amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
-            retirement_ATP=d.request.retirement_cost, translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
-            NADH_diverted=r.diverted_nadh, foregone_oxidative_ATP=r.foregone_atp,
-            actual_oxygen=d.oxygen_used - .5 * r.diverted_nadh, actual_ATP_made=d.atp_made - r.foregone_atp,
-            redirects_C3=a.upstream @ r.paths, DHODH_O2=.5 * a.solver.dhodh @ r.paths,
-            replaces=["fuel.offer Q_SHARE/E_SHARE and 0.05 amide approximation",
-                      "net Q transport after LAT exchange, nonoxidative Glu transfer",
-                      "part of cytosolic and matrix other ATP demand and pyruvate biosynthesis",
-                      "part of pyruvate oxidation O2, gross growth and RNA requests if constrained"],
-        ),
-    )
+    return fixture(a.solver, d, plan, r)
 
 
 def measure(adapter, sample):

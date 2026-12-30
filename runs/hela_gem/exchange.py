@@ -5,7 +5,7 @@ import csv
 import numpy as np
 
 from .network import J, EXT
-from .residues import INDEX, DATA, Q
+from .units import INDEX, DATA, Q
 from .routes import ASCT
 
 

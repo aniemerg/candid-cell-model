@@ -1,7 +1,5 @@
 """Small matched trajectories, exchange ledgers and merge examples."""
-import csv
 from dataclasses import asdict
-import json
 from pathlib import Path
 
 import numpy as np
@@ -11,26 +9,11 @@ from runs.hela.cell import POS
 from .adapter import Adapter, shared_cell
 from .culture import Culture, advance
 from .material import Policy, medium
-from .network import BATH, EXT, NAMES, J
+from .files import write_csv, write_json
+from .port import compact, configuration
+from .network import BATH, EXT, NAMES
 from .observe import host_columns, measure, boundary_example
-from .residues import MOLECULES_PER_FMOL as F
-
-
-def write_csv(path, rows):
-    rows = list(rows)
-    if not rows:
-        return
-    keys = dict.fromkeys(k for row in rows for k in row)
-    with Path(path).open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(keys), lineterminator="\n")
-        w.writeheader()
-        for row in rows:
-            w.writerow({k: f"{v:.11g}" if isinstance(v, (float, np.floating)) else v
-                        for k, v in row.items()})
-
-
-def write_json(path, data):
-    Path(path).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
+from .units import MOLECULES_PER_FMOL as F
 
 
 def stitched(parts):
@@ -200,6 +183,9 @@ def matched(out, *, policy=Policy(), interval=2., rtol=2e-7, cells=50000., volum
     }
     examples = {"fed": fed.windows[0], "withdrawn": depleted.windows[0],
                 "depleted": arms["withdrawn"][-1].windows[0], "refed": arms["refed"][-1].windows[0]}
-    write_json(out / "boundary.json", {k: boundary_example(a, s) for k, s in examples.items()})
+    fixtures = {k: boundary_example(a, s) for k, s in examples.items()}
+    write_json(out / "boundary.json", fixtures)
+    write_json(out / "mapping.json", configuration(a.solver))
+    write_csv(out / "port.csv", (compact(name, f) for name, f in fixtures.items()))
     return record(out, a, arms, controls=control, detail=detail,
                   parameters=dict(protocol="matched", interval_h=interval, rtol=rtol, ranges=ranges))

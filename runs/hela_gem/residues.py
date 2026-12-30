@@ -13,13 +13,9 @@ import numpy as np
 
 from runs.hela.context import ID, INPUTS
 from runs.hela.expression import _read, BASE_GROWTH, RIBOSOME, MITO
-from runs.hela.energetics import MOLECULES_PER_FMOL
 from runs.hela.metabolism import EXTENDED
 
-DATA = INPUTS.parent / "human_gem"
-AA = "ACDEFGHIKLMNPQRSTVWY"
-INDEX = {a: i for i, a in enumerate(AA)}
-Q, E, L = (INDEX[k] for k in "QEL")
+from .units import AA, DATA, MOLECULES_PER_FMOL
 
 
 @dataclass(frozen=True)

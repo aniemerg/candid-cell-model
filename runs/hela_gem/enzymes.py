@@ -13,7 +13,7 @@ import numpy as np
 from . import routes
 from .kinetics import turnovers
 from .network import J, NAMES, network
-from .residues import MOLECULES_PER_FMOL, members
+from .units import MOLECULES_PER_FMOL
 
 # Selected HeLa gene products within the upstream ORs. No extra credit for
 # other candidates with missing abundance. Shared enzymes use one budget
@@ -59,10 +59,28 @@ class Group:
     unquantified: tuple[str, ...]
 
 
-class Enzymes:
+class Catalog:
+    """Path use per named enzyme. Rebuildable without any HeLa arrays."""
+
+    def __init__(self, groups):
+        self.groups = tuple(groups)
+        self.names = tuple(g.family for g in groups)
+        self.i = {name: i for i, name in enumerate(self.names)}
+        if len(self.i) != len(groups):
+            raise ValueError("Duplicate enzyme family")
+        gem = network()
+        self.usage = np.zeros((len(groups), len(NAMES)))
+        for k, g in enumerate(groups):
+            demand = np.abs(gem.paths[[gem.id.index(r) for r in g.reactions]])
+            self.usage[k] = demand.max(axis=0) if g.family in MULTIDOMAIN else demand.sum(axis=0)
+
+
+class Enzymes(Catalog):
     """Compute all active site amounts by one sparse map from the host."""
 
     def __init__(self, program, kinetics="mixed"):
+        from .residues import members
+
         gem = network()
         gene_of = {m.gene: m for m in members() if ";" not in m.gene}
         # Explicit genes can have older frozen symbols. Accession ownership
@@ -70,7 +88,7 @@ class Enzymes:
         for m in members():
             if m.cohort in program.genes:
                 gene_of[m.cohort] = m
-        self.groups = []
+        groups = []
         steps = {}
         definitions = {}
         for i, rid in enumerate(gem.id):
@@ -99,8 +117,6 @@ class Enzymes:
         # subunits have a measured/proxy abundance in this HeLa panel.
         index = {name: j for j, name in enumerate(program.names)}
         coeff, rates = [], []
-        self.names = tuple(steps)
-        self.usage = np.zeros((len(steps), len(NAMES)))
         self.special = {}
         for k, (name, indices) in enumerate(steps.items()):
             wanted = definitions[name]
@@ -122,15 +138,13 @@ class Enzymes:
             kcat = turnovers(name, genes, kinetics)
             rates.append(np.array(kcat) @ rows)
             logic = "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
-            self.groups.append(Group(
+            groups.append(Group(
                 name, genes, tuple(rows.sum(axis=1)), logic, kcat,
                 tuple(gem.id[i] for i in indices), missing,
             ))
-            demand = np.abs(gem.paths[indices])
-            self.usage[k] = demand.max(axis=0) if name in MULTIDOMAIN else demand.sum(axis=0)
+        super().__init__(groups)
         self.weights = np.array(coeff) * ACTIVE_FRACTION
         self.rate_weights = np.array(rates) * ACTIVE_FRACTION
-        self.i = {name: i for i, name in enumerate(self.names)}
 
     def active(self, protein, activity):
         live = np.maximum(protein, 0.0) * activity

@@ -13,10 +13,10 @@ from .enzymes import Enzymes
 from .material import (Boundary, Structure, Policy, EXTRA, POOLS, soluble_stores,
                        RNA_LOSS_H, starting_pools)
 from .network import NAMES, PC, NR, network
-from .residues import AA, Composition, MOLECULES_PER_FMOL as F, Q, E
+from .residues import Composition
+from .units import AA, H, MOLECULES_PER_FMOL as F, Q, E
 from .supply import Plan, Result, Supply
 
-H = 3600.
 # Separate, read-only integration of extensive flows for balance checks.
 # Dynamic stores precede passive totals, so the latter never feed rates.
 LEDGER = (

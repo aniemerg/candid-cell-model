@@ -8,9 +8,9 @@ import numpy as np
 
 from .clearance import Processing
 from .kinetics import SCENARIOS
-from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, D, REUSE, STORES, NR,
+from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, REUSE, STORES, NR,
                       CTP, PCHO, CDP_CHO, CHO, RNA_STORE, DNA_STORE)
-from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
+from .units import AA, INDEX, DATA, MOLECULES_PER_FMOL as F
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
 # Ambion HeLa table linked in network.py. The mass anchors come from
@@ -336,6 +336,8 @@ class Boundary:
 
 class Structure:
     def __init__(self, program, policy):
+        from .residues import rna_counts
+
         self.r = program.names.index("ribosomal_proteins")
         messages, rrna = rna_counts()
         self.mrna_bases = np.array([messages[k] for k in program.names]) / F

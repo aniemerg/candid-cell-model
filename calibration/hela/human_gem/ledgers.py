@@ -6,9 +6,10 @@ import numpy as np
 
 from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.enzymes import ACTIVE_FRACTION, MULTIDOMAIN
-from runs.hela_gem.network import J, NAMES, formula
+from runs.hela_gem.network import NAMES, formula
 from runs.hela_gem.report import write_csv, write_json
-from runs.hela_gem.residues import AA, MITO, members, MOLECULES_PER_FMOL
+from runs.hela_gem.residues import MITO, members
+from runs.hela_gem.units import AA, MOLECULES_PER_FMOL
 
 
 def terminal_paths(path):

@@ -14,9 +14,9 @@ from scipy.optimize import OptimizeWarning, linprog
 from .exchange import ASCT2
 from .material import (EXCHANGE, Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
                        JOBS, SUPPLY, NX, FEEDS)
-from .network import (BATH, EXT, NA, NAMES, J, network, STORES, NR, CHO, PCHO,
+from .network import (BATH, EXT, NA, NAMES, J, network, STORES, CHO, PCHO,
                       CTP, GTP, CDP_CHO, REUSE, RNA_STORE)
-from .residues import AA, INDEX, Q, E
+from .units import AA, INDEX, Q, E
 from .routes import COUNTERS
 
 ASP, GLY, SER, ASN = (INDEX[k] for k in "DGSN")
@@ -456,11 +456,16 @@ class Supply:
                                / self.release_h)
         a = np.vstack((lin.cost, -lin.change, -lin.store_change, -self.net.nadph @ lin.B))
         b = np.concatenate((lin.limit, available, accessible(np.maximum(0., d.stocks)) / STORE_H, [0.]))
+        return self.variability(lin, a, b, self.decision(d, r))
+
+    @staticmethod
+    def decision(d, r):
+        """Recover the constrained variables from the actual decision."""
         growth = r.growth / d.request.growth if d.request.growth else 0.
         outputs = r.paths[FEEDS]
         outputs[RNA_STORE] += r.paths[REUSE][1:]
-        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair, r.exchange_factor, outputs]
-        return self.variability(lin, a, b, x)
+        return np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal,
+                     r.repair, r.exchange_factor, outputs]
 
     def allocate(self, d: Boundary, plan: Plan):
         """Continuous material balance on the selected routes, without LP side effects."""

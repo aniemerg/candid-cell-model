@@ -7,7 +7,7 @@ import re
 import numpy as np
 
 from . import routes
-from .residues import AA, DATA
+from .units import AA, DATA
 
 AMINO_NAMES = dict(zip(AA, (
     "alanine", "cysteine", "aspartate", "glutamate", "phenylalanine", "glycine",
