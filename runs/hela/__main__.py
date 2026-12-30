@@ -133,6 +133,11 @@ def arguments(argv):
         "--batch", action="store_true", help="Use finite glucose, lactate and pyruvate medium"
     )
     p.add_argument(
+        "--trna-loss-h",
+        type=float,
+        help="Intrinsic first-order tRNA turnover per hour. Set zero for the short-pulse fit.",
+    )
+    p.add_argument(
         "--activity",
         type=scale,
         action="append",
@@ -339,6 +344,8 @@ def setup(a):
         cfg = replace(cfg, metabolism=replace(cfg.metabolism, pfkp_response=1.0))
     if pulse:
         cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
+    if a.trna_loss_h is not None:
+        cfg = replace(cfg, kinetics=replace(cfg.kinetics, trna_loss_h=a.trna_loss_h))
     if a.q_export is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, q_export_h=a.q_export))
     if a.glycogen_pg is not None:

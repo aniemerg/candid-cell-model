@@ -353,3 +353,35 @@ def add(book):
             rival="carrier_off",
             labels=("Unregulated", "Activity fit", "Carrier off"),
         )
+
+    g = book.group(Q, "Zhang · S2D", ZHANG, "integrated/pulse_scores", "integrated")
+    g.pair(
+        "asn_low",
+        "Asn after a 10 nM q pulse",
+        DEVELOPMENT,
+        "fraction",
+        "scenario",
+        "finite_export",
+        "finite",
+        "The initial pilot reserved this series. All subsequent four-family revisions treat it as development. "
+        "The comparison here changes the loss and export assumptions within the later connected model.",
+        dose_nM=10,
+        form="Asn",
+        rival="renewal",
+        labels=("With export", "Short pulse", "With turnover"),
+    )
+    g = book.group(Q, "Zhang · S3", ZHANG, "integrated/pulse_comparison", "integrated")
+    g.pair(
+        "q_joint_s3",
+        "Unconjugated Q in the connected cell",
+        DEVELOPMENT,
+        "fraction",
+        "scenario",
+        "quasi_buffered",
+        "finite",
+        "Use the band signal assigned to Q before sugar addition on Asp and Tyr. Four curves with their own initial values. The same curves informed the processing rates.",
+        group="S3_plain",
+        field="curve_mae",
+        n="targets",
+        labels=("Buffered", "Finite bath"),
+    )

@@ -46,9 +46,11 @@ def options(n):
     )
 
 
-def simulate(cfg, g, q, z):
+def simulate(cfg, g, q, z, *, rtol=2e-7):
     cell = Cell(cfg)
-    tr = cell.integrate(TIMES, Condition(glucose_mM=g, glutamine_mM=q, activity=(("PGK1", z),)))
+    tr = cell.integrate(
+        TIMES, Condition(glucose_mM=g, glutamine_mM=q, activity=(("PGK1", z),)), rtol=rtol
+    )
     series = []
     for r in tr.rows():
         n0 = cfg.well.initial_cells
