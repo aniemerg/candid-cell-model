@@ -8,6 +8,7 @@ p. 529, EC 1.1.1.8, 58YOU/PAC, reports apparent equilibrium ratio
 opposing requests in one volume before resource limits are applied.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_gpcpd1 import glycerol3p
 from runs.contributions.l06_ldh4 import nad, nadh
@@ -43,9 +44,21 @@ class CytosolicGPD1(Component):
 
 active = cell.stock(cytosol, "active_gpd1", U)
 reaction = CytosolicGPD1(active=active, alcohol=glycerol3p, ketone=dhap, oxidized=nad, reduced=nadh)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced active dimer delivery at 1 U.")
+# GPD1 forms a 2-chain enzyme. Mature GPD1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gpd1_assembly = homomer(
+    "GPD1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P21695 (GPD1), RHEA:11092. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(gpd1_assembly.chain, 0.05 * U / T, source="Assume balanced active dimer delivery at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume a 20 T functional lifetime.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Compare zero reduction coefficient at fixed FBP input. Net reduction
 # adds one glycerol phosphate and regenerates one NAD+ per consumed DHAP.
 start: dict[Stock, Quantity] = {active: 1 * U}
+parts = (*parts, *gpd1_assembly.parts)
+start.update(gpd1_assembly.start)

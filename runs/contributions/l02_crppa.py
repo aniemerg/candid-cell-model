@@ -10,6 +10,7 @@ Q96G79 RHEA:71579, PMID 34015330. For SLC35A4, represent a finite
 inward cycle with saturable loading on both faces. No inference of
 equal maximal rates across carriers. Keep SLC35A1 in its dilute regime.
 """
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
     reads_amount, spend,
@@ -70,7 +71,17 @@ a4 = golgi_stock("active_slc35a4")
 route = RibitolSupply(enzyme=enzyme, substrate=substrate, donor=ctp, released=ppi,
                       activated=activated, lumen=ribitol, a1=carrier, a4=a4,
                       counter=counter, returned=cdp)
-supply = synthesis(enzyme, 0.05 * U / T, source="Assumed steady supply at 1 U.")
+# CRPPA forms a 2-chain enzyme. Mature CRPPA counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+crppa_assembly = homomer(
+    "CRPPA", cytosol, enzyme, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB A4D126 (CRPPA), RHEA:12456. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(crppa_assembly.chain, 0.05 * U / T, source="Assumed steady supply at 1 U.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow l03_dystroglycan lifetime of 20 T.")
 parts: tuple[Component, ...] = (
     route, supply, loss,
@@ -82,3 +93,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     enzyme: 1 * U, substrate: 0 * U, activated: 0 * U, counter: 2 * U, a4: 1 * U,
 }
+parts = (*parts, *crppa_assembly.parts)
+start.update(crppa_assembly.start)

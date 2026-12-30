@@ -6,6 +6,7 @@ Select the former and the human 3beta product (PMID 19056333).
 No endogenous steroid supply or conversion from minutes to T inferred.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l01_decr2 import nadp, nadph, peroxisome
 from runs.nuclear_inventory import cell
@@ -35,9 +36,21 @@ enzyme = cell.stock(peroxisome, "active_dhrs4", U)
 ketone = cell.stock(peroxisome, "dihydrotestosterone_5beta", U)
 diol = cell.stock(peroxisome, "androstane_5beta_3beta_17beta_diol", U)
 reaction = SteroidReduction(enzyme=enzyme, ketone=ketone, diol=diol, donor=nadph, spent=nadp)
-supply = synthesis(enzyme, 0.05 * U / T, source="Assume matrix delivery balancing 1 U.")
+# DHRS4 forms a 4-chain enzyme. Mature DHRS4 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dhrs4_assembly = homomer(
+    "DHRS4", peroxisome, enzyme, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9BTZ2 (DHRS4), RHEA:19257. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(dhrs4_assembly.chain, 0.05 * U / T, source="Assume matrix delivery balancing 1 U.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow 20 T mean lifetime from DECR2.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Add equal ketone and diene pulses. One diol accounts for one NADPH
 # equivalent diverted from unsaturated acyl-CoA processing.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, ketone: 0 * U, diol: 0 * U}
+parts = (*parts, *dhrs4_assembly.parts)
+start.update(dhrs4_assembly.start)

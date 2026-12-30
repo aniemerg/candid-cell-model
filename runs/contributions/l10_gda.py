@@ -7,6 +7,7 @@ xanthine and HPRT1 products when summing guanine equivalents.
 Buffer water and protons. No further oxidation inferred.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -39,12 +40,19 @@ class GuanineDeamination(Component):
 active = cell.stock(cytosol, "active_gda", U)
 xanthine = cell.stock(cytosol, "xanthine", U)
 reaction = GuanineDeamination(enzyme=active, base=guanine, product=xanthine, nitrogen=ammonium)
-# GDA (UniProt Q9Y2T3, RHEA:14665) supplies the cytosol pool read by GuanineDeamination.
-# Delay cytosolic competence by one effective folding step. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# GDA forms a 2-chain enzyme. Mature GDA counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gda_assembly = homomer(
+    "GDA", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9Y2T3 (GDA), RHEA:14665. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free GDA chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "GDA", active, 0.1 * U / T,
+    "GDA", gda_assembly.chain, 0.1 * U / T,
     source='Assume balanced maturation at 1 U active enzyme.',
     route="folding", existing_message=True,
 )
@@ -55,3 +63,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, xanthine: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *gda_assembly.parts)
+start.update(gda_assembly.start)

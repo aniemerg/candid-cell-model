@@ -4,6 +4,7 @@ the reverse request can instead supplement GFPT1. Both directions
 conserve hexose phosphate and one nitrogen. Assume rapid anomer
 exchange and buffered water.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l06_amdhd2 import glcn6
@@ -40,20 +41,29 @@ class HexosamineExchange(Component):
 
 active = cell.stock(cytosol, "active_gnpda2_sites", U)
 route = HexosamineExchange(enzyme=active, amino=glcn6, sugar=f6p, nitrogen=ammonium)
+# GNPDA2 forms a 6-chain enzyme. Mature GNPDA2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gnpda2_assembly = homomer(
+    "GNPDA2", cytosol, active, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=2 / U, loss=0.05 / T,
+    source=("UniProtKB Q8TDQ7 (GNPDA2), RHEA:12172, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Conditional GNPDA2 cohort only."),
+    synthesis(gnpda2_assembly.chain, 0 * U / T, source="Conditional GNPDA2 cohort only."),
     degradation(active, 0.1 / T, source="Borrow GNPDA1 illustrative lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 
 
-# GNPDA2 (UniProt Q8TDQ7, RHEA:12172) supplies the cytosol pool read by HexosamineExchange.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 6 copies. Only the assembled pool supplies activity.
-# The existing zero supply becomes an empty message cohort.
+# GNPDA2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "GNPDA2", active, route="rapid", existing_message=True,
+    parts, "GNPDA2", gnpda2_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *gnpda2_assembly.parts)
+start.update(gnpda2_assembly.start)

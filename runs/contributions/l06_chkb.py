@@ -5,6 +5,7 @@ precursor formed adds one ADP to the pool available to pyruvate kinase.
 Neither phosphobase represents finished membrane phospholipid.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
@@ -51,10 +52,23 @@ reaction = HeadgroupKinase(
     enzyme=active, cho=choline, etn=ethanolamine, pcho=phosphocholine,
     petn=phosphoethanolamine, atp=atp_c, adp=adp_c,
 )
-supply = synthesis(active, 0.025 * U / T, source="Balance assumed 0.5 U active dimer.")
+# CHKB forms a 2-chain enzyme. Mature CHKB counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+chkb_assembly = homomer(
+    "CHKB", cytosol, active, ((1, 1, 2),),
+    particles=True, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9Y259 (CHKB), RHEA:12837. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(chkb_assembly.chain, 2 * (0.025 * U / T), source="Balance assumed 0.5 U active dimer.")
 loss = degradation(active, 0.05 / T, source="Borrow synthetic AARS1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {
     active: 0.5 * U, choline: 0 * U, ethanolamine: 0 * U,
     phosphocholine: 0 * U, phosphoethanolamine: 0 * U,
 }
+parts = (*parts, *chkb_assembly.parts)
+start.update(chkb_assembly.start)

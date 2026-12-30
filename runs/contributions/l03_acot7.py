@@ -4,6 +4,7 @@ to accessible palmitoyl-CoA. Membrane-esterified lipid is not
 a substrate. No mitochondrial enzyme fraction implied.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l03_bbox1 import acyl_c
@@ -34,13 +35,19 @@ class LongAcylHydrolysis(Component):
 
 active = cell.stock(cytosol, "active_acot7", U)
 route = LongAcylHydrolysis(enzyme=active, ester=acyl_c, acid=palmitate, free=coa)
-# ACOT7 (UniProt O00154, RHEA:67680) supplies the cytosol pool read by LongAcylHydrolysis.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# The empty message cohort replaces the optional zero supply. The initial protein is
-# unchanged.
+# ACOT7 forms a 6-chain enzyme. Mature ACOT7 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+acot7_assembly = homomer(
+    "ACOT7", cytosol, active, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB O00154 (ACOT7), RHEA:67680, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free ACOT7 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "ACOT7", active, 0 * U / T,
+    "ACOT7", acot7_assembly.chain, 0 * U / T,
     source='Optional cytosolic enzyme pulse.',
     route="rapid", existing_message=True,
 )
@@ -53,3 +60,5 @@ parts: tuple[Component, ...] = (
 # one CoA. Repeated activation costs another ATP to AMP plus PPi.
 start: dict[Stock, Quantity] = {active: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *acot7_assembly.parts)
+start.update(acot7_assembly.start)

@@ -4,6 +4,7 @@ Vary PFKFB output at fixed liver enzyme and AMP. Follow MPI entry
 versus triose delivery. Each FBP1 hydrolysis leaves one phosphate
 on the C6 product and releases the other. Neither inhibitor is spent.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_pfkfb4 import f26bp
 from runs.contributions.l05_dtd1 import amp
@@ -41,9 +42,21 @@ class LiverHydrolysis(Component):
 active = cell.stock(cytosol, "active_fbp1_sites", U)
 reaction = LiverHydrolysis(enzyme=active, substrate=fbp, sugar=f6p,
                            phosphate=phosphate_c, regulator=f26bp, amp=amp)
+# FBP1 forms a 4-chain enzyme. Mature FBP1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+fbp1_assembly = homomer(
+    "FBP1", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P09467 (FBP1), RHEA:11064. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0 * U / T, source="Optional hepatic cohort without basal delivery."),
+    synthesis(fbp1_assembly.chain, 0 * U / T, source="Optional hepatic cohort without basal delivery."),
     degradation(active, 0.1 / T, source="Borrow FBP2 mean active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *fbp1_assembly.parts)
+start.update(fbp1_assembly.start)

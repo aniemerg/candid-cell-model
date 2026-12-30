@@ -14,6 +14,7 @@ with rapid carbon exchange as for KDM4A. Compare equal HIF1A pulses
 at fixed total p300 with different active FIH supply. Each hydroxylated
 unit consumes one keto acid and leaves p300 available to RORA or ESR1.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions import l03_bbox1 as carbon
 from runs.contributions.l07_auts2 import p300
@@ -48,11 +49,23 @@ alpha = cell.stock(nucleus, "hif1a_available", U)
 bound = cell.stock(nucleus, "hif1a_p300", U)
 modified = cell.stock(nucleus, "hif1a_hydroxy_asn", U)
 start: dict[Stock, Quantity] = {fih: 1 * U, alpha: 0 * U, bound: 0 * U, modified: 0 * U}
+# HIF1AN forms a 2-chain enzyme. Mature HIF1AN counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+hif1an_assembly = homomer(
+    "HIF1AN", nucleus, fih, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9NWT6 (HIF1AN), RHEA:54268, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
-    synthesis(fih, 0.1 * U / T, source="Assume translation and import to replace 1 U over 10 T."),
+    synthesis(hif1an_assembly.chain, 0.1 * U / T, source="Assume translation and import to replace 1 U over 10 T."),
     degradation(fih, 0.1 / T, source="Assume a 10 T mean nuclear lifetime."),
     RemodelerAccess(pool=alpha).named("hif1a_access"),
     FIH(enzyme=fih, substrate=alpha, product=modified,
         keto=carbon.keto, succinate=carbon.succinate, gas=carbon.gas),
     HIFCoactivation(scaffold=alpha, partner=p300, assembled=bound),
 )
+parts = (*parts, *hif1an_assembly.parts)
+start.update(hif1an_assembly.start)

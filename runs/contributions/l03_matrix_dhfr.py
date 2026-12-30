@@ -8,6 +8,7 @@ Vary the imported cohort at matched MTO1 input. Net DHF reduction
 restores one THF for SHMT2 and oxidizes one NADPH per turnover.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_mto1 import dhf
 from runs.contributions.l03_p5cs import nadp, nadph
@@ -51,12 +52,24 @@ class MitochondrialDHFR(Component):
 active = cell.stock(matrix, "active_dhfr", U)
 folate = cell.stock(matrix, "folic_acid", U)
 route = MitochondrialDHFR(enzyme=active, folate=folate, di=dhf, tetra=thf, reduced=nadph, oxidized=nadp)
+# DHFR forms a 2-chain enzyme. Mature DHFR counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dhfr_assembly = homomer(
+    "DHFR", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P00374 (DHFR), RHEA:15009. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=dhf).named("matrix_dhf_access"),
-    synthesis(active, 0 * U / T, source="Follow a finite imported cohort only."),
+    synthesis(dhfr_assembly.chain, 0 * U / T, source="Follow a finite imported cohort only."),
     degradation(active, 0.05 / T, source="Borrow cytosolic illustrative 20 T lifetime."),
 )
 # Compare equal local folate versus DHF pulses with imported DHFR.
 # A completed folate-to-THF passage costs two NADPH. Interception
 # by FPGS after one reduction retains the DHF backbone in longer tails.
 start: dict[Stock, Quantity] = {active: 0 * U, folate: 0 * U}
+parts = (*parts, *dhfr_assembly.parts)
+start.update(dhfr_assembly.start)

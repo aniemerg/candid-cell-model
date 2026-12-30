@@ -7,6 +7,7 @@ by l06_auh with the MMUT donor pulse and compare ligase ATP production.
 Tissue coexpression of all these inputs is an illustrative assumption.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share,
 )
@@ -45,8 +46,20 @@ acetoacetyl = cell.stock(matrix, "acetoacetyl_coa", U)
 enzyme = KetoneCoATransfer(
     active=active, donor=succinyl, spent=succinate, ketone=acetoacetate, activated=acetoacetyl,
 )
-supply = synthesis(active, 0 * U / T, source="No additional import during this mature enzyme pulse.")
+# OXCT2 forms a 2-chain enzyme. Mature OXCT2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+oxct2_assembly = homomer(
+    "OXCT2", matrix, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9BYC2 (OXCT2), RHEA:24564, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(oxct2_assembly.chain, 0 * U / T, source="No additional import during this mature enzyme pulse.")
 loss = degradation(active, 0.05 / T, source="Borrow synthetic 20 T lifetime from SUCLA2.")
 parts: tuple[Component, ...] = (enzyme, supply, loss)
 # No germ-cell pulse by default. One CoA remains attached per acetoacetyl product.
 start: dict[Stock, Quantity] = {active: 0 * U, acetoacetyl: 0 * U}
+parts = (*parts, *oxct2_assembly.parts)
+start.update(oxct2_assembly.start)

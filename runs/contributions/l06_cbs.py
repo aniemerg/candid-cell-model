@@ -6,6 +6,7 @@ l06_asct1.exchange.efflux. Each unit committed to cystathionine retains
 one serine skeleton and one homocysteine equivalent.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_asct1 import serine
 from runs.contributions.l06_cth import cystathionine
@@ -39,7 +40,19 @@ class SerineCondensation(Component):
 active = cell.stock(cytosol, "active_cbs", U)
 homocysteine = cell.stock(cytosol, "homocysteine", U)
 reaction = SerineCondensation(active=active, serine=serine, hcy=homocysteine, product=cystathionine)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U active CBS.")
+# CBS forms a 4-chain enzyme. Mature CBS counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+cbs_assembly = homomer(
+    "CBS", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.01 / T,
+    source=("UniProtKB P35520 (CBS), RHEA:10112. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(cbs_assembly.chain, 0.05 * U / T, source="Assume balanced supply at 1 U active CBS.")
 loss = degradation(active, 0.05 / T, source="Synthetic 20 T lifetime as for ASCT1.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, homocysteine: 0 * U}
+parts = (*parts, *cbs_assembly.parts)
+start.update(cbs_assembly.start)

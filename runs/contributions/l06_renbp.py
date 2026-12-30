@@ -4,6 +4,7 @@ matched lysosomal GlcNAc or NPL-derived ManNAc and increasing
 RENBP. Sum of both free sugars is unchanged by either direction.
 ATP is an effector here. The existing kinases pay for phosphorylation.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l03_npl import mannac
@@ -37,21 +38,30 @@ class FreeSugarExchange(Component):
 
 
 active = cell.stock(cytosol, "active_renbp_sites", U)
+# RENBP forms a 2-chain enzyme. Mature RENBP counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+renbp_assembly = homomer(
+    "RENBP", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P51606 (RENBP), RHEA:19033, PMID 1723410, 9990133. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     FreeSugarExchange(enzyme=active, glc=sugar, man=mannac, atp=atp_c),
     Access(pool=mannac).named("free_mannac_access"),
-    synthesis(active, 0 * U / T, source="Optional competent dimer input in site equivalents."),
+    synthesis(renbp_assembly.chain, 0 * U / T, source="Optional competent dimer input in site equivalents."),
     degradation(active, 0.1 / T, source="Borrow 10 T NAGK lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 
 
-# RENBP (UniProt P51606, RHEA:19033) supplies the cytosol pool read by FreeSugarExchange.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# The existing zero supply becomes an empty message cohort.
+# RENBP delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "RENBP", active, route="rapid", existing_message=True,
+    parts, "RENBP", renbp_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *renbp_assembly.parts)
+start.update(renbp_assembly.start)

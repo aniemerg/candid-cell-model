@@ -10,6 +10,7 @@ the GUK1 route in l03_pde1a. Removing cGMP also relieves competition
 at PDE3B. Count each base separately. No cardiac microdomain inferred.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l03_pde1a import gmp
 from runs.contributions.l05_dtd1 import amp
@@ -42,9 +43,21 @@ class PdeNine(Component):
 
 active = cell.stock(cytosol, "active_pde9a", U)
 route = PdeNine(enzyme=active, guanyl=cgmp, adenyl=camp, gmp=gmp, amp=amp)
+# PDE9A forms a 2-chain enzyme. Mature PDE9A counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+pde9a_assembly = homomer(
+    "PDE9A", cytosol, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB O76083 (PDE9A), RHEA:16957. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="No continued supply in this optional activity pulse."),
+    synthesis(pde9a_assembly.chain, 0 * U / T, source="No continued supply in this optional activity pulse."),
     degradation(active, 0.05 / T, source="Borrow PDE3B 20 T activity lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *pde9a_assembly.parts)
+start.update(pde9a_assembly.start)

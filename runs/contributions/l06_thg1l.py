@@ -2,6 +2,7 @@
 Each new G-1 becomes part of an HARS1 acceptor, retaining one guanylate.
 Count two PPi and one AMP per completion separately from charging costs.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_hars1 import free
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -39,12 +40,19 @@ class HisGuanylation(Component):
 
 active = cell.stock(cytosol, "active_thg1l", U)
 precursor = cell.stock(cytosol, "trna_his_before_g_minus_one", U)
-# THG1L (UniProt Q9NWX6, RHEA:54564) supplies the cytosol pool read by HisGuanylation.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# THG1L forms a 4-chain enzyme. Mature THG1L counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+thg1l_assembly = homomer(
+    "THG1L", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9NWX6 (THG1L), RHEA:54564, PMID 21059936. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free THG1L chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "THG1L", active, 0.025 * U / T,
+    "THG1L", thg1l_assembly.chain, 0.025 * U / T,
     source='Assume matched HARS1 arrival.',
     route="rapid", existing_message=True,
 )
@@ -56,3 +64,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, precursor: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *thg1l_assembly.parts)
+start.update(thg1l_assembly.start)

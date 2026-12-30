@@ -3,6 +3,7 @@ shunt. Count mature dimer catalytic sites once across both activities.
 Blood-cell context applies only to this branch. No hemoglobin binding.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
 from runs.contributions.l10_gapdh import bpg, pg3
 from runs.contributions.l10_nak import phosphate_c
@@ -37,11 +38,23 @@ class BPGShunt(Component):
 active = cell.stock(cytosol, "active_bpgm_sites", U)
 reserve = cell.stock(cytosol, "bisphosphoglycerate_2_3", U)
 route = BPGShunt(sites=active, donor=bpg, reserve=reserve, product=pg3, pi=phosphate_c)
+# BPGM forms a 2-chain enzyme. Mature BPGM counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+bpgm_assembly = homomer(
+    "BPGM", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P07738 (BPGM), RHEA:17765. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional erythroid enzyme cohort, no translation."),
+    synthesis(bpgm_assembly.chain, 0 * U / T, source="Optional erythroid enzyme cohort, no translation."),
     degradation(active, 0.05 / T, source="Illustrative PGK1-like 20 T mean lifetime."),
 )
 # Vary BPGM at fixed GAPDH supply and compare PGK1 ATP production.
 # Each full shunt turn supplies 3-PG and Pi without phosphorylating ADP.
 start: dict[Stock, Quantity] = {active: 0 * U, reserve: 0 * U}
+parts = (*parts, *bpgm_assembly.parts)
+start.update(bpgm_assembly.start)

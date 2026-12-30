@@ -6,6 +6,7 @@ well below reported 15-keto product inhibition scales (70-150 micromolar).
 Ignore reverse flux and subsequent product reduction over this window.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.expression_inventory import cytosol
@@ -36,8 +37,20 @@ active = cell.stock(cytosol, "active_hpgd", U)
 pge2 = cell.stock(cytosol, "pge2", U)
 keto = cell.stock(cytosol, "15_keto_pge2", U)
 oxidation = ProstaglandinOxidation(enzyme=active, lipid=pge2, keto=keto, oxidized=nad, reduced=nadh)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady supply of competent HPGD.")
+# HPGD forms a 2-chain enzyme. Mature HPGD counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+hpgd_assembly = homomer(
+    "HPGD", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P15428 (HPGD), RHEA:11876. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(hpgd_assembly.chain, 0.05 * U / T, source="Assume steady supply of competent HPGD.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T cytosolic ARG1 lifetime.")
 parts: tuple[Component, ...] = (oxidation, supply, loss)
 # Synthetic pulse at the assumed PGE2 half-saturation amount.
 start: dict[Stock, Quantity] = {active: 1 * U, pge2: 0.01 * U, keto: 0 * U}
+parts = (*parts, *hpgd_assembly.parts)
+start.update(hpgd_assembly.start)

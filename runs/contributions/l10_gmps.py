@@ -3,6 +3,7 @@ while competing with CTPS2 for glutamine. Transfer one amide nitrogen
 per purine, retaining both purine skeletons as GMP and AMP. PPi feeds
 PPA1. Assume Mg replete, water and protons buffered.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_upb1 import ammonium
@@ -63,12 +64,19 @@ class XmpAmination(Component):
 active = cell.stock(cytosol, "active_gmps", U)
 route = XmpAmination(enzyme=active, acceptor=xmp, donor=glutamine, product=gmp,
                      acid=glutamate, atp=atp_c, amp=amp, ppi=ppi, ammonia=ammonium)
-# GMPS (UniProt P49915, RHEA:11680) supplies the cytosol pool read by XmpAmination.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# GMPS forms a 2-chain enzyme. Mature GMPS counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gmps_assembly = homomer(
+    "GMPS", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P49915 (GMPS), RHEA:11680. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free GMPS chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "GMPS", active, 0.05 * U / T,
+    "GMPS", gmps_assembly.chain, 0.05 * U / T,
     source='Assume balanced supply at 1 U.',
     route="rapid", existing_message=True,
 )
@@ -80,3 +88,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
 start.update(expression_birth.start)
+parts = (*parts, *gmps_assembly.parts)
+start.update(gmps_assembly.start)

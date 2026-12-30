@@ -2,6 +2,7 @@
 Use a separate mature tRNA cohort from the pooled His/Asn Q reporter.
 Count free plus charged tRNA and one AMP and PPi per charged product.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_aspg import asn
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -36,12 +37,19 @@ class AsnCharging(Component):
 active = cell.stock(cytosol, "active_nars1", U)
 free = cell.stock(cytosol, "free_trna_asn", U)
 charged = cell.stock(cytosol, "charged_trna_asn", U)
-# NARS1 (UniProt O43776, RHEA:11180) supplies the cytosol pool read by AsnCharging.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# NARS1 forms a 2-chain enzyme. Mature NARS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nars1_assembly = homomer(
+    "NARS1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O43776 (NARS1), RHEA:11180. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free NARS1 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "NARS1", active, 0.025 * U / T,
+    "NARS1", nars1_assembly.chain, 0.025 * U / T,
     source='Borrow WARS1 supply for 0.5 U active sites.',
     route="rapid", existing_message=True,
 )
@@ -52,3 +60,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, free: 1 * U, charged: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *nars1_assembly.parts)
+start.update(nars1_assembly.start)

@@ -4,6 +4,7 @@ Compare net SAH removal with and without ADK at fixed homocysteine
 demand. Each hydrolysis returns one sulfur backbone and one adenosyl
 unit. Synthesis recaptures both when downstream sinks are limited.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_cbs import homocysteine
 from runs.contributions.l07_kmt2a import sah
@@ -36,9 +37,22 @@ class ReversibleSahHydrolase(Component):
 
 
 active = cell.stock(cytosol, "active_ahcy_tetramer", U)
+# AHCY forms a 4-chain enzyme. Mature AHCY counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ahcy_assembly = homomer(
+    "AHCY", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=True, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P23526 (AHCY), RHEA:21708, PMID 19177456, 28647132, 9586999. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     ReversibleSahHydrolase(enzyme=active, substrate=sah, nucleoside=adenosine, sulfur=homocysteine),
-    synthesis(active, 0.1 * U / T, source="Assume steady supply at 1 U active tetramer."),
+    synthesis(ahcy_assembly.chain, 4 * (0.1 * U / T), source="Assume steady supply at 1 U active tetramer."),
     degradation(active, 0.1 / T, source="Assume 10 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+parts = (*parts, *ahcy_assembly.parts)
+start.update(ahcy_assembly.start)

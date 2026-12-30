@@ -7,6 +7,7 @@ compete for PRPP and both supply NMNAT1, which feeds NADSYN1.
 One ATP hydrolysis per productive transfer, with PPi from PRPP.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -52,12 +53,19 @@ reaction = NicotinateSalvage(
     enzyme=active, acid=nicotinate, ribose=prpp, product=namn,
     atp=atp_c, adp=adp_c, pi=phosphate_c, ppi=ppi,
 )
-# NAPRT (UniProt Q6XQN6, RHEA:36163) supplies the cytosol pool read by NicotinateSalvage.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# NAPRT forms a 2-chain enzyme. Mature NAPRT counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+naprt_assembly = homomer(
+    "NAPRT", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q6XQN6 (NAPRT), RHEA:36163. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free NAPRT chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "NAPRT", active, 0.1 * U / T,
+    "NAPRT", naprt_assembly.chain, 0.1 * U / T,
     source='Assume balanced maturation at 1 U active enzyme.',
     route="rapid", existing_message=True,
 )
@@ -68,3 +76,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, nicotinate: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *naprt_assembly.parts)
+start.update(naprt_assembly.start)

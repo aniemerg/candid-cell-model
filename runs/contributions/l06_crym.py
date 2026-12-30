@@ -5,6 +5,7 @@ PAT1 can supply proline too. One reduced cofactor per product. No transfer
 of mitochondrial P5C into either chemically distinct cytosolic cohort.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l06_pat1 import free as proline
@@ -43,10 +44,22 @@ pyr2c = cell.stock(cytosol, "pyrroline_2_carboxylate", U)
 pipecolate = cell.stock(cytosol, "l_pipecolate", U)
 reaction = KetimineReduction(enzyme=active, p2c=p2c, pyr2c=pyr2c, pipecolate=pipecolate,
                              proline=proline, donor=nadph, spent=nadp)
+# CRYM forms a 2-chain enzyme. Mature CRYM counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+crym_assembly = homomer(
+    "CRYM", cytosol, active, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.01 / T,
+    source=("UniProtKB Q14894 (CRYM), RHEA:12524, PMID 17242435. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.025 * U / T, source="Effective expression and assembly at initial balance."),
+    synthesis(crym_assembly.chain, 0.025 * U / T, source="Effective expression and assembly at initial balance."),
     degradation(active, 0.1 / T, source="Assume retirement slower than catalysis by a factor of ten."),
 )
 # Pulse either substrate explicitly at the shared cytosolic NADPH supply.
 start: dict[Stock, Quantity] = {active: 0.25 * U, p2c: 0 * U, pyr2c: 0 * U, pipecolate: 0 * U}
+parts = (*parts, *crym_assembly.parts)
+start.update(crym_assembly.start)

@@ -1,6 +1,7 @@
 """Follow cysteine diverted from GCL and uncharged RNA available to NSUN6.
 Count charged and ternary forms in sulfur and tRNA totals. Preserve methyl status.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share
 from runs.contributions.l01_nsun6 import bare, marked
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -57,12 +58,19 @@ class CysCharging(Component):
                           move(1, atp, amp), form(1, ppi)], publish_extent=True)
 
 
-# CARS1 (UniProt P49589, RHEA:17773) supplies the cytosol pool read by CysCharging.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# CARS1 forms a 2-chain enzyme. Mature CARS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+cars1_assembly = homomer(
+    "CARS1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P49589 (CARS1), RHEA:17773. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free CARS1 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "CARS1", active, 0.025 * U / T,
+    "CARS1", cars1_assembly.chain, 0.025 * U / T,
     source='Assume 0.5 U CARS1 steady abundance.',
     route="rapid", existing_message=True,
 )
@@ -79,3 +87,5 @@ start: dict[Stock, Quantity] = {
     active: 0.5 * U, first: 0 * U, second: 0 * U, bound_first: 0 * U, bound_second: 0 * U,
 }
 start.update(expression_birth.start)
+parts = (*parts, *cars1_assembly.parts)
+start.update(cars1_assembly.start)

@@ -4,6 +4,7 @@ Choose the chemically explicit matrix ETNPPL cohort only. Preserve
 the separate generic aldehyde pulse assigned to ALDH2.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l03_etnppl import aldehyde, acetate, nad, nadh
@@ -35,9 +36,19 @@ route = AcetaldehydeClearance(enzyme=active, aldehyde=aldehyde, acid=acetate, ox
 # PMID 29449567 Data 2 row 181, nondividing hepatocyte half-lives
 # in hours. Borrow whole-protein lifetime using local 10 min/T.
 loss = 0.693147 / (((144.901 + 146.898) / 2) * 6 * T)
+# ALDH1B1 forms a 4-chain enzyme. Mature ALDH1B1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh1b1_assembly = homomer(
+    "ALDH1B1", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P30837 (ALDH1B1), RHEA:16185. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=aldehyde).named("matrix_acetaldehyde_access"),
-    synthesis(active, 0 * U / T, source="Optional assembled ALDH1B1 cohort."),
+    synthesis(aldh1b1_assembly.chain, 0 * U / T, source="Optional assembled ALDH1B1 cohort."),
     degradation(active, loss, source="Hepatocyte half-life proxy."),
 )
 # At equal ALDH2 and ETNPPL supply vary ALDH1B1. Each route gives
@@ -45,14 +56,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 0 * U}
 
 
-# ALDH1B1 (UniProt P30837, RHEA:16185) supplies the matrix pool read by
-# AcetaldehydeClearance.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
-# shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free pool
-# before assembly of 4 copies. Only the assembled pool supplies activity.
-# The existing zero supply becomes an empty message cohort.
+# ALDH1B1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "ALDH1B1", active, route="matrix", existing_message=True,
+    parts, "ALDH1B1", aldh1b1_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *aldh1b1_assembly.parts)
+start.update(aldh1b1_assembly.start)

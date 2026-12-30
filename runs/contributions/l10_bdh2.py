@@ -5,6 +5,7 @@ available to GAPDH with or without 4-oxo-L-proline. Each C5 reduction
 regenerates one NAD+. Keep the cis product distinct from mitochondrial
 trans-4-hydroxyproline and cytosolic trans-3-hydroxyproline.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.expression_inventory import cytosol
@@ -40,12 +41,19 @@ ketone = cell.stock(cytosol, "four_oxo_l_proline", U)
 alcohol = cell.stock(cytosol, "cis_4_hydroxyproline", U)
 reaction = OxoprolineReduction(enzyme=active, ketone=ketone, alcohol=alcohol,
                                reduced=nadh, oxidized=nad)
-# BDH2 (UniProt Q9BUT1, RHEA:13601) supplies the cytosol pool read by OxoprolineReduction.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# BDH2 forms a 4-chain enzyme. Mature BDH2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+bdh2_assembly = homomer(
+    "BDH2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9BUT1 (BDH2), RHEA:13601. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free BDH2 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "BDH2", active, 0.05 * U / T,
+    "BDH2", bdh2_assembly.chain, 0.05 * U / T,
     source='Assume sustained unit BDH2 active sites.',
     route="rapid", existing_message=True,
 )
@@ -56,3 +64,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, ketone: 0 * U, alcohol: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *bdh2_assembly.parts)
+start.update(bdh2_assembly.start)

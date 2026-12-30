@@ -8,6 +8,7 @@ and phosphate while ME3 can reduce the product. The complete oxidized
 kinase/phosphatase loop converts ATP to ADP and Pi with no net redox.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_oxidation import nad
 from runs.contributions.l03_p5cs import nadp
@@ -39,13 +40,19 @@ class MatrixNadKinase(Component):
 
 active = cell.stock(matrix, "active_nadk2", U)
 reaction = MatrixNadKinase(enzyme=active, acceptor=nad, product=nadp, donor=atp_m, spent=adp_m)
-# NADK2 (UniProt Q4G0N4, RHEA:18629) supplies the matrix pool read by MatrixNadKinase.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# NADK2 forms a 2-chain enzyme. Mature NADK2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nadk2_assembly = homomer(
+    "NADK2", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q4G0N4 (NADK2), RHEA:18629. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free NADK2 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "NADK2", active, 0.05 * U / T,
+    "NADK2", nadk2_assembly.chain, 0.05 * U / T,
     source='Assume import and assembly maintain unit active NADK2.',
     route="matrix", existing_message=True,
 )
@@ -56,3 +63,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
 start.update(expression_birth.start)
+parts = (*parts, *nadk2_assembly.parts)
+start.update(nadk2_assembly.start)

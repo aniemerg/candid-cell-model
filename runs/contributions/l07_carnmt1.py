@@ -13,6 +13,7 @@ beta-alanine ligated, excluding homocarnosine. Each anserine retains
 one SAM methyl and leaves one SAH, reducing donor available to AMD1
 and the shared histone writers. Terminal dipeptide over this pulse.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l11_carns1 import carnosine
@@ -41,13 +42,19 @@ class CarnosineMethylation(Component):
 
 enzyme = cell.stock(cytosol, "active_carnmt1", U)
 anserine = cell.stock(cytosol, "anserine", U)
-# CARNMT1 (UniProt Q8N4J0, RHEA:14205) supplies the cytosol pool read by
-# CarnosineMethylation.
-# Delay cytosolic competence by one effective folding step. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# CARNMT1 forms a 2-chain enzyme. Mature CARNMT1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+carnmt1_assembly = homomer(
+    "CARNMT1", cytosol, enzyme, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q8N4J0 (CARNMT1), RHEA:67076. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free CARNMT1 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "CARNMT1", enzyme, 0.1 * U / T,
+    "CARNMT1", carnmt1_assembly.chain, 0.1 * U / T,
     source='Assume replacement of 1 U cytosolic enzyme in 10 T.',
     route="folding", existing_message=True,
 )
@@ -58,3 +65,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, anserine: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *carnmt1_assembly.parts)
+start.update(carnmt1_assembly.start)

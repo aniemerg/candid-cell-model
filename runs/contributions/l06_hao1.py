@@ -4,6 +4,7 @@ fixed glycolate and alanine. Each C2 substrate becomes one C2
 glyoxylate. One oxygen molecule accepts two electrons to become
 one peroxide. Retain bound FMN and count active site equivalents.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_catalase import peroxisome, oxygen, peroxide
 from runs.contributions.l12_agxt import glyoxylate
@@ -35,10 +36,22 @@ class GlycolateOxidation(Component):
 
 active = cell.stock(peroxisome, "active_hao1", U)
 glycolate = cell.stock(peroxisome, "glycolate", U)
+# HAO1 forms a 4-chain enzyme. Mature HAO1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+hao1_assembly = homomer(
+    "HAO1", peroxisome, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9UJM8 (HAO1), RHEA:16789. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     GlycolateOxidation(enzyme=active, substrate=glycolate, product=glyoxylate,
                        oxygen=oxygen, peroxide=peroxide),
-    synthesis(active, 0.05 * U / T, source="Balance at unit FMN-loaded site abundance."),
+    synthesis(hao1_assembly.chain, 0.05 * U / T, source="Balance at unit FMN-loaded site abundance."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime, no hepatocyte hours to T mapping."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, glycolate: 0 * U}
+parts = (*parts, *hao1_assembly.parts)
+start.update(hao1_assembly.start)

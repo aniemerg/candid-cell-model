@@ -3,6 +3,7 @@ supporting phosphorylase b while supplying IMP to ADSS2 or IMPDH1.
 One purine stays in the nucleotide pool and one nitrogen becomes
 ammonium. Count AMP+IMP during this reaction, with water and H+ buffered.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l12_impdh1 import imp
@@ -34,9 +35,21 @@ class MuscleAmpDrain(Component):
 
 active = cell.stock(cytosol, "active_ampd1", U)
 route = MuscleAmpDrain(enzyme=active, substrate=amp, product=imp, nitrogen=ammonium)
+# AMPD1 forms a 4-chain enzyme. Mature AMPD1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ampd1_assembly = homomer(
+    "AMPD1", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=0.2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P23109 (AMPD1), RHEA:14777. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional muscle pulse only."),
+    synthesis(ampd1_assembly.chain, 0 * U / T, source="Optional muscle pulse only."),
     degradation(active, 0.05 / T, source="Borrow illustrative CKM lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *ampd1_assembly.parts)
+start.update(ampd1_assembly.start)
