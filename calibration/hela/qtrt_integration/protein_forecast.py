@@ -18,7 +18,7 @@ def forecasts():
     model = {r["gene"]: r for r in reference(DIRECT.pulse())}
     table = read(FROZEN / "turnover/rates.csv.gz")
     for g in GENES:
-        source, = [r for r in table if r["gene"] == g]
+        (source,) = [r for r in table if r["gene"] == g]
         p = model[g]
         mu = p["reference_growth_h_inv"]
         for name, k in (

@@ -1,0 +1,4 @@
+gene,group_id,source_genes,source_accessions,unique_sequences,identified_sequence_count,status
+QTRT2,2290,QTRTD1,Q9H974,2,2,accepted
+QTRT1,2814,QTRT1;TGT;TGUT,Q9BXR0;B2RAR3;B4DFM7,4,,conflicting_or_missing_base_accessions
+QTRT1,3059,USP14;TGT,A8MYA5;P54578;Q53XY5;A6NJA2;B3KTG4;B2RD79,26,,conflicting_or_missing_base_accessions
