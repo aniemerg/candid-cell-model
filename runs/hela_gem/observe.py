@@ -46,6 +46,7 @@ def boundary_example(adapter, sample):
     inputs["target"] = mapping(AA, d.target)
     inputs["medium_mm"] = mapping(BATH, d.medium_mm)
     inputs["active"] = mapping(a.enzymes.names, d.active)
+    inputs["capacity"] = mapping(a.enzymes.names, d.capacity)
     for key in ("raw_aa", "aa", "retired", "returned"):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
     for name in ("message", "ribosomal"):

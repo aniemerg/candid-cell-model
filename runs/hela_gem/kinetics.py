@@ -1,0 +1,57 @@
+"""Capacity scenarios per competent polypeptide in s^-1.
+
+Numbers below are transferred ceilings. See calibration/hela/human_gem/
+kinetic_data/enzyme_measurements.csv for assay context and conversions.
+An enzyme in this compartment can operate more slowly than a purified site.
+The two extreme bundles are sensitivity calculations, not confidence limits.
+"""
+
+# Nominal capacity per active chain. The assumed 50% competent fraction
+# is applied once, at the protein-to-compartment boundary. For example,
+# about 0.65 million LAT1 light chains at 20/s give a common capacity of
+# 39 fmol/cell/h. See transport_data/README.md for borrowed transport
+# scales, the HeLa net exchange data and distinct gross-tracer assays.
+ASSUMED_S = dict(LAT1=20., LAT3=30., xCT=40., CAT=110., SNAT=60., EAAT=50., CTL=50.,
+                 MPC=600., RPIA=50., ALDH18A1=20.)
+DEFAULT_S = 20.
+SCENARIOS = ("mixed", "assay_low", "assay_high")
+
+
+def turnovers(family, genes, scenario):
+    """Turnovers in the order of the quantified products for this group."""
+    k = SCENARIOS.index(scenario)
+    # CDP reduction with the other subunit in excess. Aye & Stubbe,
+    # doi:10.1073/pnas.1013274108. Approximate midpoint or extremes
+    # of each chain-specific range. RRM2B borrows RRM2. Transfer the
+    # resulting common capacity to all four diphosphate substrates.
+    rates = {
+        "RRM1": (1.165, .98, 1.35), "RRM2": (2.665, 2.25, 3.08),
+        "RRM2B": (2.665, 2.25, 3.08),
+        # Full-length human alpha2 or alpha1, beta without or with
+        # PKA. doi:10.1016/j.jmb.2006.08.084; 10.1371/journal.pone.0154702
+        "CHKA": (83.1, 18.6, 83.1), "CHKB": (30.10, 30.10, 48.25),
+        # Glycerol-3-P or palmitoyl-CoA varied. Transfer only to GPAM.
+        # Other GPATs retain their assumed rates. doi:10.1038/s41594-022-00884-7
+        "GPAM": (3., 3., 4.8),
+        # Human G6PD and PGD. doi:10.3390/ijms161226124,
+        # 10.1016/S0300-9084(75)80308-7, 10.3109/14756360903257900
+        "G6PD": (233., 233., 233.), "PGD": (17.7, 11.6, 17.7),
+        # Human ALT2, varying pyruvate or glutamate in alanine-forming
+        # direction, doi:10.3892/ijmm_00000173. No measured matrix pools.
+        "GPT2": (86.7, 86.7, 155.),
+        # ASNS, vary Asp or Gln (other substrate abundant). Human WT
+        # enzyme, apparent PPi production. doi:10.1038/s41467-024-54912-9
+        "ASNS": (.83, .49, .83),
+        # Strong dependence on quinone and assay membrane. Keep an
+        # assumed effective envelope between Q10 and decylubiquinone
+        # ceilings in the mixed case. doi:10.1080/15257770.2021.2023749
+        "DHODH": (DEFAULT_S, 2.2, 45.7),
+        # A hamster CPS-II coupled assay at high PRPP (0.49/s) and a
+        # human isolated DHOase at pH 5.5 (3.19/s) have markedly different
+        # contexts. Neither describes the whole human complex in vivo.
+        # Use the CPS-II transfer only in the conservative bundle.
+        # doi:10.1093/nar/gkh789, 10.1016/j.str.2013.10.016
+        "CAD": (DEFAULT_S, .49, DEFAULT_S),
+    }
+    fallback = ASSUMED_S.get(family, DEFAULT_S)
+    return tuple(rates[g][k] if g in rates else fallback for g in genes)

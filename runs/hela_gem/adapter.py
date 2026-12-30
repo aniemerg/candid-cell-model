@@ -165,7 +165,7 @@ class Adapter:
         b = cell.program
         self.composition = Composition(b)
         self.structure = Structure(b)
-        self.enzymes = Enzymes(b)
+        self.enzymes = Enzymes(b, policy.kinetics)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
         self.initial = np.zeros(self.y.size)
@@ -227,16 +227,18 @@ class Adapter:
             b, self.composition, phase[2], mt, speed, requested_growth, transcribe,
             availability, x[a.other_rna], x[a.pc], p,
         )
-        active, snat2 = self.enzymes.active(phase[2], inputs.activity)
+        active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
         forms = cell.met.path.speciate(e, x[host.LOWER])
         ml = cell.well.medium_ml
         glucose = inputs.condition.glucose_mM - (
             x[host.POS["glucose_net_pmol"]] - feed.history.glucose) / (ml * 1e6)
         return Boundary(
             time_h=time_h, interval_h=interval_h, cells=cells, volume_ml=ml, whole_pl=self.volume,
+            amino_pl=cell.fuel.vol,
             medium_mm=np.maximum(feed.bath(x, a, self.net, ml), 0.), gln_mm=s.bath,
             glucose_mm=max(0., glucose), oxygen_mm=inputs.condition.oxygen_mM,
-            pools=self.free(x), target=self.target, active=active, snat2=snat2, request=req,
+            pools=self.free(x), target=self.target, active=active, capacity=capacity,
+            snat2=snat2, request=req,
             gln_transport=H * s.uptake, gls=H * s.gls, aspartate=H * ox.aspartate,
             deamination=H * ox.deamination, glu_boundary=H * s.glutamate_loss * (1 - p.reassign_glu),
             pyruvate_oxidized=H * m.pyruvate_oxidation, pyruvate=max(0., e.pyruvate),

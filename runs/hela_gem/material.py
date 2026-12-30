@@ -6,6 +6,7 @@ from math import isfinite
 
 import numpy as np
 
+from .kinetics import SCENARIOS
 from .network import BATH, DRY_PG, NAMES, NA, PC, R, D
 from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
@@ -52,6 +53,7 @@ class Policy:
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
     selection: str = "economy"
+    kinetics: str = "mixed"
     dry_pg: float = DRY_PG
     pool_source: str = "low"
     buffer_h: float = 0.25
@@ -63,6 +65,8 @@ class Policy:
     reassign_glu: float = 0.25
 
     def __post_init__(self):
+        if self.kinetics not in SCENARIOS:
+            raise ValueError("Unknown enzyme capacity scenario")
         if self.selection not in ("economy", "spare_gln") or self.pool_source not in ("low", "s3"):
             raise ValueError("Unknown routing rule or starting pool source")
         for k, v in vars(self).items():
@@ -178,6 +182,7 @@ class Boundary:
     cells: float
     volume_ml: float
     whole_pl: float
+    amino_pl: float
     medium_mm: np.ndarray
     gln_mm: float
     glucose_mm: float
@@ -185,6 +190,7 @@ class Boundary:
     pools: np.ndarray
     target: np.ndarray
     active: np.ndarray
+    capacity: np.ndarray
     snat2: float
     request: Requests
     gln_transport: float

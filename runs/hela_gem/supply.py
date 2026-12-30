@@ -196,7 +196,7 @@ class Supply:
         base[ASP] += d.aspartate
         change = n.aa @ b
         change[:, PROTEIN] -= req.aa
-        caps = np.minimum(d.active * e.k * self.activity, self.group_bound)
+        caps = np.minimum(d.capacity * self.activity, self.group_bound)
         # Host transport and oxidation already used these sites. The
         # remaining system-A capacity is shared by other substrates.
         i = e.i["SNAT"]
@@ -209,7 +209,13 @@ class Supply:
         caps[e.i["xCT"]] *= free[E] / (1. + free[E])
         caps[e.i["GPT2"]] *= free[E] / (1. + free[E])
         caps[e.i["ALDH18A1"]] *= free[E] / (1. + free[E])
-        caps[e.i["ASNS"]] *= free[Q] / (.25 + free[Q]) * free[ASP] / (.25 + free[ASP])
+        # Product of apparent saturations is an approximation to the
+        # multisubstrate law. Concentrations are in mM. Gln uses the host
+        # aqueous volume, Asp and G6P the available whole-cell proxy.
+        # Measured Kms in kinetic_data/enzyme_measurements.csv.
+        caps[e.i["ASNS"]] *= (free[Q] / (.9 * d.amino_pl + free[Q])
+                              * free[ASP] / (.25 * d.whole_pl + free[ASP]))
+        caps[e.i["G6PD"]] *= d.g6p / (.03849 * d.whole_pl + d.g6p)
         caps[e.i["SHMT1"]] *= free[SER] / (.1 + free[SER])
         # A common capacity also answers the narrower SNAT2-only rules.
         snat2 = caps[i] * d.snat2 / d.active[i] if d.active[i] > 0 else 0.

@@ -11,6 +11,7 @@ import re
 import numpy as np
 
 from . import routes
+from .kinetics import turnovers
 from .network import J, NAMES, network
 from .residues import MOLECULES_PER_FMOL, members
 
@@ -28,26 +29,20 @@ GROUP = {
     **{i: "RNR" for i in (4612, 4615, 4619, 4621)},
     **{i: "NME" for i in (4006, 4016, 4028, 4044, 4570, 4635, 4670, 4673)},
 }
-# For RNR use the annotated cytosolic conjunction, including RRM2B.
-# Its interpretation as a strict stoichiometric requirement is uncertain.
+# Preserve the original conjunction in the network data. The working
+# reaction uses alternative RRM2 or RRM2B partners for RRM1, following
+# human biochemical evidence (PMID 12615712; UniProt P23921).
+# Thioredoxin cycles through the selected reductase, never a second source.
 COMPLEX = {"MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
 ALTERNATIVES = {
     "LAT3": ("SLC43A1",), "CAT": ("SLC7A1",), "EAAT": ("SLC1A3",),
     "SNAT": ("SLC38A1", "SLC38A2"), "CTL": ("SLC44A1", "SLC44A2"),
     "NME": ("NME1", "NME2"),
 }
-# Effective s^-1 per available whole chain. Multiply by two to obtain
-# the nominal per-active-site value with the assumed 50% competent fraction.
-# All are replaceable capacity assumptions, not purified kcat measurements.
-# About 0.65e6 LAT1 light chains x 10/s gives 39 fmol/cell/h SHARED among
-# seven substrates. Compare Soma HeLa exchange, Johnson HeLa MeAIB and
-# borrowed LAT1 affinities in calibration/hela/human_gem/transport_data/.
-# The SNAT budget includes actual HeLa Gln influx, before charging any
-# competing substrate. MPC also has to serve host pyruvate oxidation.
-EFFECTIVE = dict(
-    LAT1=10., LAT3=15., xCT=20., CAT=55., SNAT=30., EAAT=25., CTL=25.,
-    MPC=300., GPT2=40., RNR=50., RPIA=25., ALDH18A1=10., CTPS=10.,
-)
+# Successive catalytic domains on the same chain operate in series.
+# Use a path bottleneck per domain. Different substrate uses at the
+# same site (e.g. ADSL, NME, RNR, PPA1 and the carriers) still add.
+MULTIDOMAIN = {"CAD", "UMPS", "GART", "ATIC", "PAICS", "ALDH18A1"}
 ACTIVE_FRACTION = 0.5
 
 
@@ -57,7 +52,7 @@ class Group:
     genes: tuple[str, ...]
     copies: tuple[float, ...]
     kind: str
-    nominal_s: float
+    turnover_s: tuple[float, ...]
     reactions: tuple[str, ...]
     unquantified: tuple[str, ...]
 
@@ -65,7 +60,7 @@ class Group:
 class Enzymes:
     """Compute all active site amounts by one sparse map from the host."""
 
-    def __init__(self, program):
+    def __init__(self, program, kinetics="mixed"):
         gem = network()
         gene_of = {m.gene: m for m in members() if ";" not in m.gene}
         # Explicit genes can have older frozen symbols. Accession ownership
@@ -101,7 +96,7 @@ class Enzymes:
         # No silent zero-capacity gene assignment. All selected obligatory
         # subunits have a measured/proxy abundance in this HeLa panel.
         index = {name: j for j, name in enumerate(program.names)}
-        coeff = []
+        coeff, rates = [], []
         self.names = tuple(steps)
         self.usage = np.zeros((len(steps), len(NAMES)))
         self.special = {}
@@ -122,22 +117,35 @@ class Enzymes:
             if joint or name == "SNAT":
                 self.special[name] = (k, rows)
             coeff.append(rows.sum(axis=0))
-            nominal = EFFECTIVE.get(name, 50. if name == "CHKA/CHKB" else 10.) / ACTIVE_FRACTION
+            kcat = turnovers(name, genes, kinetics)
+            rates.append(np.array(kcat) @ rows)
+            logic = "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
             self.groups.append(Group(
-                name, genes, tuple(rows.sum(axis=1)), "and" if joint else "or", nominal,
+                name, genes, tuple(rows.sum(axis=1)), logic, kcat,
                 tuple(gem.id[i] for i in indices), missing,
             ))
-            self.usage[k] = np.abs(gem.paths[indices]).sum(axis=0)
+            demand = np.abs(gem.paths[indices])
+            self.usage[k] = demand.max(axis=0) if name in MULTIDOMAIN else demand.sum(axis=0)
         self.weights = np.array(coeff) * ACTIVE_FRACTION
-        self.k = np.array([g.nominal_s for g in self.groups]) * 3600 / MOLECULES_PER_FMOL
+        self.rate_weights = np.array(rates) * ACTIVE_FRACTION
         self.i = {name: i for i, name in enumerate(self.names)}
 
     def active(self, protein, activity):
         live = np.maximum(protein, 0.0) * activity
         sites = self.weights @ live
-        for name in COMPLEX:
-            i, rows = self.special[name]
-            sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
+        per_second = self.rate_weights @ live
+        i, rows = self.special["MPC"]
+        sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
+        per_second[i] = sites[i] * self.groups[i].turnover_s[0]
+        # In vitro specific activities refer to different denominators.
+        # Constrain throughput by BOTH chain budgets with excess partner.
+        # This assumes refill and rapid subunit exchange. Do not multiply
+        # a low-abundance beta count by the alpha-specific rate.
+        i, rows = self.special["RNR"]
+        alpha, beta, repair, txn = rows @ live * ACTIVE_FRACTION
+        ka, kb, kr, kt = self.groups[i].turnover_s
+        sites[i] = min(alpha, beta + repair, txn)
+        per_second[i] = min(alpha * ka, beta * kb + repair * kr, txn * kt)
         # Two heterodimers cannot share the same heavy chain at once.
         # Give the smaller xCT pool priority and offer the remaining
         # 4F2hc to LAT1. This is an assumed instantaneous assembly rule.
@@ -146,4 +154,7 @@ class Enzymes:
         light, heavy = lat @ live * ACTIVE_FRACTION
         sites[ix] = min(heavy, xct[0] @ live * ACTIVE_FRACTION)
         sites[il] = min(light, max(0., heavy - sites[ix]))
-        return sites, self.special["SNAT"][1][1] @ live * ACTIVE_FRACTION
+        for i in (il, ix):
+            per_second[i] = sites[i] * self.groups[i].turnover_s[0]
+        snat2 = self.special["SNAT"][1][1] @ live * ACTIVE_FRACTION
+        return sites, per_second * (3600 / MOLECULES_PER_FMOL), snat2
