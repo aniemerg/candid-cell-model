@@ -3,12 +3,14 @@
 An open attempt to put a whole human cell into one runnable model.
 
 <!-- progress -->
-![8,117 of 20,414 human proteins have a place in the model](docs/progress.svg)
+![Protein coverage 8,557 of 20,414 (41.9%). Human-GEM contains 12,677 reactions. Other human networks span roughly 13,000–23,000 entries. The HeLa simulations used 662 of 12,677 (5.2%).](docs/progress.svg)
 
-**11,207** contribution files · **51,528** tracked amounts
+**11,207** contribution files · **51,528** tracked amounts · **440** additional proteins from Human-GEM
 <!-- /progress -->
 
-The bar counts proteins with their own tracked amounts in the contribution files. It measures coverage across the catalogue. [How coverage is counted](docs/cell.md#the-progress-count)
+Protein coverage counts each reviewed UniProt accession once. The blue band shows the approximate size of published human metabolic networks, from [Human1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331181/) to [EHMN 2026](https://www.mdpi.com/2218-1989/16/4/236). Their counting rules differ, so the total number of distinct reactions in humans remains uncertain.
+
+Activity measures the share of Human-GEM reactions used in at least one [24-hour HeLa simulation](calibration/hela/human_gem/README.md#network-coverage). It depends on the conditions. [How the three measures are calculated](docs/cell.md#the-progress-count)
 
 ## Run the combined HeLa cell
 
