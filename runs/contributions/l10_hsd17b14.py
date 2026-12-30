@@ -29,10 +29,18 @@ class FucoseOxidation(Component):
     lactone: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
-    half = parameter(0.5 * U, within=(0.001, 1000))
+    half = parameter(0.172 * U, within=(0.001, 1000))
     activity = parameter(0.75 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HSD17B14 Q9BPX1, human apparent Km 172 uM for L-fucose, PMID 38944119.
+    # Assume 1000 micromolar per U for l_fucose. Replace the assumed midpoint and retain the limiting rate.
+    # HSD17B14 Q9BPX1, human apparent Km 149 uM for NAD(+), PMID 38944119.
+    # Assume 1000 micromolar per U for nad_plus. Retain the original low-substrate slope.
+    apparent_hsd17b14_oxidized = parameter(0.149 * U, within=(1e-8, 100000))
     oxidize = cycle(
-        rate=activity * enzyme * oxidized * sugar / (half + sugar),
+        rate=(activity * enzyme * oxidized * sugar / (half + sugar))
+                 * apparent_hsd17b14_oxidized / (apparent_hsd17b14_oxidized + oxidized),
         per_cycle=[spend(1, sugar), spend(1, oxidized), form(1, lactone), form(1, reduced)],
         publish_extent=True,
     )

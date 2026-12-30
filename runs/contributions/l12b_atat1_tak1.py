@@ -138,7 +138,13 @@ class RaisedAcetylation(Component):
     cofactor: Stock = reads_amount(U)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
     gain = parameter(2, nonnegative=True)
-    mark = cycle(rate=gain * transfer * phospho * bare * acetyl,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ATAT1 Q5SQI0, human apparent Km 2.2 uM for acetyl-CoA, PMID 21068373, 23071314.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_atat1_acetyl = parameter(0.022 * U, within=(1e-8, 100000))
+    mark = cycle(rate=(gain * transfer * phospho * bare * acetyl)
+                 * apparent_atat1_acetyl / (apparent_atat1_acetyl + acetyl),
                  per_cycle=[move(1, bare, modified), move(1, acetyl, cofactor)],
                  publish_extent=True)
 

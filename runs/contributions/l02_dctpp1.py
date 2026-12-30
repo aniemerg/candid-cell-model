@@ -25,8 +25,14 @@ class DeoxycytidineTurnover(Component):
     monophosphate: Stock = reads_amount(U)
     diphosphate: Stock = reads_amount(U)
     hydrolysis = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DCTPP1 Q9H773, human apparent Km 47.6 uM for dCTP, PMID 24467396.
+    # Assume 10 micromolar per U for dctp. Retain the original low-substrate slope.
+    apparent_dctpp1_triphosphate = parameter(4.76 * U, within=(1e-8, 100000))
     split = cycle(
-        rate=hydrolysis * hydrolase * triphosphate,
+        rate=(hydrolysis * hydrolase * triphosphate)
+                 * apparent_dctpp1_triphosphate / (apparent_dctpp1_triphosphate + triphosphate),
         per_cycle=[spend(1, triphosphate), form(1, monophosphate), form(1, diphosphate)],
         publish_extent=True,
     )

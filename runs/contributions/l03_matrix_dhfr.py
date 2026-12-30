@@ -41,11 +41,24 @@ class MitochondrialDHFR(Component):
     # first reduction only, assuming equal dilute scaling. Matrix
     # transport and the absolute mitochondrial rate are unknown.
     relative = parameter(1 / 1300, nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # Apply identical attenuation to the two directions of a reversible step.
+    # DHFR P00374, human apparent Km 2.7 uM for dihydrofolate, PMID 15039552, 19196009, 21876184.
+    # Assume 10 micromolar per U for dihydrofolate. Retain the original low-substrate slope.
+    apparent_dhfr_di = parameter(0.27 * U, within=(1e-8, 100000))
+    # DHFR P00374, human apparent Km 4 uM for NADPH, PMID 15039552, 19196009, 21876184.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_dhfr_reduced = parameter(0.04 * U, within=(1e-8, 100000))
     first = cycle(rate=k * relative * enzyme * folate * reduced,
                   per_cycle=[move(1, folate, di), move(1, reduced, oxidized)], publish_extent=True)
-    recover = cycle(rate=k * enzyme * di * reduced,
+    recover = cycle(rate=(k * enzyme * di * reduced)
+                 * apparent_dhfr_di / (apparent_dhfr_di + di)
+                 * apparent_dhfr_reduced / (apparent_dhfr_reduced + reduced),
                     per_cycle=[move(1, di, tetra), move(1, reduced, oxidized)], publish_extent=True)
-    reverse = cycle(rate=k * ratio * enzyme * tetra * oxidized,
+    reverse = cycle(rate=(k * ratio * enzyme * tetra * oxidized)
+                 * apparent_dhfr_di / (apparent_dhfr_di + di)
+                 * apparent_dhfr_reduced / (apparent_dhfr_reduced + reduced),
                     per_cycle=[move(1, tetra, di), move(1, oxidized, reduced)], publish_extent=True)
 
 

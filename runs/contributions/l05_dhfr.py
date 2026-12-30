@@ -35,8 +35,18 @@ class FolateRecovery(Component):
     reduced: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DHFR P00374, human apparent Km 2.7 uM for dihydrofolate, PMID 15039552, 19196009, 21876184.
+    # Assume 10 micromolar per U for dihydrofolate. Retain the original low-substrate slope.
+    apparent_dhfr_substrate = parameter(0.27 * U, within=(1e-8, 100000))
+    # DHFR P00374, human apparent Km 4 uM for NADPH, PMID 15039552, 19196009, 21876184.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_dhfr_reduced = parameter(0.04 * U, within=(1e-8, 100000))
     reduce = cycle(
-        rate=activity * enzyme * substrate * reduced,
+        rate=(activity * enzyme * substrate * reduced)
+                 * apparent_dhfr_substrate / (apparent_dhfr_substrate + substrate)
+                 * apparent_dhfr_reduced / (apparent_dhfr_reduced + reduced),
         per_cycle=[spend(1, substrate), spend(1, reduced), form(1, product), form(1, oxidized)],
         publish_extent=True,
     )

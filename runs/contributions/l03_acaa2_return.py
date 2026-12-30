@@ -20,7 +20,13 @@ class ReturnToC8(Component):
     c8: Stock = reads_amount(U)
     free: Stock = reads_amount(U)
     k = parameter(0.1 / (U * U * T), nonnegative=True)
-    condense = cycle(rate=k * enzyme * c6 * acetyl,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ACAA2 P42765, human apparent Km 250 uM for acetyl-CoA, PMID 25478839.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_acaa2_acetyl = parameter(2.5 * U, within=(1e-8, 100000))
+    condense = cycle(rate=(k * enzyme * c6 * acetyl)
+                 * apparent_acaa2_acetyl / (apparent_acaa2_acetyl + acetyl),
                      per_cycle=[spend(1, c6), spend(1, acetyl), form(1, c8), form(1, free)],
                      publish_extent=True)
 

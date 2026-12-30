@@ -29,10 +29,15 @@ class BranchedCleavage(Component):
     propionyl: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ACAT1 P24752, human apparent Km 20 uM for CoA, PMID 17371050.
+    # Assume 100 micromolar per U for coa. Replace the assumed midpoint and retain the limiting rate.
+    apparent_acat1_free = parameter(0.2 * U, within=(1e-8, 100000))
     oxidize = cycle(rate=activity * enzyme * hydroxy * oxidized,
                     per_cycle=[move(1, hydroxy, keto), move(1, oxidized, reduced)],
                     publish_extent=True)
-    split = cycle(rate=turnover * tetramer * free / (1 * U + free) * keto / (1 * U + keto + competitor),
+    split = cycle(rate=turnover * tetramer * free / (apparent_acat1_free + free) * keto / (1 * U + keto + competitor),
                   per_cycle=[spend(1, keto), spend(1, free), form(1, acetyl), form(1, propionyl)],
                   publish_extent=True)
 

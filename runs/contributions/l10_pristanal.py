@@ -38,10 +38,16 @@ class PristanalBranch(Component):
     cleavage = parameter(1 / (U * T), nonnegative=True)
     transfer = parameter(1 / T, nonnegative=True)
     activity = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ALDH3A2 P51648, human apparent Km 180 uM for NAD, PMID 18035827.
+    # Assume 1000 micromolar per U for nad_plus. Retain the original low-substrate slope.
+    apparent_aldh3a2_ox = parameter(0.18 * U, within=(1e-8, 100000))
     split = cycle(rate=cleavage * lyase * hydroxy,
                   per_cycle=[move(1, hydroxy, one), form(1, inside)], publish_extent=True)
     exit_to_er = cycle(rate=transfer * inside, per_cycle=[move(1, inside, outside)])
-    oxidize = cycle(rate=activity * oxidase * ox * outside / (1 * U + outside + c16 + c17),
+    oxidize = cycle(rate=(activity * oxidase * ox * outside / (1 * U + outside + c16 + c17))
+                 * apparent_aldh3a2_ox / (apparent_aldh3a2_ox + ox),
                     per_cycle=[move(1, outside, acid), move(1, ox, red)], publish_extent=True)
 
 

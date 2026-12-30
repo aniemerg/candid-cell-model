@@ -34,9 +34,15 @@ class NicotinamideMethylation(Component):
     access = share(released, capacity=ceiling * released, grant=proportional)
     transit = parameter(1 / T, nonnegative=True)
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NNMT P40261, human apparent Km 0.43 mM for nicotinamide, PMID 21823666.
+    # Assume 100 micromolar per U for nicotinamide. Retain the original low-substrate slope.
+    apparent_nnmt_nam = parameter(4.3 * U, within=(1e-8, 100000))
     transfer = flow(source=released, target=nam, rate=transit * released, publish_total=True)
     methylate = cycle(
-        rate=activity * active * nam * sam,
+        rate=(activity * active * nam * sam)
+                 * apparent_nnmt_nam / (apparent_nnmt_nam + nam),
         per_cycle=[spend(1, nam), spend(1, sam), form(1, product), form(1, sah)],
         publish_extent=True,
     )

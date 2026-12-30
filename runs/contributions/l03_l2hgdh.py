@@ -29,8 +29,14 @@ class LHydroxyglutarateRecovery(Component):
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # L2HGDH Q9H9P8, human apparent Km 800 uM for L-2-hydroxyglutarate, PMID 16005139.
+    # Assume 1000 micromolar per U for l_2_hydroxyglutarate. Retain the original low-substrate slope.
+    apparent_l2hgdh_hydroxyacid = parameter(0.8 * U, within=(1e-8, 100000))
     recover = cycle(
-        rate=activity * active * hydroxyacid * oxidized,
+        rate=(activity * active * hydroxyacid * oxidized)
+                 * apparent_l2hgdh_hydroxyacid / (apparent_l2hgdh_hydroxyacid + hydroxyacid),
         per_cycle=[spend(1, hydroxyacid), spend(1, oxidized),
                    form(1, ketoacid), form(1, reduced)],
         publish_extent=True,

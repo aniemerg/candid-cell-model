@@ -34,12 +34,18 @@ class BranchedOxidation(Component):
     product: Stock = reads_amount(U)
     oxidation = parameter(0.2 / (U * U * T), nonnegative=True)
     hydration = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ECHS1 P30084, human apparent Km 57.87 uM for tiglyl-CoA, PMID 26251176.
+    # Assume 10 micromolar per U for tiglyl_coa. Retain the original low-substrate slope.
+    apparent_echs1_tiglyl = parameter(5.787 * U, within=(1e-8, 100000))
     oxidize = cycle(
         rate=oxidation * enzyme * substrate * acceptor,
         per_cycle=[move(1, substrate, tiglyl), move(2, acceptor, reduced)], publish_extent=True,
     )
     hydrate = flow(
-        source=tiglyl, target=product, rate=hydration * hydratase * tiglyl, publish_total=True,
+        source=tiglyl, target=product, rate=(hydration * hydratase * tiglyl)
+                 * apparent_echs1_tiglyl / (apparent_echs1_tiglyl + tiglyl), publish_total=True,
     )
 
 

@@ -32,12 +32,18 @@ class TriphosphateDeamination(Component):
     maximum = parameter(1 / T, nonnegative=True)
     half = parameter(2 * U)
     turnover = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DUT P33316, human apparent Km 2.5 uM for dUTP, PMID 8631816.
+    # Assume 10 micromolar per U for dutp. Retain the original low-substrate slope.
+    apparent_dut_intermediate = parameter(0.25 * U, within=(1e-8, 100000))
     deaminate = cycle(
         rate=maximum * enzyme * substrate / (half + substrate),
         per_cycle=[move(1, substrate, intermediate), form(1, ammonium)], publish_extent=True,
     )
     hydrolyze = cycle(
-        rate=turnover * hydrolase * intermediate,
+        rate=(turnover * hydrolase * intermediate)
+                 * apparent_dut_intermediate / (apparent_dut_intermediate + intermediate),
         per_cycle=[move(1, intermediate, product), form(1, diphosphate)], publish_extent=True,
     )
 

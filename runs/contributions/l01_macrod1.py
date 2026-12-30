@@ -30,9 +30,15 @@ class MatrixAdprRelease(Component):
     r5p: Stock = reads_amount(U)
     removal = parameter(1 / (U * T), nonnegative=True)
     cleavage = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NUDT9 Q9BW91, human apparent Km 100 uM for ADP-ribose, PMID 11385575.
+    # Assume 10 micromolar per U for adp_ribose. Retain the original low-substrate slope.
+    apparent_nudt9_free = parameter(10 * U, within=(1e-8, 100000))
     release = cycle(rate=removal * hydrolase * tagged,
                     per_cycle=[spend(1, tagged), form(1, restored), form(1, free)])
-    split = cycle(rate=cleavage * pyrophosphatase * free,
+    split = cycle(rate=(cleavage * pyrophosphatase * free)
+                 * apparent_nudt9_free / (apparent_nudt9_free + free),
                   per_cycle=[spend(1, free), form(1, amp), form(1, r5p)], publish_extent=True)
 
 

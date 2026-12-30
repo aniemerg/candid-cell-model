@@ -34,8 +34,16 @@ class DonorExchange(Component):
     exchange = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(galactose, capacity=ceiling * galactose, grant=proportional)
-    make = flow(source=glucose, target=galactose, rate=forward * enzyme * glucose)
-    restore = flow(source=galactose, target=glucose, rate=reverse * enzyme * galactose)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # Apply identical attenuation to the two directions of a reversible step.
+    # GALE Q14376, human apparent Km 69 uM for UDP-galactose, PMID 11117433, 16302980.
+    # Assume 100 micromolar per U for udp_galactose. Retain the original low-substrate slope.
+    apparent_gale_galactose = parameter(0.69 * U, within=(1e-8, 100000))
+    make = flow(source=glucose, target=galactose, rate=(forward * enzyme * glucose)
+                 * apparent_gale_galactose / (apparent_gale_galactose + galactose))
+    restore = flow(source=galactose, target=glucose, rate=(reverse * enzyme * galactose)
+                 * apparent_gale_galactose / (apparent_gale_galactose + galactose))
     transport = cycle(
         rate=exchange * carrier * galactose * counter,
         per_cycle=[spend(1, galactose), spend(1, counter), form(1, lumen), form(1, exported)],

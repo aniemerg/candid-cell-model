@@ -32,8 +32,15 @@ class MethylcrotonylCarboxylation(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    fix = cycle(rate=turnover * sites * atp / (1 * U + atp)
-                * donor / (1 * U + donor) * acceptor / (1 * U + acceptor),
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # MCCC2 Q9HCC0, human apparent Km 74 uM for 3-methylcrotonyl-CoA, PMID 17360195.
+    # Assume 10 micromolar per U for 3_methylcrotonyl_coa. Replace the assumed midpoint and retain the limiting rate.
+    apparent_mccc2_acceptor = parameter(7.4 * U, within=(1e-8, 100000))
+    # MCCC2 Q9HCC0, human apparent Km 45 uM for ATP, PMID 17360195.
+    # Assume 1000 micromolar per U for atp. Replace the assumed midpoint and retain the limiting rate.
+    apparent_mccc2_atp = parameter(0.045 * U, within=(1e-8, 100000))
+    fix = cycle(rate=turnover * sites * atp / (apparent_mccc2_atp + atp) * donor / (1 * U + donor) * acceptor / (apparent_mccc2_acceptor + acceptor),
                 per_cycle=[spend(1, donor), move(1, acceptor, product),
                            move(1, atp, adp), form(1, pi)], publish_extent=True)
 

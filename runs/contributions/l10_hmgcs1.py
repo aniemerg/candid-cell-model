@@ -37,7 +37,12 @@ class MevalonateSupply(Component):
     product: Stock = reads_amount(U)
     condensation = parameter(1 / T, nonnegative=True)
     reduction = parameter(1 / T, nonnegative=True)
-    condense = cycle(rate=condensation * synthase * acetyl / (1 * U + acetyl) * keto / (1 * U + keto),
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HMGCS1 Q01581, human apparent Km 29 uM for acetyl-CoA, PMID 7913309.
+    # Assume 100 micromolar per U for acetyl_coa. Replace the assumed midpoint and retain the limiting rate.
+    apparent_hmgcs1_acetyl = parameter(0.29 * U, within=(1e-8, 100000))
+    condense = cycle(rate=condensation * synthase * acetyl / (apparent_hmgcs1_acetyl + acetyl) * keto / (1 * U + keto),
                      per_cycle=[move(1, acetyl, free), move(1, keto, intermediate)],
                      publish_extent=True)
     reduce = cycle(rate=reduction * reductase * intermediate / (1 * U + intermediate)

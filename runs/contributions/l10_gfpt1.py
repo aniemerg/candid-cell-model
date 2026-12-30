@@ -49,6 +49,11 @@ class HexosamineSupply(Component):
     feedback: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GNPNAT1 Q96EK6, human apparent Km 26 uM for acetyl-coenzyme A, PMID 18601654.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_gnpnat1_acyl = parameter(0.26 * U, within=(1e-8, 100000))
     aminate = cycle(
         rate=turnover * amidase * fructose / (0.08 * U + fructose)
         * gln / (1.1 * U + gln) * (0.057 * U / (0.057 * U + feedback)),
@@ -62,7 +67,8 @@ class HexosamineSupply(Component):
         publish_extent=True,
     )
     acetylate = cycle(
-        rate=transfer * transferase * acyl * amino,
+        rate=(transfer * transferase * acyl * amino)
+                 * apparent_gnpnat1_acyl / (apparent_gnpnat1_acyl + acyl),
         per_cycle=[move(1, acyl, coa), move(1, amino, product)],
         publish_extent=True,
     )

@@ -39,7 +39,13 @@ class LeloirTransfer(Component):
     phosphorylation = parameter(1 / (U * U * T), nonnegative=True)
     loading = parameter(1 / (U * T), nonnegative=True)
     delivery = parameter(1 / (U * T), nonnegative=True)
-    prime = cycle(rate=phosphorylation * kinase * gal * atp,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GALK1 P51570, human apparent Km 34 uM for ATP, PMID 12694189.
+    # Assume 1000 micromolar per U for atp. Retain the original low-substrate slope.
+    apparent_galk1_atp = parameter(0.034 * U, within=(1e-8, 100000))
+    prime = cycle(rate=(phosphorylation * kinase * gal * atp)
+                 * apparent_galk1_atp / (apparent_galk1_atp + atp),
                   per_cycle=[move(1, gal, acceptor), move(1, atp, adp)])
     load = cycle(rate=loading * free * donor,
                  per_cycle=[move(1, free, held), move(1, donor, glucose_p)], publish_extent=True)

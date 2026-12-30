@@ -41,6 +41,11 @@ class InositolPhosphorylation(Component):
     # midpoint at 1 µM/U for defined IP5 with little competing
     # unresolved IP5. Supply and retirement belong to l03_ippk.
     position_two = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # IPPK Q9H8X2, human apparent Km 21 uM for ATP, PMID 12084730.
+    # Assume 1000 micromolar per U for atp. Retain the original low-substrate slope.
+    apparent_ippk_atp = parameter(0.021 * U, within=(1e-8, 100000))
     add_one = cycle(
         rate=position_one * first * four * atp,
         per_cycle=[spend(1, four), spend(1, atp), form(1, five), form(1, adp)],
@@ -52,7 +57,8 @@ class InositolPhosphorylation(Component):
         publish_extent=True,
     )
     add_two = cycle(
-        rate=position_two * second * five * atp / (0.43 * U + five),
+        rate=(position_two * second * five * atp / (0.43 * U + five))
+                 * apparent_ippk_atp / (apparent_ippk_atp + atp),
         per_cycle=[spend(1, five), spend(1, atp), form(1, six), form(1, adp)],
         publish_extent=True,
     )

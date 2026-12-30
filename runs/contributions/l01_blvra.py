@@ -26,8 +26,14 @@ class BiliverdinReduction(Component):
     reduced: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # BLVRA P53004, human apparent Km 3.2 uM for NADPH, PMID 8631357.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_blvra_reduced = parameter(0.032 * U, within=(1e-8, 100000))
     reduce = cycle(
-        rate=activity * enzyme * biliverdin * reduced,
+        rate=(activity * enzyme * biliverdin * reduced)
+                 * apparent_blvra_reduced / (apparent_blvra_reduced + reduced),
         per_cycle=[spend(1, biliverdin), spend(1, reduced), form(1, bilirubin), form(1, oxidized)],
         publish_extent=True,
     )

@@ -33,9 +33,15 @@ class SeparatedActivities(Component):
     keto: Stock = reads_amount(U)
     nad: Stock = reads_amount(U)
     nadh: Stock = reads_amount(U)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HSD17B4 P51659, human apparent Km 13 uM for NAD, PMID 9089413.
+    # Assume 1000 micromolar per U for nad_plus. Retain the original low-substrate slope.
+    apparent_hsd17b4_nad = parameter(0.013 * U, within=(1e-8, 100000))
     hydrate = flow(source=enoyl, target=hydroxy,
                    rate=dbp.route.hydration * hydratase * enoyl, publish_total=True)
-    oxidize = cycle(rate=dbp.route.oxidation * dehydrogenase * hydroxy * nad,
+    oxidize = cycle(rate=(dbp.route.oxidation * dehydrogenase * hydroxy * nad)
+                 * apparent_hsd17b4_nad / (apparent_hsd17b4_nad + nad),
                     per_cycle=[move(1, hydroxy, keto), move(1, nad, nadh)], publish_extent=True)
 
 

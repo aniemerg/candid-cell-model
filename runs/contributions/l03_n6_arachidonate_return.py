@@ -30,7 +30,13 @@ class C20Reduction(Component):
     donor: Stock = reads_amount(U)
     oxidized: Stock = reads_amount(U)
     k = parameter(1 / (U * U * T), nonnegative=True)
-    reduce = cycle(rate=k * enzyme * substrate * donor,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DECR1 Q16698, human apparent Km 7.7 uM for NADPH, PMID 15531764.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_decr1_donor = parameter(0.077 * U, within=(1e-8, 100000))
+    reduce = cycle(rate=(k * enzyme * substrate * donor)
+                 * apparent_decr1_donor / (apparent_decr1_donor + donor),
                    per_cycle=[move(1, substrate, product), move(1, donor, oxidized)],
                    publish_extent=True)
 

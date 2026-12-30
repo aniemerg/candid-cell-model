@@ -45,11 +45,21 @@ class MannoseEntry(Component):
     isomerize = parameter(1 / (U * T), nonnegative=True)
     shift = parameter(1 / (U * T), nonnegative=True)
     activate = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GMPPB Q9Y5P6, human apparent Km 11.45 uM for mannose-1-phosphate, PMID 33986552.
+    # Assume 1000 micromolar per U for mannose_1_phosphate. Retain the original low-substrate slope.
+    apparent_gmppb_one = parameter(0.01145 * U, within=(1e-8, 100000))
+    # GMPPB Q9Y5P6, human apparent Km 12.13 uM for GTP, PMID 33986552.
+    # Assume 1000 micromolar per U for gtp. Retain the original low-substrate slope.
+    apparent_gmppb_nucleotide = parameter(0.01213 * U, within=(1e-8, 100000))
     supply = flow(source=fructose, target=six, rate=isomerize * mpi * fructose)
     return_flux = flow(source=six, target=fructose, rate=isomerize * mpi * six)
     prime = flow(source=six, target=one, rate=shift * pmm * six)
     reverse = flow(source=one, target=six, rate=shift * pmm * one)
-    charge = cycle(rate=activate * activator * one * nucleotide,
+    charge = cycle(rate=(activate * activator * one * nucleotide)
+                 * apparent_gmppb_one / (apparent_gmppb_one + one)
+                 * apparent_gmppb_nucleotide / (apparent_gmppb_nucleotide + nucleotide),
                    per_cycle=[spend(1, one), spend(1, nucleotide), form(1, donor), form(1, diphosphate)],
                    publish_extent=True)
 

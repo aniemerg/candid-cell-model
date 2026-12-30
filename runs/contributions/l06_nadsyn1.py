@@ -32,9 +32,16 @@ class NadAmidation(Component):
     amp: Stock = reads_amount(U)
     ppi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NADSYN1 Q6IA69, human apparent Km 1.44 mM for glutamine, PMID 12547821.
+    # Assume 1000 micromolar per U for glutamine. Replace the assumed midpoint and retain the limiting rate.
+    apparent_nadsyn1_donor = parameter(1.44 * U, within=(1e-8, 100000))
+    # NADSYN1 Q6IA69, human apparent Km 0.089 mM for ATP, PMID 12547821.
+    # Assume 1000 micromolar per U for atp. Replace the assumed midpoint and retain the limiting rate.
+    apparent_nadsyn1_atp = parameter(0.089 * U, within=(1e-8, 100000))
     amidate = cycle(
-        rate=turnover * active * precursor / (1 * U + precursor)
-             * donor / (1 * U + donor) * atp / (1 * U + atp),
+        rate=turnover * active * precursor / (1 * U + precursor) * donor / (apparent_nadsyn1_donor + donor) * atp / (apparent_nadsyn1_atp + atp),
         per_cycle=[move(1, precursor, product), move(1, donor, spent),
                    spend(1, atp), form(1, amp), form(1, ppi)],
         publish_extent=True,

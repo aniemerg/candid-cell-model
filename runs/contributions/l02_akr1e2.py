@@ -27,8 +27,14 @@ class AnhydrosugarReduction(Component):
     oxidized: Stock = reads_amount(U)
     half = parameter(0.44 * U, within=(0.001, 1000))
     activity = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # AKR1E2 Q96JD6, human apparent Km 166 uM for NADPH, PMID 15118078.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_akr1e2_donor = parameter(1.66 * U, within=(1e-8, 100000))
     reduce = cycle(
-        rate=activity * active * donor * substrate / (half + substrate),
+        rate=(activity * active * donor * substrate / (half + substrate))
+                 * apparent_akr1e2_donor / (apparent_akr1e2_donor + donor),
         per_cycle=[spend(1, substrate), spend(1, donor), form(1, product), form(1, oxidized)],
         publish_extent=True,
     )

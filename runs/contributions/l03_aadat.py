@@ -31,10 +31,21 @@ class KynurenineTransfer(Component):
     gly: Stock = reads_amount(U)
     kg_rate = parameter(0.5 / (U * U * T), nonnegative=True)
     glyox_rate = parameter(0.5 / (U * U * T), nonnegative=True)
-    via_kg = cycle(rate=kg_rate * enzyme * donor * kg,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # AADAT Q8N5Z0, human apparent Km 4.7 mM for kynurenine, PMID 18620547.
+    # Assume 100 micromolar per U for kynurenine. Retain the original low-substrate slope.
+    apparent_aadat_donor = parameter(47 * U, within=(1e-8, 100000))
+    # AADAT Q8N5Z0, human apparent Km 1.2 mM for 2-oxoglutarate, PMID 18620547.
+    # Assume 100 micromolar per U for alpha_ketoglutarate. Retain the original low-substrate slope.
+    apparent_aadat_kg = parameter(12 * U, within=(1e-8, 100000))
+    via_kg = cycle(rate=(kg_rate * enzyme * donor * kg)
+                 * apparent_aadat_donor / (apparent_aadat_donor + donor)
+                 * apparent_aadat_kg / (apparent_aadat_kg + kg),
                    per_cycle=[spend(1, donor), spend(1, kg), form(1, product), form(1, glu)],
                    publish_extent=True)
-    via_glyox = cycle(rate=glyox_rate * enzyme * donor * glyox,
+    via_glyox = cycle(rate=(glyox_rate * enzyme * donor * glyox)
+                 * apparent_aadat_donor / (apparent_aadat_donor + donor),
                       per_cycle=[spend(1, donor), spend(1, glyox), form(1, product), form(1, gly)],
                       publish_extent=True)
 

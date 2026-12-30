@@ -30,9 +30,15 @@ class MatrixGlycerate(Component):
     adp: Stock = reads_amount(U)
     uptake = parameter(0.5 / T, nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GLYCTK Q8IVS8, human apparent Km 0.1 mM for D-glycerate, PMID 20949620.
+    # Assume 1000 micromolar per U for d_glycerate. Retain the original low-substrate slope.
+    apparent_glyctk_inside = parameter(0.1 * U, within=(1e-8, 100000))
     enter = flow(source=outside, target=inside, rate=uptake * outside)
     convert = cycle(
-        rate=transfer * enzyme * inside * atp,
+        rate=(transfer * enzyme * inside * atp)
+                 * apparent_glyctk_inside / (apparent_glyctk_inside + inside),
         per_cycle=[move(1, inside, phosphorylated), move(1, atp, adp)],
         publish_extent=True,
     )

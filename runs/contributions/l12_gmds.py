@@ -41,8 +41,14 @@ class MannosePartition(Component):
     sensitivity = parameter(1 / U, nonnegative=True)
     dehydration = parameter(1 / (U * T), nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GMDS O60547, human apparent Km 80 uM for GDP-mannose, PMID 9525924.
+    # Assume 100 micromolar per U for gdp_mannose. Retain the original low-substrate slope.
+    apparent_gmds_sugar = parameter(0.8 * U, within=(1e-8, 100000))
     dehydrate = cycle(
-        rate=dehydration * gmds * sugar / (1 + sensitivity * inhibitor),
+        rate=(dehydration * gmds * sugar / (1 + sensitivity * inhibitor))
+                 * apparent_gmds_sugar / (apparent_gmds_sugar + sugar),
         per_cycle=[spend(1, sugar), form(1, keto)], publish_extent=True,
     )
     reload = cycle(
