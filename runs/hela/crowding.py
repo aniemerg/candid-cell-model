@@ -35,7 +35,7 @@ class Limit:
         return self.basal_fraction * room * growth
 
 
-def regulate(program, gate, population, transcription, loading):
+def regulate(program, gate, population, transcription, loading, nutrient=1.0):
     """Reduce growth-directed transcription and initiation before allocation.
 
     At requested rate g, a steady protein stock needs k_loss + g. Solve
@@ -46,10 +46,10 @@ def regulate(program, gate, population, transcription, loading):
     changed protein mixture can continue to evolve and ATP can restrict
     further completions. Mitochondrial translation uses the same request.
     """
-    if gate is None:
+    if gate is None and nutrient == 1.0:
         return program.c.growth, transcription, loading
     b = program
-    g = gate.requested(population, b.c.growth)
+    g = nutrient * (gate.requested(population, b.c.growth) if gate else b.c.growth)
     relative = (b.intrinsic + g) / b.reference_birth
     occupied = b.occupied * relative
     target_free = b.particles - occupied.sum()

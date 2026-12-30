@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel, crowding
+from . import lower, fuel, crowding, adaptation
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -57,6 +57,32 @@ def arguments(argv):
     )
     p.add_argument("--q-nm", type=float, help="Extracellular free queuine at time zero, nM")
     p.add_argument("--Q-nm", type=float, help="Extracellular queuosine nucleoside at time zero, nM")
+    p.add_argument(
+        "--adaptive",
+        action="store_true",
+        help="Combine --responsive, --storage-response and --pfk-effectors with slow demand and glycolytic reserve",
+    )
+    p.add_argument(
+        "--growth-fraction",
+        type=float,
+        default=1.0,
+        help="Fraction of reference growth requested before ATP or crowding limits (0 to 1)",
+    )
+    p.add_argument(
+        "--dose-every-h",
+        type=positive,
+        help="Add the starting q and Q doses again at this interval, in hours",
+    )
+    p.add_argument(
+        "--feed-every-h",
+        type=positive,
+        help="Renew the four carbon solutes at this interval while retaining q and Q",
+    )
+    p.add_argument(
+        "--block-synthase-at-h",
+        type=positive,
+        help="Set ATP synthase activity to zero after this many hours. Implies --fuel",
+    )
     p.add_argument("--genotype", choices=("WT", "QNG1_KO", "QTRT1_KO", "SLC35F2_KO"), default="WT")
     p.add_argument("--cells", type=positive, help="Starting cells per well, overrides preparation")
     p.add_argument(
@@ -182,9 +208,14 @@ def arguments(argv):
     )
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    if a.adaptive:
+        a.responsive = a.storage_response = a.pfk_effectors = True
+    if a.feed_every_h:
+        a.batch = True
     a.fuel = (
         a.fuel
         or a.responsive
+        or a.block_synthase_at_h is not None
         or a.glutamine_mm is not None
         or a.feedback is not None
         or a.gls_capacity is not None
@@ -196,6 +227,12 @@ def arguments(argv):
         return None
     if a.stocks and not a.output:
         p.error("--stocks requires --output")
+    if not 0.0 <= a.growth_fraction <= 1.0:
+        p.error("Growth fraction should lie between zero and one")
+    if a.block_synthase_at_h and "ATP5F1A" in dict(a.activity):
+        p.error("Set either a constant ATP5F1A intervention or its block time")
+    if a.scenario == "withdrawal" and (a.dose_every_h or a.block_synthase_at_h):
+        p.error("Use culture or the Python API for multiple interventions")
     if a.scenario == "withdrawal" and a.batch:
         p.error("The flow-switch experiment requires perfusion. Omit --batch.")
     if a.cytosol_pl > CellConfig().energy.cell_pl:
@@ -239,8 +276,15 @@ def setup(a):
         cfg = fuel.responsive(cfg)
         if a.feedback is not None:
             cfg = replace(cfg, fuel=replace(cfg.fuel, feedback=a.feedback))
-    if a.carrying_ratio is not None:
-        cfg = replace(cfg, growth_limit=crowding.Limit(carrying_ratio=a.carrying_ratio))
+    if a.adaptive:
+        cfg = replace(cfg, adaptation=adaptation.Parameters())
+    if a.carrying_ratio is not None or a.growth_fraction != 1.0:
+        cfg = replace(
+            cfg,
+            growth_limit=crowding.Limit(
+                carrying_ratio=a.carrying_ratio, basal_fraction=a.growth_fraction
+            ),
+        )
     if a.lower:
         cfg = replace(cfg, lower_path=lower.Parameters())
     if a.storage_response:
@@ -316,7 +360,46 @@ def simulate(a):
         if times[-1] > event:
             traces.append(tr.continue_with(times[times > event + 1.0e-12], cond))
     else:
-        traces = [cell.integrate(times, cond)]
+        events = {}
+        stop = times[-1]
+
+        def add(t, kind):
+            key = round(float(t), 10)
+            if 0.0 < key < stop - 1.0e-10:
+                events.setdefault(key, set()).add(kind)
+
+        for interval, kind in ((a.feed_every_h, "carbon"), (a.dose_every_h, "dose")):
+            if interval:
+                if stop / interval > 10000:
+                    raise ValueError("Choose fewer medium interventions or a shorter duration")
+                for i in range(1, math.ceil(stop / interval)):
+                    add(i * interval, kind)
+        if a.block_synthase_at_h is not None:
+            if a.block_synthase_at_h >= stop:
+                raise ValueError("Synthase block must precede the last observation")
+            add(a.block_synthase_at_h, "block")
+        traces = []
+        left = -1.0
+        before = set()
+        for end in [*sorted(events), stop]:
+            # At a jump, record the state immediately before dosing.
+            sample = np.r_[times[(times > left + 1.0e-10) & (times < end - 1.0e-10)], end]
+            if not traces:
+                traces.append(cell.integrate(sample, cond))
+            else:
+                if "block" in before:
+                    cond = replace(cond, activity=(*cond.activity, ("ATP5F1A", 0.0)))
+                traces.append(
+                    traces[-1].continue_with(
+                        sample,
+                        cond,
+                        renew_carbon="carbon" in before,
+                        add_q_nM=cell.well.base_nm if "dose" in before else 0.0,
+                        add_Q_nM=cell.well.nucleoside_nm if "dose" in before else 0.0,
+                    )
+                )
+            before = events.get(end, set())
+            left = end
     return traces
 
 
@@ -357,11 +440,13 @@ def main(argv=None):
                     dict(
                         until_h=float(tr.times[-1]),
                         inputs=asdict(tr.inputs.condition),
+                        medium_reference_pmol=asdict(tr.inputs.history),
                         solver_evaluations=tr.evaluations,
                     )
                     for tr in traces
                 ],
                 solver="SciPy solve_ivp BDF, rtol 2e-7, atol 2e-10. Observation times in hours.",
+                jumps="Event timestamps report the pre-intervention state. Subsequent samples use the new medium or activities.",
                 amount_unit_amol=cell.context.cytosol_pl,
                 scope="Selected SC03 mechanisms, connected continuous populations. No death model. "
                 "A depleted trajectory is a stress scenario, not a viability forecast.",

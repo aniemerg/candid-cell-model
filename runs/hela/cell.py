@@ -23,7 +23,7 @@ from scipy.integrate import solve_ivp
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
-from . import lower, fuel as amino, crowding as regulation
+from . import lower, fuel as amino, crowding as regulation, adaptation as stress
 from .metabolism import GENES, NAMES, I, N
 from .context import Context
 from .decoding import RATE_RATIO
@@ -74,6 +74,7 @@ SIZE = LOWER.stop
 # extended program is requested. RNA is then stored in two slices.
 MORE = slice(SIZE, SIZE + 3 * len(amino.NEW))
 FUEL = slice(MORE.stop, MORE.stop + len(amino.STATE))
+ADAPTED = FUEL.stop
 
 # In the HeLa projection the measured effective catalytic assembly rate
 # of a single LDHA tetramer is not known. Adopt the structural rule from
@@ -156,6 +157,7 @@ class CellConfig:
     lower_path: lower.Parameters | None = None
     fuel: amino.Parameters | None = None
     growth_limit: regulation.Limit | None = None
+    adaptation: stress.Parameters | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -201,6 +203,7 @@ class Rates:
     supply: amino.Supply | None
     requested_growth: float
     transcription: np.ndarray
+    response: stress.Response | None
 
 
 def _snapshot(state):
@@ -234,6 +237,12 @@ class Cell:
         self.context = c = w.c
         extended = config.fuel is not None
         self.size = FUEL.stop if extended else SIZE
+        if config.adaptation is not None:
+            if not extended:
+                raise ValueError(
+                    "The adaptation scenario requires explicit energy and glutamine supply"
+                )
+            self.size += 1
         self.program = b = Program(
             c,
             config.translation,
@@ -420,8 +429,16 @@ class Cell:
                 / (1.0e6 * self.well.medium_ml),
             )
         fractions = z[5:9] / self.pools
+        response = None
+        if self.config.adaptation is not None:
+            response = stress.respond(self.config.adaptation, x[ADAPTED], energy, self.energy.base)
         requested, transcribe, initiate = regulation.regulate(
-            b, self.config.growth_limit, pop, inputs.write_rna, inputs.load
+            b,
+            self.config.growth_limit,
+            pop,
+            inputs.write_rna,
+            inputs.load,
+            1.0 if response is None else response.growth_fraction,
         )
         speed, request = b.demand(busy, fractions, requested_growth=requested)
         totals = np.maximum(0.0, protein) * self.protein_u
@@ -432,9 +449,16 @@ class Cell:
             inputs.activity,
             inputs.kinase,
         )
+        hk_limit = None
+        if response is not None:
+            glut *= response.transport
+            hk_limit = stress.hk_ceiling(hk)
+            hk *= response.hexokinase
         raw = en.channel_energy_fluxes(
             energy, self.energy, mM, glut, ldha, inputs.condition.oxygen_mM, request
         )
+        if response is not None:
+            raw = stress.update(raw, response)
         # Scale the two *existing* rates, before updating any ATP or
         # carbon pool. Equal turnover of HK1 and HK2, and the smaller
         # relative PFKP/PKM abundance as a bottleneck, are hypotheses.
@@ -481,6 +505,8 @@ class Cell:
                 bp,
                 x[LOWER],
                 supply,
+                hk_limit,
+                self.config.adaptation.leak if response is not None else 0.0,
             )
             ef = revised.channel
             f = ef.base
@@ -518,6 +544,7 @@ class Cell:
                 supply,
                 requested,
                 transcribe,
+                response,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -545,6 +572,8 @@ class Cell:
         new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
         du = self.assembly(totals, assembled, growth)
         out = np.empty(self.size)
+        if response is not None:
+            out[ADAPTED] = response.change_h
         _expression(out, np.concatenate((expr.template, expr.engaged, expr.protein)))
         if supply is not None:
             out[FUEL] = amino.derivative(x[FUEL], supply, revised.amino_acid, cells, growth)
@@ -681,6 +710,15 @@ class Cell:
                 )
             )
             extra["min_metabolites_fmol"] = min(extra["min_metabolites_fmol"], *x[FUEL][:2])
+        if roles.response is not None:
+            extra.update(
+                additional_uncoupled_oxygen_fmol_h=3600.0
+                * (f.oxygen - f.mitochondrial_atp / self.config.energy.atp_per_oxygen),
+                adapted=x[ADAPTED],
+                glycolytic_transport=roles.response.transport,
+                HK_recruitment=roles.response.hexokinase,
+                background_request=roles.response.background_fraction,
+            )
         charge = (
             a["glycolytic_atp_fmol"]
             + a["oxidative_atp_fmol"]

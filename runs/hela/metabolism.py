@@ -379,6 +379,8 @@ class Model:
         bath_p,
         path_state=None,
         supply=None,
+        hk_limit=None,
+        residual_fraction=0.0,
     ):
         """Apply each flux law to the states in this cell, in fmol/s."""
         p, ref = self.p, self.ref
@@ -413,11 +415,17 @@ class Model:
         cap = p.shuttle_capacity
         drive = cap * reduced / ((cap - 1.0) * self.h_ref + reduced)
         accept = en.oxygen_capacity(e, self.base, oxygen)
+        atp_share = 1.0
         if supply is not None:
-            # Coupled respiratory capacity. ATP5F1A (alpha, three per
-            # complex) is an assembly proxy. Effective ETC and phosphate
-            # delivery are still in the fitted O2 demand. No uncoupled OCR.
-            accept *= supply.synthesis
+            # ATP5F1A (alpha, three per complex) is an assembly proxy.
+            # Basal effective ATP/O2 already absorbs proton conductance.
+            # Interpolate from fed OCR to the observed residual fraction
+            # when synthase activity is lost. That residual can oxidize
+            # NADH but earns no ATP. No second credit for the same O2.
+            coupled = supply.synthesis
+            available_ocr = coupled + residual_fraction * max(0.0, 1.0 - coupled)
+            atp_share = coupled / available_ocr if available_ocr else 0.0
+            accept *= available_ocr
         shuttle = min(self.shuttle_ref * chain_factor * drive, 2.0 * accept)
         if supply is not None:
             shuttle = min(shuttle, supply.got_budget)
@@ -446,6 +454,8 @@ class Model:
             primed = forms.fbp / self.base.initial.phosphorylated_glucose
         inhibit = (p.hk_product_ratio + 1.0) / (p.hk_product_ratio + v)
         hk_scale = hk * inhibit
+        if hk_limit is not None and f.glucose_phosphorylation > 0.0:
+            hk_scale = min(hk_scale, hk_limit / f.glucose_phosphorylation)
         hk_rate = f.glucose_phosphorylation * hk_scale
         atp = max(0.0, e.cyt_atp)
         adp = max(0.0, e.cyt_adp)
@@ -513,7 +523,9 @@ class Model:
             oxygen_from_glucose=oxygen_carbon,
             oxygen_from_reserve=reserve,
             oxygen_from_glutamine=gln_ox,
-            mitochondrial_atp=params.atp_per_oxygen * (oxygen_carbon + reserve + gln_ox),
+            mitochondrial_atp=params.atp_per_oxygen
+            * atp_share
+            * (oxygen_carbon + reserve + gln_ox),
             other_cyt_atp_to_adp=f.other_cyt_atp_to_adp * (1.0 - self.background_adjustment),
         )
         if supply is not None:
