@@ -65,3 +65,10 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_pgrmc1 = measured_lifetime("PGRMC1", partner)
+parts = life_pgrmc1.renew(parts)
+start.update(life_pgrmc1.start)

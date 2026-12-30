@@ -59,8 +59,13 @@ start: dict[Stock, Quantity] = {free: 1 * U, busy: 1 * U}
 # Import the chain before a separate matrix maturation step. Deliver one subunit per chain
 # and leave partner requirements to the existing reaction.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ndufab1 = measured_lifetime("NDUFAB1", free)
+parts = life_ndufab1.renew(parts)
+start.update(life_ndufab1.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "NDUFAB1", free, route="matrix_folding", existing_message=True,
+    parts, "NDUFAB1", life_ndufab1.arrival, route="matrix_folding", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

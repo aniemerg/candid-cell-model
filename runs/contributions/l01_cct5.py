@@ -115,8 +115,13 @@ start.update(expression_birth.start)
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_cct3 = measured_lifetime("CCT3", three)
+parts = life_cct3.renew(parts)
+start.update(life_cct3.start)
 expression_birth_cct3 = expression_sources.replace_supply(
-    parts, "CCT3", three, route="rapid", existing_message=True,
+    parts, "CCT3", life_cct3.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth_cct3.parts
 start.update(expression_birth_cct3.start)
@@ -126,8 +131,11 @@ start.update(expression_birth_cct3.start)
 # Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
 # and leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+life_cct6a = measured_lifetime("CCT6A", six)
+parts = life_cct6a.renew(parts)
+start.update(life_cct6a.start)
 expression_birth_cct6a = expression_sources.replace_supply(
-    parts, "CCT6A", six, route="folding", existing_message=True,
+    parts, "CCT6A", life_cct6a.arrival, route="folding", existing_message=True,
 )
 parts = expression_birth_cct6a.parts
 start.update(expression_birth_cct6a.start)
@@ -137,8 +145,11 @@ start.update(expression_birth_cct6a.start)
 # Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
 # and leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+life_tcp1 = measured_lifetime("TCP1", tcp1)
+parts = life_tcp1.renew(parts)
+start.update(life_tcp1.start)
 expression_birth_tcp1 = expression_sources.replace_supply(
-    parts, "TCP1", tcp1, route="folding", existing_message=True,
+    parts, "TCP1", life_tcp1.arrival, route="folding", existing_message=True,
 )
 parts = expression_birth_tcp1.parts
 start.update(expression_birth_tcp1.start)

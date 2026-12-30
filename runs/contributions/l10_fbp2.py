@@ -70,3 +70,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     fbp: 1 * U, f6p: 0 * U, gap: 0 * U, dhap: 0 * U, fbp2: 1 * U, aldoa: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_aldoa = measured_lifetime("ALDOA", aldoa)
+parts = life_aldoa.renew(parts)
+start.update(life_aldoa.start)

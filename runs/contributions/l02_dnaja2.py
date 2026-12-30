@@ -75,3 +75,10 @@ parts: tuple[Component, ...] = (
 # Loaded and waiting retain HSPA8. Only waiting retains ADP.
 # Include cumulative extraction in the pre-merge CFTR balance.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dnaja2 = measured_lifetime("DNAJA2", helper)
+parts = life_dnaja2.renew(parts)
+start.update(life_dnaja2.start)

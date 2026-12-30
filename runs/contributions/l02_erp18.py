@@ -88,3 +88,10 @@ start: dict[Stock, Quantity] = {
     erp18: 1 * U, inactive: 0 * U, erdj5: 1 * U, gsh: 2 * U, gssg: 0 * U,
     dimers: 0 * U, monomers: 0 * U, clients: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_txndc12 = measured_lifetime("TXNDC12", erp18)
+parts = life_txndc12.renew(parts)
+start.update(life_txndc12.start)

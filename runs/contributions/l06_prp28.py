@@ -72,17 +72,22 @@ exchange = Prp28Exchange(enzyme=enzyme, tri=major.tri, held=held, committed=majo
 # Combine folding and nuclear delivery into one effective transit. Assume one available site
 # per mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx23 = measured_lifetime("DDX23", enzyme)
 expression_birth = expression_sources.supply(
-    "DDX23", enzyme, 0.05 * U / T,
+    "DDX23", life_ddx23.arrival, life_ddx23.input(0.05 * U / T, 0.1 / T),
     source='Effective nuclear delivery of competent DDX23.',
     route="nuclear", existing_message=True,
 )
 parts: tuple[Component, ...] = (
     actb, aldh2, exchange,
     *expression_birth.parts,
-    degradation(enzyme, 0.1 / T, source="Synthetic slow loss balancing delivery initially."),
+    life_ddx23.retire(0.1 / T, source="Synthetic slow loss balancing delivery initially."),
 )
 # At unit ATP the initial enzyme amount gives a 1 T mean release delay.
 # All capacities and rates are illustrative, on the l04_u46 turnover scale.
 start: dict[Stock, Quantity] = {held: 0 * U, enzyme: 0.5 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_ddx23.acquisition)
+start.update(life_ddx23.start)

@@ -96,8 +96,11 @@ product = cell.stock(cytosol, "cdc25c_new", U)
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dhx29 = measured_lifetime("DHX29", active)
 expression_birth = expression_sources.supply(
-    "DHX29", active, 0.1 * U / T,
+    "DHX29", life_dhx29.arrival, life_dhx29.input(0.1 * U / T, 0.1 / T),
     source='Assume steady 1 U DHX29.',
     route="rapid", existing_message=True,
 )
@@ -113,7 +116,7 @@ parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("cdc25c_decay"),
     Completion(engaged=engaged, free=tr.free, product=product).named("cdc25c_completion"),
     *expression_birth.parts,
-    degradation(active, 0.1 / T, source="Borrow eIF5 mean lifetime of 10 T."),
+    life_dhx29.retire(0.1 / T, source="Borrow eIF5 mean lifetime of 10 T."),
     degradation(product, 0.1 / T, source="Assume 10 T turnover before activation."),
 )
 start: dict[Stock, Quantity] = {
@@ -121,3 +124,5 @@ start: dict[Stock, Quantity] = {
     capped: 0 * U, licensed: 0 * U, engaged: 0 * U, product: 0 * U,
 }
 start.update(expression_birth.start)
+parts = (*parts, *life_dhx29.acquisition)
+start.update(life_dhx29.start)

@@ -66,8 +66,11 @@ primed = cell.stock(nucleus, "utp14a_dhx37_post_a1_u3", U)
 # with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dhx37 = measured_lifetime("DHX37", active)
 expression_birth = expression_sources.supply(
-    "DHX37", active, 0 * U / T,
+    "DHX37", life_dhx37.arrival, life_dhx37.input(0 * U / T, 0.1 / T),
     source='Optional DHX37 pulse as basal release is lumped.',
     route="nuclear_folding", existing_message=True,
 )
@@ -77,7 +80,9 @@ parts: tuple[Component, ...] = (
     synthesis(utp14a, 0.025 * U / T, source="Balance processome-scale nuclear supply at 0.25 U."),
     degradation(utp14a, 0.1 / T, source="Borrow DHX37 loss. Hepatocyte hours lack T mapping."),
     *expression_birth.parts,
-    degradation(active, 0.1 / T, source="Assume 10 T free residence and protected bound enzyme."),
+    life_dhx37.retire(0.1 / T, source="Assume 10 T free residence and protected bound enzyme."),
 )
 start: dict[Stock, Quantity] = {utp14a: 0.25 * U, primed: 0 * U, active: 0 * U, bound: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_dhx37.acquisition)
+start.update(life_dhx37.start)

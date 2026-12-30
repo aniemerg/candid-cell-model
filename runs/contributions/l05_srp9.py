@@ -73,8 +73,13 @@ start.update(expression_birth.start)
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_srp9 = measured_lifetime("SRP9", small)
+parts = life_srp9.renew(parts)
+start.update(life_srp9.start)
 expression_birth_srp9 = expression_sources.replace_supply(
-    parts, "SRP9", small, route="rapid", existing_message=True,
+    parts, "SRP9", life_srp9.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth_srp9.parts
 start.update(expression_birth_srp9.start)

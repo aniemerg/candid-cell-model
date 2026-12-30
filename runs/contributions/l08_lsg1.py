@@ -54,3 +54,10 @@ parts: tuple[Component, ...] = (
 )
 # NMD3 balance includes particle, engaged and released adapter.
 start: dict[Stock, Quantity] = {enzyme: 0.25 * U, particle: 0 * U, engaged: 0 * U, adapter: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lsg1 = measured_lifetime("LSG1", enzyme)
+parts = life_lsg1.renew(parts)
+start.update(life_lsg1.start)

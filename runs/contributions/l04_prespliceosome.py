@@ -71,12 +71,17 @@ aldh2 = remodeling("aldh2_u2_remodel", af.aldh2_loading, aldh2_a)
 # Combine folding and nuclear delivery into one effective transit. Assume one available site
 # per mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx46 = measured_lifetime("DDX46", ddx46)
 expression_birth = expression_sources.supply(
-    "DDX46", ddx46, 0.1 * U / T,
+    "DDX46", life_ddx46.arrival, life_ddx46.input(0.1 * U / T, 0.1 / T),
     source='Pool DDX46 synthesis, import and maturation.',
     route="nuclear", existing_message=True,
 )
-loss = degradation(ddx46, 0.1 / T, source="Illustrative first-order DDX46 retirement.")
+loss = life_ddx46.retire(0.1 / T, source="Illustrative first-order DDX46 retirement.")
 parts: tuple[Component, ...] = (*expression_birth.parts, loss, actb, aldh2)
 start: dict[Stock, Quantity] = {ddx46: 1 * U, actb_a: 0 * U, aldh2_a: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_ddx46.acquisition)
+start.update(life_ddx46.start)

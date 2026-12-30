@@ -68,17 +68,22 @@ route = U2Maturation(helicase=active, sf3b=sf3b, bound=bound, core=core, assembl
 # Combine folding and nuclear delivery into one effective transit. Assume one available site
 # per mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx42 = measured_lifetime("DDX42", active)
 expression_birth = expression_sources.supply(
-    "DDX42", active, 0.1 * U / T,
+    "DDX42", life_ddx42.arrival, life_ddx42.input(0.1 * U / T, 0.1 / T),
     source='Effective active DDX42 supply and nuclear entry.',
     route="nuclear", existing_message=True,
 )
 parts: tuple[Component, ...] = (
     route,
     *expression_birth.parts,
-    degradation(active, 0.1 / T, source="Borrow DDX46 10 T lifetime."),
+    life_ddx42.retire(0.1 / T, source="Borrow DDX46 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, sf3b: 0 * U, bound: 0 * U, core: 0 * U, assembled: 0 * U,
 }
 start.update(expression_birth.start)
+parts = (*parts, *life_ddx42.acquisition)
+start.update(life_ddx42.start)

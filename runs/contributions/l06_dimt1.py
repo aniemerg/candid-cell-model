@@ -55,12 +55,17 @@ processing = EarlyDimethylation(free=active, precursor=precursor, bound=bound, m
 # Combine folding and nuclear delivery into one effective transit. Assume one available site
 # per mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dimt1 = measured_lifetime("DIMT1", active)
 expression_birth = expression_sources.supply(
-    "DIMT1", active, 0.1 * U / T,
+    "DIMT1", life_dimt1.arrival, life_dimt1.input(0.1 * U / T, 0.1 / T),
     source='Assume 1 U idle steady state.',
     route="nuclear", existing_message=True,
 )
-loss = degradation(active, 0.1 / T, source="Borrow 10 T free lifetime from WBSCR22.")
+loss = life_dimt1.retire(0.1 / T, source="Borrow 10 T free lifetime from WBSCR22.")
 parts: tuple[Component, ...] = (processing, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, bound: 0 * U, marked: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_dimt1.acquisition)
+start.update(life_dimt1.start)
