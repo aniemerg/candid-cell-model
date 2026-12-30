@@ -1,0 +1,13 @@
+{
+  "weights": {
+    "0": 0.26,
+    "1": 0.26,
+    "2": 0.25,
+    "3": 0.27,
+    "4": 0.27
+  },
+  "fixed_weight": 0.86,
+  "fitting": "Five symbol-stem folds, SHA256 modulo 5; fit 6h centered MAE on training genes, grid 0 to 1 step .01",
+  "scoring": "Within each fold and time subtract training median from both predictions and observations. Raw FPKM log ratios are also scored without centering.",
+  "caveat": "Intervention and relative FPKM are distinct from absolute intrinsic loss. Folds do not separate all biological dependencies. Wu fits are exploratory and require another study for transfer."
+}
