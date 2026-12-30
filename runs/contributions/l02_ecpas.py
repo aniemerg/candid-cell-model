@@ -8,6 +8,7 @@ fixed ECPAS input. Count one GEF and one proteasome slot per ternary
 state. Local substrates and activity remain unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l02_integrin_ii import MatrixContact
 from runs.contributions.l09_turnover import Access, free
 from runs.contributions.l11_tbc1d3 import gef
@@ -37,3 +38,15 @@ parts: tuple[Component, ...] = (
     degradation(adapter, 0.1 / T, source="Borrow free GEF 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# Human ECPAS, UniProtKB 2026_04 Q5VYK3. Assume effective cytosolic competence at chain
+# release.
+# PMID 20682791. The free ECPAS adaptor docks on the rabaptin-containing GEF before
+# recruitment of proteasome capacity. No independent enzyme activity is assigned to the
+# adaptor.
+expression_birth = expression_sources.replace_supply(
+    parts, "ECPAS", adapter, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
