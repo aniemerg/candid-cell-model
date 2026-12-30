@@ -109,17 +109,20 @@ def _scores(points):
     return result
 
 
+def zhang_cell(dose, transform=None):
+    """One preparation for measurements, kinetic budgets and timing contrasts."""
+    boundary = CellConfig(
+        well=s.Exposure(base_nm=dose), start_fractions=tuple(load_profile().starts[dose])
+    )
+    return Cell(_configured(boundary, transform))
+
+
 def zhang(transform=None, *, rtol=2e-7):
     """Return matched points and scores for the two q doses and four families."""
     obs = qdata.assays()
-    profile = load_profile()
-    curves = {}
-    for i, dose in enumerate(qdata.DOSES):
-        boundary = CellConfig(
-            well=s.Exposure(base_nm=dose), start_fractions=tuple(profile.starts[dose])
-        )
-        cfg = _configured(boundary, transform)
-        curves[dose] = Cell(cfg).integrate(qdata.TIMES, rtol=rtol).rows()
+    curves = {
+        d: zhang_cell(d, transform).integrate(qdata.TIMES, rtol=rtol).rows() for d in qdata.DOSES
+    }
     points = []
     for key, species in (
         ("q_joint", qdata.LABELS[:2]),
@@ -279,3 +282,38 @@ def paired_reading(points_a, points_b, key):
         lo, hi = mean(lows), mean(highs)
         kind = "independent geometric intervals"
     return dict(key=key, mae_change=nominal, reading_min=lo, reading_max=hi, reading_method=kind)
+
+
+def trajectory_errors(reference, candidate):
+    """One record per physical assay curve and a disjoint 108-point summary.
+
+    His and Asn also occur in narrower historical masks. Only the six
+    non-overlapping assay definitions at each dose enter this calculation.
+    """
+
+    def select(points):
+        return [p for p in points if p["key"] in ("q_joint4", "q_joint_s3") and p["use"]]
+
+    direct, model = map(select, (reference, candidate))
+    for name in [*dict.fromkeys(p["series"] for p in direct), "all"]:
+
+        def subset(data):
+            return [dict(p, key="trajectory") for p in data if name == "all" or p["series"] == name]
+
+        a, b = map(subset, (direct, model))
+        diffs = [abs(y["error"]) - abs(x["error"]) for x, y in zip(a, b, strict=True)]
+        stats = paired_reading(a, b, "trajectory")
+        yield dict(
+            series=name,
+            n=len(a),
+            reference_mae=mean(abs(p["error"]) for p in a),
+            candidate_mae=mean(abs(p["error"]) for p in b),
+            mae_change=stats["mae_change"],
+            reading_min=stats["reading_min"],
+            reading_max=stats["reading_max"],
+            omit_one_min=(sum(diffs) - max(diffs)) / (len(diffs) - 1),
+            omit_one_max=(sum(diffs) - min(diffs)) / (len(diffs) - 1),
+            max_prediction_shift=max(
+                abs(x["predicted"] - y["predicted"]) for x, y in zip(a, b, strict=True)
+            ),
+        )

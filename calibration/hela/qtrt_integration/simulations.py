@@ -53,7 +53,9 @@ class Variant:
             qtrt_delivery=QtrtDelivery(self.folding_h, self.start),
             qtrt_rna=QtrtRNA(
                 self.rna, self.velocity_kb_min, self.rna_start, processing_h=self.processing_h
-            ) if self.rna else None,
+            )
+            if self.rna
+            else None,
         )
 
     def pulse(self, *, before_dose=False, decoding="sensitive"):
