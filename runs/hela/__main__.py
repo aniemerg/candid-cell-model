@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel, crowding, adaptation, q_oxygen
+from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -114,7 +114,14 @@ def arguments(argv):
     p.add_argument(
         "--feedback", type=float, help="Exponent for ATP-dependent demand response (implies --fuel)"
     )
-    p.add_argument("--oxygen-mm", type=float, default=0.2, help="Buffered oxygen, mM")
+    p.add_argument(
+        "--oxygen-mm", type=float, help="Buffered oxygen, mM. Default 0.2 or 0.2/21 with --hypoxia"
+    )
+    p.add_argument(
+        "--hypoxia",
+        choices=("full", "glycolysis", "half"),
+        help="1%% O2 switch with GSE186370 RNA-driven synthesis. Implies --fuel.",
+    )
     p.add_argument("--lactate-mm", type=float, default=0.0, help="Extracellular lactate, mM")
     p.add_argument("--pyruvate-mm", type=float, default=0.0, help="Extracellular pyruvate, mM")
     p.add_argument(
@@ -218,6 +225,10 @@ def arguments(argv):
     )
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    if a.oxygen_mm is None:
+        a.oxygen_mm = hypoxia.BATH if a.hypoxia else 0.2
+    if a.hypoxia:
+        a.fuel = True
     if a.q_respiration:
         a.adaptive = True
     if a.adaptive:
@@ -368,7 +379,15 @@ def setup(a):
                 72.0,
             ]
         )
-    return Cell(cfg), cond, np.r_[times[times < duration - 1.0e-12], duration]
+    cell = Cell(cfg)
+    if a.hypoxia:
+        cond = hypoxia.response(
+            cell,
+            cond,
+            targets=hypoxia.GLYCOLYSIS if a.hypoxia == "glycolysis" else None,
+            power=0.5 if a.hypoxia == "half" else 1.0,
+        )
+    return cell, cond, np.r_[times[times < duration - 1.0e-12], duration]
 
 
 def simulate(a):

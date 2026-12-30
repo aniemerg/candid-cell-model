@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "rna": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186370",
+    "flux": "https://doi.org/10.3390/ijms23020989",
+    "protein": "https://doi.org/10.1155/2015/678527"
+  },
+  "role": "Liu 3A/B/D levels known, development only. Use GSE186370 24h/control empirical transcript ratios to set enzyme supply. No use of the 1 h RNA columns or SILAC protein values in development or selection. A common raw count file was available. Methods and sample labels known. Different HeLa preparations.",
+  "primary": "full",
+  "baseline": "control",
+  "rivals": [
+    "no_change",
+    "direct_RNA",
+    "half",
+    "glycolysis"
+  ],
+  "design": "GEO control siRNA 21% vs 1% oxygen. Assume buffered 25 mM glucose, 2 mM Gln, no pyruvate. Compare matched mRNA ratio at 1 h. SILAC HeLa P, heavy hypoxia 1%, light 19%, 72 h high-glucose DMEM, dialyzed FBS. Assume 25 mM glucose, 4 mM Gln, no pyruvate, 500000 cells/15 mL, no feed. Ambient O2 nominal 0.2 mM at 21%. No HIF kinetics, global transcription shift or adaptation of the translation system beyond its existing regulation. Compare protein by mass, cell ratio secondary.",
+  "score": "For each challenge use mean absolute log2 error and bias among measured matched genes. Keep secondary glycolytic panel and direction sensitivity. Equal RNA fold at 1h or protein fold at 72h is a naive alternative. Use one row per gene, unambiguous positive protein ratios only, no missing-value imputation. Report sample overlap.",
+  "prediction_sha256": "5014871af87aa1aa905be23bc3119b54cfe41decaf44612d741d752202ec1208",
+  "inputs_sha256": "a826f91d09101cca971e7e4b36401870b66b9b13cc05c027f9e80dd6829cc9c3"
+}
