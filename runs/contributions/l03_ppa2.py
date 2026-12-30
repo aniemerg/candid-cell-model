@@ -4,6 +4,7 @@ synthesis returns to the phosphate pool used by complex V.
 Keep cytosolic pyrophosphatases separate.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l03_pdpr import mg
@@ -38,9 +39,19 @@ route = PyrophosphateHydrolysis(enzyme=active, metal=mg, substrate=ppi, product=
 # hepatocytes. Use mean of 127.455 and 129.999 h for mature
 # site turnover at local 10 min/T.
 loss = 0.693147 / (128.727 * 6 * T)
+# PPA2 forms a 2-chain enzyme. Mature PPA2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ppa2_assembly = homomer(
+    "PPA2", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9H2U2 (PPA2), RHEA:24576, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, loss * (1 * U), source="Balance unit matrix activity."),
+    synthesis(ppa2_assembly.chain, loss * (1 * U), source="Balance unit matrix activity."),
     degradation(active, loss, source="Hepatocyte half-life proxy above."),
 )
 # Compare ATP synthase with equal YARS2 supply at limiting Pi.
@@ -48,14 +59,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U}
 
 
-# PPA2 (UniProt Q9H2U2, RHEA:24576) supplies the matrix pool read by
-# PyrophosphateHydrolysis.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
-# pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# PPA2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "PPA2", active, route="matrix", existing_message=True,
+    parts, "PPA2", ppa2_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *ppa2_assembly.parts)
+start.update(ppa2_assembly.start)

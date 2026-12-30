@@ -4,6 +4,7 @@ Each ligation retains both carbon skeletons and spends ATP to AMP and
 PPi. ASL then partitions ten carbons into arginine and fumarate.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l01_aspg import asp
@@ -43,21 +44,29 @@ class ArgininosuccinateFormation(Component):
 active = cell.stock(cytosol, "active_ass1_sites", U)
 route = ArgininosuccinateFormation(sites=active, cit=citrulline, aspartate=asp,
                                    product=substrate, atp=atp_c, amp=amp, ppi=ppi)
+# ASS1 forms a 4-chain enzyme. Mature ASS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ass1_assembly = homomer(
+    "ASS1", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P00966 (ASS1), RHEA:10932, PMID 18323623. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume assembly balances 1 U sites."),
+    synthesis(ass1_assembly.chain, 0.05 * U / T, source="Assume assembly balances 1 U sites."),
     degradation(active, 0.05 / T, source="Borrow ARG1 illustrative lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
 
 
-# ASS1 (UniProt P00966, RHEA:10932) supplies the cytosol pool read by
-# ArgininosuccinateFormation.
-# Delay cytosolic competence by one effective folding step. Direct one chain to the free
-# pool before assembly of 4 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# ASS1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "ASS1", active, route="folding", existing_message=True,
+    parts, "ASS1", ass1_assembly.chain, route="folding", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *ass1_assembly.parts)
+start.update(ass1_assembly.start)

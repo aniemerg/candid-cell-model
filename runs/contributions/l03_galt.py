@@ -6,6 +6,7 @@ UDP-glucose is also used by glycogen synthesis and ER donor import.
 Cytosolic UDP-galactose remains distinct from luminal supplies.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l03_gale import galactose as udp_galactose
@@ -52,19 +53,28 @@ free = cell.stock(cytosol, "free_galt_sites", U)
 held = cell.stock(cytosol, "ump_galt_sites", U)
 route = LeloirTransfer(kinase=galk, gal=galactose, atp=atp_c, adp=adp_c, acceptor=gal1p,
                        free=free, held=held, donor=udp_glucose, glucose_p=g1p, product=udp_galactose)
-supply = synthesis(galk, 0.05 * U / T, source="Assume balanced cytosolic GALK1 supply.")
+# GALK1 forms a 2-chain enzyme. Mature GALK1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+galk1_assembly = homomer(
+    "GALK1", cytosol, galk, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P51570 (GALK1), RHEA:13553. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(galk1_assembly.chain, 0.05 * U / T, source="Assume balanced cytosolic GALK1 supply.")
 loss = degradation(galk, 0.05 / T, source="Borrow illustrative GUK1 lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # Small starting cohort of vacant sites relative to a unit donor pulse.
 start: dict[Stock, Quantity] = {galk: 1 * U, gal1p: 0 * U, free: 0.1 * U, held: 0 * U}
 
 
-# GALK1 (UniProt P51570, RHEA:13553) supplies the cytosol pool read by LeloirTransfer.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# GALK1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "GALK1", galk, route="rapid", existing_message=True,
+    parts, "GALK1", galk1_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *galk1_assembly.parts)
+start.update(galk1_assembly.start)

@@ -4,6 +4,7 @@ Count the CoA-bearing pulse across precursor, tiglyl and hydrated product.
 Each oxidation generates two ETF semiquinones in the existing convention.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l10_etf import oxidized, radical
@@ -54,7 +55,17 @@ reaction = BranchedOxidation(
 # and 458.183 h (Mathieson et al., PMID 29449567, row 47, gene-level).
 # Mean on a 10 min per T clock, replacing an assumed 20 T lifetime.
 rate = 0.693147 / (397.3315 * 6 * T)
-supply = synthesis(active, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
+# ACADSB forms a 4-chain enzyme. Mature ACADSB counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+acadsb_assembly = homomer(
+    "ACADSB", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P45954 (ACADSB), RHEA:47196. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(acadsb_assembly.chain, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
 loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 47.")
 parts: tuple[Component, ...] = (
     reaction, supply, loss,
@@ -65,13 +76,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}
 
 
-# ACADSB (UniProt P45954, RHEA:47196) supplies the matrix pool read by BranchedOxidation.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
-# shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free pool
-# before assembly of 4 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# ACADSB delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "ACADSB", active, route="matrix", existing_message=True,
+    parts, "ACADSB", acadsb_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *acadsb_assembly.parts)
+start.update(acadsb_assembly.start)

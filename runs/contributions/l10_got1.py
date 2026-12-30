@@ -3,6 +3,7 @@ for CAD. At matched Asp and AKG with low OAA, flux can instead feed MDH1.
 Count Asp+OAA, AKG+Glu and Asp+Glu across either direction.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l01_aspg import asp
@@ -46,9 +47,19 @@ class CytosolicAspartateTransfer(Component):
 
 active = cell.stock(cytosol, "active_got1_sites", U)
 route = CytosolicAspartateTransfer(enzyme=active, aspartate=asp, akg=keto, glutamate=glutamate, oaa=oaa)
+# GOT1 forms a 2-chain enzyme. Mature GOT1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+got1_assembly = homomer(
+    "GOT1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P17174 (GOT1), RHEA:21824. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, 
-    synthesis(active, 0.05 * U / T, source="Steady 1 U sites. Hepatocyte total 752000 copies/cell "
+    synthesis(got1_assembly.chain, 0.05 * U / T, source="Steady 1 U sites. Hepatocyte total 752000 copies/cell "
               "(PMID 35579278) lacks active fraction and copies/U."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime. Hepatocyte half-lives 195 and 182 h "
                 "(PMID 29449567) lack hours/T mapping."),
@@ -56,13 +67,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U}
 
 
-# GOT1 (UniProt P17174, RHEA:21824) supplies the cytosol pool read by
-# CytosolicAspartateTransfer.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# GOT1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "GOT1", active, route="rapid", existing_message=True,
+    parts, "GOT1", got1_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *got1_assembly.parts)
+start.update(got1_assembly.start)

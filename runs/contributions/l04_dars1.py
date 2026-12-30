@@ -7,6 +7,7 @@ synthetase. Free + charged tRNA is conserved. Each delivery extent
 accounts for one Asp in peptide and one ribosome passed downstream.
 The optional pulse begins absent. No basal tRNA abundance inferred.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l01_aspg import asp
@@ -68,20 +69,29 @@ waiting = cell.stock(cytosol, "aspartate_waiting_80s", U)
 charging = AspCharging(enzyme=active, substrate=asp, free=free, loaded=charged,
                        atp=atp_c, amp=amp, ppi=ppi).named("dars1_aspcharging")
 delivery = AspDelivery(waiting=waiting, loaded=charged, free=free, downstream=engaged)
+# DARS1 forms a 2-chain enzyme. Mature DARS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dars1_assembly = homomer(
+    "DARS1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P14868 (DARS1), RHEA:19649, PMID 23609930. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     charging, delivery,
-    synthesis(active, 0.05 * U / T, source="Balance synthetic 1 U DARS1 reference."),
+    synthesis(dars1_assembly.chain, 0.05 * U / T, source="Balance synthetic 1 U DARS1 reference."),
     degradation(active, 0.05 / T, source="Assume same 20 T lifetime as AARS1."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, free: 0 * U, charged: 0 * U, waiting: 0 * U}
 
 
-# DARS1 (UniProt P14868, RHEA:19649) supplies the cytosol pool read by AspCharging.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# DARS1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "DARS1", active, route="rapid", existing_message=True,
+    parts, "DARS1", dars1_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *dars1_assembly.parts)
+start.update(dars1_assembly.start)

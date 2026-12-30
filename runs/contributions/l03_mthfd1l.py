@@ -5,6 +5,7 @@ reverse synthetase. Retain both directions. MTHFD2L supplies formyl
 folate upstream. Omit polyglutamate dependence and buffer H+ and Mg.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l02_mthfd2l import formyl
@@ -46,11 +47,21 @@ active = cell.stock(matrix, "active_mthfd1l", U)
 # hepatocytes. Mean half-life 87.4685 h. Assume 10 min/T locally
 # as for CPT2 and approximate competent protein by total turnover.
 loss = 0.693147 / (87.4685 * 6 * T)
+# MTHFD1L forms a 2-chain enzyme. Mature MTHFD1L counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+mthfd1l_assembly = homomer(
+    "MTHFD1L", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q6UB35 (MTHFD1L), RHEA:20221. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     MatrixFormylLigase(enzyme=active, empty=thf, loaded=formyl, free=carbon,
                        atp=atp_m, adp=adp_m, pi=phosphate),
     Access(pool=carbon).named("matrix_formate_access"),
-    synthesis(active, loss * (1 * U), source="Assume balanced unit matrix import."),
+    synthesis(mthfd1l_assembly.chain, loss * (1 * U), source="Assume balanced unit matrix import."),
     degradation(active, loss, source="Hepatocyte MTHFD1L half-life proxy above."),
 )
 # Net release regenerates one THF for SHMT2 per ATP and competes
@@ -58,12 +69,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U}
 
 
-# MTHFD1L (UniProt Q6UB35, RHEA:20221) supplies the matrix pool read by MatrixFormylLigase.
-# Combine matrix entry and maturation into one effective transit. Direct one chain to the
-# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# MTHFD1L delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "MTHFD1L", active, route="matrix", existing_message=True,
+    parts, "MTHFD1L", mthfd1l_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *mthfd1l_assembly.parts)
+start.update(mthfd1l_assembly.start)

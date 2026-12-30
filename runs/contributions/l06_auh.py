@@ -6,6 +6,7 @@ For this route, substrate plus HMG-CoA plus acetoacetate counts the
 initial pulse. Each cleavage adds one acetyl-CoA to the common pool.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs import expression_sources
 from runs.contributions.l03_pdk4 import acetyl_coa
@@ -59,9 +60,19 @@ route = MatrixHydration(
 # Mean on a 10 min per T clock. It pools matrix and peroxisomal enzyme.
 # AUH has no row there, so it keeps the assumed 10 T.
 hmgcl_loss = 0.693147 / (219.459 * 6 * T)
+# AUH forms a 6-chain enzyme. Mature AUH counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+auh_assembly = homomer(
+    "AUH", matrix, auh, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q13825 (AUH), RHEA:21536. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(auh, 0.1 * U / T, source="Balanced effective matrix delivery at 1 U."),
+    synthesis(auh_assembly.chain, 0.1 * U / T, source="Balanced effective matrix delivery at 1 U."),
     degradation(auh, 0.1 / T, source="Assumed 10 T lifetime as for matrix MRM2."),
     synthesis(hmgcl, hmgcl_loss * (1 * U), source="Balanced effective matrix delivery at 1 U."),
     degradation(hmgcl, hmgcl_loss, source="Measured hepatocyte half-life, PMID 29449567 row 2032."),
@@ -73,13 +84,11 @@ start: dict[Stock, Quantity] = {
 }
 
 
-# AUH (UniProt Q13825, RHEA:21536) supplies the matrix pool read by MatrixHydration.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
-# pool before assembly of 6 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# AUH delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "AUH", auh, route="matrix", existing_message=True,
+    parts, "AUH", auh_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *auh_assembly.parts)
+start.update(auh_assembly.start)

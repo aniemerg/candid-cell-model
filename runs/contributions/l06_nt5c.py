@@ -2,6 +2,7 @@
 Add deoxyuridine to the dCMP through dTTP balance in l01_dctd.
 Each hydrolysis returns one phosphate to the cytosol.
 """
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
     proportional, reads_amount, share,
@@ -37,22 +38,30 @@ class CytosolicDumpHydrolysis(Component):
 
 active = cell.stock(cytosol, "active_nt5c", U)
 durd = cell.stock(cytosol, "deoxyuridine", U)
+# NT5C forms a 2-chain enzyme. Mature NT5C counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nt5c_assembly = homomer(
+    "NT5C", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q8TCD5 (NT5C), RHEA:11080. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     CytosolicDumpHydrolysis(enzyme=active, nucleotide=dump, nucleoside=durd,
                             phosphate=phosphate_c),
-    synthesis(active, 0.01 * U / T, source="Assume delivery maintaining 0.1 U NT5C."),
+    synthesis(nt5c_assembly.chain, 0.01 * U / T, source="Assume delivery maintaining 0.1 U NT5C."),
     degradation(active, 0.1 / T, source="Assume mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U, durd: 0 * U}
 
 
-# NT5C (UniProt Q8TCD5, RHEA:11080) supplies the cytosol pool read by
-# CytosolicDumpHydrolysis.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# NT5C delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "NT5C", active, route="rapid", existing_message=True,
+    parts, "NT5C", nt5c_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *nt5c_assembly.parts)
+start.update(nt5c_assembly.start)

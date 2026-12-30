@@ -6,6 +6,7 @@ CoA and oxidizes the 3S product. Use human mitochondrial ACAA2
 the C8 keto substrate is accessible. No additional ECHS1 supply.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l10_hsd17b10 import keto
@@ -41,9 +42,19 @@ reaction = Thiolysis(enzyme=active, c8=keto, free=coa, c6=shortened, c2=acetyl_c
 # and 236.376 h (Mathieson et al., PMID 29449567, row 41, gene-level).
 # Mean on a 10 min per T clock, replacing a borrowed 10 T lifetime.
 loss = 0.693147 / (225.447 * 6 * T)
+# ACAA2 forms a 4-chain enzyme. Mature ACAA2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+acaa2_assembly = homomer(
+    "ACAA2", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P42765 (ACAA2), RHEA:21564, PMID 25478839. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, loss * (1 * U), source="Assume steady import at 1 U."),
+    synthesis(acaa2_assembly.chain, loss * (1 * U), source="Assume steady import at 1 U."),
     degradation(active, loss, source="Measured hepatocyte half-life, PMID 29449567 row 41."),
 )
 # Vary l10_hsd17b10.reaction.hydration at equal octenoyl supply.
@@ -52,14 +63,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U, shortened: 0 * U}
 
 
-# ACAA2 (UniProt P42765, RHEA:21564) supplies the matrix pool read by Thiolysis.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Allow one further maturation
-# delay after cleavage. Direct one chain to the free pool before assembly of 4 copies. Only
-# the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# ACAA2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "ACAA2", active, route="matrix_folding", existing_message=True,
+    parts, "ACAA2", acaa2_assembly.chain, route="matrix_folding", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *acaa2_assembly.parts)
+start.update(acaa2_assembly.start)

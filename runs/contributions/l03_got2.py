@@ -9,6 +9,7 @@ the dimensionless ratio in one volume, ignoring matrix activity corrections.
 It constrains opposing rate requests before shared allocation caps.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l03_ears2 import glutamate
@@ -47,7 +48,17 @@ active = cell.stock(matrix, "active_got2", U)
 aspartate = cell.stock(matrix, "aspartate", U)
 exchange = MatrixAspartateTransfer(enzyme=active, asp=aspartate, keto=alpha_ketoglutarate,
                                    oaa=oxaloacetate, glu=glutamate)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced GOT2 delivery at 1 U.")
+# GOT2 forms a 2-chain enzyme. Mature GOT2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+got2_assembly = homomer(
+    "GOT2", matrix, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P00505 (GOT2), RHEA:21824. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(got2_assembly.chain, 0.05 * U / T, source="Assume balanced GOT2 delivery at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume a slow 20 T effective lifetime.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
 # Track new aspartate from a glutamate pulse. Net make_asp minus make_glu
@@ -55,13 +66,11 @@ parts: tuple[Component, ...] = (exchange, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, aspartate: 0 * U}
 
 
-# GOT2 (UniProt P00505, RHEA:21824) supplies the matrix pool read by
-# MatrixAspartateTransfer.
-# Combine matrix entry and maturation into one effective transit. Direct one chain to the
-# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# GOT2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "GOT2", active, route="matrix", existing_message=True,
+    parts, "GOT2", got2_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *got2_assembly.parts)
+start.update(got2_assembly.start)

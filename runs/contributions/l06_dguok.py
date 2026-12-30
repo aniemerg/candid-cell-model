@@ -4,6 +4,7 @@ Count each nucleoside plus its monophosphate, and one ATP converted
 to ADP per event. No import, downstream phosphorylation or DNA synthesis.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l10_exchange import atp_m, adp_m
@@ -48,22 +49,30 @@ ado = cell.stock(matrix, "deoxyadenosine", U)
 dgmp = cell.stock(matrix, "dgmp", U)
 damp = cell.stock(matrix, "damp", U)
 salvage = PurineSalvage(sites=active, guo=guo, ado=ado, gmp=dgmp, amp=damp, atp=atp_m, adp=adp_m)
+# DGUOK forms a 2-chain enzyme. Mature DGUOK counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dguok_assembly = homomer(
+    "DGUOK", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q16854 (DGUOK), RHEA:19201. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     salvage,
-    synthesis(active, 0.025 * U / T, source="Assumed production and import at starting balance."),
+    synthesis(dguok_assembly.chain, 0.025 * U / T, source="Assumed production and import at starting balance."),
     degradation(active, 0.1 / T, source="Assume replacement tenfold slower than catalytic cycling."),
 )
 # Synthetic active sites and no nucleoside pulse until supplied.
 start: dict[Stock, Quantity] = {active: 0.25 * U, guo: 0 * U, ado: 0 * U, dgmp: 0 * U, damp: 0 * U}
 
 
-# DGUOK (UniProt Q16854, RHEA:19201) supplies the matrix pool read by PurineSalvage.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
-# pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# DGUOK delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "DGUOK", active, route="matrix", existing_message=True,
+    parts, "DGUOK", dguok_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *dguok_assembly.parts)
+start.update(dguok_assembly.start)

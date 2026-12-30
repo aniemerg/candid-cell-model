@@ -5,6 +5,7 @@ after transfer, buffered water and stable PLP occupancy. Carbon from
 the C5 or C2 acceptor stays in glutamate or glycine respectively.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l03_hoga1 import glyoxylate
@@ -44,19 +45,28 @@ kynurenate = cell.stock(matrix, "kynurenate", U)
 glycine = cell.stock(matrix, "glycine", U)
 transfer = KynurenineTransfer(enzyme=active, donor=kynurenine, product=kynurenate,
                               kg=alpha_ketoglutarate, glu=glutamate, glyox=glyoxylate, gly=glycine)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced import and PLP loading.")
+# AADAT forms a 2-chain enzyme. Mature AADAT counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aadat_assembly = homomer(
+    "AADAT", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q8N5Z0 (AADAT), RHEA:14089. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(aadat_assembly.chain, 0.05 * U / T, source="Assume balanced import and PLP loading.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative GPT2 lifetime of 20 T.")
 parts: tuple[Component, ...] = (transfer, supply, loss)
 # Match the HOGA1 input pulse. Supply isocitrate for the competing IDH3 route.
 start: dict[Stock, Quantity] = {active: 1 * U, kynurenine: 0.1 * U, kynurenate: 0 * U, glycine: 0 * U}
 
 
-# AADAT (UniProt Q8N5Z0, RHEA:14089) supplies the matrix pool read by KynurenineTransfer.
-# Combine matrix entry and maturation into one effective transit. Direct one chain to the
-# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# AADAT delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "AADAT", active, route="matrix", existing_message=True,
+    parts, "AADAT", aadat_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *aadat_assembly.parts)
+start.update(aadat_assembly.start)

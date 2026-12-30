@@ -5,6 +5,7 @@ without free ribose. Track pentose through R5P and its competing
 mutase and isomerase routes, PRPP and NMN. Each ribose activated to
 PRPP consumes two ATP, returning one ADP and one AMP.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l05_adprm import r5p
@@ -56,9 +57,19 @@ route = PentoseActivation(
     kinase=rbks, synthetase=prps1, sugar=ribose, pentose=r5p, product=prpp,
     pi=phosphate_c, atp=atp_c, adp=adp_c, amp=amp,
 )
+# RBKS forms a 2-chain enzyme. Mature RBKS counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+rbks_assembly = homomer(
+    "RBKS", cytosol, rbks, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9H477 (RBKS), RHEA:13697, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(rbks, 0.05 * U / T, source="Assume steady unit RBKS."),
+    synthesis(rbks_assembly.chain, 0.05 * U / T, source="Assume steady unit RBKS."),
     degradation(rbks, 0.05 / T, source="Illustrative 20 T lifetime."),
     synthesis(prps1, 0.05 * U / T, source="Assume steady unit PRPS1 sites."),
     degradation(prps1, 0.05 / T, source="Borrow RBKS lifetime."),
@@ -66,12 +77,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {rbks: 1 * U, prps1: 1 * U, ribose: 0 * U}
 
 
-# RBKS (UniProt Q9H477, RHEA:13697) supplies the cytosol pool read by PentoseActivation.
-# Delay cytosolic competence by one effective folding step. Direct one chain to the free
-# pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# RBKS delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "RBKS", rbks, route="folding", existing_message=True,
+    parts, "RBKS", rbks_assembly.chain, route="folding", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *rbks_assembly.parts)
+start.update(rbks_assembly.start)

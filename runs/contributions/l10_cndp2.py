@@ -4,6 +4,7 @@ glycine use. Count one leucine and one glycine per residual dipeptide.
 The pulse begins after uptake and carries no implicit ongoing supply.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l05_shmt1 import glycine
@@ -35,22 +36,30 @@ class GlycylleucineHydrolase(Component):
 active = cell.stock(cytosol, "active_cndp2_sites", U)
 gly_leu = cell.stock(cytosol, "glycyl_l_leucine", U)
 route = GlycylleucineHydrolase(sites=active, peptide=gly_leu, gly=glycine, leu=leucine)
+# CNDP2 forms a 2-chain enzyme. Mature CNDP2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+cndp2_assembly = homomer(
+    "CNDP2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q96KP4 (CNDP2), RHEA:67360. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume steady maturation at 1 U competent sites."),
+    synthesis(cndp2_assembly.chain, 0.05 * U / T, source="Assume steady maturation at 1 U competent sites."),
     degradation(active, 0.05 / T, source="Assume 20 T lifetime. Hepatocyte half-lives 218 and 231 h "
                 "(PMID 29449567) lack enterocyte and model time mapping."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, gly_leu: 0 * U}
 
 
-# CNDP2 (UniProt Q96KP4, RHEA:67360) supplies the cytosol pool read by
-# GlycylleucineHydrolase.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# CNDP2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "CNDP2", active, route="rapid", existing_message=True,
+    parts, "CNDP2", cndp2_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *cndp2_assembly.parts)
+start.update(cndp2_assembly.start)

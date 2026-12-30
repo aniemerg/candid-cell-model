@@ -3,6 +3,7 @@ availability with and without active CDA. One cytidine supplies one
 uridine and one ammonium. Only the free cytosolic nucleoside participates.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l06_nt5c import durd
@@ -50,20 +51,29 @@ class CytidineHydrolysis(Component):
 active = cell.stock(cytosol, "active_cda_sites", U)
 route = CytidineHydrolysis(active=active, substrate=cytidine, product=uridine, nitrogen=ammonium,
                            deoxy=dc, deoxy_product=durd)
+# CDA forms a 4-chain enzyme. Mature CDA counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+cda_assembly = homomer(
+    "CDA", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P32320 (CDA), RHEA:16069. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=dc).named("cytosolic_deoxycytidine_access"),
-    synthesis(active, 0.05 * U / T, source="Assume steady assembly at 1 U active sites."),
+    synthesis(cda_assembly.chain, 0.05 * U / T, source="Assume steady assembly at 1 U active sites."),
     degradation(active, 0.05 / T, source="Illustrative 20 T mean lifetime as for other salvage sites."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
 
 
-# CDA (UniProt P32320, RHEA:16069) supplies the cytosol pool read by CytidineHydrolysis.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 4 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# CDA delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "CDA", active, route="rapid", existing_message=True,
+    parts, "CDA", cda_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *cda_assembly.parts)
+start.update(cda_assembly.start)
