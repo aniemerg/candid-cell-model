@@ -7,6 +7,7 @@ from math import isfinite
 
 import numpy as np
 
+from .autophagy import Bulk
 from .clearance import Processing
 from .genome_input import LIPIDS, basal
 from .kinetics import SCENARIOS
@@ -132,6 +133,14 @@ class Policy:
     # PMC9236176. The molecular identity and available fraction are
     # unresolved (PMC13023085). Never an ATP source.
     lysosomal_protons_s: float = 1.0e5
+    # The median HeLa broad-starvation increment is 0.009/h. Transfer
+    # the midpoint of the 30–40% single-Leu share in C2C12 myotubes
+    # (Mordier et al., doi:10.1074/jbc.M003633200). See autophagy/.
+    # The induction half-time and endogenous processing cost are assumptions.
+    induced_loss_h: float = 0.009 * 0.35
+    induction_half_h: float = 0.25
+    atg7_activity: float = 1.0
+    bulk_atp_per_bond: float = 1.0
     # Righetti et al., doi:10.1016/S0021-9258(18)61865-4, HeLa:
     # inferred Leu reuse 81% by ferritin labeling vs ~40% assuming
     # a single free pool. Neither measures a universal salvage fraction.
@@ -223,6 +232,7 @@ class Policy:
             min(
                 self.buffer_h,
                 self.albumin_half_h,
+                self.induction_half_h,
                 self.restore_h,
                 self.dry_pg,
                 self.reserve_scale,
@@ -232,6 +242,7 @@ class Policy:
             or max(
                 self.recycling,
                 self.albumin_capture,
+                self.atg7_activity,
                 self.dpm_pair,
                 self.unassigned_enzymes,
                 self.glycan_occupancy,
@@ -405,6 +416,7 @@ class Requests:
     membrane: float
     repair: float
     ups: Processing
+    bulk: Bulk
     glycan_sites: float
 
     @property
@@ -413,7 +425,7 @@ class Requests:
 
     @property
     def retirement_cost(self):
-        return self.processing + self.tagging
+        return self.processing + self.tagging + self.bulk.atp
 
     @property
     def growth(self):
@@ -551,17 +563,18 @@ class Structure:
         message,
         decay,
         ups,
+        bulk,
     ):
         cyt, matrix = composition.request(speed, growth)
         raw = cyt + matrix
-        lost = composition.degradation(protein, mt)
+        lost = composition.degradation(protein, mt) + bulk.residues
         # Remove all intrinsic losses immediately from active protein.
         # Only the non-UPS fraction and products already processed are
         # available for recovery on this step. Never recycle growth.
         available = lost - ups.committed + ups.cleared
         production = speed * b.reference_birth * availability
         birth = production @ b.mass + availability * (b.mt.intrinsic + growth) * b.mt_mass
-        retired = (protein * b.intrinsic) @ b.mass + mt * b.mt.intrinsic * b.mt_mass
+        retired = (protein * b.intrinsic) @ b.mass + mt * b.mt.intrinsic * b.mt_mass + bulk.pg_h
         stock = protein @ b.mass + mt * b.mt_mass
         potential = max(0.0, (birth - retired) / stock)
         # Use actual upstream message recruitment, even when export is delayed.
@@ -601,5 +614,6 @@ class Structure:
             self.pc * potential,
             repair,
             ups,
+            bulk,
             float(speed @ composition.sites) * availability,
         )

@@ -10,6 +10,7 @@ from runs.hela import cell as host
 from runs.hela import fuel, metabolism, shared
 from runs.hela.salvage import Exposure
 
+from .autophagy import Autophagy
 from .clearance import Clearance
 from .enzymes import Enzymes
 from .material import (
@@ -25,7 +26,7 @@ from .material import (
 from .network import NAMES, NR, PC, J, network
 from .residues import Composition
 from .supply import Plan, Result, Supply
-from .units import AA, E, H, Q
+from .units import AA, E, H, L, Q
 from .units import MOLECULES_PER_FMOL as F
 
 # Separate, read-only integration of extensive flows for balance checks.
@@ -70,6 +71,10 @@ LEDGER = (
     "cleared_chains_pmol",
     "removed_pending_chains_pmol",
     "removed_albumin_pmol",
+    "induced_residues_pmol",
+    "induced_chains_pmol",
+    "induced_leucine_pmol",
+    "atp_induced_pmol",
 )
 
 
@@ -94,7 +99,8 @@ class Layout:
         self.stocks = slice(self.other_rna + 1, self.other_rna + 1 + NR)
         self.waiting = slice(self.stocks.stop, self.stocks.stop + len(AA) + 1)
         self.albumin = self.waiting.stop
-        self.paths = slice(self.albumin + 1, self.albumin + 1 + len(NAMES))
+        self.induction = self.albumin + 1
+        self.paths = slice(self.induction + 1, self.induction + 1 + len(NAMES))
         self.made = slice(self.paths.stop, self.paths.stop + len(AA))
         self.lost = slice(self.made.stop, self.made.stop + len(AA))
         self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
@@ -130,6 +136,10 @@ class Allocation:
     transcribe: np.ndarray
     growth_ceiling: float
     decay: np.ndarray
+
+    @property
+    def extra_retirement(self):
+        return self.boundary.request.bulk.retired
 
     def derivative(self, expr):
         a, x, d, r = self.adapter, self.state, self.boundary, self.result
@@ -189,6 +199,10 @@ class Allocation:
                 ups.cleared_chains,
                 hazard * ups.pending_chains,
                 hazard * x[y.albumin],
+                req.bulk.residues.sum(),
+                req.bulk.chains,
+                req.bulk.residues[L],
+                req.bulk.atp,
             )
         )
         totals = per_cell * pop
@@ -207,7 +221,8 @@ class Allocation:
                 [
                     r.paths[J["whole_albumin_in"]]
                     - r.paths[J["whole_albumin_digest"]]
-                    - expr.growth * x[y.albumin]
+                    - expr.growth * x[y.albumin],
+                    req.bulk.dsignal,
                 ],
                 r.paths * pop,
                 r.made * pop,
@@ -315,6 +330,7 @@ class Adapter:
         self.composition = Composition(b)
         self.structure = Structure(b, policy)
         self.clearance = Clearance(b, self.composition, policy)
+        self.autophagy = Autophagy(b, policy)
         self.enzymes = Enzymes(b, policy.kinetics, policy.lars_assay)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
@@ -403,6 +419,10 @@ class Adapter:
             transcribe = transcribe.copy()
             transcribe[cell.transit_indices] *= self.entry_factor(requested_growth)
         ups = self.clearance.flux(phase[2], inputs.activity, x[a.waiting], e.cyt_atp, self.volume)
+        pools = self.free(x)
+        bulk = self.autophagy.flux(
+            phase[2], inputs.activity, x[a.induction], pools[L], self.target, e.cyt_atp, self.volume
+        )
         req = self.structure.requests(
             b,
             self.composition,
@@ -418,6 +438,7 @@ class Adapter:
             phase[0],
             inputs.decay,
             ups,
+            bulk,
         )
         active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
         # Reuse the host AK1 stock and its already normalized capacity.
@@ -444,7 +465,7 @@ class Adapter:
             gln_mm=s.bath,
             glucose_mm=max(0.0, glucose),
             oxygen_mm=inputs.condition.oxygen_mM,
-            pools=self.free(x),
+            pools=pools,
             target=self.target,
             active=active,
             capacity=capacity,

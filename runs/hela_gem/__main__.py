@@ -90,6 +90,20 @@ def main():
     )
     parser.add_argument("--recycling", type=float)
     parser.add_argument(
+        "--induced-loss-h", type=float, help="extra long-lived turnover at low leucine, per hour"
+    )
+    parser.add_argument(
+        "--induction-half-h", type=float, help="autophagy activity response half-time, hours"
+    )
+    parser.add_argument(
+        "--atg7-activity",
+        type=float,
+        help="active fraction for extra starvation-dependent clearance",
+    )
+    parser.add_argument(
+        "--bulk-atp-per-bond", type=float, help="ATP proxy per extra endogenous cleavage"
+    )
+    parser.add_argument(
         "--proteasome-fraction", type=float, help="cytosolic loss routed to the 26S"
     )
     parser.add_argument(
@@ -202,6 +216,10 @@ def main():
         "lysosomal_protons_s",
         "albumin_half_h",
         "recycling",
+        "induced_loss_h",
+        "induction_half_h",
+        "atg7_activity",
+        "bulk_atp_per_bond",
         "selection",
         "lat_activity",
         "asct_activity",

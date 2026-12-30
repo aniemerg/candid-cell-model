@@ -150,6 +150,11 @@ def measure(adapter, sample):
     mrna = a.message_stock(x, phase[0])
     rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
+        induced_energy_error_pmol=(
+            b["atp_induced_pmol"]
+            - a.policy.bulk_atp_per_bond * (b["induced_residues_pmol"] - b["induced_chains_pmol"])
+        ),
+        retirement_error_pg_h=d.request.loss_pg_h - roles.expression.degraded_pg_h,
         lysosomal_albumin_error_pmol=(
             paths[J["whole_albumin_in"]]
             - paths[J["whole_albumin_digest"]]
@@ -206,6 +211,7 @@ def measure(adapter, sample):
             - b["atp_salvage_pmol"]
             - b["atp_processing_pmol"]
             - b["atp_tagging_pmol"]
+            - b["atp_induced_pmol"]
             + b["charge_added_pmol"]
             - q * live
         ),
@@ -354,6 +360,12 @@ def measure(adapter, sample):
         albumin_digested_pmol=paths[J["whole_albumin_digest"]],
         albumin_leucine_pmol=64 * paths[J["whole_albumin_digest"]],
         lysosome_protons_pmol=paths[J["whole_lysosome_H"]],
+        autophagy_signal=x[y.induction],
+        autophagy_target=d.request.bulk.drive,
+        sesn2_active=d.request.bulk.sesn2,
+        atg7_active=d.request.bulk.atg7,
+        atg_complex=d.request.bulk.assembled,
+        induced_protein_pg_h=d.request.bulk.pg_h,
         ASCT2_net_gln_pmol=n.q_in[a.solver.asct.columns] @ paths[a.solver.asct.columns],
         gtp_cycling_fmol_h=res.made.sum() * 2,
         rna_supplied_pmol=paths[R].sum() + paths[REUSE].sum(),

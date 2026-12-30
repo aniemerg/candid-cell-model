@@ -11,7 +11,7 @@ from dataclasses import asdict, replace
 import numpy as np
 
 from runs.hela.cell import POS, Condition
-from runs.hela_gem.adapter import Adapter, shared_cell
+from runs.hela_gem.adapter import LEDGER, Adapter, shared_cell
 from runs.hela_gem.culture import Culture, advance
 from runs.hela_gem.genome_input import SUPPLEMENTS
 from runs.hela_gem.material import medium
@@ -173,6 +173,7 @@ def pulse(a, segment):
         L_net_uptake_pmol=uptake,
         L_other_net_pmol=other,
         L_albumin_released_pmol=64 * dx[y.paths][J["whole_albumin_digest"]],
+        L_extra_turnover_pmol=dx[y.ledger][LEDGER.index("induced_leucine_pmol")],
         L_retired_pmol=retired,
         L_liberated_pmol=liberated,
         L_recovered_pmol=returned,
@@ -297,7 +298,7 @@ def leucine(out, *, policy, interval, rtol, report):
         volume_ml=a.cell.well.medium_ml,
         n_contrasts=len(predictions) - 1,
         primary="Met incorporated over all living cells during pulse, % of 420 µM. No parameter fit.",
-        leucine_budget="Fixed realized history and Leu/Met mixture over hours 13–16. The first ceiling spends free Leu, observed model uptake and all modeled liberation. The second also clears all pending material immediately and recovers all newly retired Leu. Both ignore mortality losses and leave zero free stock.",
+        leucine_budget="Fixed realized history and Leu/Met mixture over hours 13–16. The first ceiling spends free Leu, uptake, net full-network supply including albumin and all modeled liberation. The second also clears all pending material immediately and recovers all newly retired Leu. Both ignore mortality losses and leave zero free stock. Extra endogenous turnover is already part of retirement.",
         comparator="Unchanged host. No leucine input, so exactly 100% at every dose.",
         descriptive="Four contrasts share a denominator. No precision weighting or inference.",
         gem=scores("well_pct"),

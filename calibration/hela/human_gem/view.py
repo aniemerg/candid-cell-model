@@ -34,6 +34,8 @@ FIELDS = {
     "sterol_pmol": ("Sterol uptake", "pmol / well", 1, 2),
     "riboflavin_pmol": ("Riboflavin uptake", "pmol / well", 1, 3),
     "albumin_leucine_pmol": ("Leucine released from albumin", "pmol / well", 1, 3),
+    "induced_leucine_pmol": ("Leucine from induced degradation", "pmol / well", 1, 3),
+    "autophagy_signal": ("Leucine-sensitive autophagy", "activity fraction", 1, 3),
     "lysosomal_albumin_fmol": ("Lysosomal albumin", "amol / live cell", 1000, 3),
     "nicotinamide_pmol": ("Nicotinamide uptake", "pmol / well", 1, 3),
     "inositol_pmol": ("Inositol uptake", "pmol / well", 1, 3),

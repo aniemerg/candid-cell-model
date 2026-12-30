@@ -10,6 +10,7 @@ from hashlib import sha256
 
 import numpy as np
 
+from .autophagy import Bulk
 from .clearance import Processing
 from .enzymes import Catalog, Group
 from .material import CLIENTS, Boundary, Policy, Requests
@@ -94,6 +95,9 @@ def request(solver, values):
     for k in ("pending", "committed", "cleared"):
         processing[k] = array(AA, processing[k])
     r["ups"] = Processing(**processing)
+    bulk = dict(r["bulk"])
+    bulk["residues"] = array(AA, bulk["residues"])
+    r["bulk"] = Bulk(**bulk)
     v["request"] = Requests(**r)
     return Boundary(**v)
 
@@ -178,6 +182,7 @@ def fixture(solver, d, plan, r):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
     for key in ("pending", "committed", "cleared"):
         inputs["request"]["ups"][key] = mapping(AA, inputs["request"]["ups"][key])
+    inputs["request"]["bulk"]["residues"] = mapping(AA, d.request.bulk.residues)
     for name in ("message", "ribosomal", "retired_rna", "available_nmp"):
         inputs["request"][name] = mapping("ACGU", inputs["request"][name])
     return dict(
@@ -244,6 +249,8 @@ def fixture(solver, d, plan, r):
             assigned_nonprotein_ATP=r.fuel_draw,
             residual_ATP=r.fixed_atp,
             retirement_ATP=d.request.retirement_cost,
+            induced_retirement_ATP=d.request.bulk.atp,
+            induced_retirement=d.request.bulk.retired,
             translation_ATP=4 * r.made.sum(),
             glutamate_other=r.glutamate_other,
             NADH_diverted=r.diverted_nadh,
