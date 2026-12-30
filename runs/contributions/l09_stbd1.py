@@ -79,3 +79,10 @@ parts: tuple[Component, ...] = (
 # Each held unit counts one STBD1 and one glycosyl residue, and the residue
 # stays counted through the sealed cargo and the lysosomal tracer of l09_gaa.
 start: dict[Stock, Quantity] = {carrier: 0 * U, held: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_stbd1 = measured_lifetime("STBD1", carrier)
+parts = life_stbd1.renew(parts)
+start.update(life_stbd1.start)

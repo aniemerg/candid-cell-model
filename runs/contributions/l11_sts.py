@@ -53,3 +53,10 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=enzyme).named("bl_l11_sts_enzyme_access"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_sts = measured_lifetime("STS", enzyme)
+parts = life_sts.renew(parts)
+start.update(life_sts.start)
