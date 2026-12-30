@@ -69,3 +69,12 @@ then converted from units of 10^4 cells/mL. The ±3,000 cells/mL values are
 conservative reading uncertainties, not biological SDs or confidence
 intervals. Marker overlap/line width and the ambiguous counting procedure
 limit precision. No 48–96 h values are recorded here.
+
+### Correction to 24 h anchor
+
+The original locked anchor file is preserved. Its MC value mistakenly used
+the center of a blue rectangle. Inspection of the first-time-group crop shows
+a blue bar extending from the baseline, whose top is at approximately
+6.5 × 10^4 cells/mL. Use `sci_2025_corrected_24h.csv` for the corrected
+conditioning anchor. M2 is a green line, read at the 24 h tick. This unusual
+mixed bar/line encoding and the lack of raw data warrant caution.

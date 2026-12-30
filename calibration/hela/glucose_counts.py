@@ -15,6 +15,9 @@ from runs.hela.crowding import Limit
 from .measures import DATA, OUT, FROZEN, digest, read, write, write_json
 
 LOCK = FROZEN / "glucose_counts"
+CORRECTED = FROZEN / "glucose_counts_corrected"
+FIRST = "sci_2025_anchor_24h.csv"
+BAR = "sci_2025_corrected_24h.csv"
 SOURCE = DATA / "glucose_adaptation"
 PRIMARY = "constant_72"
 GLUCOSE = {"MC": 4500 / 180.156, "M2": 1000 / 180.156}
@@ -134,8 +137,8 @@ def project(tag, medium, n24, read_error, rtol=2e-7):
     return result
 
 
-def anchors():
-    records = read(SOURCE / "sci_2025_anchor_24h.csv")
+def anchors(source=BAR):
+    records = read(SOURCE / source)
     return {
         r["medium"]: (
             float(r["cell_concentration_cells_mL"]),
@@ -145,9 +148,9 @@ def anchors():
     }
 
 
-def forecast(folder=LOCK):
+def forecast(folder=CORRECTED, source=BAR):
     data = []
-    start = anchors()
+    start = anchors(source)
     for tag in CASES:
         for m, (n, w) in start.items():
             runs = project(tag, m, n, w)
@@ -201,11 +204,17 @@ def forecast(folder=LOCK):
             sensitivity="Growth-density scenarios from 6b, other nutrient demand, optional "
             "pyruvate, daily carbon renewal, buffered medium, no q, inferred spent "
             "first day and uncertainty of the first marker, applied to both arms.",
-            anchor_sha256=digest(SOURCE / "sci_2025_anchor_24h.csv"),
+            anchor_sha256=digest(SOURCE / source),
+            anchor=source,
+            correction="MC is a bar. Use its top, not its center. Initial lock remains in glucose_counts. "
+            "An extractor saw some later pixel geometry. No later outcomes were delivered or used "
+            "to alter growth, model parameters or the analysis before this amended forecast."
+            if source == BAR
+            else "Initial reading. Superseded.",
             prediction_sha256=digest(folder / "predictions.csv"),
         ),
     )
 
 
 if __name__ == "__main__":
-    forecast(Path(sys.argv[1]) if len(sys.argv) > 1 else LOCK)
+    forecast(Path(sys.argv[1]) if len(sys.argv) > 1 else CORRECTED)
