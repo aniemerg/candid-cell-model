@@ -10,7 +10,9 @@ default their message, engaged ribosomes and intermediates start empty.
 A finite input can use the contribution's expression_birth.message in
 Run.changing or expression_birth.entry.rate in Run.with_parameters. A second
 gene in the same module has expression_birth_<gene> in lowercase. The
-entry rate is mature message arrival in U/T.
+entry rate is in U/T. For a gene in transcript_parameters.LOCI this
+parameter controls Pol II recruitment before processing and export.
+Otherwise it supplies mature cytosolic message directly.
 
 For a hepatocyte RNA scenario, add symbols to HEPATOCYTE before construction.
 Use HEPATOCYTE = frozenset(HEPATOCYTE_RNA) to select all listed genes. This
@@ -43,10 +45,10 @@ HEPATOCYTE = frozenset()  # Optional HPA-based expression, one or more listed ge
 MATRIX_PRESEQUENCES = frozenset({
     'AARS2', 'ACAA2', 'ACADSB', 'ACSF2', 'ACSF3', 'ACSM1', 'ACSM3', 'ACSM4', 'ACSM6', 'ACSS3',
     'ALDH1B1', 'ALDH6A1', 'AMT', 'ARG2', 'AUH', 'CARS2', 'CLYBL', 'CSKMT', 'DGUOK', 'ECI1',
-    'FAHD2A', 'FAHD2B', 'FASTKD1', 'GFM1', 'HIBCH', 'HINT2', 'HTD2', 'IARS2', 'LARS2', 'LIPT1',
-    'LIPT2', 'MCAT', 'MRM1', 'MRM3', 'MTFMT', 'MTIF3', 'MTRF1', 'NADK2', 'NAGS', 'OSGEPL1',
-    'PARS2', 'PCK2', 'PPA2', 'PPM1K', 'PPTC7', 'PRORP', 'SARDH', 'SDHAF4', 'TK2', 'VARS2',
-    'WARS2',
+    'FAHD2A', 'FAHD2B', 'FASTKD1', 'GFM1', 'HIBADH', 'HIBCH', 'HINT2', 'HTD2', 'IARS2', 'LARS2',
+    'LIPT1', 'LIPT2', 'MCAT', 'MRM1', 'MRM3', 'MTFMT', 'MTIF3', 'MTRF1', 'NADK2', 'NAGS',
+    'OSGEPL1', 'PARS2', 'PCK2', 'PPA2', 'PPM1K', 'PPTC7', 'PRORP', 'SARDH', 'SDHAF4', 'TK2',
+    'VARS2', 'WARS2',
 })
 # Selected human cargo-receptor pairs only. These shared carriers start
 # empty. A chain awaits available carrier and nuclear Ran-GTP for delivery.
@@ -63,6 +65,23 @@ class MessageArrival(Component):
     rate = parameter(0 * U / T, nonnegative=True)
     deliver = flow(source=external("exported_transcripts"), target=message,
                    rate=rate, publish_total=True)
+
+
+def message_path(gene: str, key: str, message: Stock, inactive: Stock, target: Quantity,
+                 start: dict[Stock, Quantity]) -> tuple[Component, tr.MessageDecay]:
+    """Select one RNA source and match its nominal drive to the message hazard."""
+    from runs.transcript_parameters import LOCI, RNA_LOSS
+
+    loss = RNA_LOSS.get(gene, 0.25) / T
+    if gene in LOCI:
+        from runs.transcript_production import locus
+        entry = locus(gene, key, message, loss * target, LOCI[gene], start)
+    else:
+        entry = MessageArrival(message=message, rate=loss * target).named(key + "entry")
+    decay = tr.MessageDecay(
+        message=message, inactive=inactive, shortening=loss,
+    ).named(key + "decay")
+    return entry, decay
 
 
 class Delivery(Component):
@@ -83,7 +102,7 @@ class Birth:
     parts: tuple[Component, ...]
     start: dict[Stock, Quantity]
     message: Stock | None = None
-    entry: MessageArrival | None = None
+    entry: Component | None = None
     translation: tr.Translation | None = None
 
 
@@ -141,20 +160,19 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
     engaged = cell.stock(cytosol, key + "ribosomes", U)
     # At 1 U free ribosomes and unit loading per U per T, nominal * T
     # message would request nominal U/T of initiations before allocation.
-    # Match the 0.25/T shortening hazard of tr.MessageDecay at that pool.
+    # Match the reference shortening hazard of tr.MessageDecay at that pool.
     # No pre-engaged ribosomes are added. Completion and any transit lag
     # remain visible even when the initial message is already present.
     target = nominal * T
     if gene in HEPATOCYTE:
         # Human Protein Atlas hepatocyte RNA, nCPM. Assume 1 U of message
         # per million nCPM. Keep the whole-transcriptome denominator even
-        # for a subset. The illustrative 0.25/T loss sets replacement.
+        # for a subset. The selected loss sets nominal replacement.
         _, ncpm = HEPATOCYTE_RNA[gene]
         target = (0 if ncpm is None else ncpm) * U / 1_000_000
-    entry = MessageArrival(message=message, rate=0.25 * target / T).named(key + "entry")
-    decay = tr.MessageDecay(message=message, inactive=inactive).named(key + "decay")
     start = {message: target if existing_message else 0 * U,
              inactive: 0 * U, engaged: 0 * U}
+    entry, decay = message_path(gene, key, message, inactive, target, start)
     steps: list[Component] = []
     product = protein
     if route != "rapid":

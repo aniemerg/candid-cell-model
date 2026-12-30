@@ -4,6 +4,7 @@ Each synthesis extent adds one to the NAD(H) pool before other sources
 and sinks, consuming one NaAD and releasing one AMP, PPi and glutamate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l06_ldh4 import nad
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow GAPDH illustrative lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, naad: 0 * U}
+
+
+# NADSYN1 (UniProt Q6IA69, RHEA:24384) supplies the cytosol pool read by NadAmidation.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 6 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NADSYN1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

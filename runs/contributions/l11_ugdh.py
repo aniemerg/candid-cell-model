@@ -5,6 +5,7 @@ and UDP-GlcNAc inputs with oxidation disabled. One hexose equivalent
 passes to UDP-glucuronate and two NAD equivalents change redox state.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l01_has1 import uronate
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l10_glycogen import udp_glucose
@@ -41,3 +42,14 @@ supply = synthesis(enzyme, 0.1 * U / T, source="Assume unit steady competent UGD
 loss = degradation(enzyme, 0.1 / T, source="Borrow synthetic 10 T lifetime from HAS1.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+
+
+# UGDH (UniProt O60701, RHEA:23596) supplies the cytosol pool read by GlucoseDehydrogenase.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 6 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "UGDH", enzyme, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

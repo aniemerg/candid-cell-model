@@ -92,3 +92,15 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# HIBADH (UniProt P31937, RHEA:17681) supplies the matrix pool read by HIBOxidation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_hibadh = expression_sources.replace_supply(
+    parts, "HIBADH", hibadh, route="matrix", existing_message=True,
+)
+parts = expression_birth_hibadh.parts
+start.update(expression_birth_hibadh.start)
