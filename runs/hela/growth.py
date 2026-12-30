@@ -87,3 +87,40 @@ def euler_lotka(interdivision_h):
     if not durations.size or np.any(durations <= 0.) or np.any(~np.isfinite(durations)):
         raise ValueError("Positive cycle durations required")
     return brentq(lambda r: 2*np.exp(-r*durations).mean() - 1, 0., 2*math.log(2)/durations.min())
+
+
+@dataclass(frozen=True)
+class EarlyGrowth:
+    """Condition a growth clock on half-hour samples from age 3 to 6 h.
+
+    The fitted pace coefficient shrinks a short, noisy log slope toward
+    the cohort estimate. Size and pace are phenotypes. Neither coefficient
+    assigns causality to a single pathway. Times are chronological ages.
+    """
+    name: str
+    log_rate: tuple[float, float, float]
+    division_age: tuple[float, float, float]
+
+    def rates(self, early):
+        """Return early fitted log slope, future h^-1 and division age in h."""
+        x = np.asarray(early, dtype=float)
+        if x.shape[-1] != 7 or not np.all(np.isfinite(x) & (x > 0)):
+            raise ValueError("Seven positive half-hourly measurements from age 3 to 6 are required")
+        centered = np.arange(-1.5, 1.51, .5)
+        v = np.log(x) @ centered / (centered @ centered)
+        size = np.log(x[..., 0] / REFERENCE_PG)
+        pace = v - .03
+
+        def linear(values):
+            return values[0] + values[1]*size + values[2]*pace
+
+        # No extrapolation to negative dry-mass production in this growing
+        # reference. At most 0.1 h^-1 (about 7 h doubling), a numerical guard.
+        return v, np.clip(linear(self.log_rate), 0., .1), np.maximum(6.25, linear(self.division_age))
+
+    def mass(self, early, age_h):
+        age = np.asarray(age_h, dtype=float)
+        if np.any(age < 6):
+            raise ValueError("Forecast from age 6 h")
+        _, k, _ = self.rates(early)
+        return np.asarray(early)[..., -1] * np.exp(k * (age - 6.))

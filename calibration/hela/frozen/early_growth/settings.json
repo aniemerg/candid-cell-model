@@ -1,0 +1,106 @@
+{
+  "phase": "15 min live HeLa, Liu Dataset S1 sheet 4. No G1/S fluorescence",
+  "inputs": "7 half-hourly samples at ages 3 through 6. Ignore quarter-hour inputs.",
+  "score": "Mean cell-wise absolute relative mass error at all observed ages > 6, and division age MAE",
+  "mass_choice": "reference",
+  "division_choice": "reference",
+  "cohort_choice": "cohort_size",
+  "cohort_assumption": "Median early growth of other eligible cells, no future ages, same experiment",
+  "training": 340,
+  "development_exclusions": 0,
+  "new_with_inputs": 120,
+  "new_total": 143,
+  "seen_any_early": 136,
+  "previous": {
+    "name": "allometric",
+    "power": 0.4882876022991241,
+    "k_g1": 0.03186830753463707,
+    "k_late": 0.03186830753463707,
+    "g1_h": 9.711216900426699,
+    "late_h": 15.089779340289018,
+    "g1_size_h": -6.875265267685845,
+    "late_size_h": -7.265286506900672
+  },
+  "models": {
+    "reference": {
+      "name": "reference",
+      "log_rate": [
+        0.028096764513982377,
+        0.0,
+        0.0
+      ],
+      "division_age": [
+        24.67,
+        0.0,
+        0.0
+      ]
+    },
+    "direct": {
+      "name": "direct",
+      "log_rate": [
+        0.03,
+        0.0,
+        1.0
+      ],
+      "division_age": [
+        24.67,
+        0.0,
+        0.0
+      ]
+    },
+    "population": {
+      "name": "population",
+      "log_rate": [
+        0.030275499559838454,
+        0.0,
+        0.0
+      ],
+      "division_age": [
+        25.1754189801572,
+        0.0,
+        0.0
+      ]
+    },
+    "size": {
+      "name": "size",
+      "log_rate": [
+        0.03003874105197148,
+        -0.0050363473520206965,
+        0.0
+      ],
+      "division_age": [
+        24.956355756675297,
+        -13.646302106105054,
+        0.0
+      ]
+    },
+    "pace": {
+      "name": "pace",
+      "log_rate": [
+        0.030275359845026557,
+        0.0,
+        0.0002821159383345902
+      ],
+      "division_age": [
+        25.259784231023207,
+        0.0,
+        -84.3482052215635
+      ]
+    },
+    "size_pace": {
+      "name": "size_pace",
+      "log_rate": [
+        0.030041388134626083,
+        -0.005075818082464218,
+        -0.005738504347078148
+      ],
+      "division_age": [
+        25.016060258435907,
+        -15.037966089211794,
+        -114.73678724572773
+      ]
+    }
+  },
+  "input_sha256": "300daf6e6014997bcef50862ddc338efce4913444e17850b209f10338a08b808",
+  "forecast_sha256": "1430cf1c5eb45fd7b6debb483eafa88e369b81d9a968f3cdbf7e6d527521e820"
+}
