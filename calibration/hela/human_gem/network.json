@@ -2321,6 +2321,17 @@
       "symbols": "G6PD",
       "ub": 1000.0
     },
+    "MAR09737": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "transport of aspartate (cytosol to extracellular)",
+      "stoich": {
+        "MAM01370c": -1.0,
+        "MAM01370e": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
     "MAR11398": {
       "gpr": "",
       "lb": 0.0,

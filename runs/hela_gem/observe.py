@@ -1,0 +1,190 @@
+"""Report realized fluxes and independent, living-population balance identities."""
+from dataclasses import asdict
+
+import numpy as np
+
+from runs.hela import cell as host
+
+from .adapter import LEDGER, H
+from .material import DNA_PER_BIRTH, POOLS, MRNA_NT, RRNA_NT
+from .network import BATH, EXT, J, NAMES, R, D, PC
+from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
+from .supply import ASP
+
+
+COMMON = (
+    "time_h", "cells", "growth_h", "net_count_rate_h", "births_per_seed", "removed_per_seed",
+    "protein_pg", "synthesis_pg_h", "degradation_pg_h", "new_protein_pg", "lost_protein_pg",
+    "translation_aa_s", "engaged_ribosomes", "glucose_mM", "glutamine_mM", "medium_lactate_mM",
+    "medium_pyruvate_mM", "intracellular_gln_mM", "intracellular_glu_mM", "cyt_atp_fmol",
+    "matrix_atp_fmol", "energy_charge", "mRNA_synthesis_h", "glucose_in_fmol_h", "gln_in_fmol_h",
+    "gls_fmol_h", "lactate_out_fmol_h", "oxygen_fmol_h", "net_glycolytic_atp_fmol_h",
+    "oxidative_atp_fmol_h", "glucose_net_pmol", "glutamine_in_pmol", "lactate_out_pmol",
+    "glycolytic_atp_fmol", "oxidative_atp_fmol", "translation_atp_fmol", "other_atp_fmol",
+)
+HOST_CHECKS = ("adenine_error_fmol", "energy_error_fmol", "translation_error_fmol",
+               "protein_error_pg", "glutamine_error_pmol", "gln_carbon_error_pmol",
+               "nitrogen_error_pmol", "carbon_error_pmol", "nadh_error_fmol", "population_error")
+
+
+def mapping(keys, values):
+    return {k: float(v) for k, v in zip(keys, values, strict=True)}
+
+
+def host_columns(z):
+    return {k: z.get(k) for k in COMMON}
+
+
+def boundary_example(adapter, sample):
+    """Human-readable port fixture. This does not invoke a second solver."""
+    a = adapter
+    t, x, u = sample.time_h, sample.state, sample.inputs
+    flow = a.cell.rhs(t, x, u, expose=True).allocation
+    d, r, plan = flow.boundary, flow.result, u.resources.plan
+    inputs = asdict(d)
+    inputs["pools"] = mapping(AA, d.pools)
+    inputs["target"] = mapping(AA, d.target)
+    inputs["medium_mm"] = mapping(BATH, d.medium_mm)
+    inputs["active"] = mapping(a.enzymes.names, d.active)
+    for key in ("raw_aa", "aa", "retired", "returned"):
+        inputs["request"][key] = mapping(AA, inputs["request"][key])
+    return dict(
+        units=dict(time="h", amount="fmol/living cell", rate="fmol/living cell/h",
+                   volume="mL", whole_pl="pL", medium="mM", active="competent sites/living cell",
+                   protein="pg/living cell, pg/living cell/h", sign="positive into cell",
+                   growth="gross h^-1", interconversion="3600 s/h; 1000 fmol/pmol"),
+        inputs=inputs,
+        frozen_plan=dict(
+            horizon_h=d.interval_h, fraction=plan.forecast.tolist(),
+            order=["protein", "messages", "birth", "maintenance"],
+            rates=mapping(NAMES, plan.paths), ranges=plan.ranges,
+        ),
+        output=dict(
+            actual_incorporation=mapping(AA, r.made), actual_aa_s=r.made.sum() * F / H,
+            exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
+            amino_change_before_dilution=mapping(AA, r.pool_change),
+            extra_protein_factor=r.scale, transcription_factor=r.transcription,
+            growth_ceiling=r.growth, repair_factor=r.maintenance, limits=r.limiting,
+            paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
+            amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
+            translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
+            redirects_C3=a.upstream @ r.paths, DHODH_O2=.5 * a.solver.dhodh @ r.paths,
+            replaces=["fuel.offer Q_SHARE/E_SHARE and 0.05 amide approximation",
+                      "net Q transport after LAT exchange, nonoxidative Glu transfer",
+                      "part of cytosolic and matrix other ATP demand and pyruvate biosynthesis",
+                      "part of pyruvate oxidation O2, gross growth and RNA requests if constrained"],
+        ),
+    )
+
+
+def measure(adapter, sample):
+    """Returns a compact trajectory row, balance row, and per-amino-acid ledger."""
+    a, t, x, u = adapter, sample.time_h, sample.state, sample.inputs
+    c, n, y = a.cell, a.net, a.y
+    z = c.observe(t, x, u)
+    roles = c.rhs(t, x, u, expose=True)
+    allocation = roles.allocation
+    d, res = allocation.boundary, allocation.result
+    b = mapping(LEDGER, x[y.ledger])
+    seed = c.well.initial_cells / 1000.
+    live = z["cells"] / 1000.
+    paths = x[y.paths]  # integrated using instantaneous viable counts
+    medium = u.resources.feed.bath(x, y, n, d.volume_ml)
+    # The host Q and E identity already includes mortality. For an
+    # independent 20-residue check reconstruct formation by S @ path
+    # extents, plus existing mitochondrial oxidation and residual transfer.
+    supply = n.aa @ paths
+    # Host GLS is mitochondrial. Free glutamate is a shared fast pool.
+    deamination = z["ammonium_pmol"] - z["GLS_pmol"]
+    supply[E] += paths[J["GLS"]] - z["aspartate_out_pmol"] - deamination - b["unassigned_glu_pmol"]
+    supply[ASP] += z["aspartate_out_pmol"]
+    rec = a.policy.recycling * x[y.lost]
+    aa_error = (seed * a.target + supply + rec - x[y.made] - x[y.removed] - live * d.pools)
+    # The extra withdrawals precede pyruvate. Count each once against
+    # glucose carbon, including the ribose subsequently oxidized to CO2.
+    checks = {k: z[k] for k in HOST_CHECKS if k in z}
+    checks["carbon_error_pmol"] -= a.upstream @ paths
+    checks["nadh_error_fmol"] += b["nadh_side_fmol"]
+    q = host._currency(c.snapshot(x)[2])
+    q0 = host._currency(c.snapshot(a.initial)[2])
+    made = x[y.made].sum()
+    retired = x[y.lost].sum()
+    rna = paths[R].sum()
+    dna = paths[D].sum()
+    births = z.get("births_per_seed", z["population"] - 1.) * seed
+    r0 = a.structure.rrna
+    m0 = a.message_fmol.sum()
+    mrna = z["mRNA_copies"] * MRNA_NT / F
+    rrna = z["ribosomes"] * RRNA_NT / F
+    checks.update(
+        residue_error_pmol=float(np.max(np.abs(aa_error))),
+        incorporation_error_pmol=made - b["host_aa_pmol"],
+        glutamine_exchange_error_pmol=n.q_in @ paths - z["glutamine_in_pmol"],
+        gls_error_pmol=paths[J["GLS"]] - z["GLS_pmol"],
+        atp_incorporation_error_pmol=4 * made - b["atp_protein_pmol"],
+        atp_paths_error_pmol=n.charge @ paths - b["atp_paths_pmol"],
+        charge_error_pmol=(q0 * seed + b["atp_made_pmol"] - b["atp_background_pmol"]
+                           - b["atp_protein_pmol"] - b["atp_paths_pmol"] - b["atp_salvage_pmol"]
+                           + b["charge_added_pmol"] - q * live),
+        oxygen_error_pmol=(b["oxygen_pmol"] - z["glucose_oxygen_pmol"] -
+                           z["gln_oxygen_pmol"] - z["reserve_oxygen_pmol"]),
+        rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
+        rrna_stock_error_pmol=(r0 * seed + b["rrna_pmol"] - b["retired_ribosomal_rna_pmol"]
+                               - b["removed_ribosomal_rna_pmol"] - rrna * live),
+        mrna_stock_error_pmol=(m0 * seed + b["mrna_pmol"] - b["retired_message_rna_pmol"]
+                               - b["removed_message_rna_pmol"] - mrna * live),
+        bulk_rna_error_pmol=(a.structure.other * seed + b["other_rna_pmol"]
+                             - b["other_rna_loss_pmol"] - b["removed_other_rna_pmol"]
+                             - x[y.other_rna] * live),
+        dna_error_pmol=dna - DNA_PER_BIRTH * births,
+        pc_stock_error_pmol=(a.structure.pc * seed + paths[PC] - b["pc_loss_pmol"]
+                             - b["removed_pc_pmol"] - live * x[y.pc]),
+        pc_use_error_pmol=paths[PC] - b["membrane_growth_pmol"] - b["membrane_repair_pmol"],
+        growth_pc_error_pmol=b["membrane_growth_pmol"] - a.structure.pc * births,
+        min_medium_mM=min(min(medium), z["glucose_mM"], z["glutamine_mM"]),
+        min_free_aa_fmol=min(d.pools), min_energy_fmol=z["min_energy_fmol"],
+        min_metabolite_fmol=z["min_metabolites_fmol"], min_flux_margin_fmol_h=res.min_margin,
+    )
+    # The glucose-labelled host channel now includes DHODH oxygen. Report
+    # its actual decomposition in this projection.
+    dhodh = .5 * a.solver.dhodh @ paths
+    row = dict(
+        **host_columns(z),
+        leucine_mM=medium[EXT["L"]], leucine_free_fmol=d.pools[L],
+        leucine_in_fmol_h=res.exchange[EXT["L"]], leucine_in_pmol=n.external[EXT["L"]] @ paths,
+        leucine_incorporated_pmol=x[y.made][L], methionine_incorporated_pmol=x[y.made][AA.index("M")],
+        requested_aa_s=d.request.raw_aa.sum() * F / H,
+        pre_gem_aa_s=d.request.aa.sum() * F / H, gem_factor=res.scale,
+        rna_factor=res.transcription, repair_factor=res.maintenance,
+        active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
+        recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
+        pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
+        translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made,
+        rna_fmol_h=res.paths[R].sum(), dna_fmol_h=res.paths[D].sum(), pc_fmol_h=res.paths[PC],
+        pc_free_and_membrane_fmol=x[y.pc], other_rna_fmol=x[y.other_rna],
+        rna_pmol=rna, dna_pmol=dna, pc_pmol=paths[PC],
+        choline_mM=medium[EXT["Cho"]], fatty_acid_mM=medium[EXT["FA"]],
+        glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh, DHODH_O2_pmol=dhodh,
+        gln_O2_pmol=z["gln_oxygen_pmol"], reserve_O2_pmol=z["reserve_oxygen_pmol"],
+        g6p_to_ribose_pmol=n.g6p @ paths, dhap_to_pc_pmol=n.dhap @ paths,
+        pg3_to_serine_pmol=n.pg3 @ paths, pyruvate_to_alanine_pmol=n.pyruvate @ paths,
+        formate_input_pmol=-n.row("formate[c]") @ paths, net_NADPH_c_pmol=n.nadph @ paths,
+        NADPH_m_input_pmol=-n.row("NADPH[m]") @ paths, NADH_m_input_pmol=-n.row("NADH[m]") @ paths,
+        **b,
+    )
+    gross_in = n.external @ paths
+    residues = []
+    for i, k in enumerate(AA):
+        residues.append(dict(
+            amino_acid=k, medium_mM=d.gln_mm if k == "Q" else medium[EXT[k]],
+            free_fmol=d.pools[i], uptake_fmol_h=res.gln_in if k == "Q" else res.exchange[EXT[k]],
+            incorporation_fmol_h=res.made[i], returned_fmol_h=d.request.returned[i],
+            uptake_pmol=z["glutamine_in_pmol"] if k == "Q" else gross_in[EXT[k]],
+            incorporated_pmol=x[y.made][i], retired_pmol=x[y.lost][i],
+            returned_pmol=rec[i], removed_free_pmol=x[y.removed][i],
+            net_nonprotein_input_pmol=supply[i], free_balance_error_pmol=aa_error[i],
+        ))
+    for k in ("CySS", "Cho", "FA"):
+        residues.append(dict(amino_acid=k, medium_mM=medium[EXT[k]], uptake_fmol_h=res.exchange[EXT[k]],
+                             uptake_pmol=gross_in[EXT[k]]))
+    return row, checks, residues

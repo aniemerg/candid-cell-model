@@ -1,0 +1,92 @@
+"""Run the Human-GEM projection locally. No source downloads at runtime."""
+import os
+
+for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
+                 "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS"):
+    os.environ[variable] = "1"
+
+from argparse import ArgumentParser
+from pathlib import Path
+
+from runs.hela.cell import Condition
+from .adapter import Adapter, shared_cell
+from .culture import Culture, advance
+from .material import Policy, medium
+from .network import BATH
+from .report import matched, record, coarse
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--protocol", choices=("matched", "batch"), default="matched")
+    parser.add_argument("--interval", type=float, default=2., help="LP routing interval, hours")
+    parser.add_argument("--rtol", type=float, default=2e-7)
+    parser.add_argument("--cells", type=float)
+    parser.add_argument("--volume-ml", type=float)
+    parser.add_argument("--recycling", type=float)
+    parser.add_argument("--selection", choices=("economy", "spare_gln"))
+    parser.add_argument("--lat-activity", type=float)
+    parser.add_argument("--pool-source", choices=("low", "s3"))
+    parser.add_argument("--detail", action="store_true", help="full material ledger at each sample")
+    parser.add_argument("--no-ranges", action="store_true", help="skip optional flux variability")
+    batch = parser.add_argument_group("batch only")
+    batch.add_argument("--hours", type=float, help="duration in hours, default 24")
+    batch.add_argument("--restart", type=Path, help="accepted culture JSON, with its own policy/well")
+    batch.add_argument("--renew", action="store_true", help="replace medium at the restart")
+    batch.add_argument("--glucose-mm", type=float)
+    batch.add_argument("--glutamine-mm", type=float)
+    batch.add_argument("--medium", choices=("dmem", "f12"))
+    batch.add_argument("--set", action="append", metavar="NUTRIENT=MM",
+                       help="e.g. --set L=0 --set CySS=0.2 --set Cho=0.0286")
+    v = parser.parse_args()
+    config = {k: getattr(v, k) for k in ("recycling", "selection", "lat_activity", "pool_source")
+              if getattr(v, k) is not None}
+    options = dict(interval=v.interval, rtol=v.rtol, ranges=not v.no_ranges)
+    well = dict(cells=v.cells if v.cells is not None else 50000.,
+                volume_ml=v.volume_ml if v.volume_ml is not None else 5 / 3)
+    custom = any(x is not None for x in (v.glucose_mm, v.glutamine_mm, v.set, v.medium))
+    if v.protocol == "matched":
+        if custom or v.renew or v.restart or v.hours is not None:
+            parser.error("Use --protocol batch for custom feeds, restarts or duration")
+        summary = matched(v.output, policy=Policy(**config), detail=v.detail,
+                          report=lambda msg: print(msg, flush=True), **options, **well)
+    else:
+        if v.restart and (config or v.cells is not None or v.volume_ml is not None):
+            parser.error("Restart reads the policy, initial culture and volume from its checkpoint")
+        if v.restart and custom and not v.renew:
+            parser.error("Use --renew to change the bath on restart")
+        if v.renew and not v.restart:
+            parser.error("--renew applies to a restart")
+        if v.restart:
+            a, start = Culture.load(v.restart)
+        else:
+            a = Adapter(shared_cell(**well), Policy(**config))
+        if not v.restart or v.renew:
+            overrides = {}
+            for pair in v.set or ():
+                k, eq, val = pair.partition("=")
+                if k not in BATH or not eq or k in overrides:
+                    parser.error(f"Use one NAME=mM per solute among {', '.join(BATH)}")
+                overrides[k] = float(val)
+            bath = medium(v.medium or "dmem", **overrides)
+            glc, gln, pyr = (17.50556, 2.5, .5) if v.medium == "f12" else (5., 2., 0.)
+            cond = Condition(glucose_mM=glc if v.glucose_mm is None else v.glucose_mm,
+                             glutamine_mM=gln if v.glutamine_mm is None else v.glutamine_mm,
+                             pyruvate_mM=pyr)
+            start = (start.renew(a, bath, cond) if v.restart else
+                     Culture.start(a, condition=cond, bath=bath))
+        until = start.time_h + (24. if v.hours is None else v.hours)
+        seg = advance(a, start, until, **options)
+        controls = None if v.restart else coarse(a.cell, start.condition, [until], rtol=v.rtol)
+        summary = record(v.output, a, {"batch": [seg]}, controls=controls, detail=v.detail,
+                         parameters=dict(protocol="batch", start_h=start.time_h, until_h=until,
+                                         renewed=v.renew, **options))
+    for arm, row in summary.items():
+        print(f"{arm:12}  {row['cells']:9.1f} live    {row['translation_aa_s']/1e6:.4f} M aa/cell/s"
+              f"    {row['growth_h']:.5f} /h gross")
+    print(f"Conditional trajectories and balances saved to {v.output}")
+
+
+if __name__ == "__main__":
+    main()

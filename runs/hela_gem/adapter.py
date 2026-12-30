@@ -1,0 +1,265 @@
+"""The only packed-state and per-second interface to the pinned HeLa cell."""
+from dataclasses import dataclass, replace
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from runs.hela import cell as host, fuel, metabolism, shared
+from runs.hela.salvage import Exposure
+
+from .enzymes import Enzymes
+from .material import (Boundary, Structure, Policy, EXTRA, POOLS, PC_LOSS_H, MRNA_NT,
+                       RNA_LOSS_H, starting_pools)
+from .network import BATH, NAMES, J, R, D, PC, network
+from .residues import AA, Composition, MOLECULES_PER_FMOL as F, Q, E
+from .supply import Plan, Result, Supply
+
+H = 3600.
+# Separate, read-only integration of extensive flows for balance checks.
+# Dynamic stores precede passive totals, so the latter never feed rates.
+LEDGER = (
+    "other_rna_loss_pmol", "pc_loss_pmol", "removed_pc_pmol", "removed_other_rna_pmol",
+    "mrna_pmol", "rrna_pmol", "other_rna_pmol", "membrane_growth_pmol",
+    "membrane_repair_pmol", "host_aa_pmol", "requested_aa_pmol", "atp_made_pmol",
+    "atp_protein_pmol", "atp_background_pmol", "atp_paths_pmol", "atp_salvage_pmol",
+    "charge_added_pmol", "oxygen_pmol", "nadh_side_fmol", "removed_ribosomal_rna_pmol",
+    "removed_message_rna_pmol", "retired_ribosomal_rna_pmol", "retired_message_rna_pmol",
+    "unassigned_glu_pmol",
+)
+
+
+class Layout:
+    def __init__(self, prefix):
+        self.free = slice(prefix, prefix + len(EXTRA))
+        self.pc, self.other_rna = self.free.stop, self.free.stop + 1
+        self.paths = slice(self.other_rna + 1, self.other_rna + 1 + len(NAMES))
+        self.made = slice(self.paths.stop, self.paths.stop + len(AA))
+        self.lost = slice(self.made.stop, self.made.stop + len(AA))
+        self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
+        self.ledger = slice(self.removed.stop, self.removed.stop + len(LEDGER))
+        self.size = self.ledger.stop
+
+
+@dataclass(frozen=True)
+class Feed:
+    history: host.MediumHistory
+    concentration: np.ndarray
+    reference: np.ndarray
+
+    def bath(self, state, layout, net, ml):
+        return self.concentration - net.external @ (state[layout.paths] - self.reference) / (1e6 * ml)
+
+
+@dataclass(frozen=True)
+class Allocation:
+    adapter: "Adapter"
+    state: np.ndarray
+    boundary: Boundary
+    result: Result
+    metabolism: metabolism.Flux
+    supply: fuel.Supply
+    transcribe: np.ndarray
+    growth_ceiling: float
+    decay: np.ndarray
+
+    def derivative(self, expr):
+        a, x, d, r = self.adapter, self.state, self.boundary, self.result
+        y, c, b = a.y, a.cell, a.cell.program
+        req, pop = d.request, d.cells / 1000.  # fmol/cell -> pmol/well
+        hazard = c.config.survival.hazard(x[host.ADAPTED]) if c.config.survival else 0.
+        pc, other = x[y.pc], x[y.other_rna]
+        repair = req.repair * r.maintenance
+        extra_rna = req.other_renewal * r.maintenance + a.structure.other * expr.growth
+        phase, _, energy, _ = c.snapshot(x)
+        rrna = a.structure.rrna * phase[2, a.structure.r]
+        messages = b.messages.rates(phase[0], expr.growth, self.transcribe, self.decay)
+        message = a.message_fmol @ phase[0]
+        # Host growth is clamped only after protein production. Report
+        # disposal of dead-cell material separately from intrinsic loss.
+        charge = host._currency(energy)
+        per_cell = np.array((
+            RNA_LOSS_H * other, PC_LOSS_H * pc, hazard * pc, hazard * other,
+            req.message * r.transcription, req.ribosomal * r.scale, extra_rna,
+            a.structure.pc * expr.growth, repair,
+            expr.residues_s * H / F, req.raw_aa.sum(), d.atp_made,
+            expr.residues_s * (4 * H / F), r.fixed_atp, r.fuel_draw, 0.,
+            charge * (expr.growth - hazard), d.oxygen_used, 0.,
+            hazard * rrna, hazard * message, rrna * b.intrinsic[a.structure.r],
+            messages.degradation_h @ a.nt_per_message, d.glu_boundary,
+        ))
+        totals = per_cell * pop
+        # This redox identity is per cell, with a separate dilution term.
+        totals[a.nadh_index] = a.net.nadh @ r.paths
+        return np.concatenate((
+            r.pool_change[POOLS] - expr.growth * x[y.free],
+            [r.paths[PC] - (PC_LOSS_H + expr.growth) * pc,
+             extra_rna - (RNA_LOSS_H + expr.growth) * other],
+            r.paths * pop, r.made * pop, req.retired * pop, hazard * d.pools * pop, totals,
+        ))
+
+
+@dataclass(frozen=True)
+class Window:
+    adapter: "Adapter"
+    feed: Feed
+    interval_h: float
+    plan: Plan
+
+    def allocate(self, **args):
+        a = self.adapter
+        d = a.boundary(feed=self.feed, interval_h=self.interval_h, **args)
+        r = a.solver.allocate(d, self.plan)
+        n, req = a.net, d.request
+        h = args["supply"]
+        s = replace(
+            h, elon=h.elon * r.scale, uptake=r.gln_in / H, amide=r.amide / H,
+            glutamine_use=(r.made[Q] - req.returned[Q]) / H,
+            glutamate_use=(r.made[E] - req.returned[E]) / H,
+            glutamate_loss=r.glutamate_other / H,
+        )
+        m = args["metabolism"]
+        f = m.channel.base
+        # Replace the nonspecific three-carbon drain, retaining only any
+        # unassigned remainder. Actual upstream withdrawals occur in rhs.
+        upstream = a.upstream @ r.paths
+        alanine = n.pyruvate @ r.paths
+        other = max(0., H * f.pyruvate_biosynthesis - upstream - alanine)
+        # Keep the original ATP -> AMP and ATP -> ADP split for translation.
+        # Other path-specific phosphate transfers are represented as net
+        # ATP->ADP equivalents after recycling AMP, GTP, CTP and PPi.
+        adjusted = replace(
+            f, residues_s=f.residues_s * r.scale,
+            translation_atp_to_amp=f.translation_atp_to_amp * r.scale,
+            translation_atp_to_adp=f.translation_atp_to_adp * r.scale,
+            other_cyt_atp_to_adp=(d.basal_cyt + n.cyt_cost @ r.paths) / H,
+            matrix_atp_to_adp=(d.basal_matrix + n.matrix_cost @ r.paths) / H,
+            pyruvate_biosynthesis=(alanine + other) / H,
+        )
+        # Preserve total O2 and its single host ATP yield. In the aggregate
+        # respiratory channel displace 0.5/2.5 pyruvate per DHODH quinol.
+        m = replace(m, channel=replace(m.channel, base=adjusted),
+                    pyruvate_oxidation=m.pyruvate_oxidation - .2 * (a.solver.dhodh @ r.paths) / H)
+        return Allocation(a, args["state"], d, r, m, s, args["transcribe"] * r.transcription,
+                          r.growth, args["inputs"].decay)
+
+
+def shared_cell(cells=50000., volume_ml=5 / 3):
+    return host.Cell(shared.configure(host.CellConfig(
+        well=Exposure(base_nm=0, initial_cells=cells, medium_ml=volume_ml),
+        finite_glucose=True, finite_organic_acids=True,
+    )))
+
+
+class Adapter:
+    def __init__(self, cell, policy=Policy()):
+        if (cell.fuel is None or not cell.fuel.p.finite or cell.met.path is None
+                or not cell.config.finite_glucose):
+            raise ValueError("Use the shared HeLa configuration in batch mode")
+        self.cell, self.policy, self.net = cell, policy, network()
+        b = cell.program
+        self.composition = Composition(b)
+        self.structure = Structure(b)
+        self.enzymes = Enzymes(b)
+        self.solver = Supply(self.enzymes, policy)
+        self.y = Layout(cell.size)
+        self.initial = np.zeros(self.y.size)
+        self.initial[:cell.size] = cell.start
+        self.initial[self.y.pc] = self.structure.pc
+        self.initial[self.y.other_rna] = self.structure.other
+        self.volume = cell.config.energy.cell_pl
+        self.initial[self.y.free] = starting_pools(self.volume, policy.pool_source)
+        self.target = self.free(self.initial)
+        self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
+        self.nadh_index = LEDGER.index("nadh_side_fmol")
+        self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
+        self.nt_per_message = np.full(len(b.names), MRNA_NT / F)
+        self.message_fmol = self.nt_per_message * b.messages.copies
+
+    def free(self, x):
+        pools = np.empty(len(AA))
+        pools[POOLS] = x[self.y.free]
+        pools[Q], pools[E] = x[host.FUEL][:2]
+        return pools
+
+    def renew(self, x, bath, *, previous=host.MediumHistory()):
+        # Same offsets as Trace.continue_with(renew_carbon=True). No reset
+        # of soluble inventories, protein, q/Q, cell count or prior ledgers.
+        history = replace(
+            previous, glucose=x[host.POS["glucose_net_pmol"]],
+            lactate=x[host.POS["lactate_out_pmol"]],
+            pyruvate=x[host.BIO][metabolism.J["pyruvate_out_pmol"]],
+            glutamine=x[host.FUEL][fuel.J["glutamine_in_pmol"]],
+        )
+        return Feed(history, np.asarray(bath).copy(), x[self.y.paths].copy())
+
+    def boundary(self, *, cell, time_h, state, inputs, cells, speed, requested_growth,
+                 demand_s, transcribe, supply, metabolism, interval_h, feed):
+        a, p, x, b = self.y, self.policy, state, cell.program
+        phase, mt, e, _ = cell.snapshot(x)
+        m, s = metabolism, supply
+        f, ox = m.channel.base, m.amino_acid
+        availability = f.residues_s / demand_s if demand_s > 0 else 0.
+        req = self.structure.requests(
+            b, self.composition, phase[2], mt, speed, requested_growth, transcribe,
+            availability, x[a.other_rna], x[a.pc], p.recycling,
+        )
+        active, snat2 = self.enzymes.active(phase[2], inputs.activity)
+        forms = cell.met.path.speciate(e, x[host.LOWER])
+        ml = cell.well.medium_ml
+        glucose = inputs.condition.glucose_mM - (
+            x[host.POS["glucose_net_pmol"]] - feed.history.glucose) / (ml * 1e6)
+        return Boundary(
+            time_h=time_h, interval_h=interval_h, cells=cells, volume_ml=ml, whole_pl=self.volume,
+            medium_mm=np.maximum(feed.bath(x, a, self.net, ml), 0.), gln_mm=s.bath,
+            glucose_mm=max(0., glucose), oxygen_mm=inputs.condition.oxygen_mM,
+            pools=self.free(x), target=self.target, active=active, snat2=snat2, request=req,
+            gln_transport=H * s.uptake, gls=H * s.gls, aspartate=H * ox.aspartate,
+            deamination=H * ox.deamination, glu_boundary=H * s.glutamate_loss * (1 - p.reassign_glu),
+            pyruvate_oxidized=H * m.pyruvate_oxidation, pyruvate=max(0., e.pyruvate),
+            g6p=max(0., x[host.BIO][0]), dhap=forms.dhap, pg3=forms.pg3,
+            nadh=max(0., x[host.BIO][3]), nad=max(0., cell.met.total_nad - x[host.BIO][3]),
+            cyt_atp=max(0., e.cyt_atp), matrix_atp=max(0., e.matrix_atp),
+            atp_made=H * (m.net_atp + f.mitochondrial_atp),
+            basal_cyt=H * f.other_cyt_atp_to_adp * (1 - p.reassign_cyt),
+            basal_matrix=H * f.matrix_atp_to_adp * (1 - p.reassign_matrix),
+            oxygen_used=H * f.oxygen,
+        )
+
+    def prepare(self, t, x, interval, condition, feed, *, ranges=False):
+        c = self.cell
+        u = replace(c.controls(condition), history=feed.history)
+        # Pure snapshot of the host before any additional limit or debit.
+        initial = c.rhs(t, x, u, expose=True)
+        phase, _, energy, _ = c.snapshot(x)
+        speed, rate = c.program.demand(phase[1], initial.fractions,
+                                       requested_growth=initial.requested_growth)
+        transcription = c.expression_request(t, x, u, energy, initial.glucose_mM)[1]
+        d = self.boundary(
+            cell=c, time_h=t, state=x, inputs=u,
+            cells=c.well.initial_cells * x[host.POS["population"]],
+            speed=speed, requested_growth=initial.requested_growth, demand_s=rate,
+            transcribe=transcription, supply=initial.supply, metabolism=initial.metabolism,
+            interval_h=interval, feed=feed,
+        )
+        plan = self.solver.plan(d, ranges=ranges)
+        return replace(u, resources=Window(self, feed, interval, plan))
+
+    def rhs(self, t, x, u):
+        out = self.cell.rhs(t, x, u)
+        # Convert the already-realized well fluxes to the host rates once.
+        # No mutable cache or bath updates occur on a trial solver step.
+        scale = self.cell.well.initial_cells * x[host.POS["population"]] / 1000.
+        rates = out[self.y.paths] / scale
+        out[host.BIO][0] -= self.net.g6p @ rates
+        out[host.ENERGY][7] -= .5 * (self.net.dhap @ rates)
+        out[host.LOWER][1] -= self.net.pg3 @ rates
+        out[host.BIO][3] += self.net.nadh @ rates
+        out[self.kinase_index] = out[host.POS["salvage_atp_fmol"]] * scale
+        return out
+
+    def advance(self, x, t, times, u, *, rtol=2e-6):
+        result = solve_ivp(self.rhs, (t, times[-1]), x, t_eval=times, args=(u,),
+                           method="BDF", rtol=rtol, atol=rtol * .001)
+        if not result.success:
+            raise RuntimeError(result.message)
+        return result.y.T, result.nfev

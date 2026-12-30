@@ -1,0 +1,183 @@
+"""Small matched trajectories, exchange ledgers and merge examples."""
+import csv
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+import numpy as np
+import scipy
+
+from .adapter import Adapter, shared_cell
+from .culture import Culture, advance
+from .material import Policy, medium
+from .network import BATH, EXT, NAMES, J
+from .observe import host_columns, measure, boundary_example
+from .residues import AA
+
+
+def write_csv(path, rows):
+    rows = list(rows)
+    if not rows:
+        return
+    keys = dict.fromkeys(k for row in rows for k in row)
+    with Path(path).open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(keys), lineterminator="\n")
+        w.writeheader()
+        for row in rows:
+            w.writerow({k: f"{v:.11g}" if isinstance(v, (float, np.floating)) else v
+                        for k, v in row.items()})
+
+
+def write_json(path, data):
+    Path(path).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
+
+
+def stitched(parts):
+    """Endpoints use the pre-exchange bath. Save post-exchange inputs separately."""
+    return [sample for i, segment in enumerate(parts) for sample in segment.samples[int(i > 0):]]
+
+
+def coarse(c, condition, stops, *, sample_h=1., rtol=2e-7):
+    """Original solver and original feed history. Leucine is absent from its inputs."""
+    rows, trace, t = [], None, 0.
+    for stop in stops:
+        grid = [float(x) for x in np.arange(t, stop, sample_h) if x < stop] + [float(stop)]
+        if trace is None:
+            trace = c.integrate(grid, condition, rtol=rtol)
+            rows.extend(map(host_columns, trace.rows()))
+        else:
+            trace = trace.continue_with(grid, condition, renew_carbon=True, rtol=rtol)
+            rows.extend(map(host_columns, trace.rows()[1:]))
+        t = stop
+    return rows
+
+
+def segment_rows(a, segments, arm, *, detail=False):
+    rows, errors, flows, windows, paths = [], [], [], [], []
+    ends = {part.end.time_h for part in segments}
+    for s in stitched(segments):
+        row, err, ledger = measure(a, s)
+        key = dict(arm=arm, time_h=s.time_h)
+        rows.append(dict(arm=arm, **row))
+        errors.append({**key, **err})
+        if s.time_h in ends or s.time_h == segments[0].samples[0].time_h or detail:
+            flows.extend({**key, **r} for r in ledger)
+            paths.append({**key, **dict(zip(NAMES, s.state[a.y.paths], strict=True))})
+    for segment in segments:
+        for sample in segment.windows:
+            u = sample.inputs
+            plan = u.resources.plan
+            r = a.cell.rhs(sample.time_h, sample.state, u, expose=True).allocation
+            z = dict(arm=arm, time_h=sample.time_h, window_h=u.resources.interval_h,
+                     L_mM=r.boundary.medium_mm[EXT["L"]], Q_mM=r.boundary.gln_mm,
+                     sustained_protein_fraction=plan.forecast[0],
+                     instantaneous_protein_fraction=r.result.scale,
+                     sustained_birth_fraction=plan.forecast[2])
+            for k, (lo, hi) in plan.ranges.items():
+                if k == "Gln_for_exchange":
+                    extents = -a.net.q_in.copy()
+                    extents[J["SNAT_Q"]:] = 0
+                else:
+                    extents = a.net.paths[a.net.id.index(k)]
+                z.update({k + "_min": lo, k + "_max": hi,
+                          k + "_selected": extents @ plan.paths,
+                          k + "_live": extents @ r.result.paths})
+            windows.append(z)
+    return rows, errors, flows, windows, paths
+
+
+def summarize(rows, errors=()):
+    z = rows[-1]
+    keys = ("cells", "translation_aa_s", "growth_h", "glucose_net_pmol",
+            "glutamine_in_pmol", "lactate_out_pmol", "new_protein_pg", "lost_protein_pg",
+            "incorporated_pmol", "recycled_pmol", "leucine_in_pmol", "atp_protein_pmol",
+            "atp_paths_pmol", "rna_pmol", "dna_pmol", "pc_pmol")
+    ans = {k: z[k] for k in keys if k in z}
+    if errors:
+        ans["max_abs_balance_residuals"] = {
+            k: max(abs(d[k]) for d in errors) for k in errors[0] if "error" in k
+        }
+        ans["minima"] = {k: min(d[k] for d in errors) for k in errors[0] if k.startswith("min_")}
+    return ans
+
+
+def record(out, adapter, arms, *, controls=None, detail=False, parameters=None):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    histories, checks, flows, windows, paths = [], [], [], [], []
+    summary, feeds = {}, []
+    for arm, parts in arms.items():
+        rr, bb, ff, ww, pp = segment_rows(adapter, parts, arm, detail=detail)
+        histories.extend(rr)
+        checks.extend(bb)
+        flows.extend(ff)
+        windows.extend(ww)
+        paths.extend(pp)
+        summary[arm] = summarize(rr, bb)
+        parts[-1].end.save(out / f"{arm}.json", adapter)
+        for part in parts:
+            s = part.samples[0]
+            w = s.inputs.resources
+            b = w.feed.bath(s.state, adapter.y, adapter.net, adapter.cell.well.medium_ml)
+            feeds.append(dict(arm=arm, time_h=s.time_h, until_h=part.end.time_h,
+                              full_renewal=s.time_h == 0 or np.array_equal(
+                                  w.feed.reference, s.state[adapter.y.paths]),
+                              glucose_input_mM=s.inputs.condition.glucose_mM,
+                              glutamine_input_mM=s.inputs.condition.glutamine_mM,
+                              glucose_reference_pmol=w.feed.history.glucose,
+                              gln_reference_pmol=w.feed.history.glutamine,
+                              **{k + "_mM": v for k, v in zip(BATH, b, strict=True)}))
+    if controls:
+        summary["coarse"] = summarize(controls)
+        write_csv(out / "coarse.csv", controls)
+    write_csv(out / "trajectory.csv", histories)
+    write_csv(out / "balances.csv", checks)
+    write_csv(out / "materials.csv", flows)
+    write_csv(out / "path_pmol.csv", paths)
+    write_csv(out / "windows.csv", windows)
+    write_csv(out / "feeds.csv", feeds)
+    write_json(out / "summary.json", summary)
+    write_json(out / "parameters.json", dict(
+        host="e0cedf0c5236553f9ce45d97475d952a3b659e9e", network=adapter.net.meta["revision"],
+        python_solver="scipy.integrate.solve_ivp(BDF), scipy.optimize.linprog(HiGHS, one thread)",
+        numpy=np.__version__, scipy=scipy.__version__, policy=asdict(adapter.policy),
+        well=asdict(adapter.cell.well), run=parameters,
+        units="h, mM, fmol/living cell, fmol/living cell/h and pmol/well; positive uptake",
+        event_samples="Pre-change. Window rows report the subsequent interval's initial rates.",
+        scope="Conditional average-cell model. Effective capacities and assumed external supplies.",
+    ))
+    return summary
+
+
+def matched(out, *, policy=Policy(), interval=2., rtol=2e-7, cells=50000., volume_ml=5 / 3,
+            detail=False, ranges=True, report=print):
+    """One common history and three possible futures differing only in leucine."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    c = shared_cell(cells, volume_ml)
+    a = Adapter(c, policy)
+    start = Culture.start(a)
+    control = coarse(c, start.condition, (8., 16., 24.), rtol=rtol)
+
+    def segment(phase, culture, stop):
+        report(f"{phase}   {culture.time_h:g}–{stop:g} h")
+        return advance(a, culture, stop, interval=interval, ranges=ranges, rtol=rtol,
+                       include=(culture.time_h + .25, culture.time_h + .5))
+    pre = segment("Common history", start, 8.)
+    pre.end.save(out / "before_withdrawal.json", a)
+    fed = segment("Feed control", pre.end.renew(a, medium()), 16.)
+    depleted = segment("Leucine withdrawal", pre.end.renew(a, medium(L=0.)), 16.)
+    depleted.end.save(out / "before_refeed.json", a)
+    # Exercise a genuine on-disk restart for the recovery arm.
+    _, continued = Culture.load(out / "before_refeed.json", adapter=a)
+    arms = {
+        "fed": [pre, fed, segment("Feed control", fed.end.renew(a, medium()), 24.)],
+        "withdrawn": [pre, depleted, segment("Continued withdrawal",
+                                             depleted.end.renew(a, medium(L=0.)), 24.)],
+        "refed": [pre, depleted, segment("Refed", continued.renew(a, medium()), 24.)],
+    }
+    examples = {"fed": fed.windows[0], "withdrawn": depleted.windows[0],
+                "depleted": depleted.samples[-1], "refed": arms["refed"][-1].windows[0]}
+    write_json(out / "boundary.json", {k: boundary_example(a, s) for k, s in examples.items()})
+    return record(out, a, arms, controls=control, detail=detail,
+                  parameters=dict(protocol="matched", interval_h=interval, rtol=rtol, ranges=ranges))

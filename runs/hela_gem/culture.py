@@ -1,0 +1,109 @@
+"""Segmented batch integration, immutable feeding history and live restarts."""
+from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
+import json
+from math import isfinite
+from pathlib import Path
+
+import numpy as np
+
+from runs.hela.cell import Condition, Inputs, MediumHistory
+
+from .adapter import Adapter, Feed, LEDGER, shared_cell
+from .material import EXTRA, Policy, medium
+from .network import BATH, NAMES
+from .residues import AA
+
+
+def fingerprint(a):
+    packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, LEDGER,
+              a.net.meta["revision"], asdict(a.cell.config))
+    return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class Culture:
+    time_h: float
+    state: np.ndarray
+    condition: Condition
+    feed: Feed
+
+    @classmethod
+    def start(cls, adapter, *, condition=Condition(glucose_mM=5.), bath=None):
+        x = adapter.initial.copy()
+        return cls(0., x, condition, adapter.renew(x, medium() if bath is None else bath))
+
+    def renew(self, adapter, bath, condition=None):
+        # A branch starts at exactly the preceding accepted state. Medium
+        # is specified by signed exchange offsets, never a fresh cell.
+        feed = adapter.renew(self.state, bath, previous=self.feed.history)
+        return replace(self, feed=feed, condition=self.condition if condition is None else condition)
+
+    def save(self, path, adapter):
+        """Small self-contained state file for the stock shared configuration."""
+        data = dict(
+            time_h=float(self.time_h), state=self.state.tolist(), condition=asdict(self.condition),
+            history=asdict(self.feed.history), bath_mM=dict(zip(BATH, self.feed.concentration, strict=True)),
+            reference_pmol=dict(zip(NAMES, self.feed.reference, strict=True)), signature=fingerprint(adapter),
+            policy=asdict(adapter.policy), cells=adapter.cell.well.initial_cells,
+            volume_ml=adapter.cell.well.medium_ml,
+        )
+        Path(path).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
+
+    @classmethod
+    def load(cls, path, *, adapter=None):
+        v = json.loads(Path(path).read_text())
+        if adapter is None:
+            adapter = Adapter(shared_cell(v["cells"], v["volume_ml"]), Policy(**v["policy"]))
+        if fingerprint(adapter) != v["signature"] or asdict(adapter.policy) != v["policy"]:
+            raise ValueError("Incompatible HeLa configuration or packed-state layout")
+        x = np.asarray(v["state"], dtype=float)
+        if x.shape != adapter.initial.shape or not np.isfinite(x).all():
+            raise ValueError("Incompatible restart state")
+        cond = {k: tuple(map(tuple, a)) if isinstance(a, list) else a
+                for k, a in v["condition"].items()}
+        h = Feed(MediumHistory(**v["history"]), np.array([v["bath_mM"][k] for k in BATH]),
+                 np.array([v["reference_pmol"][k] for k in NAMES]))
+        return adapter, cls(float(v["time_h"]), x, Condition(**cond), h)
+
+
+@dataclass(frozen=True)
+class Sample:
+    time_h: float
+    state: np.ndarray
+    inputs: Inputs
+
+
+@dataclass(frozen=True)
+class Segment:
+    end: Culture
+    samples: list[Sample]
+    windows: list[Sample]
+    evaluations: int
+
+
+def advance(adapter, start, until, *, interval=2., sample_h=1., include=(), ranges=False,
+            rtol=2.e-6):
+    """Integrate an uninterrupted batch. Observations never trigger LP updates."""
+    if not all(isfinite(a) and a > 0 for a in (interval, sample_h, rtol, until - start.time_h)):
+        raise ValueError("Use a positive duration, tolerance and interval")
+    if any(t < start.time_h or t > until or not isfinite(t) for t in include):
+        raise ValueError("Additional observation outside the requested interval")
+    grid = sorted({round(t, 12) for t in np.arange(start.time_h, until, sample_h)}
+                  | set(include) | {float(until)})
+    t, x = start.time_h, start.state
+    samples, windows, evaluations = [], [], 0
+    while t < until - 1.e-12:
+        stop = min(round(t + interval, 12), until)
+        if stop <= t:
+            raise ValueError("Update interval too short to represent in hours")
+        u = adapter.prepare(t, x, stop - t, start.condition, start.feed, ranges=ranges)
+        windows.append(Sample(t, x, u))
+        if not samples:
+            samples.append(windows[-1])
+        times = sorted({v for v in grid if t < v <= stop} | {stop})
+        states, count = adapter.advance(x, t, times, u, rtol=rtol)
+        evaluations += count
+        samples.extend(Sample(h, z, u) for h, z in zip(times, states, strict=True) if h in grid)
+        x, t = states[-1], stop
+    return Segment(replace(start, time_h=t, state=x), samples, windows, evaluations)

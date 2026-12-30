@@ -1,0 +1,389 @@
+"""Interval stoichiometric routing and a side-effect-free instantaneous allocation.
+
+The optimizer selects path shares at accepted times. Between them we follow
+the current ribosome request, not an extrapolated cell count or an LP replay.
+Nonnegative capacities are enforced again on every rate call before charging
+the host. A rate in this file is fmol / living cell / hour unless labeled.
+"""
+from dataclasses import dataclass
+import warnings
+
+import numpy as np
+from scipy.optimize import OptimizeWarning, linprog
+
+from .material import Boundary, Policy, PROTEIN, MESSAGE, BIRTH, MAINTENANCE, NX
+from .network import BATH, EXT, NA, NAMES, J, PC, R, D, network
+from .residues import AA, INDEX, Q, E
+
+ASP, GLY, SER, ASN = (INDEX[k] for k in "DGSN")
+# Timescales are assumed smooth accessibility limits, not solver time
+# steps. They force a vanishing outward rate at each empty pool.
+CARBON_H = 1 / 60
+ENERGY_H = 1 / 30
+# Generic AA carrier half-saturations in mM. See transport_data/README:
+# LAT1 64.5 and 111.6 uM in two borrowed human assays, system A 0.22 mM
+# for an analogue in starved HeLa. Other classes are estimates.
+HALF = dict(LAT=.10, LAT3=.15, SNAT=.22, EAAT=.10, CAT=.10, xCT=.05)
+
+
+@dataclass(frozen=True)
+class Constraints:
+    B: np.ndarray            # signed paths per client unit (positive extents)
+    cost: np.ndarray         # nonnegative usage of constrained capacities
+    limit: np.ndarray
+    change: np.ndarray       # change of the free AA pools per client unit
+    base: np.ndarray         # host net sources, including recovered chains
+    priority: np.ndarray     # routing objective, not a biological likelihood
+
+
+@dataclass(frozen=True)
+class Plan:
+    shares: np.ndarray       # product fractions, summed within amino acid
+    forecast: np.ndarray     # interval-start feasibility diagnostic
+    paths: np.ndarray
+    ranges: dict
+
+
+@dataclass(frozen=True)
+class Result:
+    paths: np.ndarray
+    exchange: np.ndarray
+    made: np.ndarray
+    pool_change: np.ndarray  # before dilution and host residual Asp exit
+    scale: float
+    transcription: float
+    growth: float
+    maintenance: float
+    limiting: tuple[str, ...]
+    min_margin: float
+    fuel_draw: float
+    fixed_atp: float
+    # Q/E accounting terms are folded into the existing host derivative.
+    gln_in: float
+    amide: float
+    glutamate_other: float
+
+
+def solve(c, a, b, bounds):
+    # SciPy forwards threads=1 to HiGHS but labels it an unrecognized
+    # SciPy option. All other warnings and LP failures remain visible.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Unrecognized options detected: .*threads.*",
+                                category=OptimizeWarning)
+        r = linprog(c, A_ub=a, b_ub=b, bounds=bounds, method="highs",
+                    options={"threads": 1, "primal_feasibility_tolerance": 1e-8})
+    if not r.success:
+        raise RuntimeError(f"Human-GEM routing: {r.message}")
+    return np.maximum(0., r.x)
+
+
+def birth_fraction(req, p):
+    # A protein deficit shrinks the average viable cell. It cannot
+    # produce negative births or free DNA and lipid for the medium.
+    net = req.new_pg_h - req.loss_pg_h
+    return max(0., (req.new_pg_h * p - req.loss_pg_h) / net) if net > 0 else 0.
+
+
+def pressure(usage, limit):
+    ratio = np.ones_like(limit)
+    np.divide(limit, usage, out=ratio, where=usage > limit)
+    return ratio
+
+
+def constrain(x, cost, limit):
+    """Apply the tightest participating constraint to each rate together."""
+    ratios = pressure(cost @ x, limit)
+    bottleneck = np.flatnonzero(ratios < 1)
+    for k in bottleneck:
+        # Track the strictest fraction, never multiply for coincident gates.
+        if k == bottleneck[0]:
+            factors = np.ones_like(x)
+        np.minimum(factors, ratios[k], where=cost[k] > 0, out=factors)
+    if len(bottleneck):
+        x *= factors
+    return bottleneck
+
+
+class Supply:
+    def __init__(self, enzymes, policy=Policy()):
+        self.enzyme = e = enzymes
+        self.policy = policy
+        self.net = n = network()
+        self.carrier_columns, self.carriers, self.km = [], [], []
+        self.substrate = []
+        for j, name in enumerate(NAMES[:NA]):
+            family, a = name.split("_")
+            if family in HALF:
+                self.carrier_columns.append(j)
+                self.carriers.append(e.i[{"LAT": "LAT1"}.get(family, family)])
+                self.km.append(HALF[family])
+                self.substrate.append(EXT["CySS" if family == "xCT" else a])
+        self.carrier_columns = np.array(self.carrier_columns)
+        self.carriers = np.array(self.carriers)
+        self.substrate = np.array(self.substrate)
+        self.km = np.array(self.km)
+        self.lat = [j for j in range(NA) if NAMES[j].startswith("LAT_")]
+        self.lat3 = [j for j in range(NA) if NAMES[j].startswith("LAT3_")]
+        self.by_product = {a: np.flatnonzero(n.product == k) for k, a in enumerate(AA)}
+        self.by_product = {a: cols for a, cols in self.by_product.items() if len(cols)}
+        self.snat2 = np.zeros(len(NAMES))
+        self.snat2[[J["SNAT_H"], J["SNAT_F"]]] = 1.
+        self.dhodh = n.row("ubiquinol[m]").copy()
+        self.charge = n.charge.copy()
+        self.charge[J["SNAT_Q"]:] = 0
+        self.price = np.zeros(NX)
+        # Alternative priorities among equal requests. Favor inexpensive
+        # entry/processing or preserve glutamine for amide and fuel use.
+        # A small strictly positive path toll excludes gratuitous cycles.
+        self.price[:NA] = (np.abs(n.paths[:, :NA]).sum(axis=0) + 0.5 * self.charge[:NA]
+                           + 0.05 * np.maximum(0., -n.aa[E, :NA]))
+        if policy.selection == "spare_gln":
+            self.price[:NA] += 4 * np.maximum(0., -n.aa[Q, :NA])
+        # Entry can use only actual BATH, not gross import + simultaneous
+        # re-export. Glu can be exported in exchange for cystine.
+        self.imports = np.maximum(n.external, 0.)
+        self.carbon = np.stack([n.g6p, n.dhap, n.pg3, n.pyruvate,
+                                np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh])
+        self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
+                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen",
+                      "ATP", "matrix ATP", "nucleotide capacity", "membrane capacity",
+                      *("entry " + NAMES[j] for j in self.carrier_columns))
+        self.energy_row = self.names.index("ATP")
+        self.takes = np.eye(NX)[self.carrier_columns]
+        self.matrix = np.zeros((2, len(NAMES)))
+        self.matrix[0, R.start:D.stop] = 1.
+        self.matrix[1, PC] = 1.
+        # Finite intrinsic source bounds and signed reaction capacities
+        # apply in addition to each much smaller expression-derived bound.
+        low, high = n.bounded_rates(policy.dry_pg)
+        # A reaction used in both directions (e.g. CDP kinase) has
+        # symmetric native bounds here. Limit gross directional throughput
+        # by the smaller magnitude. The same machinery is shared across jobs.
+        native = np.min(np.where(n.paths < 0, -low[:, None],
+                                 np.where(n.paths > 0, high[:, None], np.inf)), axis=1)
+        self.group_bound = np.array([
+            min(native[n.id.index(rid)] for rid in g.reactions) for g in e.groups
+        ])
+        self.native = native
+        self.activity = np.ones(len(e.groups))
+        for i, g in enumerate(e.groups):
+            if g.family in ("LAT1", "xCT", "LAT3", "CAT", "SNAT", "EAAT"):
+                self.activity[i] = policy.carrier_activity
+        self.activity[e.i["LAT1"]] *= policy.lat_activity
+
+    def constraints(self, d: Boundary):
+        p, n, e, req = self.policy, self.net, self.enzyme, d.request
+        b = req.conversion()
+        free = np.maximum(d.pools, 0.)
+        base = req.returned.copy()
+        base[Q] += d.gln_transport - d.gls
+        base[E] += d.gls - d.aspartate - d.deamination - d.glu_boundary
+        base[ASP] += d.aspartate
+        change = n.aa @ b
+        change[:, PROTEIN] -= req.aa
+        caps = np.minimum(d.active * e.k * self.activity, self.group_bound)
+        # Host transport and oxidation already used these sites. The
+        # remaining system-A capacity is shared by other substrates.
+        i = e.i["SNAT"]
+        snat = caps[i]
+        caps[i] = max(0., snat - max(0., d.gln_transport))
+        caps[e.i["MPC"]] = max(0., caps[e.i["MPC"]] - d.pyruvate_oxidized)
+        # Restrict enzyme flow when its intracellular substrate disappears.
+        # These fmol scales approximate near-saturation, not measured Km.
+        caps[e.i["LAT1"]] *= free[Q] / (1. + free[Q])
+        caps[e.i["xCT"]] *= free[E] / (1. + free[E])
+        caps[e.i["GPT2"]] *= free[E] / (1. + free[E])
+        caps[e.i["ALDH18A1"]] *= free[E] / (1. + free[E])
+        caps[e.i["ASNS"]] *= free[Q] / (.25 + free[Q]) * free[ASP] / (.25 + free[ASP])
+        caps[e.i["SHMT1"]] *= free[SER] / (.1 + free[SER])
+        # A common capacity also answers the narrower SNAT2-only rules.
+        snat2 = caps[i] * d.snat2 / d.active[i] if d.active[i] > 0 else 0.
+        c = d.medium_mm[self.substrate]
+        sat = c / (c + self.km)
+        # Passive facilitated routes cannot import uphill. The low-glucose
+        # HPLC values represent the entire rapidly accessible amount.
+        for j in self.lat3:
+            k = np.searchsorted(self.carrier_columns, j)
+            inside = free[n.product[j]] / d.whole_pl
+            sat[k] = max(0., c[k] - inside) / (self.km[k] + c[k] + inside)
+        enzyme_cost = e.usage @ b
+        enzyme_cost[self.carriers, self.carrier_columns] /= np.maximum(1e-5, sat)
+        # Apply the narrow SNAT2 bound as well as the common SNAT row.
+        cost2 = self.snat2[:NA] * enzyme_cost[i, :NA]
+        snat_row = np.zeros(NX)
+        snat_row[:NA] = cost2
+        entry = caps[self.carriers] * sat
+        # A small fraction of the fast glycolytic pools is accessible per
+        # second. NAD(H) cycles much faster than amino acid storage. The
+        # apparent 10/s scale gives zero draw at either empty redox pool.
+        carbon = np.array([d.g6p / CARBON_H, d.dhap / CARBON_H, d.pg3 / CARBON_H,
+                           d.pyruvate / CARBON_H, 36000 * d.nadh, 36000 * d.nad,
+                           5 * d.pyruvate_oxidized])
+        # A quinol requires 0.5 O2 to reoxidize. Reassign from the
+        # 2.5 O2/pyruvate share, without changing total respiratory credit.
+        charge = self.charge @ b
+        charge[PROTEIN] += 4 * req.aa.sum()
+        budget = max(0., d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt - d.basal_matrix)
+        # Charge proline production to the matrix explicitly. The two
+        # optional activity multipliers represent family-wide limits.
+        jobs = self.matrix @ b
+        families = np.array([p.nucleotide_activity * 2 * caps[e.i["RPIA"]],
+                             p.membrane_activity * caps[e.i["CHKA/CHKB"]]])
+        cost = np.vstack((enzyme_cost, snat_row, self.imports @ b, self.carbon @ b,
+                          charge, n.matrix_cost @ b, jobs, self.takes))
+        medium = d.medium_mm * (d.volume_ml * 1e9 / d.cells)  # mM*mL -> fmol
+        cap = np.concatenate((caps, [snat2], medium / p.buffer_h, carbon,
+                              [budget, d.matrix_atp / ENERGY_H], families, entry))
+        return Constraints(b, cost, cap, change, base, self.price)
+
+    def plan(self, d: Boundary, *, ranges=False):
+        """Select routing for one interval. Fix maintenance and transcription
+        before searching for the largest compatible translation request.
+        Prefer preserving growth if the maximum is degenerate.
+        """
+        lin = self.constraints(d)
+        n = self.net
+        stock = np.maximum(0., d.pools)
+        # Frozen rates are an instantaneous estimate only, a poor predictor
+        # of changing intracellular Gln when withdrawal begins.
+        available = np.maximum(0., lin.base + stock / d.interval_h)
+        a = np.vstack((lin.cost, -lin.change, -n.nadph @ lin.B))
+        b = np.concatenate((lin.limit, available, [0.]))
+        bounds = [(0., None)] * NA + [(0., 1.)] * 4
+        # Lexicographic optima. No implicit biomass sink or growth target.
+        # Fractional jobs remain possible under complete withdrawal.
+        goal = np.zeros(NX)
+        for k in (MAINTENANCE, MESSAGE, PROTEIN, BIRTH):
+            if k == BIRTH:
+                bounds[k] = (0., min(1., birth_fraction(d.request, best[PROTEIN])))
+            goal[k] = -1.
+            best = solve(goal, a, b, bounds)
+            goal[k] = 0.
+            value = min(bounds[k][1], best[k])
+            bounds[k] = (max(0., value - 1e-8), value)
+        # Prefer maintaining inventories to borrowing from the initial pool.
+        # Slacks permit a depleting bath. Once refill and clients are fixed,
+        # minimize the stated routing objective.
+        refill = lin.base + (stock - d.target) / self.policy.restore_h
+        deficit = -lin.change.copy()
+        deficit[:, BIRTH] += d.request.growth * stock
+        expanded = np.block([[a, np.zeros((len(a), len(AA)))],
+                             [deficit, -np.eye(len(AA))]])
+        rhs = np.r_[b, refill]
+        prices = np.full(len(AA), 12.)
+        # The large, fast host Q/E pools already have feedback. Never
+        # displace useful production merely to avoid an initial Q/E change.
+        prices[[Q, E]] = .01
+        plan = solve(np.r_[lin.priority, prices], expanded, rhs,
+                     bounds + [(0., None)] * len(AA))[:NX]
+        shares = np.zeros(NA)
+        for aa, cols in self.by_product.items():
+            made = plan[cols] * n.yield_aa[cols]
+            if made.sum() > 1e-7:
+                shares[cols] = made / made.sum()
+            else:
+                # No demand at this point. Choose a feasible low-cost
+                # route for a later intra-interval request, still capped.
+                ok = [j for j in cols if np.all(lin.limit[lin.cost[:, j] > 0] > 0)]
+                if ok:
+                    shares[min(ok, key=lambda j: lin.priority[j])] = 1.
+        fva = {}
+        if ranges:
+            # Hold the optimal jobs and gross AA arrivals fixed to isolate
+            # alternate import routes, without unlimited storage cycles.
+            for cols in self.by_product.values():
+                v = np.zeros(NX)
+                v[cols] = n.yield_aa[cols]
+                a = np.vstack((a, v, -v))
+                b = np.r_[b, v @ plan + 1e-7, -v @ plan + 1e-7]
+            for name, v in (("MAR05493", n.paths[n.id.index("MAR05493")]),
+                            ("MAR05085", n.paths[n.id.index("MAR05085")]),
+                            ("Gln_for_exchange", -n.q_in),
+                            ("MAR05324", n.paths[n.id.index("MAR05324")])):
+                obj = v @ lin.B
+                fva[name] = [float(obj @ solve(sign * obj, a, b, bounds)) for sign in (1, -1)]
+        return Plan(shares, plan[NA:], lin.B @ plan, fva)
+
+    def allocate(self, d: Boundary, plan: Plan):
+        """Continuous material balance on the selected routes, without LP side effects."""
+        n, p, req = self.net, self.policy, d.request
+        lin = self.constraints(d)
+        x = np.ones(NX)
+        # Net formation and restocking use the current living cell. A
+        # translation decline can transiently leave previously requested
+        # material in the free pools, never in a fictitious protein sink.
+        desired = (-(lin.change[:, NA:]).sum(axis=1) - lin.base
+                   + (d.target - d.pools) / p.restore_h + req.growth * d.pools)
+        for source, dest, name in ((SER, GLY, "SHMT_G"), (ASP, ASN, "ASNS_N")):
+            desired[source] += max(0., desired[dest]) * plan.shares[J[name]]
+        x[:NA] = np.maximum(0., desired[n.product]) * plan.shares / n.yield_aa
+        # First meet the material constraints. Charging a pre-shortage
+        # translation request would incorrectly crowd out transcription.
+        staged = lin.limit.copy()
+        staged[self.energy_row] = np.inf
+        limits = set(constrain(x, lin.cost, staged))
+        # Simultaneous source/consumer scaling. An interrupted donor route
+        # also constrains downstream consumers. Recompute after every cut.
+        # Include cytosolic NADPH produced in the oxidative PPP, with no
+        # invisible reduced cofactor import. Excess goes to an open boundary.
+        change = np.vstack((lin.change, n.nadph @ lin.B))
+        sources, sinks = np.maximum(change, 0.), np.maximum(-change, 0.)
+        initial = np.r_[np.maximum(0., lin.base + np.maximum(0., d.pools) / p.buffer_h), 0.]
+        bound = set()
+        for _ in range(32):
+            x[BIRTH] = min(x[BIRTH], birth_fraction(req, x[PROTEIN]))
+            avail = initial + sources @ x
+            take = sinks @ x
+            if np.max(take - avail) > 1.e-10:
+                bound.update(constrain(x, sinks, avail))
+                continue
+            # Reconcile actual synthesis and catalytic use. Return unsent
+            # imports to the carrier budget and medium. The remaining
+            # excess/deficit replenishes/depletes the real free pool.
+            supplied = np.bincount(n.product, x[:NA] * n.yield_aa, minlength=len(AA))
+            need = (supplied - lin.change @ x - lin.base
+                    + (d.target - d.pools) / p.restore_h + req.growth * x[BIRTH] * d.pools)
+            excess = supplied - np.maximum(0., need)
+            if np.max(excess) > 1.e-9:
+                x[:NA] *= pressure(supplied, np.maximum(0., need))[n.product]
+                continue
+            charge = lin.cost[self.energy_row]
+            if charge @ x > lin.limit[self.energy_row] + 1.e-10:
+                constrain(x, charge[None, :], lin.limit[[self.energy_row]])
+                limits.add(self.energy_row)
+                continue
+            break
+        else:
+            raise ArithmeticError("Coupled donor and consumer rates did not converge")
+        flux = lin.B @ x
+        actual = req.aa * x[PROTEIN]
+        delta = lin.base + lin.change @ x
+        # Cytosolic Asp receives the oxygen-budgeted mitochondrial product.
+        # Only overflow is exported. MAR09737 has no annotated transporter,
+        # so assume a 0.5 h clearance of excess. Do not sell dilution as exit.
+        overflow = max(0., d.pools[ASP] - d.target[ASP]) / p.restore_h
+        overflow = min(overflow, max(0., delta[ASP] + d.pools[ASP] / p.buffer_h))
+        flux[J["Asp_exit"]] = overflow
+        delta[ASP] -= overflow
+        exchange = n.external @ flux
+        q_in = d.gln_transport + n.q_in @ flux
+        # Carbon skeleton from amide transfer returns as glutamate. LAT
+        # counterflow is a medium exchange and never an amide transfer.
+        amide = (n.q_in - n.aa[Q]) @ flux
+        glu_other = d.glu_boundary + amide - n.aa[E] @ flux
+        flux[J["SNAT_Q"]] = max(d.gln_transport, 0.)
+        flux[J["Q_efflux"]] = max(-d.gln_transport, 0.)
+        flux[J["GLS"]] = d.gls
+        # Expose binding limits separately from attempted intermediate cuts.
+        margin = lin.limit - lin.cost @ x
+        labels = tuple(self.names[i] for i in sorted(limits)
+                       if margin[i] < 1.e-7 and lin.limit[i] > 0.) + tuple(
+            "free " + (AA[i] if i < len(AA) else "NADPH") for i in sorted(bound)
+            if avail[i] - take[i] < 1.e-7)
+        if np.any(np.abs(n.paths @ flux) > self.native + 1.e-7):
+            raise ValueError("Host or unassigned flux exceeds a signed Human-GEM bound")
+        return Result(flux, exchange, actual, delta, x[PROTEIN], x[MESSAGE],
+                      req.growth * x[BIRTH], x[MAINTENANCE], labels,
+                      float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
+                      float(self.charge @ flux), d.basal_cyt + d.basal_matrix,
+                      q_in, amide, glu_other)

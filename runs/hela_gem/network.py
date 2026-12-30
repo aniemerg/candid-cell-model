@@ -1,6 +1,5 @@
 """Compile the checked-in Human-GEM columns into unit-consistent path yields."""
 
-from collections import Counter
 from functools import lru_cache
 import json
 

@@ -33,7 +33,7 @@ AMINO = {
 }
 # Fast equilibrium in the host between cytosolic and matrix Gln/Glu.
 # These are measurements of existing boundary fluxes, never extra pathways.
-HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892)}
+HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,)}
 
 # Oxidative PPP, PRPP, then de novo synthesis. Two THF-formylations
 # require two external formates. Glutamine amide, glycine and aspartate
