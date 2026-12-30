@@ -687,6 +687,7 @@ class Cell:
             active_scale=inputs.condition.template_activity,
             decay=inputs.decay,
             growth_ceiling=None if allocation is None else allocation.growth_ceiling,
+            extra_retirement=getattr(allocation, "extra_retirement", None),
         )
         growth = expr.growth
         transit_flux = (

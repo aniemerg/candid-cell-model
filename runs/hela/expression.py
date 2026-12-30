@@ -417,6 +417,7 @@ class Program:
         decay=1.0,
         requested_growth=None,
         growth_ceiling=None,
+        extra_retirement=None,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -432,6 +433,11 @@ class Program:
         mt_input = availability * (mt_loss + requested)
         produced = speed * availability * self.reference_birth
         degraded = protein * self.intrinsic
+        # Named normalized amounts per hour, from the same clearance
+        # calculation that accounts for their recovered residues.
+        if extra_retirement:
+            for name, loss in extra_retirement.items():
+                degraded[self.names.index(name)] += loss
         birth = produced @ self.mass + mt_input * self.mt_mass
         death = degraded @ self.mass + mito * mt_loss * self.mt_mass
         stock = protein @ self.mass + mito * self.mt_mass
