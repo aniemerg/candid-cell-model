@@ -62,8 +62,13 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in states}
 # Combine folding and nuclear delivery into one effective transit. Count each completed
 # chain once after any delivery steps.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_asf1b = measured_lifetime("ASF1B", free)
+parts = life_asf1b.renew(parts)
+start.update(life_asf1b.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "ASF1B", free, route="nuclear", existing_message=True,
+    parts, "ASF1B", life_asf1b.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
