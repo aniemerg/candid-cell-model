@@ -1,0 +1,617 @@
+assay,scenario,condition,quantity,extremum,value
+carrier,traffic,zhang · q · 1000 nM,q_error_pmol,max_abs,1.070521457e-07
+carrier,traffic,zhang · q · 1000 nM,energy_error_fmol,max_abs,2.629718665e-11
+carrier,traffic,zhang · q · 1000 nM,min_physical,minimum,0
+carrier,traffic,zhang · q · 1000 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,zhang · q · 10 nM,q_error_pmol,max_abs,2.423008085e-07
+carrier,traffic,zhang · q · 10 nM,energy_error_fmol,max_abs,1.140776362e-11
+carrier,traffic,zhang · q · 10 nM,min_physical,minimum,0
+carrier,traffic,zhang · q · 10 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 1 nM,q_error_pmol,max_abs,1.313232389e-07
+carrier,traffic,burtnyak · q · 1 nM,energy_error_fmol,max_abs,9.422507219e-10
+carrier,traffic,burtnyak · q · 1 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · q · 1 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 5 nM,q_error_pmol,max_abs,6.993658981e-07
+carrier,traffic,burtnyak · q · 5 nM,energy_error_fmol,max_abs,3.189271069e-11
+carrier,traffic,burtnyak · q · 5 nM,min_physical,minimum,-1.116107207e-12
+carrier,traffic,burtnyak · q · 5 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 10 nM,q_error_pmol,max_abs,9.687094258e-07
+carrier,traffic,burtnyak · q · 10 nM,energy_error_fmol,max_abs,6.453149126e-10
+carrier,traffic,burtnyak · q · 10 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · q · 10 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 25 nM,q_error_pmol,max_abs,7.293430103e-07
+carrier,traffic,burtnyak · q · 25 nM,energy_error_fmol,max_abs,4.532481057e-10
+carrier,traffic,burtnyak · q · 25 nM,min_physical,minimum,-2.497890783e-12
+carrier,traffic,burtnyak · q · 25 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 50 nM,q_error_pmol,max_abs,1.877762308e-07
+carrier,traffic,burtnyak · q · 50 nM,energy_error_fmol,max_abs,1.701501162e-10
+carrier,traffic,burtnyak · q · 50 nM,min_physical,minimum,-2.666644683e-12
+carrier,traffic,burtnyak · q · 50 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 75 nM,q_error_pmol,max_abs,2.229814041e-07
+carrier,traffic,burtnyak · q · 75 nM,energy_error_fmol,max_abs,7.19957427e-11
+carrier,traffic,burtnyak · q · 75 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · q · 75 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 100 nM,q_error_pmol,max_abs,3.919688134e-07
+carrier,traffic,burtnyak · q · 100 nM,energy_error_fmol,max_abs,1.30180311e-09
+carrier,traffic,burtnyak · q · 100 nM,min_physical,minimum,-1.649680392e-11
+carrier,traffic,burtnyak · q · 100 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · q · 250 nM,q_error_pmol,max_abs,4.680307335e-07
+carrier,traffic,burtnyak · q · 250 nM,energy_error_fmol,max_abs,1.881481637e-10
+carrier,traffic,burtnyak · q · 250 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · q · 250 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 1 nM,q_error_pmol,max_abs,4.654870176e-07
+carrier,traffic,burtnyak · Q · 1 nM,energy_error_fmol,max_abs,1.380570325e-09
+carrier,traffic,burtnyak · Q · 1 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · Q · 1 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 5 nM,q_error_pmol,max_abs,2.168809642e-07
+carrier,traffic,burtnyak · Q · 5 nM,energy_error_fmol,max_abs,3.123190595e-11
+carrier,traffic,burtnyak · Q · 5 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · Q · 5 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 10 nM,q_error_pmol,max_abs,2.773371573e-06
+carrier,traffic,burtnyak · Q · 10 nM,energy_error_fmol,max_abs,8.486367165e-11
+carrier,traffic,burtnyak · Q · 10 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · Q · 10 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 25 nM,q_error_pmol,max_abs,6.735537865e-06
+carrier,traffic,burtnyak · Q · 25 nM,energy_error_fmol,max_abs,1.26464883e-09
+carrier,traffic,burtnyak · Q · 25 nM,min_physical,minimum,-3.22586402e-12
+carrier,traffic,burtnyak · Q · 25 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 50 nM,q_error_pmol,max_abs,8.325083602e-06
+carrier,traffic,burtnyak · Q · 50 nM,energy_error_fmol,max_abs,1.303241959e-10
+carrier,traffic,burtnyak · Q · 50 nM,min_physical,minimum,-2.508104835e-12
+carrier,traffic,burtnyak · Q · 50 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 75 nM,q_error_pmol,max_abs,7.603911282e-06
+carrier,traffic,burtnyak · Q · 75 nM,energy_error_fmol,max_abs,1.59978697e-11
+carrier,traffic,burtnyak · Q · 75 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · Q · 75 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 100 nM,q_error_pmol,max_abs,6.767440267e-06
+carrier,traffic,burtnyak · Q · 100 nM,energy_error_fmol,max_abs,1.939213234e-10
+carrier,traffic,burtnyak · Q · 100 nM,min_physical,minimum,-4.191536007e-12
+carrier,traffic,burtnyak · Q · 100 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,burtnyak · Q · 250 nM,q_error_pmol,max_abs,3.777582442e-06
+carrier,traffic,burtnyak · Q · 250 nM,energy_error_fmol,max_abs,4.827427347e-11
+carrier,traffic,burtnyak · Q · 250 nM,min_physical,minimum,0
+carrier,traffic,burtnyak · Q · 250 nM,min_protein_u,minimum,0.00191747527
+carrier,traffic,KO · q · 25 nM · 48 h,q_error_pmol,max_abs,1.185891832e-08
+carrier,traffic,KO · q · 25 nM · 48 h,energy_error_fmol,max_abs,1.600994892e-10
+carrier,traffic,KO · q · 25 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · q · 25 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · q · 100 nM · 48 h,q_error_pmol,max_abs,7.583681982e-07
+carrier,traffic,KO · q · 100 nM · 48 h,energy_error_fmol,max_abs,7.699796356e-11
+carrier,traffic,KO · q · 100 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · q · 100 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · q · 250 nM · 48 h,q_error_pmol,max_abs,1.031466096e-06
+carrier,traffic,KO · q · 250 nM · 48 h,energy_error_fmol,max_abs,5.171045814e-10
+carrier,traffic,KO · q · 250 nM · 48 h,min_physical,minimum,-6.838973832e-14
+carrier,traffic,KO · q · 250 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · Q · 5 nM · 48 h,q_error_pmol,max_abs,0
+carrier,traffic,KO · Q · 5 nM · 48 h,energy_error_fmol,max_abs,5.505995659e-11
+carrier,traffic,KO · Q · 5 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · Q · 5 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · Q · 10 nM · 48 h,q_error_pmol,max_abs,0
+carrier,traffic,KO · Q · 10 nM · 48 h,energy_error_fmol,max_abs,6.570743949e-11
+carrier,traffic,KO · Q · 10 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · Q · 10 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · Q · 25 nM · 48 h,q_error_pmol,max_abs,0
+carrier,traffic,KO · Q · 25 nM · 48 h,energy_error_fmol,max_abs,6.533440455e-12
+carrier,traffic,KO · Q · 25 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · Q · 25 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · Q · 100 nM · 48 h,q_error_pmol,max_abs,0
+carrier,traffic,KO · Q · 100 nM · 48 h,energy_error_fmol,max_abs,4.050448865e-11
+carrier,traffic,KO · Q · 100 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · Q · 100 nM · 48 h,min_protein_u,minimum,0
+carrier,traffic,KO · Q · 250 nM · 48 h,q_error_pmol,max_abs,0
+carrier,traffic,KO · Q · 250 nM · 48 h,energy_error_fmol,max_abs,1.838067476e-10
+carrier,traffic,KO · Q · 250 nM · 48 h,min_physical,minimum,0
+carrier,traffic,KO · Q · 250 nM · 48 h,min_protein_u,minimum,0
+salvage,hung,WT,adenine_error_fmol,max_abs,1.243449788e-14
+salvage,hung,WT,energy_error_fmol,max_abs,4.829914246e-11
+salvage,hung,WT,translation_error_fmol,max_abs,1.818989404e-12
+salvage,hung,WT,carbon_error_pmol,max_abs,0.009151744558
+salvage,hung,WT,protein_error_pg,max_abs,4.027889133e-13
+salvage,hung,WT,ribosome_error,max_abs,4.656612873e-10
+salvage,hung,WT,min_energy_fmol,minimum,0
+salvage,hung,WT,min_protein_u,minimum,0.00191747527
+salvage,hung,WT,min_expression_scale,minimum,0.8399577426
+salvage,hung,WT,well_error_pmol,max_abs,2.359149138e-06
+salvage,hung,WT,min_physical,minimum,0
+salvage,hung,WT,glycogen_error_fmol,max_abs,8.526512829e-14
+salvage,hung,WT,nadh_error_fmol,max_abs,8.821786595e-11
+salvage,hung,WT,min_metabolites_fmol,minimum,0.001079458777
+salvage,hung,WT,gln_carbon_error_pmol,max_abs,0.0002182983226
+salvage,hung,WT,nitrogen_error_pmol,max_abs,5.201689328e-05
+salvage,hung,WT,glutamine_error_pmol,max_abs,8.357368301e-06
+salvage,hung,WT,population_error,max_abs,1.998401444e-15
+salvage,hung,QNG1_KO,adenine_error_fmol,max_abs,1.776356839e-15
+salvage,hung,QNG1_KO,energy_error_fmol,max_abs,5.13473708e-11
+salvage,hung,QNG1_KO,translation_error_fmol,max_abs,1.818989404e-12
+salvage,hung,QNG1_KO,carbon_error_pmol,max_abs,0.01732388885
+salvage,hung,QNG1_KO,protein_error_pg,max_abs,2.025046797e-13
+salvage,hung,QNG1_KO,ribosome_error,max_abs,4.656612873e-10
+salvage,hung,QNG1_KO,min_energy_fmol,minimum,0
+salvage,hung,QNG1_KO,min_protein_u,minimum,0
+salvage,hung,QNG1_KO,min_expression_scale,minimum,0
+salvage,hung,QNG1_KO,well_error_pmol,max_abs,2.195586843e-06
+salvage,hung,QNG1_KO,min_physical,minimum,0
+salvage,hung,QNG1_KO,glycogen_error_fmol,max_abs,1.563194019e-13
+salvage,hung,QNG1_KO,nadh_error_fmol,max_abs,2.15673512e-11
+salvage,hung,QNG1_KO,min_metabolites_fmol,minimum,0.001075934052
+salvage,hung,QNG1_KO,gln_carbon_error_pmol,max_abs,0.005171902739
+salvage,hung,QNG1_KO,nitrogen_error_pmol,max_abs,0.0008616963532
+salvage,hung,QNG1_KO,glutamine_error_pmol,max_abs,0.0001804505401
+salvage,hung,QNG1_KO,population_error,max_abs,6.661338148e-16
+routes,specific,zhang · q · 1000 nM,q_error_pmol,max_abs,1.625432612e-08
+routes,specific,zhang · q · 1000 nM,energy_error_fmol,max_abs,2.113864639e-12
+routes,specific,zhang · q · 1000 nM,min_physical,minimum,0
+routes,specific,zhang · q · 1000 nM,min_protein_u,minimum,0.00191747527
+routes,specific,zhang · q · 10 nM,q_error_pmol,max_abs,1.875472961e-07
+routes,specific,zhang · q · 10 nM,energy_error_fmol,max_abs,5.833200589e-11
+routes,specific,zhang · q · 10 nM,min_physical,minimum,0
+routes,specific,zhang · q · 10 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 1 nM,q_error_pmol,max_abs,6.895773744e-08
+routes,specific,burtnyak · q · 1 nM,energy_error_fmol,max_abs,2.658921971e-10
+routes,specific,burtnyak · q · 1 nM,min_physical,minimum,0
+routes,specific,burtnyak · q · 1 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 5 nM,q_error_pmol,max_abs,5.097576745e-07
+routes,specific,burtnyak · q · 5 nM,energy_error_fmol,max_abs,5.936939829e-11
+routes,specific,burtnyak · q · 5 nM,min_physical,minimum,0
+routes,specific,burtnyak · q · 5 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 10 nM,q_error_pmol,max_abs,8.537311216e-07
+routes,specific,burtnyak · q · 10 nM,energy_error_fmol,max_abs,1.6726176e-10
+routes,specific,burtnyak · q · 10 nM,min_physical,minimum,-9.958700531e-14
+routes,specific,burtnyak · q · 10 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 25 nM,q_error_pmol,max_abs,2.157996265e-07
+routes,specific,burtnyak · q · 25 nM,energy_error_fmol,max_abs,2.517452913e-11
+routes,specific,burtnyak · q · 25 nM,min_physical,minimum,-2.979982927e-11
+routes,specific,burtnyak · q · 25 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 50 nM,q_error_pmol,max_abs,3.006690314e-07
+routes,specific,burtnyak · q · 50 nM,energy_error_fmol,max_abs,4.051123881e-10
+routes,specific,burtnyak · q · 50 nM,min_physical,minimum,0
+routes,specific,burtnyak · q · 50 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 75 nM,q_error_pmol,max_abs,5.506299666e-07
+routes,specific,burtnyak · q · 75 nM,energy_error_fmol,max_abs,1.047268938e-10
+routes,specific,burtnyak · q · 75 nM,min_physical,minimum,0
+routes,specific,burtnyak · q · 75 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 100 nM,q_error_pmol,max_abs,6.128811659e-07
+routes,specific,burtnyak · q · 100 nM,energy_error_fmol,max_abs,4.193516645e-10
+routes,specific,burtnyak · q · 100 nM,min_physical,minimum,-4.555911204e-12
+routes,specific,burtnyak · q · 100 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · q · 250 nM,q_error_pmol,max_abs,3.419013084e-07
+routes,specific,burtnyak · q · 250 nM,energy_error_fmol,max_abs,6.762235216e-10
+routes,specific,burtnyak · q · 250 nM,min_physical,minimum,0
+routes,specific,burtnyak · q · 250 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 1 nM,q_error_pmol,max_abs,2.347918925e-07
+routes,specific,burtnyak · Q · 1 nM,energy_error_fmol,max_abs,6.215472581e-11
+routes,specific,burtnyak · Q · 1 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 1 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 5 nM,q_error_pmol,max_abs,9.602366631e-07
+routes,specific,burtnyak · Q · 5 nM,energy_error_fmol,max_abs,4.299138823e-11
+routes,specific,burtnyak · Q · 5 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 5 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 10 nM,q_error_pmol,max_abs,1.73297431e-06
+routes,specific,burtnyak · Q · 10 nM,energy_error_fmol,max_abs,4.531131026e-11
+routes,specific,burtnyak · Q · 10 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 10 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 25 nM,q_error_pmol,max_abs,2.887569071e-06
+routes,specific,burtnyak · Q · 25 nM,energy_error_fmol,max_abs,3.115019354e-11
+routes,specific,burtnyak · Q · 25 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 25 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 50 nM,q_error_pmol,max_abs,3.495842471e-06
+routes,specific,burtnyak · Q · 50 nM,energy_error_fmol,max_abs,4.608935456e-11
+routes,specific,burtnyak · Q · 50 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 50 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 75 nM,q_error_pmol,max_abs,1.73143198e-05
+routes,specific,burtnyak · Q · 75 nM,energy_error_fmol,max_abs,3.22835092e-11
+routes,specific,burtnyak · Q · 75 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 75 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 100 nM,q_error_pmol,max_abs,2.249612974e-05
+routes,specific,burtnyak · Q · 100 nM,energy_error_fmol,max_abs,3.194244869e-11
+routes,specific,burtnyak · Q · 100 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 100 nM,min_protein_u,minimum,0.00191747527
+routes,specific,burtnyak · Q · 250 nM,q_error_pmol,max_abs,2.637068731e-05
+routes,specific,burtnyak · Q · 250 nM,energy_error_fmol,max_abs,2.207229954e-10
+routes,specific,burtnyak · Q · 250 nM,min_physical,minimum,0
+routes,specific,burtnyak · Q · 250 nM,min_protein_u,minimum,0.00191747527
+pulse,finite,1000 nM,adenine_error_fmol,max_abs,3.996802889e-15
+pulse,finite,1000 nM,energy_error_fmol,max_abs,9.742429086e-12
+pulse,finite,1000 nM,translation_error_fmol,max_abs,1.818989404e-12
+pulse,finite,1000 nM,carbon_error_pmol,max_abs,2.304311784e-05
+pulse,finite,1000 nM,protein_error_pg,max_abs,3.97903932e-13
+pulse,finite,1000 nM,ribosome_error,max_abs,4.656612873e-10
+pulse,finite,1000 nM,min_energy_fmol,minimum,-3.158313832e-24
+pulse,finite,1000 nM,min_protein_u,minimum,0.00191747527
+pulse,finite,1000 nM,min_expression_scale,minimum,0.9971034399
+pulse,finite,1000 nM,well_error_pmol,max_abs,3.222339728e-09
+pulse,finite,1000 nM,min_physical,minimum,-2.081672456e-29
+pulse,finite,1000 nM,glycogen_error_fmol,max_abs,7.105427358e-14
+pulse,finite,1000 nM,nadh_error_fmol,max_abs,1.906854882e-12
+pulse,finite,1000 nM,min_metabolites_fmol,minimum,0.001325050014
+pulse,finite,10 nM,adenine_error_fmol,max_abs,3.996802889e-15
+pulse,finite,10 nM,energy_error_fmol,max_abs,5.780265155e-12
+pulse,finite,10 nM,translation_error_fmol,max_abs,1.818989404e-12
+pulse,finite,10 nM,carbon_error_pmol,max_abs,1.511316259e-05
+pulse,finite,10 nM,protein_error_pg,max_abs,1.421085472e-13
+pulse,finite,10 nM,ribosome_error,max_abs,4.656612873e-10
+pulse,finite,10 nM,min_energy_fmol,minimum,0
+pulse,finite,10 nM,min_protein_u,minimum,0.00191747527
+pulse,finite,10 nM,min_expression_scale,minimum,0.9968307343
+pulse,finite,10 nM,well_error_pmol,max_abs,8.136002094e-09
+pulse,finite,10 nM,min_physical,minimum,-1.054583145e-27
+pulse,finite,10 nM,glycogen_error_fmol,max_abs,2.842170943e-14
+pulse,finite,10 nM,nadh_error_fmol,max_abs,2.164677725e-12
+pulse,finite,10 nM,min_metabolites_fmol,minimum,0.001324412108
+fresh,joint,21% O₂,q_error_pmol,max_abs,5.34576111e-06
+fresh,joint,21% O₂,min_physical,minimum,0
+fresh,joint,21% O₂,carbon_error_pmol,max_abs,2.205371189
+fresh,joint,7% O₂,q_error_pmol,max_abs,4.959637863e-06
+fresh,joint,7% O₂,min_physical,minimum,0
+fresh,joint,7% O₂,carbon_error_pmol,max_abs,3.268449943
+conditioning,matched,25 mM,carbon_error_pmol,max_abs,1.980930392e-06
+conditioning,matched,25 mM,energy_error_fmol,max_abs,1.41291423e-11
+conditioning,matched,25 mM,min_energy_fmol,minimum,0
+conditioning,matched,25 mM,min_metabolites_fmol,minimum,0.0006289274432
+conditioning,matched,5 mM,carbon_error_pmol,max_abs,3.275673862e-06
+conditioning,matched,5 mM,energy_error_fmol,max_abs,5.52695667e-11
+conditioning,matched,5 mM,min_energy_fmol,minimum,0
+conditioning,matched,5 mM,min_metabolites_fmol,minimum,9.591273557e-05
+conditioning,matched,2.5 mM,carbon_error_pmol,max_abs,5.616097951e-06
+conditioning,matched,2.5 mM,energy_error_fmol,max_abs,1.188595888e-10
+conditioning,matched,2.5 mM,min_energy_fmol,minimum,0
+conditioning,matched,2.5 mM,min_metabolites_fmol,minimum,3.117855715e-08
+limitation,net_partial,feeding,carbon_error_pmol,max_abs,0.008880736788
+limitation,net_partial,feeding,energy_error_fmol,max_abs,2.163389468e-10
+limitation,net_partial,feeding,population_error,max_abs,3.552713679e-15
+limitation,net_partial,feeding,min_metabolites_fmol,minimum,0.0008221014524
+limitation,net_partial,feeding,min_energy_fmol,minimum,0
+limitation,net_partial,feeding,min_physical,minimum,0
+limitation,net_partial,counts,carbon_error_pmol,max_abs,0.07302104759
+limitation,net_partial,counts,energy_error_fmol,max_abs,6.999539792e-08
+limitation,net_partial,counts,population_error,max_abs,5.329070518e-15
+limitation,net_partial,counts,min_metabolites_fmol,minimum,0.001069941883
+limitation,net_partial,counts,min_energy_fmol,minimum,0
+limitation,net_partial,counts,min_physical,minimum,0
+limitation,net_partial,levy,carbon_error_pmol,max_abs,0.01472220204
+limitation,net_partial,levy,energy_error_fmol,max_abs,2.30527597e-08
+limitation,net_partial,levy,population_error,max_abs,1.33226763e-15
+limitation,net_partial,levy,min_metabolites_fmol,minimum,0.0003561892042
+limitation,net_partial,levy,min_energy_fmol,minimum,0
+limitation,net_partial,levy,min_physical,minimum,0
+limitation,net_partial,ramirez,carbon_error_pmol,max_abs,0.002210279088
+limitation,net_partial,ramirez,energy_error_fmol,max_abs,1.489429025e-08
+limitation,net_partial,ramirez,population_error,max_abs,2.442490654e-15
+limitation,net_partial,ramirez,min_metabolites_fmol,minimum,1.28909179e-08
+limitation,net_partial,ramirez,min_energy_fmol,minimum,-4.189936194e-09
+limitation,net_partial,ramirez,min_physical,minimum,0
+s3,late,21% O₂ · a,q_error_pmol,max_abs,2.047759153e-06
+s3,late,21% O₂ · a,min_physical,minimum,0
+s3,late,21% O₂ · a,carbon_error_pmol,max_abs,2.566004435
+s3,late,21% O₂ · b,q_error_pmol,max_abs,1.154703568e-07
+s3,late,21% O₂ · b,min_physical,minimum,0
+s3,late,21% O₂ · b,carbon_error_pmol,max_abs,5.141689821
+s3,late,7% O₂ · a,q_error_pmol,max_abs,3.07550863e-06
+s3,late,7% O₂ · a,min_physical,minimum,0
+s3,late,7% O₂ · a,carbon_error_pmol,max_abs,4.818019881
+s3,late,7% O₂ · b,q_error_pmol,max_abs,1.082908057e-07
+s3,late,7% O₂ · b,min_physical,minimum,0
+s3,late,7% O₂ · b,carbon_error_pmol,max_abs,6.318436067
+restoration,fresh,8 h · activity 0.0006085,q_error_pmol,max_abs,1.296978326e-06
+restoration,fresh,8 h · activity 0.0006085,min_physical,minimum,0
+restoration,fresh,8 h · activity 0.0006085,carbon_error_pmol,max_abs,6.318064738
+restoration,fresh,8 h · activity 0.071912,q_error_pmol,max_abs,9.002194474e-07
+restoration,fresh,8 h · activity 0.071912,min_physical,minimum,0
+restoration,fresh,8 h · activity 0.071912,carbon_error_pmol,max_abs,6.318191955
+respiration,capacity,q depletion versus addition,energy_error_fmol,max_abs,5.252410062e-09
+respiration,capacity,q depletion versus addition,carbon_error_pmol,max_abs,0.0751462663
+respiration,capacity,q depletion versus addition,min_energy_fmol,minimum,0
+expression,combined,Fed · 24 h,adenine_error_fmol,max_abs,7.105427358e-15
+expression,combined,Fed · 24 h,energy_error_fmol,max_abs,1.997690902e-11
+expression,combined,Fed · 24 h,translation_error_fmol,max_abs,7.639755495e-11
+expression,combined,Fed · 24 h,carbon_error_pmol,max_abs,0.0001564647973
+expression,combined,Fed · 24 h,protein_error_pg,max_abs,1.023181539e-12
+expression,combined,Fed · 24 h,ribosome_error,max_abs,4.656612873e-10
+expression,combined,Fed · 24 h,min_energy_fmol,minimum,0
+expression,combined,Fed · 24 h,min_protein_u,minimum,0.00191747527
+expression,combined,Fed · 24 h,min_expression_scale,minimum,0.9981737472
+expression,combined,Fed · 24 h,well_error_pmol,max_abs,2.044240937e-07
+expression,combined,Fed · 24 h,min_physical,minimum,0
+expression,combined,Fed · 24 h,glycogen_error_fmol,max_abs,5.684341886e-14
+expression,combined,Fed · 24 h,nadh_error_fmol,max_abs,2.761738971e-12
+expression,combined,Fed · 24 h,min_metabolites_fmol,minimum,0.001151328928
+expression,combined,Fed · 24 h,gln_carbon_error_pmol,max_abs,0.0003165713279
+expression,combined,Fed · 24 h,nitrogen_error_pmol,max_abs,7.795022248e-05
+expression,combined,Fed · 24 h,glutamine_error_pmol,max_abs,1.463571243e-05
+matrix,local_HK,Withdrawal,adenine_error_fmol,max_abs,2.935429677e-13
+matrix,local_HK,Withdrawal,energy_error_fmol,max_abs,2.565059276e-11
+matrix,local_HK,Withdrawal,translation_error_fmol,max_abs,1.421085472e-14
+matrix,local_HK,Withdrawal,carbon_error_pmol,max_abs,2.72761099e-07
+matrix,local_HK,Withdrawal,protein_error_pg,max_abs,3.97903932e-13
+matrix,local_HK,Withdrawal,ribosome_error,max_abs,9.313225746e-10
+matrix,local_HK,Withdrawal,min_energy_fmol,minimum,-2.680998541e-12
+matrix,local_HK,Withdrawal,min_protein_u,minimum,0.001917438652
+matrix,local_HK,Withdrawal,min_expression_scale,minimum,0.9981627387
+matrix,local_HK,Withdrawal,well_error_pmol,max_abs,1.055155963e-12
+matrix,local_HK,Withdrawal,min_physical,minimum,-4.77424887e-30
+matrix,local_HK,Withdrawal,glycogen_error_fmol,max_abs,3.268496584e-13
+matrix,local_HK,Withdrawal,nadh_error_fmol,max_abs,1.75458606e-14
+matrix,local_HK,Withdrawal,min_metabolites_fmol,minimum,0.000294786375
+acute,coupled,One-hour ATP,min_metabolites_fmol,minimum,3.140956695e-10
+acute,coupled,One-hour ATP,min_energy_fmol,minimum,-2.173444831e-10
+acute,coupled,One-hour ATP,min_expression_scale,minimum,0.887582929
+acute,coupled,One-hour ATP,carbon_error_pmol,max_abs,0.001663668264
+acute,coupled,One-hour ATP,gln_carbon_error_pmol,max_abs,0.002608393282
+acute,coupled,One-hour ATP,nitrogen_error_pmol,max_abs,0.0005036836526
+acute,coupled,One-hour ATP,glutamine_error_pmol,max_abs,0.0002232671372
+acute,coupled,One-hour ATP,translation_error_fmol,max_abs,1.136868377e-13
+acute,coupled,One-hour ATP,energy_error_fmol,max_abs,2.792432952e-12
+acute,coupled,One-hour ATP,protein_error_pg,max_abs,6.252776075e-13
+acute,coupled,One-hour ATP,adenine_error_fmol,max_abs,1.421085472e-14
+day,coupled,25 mM · ATP,energy_error_fmol,max_abs,2.329514359e-11
+day,coupled,25 mM · ATP,carbon_error_pmol,max_abs,0.0005904308774
+day,coupled,25 mM · ATP,gln_carbon_error_pmol,max_abs,0.005041973473
+day,coupled,25 mM · ATP,nitrogen_error_pmol,max_abs,0.001053646502
+day,coupled,25 mM · ATP,translation_error_fmol,max_abs,2.000888344e-11
+day,coupled,25 mM · ATP,min_energy_fmol,minimum,0
+day,coupled,25 mM · ATP,min_metabolites_fmol,minimum,0.001152384268
+day,coupled,0 mM · ATP,energy_error_fmol,max_abs,3.697557815e-10
+day,coupled,0 mM · ATP,carbon_error_pmol,max_abs,7.699018138e-05
+day,coupled,0 mM · ATP,gln_carbon_error_pmol,max_abs,4.089347203e-05
+day,coupled,0 mM · ATP,nitrogen_error_pmol,max_abs,8.385683941e-06
+day,coupled,0 mM · ATP,translation_error_fmol,max_abs,2.728484105e-12
+day,coupled,0 mM · ATP,min_energy_fmol,minimum,-2.463910015e-10
+day,coupled,0 mM · ATP,min_metabolites_fmol,minimum,7.393675578e-10
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.001036727451
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,1.248201542e-10
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.0004036841794
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.0004280381168
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,8.444800415e-12
+pgk,primary,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.001087536048
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.001230727389
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,8.408385099e-12
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.0006605416293
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,1.808686534e-11
+pgk,primary,revised · 4 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.001860209911
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,1.619326895e-11
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.001105563553
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,2.985487413e-10
+pgk,primary,revised · 6 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.001756881313
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,2.222622086e-10
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.001145804044
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,1.460165322e-11
+pgk,primary,revised · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,2.121796911e-06
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,2.906119789e-12
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-NC,nitrogen_error_pmol,max_abs,2.876900453e-06
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.0009502839357
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,5.815274108e-06
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,6.696865285e-12
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1,nitrogen_error_pmol,max_abs,4.750236218e-05
+pgk,primary,joint · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.0009413082753
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.0001051895129
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,8.650857808e-12
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-NC,nitrogen_error_pmol,max_abs,0.003951616183
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.001162944484
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.0001040588904
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,2.021849355e-10
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-siPGK1,nitrogen_error_pmol,max_abs,0.001745545346
+pgk,primary,joint · 8 mM · 1 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.001162096148
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.0001204032089
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,energy_error_fmol,max_abs,2.060573934e-12
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,nitrogen_error_pmol,max_abs,0.001429498519
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-NC,min_fmol,minimum,0.001165566198
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.0001350869342
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,5.585576446e-11
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,nitrogen_error_pmol,max_abs,0.0009043120681
+pgk,primary,joint · 8 mM · 2 mM Gln · 250000 cells · HeLa-siPGK1,min_fmol,minimum,0.00116487031
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.0009073643836
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-NC,energy_error_fmol,max_abs,6.657874252e-11
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.0001874530656
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,5.137064107e-10
+pgk,primary,revised · 8 mM · 2 mM Gln · 120000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.002079593633
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-NC,energy_error_fmol,max_abs,1.598277066e-11
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.002134955722
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,5.790568025e-11
+pgk,primary,revised · 8 mM · 2 mM Gln · 450000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-NC,carbon_error_pmol,max_abs,0.002461733652
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-NC,energy_error_fmol,max_abs,2.489741746e-11
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-NC,min_fmol,minimum,0.001117250778
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-siPGK1,carbon_error_pmol,max_abs,0.002625778558
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-siPGK1,energy_error_fmol,max_abs,7.378986311e-12
+pgk,primary,revised · 8 mM · 2 mM Gln · 550000 cells · HeLa-siPGK1,min_fmol,minimum,0.001117250778
+density,density,WT,adenine_error_fmol,max_abs,8.881784197e-15
+density,density,WT,energy_error_fmol,max_abs,2.865263582e-11
+density,density,WT,translation_error_fmol,max_abs,2.182787284e-11
+density,density,WT,carbon_error_pmol,max_abs,0.00976364674
+density,density,WT,protein_error_pg,max_abs,1.023181539e-12
+density,density,WT,ribosome_error,max_abs,4.656612873e-10
+density,density,WT,min_energy_fmol,minimum,0
+density,density,WT,min_protein_u,minimum,0.00191747527
+density,density,WT,min_expression_scale,minimum,0.6541224428
+density,density,WT,well_error_pmol,max_abs,1.886447798e-08
+density,density,WT,min_physical,minimum,0
+density,density,WT,glycogen_error_fmol,max_abs,1.278976924e-13
+density,density,WT,nadh_error_fmol,max_abs,6.180139213e-11
+density,density,WT,min_metabolites_fmol,minimum,0.0009895790245
+density,density,WT,gln_carbon_error_pmol,max_abs,0.005007986925
+density,density,WT,nitrogen_error_pmol,max_abs,0.00149437051
+density,density,WT,glutamine_error_pmol,max_abs,0.0004927730697
+counts,constant_72,MC,min_energy_fmol,minimum,0
+counts,constant_72,MC,min_metabolites_fmol,minimum,0.001129639276
+counts,constant_72,MC,energy_error_fmol,max_abs,3.29485772e-10
+counts,constant_72,MC,nitrogen_error_pmol,max_abs,0.02469254979
+counts,constant_72,MC,carbon_error_pmol,max_abs,0.04386010798
+counts,constant_72,MC,gln_carbon_error_pmol,max_abs,0.09951861712
+counts,constant_72,MC,translation_error_fmol,max_abs,3.637978807e-12
+counts,constant_72,MC,protein_error_pg,max_abs,4.547473509e-13
+counts,constant_72,M2,min_energy_fmol,minimum,0
+counts,constant_72,M2,min_metabolites_fmol,minimum,0.0007029162649
+counts,constant_72,M2,energy_error_fmol,max_abs,1.287698836e-09
+counts,constant_72,M2,nitrogen_error_pmol,max_abs,0.002237271139
+counts,constant_72,M2,carbon_error_pmol,max_abs,0.1963754777
+counts,constant_72,M2,gln_carbon_error_pmol,max_abs,0.008433711482
+counts,constant_72,M2,translation_error_fmol,max_abs,3.274180926e-11
+counts,constant_72,M2,protein_error_pg,max_abs,6.821210263e-13
+viable,stain,MC,carbon_error_pmol,max_abs,0.08613687309
+viable,stain,MC,well_error_pmol,max_abs,4.641383808e-08
+viable,stain,M2,carbon_error_pmol,max_abs,0.09649963431
+viable,stain,M2,well_error_pmol,max_abs,3.269300311e-08
+stain,stain,ramirez fed,population_error,max_abs,1.110223025e-15
+stain,stain,ramirez fed,energy_error_fmol,max_abs,4.371763396e-09
+stain,stain,ramirez fed,carbon_error_pmol,max_abs,0.00200052375
+stain,stain,ramirez fed,gln_carbon_error_pmol,max_abs,0.009666795279
+stain,stain,ramirez fed,glutamine_error_pmol,max_abs,0.000194881727
+stain,stain,ramirez fed,nitrogen_error_pmol,max_abs,0.002128240783
+stain,stain,ramirez fed,protein_error_pg,max_abs,2.700062396e-13
+stain,stain,ramirez fed,well_error_pmol,max_abs,0
+stain,stain,ramirez fed,min_energy_fmol,minimum,0
+stain,stain,ramirez fed,min_metabolites_fmol,minimum,0.00115496221
+stain,stain,ramirez limited,population_error,max_abs,1.33226763e-15
+stain,stain,ramirez limited,energy_error_fmol,max_abs,4.089280026e-10
+stain,stain,ramirez limited,carbon_error_pmol,max_abs,0.0005301836031
+stain,stain,ramirez limited,gln_carbon_error_pmol,max_abs,0.0003483485427
+stain,stain,ramirez limited,glutamine_error_pmol,max_abs,3.634655695e-05
+stain,stain,ramirez limited,nitrogen_error_pmol,max_abs,4.760681031e-05
+stain,stain,ramirez limited,protein_error_pg,max_abs,1.126773057e-07
+stain,stain,ramirez limited,well_error_pmol,max_abs,0
+stain,stain,ramirez limited,min_energy_fmol,minimum,-1.59989764e-11
+stain,stain,ramirez limited,min_metabolites_fmol,minimum,1.273919291e-08
+stain,stain,levy fed,population_error,max_abs,1.110223025e-15
+stain,stain,levy fed,energy_error_fmol,max_abs,1.148912361e-07
+stain,stain,levy fed,carbon_error_pmol,max_abs,0.03017169782
+stain,stain,levy fed,gln_carbon_error_pmol,max_abs,0.06209045271
+stain,stain,levy fed,glutamine_error_pmol,max_abs,0.002432054915
+stain,stain,levy fed,nitrogen_error_pmol,max_abs,0.01485014589
+stain,stain,levy fed,protein_error_pg,max_abs,3.304023721e-13
+stain,stain,levy fed,well_error_pmol,max_abs,0
+stain,stain,levy fed,min_energy_fmol,minimum,0
+stain,stain,levy fed,min_metabolites_fmol,minimum,0.00115496221
+stain,stain,levy limited,population_error,max_abs,8.881784197e-16
+stain,stain,levy limited,energy_error_fmol,max_abs,1.99258956e-08
+stain,stain,levy limited,carbon_error_pmol,max_abs,0.004238959677
+stain,stain,levy limited,gln_carbon_error_pmol,max_abs,0.001937608782
+stain,stain,levy limited,glutamine_error_pmol,max_abs,2.834305485e-05
+stain,stain,levy limited,nitrogen_error_pmol,max_abs,0.000375186527
+stain,stain,levy limited,protein_error_pg,max_abs,2.09610107e-13
+stain,stain,levy limited,well_error_pmol,max_abs,0
+stain,stain,levy limited,min_energy_fmol,minimum,0
+stain,stain,levy limited,min_metabolites_fmol,minimum,0.0003119860535
+feeding,stain,1 mM,carbon_error_pmol,max_abs,0.004513589701
+feeding,stain,1 mM,gln_error_pmol,max_abs,0.0007340021075
+feeding,stain,1 mM,energy_error_fmol,max_abs,1.702858299e-09
+feeding,stain,1 mM,q_error_pmol,max_abs,0
+feeding,stain,5 mM,carbon_error_pmol,max_abs,0.001091221912
+feeding,stain,5 mM,gln_error_pmol,max_abs,0.01800564064
+feeding,stain,5 mM,energy_error_fmol,max_abs,8.774492244e-11
+feeding,stain,5 mM,q_error_pmol,max_abs,0
+feeding,stain,25 mM,carbon_error_pmol,max_abs,0.01245200611
+feeding,stain,25 mM,gln_error_pmol,max_abs,0.02015584053
+feeding,stain,25 mM,energy_error_fmol,max_abs,6.621903026e-11
+feeding,stain,25 mM,q_error_pmol,max_abs,0
+rna,entry,GEO ambient,adenine_error_fmol,max_abs,5.329070518e-15
+rna,entry,GEO ambient,energy_error_fmol,max_abs,1.075406431e-11
+rna,entry,GEO ambient,translation_error_fmol,max_abs,3.637978807e-12
+rna,entry,GEO ambient,carbon_error_pmol,max_abs,4.771731528e-05
+rna,entry,GEO ambient,protein_error_pg,max_abs,2.842170943e-13
+rna,entry,GEO ambient,ribosome_error,max_abs,4.656612873e-10
+rna,entry,GEO ambient,min_energy_fmol,minimum,0
+rna,entry,GEO ambient,min_protein_u,minimum,0.00191747527
+rna,entry,GEO ambient,min_expression_scale,minimum,0.9973693462
+rna,entry,GEO ambient,well_error_pmol,max_abs,1.342275482e-07
+rna,entry,GEO ambient,min_physical,minimum,0
+rna,entry,GEO ambient,glycogen_error_fmol,max_abs,2.842170943e-14
+rna,entry,GEO ambient,nadh_error_fmol,max_abs,5.469973216e-12
+rna,entry,GEO ambient,min_metabolites_fmol,minimum,0.001147194593
+rna,entry,GEO ambient,gln_carbon_error_pmol,max_abs,0.0004200481635
+rna,entry,GEO ambient,nitrogen_error_pmol,max_abs,0.000317694934
+rna,entry,GEO ambient,glutamine_error_pmol,max_abs,0.0002338619615
+rna,entry,GEO 1%,adenine_error_fmol,max_abs,1.953992523e-14
+rna,entry,GEO 1%,energy_error_fmol,max_abs,1.374900194e-11
+rna,entry,GEO 1%,translation_error_fmol,max_abs,2.728484105e-12
+rna,entry,GEO 1%,carbon_error_pmol,max_abs,0.001760049519
+rna,entry,GEO 1%,protein_error_pg,max_abs,4.547473509e-13
+rna,entry,GEO 1%,ribosome_error,max_abs,4.656612873e-10
+rna,entry,GEO 1%,min_energy_fmol,minimum,0
+rna,entry,GEO 1%,min_protein_u,minimum,0.00188908538
+rna,entry,GEO 1%,min_expression_scale,minimum,0.5848321463
+rna,entry,GEO 1%,well_error_pmol,max_abs,6.168217226e-08
+rna,entry,GEO 1%,min_physical,minimum,0
+rna,entry,GEO 1%,glycogen_error_fmol,max_abs,1.136868377e-13
+rna,entry,GEO 1%,nadh_error_fmol,max_abs,6.320253132e-12
+rna,entry,GEO 1%,min_metabolites_fmol,minimum,0.0009930727609
+rna,entry,GEO 1%,gln_carbon_error_pmol,max_abs,0.001064416749
+rna,entry,GEO 1%,nitrogen_error_pmol,max_abs,0.0002350304712
+rna,entry,GEO 1%,glutamine_error_pmol,max_abs,5.892838863e-05
+protein,full,SILAC ambient,adenine_error_fmol,max_abs,2.309263891e-14
+protein,full,SILAC ambient,energy_error_fmol,max_abs,1.616147216e-09
+protein,full,SILAC ambient,translation_error_fmol,max_abs,1.018634066e-10
+protein,full,SILAC ambient,carbon_error_pmol,max_abs,0.6716841478
+protein,full,SILAC ambient,protein_error_pg,max_abs,1.591615728e-12
+protein,full,SILAC ambient,ribosome_error,max_abs,4.656612873e-10
+protein,full,SILAC ambient,min_energy_fmol,minimum,0
+protein,full,SILAC ambient,min_protein_u,minimum,0.00191747527
+protein,full,SILAC ambient,min_expression_scale,minimum,0.9967359669
+protein,full,SILAC ambient,well_error_pmol,max_abs,8.794285122e-07
+protein,full,SILAC ambient,min_physical,minimum,0
+protein,full,SILAC ambient,glycogen_error_fmol,max_abs,8.526512829e-14
+protein,full,SILAC ambient,nadh_error_fmol,max_abs,2.749687283e-10
+protein,full,SILAC ambient,min_metabolites_fmol,minimum,0.001152666644
+protein,full,SILAC ambient,gln_carbon_error_pmol,max_abs,0.3217367532
+protein,full,SILAC ambient,nitrogen_error_pmol,max_abs,0.1019945988
+protein,full,SILAC ambient,glutamine_error_pmol,max_abs,0.03764724871
+protein,full,SILAC 1%,adenine_error_fmol,max_abs,1.243449788e-14
+protein,full,SILAC 1%,energy_error_fmol,max_abs,5.853095786e-11
+protein,full,SILAC 1%,translation_error_fmol,max_abs,1.091393642e-11
+protein,full,SILAC 1%,carbon_error_pmol,max_abs,0.1015848294
+protein,full,SILAC 1%,protein_error_pg,max_abs,6.821210263e-13
+protein,full,SILAC 1%,ribosome_error,max_abs,4.656612873e-10
+protein,full,SILAC 1%,min_energy_fmol,minimum,0
+protein,full,SILAC 1%,min_protein_u,minimum,0.001834955167
+protein,full,SILAC 1%,min_expression_scale,minimum,0.5522478256
+protein,full,SILAC 1%,well_error_pmol,max_abs,2.176555824e-07
+protein,full,SILAC 1%,min_physical,minimum,0
+protein,full,SILAC 1%,glycogen_error_fmol,max_abs,7.105427358e-14
+protein,full,SILAC 1%,nadh_error_fmol,max_abs,2.659379422e-11
+protein,full,SILAC 1%,min_metabolites_fmol,minimum,0.0009428741148
+protein,full,SILAC 1%,gln_carbon_error_pmol,max_abs,0.07834949228
+protein,full,SILAC 1%,nitrogen_error_pmol,max_abs,0.02367892792
+protein,full,SILAC 1%,glutamine_error_pmol,max_abs,0.008009029785
+exchange,full,Liu 21%,adenine_error_fmol,max_abs,1.421085472e-14
+exchange,full,Liu 21%,energy_error_fmol,max_abs,2.725286663e-11
+exchange,full,Liu 21%,translation_error_fmol,max_abs,1.455191523e-11
+exchange,full,Liu 21%,carbon_error_pmol,max_abs,0.8929831645
+exchange,full,Liu 21%,protein_error_pg,max_abs,1.364242053e-12
+exchange,full,Liu 21%,ribosome_error,max_abs,4.656612873e-10
+exchange,full,Liu 21%,min_energy_fmol,minimum,0
+exchange,full,Liu 21%,min_protein_u,minimum,0.00191747527
+exchange,full,Liu 21%,min_expression_scale,minimum,0.9969359442
+exchange,full,Liu 21%,well_error_pmol,max_abs,3.022564528e-07
+exchange,full,Liu 21%,min_physical,minimum,0
+exchange,full,Liu 21%,glycogen_error_fmol,max_abs,2.273736754e-13
+exchange,full,Liu 21%,nadh_error_fmol,max_abs,1.784648427e-11
+exchange,full,Liu 21%,min_metabolites_fmol,minimum,0.001036020783
+exchange,full,Liu 21%,gln_carbon_error_pmol,max_abs,0.0973506252
+exchange,full,Liu 21%,nitrogen_error_pmol,max_abs,0.03159139294
+exchange,full,Liu 21%,glutamine_error_pmol,max_abs,0.01212126843
+exchange,full,Liu 1%,adenine_error_fmol,max_abs,1.598721155e-14
+exchange,full,Liu 1%,energy_error_fmol,max_abs,8.083134162e-11
+exchange,full,Liu 1%,translation_error_fmol,max_abs,1.455191523e-11
+exchange,full,Liu 1%,carbon_error_pmol,max_abs,0.07115200534
+exchange,full,Liu 1%,protein_error_pg,max_abs,9.094947018e-13
+exchange,full,Liu 1%,ribosome_error,max_abs,9.313225746e-10
+exchange,full,Liu 1%,min_energy_fmol,minimum,0
+exchange,full,Liu 1%,min_protein_u,minimum,0.001834935006
+exchange,full,Liu 1%,min_expression_scale,minimum,0.5521219495
+exchange,full,Liu 1%,well_error_pmol,max_abs,5.348546495e-08
+exchange,full,Liu 1%,min_physical,minimum,0
+exchange,full,Liu 1%,glycogen_error_fmol,max_abs,9.947598301e-14
+exchange,full,Liu 1%,nadh_error_fmol,max_abs,1.023320884e-10
+exchange,full,Liu 1%,min_metabolites_fmol,minimum,0.0005394676658
+exchange,full,Liu 1%,gln_carbon_error_pmol,max_abs,0.08584294282
+exchange,full,Liu 1%,nitrogen_error_pmol,max_abs,0.02822481986
+exchange,full,Liu 1%,glutamine_error_pmol,max_abs,0.01105623046

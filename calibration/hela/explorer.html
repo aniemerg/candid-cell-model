@@ -199,7 +199,7 @@ if(paired){
   document.body.classList.add("dual");
   document.body.classList.toggle("shared",usePair);
   el("pairHelp").hidden=el("views").hidden=false;
-  el("viewDesc").textContent=usePair?"Same kinetics across studies. Compare with each study’s model on identical observations.":"Study-specific comparisons and earlier results. Green dots mark rerun scores.";
+  el("viewDesc").textContent=usePair?"Same kinetics across studies. These retrospective comparisons use identical observations.":"Study-specific comparisons and earlier results. Green dots mark rerun scores.";
   el("oldhead").textContent=refLabel;
   el("newhead").textContent=modelLabel;
   for(const [id,choice] of [["switchAll",false],["switchShared",true]]){
@@ -248,7 +248,7 @@ function filter(reset=false){
       && (!el("stage").value||r.stage===el("stage").value)
       && (!el("change").value||direction(r)===el("change").value)
       && terms.every(t=>corpus.get(r.key).includes(t)));
-  const featured=["asn_low","q_joint4","singh_ratio","protein_oxygen","pi_transfer","viable_counts","surface_asn","recovery_base_ratio","fresh_base_7","support_ratio","s3_occupancy","stock_delivered","pgk_transfer","history_five","oxygen_lactate"];
+  const featured=["asn_low","singh_ratio","protein_oxygen","salvage_nucleotide","q_joint4","pi_transfer","viable_counts","surface_asn","recovery_base_ratio","routes_medium_nucleoside","fresh_base_7","support_ratio","s3_occupancy","stock_delivered","pgk_transfer","history_five","oxygen_lactate"];
   const rank=r=>!run.scores[r.key]?100:featured.includes(r.key)?featured.indexOf(r.key):50;
   visible.sort((a,b)=>rank(a)-rank(b));
   if(visible.length && !visible.some(r=>r.key===picked)){picked=visible[0].key;series="";mode="values"}
@@ -321,7 +321,7 @@ function show(){
   const flags = usePair ? "--compare" : scenario==="shared"?"--shared "+v.assay:v?"--live "+v.assay+" --set "+v.assay+"="+scenario:"";
   const cmd=v?'<pre>PYTHONPATH=src:. python -B -m calibration.hela '+e(flags)+' --rtol '+run.rtol+'</pre>':"";
   el("detail").innerHTML=
-    '<div class="line"><span class="kicker">'+e(r.domain)+'</span><span class="stage" data-type="'+e(r.stage)+'">'+e(r.stage)+'</span></div>'+
+    '<div class="line"><span class="kicker">'+e(r.domain)+'</span><span class="stage" data-type="'+e(r.stage)+'">'+(usePair?"Original · ":"")+e(r.stage)+'</span></div>'+
     '<h2>'+e(r.endpoint)+'</h2><div class="byline"><a rel="noopener noreferrer" target="_blank" href="'+e(r.url)+'">'+e(r.source)+' ↗</a> &nbsp;·&nbsp; '+e(r.statistic)+' in '+e(r.unit)+' &nbsp;·&nbsp; '+r.n+' scored</div>'+
     '<div class="summary">'+reading(refLabel,fm(r.old,4),r.reference)+reading(modelLabel,fm(value,4),model,"model")+reading("Difference",signed(value-r.old),d==="better"?"Lower error":d==="worse"?"Higher error":"Near tie",d)+'</div>'+
     details+'<section class="context"><h3>'+(usePair?"Original study comparison":"What this measures")+'</h3><p>'+e(r.note)+'</p>'+rival+earlier+'</section>'+
@@ -331,7 +331,7 @@ function show(){
     (v?'<p>Mean signed error '+signed(v.bias,4)+' · largest absolute error '+fm(v.worst,4)+' '+e(r.unit)+'. The full comparison includes all series.</p>'+bars():"")+'</div></details>';
   if(!v)return;
   const groups=unique(v.points.map(p=>p.series));
-  if(!groups.includes(series))series=(["q_joint4","surface_pulse"].includes(picked)&&groups.includes("Asn · 10 nM"))?"Asn · 10 nM":groups[0];
+  if(!groups.includes(series))series=(["q_joint4","surface_pulse","routes_pulse_base"].includes(picked)&&groups.includes("Asn · 10 nM"))?"Asn · 10 nM":groups[0];
   if(groups.length>1){
     const select=document.createElement("select");select.id="series";select.setAttribute("aria-label","Displayed series");
     for(const name of groups)select.add(new Option(name,name));
@@ -356,7 +356,8 @@ function draw(){
       (uncertainty?'<span><i class="sym err"></i>'+e(v.uncertainty||"Reading range")+'</span>':"");
   for (const id of ["values","errors"])el(id).setAttribute("aria-pressed",String(mode===id));
   const W=Math.max(240,Math.round(plot.getBoundingClientRect().width)), small=W<440;
-  const H=small?247:258, L=small?52:61, R=W-(small?16:22), T=28, B=H-(dots?30:45);
+  const compactDose=dots && z.length>3 && z.every(p=>/^\d+(\.\d+)? nM$/.test(p.label));
+  const H=small?247:258, L=small?52:61, R=W-(small?16:22), T=28, B=H-(dots&&!compactDose?30:45);
   const predicted=p=>resid?p.error:p.predicted, reference=p=>resid?p.reference_error:p.reference;
   const obsValue=p=>resid?0:p.observed;
   const a=z.flatMap(p=>[predicted(p),reference(p),obsValue(p)+(uncertainty?p.halfwidth||0:0),obsValue(p)-(uncertainty?p.halfwidth||0:0)]);
@@ -415,6 +416,15 @@ function draw(){
   if(dots){
     z.forEach((p,i)=>{
       let labelText=p.label;
+      if(compactDose){
+        label(px(i),B+17,labelText.replace(/ nM$/,""),"middle",small?10:11);
+        if(!i)label((L+R)/2,H-5,"Starting dose (nM)");
+        return;
+      }
+      if(v.plot==="scatter"&&small&&z.length>3){
+        if(labelText.length*6.9>2*(R-L)/z.length-4)labelText=String(i+1);
+        label(px(i),B+(i%2?25:13),labelText,"middle",10);return;
+      }
       if (z.length>3 && labelText.includes(" · ") && (R-L)/z.length<92){
         const [medium,dose]=labelText.split(" · ");
         label(px(i),B+13,medium,"middle",10);label(px(i),B+25,dose,"middle",10);return;

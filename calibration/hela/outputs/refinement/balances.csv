@@ -1,0 +1,43 @@
+run,quantity,extremum,default,default_assay,default_case,tight,tight_assay,tight_case
+study,q_error_pmol,max_abs,2.637068731e-05,routes,burtnyak · Q · 250 nM,4.482360346e-06,routes,burtnyak · Q · 100 nM
+study,energy_error_fmol,max_abs,1.148912361e-07,stain,levy fed,8.792468975e-10,limitation,levy
+study,min_physical,minimum,-2.979982927e-11,routes,burtnyak · q · 25 nM,-2.05479491e-24,matrix,Withdrawal
+study,min_protein_u,minimum,0,carrier,KO · q · 25 nM · 48 h,0,carrier,KO · q · 25 nM · 48 h
+study,adenine_error_fmol,max_abs,2.935429677e-13,matrix,Withdrawal,2.664535259e-14,acute,One-hour ATP
+study,translation_error_fmol,max_abs,1.018634066e-10,protein,SILAC ambient,1.455191523e-11,protein,SILAC ambient
+study,carbon_error_pmol,max_abs,6.318436067,s3,7% O₂ · b,0.4474458827,s3,21% O₂ · a
+study,protein_error_pg,max_abs,1.126773057e-07,stain,ramirez limited,7.141829883e-08,stain,ramirez limited
+study,ribosome_error,max_abs,9.313225746e-10,matrix,Withdrawal,9.313225746e-10,pulse,1000 nM
+study,min_energy_fmol,minimum,-4.189936194e-09,limitation,ramirez,-3.50937493e-10,limitation,ramirez
+study,min_expression_scale,minimum,0,salvage,QNG1_KO,0,salvage,QNG1_KO
+study,well_error_pmol,max_abs,2.359149138e-06,salvage,WT,4.885579283e-07,salvage,QNG1_KO
+study,glycogen_error_fmol,max_abs,3.268496584e-13,matrix,Withdrawal,2.842170943e-13,density,WT
+study,nadh_error_fmol,max_abs,2.749687283e-10,protein,SILAC ambient,5.00674233e-11,exchange,Liu 21%
+study,min_metabolites_fmol,minimum,3.140956695e-10,acute,One-hour ATP,3.140891545e-10,acute,One-hour ATP
+study,gln_carbon_error_pmol,max_abs,0.3217367532,protein,SILAC ambient,0.05626064749,protein,SILAC ambient
+study,nitrogen_error_pmol,max_abs,0.1019945988,protein,SILAC ambient,0.01794096199,protein,SILAC ambient
+study,glutamine_error_pmol,max_abs,0.03764724871,protein,SILAC ambient,0.006688831607,protein,SILAC ambient
+study,population_error,max_abs,5.329070518e-15,limitation,counts,7.993605777e-15,limitation,feeding
+study,min_fmol,minimum,0.0004036841794,pgk,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-NC,0.0004036841933,pgk,revised · 2 mM · 2 mM Gln · 250000 cells · HeLa-NC
+study,gln_error_pmol,max_abs,0.02015584053,feeding,25 mM,0.003076672444,feeding,25 mM
+shared,adenine_error_fmol,max_abs,2.220268414e-11,protein,SILAC 1%,7.389644452e-13,protein,SILAC 1%
+shared,energy_error_fmol,max_abs,1.227841295e-08,protein,SILAC ambient,1.973006647e-09,protein,SILAC ambient
+shared,translation_error_fmol,max_abs,3.092281986e-11,day,25 mM · ATP,4.365574569e-11,exchange,Liu 21%
+shared,carbon_error_pmol,max_abs,0.6739804886,exchange,Liu 1%,0.08141964226,s3,21% O₂ · a
+shared,protein_error_pg,max_abs,2.733735869e-07,stain,ramirez limited,8.646989613e-08,stain,ramirez limited
+shared,ribosome_error,max_abs,9.313225746e-10,pulse,10 nM,9.313225746e-10,rna,GEO 1%
+shared,min_energy_fmol,minimum,-1.123594739e-08,stain,ramirez limited,-8.240220401e-10,stain,ramirez limited
+shared,min_protein_u,minimum,0,carrier,KO · q · 25 nM · 48 h,0,carrier,KO · q · 25 nM · 48 h
+shared,min_expression_scale,minimum,0,salvage,QNG1_KO,0,salvage,QNG1_KO
+shared,well_error_pmol,max_abs,3.374556803e-05,salvage,QNG1_KO,8.158378209e-06,salvage,QNG1_KO
+shared,min_physical,minimum,-3.905431534e-12,carrier,burtnyak · q · 250 nM,0,pulse,1000 nM
+shared,glycogen_error_fmol,max_abs,2.415845302e-13,density,WT,4.689582056e-13,exchange,Liu 1%
+shared,nadh_error_fmol,max_abs,1.211928064e-08,exchange,Liu 1%,1.954169597e-10,density,WT
+shared,min_metabolites_fmol,minimum,3.180178273e-10,acute,One-hour ATP,3.180111753e-10,acute,One-hour ATP
+shared,gln_carbon_error_pmol,max_abs,0.06726491579,exchange,Liu 21%,0.02087626071,stain,levy fed
+shared,nitrogen_error_pmol,max_abs,0.02528009716,exchange,Liu 21%,0.005973966117,stain,levy fed
+shared,glutamine_error_pmol,max_abs,0.01182711531,exchange,Liu 21%,0.001798713665,stain,levy fed
+shared,population_error,max_abs,3.996802889e-15,exchange,Liu 21%,4.884981308e-15,exchange,Liu 21%
+shared,q_error_pmol,max_abs,5.083570217e-05,carrier,burtnyak · Q · 250 nM,8.824572678e-06,carrier,burtnyak · Q · 250 nM
+shared,min_fmol,minimum,0.0009048875378,pgk,shared · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1,0.0009048875161,pgk,shared · 8 mM · 0 mM Gln · 250000 cells · HeLa-siPGK1
+shared,gln_error_pmol,max_abs,0.02464739554,feeding,25 mM,0.004351346404,feeding,25 mM
