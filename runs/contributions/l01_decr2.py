@@ -76,3 +76,10 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=isomerase).named("bl_l01_decr2_isomerase_access"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_decr2 = measured_lifetime("DECR2", decr2)
+parts = life_decr2.renew(parts)
+start.update(life_decr2.start)

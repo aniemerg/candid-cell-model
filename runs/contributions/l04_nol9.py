@@ -117,3 +117,10 @@ intermediate = cell.stock(nucleus, "extended_58s_with_28s", U)
 parts += (TwelveSTrimming(mpp6=mpp6, precursor=pending, exosome=rrp6, occupied=occupied,
                           intermediate=intermediate, nuclease=eri1, finished=rix.processed),)
 start.update({mpp6: 1 * U, occupied: 0 * U, intermediate: 0 * U})
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_nol9 = measured_lifetime("NOL9", nol9)
+parts = life_nol9.renew(parts)
+start.update(life_nol9.start)

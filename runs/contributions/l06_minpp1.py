@@ -66,3 +66,10 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=minpp1).named("bl_l06_minpp1_minpp1_access"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_minpp1 = measured_lifetime("MINPP1", minpp1)
+parts = life_minpp1.renew(parts)
+start.update(life_minpp1.start)

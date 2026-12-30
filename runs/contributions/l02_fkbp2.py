@@ -67,3 +67,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, **{s: 0 * U for s in (cis, trans, first, second, folded, loaded, outbound, arrived)},
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_fkbp2 = measured_lifetime("FKBP2", active)
+parts = life_fkbp2.renew(parts)
+start.update(life_fkbp2.start)

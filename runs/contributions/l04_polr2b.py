@@ -45,3 +45,10 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {second: 0 * U, ninth: 0 * U, remainder: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_polr2b = measured_lifetime("POLR2B", second)
+parts = life_polr2b.renew(parts)
+start.update(life_polr2b.start)

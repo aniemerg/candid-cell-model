@@ -84,3 +84,10 @@ parts: tuple[Component, ...] = (
                        "cortical and coat proteins; no HIP1R measurement was found."),
 )
 start: dict[Stock, Quantity] = {chain: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_hip1r = measured_lifetime("HIP1R", chain)
+parts = life_hip1r.renew(parts)
+start.update(life_hip1r.start)

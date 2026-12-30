@@ -86,3 +86,10 @@ start: dict[Stock, Quantity] = {
     product: 0 * U,
     formate: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lss = measured_lifetime("LSS", lss)
+parts = life_lss.renew(parts)
+start.update(life_lss.start)

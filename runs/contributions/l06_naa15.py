@@ -48,3 +48,10 @@ parts: tuple[Component, ...] = (assembly, *(
     )
 ))
 start: dict[Stock, Quantity] = {s: 0 * U for s in (naa15, naa10, naa11)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_naa15 = measured_lifetime("NAA15", naa15)
+parts = life_naa15.renew(parts)
+start.update(life_naa15.start)

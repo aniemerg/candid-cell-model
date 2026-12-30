@@ -79,3 +79,8 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_ebp = measured_lifetime("EBP", ebp)
 parts = life_ebp.renew(parts)
 start.update(life_ebp.start)
+
+
+life_nsdhl = measured_lifetime("NSDHL", nsdhl)
+parts = life_nsdhl.renew(parts)
+start.update(life_nsdhl.start)

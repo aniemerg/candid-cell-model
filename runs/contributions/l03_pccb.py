@@ -51,3 +51,10 @@ parts: tuple[Component, ...] = (assembly, supply, loss)
 # 3 versus 6 U free beta under the same propionyl pulse. Beta accounting
 # weights free, dimer, core and active by 1, 2, 6 and 6, respectively.
 start: dict[Stock, Quantity] = {beta: 0 * U, dimer: 0 * U, core: 0 * U, alpha: 6 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_pccb = measured_lifetime("PCCB", beta)
+parts = life_pccb.renew(parts)
+start.update(life_pccb.start)

@@ -81,3 +81,10 @@ start: dict[Stock, Quantity] = {
     particle: 0 * U, receptor: 0 * U, bound: 0 * U, lipa: 1 * U, ester: 0 * U,
     sterol: 0 * U, oleate: 0 * U, carrier: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lipa = measured_lifetime("LIPA", lipa)
+parts = life_lipa.renew(parts)
+start.update(life_lipa.start)
