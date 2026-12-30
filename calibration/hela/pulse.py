@@ -27,6 +27,9 @@ class Choice:
     law: str = "product"
     ramp: bool = False
     empirical: str = ""
+    protection: str = ""
+    reversible: bool = False
+    observation_only: bool = False
 
 
 BASE = (
@@ -74,10 +77,26 @@ def split_parameters(choice, coefficients, *, pool_scale=1., fixed_kcat=KCAT_H,
         kcat = coefficients[4]
     if choice.capacity == "census":
         pool_scale *= coefficients[4]
+    accessible = [1., 1., 1., 1.]
+    mixing = coefficients[-1] if choice.reversible else 0.
+    if choice.reversible:
+        coefficients = coefficients[:-1]
+    if choice.protection == "tyr":
+        accessible[3] = 1. - coefficients[-1]
+    elif choice.protection == "both":
+        accessible[2:] = [1.-coefficients[-1]] * 2
+    elif choice.protection == "independent":
+        accessible[2:] = [1.-coefficients[-2], 1.-coefficients[-1]]
+    recovery = (1., 1.)
+    if choice.observation_only:
+        recovery = tuple(map(float, accessible[2:]))
+        accessible = [1.]*4
+    transit = coefficients[4 + (choice.capacity != "fixed")] if choice.ramp else 0.
     return Pulse(tuple(float(x) for x in pools[choice.pool] * pool_scale),
                  float(uptake), float(kcat), tuple(map(float, (wh, wa, wd, 1.))),
                  c.tgt()[2], c.growth, trna_loss=trna_loss, law=choice.law,
-                 ramp_h=float(coefficients[-1]) if choice.ramp else 0.)
+                 ramp_h=float(transit), accessible=tuple(map(float, accessible)),
+                 mixing_h=float(mixing), acid_recovery=recovery)
 
 
 def curves(model, *, rtol=2.e-7, method="LSODA", times=TIMES, initial=None):
@@ -86,7 +105,8 @@ def curves(model, *, rtol=2.e-7, method="LSODA", times=TIMES, initial=None):
         initial = inputs()[0].initial[:, :4]
     amounts = np.array([solve_pulse(model, dose, f0, times, rtol=rtol, method=method).y
                         for dose, f0 in zip(DOSES, initial)])
-    return amounts[:, 1:] / np.array(model.pools)[None, :, None], amounts[:, 0]
+    observed = amounts[:, 1:5] * (model.observation_gain / np.array(model.pools))[None, :, None]
+    return observed, amounts[:, 0]
 
 
 def setup(choice):
@@ -125,6 +145,23 @@ def setup(choice):
             x += [.4]
             lo += [.005]
             hi += [8.]
+        if choice.protection:
+            if choice.protection == "independent":
+                names += ["protected_Asp"]
+                x += [.05]
+                lo += [1e-5]
+                hi += [.4]
+            names += ["protected_acid" if choice.protection == "both" else "protected_Tyr"]
+            x += [.12]
+            lo += [1e-5]
+            hi += [.4]
+        if choice.observation_only:
+            names = [k.replace("protected", "unrecovered") for k in names]
+        if choice.reversible:
+            names += ["mixing_h_inv"]
+            x += [.08]
+            lo += [.0001]
+            hi += [20.]
     return names, *map(np.array, (x, lo, hi))
 
 
@@ -175,7 +212,7 @@ def fit(choice, mask=None, *, multistart=True, warm=None, rtol=2e-7, extra=None)
                 model=asdict(model) if model else None), predicted
 
 
-def boundary_results(choice, results, prediction, observations):
+def boundary_results(choice, prediction, observations):
     for i, dose in enumerate(DOSES):
         for j, species in enumerate(SPECIES):
             yield dict(model=choice.name, dose_nM=dose, species=species,
@@ -189,7 +226,7 @@ def train(choices=BASE, destination=OUT / "pulse", *, multistart=True):
         result, prediction = fit(choice, multistart=multistart)
         details[choice.name] = result
         model = result["model"]
-        detail = list(boundary_results(choice, result, prediction, target))
+        detail = list(boundary_results(choice, prediction, target))
         per_curve.extend(detail)
         if model:
             y, free = curves(Pulse(**model), rtol=5e-10, method="Radau")
