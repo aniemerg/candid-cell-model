@@ -47,3 +47,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     cargo: 0 * U, carrier: 0 * U, loaded: 0 * U, membrane: 0 * U, busy: 0 * U, rp2: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rp2 = measured_lifetime("RP2", rp2)
+parts = life_rp2.renew(parts)
+start.update(life_rp2.start)
