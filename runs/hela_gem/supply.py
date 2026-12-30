@@ -56,6 +56,7 @@ class Result:
     maintenance: float
     limiting: tuple[str, ...]
     min_margin: float
+    spare_lat: float
     fuel_draw: float
     fixed_atp: float
     # Q/E accounting terms are folded into the existing host derivative.
@@ -422,5 +423,6 @@ class Supply:
         return Result(flux, exchange, actual, delta, x[PROTEIN], x[MESSAGE],
                       req.growth * x[BIRTH], x[MAINTENANCE], labels,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
+                      float(max(0., margin[self.enzyme.i["LAT1"]])),
                       float(self.charge @ flux), d.basal_cyt + d.basal_matrix,
                       q_in, amide, glu_other)

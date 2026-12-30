@@ -6,8 +6,6 @@ pulse times only, then compare the resulting rates with published data.
 import csv
 from dataclasses import asdict
 import json
-from math import exp, expm1
-from pathlib import Path
 
 import numpy as np
 
@@ -19,6 +17,7 @@ from runs.hela_gem.network import EXT
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, write_csv, write_json
 from runs.hela_gem.residues import AA, DATA
+from runs.hela_gem.supply import HALF
 
 MET = AA.index("M")
 # Bruhat et al., JBC 1997 Fig 3A, doi:10.1074/jbc.272.28.17588.
@@ -51,29 +50,51 @@ def pulse(a, segment):
     n = a.cell.well.initial_cells
     met = (x1 - x0)[a.y.made][MET]
     residence = n * (x1 - x0)[POS["cell_hours"]]
-    labeled, fraction = 0., 0.
+    # Two paired passive calculations. The first admits only net influx.
+    # The second allows isotope self-exchange without adding any material
+    # to the cell. Lin & Winchell, JCI 1970 Table I, dog marrow at 50 µM
+    # Met: free-pool efflux 0.13/min (doi:10.1172/JCI106288). Borrow
+    # the coefficient. Cap by the uncommitted heterodimer capacity and
+    # current outside Met. Trans-stimulation in human WI38 fibroblasts
+    # (PMID 638147) supports exchange, but neither identifies HeLa rates
+    # nor the carrier-specific attribution. No net energy from exchange.
+    labeled, fraction = np.zeros(2), np.zeros(2)
+    exchanged = 0.
 
     def rates(sample):
         r = a.cell.rhs(sample.time_h, sample.state, sample.inputs, expose=True).allocation
+        outside = r.boundary.medium_mm[EXT["M"]]
+        spare = r.result.spare_lat * outside / (outside + HALF["LAT"])
+        amount = max(0., r.boundary.pools[MET])
+        swap = min(spare, .13 * 60 * amount)
         return np.array([r.result.exchange[EXT["M"]], r.boundary.request.returned[MET],
-                         r.boundary.pools[MET]])
+                         amount, swap, r.boundary.cells])
 
     old = rates(rows[0])
     for left, right in zip(rows[:-1], rows[1:], strict=True):
         new = rates(right)
-        incoming, recovered, amount = .5 * (old + new)
+        incoming, recovered, amount, swap, cells = .5 * (old + new)
         old = new
-        # Analytic within each short sampling interval, measured price
-        # of labeling applied to the actual integrated synthesis.
-        average = fraction
-        if incoming + recovered > 0 and amount > 0:
-            step = (right.time_h - left.time_h) * (incoming + recovered) / amount
-            target = incoming / (incoming + recovered)
-            average = target + (fraction - target) * (-expm1(-step) / step)
-            fraction = target + (fraction - target) * exp(-step)
+        dt = right.time_h - left.time_h
+        exchanged += swap * dt * cells / 1000.
+        # Analytic labeling within each minute, times the actual gross
+        # incorporation integral. Paired rates q inward and q outward
+        # appear as q*(1-f) in the label equation, zero in the stock.
+        gross = np.array([incoming, incoming + swap])
+        total = gross + recovered
+        average = fraction.copy()
+        if amount > 0:
+            active = total > 0
+            step = dt * total[active] / amount
+            target = gross[active] / total[active]
+            offset = fraction[active] - target
+            average[active] = target + offset * (-np.expm1(-step) / step)
+            fraction[active] = target + offset * np.exp(-step)
         labeled += average * (right.state - left.state)[a.y.made][MET]
     return dict(met_pmol=met, live_cell_hours=residence, met_fmol_cell_h=1000 * met / residence,
-                pulse_weighted_pmol=labeled, end_relative_specific_activity=fraction)
+                pulse_weighted_pmol=labeled[0], end_relative_specific_activity=fraction[0],
+                swap_weighted_pmol=labeled[1], end_mixed_specific_activity=fraction[1],
+                matched_in_and_out_pmol=exchanged)
 
 
 def leucine(out, *, policy, interval, rtol, report):
@@ -106,6 +127,7 @@ def leucine(out, *, policy, interval, rtol, report):
             coarse_pct=100.,
             per_live_pct=100 * row["met_fmol_cell_h"] / reference["met_fmol_cell_h"],
             tracer_pct=100 * row["pulse_weighted_pmol"] / reference["pulse_weighted_pmol"],
+            exchange_pct=100 * row["swap_weighted_pmol"] / reference["swap_weighted_pmol"],
             observed_pct=datum["value"], upper_cap_pp=datum["upper_errorbar_size"],
         )
         row.update(gem_error_pp=row["well_pct"] - datum["value"],
@@ -126,7 +148,9 @@ def leucine(out, *, policy, interval, rtol, report):
         descriptive="Four contrasts share a denominator. No precision weighting or inference.",
         gem=scores("well_pct"), coarse=scores("coarse_pct"),
         rounded_text_gem=scores("well_pct", True), rounded_text_coarse=scores("coarse_pct", True),
-        per_live_sensitivity=scores("per_live_pct"), precursor_sensitivity=scores("tracer_pct"),
+        per_live_sensitivity=scores("per_live_pct"), net_only_sensitivity=scores("tracer_pct"),
+        exchange_sensitivity=scores("exchange_pct"),
+        caveat="Balanced exchange is an exploratory assay interpretation after the first score.",
     )
     write_json(out / "bruhat_score.json", summary)
     return summary
