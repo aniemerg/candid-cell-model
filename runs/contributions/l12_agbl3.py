@@ -34,13 +34,22 @@ class TailShortening(Component):
 
 
 enzyme = cell.stock(cytosol, "active_agbl3", U)
+# Newly supplied AGBL3 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_agbl3
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as agbl3_location
+from runs.nuclear_inventory import cell as agbl3_inventory
+from runs.contributions.l09_turnover import Access as agbl3_access
+agbl3_unloaded = agbl3_inventory.stock(agbl3_location, "agbl3_unloaded", U)
+agbl3_retirement = 0.05 / T
+
 # AGBL3 (UniProt Q8NEM8, RHEA:60004) supplies the cytosol pool read by TailShortening.
 # Delay cytosolic competence by one effective folding step. Assume one available site per
 # mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(
-    "AGBL3", enzyme, 0 * U / T,
+    "AGBL3", agbl3_unloaded, 0 * U / T,
     source='Finite active CCP3 pulse alongside TTLL13.',
     route="folding", existing_message=True,
 )
@@ -48,8 +57,13 @@ parts: tuple[Component, ...] = (
     *(TailShortening(enzyme=enzyme, longer=a, shorter=b, glu=glutamate).named(f"agbl3_glu_{i}")
       for i, (a, b) in enumerate(((extended, marked), (tri, extended), (tetra, tri)), 2)),
     *expression_birth.parts,
-    degradation(enzyme, 0.05 / T, source="Borrow CCP5 lifetime."),
+    degradation(agbl3_unloaded, agbl3_retirement, source="Borrow CCP5 lifetime."),
 )
 # Weighted Glu count falls by one per trim while the number of sites stays fixed.
 start: dict[Stock, Quantity] = {enzyme: 0 * U}
 start.update(expression_birth.start)
+start[agbl3_unloaded] = 0 * U
+parts = (*parts,
+    agbl3_access(pool=agbl3_unloaded).named("bl_agbl3_unloaded_access"),
+    agbl3_access(pool=enzyme).named("bl_agbl3_competent_access"),
+)
