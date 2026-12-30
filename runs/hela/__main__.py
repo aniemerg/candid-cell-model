@@ -11,7 +11,7 @@ from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS, CONVERSION, conversion
-from . import shared, q_surface
+from . import shared, q_surface, qtrt
 from calibration.hela.measures import write, write_json
 
 
@@ -54,6 +54,23 @@ def arguments(argv):
         "--shared",
         action="store_true",
         help="Use the common multi-assay HeLa parameters. Explicit overrides still apply.",
+    )
+    p.add_argument(
+        "--qtrt-delivery",
+        choices=("direct", "boundless"),
+        default="direct",
+        help="Make both TGT subunits available on completion, or fold QTRT1 before pairing.",
+    )
+    p.add_argument(
+        "--qtrt-folding-h",
+        type=positive,
+        help="QTRT1 folding rate per hour for --qtrt-delivery boundless (default 6).",
+    )
+    p.add_argument(
+        "--qtrt-start",
+        choices=("balanced", "empty"),
+        default="balanced",
+        help="Start QTRT1 folding at reference occupancy or with all initial chains mature.",
     )
     p.add_argument(
         "--hours", type=positive, help="Duration in hours. For withdrawal includes restoration."
@@ -304,6 +321,8 @@ def arguments(argv):
         return None
     if a.stocks and not a.output:
         p.error("--stocks requires --output")
+    if a.qtrt_delivery == "direct" and (a.qtrt_folding_h is not None or a.qtrt_start != "balanced"):
+        p.error("Folding rate and initial occupancy require --qtrt-delivery boundless")
     if a.net_growth_h is not None and a.growth_fraction is not None:
         p.error("Specify either net growth or gross growth fraction")
     if a.growth_fraction is not None and not 0.0 <= a.growth_fraction <= 1.0:
@@ -345,6 +364,13 @@ def setup(a):
     cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
     if a.shared:
         cfg = shared.configure(cfg)
+    if a.qtrt_delivery == "boundless":
+        cfg = replace(
+            cfg,
+            qtrt_delivery=qtrt.QtrtDelivery(
+                a.qtrt_folding_h or qtrt.BOUNDLESS_FOLDING_H, a.qtrt_start
+            ),
+        )
     cfg = preparation.configure(cfg, cells=a.cells)
     if a.fuel:
         cfg = replace(

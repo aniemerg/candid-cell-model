@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 
 from .turnover import DOUBLING_H, rate_for
+from .qtrt import initial_tgt_u, partition
 
 # PMID 16418172, BioNumbers 106664, separate HeLa cytoplasmic preparation.
 # Not the volume per cell of the whole culture or the culture medium.
@@ -85,7 +86,7 @@ class Context:
         # 1 pmol = 10^6 amol. Use actual or explicitly assumed cell count.
         return u * self.cytosol_pl * cells / 1e6
 
-    def tgt(self):
+    def tgt(self, immature_qtrt1_u=0.):
         """Balanced free QTRT1, free QTRT2 and active 1:1 heterodimer in U.
 
         In addition to growth, co-retire both bound chains at the smaller
@@ -94,14 +95,13 @@ class Context:
         own rate times its free-plus-bound stock. This partition is assumed.
         Solve b*(T1−E)*(T2−E) = (growth + max(k1,k2))*E stably.
         """
-        t1 = self.amount("QTRT1", self.accessible_tgt)
-        t2 = self.amount("QTRT2", self.accessible_tgt)
-        if not self.pairing or not t1 or not t2:
-            return t1, t2, 0.
-        l = max(self.loss("QTRT1"), self.loss("QTRT2")) / self.pairing
-        s = t1 + t2 + l
-        active = 2 * t1 * t2 / (s + math.sqrt((t1 - t2)**2 + l * (2*(t1+t2) + l)))
-        return t1 - active, t2 - active, active
+        t1, t2 = self.amount("QTRT1"), self.amount("QTRT2")
+        active = initial_tgt_u(
+            t1, t2, immature_qtrt1_u, self.accessible_tgt,
+            self.pairing, max(self.loss("QTRT1"), self.loss("QTRT2")),
+        )
+        first, second = partition(t1, t2, immature_qtrt1_u, active, self.accessible_tgt)
+        return first.raw_free_u, second.raw_free_u, active
 
 
 def chain_rates(context, f1, f2, active):

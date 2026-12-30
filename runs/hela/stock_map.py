@@ -38,7 +38,7 @@ from runs.contributions import (
 from runs.nuclear_inventory import cell as inventory
 from runs.expression_inventory import cytosol, matrix as matrix_compartment
 from . import native as n
-from .cell import POS, BIO, LOWER, FUEL, _snapshot
+from .cell import POS, BIO, LOWER, FUEL
 from .metabolism import I, complexes
 from . import fuel
 
@@ -47,6 +47,9 @@ q = n.q
 # Only new molecular forms. Total protein estimates and active fractions
 # are not distinct translation products.
 nucleoside = inventory.stock(cytosol, "queuosine", U)
+# Same precursor key as Boundless f714613a2, expression_sources.supply.
+# It is a subset of QTRT1 chains and has no separate protein mass.
+immature_qtrt1 = inventory.stock(cytosol, "qtrt1_expression_new_chain", U)
 hk2 = inventory.stock(cytosol, "active_hk2", U)
 pfkp = inventory.stock(cytosol, "pfkp_subunits", U)
 ldhb4 = inventory.stock(cytosol, "active_ldh_b4", U)
@@ -60,7 +63,7 @@ PKM2_FRACTION = 0.984
 
 def amounts(cell, state):
     """Return amounts on the exact Stock objects imported by SC03 users."""
-    phase, _, energy, z = _snapshot(state)
+    phase, _, energy, z = cell.snapshot(state)
     template, busy, protein = phase
     b, c = cell.program, cell.context
     scale = c.copies_per_u
@@ -68,6 +71,7 @@ def amounts(cell, state):
     pmol = 1.0 / c.pmol_per_well(1.0, state[POS["population"]] * cell.well.initial_cells)
     totals = protein * cell.protein_u
     tgt = state[POS["tgt_u"]]
+    first, second = cell.qtrt_chains(totals, tgt, cell.immature_qtrt1(state))
     a4 = state[POS["ldha_a4_u"]]
     cellular = {
         q.queuine: z[2],
@@ -79,8 +83,8 @@ def amounts(cell, state):
         q.guanine: z[17] * pmol,
         ng.r5p: z[18] * pmol,
         q.tgt: tgt,
-        q.qtrt1: totals[I["QTRT1"]] * c.accessible_tgt - tgt,
-        q.qtrt2: totals[I["QTRT2"]] * c.accessible_tgt - tgt,
+        q.qtrt1: first.raw_free_u,
+        q.qtrt2: second.raw_free_u,
         n.slc35f2: state[POS["surface_slc35f2_u"]],
         n.ACTIVE[0]: totals[I["QTMAN"]],
         n.ACTIVE[1]: totals[I["QTGAL"]],
@@ -106,6 +110,8 @@ def amounts(cell, state):
         ld.chains: cell.a4_eligible * totals[I["LDHA"]] - 4 * a4,
         ld.active: a4,
     }
+    if cell.immature_index is not None:
+        cellular[immature_qtrt1] = first.immature_u
     if cell.met is not None:
         v = state[BIO]
         params = cell.met.p

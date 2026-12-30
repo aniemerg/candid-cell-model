@@ -36,6 +36,7 @@ from .expression import (
     polysomal_fraction,
 )
 from .profile import scaled_profile
+from . import qtrt
 
 # Each component has its own native physical units. Conversion occurs
 # only at these interfaces. No glucose reaction is applied a second time.
@@ -179,6 +180,7 @@ class CellConfig:
     start_fractions: tuple[float, ...] = (0.0,) * 6
     glucose_support: glucose_transport.GrowthSupport | None = None
     q_redistribution: q_surface.Redistribution | None = None
+    qtrt_delivery: qtrt.QtrtDelivery = field(default_factory=qtrt.QtrtDelivery)
 
 
 @dataclass(frozen=True)
@@ -222,17 +224,20 @@ class Rates:
     transcription: np.ndarray
     response: stress.Response | None
     q_response: q_oxygen.Response | None
+    qtrt1_delivery: qtrt.DeliveryFlux
+    exchange_pmol_h: float
 
 
-def _snapshot(state):
-    v = state[RNA] if len(state) == SIZE else np.concatenate((state[RNA], state[MORE]))
+def _snapshot(state, *, extended):
+    # Optional delivery states can follow either expression layout.
+    v = np.concatenate((state[RNA], state[MORE])) if extended else state[RNA]
     return v.reshape(3, -1), state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
 
 
 def _expression(state, phase):
     v = phase.ravel()
     state[RNA] = v[: 3 * N]
-    if len(state) != SIZE:
+    if len(v) > 3 * N:
         state[MORE] = v[3 * N :]
 
 
@@ -267,6 +272,10 @@ class Cell:
             if config.adaptation is None or config.metabolism is None:
                 raise ValueError("Viable-count scenarios require nutrient adaptation and fuel")
             self.size = MORTALITY.stop
+        self.immature_index = None
+        if config.qtrt_delivery.folding_h is not None:
+            self.immature_index = self.size
+            self.size += 1
         self.program = b = Program(
             c,
             config.translation,
@@ -330,7 +339,7 @@ class Cell:
         )
         self.start = self.initial()
         self.q_total = s.inventory(self.start[Q], w.scale(0.0))
-        self.net_protein0 = _snapshot(self.start)[0][2] @ b.mass + b.mt_mass
+        self.net_protein0 = self.snapshot(self.start)[0][2] @ b.mass + b.mt_mass
         self.atp0 = self.energy.base.initial.cyt_atp
         self.half_atp = (
             config.energy.atp_half_mM
@@ -338,6 +347,18 @@ class Cell:
             * (1.0 - config.energy.matrix_volume_fraction)
         )
         self.hn_share = phenotype()[1]
+
+    def snapshot(self, state):
+        return _snapshot(state, extended=self.fuel is not None)
+
+    def immature_qtrt1(self, state):
+        return 0.0 if self.immature_index is None else state[self.immature_index]
+
+    def qtrt_chains(self, totals, tgt_u, immature_u):
+        """Partition the paid-for chain totals in U, retaining signed free pools."""
+        return qtrt.partition(
+            totals[I["QTRT1"]], totals[I["QTRT2"]], immature_u, tgt_u, self.context.accessible_tgt
+        )
 
     def controls(self, condition=Condition()):
         n = len(self.program.names)
@@ -390,6 +411,18 @@ class Cell:
         z[ENERGY] = self.energy.base.initial.vector()
         z[Q] = s.initial(self.profile, self.config.start_fractions, well=self.well)
         z[POS["tgt_u"]] = self.sugar.enzymes.tgt
+        if self.immature_index is not None and self.knockout != "QTRT1":
+            # The pre-dose reference holds the original chains at balanced
+            # replacement, before any loading block. Use the same dilution
+            # as Context.tgt. The actual pulse growth and completion rates
+            # need not be stationary and take over from t = 0.
+            i = I["QTRT1"]
+            exit_h = self.program.intrinsic[i] + self.context.growth
+            immature = self.config.qtrt_delivery.initial_immature_u(
+                self.protein_u[i] * phase[2, i] * exit_h, exit_h
+            )
+            z[self.immature_index] = immature
+            z[POS["tgt_u"]] = self.context.tgt(immature)[2]
         z[POS["surface_slc35f2_u"]] = self.sugar.enzymes.carrier
         z[POS["surface_glut1_u"]] = self.context.amount("SLC2A1", self.frac_glc)
         z[POS["ldha_a4_u"]] = self.context.amount("LDHA", self.frac_a4) / 4.0
@@ -402,18 +435,17 @@ class Cell:
                 z[LOWER] = self.met.path.initial()
         return z
 
-    def assembly(self, totals, assembled, growth):
+    def assembly(self, totals, assembled, growth, immature_qtrt1_u=0.0):
         """Projected SC03 pairing and trafficking in U/h.
 
-        Free subunits are totals less bound chains. Each total is translated
+        Free subunits are accessible mature chains less bound chains. Each total is translated
         and retired once. Complex loss by the faster subunit leaves the
         other partner in the free fraction of its own total.
         """
         c = self.context
         tgt, slc, glut, tetramer = assembled
-        f1 = max(0.0, totals[I["QTRT1"]] * c.accessible_tgt - tgt)
-        f2 = max(0.0, totals[I["QTRT2"]] * c.accessible_tgt - tgt)
-        d_tgt = c.pairing * f1 * f2 - (self.tgt_loss + growth) * tgt
+        first, second = self.qtrt_chains(totals, tgt, immature_qtrt1_u)
+        d_tgt = c.pairing * first.free_u * second.free_u - (self.tgt_loss + growth) * tgt
         surfaces = np.array([slc, glut])
         unexposed = np.maximum(0.0, totals[self.surface_index] - surfaces)
         d_surface = self.delivery * unexposed - (self.k_surface + ENDOCYTOSIS_H + growth) * surfaces
@@ -446,7 +478,7 @@ class Cell:
 
     def rhs(self, t, x, inputs, *, expose=False):
         c, b = self.context, self.program
-        phase, mito, energy, z = _snapshot(x)
+        phase, mito, energy, z = self.snapshot(x)
         message, busy, protein = phase
         assembled = x[Q.stop : Q.stop + 4]
         pop = x[POS["population"]]
@@ -580,6 +612,13 @@ class Cell:
             decay=inputs.decay,
         )
         growth = expr.growth
+        # One chain enters Program.flux's total. Only its competence changes
+        # here. QTRT2 remains available immediately on chain completion.
+        immature = self.immature_qtrt1(x)
+        i = I["QTRT1"]
+        delivery = self.config.qtrt_delivery.flux(
+            immature, expr.complete_h[i] / c.copies_per_u, b.intrinsic[i] + growth
+        )
         tc = max(0.0, energy.cyt_atp)
         # No Q-kinase K_ATP known. Borrow the normalized cytosolic ATP
         # saturation used for translation and HK in this same preparation.
@@ -603,6 +642,8 @@ class Cell:
                 transcribe,
                 response,
                 q_response,
+                delivery,
+                dz[s.INDEX["released_guanine_pmol"]],
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -628,11 +669,13 @@ class Cell:
         full = 1.0 + (RATE_RATIO - 1.0) * fractions[:2]
         hn_rate = 0.5 * np.sum(self.pools[:2] * full / ((1.0 - share) * full + share))
         new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
-        du = self.assembly(totals, assembled, growth)
+        du = self.assembly(totals, assembled, growth, immature)
         if self.config.q_redistribution is not None:
             removal = self.config.q_redistribution.internalize(assembled[1], z, self.well.medium_ml)
             du = (du[0], du[1] - removal, du[2], du[3])
         out = np.empty(self.size)
+        if self.immature_index is not None:
+            out[self.immature_index] = delivery.immature_u_h
         if response is not None:
             out[ADAPTED] = response.change_h
         _expression(out, np.concatenate((expr.template, expr.engaged, expr.protein)))
@@ -687,7 +730,7 @@ class Cell:
         return out
 
     def observe(self, t, x, inputs):
-        phase, mt, energy, z = _snapshot(x)
+        phase, mt, energy, z = self.snapshot(x)
         roles = self.rhs(t, x, inputs, expose=True)
         expr, f = roles.expression, roles.energy.base
         pop = x[POS["population"]]
@@ -835,9 +878,10 @@ class Cell:
             extra["glutamine_error_pmol"] -= q
             extra["gln_carbon_error_pmol"] -= 5 * (q + g)
             extra["nitrogen_error_pmol"] -= 2 * q + g
-        qidx = [I["QTRT1"], I["QTRT2"]]
-        total_qtrt = self.protein_u[qidx] * phase[2, qidx] * self.context.accessible_tgt
-        qtrt_free = total_qtrt - a["tgt_u"]
+        first, second = self.qtrt_chains(
+            phase[2] * self.protein_u, a["tgt_u"], self.immature_qtrt1(x)
+        )
+        qtrt_free = first.raw_free_u, second.raw_free_u
         unassembled = (
             self.protein_u[I["LDHA"]] * phase[2, I["LDHA"]] * self.a4_eligible - 4 * a["ldha_a4_u"]
         )
@@ -905,6 +949,18 @@ class Cell:
             glucose_sensor=sensors[1],
             free_qtrt1_u=qtrt_free[0],
             free_qtrt2_u=qtrt_free[1],
+            immature_qtrt1_u=first.immature_u,
+            inaccessible_qtrt1_u=first.inaccessible_u,
+            inaccessible_qtrt2_u=second.inaccessible_u,
+            QTRT1_ready_u_h=roles.qtrt1_delivery.ready_u_h,
+            QTRT2_ready_u_h=expr.complete_h[I["QTRT2"]] / self.context.copies_per_u,
+            QTRT1_starts_h=expr.starts_h[I["QTRT1"]],
+            QTRT2_starts_h=expr.starts_h[I["QTRT2"]],
+            tgt_pairing_u_h=self.context.pairing * first.free_u * second.free_u,
+            tgt_loss_u_h=(self.tgt_loss + expr.growth) * a["tgt_u"],
+            catalytic_tgt_u=roles.enzyme.tgt,
+            exchange_pmol_h=roles.exchange_pmol_h,
+            exchange_u_h=roles.exchange_pmol_h / scale,
             active_qng1_u=roles.enzyme.qng1,
             ldha_a4_precursor_u=unassembled,
             adenine_error_fmol=adenine - e0[:6].sum(),
