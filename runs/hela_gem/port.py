@@ -12,7 +12,7 @@ import numpy as np
 from .clearance import Processing
 from .enzymes import Group, Catalog
 from .material import Boundary, Policy, Requests, CLIENTS
-from .network import BATH, J, NAMES, STORES
+from .network import BATH, J, NAMES, STORES, CHARGING
 from .supply import LIMITED, Supply
 from .units import AA, E, Q, H, MOLECULES_PER_FMOL as F
 
@@ -69,7 +69,7 @@ def request(solver, values):
         v[k] = array(solver.enzyme.names, v[k])
     v["medium_mm"] = array(BATH, v["medium_mm"])
     r = dict(v["request"])
-    for k in ("raw_aa", "aa", "retired", "returned"):
+    for k in ("raw_aa", "aa", "cyt_aa", "retired", "returned"):
         r[k] = array(AA, r[k])
     for k in ("message", "ribosomal", "retired_rna", "available_nmp"):
         r[k] = array("ACGU", r[k])
@@ -112,6 +112,7 @@ def budgets(solver, d, r):
         path_turnovers=float(gross[i]) if i < len(gross) else None,
         unsaturated_capacity=float(d.capacity[i]) if i < len(gross) else None,
         affected_request=name in r.requested_limits, binding=name in r.limiting,
+        fully_used=bool(use > 0. and abs(use-cap) < 1.e-7),
     ) for i, (name, use, cap) in enumerate(zip(names, used, offered, strict=True))}
 
 
@@ -123,7 +124,7 @@ def budget_rows(fixtures):
                        unused_fmol_h=row["available"] - row["cost"],
                        path_turnovers_fmol_h=row["path_turnovers"],
                        before_host_and_saturation_fmol_h=row["unsaturated_capacity"],
-                       affected_request=row["affected_request"], binding=row["binding"])
+                       affected_request=row["affected_request"], binding=row["binding"], fully_used=row["fully_used"])
 
 
 def fixture(solver, d, plan, r):
@@ -136,7 +137,7 @@ def fixture(solver, d, plan, r):
     inputs["medium_mm"] = mapping(BATH, d.medium_mm)
     inputs["active"] = mapping(solver.enzyme.names, d.active)
     inputs["capacity"] = mapping(solver.enzyme.names, d.capacity)
-    for key in ("raw_aa", "aa", "retired", "returned"):
+    for key in ("raw_aa", "aa", "cyt_aa", "retired", "returned"):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
     for key in ("pending", "committed", "cleared"):
         inputs["request"]["ups"][key] = mapping(AA, inputs["request"]["ups"][key])
@@ -161,6 +162,7 @@ def fixture(solver, d, plan, r):
         output=dict(
             live_ranges=solver.live_ranges(d, r) if plan.ranges else {},
             remaining_LAT1_capacity=r.spare_lat,
+            charged_cytosolic=mapping(AA, r.paths[CHARGING]),
             actual_incorporation=mapping(AA, r.made), actual_aa_s=r.made.sum() * F / H,
             exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
             amino_change_before_dilution=mapping(AA, r.pool_change),

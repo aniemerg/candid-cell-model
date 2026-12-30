@@ -11,6 +11,7 @@ import warnings
 import numpy as np
 from scipy.optimize import OptimizeWarning, linprog
 
+from .charging import Charging
 from .exchange import ASCT2
 from .material import (EXCHANGE, Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
                        JOBS, SUPPLY, NX, FEEDS)
@@ -174,6 +175,7 @@ class Supply:
         self.release_h[[Q, E]] = min(.05, policy.buffer_h)
         self.net = n = network()
         self.asct = ASCT2(n)
+        self.charging = Charging(e, policy)
         self.carrier_columns, self.carriers, self.km = [], [], []
         self.substrate = []
         self.lat, self.donors = [], []
@@ -264,6 +266,8 @@ class Supply:
         # Every de novo nucleotide here requires one RPIA turnover.
         self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
         self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
+        self.activity[self.charging.sites] *= policy.synthetase_activity
+        self.activity[e.i["LARS1"]] *= policy.lars_activity
         self.activity[e.i["NNT"]] *= policy.nnt_activity
         self.activity[e.i["FASN"]] *= policy.fasn_activity
         self.activity[e.i["GCL"]] *= policy.gcl_activity
@@ -299,7 +303,7 @@ class Supply:
         base[ASP] += d.aspartate
         caps = np.minimum(d.capacity * self.activity, self.group_bound)
         b[self.asct.columns, EXCHANGE] = self.asct.rates(d, free, caps[e.i["SLC1A5"]])
-        change = n.aa @ b
+        change = n.nonprotein @ b
         change[:, PROTEIN] -= req.aa
         # Host transport and oxidation already used these sites. The
         # remaining system-A capacity is shared by other substrates.
@@ -374,6 +378,7 @@ class Supply:
             k = np.searchsorted(self.carrier_columns, j)
             inside = free[n.product[j]] / d.whole_pl
             sat[k] = max(0., c[k] - inside) / (self.km[k] + c[k] + inside)
+        self.charging.limit(caps, free, d)
         enzyme_cost = self.site_debit @ b
         # Two elongation GTP turnovers per residue, regenerated through
         # NME at the expense of the two ALREADY charged host ATP-to-ADP
@@ -594,8 +599,8 @@ class Supply:
         q_in = d.gln_transport + n.q_in @ flux
         # Carbon skeleton from amide transfer returns as glutamate. LAT
         # counterflow is a medium exchange and never an amide transfer.
-        amide = (n.q_in - n.aa[Q]) @ flux
-        glu_other = d.glu_boundary + amide - n.aa[E] @ flux
+        amide = (n.q_in - n.nonprotein[Q]) @ flux
+        glu_other = d.glu_boundary + amide - n.nonprotein[E] @ flux
         flux[J["SNAT_Q"]] = max(d.gln_transport, 0.)
         flux[J["Q_efflux"]] = max(-d.gln_transport, 0.)
         flux[J["GLS"]] = d.gls

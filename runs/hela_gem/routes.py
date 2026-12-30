@@ -55,6 +55,13 @@ ASCT = dict( AQ=5603, AS=5604, AN=5612, AT=5614,
              TA=5783, TQ=5784, TS=5785, TN=5793 )
 PAIRS = {"ASCT_" + name: (step,) for name, step in ASCT.items()}
 
+# All 20 cytosolic aminoacyl-tRNA synthetases. Match actual substrates
+# and products. The label on MAR05145 mentions Ala but the species are
+# Phe, tRNA(phe) and phenylalanyl-tRNA(phe). MAR05144 is a distinct
+# formyl transfer and is not an aminoacylation.
+CHARGING = {f"charge_{k}": (i,) for k, i in zip(
+    "YARNDCQEGHILKMFPSTWV", (*range(5130,5144), *range(5145,5151)), strict=True)}
+
 # Fast equilibrium in the host between cytosolic and matrix Gln/Glu.
 # These are measurements of existing boundary fluxes, never extra pathways.
 HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,)}
@@ -112,9 +119,9 @@ GLUTATHIONE = {"GSH_make": (4324, 4326), "GSH_exit": (2382,)}
 # at one more ATP equivalent. See the accounting in network.py.
 SALVAGE = {"reuseA": (-4002,), "reuseC": (-4024, -4028),
            "reuseG": (-4020, -4016), "reuseU": (-4008, -4006)}
-PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **GLUTATHIONE, **SALVAGE, **ONE_C, **PAIRS, **HOST}
-# Hydrolyze cytosolic PPi in the selected paths. Translation PPi remains
-# implicit in the four high-energy phosphate equivalents used by the host.
+PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **GLUTATHIONE, **SALVAGE, **ONE_C, **PAIRS, **CHARGING, **HOST}
+# One PPA1 pool hydrolyzes cytosolic PPi, including at aminoacylation.
+# The four equivalents charged by the host include activation to AMP.
 PPASE = 3977
 
 

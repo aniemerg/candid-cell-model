@@ -9,7 +9,7 @@ from .adapter import LEDGER
 from .clearance import AA_PER_ATP, UB_PER_CHAIN
 from .material import DNA_PER_BIRTH
 from .port import fixture, mapping
-from .network import EXT, J, R, D, PC, REUSE, STORES, GSH, NR
+from .network import EXT, J, R, D, PC, REUSE, STORES, GSH, NR, CHARGING
 from .units import AA, H, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
 
@@ -67,7 +67,7 @@ def measure(adapter, sample):
     # The host Q and E identity already includes mortality. For an
     # independent 20-residue check reconstruct formation by S @ path
     # extents, plus existing mitochondrial oxidation and residual transfer.
-    supply = n.aa @ paths
+    supply = n.nonprotein @ paths
     # Host GLS is mitochondrial. Free glutamate is a shared fast pool.
     deamination = z["ammonium_pmol"] - z["GLS_pmol"]
     supply[E] += paths[J["GLS"]] - z["aspartate_out_pmol"] - deamination - b["unassigned_glu_pmol"]
@@ -111,6 +111,8 @@ def measure(adapter, sample):
         precursor_error_pmol=float(np.max(np.abs(precursor))),
         min_precursor_fmol=min(d.stocks),
         residue_error_pmol=float(np.max(np.abs(aa_error))),
+        mt_incorporation_error_pmol=float(np.max(np.abs(
+            x[y.made] - paths[CHARGING] - (made-paths[CHARGING].sum())*a.composition.mt[0]))),
         incorporation_error_pmol=made - b["host_aa_pmol"],
         glutamine_exchange_error_pmol=n.q_in @ paths - z["glutamine_in_pmol"],
         gls_error_pmol=paths[J["GLS"]] - z["GLS_pmol"],
@@ -168,6 +170,8 @@ def measure(adapter, sample):
         rna_factor=res.transcription, renewal_factor=res.renewal, repair_factor=res.repair,
         requested_limits="|".join(res.requested_limits),
         reserve_O2_fmol=c.snapshot(x)[2].reserve_oxygen_equivalent,
+        charged_cyt_pmol=paths[CHARGING].sum(), mitochondrial_incorporation_pmol=made-paths[CHARGING].sum(),
+        cytosolic_aa_s=res.paths[CHARGING].sum()*F/H, charged_L_fmol_h=res.paths[J["charge_L"]],
         active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
         recycled_pmol=rec.sum(), unrecovered_pmol=released.sum() - rec.sum(),
         liberated_pmol=released.sum(), ups_committed_pmol=x[y.committed].sum(),
@@ -215,6 +219,7 @@ def measure(adapter, sample):
             free_fmol=d.pools[i], uptake_fmol_h=res.gln_in if k == "Q" else res.exchange[EXT[k]],
             incorporation_fmol_h=res.made[i], returned_fmol_h=d.request.returned[i],
             uptake_pmol=z["glutamine_in_pmol"] if k == "Q" else gross_in[EXT[k]],
+            charged_cyt_pmol=paths[CHARGING[i]], mitochondrial_pmol=x[y.made][i]-paths[CHARGING[i]],
             incorporated_pmol=x[y.made][i], retired_pmol=x[y.lost][i],
             pending_fmol=ups.pending[i], ups_committed_pmol=x[y.committed][i],
             ups_cleared_pmol=x[y.cleared][i], liberated_pmol=released[i], pending_error_pmol=pending_errors[i],

@@ -8,7 +8,7 @@ import numpy as np
 
 from .clearance import Processing
 from .kinetics import SCENARIOS
-from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, REUSE, STORES, NR,
+from .network import (BATH, DRY_PG, J, NAMES, NA, PC, CHARGING, R, REUSE, STORES, NR,
                       CTP, PCHO, CDP_CHO, CHO, GSH, RNA_STORE, DNA_STORE)
 from .units import AA, INDEX, DATA, MOLECULES_PER_FMOL as F
 
@@ -74,6 +74,9 @@ class Policy:
     proteasome_activity: float = 1.
     uba1_activity: float = 1.
     lat_activity: float = 1.0
+    lars_assay: str = "rapid"
+    lars_activity: float = 1.
+    synthetase_activity: float = 1.
     asct_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
@@ -112,6 +115,8 @@ class Policy:
     reassign_glu: float = 0.25
 
     def __post_init__(self):
+        if self.lars_assay not in ("rapid", "slow"):
+            raise ValueError("Unknown LARS1 assay")
         if self.pc_source not in ("protein", "cell", "geometry"):
             raise ValueError("Unknown PC estimate")
         if self.kinetics not in SCENARIOS:
@@ -233,6 +238,7 @@ class Requests:
     # fmol of residues or incorporated nucleotides per living cell per h
     raw_aa: np.ndarray
     aa: np.ndarray             # after existing ATP and Gln/Glu saturation
+    cyt_aa: np.ndarray         # cytosolic subset of aa for tRNA charging
     retired: np.ndarray        # before recovery, never includes growth
     returned: np.ndarray
     processing: float          # assigned proteasome ATP, fmol/cell/h
@@ -279,6 +285,7 @@ class Requests:
         b = np.zeros((len(NAMES), NX))
         b[:NA, :NA] = np.eye(NA)
         b[J["rA"]] = rna[0]
+        b[CHARGING, PROTEIN] = self.cyt_aa
         b[FEEDS, np.arange(SUPPLY.start, NX)] = 1.
         b[PC, BIRTH] = self.membrane
         b[PC, REPAIR] = self.repair
@@ -371,7 +378,8 @@ class Structure:
 
     def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
                  other_rna, membrane, policy, message, decay, ups):
-        raw = composition.request(speed, growth)
+        cyt, matrix = composition.request(speed, growth)
+        raw = cyt + matrix
         lost = composition.degradation(protein, mt)
         # Remove all intrinsic losses immediately from active protein.
         # Only the non-UPS fraction and products already processed are
@@ -395,7 +403,7 @@ class Structure:
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
         repair = max(0., policy.pc_loss_h * membrane + 0.5 * (self.pc - membrane))
-        return Requests(raw, raw * availability, lost, available * policy.recycling,
+        return Requests(raw, raw * availability, cyt * availability, lost, available * policy.recycling,
                         ups.processing, ups.tagging, birth, retired, stock,
                         msg, rrna, rna_loss, rna_loss * policy.rna_recycling, policy.formate_share,
                         self.other * potential, extra, DNA_PER_BIRTH * potential,

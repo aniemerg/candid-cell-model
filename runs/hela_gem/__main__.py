@@ -47,6 +47,9 @@ def main():
                         help="allow exploratory alanine, asparagine and proline exchange")
     parser.add_argument("--selection", choices=("economy", "spare_gln"))
     parser.add_argument("--asct-activity", type=float, help="ASCT2 activity multiplier")
+    parser.add_argument("--lars-assay", choices=("rapid","slow"))
+    parser.add_argument("--lars-activity", type=float, help="LARS1 competent fraction multiplier")
+    parser.add_argument("--synthetase-activity", type=float, help="all cytosolic aaRS activities")
     parser.add_argument("--lat-activity", type=float)
     parser.add_argument("--pool-source", choices=("low", "s3"))
     parser.add_argument("--detail", action="store_true", help="full material ledger at each sample")
@@ -65,7 +68,8 @@ def main():
               "proteasome_fraction", "proteasome_activity", "uba1_activity",
               "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity",
               "additional_donors", "pc_source", "pc_loss_h", "reserve_scale", "nnt_activity",
-              "lipogenesis", "fasn_activity", "gsh_fmol", "gsh_efflux_h", "gcl_activity")
+              "lipogenesis", "fasn_activity", "gsh_fmol", "gsh_efflux_h", "gcl_activity", "lars_assay",
+              "lars_activity", "synthetase_activity")
     config = {k: getattr(v, k) for k in fields if getattr(v, k) is not None}
     options = dict(interval=v.interval, rtol=v.rtol, ranges=not v.no_ranges)
     well = dict(cells=v.cells if v.cells is not None else 50000.,

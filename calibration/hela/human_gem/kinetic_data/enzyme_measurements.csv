@@ -31,3 +31,7 @@ GCLC/GCLM,MAR04324,forward,human GCL with excess modifier,cysteine,specific acti
 GCLC/GCLM,MAR04324,forward,human GCL with excess modifier,glutamate,specific activity,1.21,umol/min/mg,0.061,2.0870,0.46,0.08,,8,Per 103.49 kDa heterodimer assumed,doi:10.1021/bi200708w Table 2
 GCLC/GCLM,MAR04324,forward,human GCL with excess modifier,ATP,specific activity,2.38,umol/min/mg,0.260,4.1051,0.44,0.08,,8,Per 103.49 kDa heterodimer assumed. Substrate inhibition at excess ATP,doi:10.1021/bi200708w Table 2
 GSS,MAR04326,forward,human WT enzyme with gamma-glutamyl-aminobutyrate,glycine,kcat,15.68,s^-1,0.07,15.68,0.58,0.07,,,ATP affinity about 0.025 mM. Transfer from analogue replacing gamma-glutamylcysteine,PMID 21771585 Tables 2 and 3
+LARS1,MAR05141,forward,recombinant human cytosolic LeuRS expressed in E. coli,leucine,kcat,2.69,s^-1,0.03,2.69,0.00297,0.00007,,,Cognate tRNA aminoacylation,Chen et al. doi:10.1093/nar/gkq763 Table 2
+LARS1,MAR05141,forward,recombinant human cytosolic LeuRS expressed in E. coli,ATP,kcat,2.37,s^-1,0.03,2.37,0.1121,0.0021,,,Cognate tRNA aminoacylation,Chen et al. doi:10.1093/nar/gkq763 Table 2
+LARS1,MAR05141,forward,baculovirus-expressed human cytosolic LeuRS,leucine,kcat,0.30,s^-1,0.04,0.30,0.0075,0.0002,,,Alternative product preparation and tRNA context,Chen et al. doi:10.1093/nar/gkq763 Table 2
+LARS1,MAR05141,forward,baculovirus-expressed human cytosolic LeuRS,ATP,kcat,0.27,s^-1,0.01,0.27,0.773,0.070,,,Alternative product preparation and tRNA context,Chen et al. doi:10.1093/nar/gkq763 Table 2

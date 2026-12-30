@@ -123,7 +123,7 @@ class Composition:
     def request(self, speed, requested_growth):
         """Gross incorporation requested by both translators, fmol/cell/h."""
         mt = self.mt_count * (self.mt_loss + requested_growth)
-        return (speed * self.budget) @ self.new + mt * self.mt[0]
+        return (speed * self.budget) @ self.new, mt * self.mt[0]
 
     def degradation(self, protein, mito):
         """Only chains actually retired, before the chosen recovery fraction."""

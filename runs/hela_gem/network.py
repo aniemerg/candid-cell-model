@@ -26,6 +26,7 @@ NA = len(routes.AMINO)
 R = slice(NA, NA + 4)
 D = slice(R.stop, R.stop + 4)
 PC = J["PC"]
+CHARGING = np.array([J["charge_" + k] for k in AA])
 REUSE = slice(J["reuseA"], J["reuseU"] + 1)
 # Structural A is charged at incorporation. The host retains the only
 # dynamic ATP/ADP/AMP pool. The other products have finite inventories.
@@ -52,7 +53,7 @@ def formula(molecule):
 
     Each Human-GEM acyl R represents C15H31 here (16:0 minus carbonyl).
     The final PC-LD pool is thus one C40H80NO8P equivalent. Keep
-    the distinct R on the catalytic ACP anchor as a conserved moiety.
+    the distinct R on the catalytic ACP or tRNA as a conserved moiety.
     """
     result = {"charge": molecule["charge"]}
     raw = molecule["formula"]
@@ -60,7 +61,9 @@ def formula(molecule):
         raise ValueError(f"Missing or unsupported formula {raw}")
     for name, number in re.findall(r"([A-Z][a-z]?)(\d*)", raw):
         amount = int(number or 1)
-        if name == "R" and "[ACP]" not in molecule["name"] and molecule["name"] != "HMA":
+        carrier = ("[ACP]" in molecule["name"] or molecule["name"] == "HMA"
+                   or "tRNA" in molecule["name"])
+        if name == "R" and not carrier:
             result["C"] = result.get("C", 0) + 15 * amount
             result["H"] = result.get("H", 0) + 31 * amount
         else:
@@ -116,6 +119,13 @@ class Network:
                 raise ValueError(f"Unbalanced {self.elements[i]} in {names[j]}")
         self.stores = np.array([self.row(k + "[c]") for k in STORES])
         self.aa = np.array([self.row(name + "[c]") for name in AMINO_NAMES.values()])
+        # The host consumes one amino acid and charges ATP to AMP for
+        # each residue. Keep the signed columns, but avoid a second pool
+        # debit when adding nonprotein sources to gross incorporation.
+        if not np.array_equal(self.aa[:, CHARGING], -np.eye(len(AA))):
+            raise ValueError("Unexpected aminoacylation substrate")
+        self.nonprotein = self.aa.copy()
+        self.nonprotein[:, CHARGING] = 0
         self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
         self.q_in = -self.row("glutamine[e]")
         self.g6p = -self.row("glucose-6-phosphate[c]")
@@ -145,6 +155,9 @@ class Network:
         # is the AK byproduct, the other is the RNA precursor with one
         # further activation due. Two equivalents in total, no free AMP.
         released_amp[J["reuseA"]] += 1
+        if not (np.all(released_amp[CHARGING] == 1.) and np.all(self.row("ATP[c]")[CHARGING] == -1.)):
+            raise ValueError("Unexpected aminoacylation energy")
+        released_amp[CHARGING] = 0.  # the one AMP already made by host translation
         self.amp_release = released_amp
         self.cyt_cost = self.row("ADP[c]") + 2 * released_amp
         self.cyt_cost[J["rA"]] += 2
@@ -177,6 +190,21 @@ class Network:
         expected[[J["serine_C1"], J["formate_C1"]]] = 1.
         if not np.array_equal(self.formyl, expected):
             raise ValueError("Unbalanced formyl transfer")
+        # Ribosomes use the charged form and return the same uncharged
+        # tRNA immediately on this hour scale. No tRNA is consumed net.
+        trna = {name[:-3] for name in self.keys if "tRNA" in name}
+        for charged in (False, True):
+            labels = [k for k in trna if k.startswith("tRNA") != charged]
+            by_family = sorted(labels, key=lambda k:k[-5:])
+            pair = np.array([self.row(k + "[c]") for k in by_family])
+            if pair.shape != (len(AA), len(NAMES)) or np.any(abs(pair).sum(axis=0)[CHARGING] != 1):
+                raise ValueError("Each synthetase must charge one tRNA")
+            if not charged:
+                before = by_family
+                used = pair
+            elif [k[-5:] for k in by_family] != [k[-5:] for k in before] or np.any(pair + used):
+                raise ValueError("tRNA family differs during charging")
+        ends.update(trna)
         unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i])
                       and n[:-3] not in ends and n != "10-formyl-THF[c]"]
         if unexpected:

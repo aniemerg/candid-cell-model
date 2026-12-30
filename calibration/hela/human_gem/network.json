@@ -676,6 +676,12 @@
       "formula": "C2H5NO2",
       "name": "glycine"
     },
+    "MAM02006c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C2H5NOR",
+      "name": "glycyl-tRNA(gly)"
+    },
     "MAM02016c": {
       "charge": -2.0,
       "compartment": "c",
@@ -784,6 +790,36 @@
       "formula": "C6H13NO2",
       "name": "isoleucine"
     },
+    "MAM02335c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NOR",
+      "name": "L-alanyl-tRNA(ala)"
+    },
+    "MAM02340c": {
+      "charge": 2.0,
+      "compartment": "c",
+      "formula": "C6H15N4OR",
+      "name": "L-arginyl-tRNA(arg)"
+    },
+    "MAM02341c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C4H8N2O2R",
+      "name": "L-asparaginyl-tRNA(asn)"
+    },
+    "MAM02342c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C4H6NO3R",
+      "name": "L-aspartyl-tRNA(asp)"
+    },
+    "MAM02351c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NOSR",
+      "name": "L-cysteinyl-tRNA(cys)"
+    },
     "MAM02360c": {
       "charge": 0.0,
       "compartment": "c",
@@ -802,11 +838,95 @@
       "formula": "C5H9NO3",
       "name": "L-glutamate 5-semialdehyde"
     },
+    "MAM02376c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H10N2O2R",
+      "name": "L-glutaminyl-tRNA(gln)"
+    },
+    "MAM02377c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H8NO3R",
+      "name": "L-glutamyl-tRNA(glu)"
+    },
+    "MAM02380c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H9N3OR",
+      "name": "L-histidyl-tRNA(his)"
+    },
     "MAM02393m": {
       "charge": 0.0,
       "compartment": "m",
       "formula": "C8H15NOS2",
       "name": "lipoamide"
+    },
+    "MAM02401c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H13NOR",
+      "name": "L-isoleucyl-tRNA(ile)"
+    },
+    "MAM02404c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H13NOR",
+      "name": "L-leucyl-tRNA(leu)"
+    },
+    "MAM02405c": {
+      "charge": 2.0,
+      "compartment": "c",
+      "formula": "C6H15N2OR",
+      "name": "L-lysyl-tRNA(lys)"
+    },
+    "MAM02408c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H11NOSR",
+      "name": "L-methionyl-tRNA(met)"
+    },
+    "MAM02412c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C9H11NOR",
+      "name": "L-phenylalanyl-tRNA(phe)"
+    },
+    "MAM02415c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H9NOR",
+      "name": "L-prolyl-tRNA(pro)"
+    },
+    "MAM02416c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NO2R",
+      "name": "L-seryl-tRNA(ser)"
+    },
+    "MAM02419c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C4H9NO2R",
+      "name": "L-threonyl-tRNA(thr)"
+    },
+    "MAM02420c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C11H12N2OR",
+      "name": "L-tryptophanyl-tRNA(trp)"
+    },
+    "MAM02421c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C9H11NO2R",
+      "name": "L-tyrosyl-tRNA(tyr)"
+    },
+    "MAM02423c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H11NOR",
+      "name": "L-valyl-tRNA(val)"
     },
     "MAM02426c": {
       "charge": 1.0,
@@ -1149,6 +1269,126 @@
       "compartment": "e",
       "formula": "C4H9NO3",
       "name": "threonine"
+    },
+    "MAM03063c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ala)"
+    },
+    "MAM03064c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(arg)"
+    },
+    "MAM03065c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(asn)"
+    },
+    "MAM03066c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(asp)"
+    },
+    "MAM03067c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(cys)"
+    },
+    "MAM03068c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(gln)"
+    },
+    "MAM03069c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(glu)"
+    },
+    "MAM03070c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(gly)"
+    },
+    "MAM03071c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(his)"
+    },
+    "MAM03072c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ile)"
+    },
+    "MAM03073c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(leu)"
+    },
+    "MAM03074c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(lys)"
+    },
+    "MAM03075c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(met)"
+    },
+    "MAM03076c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(phe)"
+    },
+    "MAM03077c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(pro)"
+    },
+    "MAM03078c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ser)"
+    },
+    "MAM03079c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(thr)"
+    },
+    "MAM03080c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(trp)"
+    },
+    "MAM03081c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(tyr)"
+    },
+    "MAM03082c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(val)"
     },
     "MAM03089c": {
       "charge": 0.0,
@@ -2957,6 +3197,306 @@
         "MAM02770m": -1.0
       },
       "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR05130": {
+      "gpr": "ENSG00000134684",
+      "lb": 0.0,
+      "name": "L-Tyrosine:tRNA(Tyr) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02421c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03081c": -1.0,
+        "MAM03101c": -1.0
+      },
+      "symbols": "YARS1",
+      "ub": 1000.0
+    },
+    "MAR05131": {
+      "gpr": "ENSG00000090861",
+      "lb": 0.0,
+      "name": "L-Alanine:tRNA(Ala) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02335c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03063c": -1.0
+      },
+      "symbols": "AARS1",
+      "ub": 1000.0
+    },
+    "MAR05132": {
+      "gpr": "ENSG00000113643",
+      "lb": 0.0,
+      "name": "L-Arginine:tRNA(Arg) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01365c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02340c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03064c": -1.0
+      },
+      "symbols": "RARS1",
+      "ub": 1000.0
+    },
+    "MAR05133": {
+      "gpr": "ENSG00000134440",
+      "lb": 0.0,
+      "name": "L-Asparagine:tRNA(Asn) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01369c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02341c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03065c": -1.0
+      },
+      "symbols": "NARS1",
+      "ub": 1000.0
+    },
+    "MAR05134": {
+      "gpr": "ENSG00000115866",
+      "lb": 0.0,
+      "name": "L-Aspartate:tRNA(Asp) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01370c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02342c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03066c": -1.0
+      },
+      "symbols": "DARS1",
+      "ub": 1000.0
+    },
+    "MAR05135": {
+      "gpr": "ENSG00000110619",
+      "lb": 0.0,
+      "name": "L-Cysteine:tRNA(Cys) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01628c": -1.0,
+        "MAM02351c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03067c": -1.0
+      },
+      "symbols": "CARS1",
+      "ub": 1000.0
+    },
+    "MAR05136": {
+      "gpr": "ENSG00000172053",
+      "lb": 0.0,
+      "name": "L-Glutamine:tRNA(Gln) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01975c": -1.0,
+        "MAM02376c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03068c": -1.0
+      },
+      "symbols": "QARS1",
+      "ub": 1000.0
+    },
+    "MAR05137": {
+      "gpr": "ENSG00000136628",
+      "lb": 0.0,
+      "name": "L-glutamate:tRNA(Glu) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": -1.0,
+        "MAM02377c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03069c": -1.0
+      },
+      "symbols": "EPRS1",
+      "ub": 1000.0
+    },
+    "MAR05138": {
+      "gpr": "ENSG00000106105",
+      "lb": 0.0,
+      "name": "glycine:tRNA(Gly) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01986c": -1.0,
+        "MAM02006c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03070c": -1.0
+      },
+      "symbols": "GARS1",
+      "ub": 1000.0
+    },
+    "MAR05139": {
+      "gpr": "ENSG00000170445",
+      "lb": 0.0,
+      "name": "L-Histidine:tRNA(His) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02125c": -1.0,
+        "MAM02380c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03071c": -1.0
+      },
+      "symbols": "HARS1",
+      "ub": 1000.0
+    },
+    "MAR05140": {
+      "gpr": "ENSG00000196305",
+      "lb": 0.0,
+      "name": "L-Isoleucine:tRNA(Ile) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02184c": -1.0,
+        "MAM02401c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03072c": -1.0
+      },
+      "symbols": "IARS1",
+      "ub": 1000.0
+    },
+    "MAR05141": {
+      "gpr": "ENSG00000133706",
+      "lb": 0.0,
+      "name": "L-Leucine:tRNA(Leu) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02360c": -1.0,
+        "MAM02404c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03073c": -1.0
+      },
+      "symbols": "LARS1",
+      "ub": 1000.0
+    },
+    "MAR05142": {
+      "gpr": "ENSG00000065427",
+      "lb": 0.0,
+      "name": "L-lysine:tRNALys ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02405c": 1.0,
+        "MAM02426c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03074c": -1.0
+      },
+      "symbols": "KARS1",
+      "ub": 1000.0
+    },
+    "MAR05143": {
+      "gpr": "ENSG00000166986",
+      "lb": 0.0,
+      "name": "L-Methionine:tRNAMet ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02408c": 1.0,
+        "MAM02471c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03075c": -1.0
+      },
+      "symbols": "MARS1",
+      "ub": 1000.0
+    },
+    "MAR05145": {
+      "gpr": "ENSG00000116120 and ENSG00000179115",
+      "lb": 0.0,
+      "name": "L-Phenylalanine:tRNA(Ala) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02412c": 1.0,
+        "MAM02724c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03076c": -1.0
+      },
+      "symbols": "FARSB and FARSA",
+      "ub": 1000.0
+    },
+    "MAR05146": {
+      "gpr": "ENSG00000136628",
+      "lb": 0.0,
+      "name": "L-proline:tRNA(Pro) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02415c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02770c": -1.0,
+        "MAM03077c": -1.0
+      },
+      "symbols": "EPRS1",
+      "ub": 1000.0
+    },
+    "MAR05147": {
+      "gpr": "ENSG00000031698",
+      "lb": 0.0,
+      "name": "L-Serine:tRNA(Ser) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02416c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02896c": -1.0,
+        "MAM03078c": -1.0
+      },
+      "symbols": "SARS1",
+      "ub": 1000.0
+    },
+    "MAR05148": {
+      "gpr": "ENSG00000113407",
+      "lb": 0.0,
+      "name": "L-Threonine:tRNA(Thr) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02419c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02993c": -1.0,
+        "MAM03079c": -1.0
+      },
+      "symbols": "TARS1",
+      "ub": 1000.0
+    },
+    "MAR05149": {
+      "gpr": "ENSG00000140105",
+      "lb": 0.0,
+      "name": "L-Tryptophan -tRNA(Trp) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02420c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03080c": -1.0,
+        "MAM03089c": -1.0
+      },
+      "symbols": "WARS1",
+      "ub": 1000.0
+    },
+    "MAR05150": {
+      "gpr": "ENSG00000204394",
+      "lb": 0.0,
+      "name": "L-Valine:tRNAVal ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02423c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03082c": -1.0,
+        "MAM03135c": -1.0
+      },
+      "symbols": "VARS1",
       "ub": 1000.0
     },
     "MAR05305": {

@@ -16,6 +16,7 @@ from runs.hela_gem.units import DATA
 
 COLUMNS = (
     "time_h", "cells", "growth_h", "protein_pg", "translation_aa_s", "requested_aa_s",
+    "charged_cyt_pmol", "charged_L_fmol_h", "mitochondrial_incorporation_pmol",
     "pre_gem_aa_s", "gem_factor", "synthesis_pg_h", "degradation_pg_h", "leucine_mM",
     "leucine_free_fmol", "leucine_in_fmol_h", "glucose_mM", "glutamine_mM", "medium_lactate_mM",
     "cyt_atp_fmol", "energy_charge", "incorporated_pmol", "recycled_pmol", "leucine_in_pmol",
@@ -104,6 +105,8 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("PC_from_protein", replace(policy, pc_source="protein"), interval, rtol),
         ("PC_from_area", replace(policy, pc_source="geometry"), interval, rtol),
         ("optical_glutathione", replace(policy, gsh_fmol=4.6*2.425), interval, rtol),
+        ("half_LARS1", replace(policy, lars_activity=.5), interval, rtol),
+        ("slow_LARS1_assay", replace(policy, lars_assay="slow"), interval, rtol),
         ("no_GSH_export", replace(policy, gsh_efflux_h=0.), interval, rtol),
         ("no_ASCT2", replace(policy, asct_activity=0.), interval, rtol),
         ("limited_ASCT2", replace(policy, asct_activity=.2), interval, rtol),
@@ -171,6 +174,7 @@ def challenges(out, *, policy, interval, rtol, report):
         ("no_choline", {}, dict(Cho=0.), {}),
         ("no_serine_or_glycine", {}, dict(S=0., G=0.), {}),
         ("no_leucine_no_UPS", dict(proteasome_activity=0.), dict(L=0.), {}),
+        ("half_LARS1", dict(lars_activity=.5), {}, {}),
         ("LAT1_off", dict(lat_activity=0.), {}, {}),
         ("NNT_off", dict(nnt_activity=0.), {}, {}),
         ("NNT_off_proline", dict(nnt_activity=0.), dict(P=.3), {}),

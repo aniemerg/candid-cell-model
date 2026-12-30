@@ -21,7 +21,7 @@ from .units import MOLECULES_PER_FMOL
 GROUP = {
     **{abs(i): "PDC" for i in routes.PDC},
     **{i: "FASN" for i in routes.FASN},
-    4139: "MDH1", 4324: "GCL",
+    4139: "MDH1", 4324: "GCL", 5145: "FARS",
     **{i: "LAT1" for i in routes.LAT.values()},
     **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
@@ -44,7 +44,7 @@ GROUP = {
 PDC_SUBUNITS = {"PDHA1": 96, "PDHB": 96, "DLAT": 48, "PDHX": 12, "DLD": 24}
 PDC_RULE = {8746: ("PDHA1", "PDHB"), 20069: ("PDHA1", "PDHB", "DLAT"),
             6412: ("PDHX", "DLAT"), 6409: ("DLD",)}
-COMPLEX = {"GCL": ("GCLC","GCLM"), "PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
+COMPLEX = {"FARS": ("FARSA","FARSB"), "GCL": ("GCLC","GCLM"), "PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
 ALTERNATIVES = {
     "LAT3": ("SLC43A1",), "CAT": ("SLC7A1",), "EAAT": ("SLC1A3",),
     "SNAT": ("SLC38A1", "SLC38A2"), "CTL": ("SLC44A1", "SLC44A2"),
@@ -87,7 +87,7 @@ class Catalog:
 class Enzymes(Catalog):
     """Compute all active site amounts by one sparse map from the host."""
 
-    def __init__(self, program, kinetics="mixed"):
+    def __init__(self, program, kinetics="mixed", lars_assay="rapid"):
         from .residues import site_members
 
         gem = network()
@@ -141,6 +141,10 @@ class Enzymes(Catalog):
                 self.special[name] = (k, rows)
             coeff.append(rows.sum(axis=0))
             kcat = turnovers(name, genes, kinetics)
+            if name == "LARS1":
+                # Per competent polypeptide. Aminoacylation of tRNA,
+                # doi:10.1093/nar/gkq763, Table 2. See charging.py.
+                kcat = (.30 if lars_assay == "slow" else 2.69,)
             rates.append(np.array(kcat) @ rows)
             logic = "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
             groups.append(Group(
@@ -155,7 +159,13 @@ class Enzymes(Catalog):
         live = np.maximum(protein, 0.0) * activity
         sites = self.weights @ live
         per_second = self.rate_weights @ live
-        for name in ("MPC", "GCL"):
+        # The LARS1 reference is an upper envelope across all measured
+        # chains. Partial competence is a separate activity sensitivity.
+        i = self.i["LARS1"]
+        sites[i] /= ACTIVE_FRACTION
+        per_second[i] /= ACTIVE_FRACTION
+        # A (FARSA/FARSB)2 tetramer supplies two nominal charging sites.
+        for name in ("MPC", "GCL", "FARS"):
             i, rows = self.special[name]
             sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
             per_second[i] = sites[i] * self.groups[i].turnover_s[0]

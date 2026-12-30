@@ -26,6 +26,10 @@ def catalogue(n, e, extents):
     for i, (rid, info) in enumerate(n.reactions.items()):
         g = group.get(rid)
         owner = host.get(rid, "GEM")
+        if rid == "MAR02382":
+            owner = "GEM effective glutathione export"
+        if any(name.startswith("charge_") and n.paths[i, j] for j,name in enumerate(NAMES)) and rid != "MAR03977":
+            owner = "GEM capacity and host translation debit"
         if rid == "MAR09737":
             owner = "GEM overflow"
         if rid == "MAR04002":
@@ -71,6 +75,8 @@ def capacities(a, d):
                    baseline_chains="|".join(f"{v:.6g}" for v in g.copies),
                    turnover_s_inv="|".join(f"{v:g}" for v in g.turnover_s),
                    active_at_8h=d["active"][g.family], gross_capacity_fmol_h=d["capacity"][g.family])
+        if g.family == "LARS1":
+            row.update(assumed_competent_fraction=1.)
         if g.family == "PDC":
             row.update(turnover_s_inv=600., capacity_rule="per fully assembled PDC",
                        assumed_competent_fraction=1.)

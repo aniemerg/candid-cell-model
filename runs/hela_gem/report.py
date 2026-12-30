@@ -95,7 +95,9 @@ def summarize(rows, errors=()):
             "glutamine_in_pmol", "lactate_out_pmol", "new_protein_pg", "lost_protein_pg",
             "incorporated_pmol", "recycled_pmol", "leucine_in_pmol", "atp_protein_pmol",
             "atp_background_pmol", "atp_paths_pmol", "atp_made_pmol", "atp_processing_pmol",
-            "atp_tagging_pmol", "oxygen_pmol", "rna_pmol", "reused_rna_pmol", "dna_pmol", "pc_pmol")
+            "atp_tagging_pmol", "oxygen_pmol", "rna_pmol", "reused_rna_pmol", "dna_pmol", "pc_pmol", "FA_made_pmol",
+            "FA_imported_pmol", "GSH_fmol", "GSH_made_pmol", "GSH_exported_pmol",
+            "charged_cyt_pmol", "mitochondrial_incorporation_pmol", "ups_pending_fmol")
     ans = {k: z[k] for k in keys if k in z}
     if errors:
         ans["max_abs_balance_residuals"] = {
@@ -167,7 +169,7 @@ def matched(out, *, policy=Policy(), interval=2., rtol=2e-7, cells=50000., volum
     def segment(phase, culture, stop):
         report(f"{phase}   {culture.time_h:g}–{stop:g} h")
         return advance(a, culture, stop, interval=interval, ranges=ranges, rtol=rtol,
-                       include=(culture.time_h + .25, culture.time_h + .5))
+                       include=tuple(culture.time_h + minutes/60 for minutes in (1, 3, 6, 15, 30)))
     pre = segment("Common history", start, 8.)
     pre.end.save(out / "before_withdrawal.json", a)
     fed = segment("Feed control", pre.end.renew(a, medium()), 16.)

@@ -211,7 +211,7 @@ class Adapter:
         self.composition = Composition(b)
         self.structure = Structure(b, policy)
         self.clearance = Clearance(b, self.composition, policy)
-        self.enzymes = Enzymes(b, policy.kinetics)
+        self.enzymes = Enzymes(b, policy.kinetics, policy.lars_assay)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
         # The host remains opaque. Of our extensive totals, only paths
