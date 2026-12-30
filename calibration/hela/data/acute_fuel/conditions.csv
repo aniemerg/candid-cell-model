@@ -1,0 +1,9 @@
+glucose_label,glucose_initial_mM,CP91149_external_uM,exposure_h
+Normal,5,0,1
+Mi-low,1,0,1
+Ex-low,0.25,0,1
+GD,0,0,1
+Normal,5,50,1
+Mi-low,1,50,1
+Ex-low,0.25,50,1
+GD,0,50,1
