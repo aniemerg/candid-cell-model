@@ -381,6 +381,7 @@ class Model:
         supply=None,
         hk_limit=None,
         residual_fraction=0.0,
+        q_respiration=None,
     ):
         """Apply each flux law to the states in this cell, in fmol/s."""
         p, ref = self.p, self.ref
@@ -416,6 +417,14 @@ class Model:
         drive = cap * reduced / ((cap - 1.0) * self.h_ref + reduced)
         accept = en.oxygen_capacity(e, self.base, oxygen)
         atp_share = 1.0
+        params = self.base.parameters
+        oxygen_yield = params.atp_per_oxygen
+        if q_respiration is not None:
+            # Replace the effective fed yield and conditional oxygen share.
+            # The former value already included losses. Do not discount it twice.
+            oxygen_yield = q_respiration.ATP_per_O2
+            residual_fraction = q_respiration.residual_fraction
+            accept *= q_respiration.respiratory_scale
         if supply is not None:
             # ATP5F1A (alpha, three per complex) is an assembly proxy.
             # Basal effective ATP/O2 already absorbs proton conductance.
@@ -436,7 +445,6 @@ class Model:
         oxidize = min(py_cap, max(0.0, accept - 0.5 * shuttle - gln_ox) / 2.5)
         oxygen_carbon = 0.5 * shuttle + 2.5 * oxidize
         fuel = max(0.0, e.reserve_oxygen_equivalent)
-        params = self.base.parameters
         available = (
             params.reserve_capacity_multiple
             * params.oxygen_fmol_s
@@ -523,9 +531,7 @@ class Model:
             oxygen_from_glucose=oxygen_carbon,
             oxygen_from_reserve=reserve,
             oxygen_from_glutamine=gln_ox,
-            mitochondrial_atp=params.atp_per_oxygen
-            * atp_share
-            * (oxygen_carbon + reserve + gln_ox),
+            mitochondrial_atp=oxygen_yield * atp_share * (oxygen_carbon + reserve + gln_ox),
             other_cyt_atp_to_adp=f.other_cyt_atp_to_adp * (1.0 - self.background_adjustment),
         )
         if supply is not None:

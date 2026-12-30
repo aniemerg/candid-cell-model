@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel, crowding, adaptation
+from . import lower, fuel, crowding, adaptation, q_oxygen
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -61,6 +61,11 @@ def arguments(argv):
         "--adaptive",
         action="store_true",
         help="Combine --responsive, --storage-response and --pfk-effectors with slow demand and glycolytic reserve",
+    )
+    p.add_argument(
+        "--q-respiration",
+        choices=("fraction", "capacity", "total"),
+        help="Exploratory Hayes q-dependent oxygen coupling. Implies --adaptive.",
     )
     p.add_argument(
         "--growth-fraction",
@@ -213,6 +218,8 @@ def arguments(argv):
     )
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    if a.q_respiration:
+        a.adaptive = True
     if a.adaptive:
         a.responsive = a.storage_response = a.pfk_effectors = True
     if a.feed_every_h:
@@ -287,6 +294,13 @@ def setup(a):
             cfg = replace(cfg, fuel=replace(cfg.fuel, feedback=a.feedback))
     if a.adaptive:
         cfg = replace(cfg, adaptation=adaptation.Parameters())
+    if a.q_respiration:
+        cfg = replace(
+            cfg,
+            q_respiration=q_oxygen.Parameters(
+                scale_capacity=a.q_respiration != "fraction", use_total=a.q_respiration == "total"
+            ),
+        )
     if a.carrying_ratio is not None or a.growth_fraction != 1.0:
         cfg = replace(
             cfg,

@@ -54,6 +54,7 @@ def run(tag, dose, cfg, u, exposure=5.0, *, fed=False, rtol=2e-7):
     a = end["cyt_atp_fmol"] + end["matrix_atp_fmol"]
     # 1 fmol/cell/h = (1e6 / 1e3) / 3600 pmol/s/10^6
     c, d = [v["oxygen_fmol_h"] / 3.6 for v in (b, l)]
+    yield_o2 = end.get("q_yield_ATP_per_O2", cfg.energy.atp_per_oxygen)
     return dict(
         scenario=tag,
         dose_nM=dose,
@@ -70,8 +71,8 @@ def run(tag, dose, cfg, u, exposure=5.0, *, fed=False, rtol=2e-7):
         q_Asp=end["fraction_Asp"],
         q_Tyr=end["fraction_Tyr"],
         before_oxygen_pmol_s_million=end["oxygen_fmol_h"] / 3.6,
-        substrate_ATP_per_O=cfg.energy.atp_per_oxygen / 2,
-        substrate_ATP_per_O2=cfg.energy.atp_per_oxygen,
+        substrate_ATP_per_O=yield_o2 / 2,
+        substrate_ATP_per_O2=yield_o2,
         basal_min=exposure,
         drug_min=5,
         with_carbon=int(fed),

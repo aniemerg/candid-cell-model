@@ -20,6 +20,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from . import q_oxygen
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
@@ -158,6 +159,7 @@ class CellConfig:
     fuel: amino.Parameters | None = None
     growth_limit: regulation.Limit | None = None
     adaptation: stress.Parameters | None = None
+    q_respiration: q_oxygen.Parameters | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -204,6 +206,7 @@ class Rates:
     requested_growth: float
     transcription: np.ndarray
     response: stress.Response | None
+    q_response: q_oxygen.Response | None
 
 
 def _snapshot(state):
@@ -237,6 +240,8 @@ class Cell:
         self.context = c = w.c
         extended = config.fuel is not None
         self.size = FUEL.stop if extended else SIZE
+        if config.q_respiration is not None and (not extended or config.metabolism is None):
+            raise ValueError("The q respiration option requires explicit fuel and carbon pathways")
         if config.adaptation is not None:
             if not extended:
                 raise ValueError(
@@ -429,6 +434,9 @@ class Cell:
                 / (1.0e6 * self.well.medium_ml),
             )
         fractions = z[5:9] / self.pools
+        q_response = (
+            self.config.q_respiration.respond(fractions) if self.config.q_respiration else None
+        )
         response = None
         if self.config.adaptation is not None:
             response = stress.respond(self.config.adaptation, x[ADAPTED], energy, self.energy.base)
@@ -507,6 +515,7 @@ class Cell:
                 supply,
                 hk_limit,
                 self.config.adaptation.leak if response is not None else 0.0,
+                q_response,
             )
             ef = revised.channel
             f = ef.base
@@ -545,6 +554,7 @@ class Cell:
                 requested,
                 transcribe,
                 response,
+                q_response,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -710,10 +720,25 @@ class Cell:
                 )
             )
             extra["min_metabolites_fmol"] = min(extra["min_metabolites_fmol"], *x[FUEL][:2])
+        if roles.q_response is not None:
+            h = roles.q_response
+            extra.update(
+                q_response_unmarked=h.unmarked,
+                q_residual_fraction=h.residual_fraction,
+                q_respiratory_scale=h.respiratory_scale,
+                q_yield_ATP_per_O2=h.ATP_per_O2,
+            )
+        if roles.response is not None or roles.q_response is not None:
+            y0 = (
+                roles.q_response.ATP_per_O2
+                if roles.q_response
+                else self.config.energy.atp_per_oxygen
+            )
+            extra["additional_uncoupled_oxygen_fmol_h"] = 3600 * (
+                f.oxygen - f.mitochondrial_atp / y0
+            )
         if roles.response is not None:
             extra.update(
-                additional_uncoupled_oxygen_fmol_h=3600.0
-                * (f.oxygen - f.mitochondrial_atp / self.config.energy.atp_per_oxygen),
                 adapted=x[ADAPTED],
                 glycolytic_transport=roles.response.transport,
                 HK_recruitment=roles.response.hexokinase,
