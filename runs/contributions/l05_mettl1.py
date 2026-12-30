@@ -42,7 +42,7 @@ class MarkAndExport(Component):
     delivered: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     receptor_access = share(receptor, capacity=ceiling * receptor, grant=proportional)
-    ran_access = share(ran, capacity=ceiling * ran, grant=proportional)
+    # l05_xpot owns the shared Ran-GTP ceiling for all nuclear cargo.
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
     binding = parameter(1 / (U * U * T), nonnegative=True)
     transit = parameter(1 / T, nonnegative=True)
