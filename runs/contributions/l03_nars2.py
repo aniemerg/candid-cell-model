@@ -5,6 +5,7 @@ equilibration with cytosolic NARS1. Reuse tRNA after each extension.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.bridge_supply import assemble_supply
 from runs.contributions import l03_aars2 as model
 from runs.contributions.l03_hars2 import product as acceptor
 from runs.expression_inventory import matrix
@@ -46,3 +47,19 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, amino: 0 * U, free: 1 * U, charged: 0 * U, product: 0 * U,
 }
+
+
+# Human NARS2, UniProtKB 2026_04 Q96I59. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB Q96I59, RHEA:11180, reviewed subunit annotation, PMID 25807530, PMID 35558980.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+nars2_assembly, expression_birth = assemble_supply(
+    parts, "NARS2", active, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="NARS2 precursor loss is illustrative. UniProtKB Q96I59 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -5,6 +5,7 @@ fumarate, its nitrogen remains in AICAR. Track both PAICS site forms.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_aspg import asp
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l09_turnover import Access
@@ -68,3 +69,21 @@ parts: tuple[Component, ...] = (
     degradation(vacant, 0.05 / T, source="Assume 20 T vacant lifetime and protection during transit."),
 )
 start: dict[Stock, Quantity] = {vacant: 1 * U, loaded: 0 * U, saicar: 0 * U, aicar: 0 * U}
+
+
+# Human PAICS, UniProtKB 2026_04 P22234. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P22234, RHEA:22628, reviewed subunit annotation, PMID 17224163.
+# Count 8 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+# Only vacant sites can dissociate. Treat sites in CAIR-bound particles as protected.
+# Retain the existing allocation for the mature pool.
+paics_assembly, expression_birth = assemble_supply(
+    parts, "PAICS", vacant, cytosol, ((1, 1, 2), (2, 2, 4), (4, 4, 8)),
+    route="rapid", existing_message=True, shared=True,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=1 / U, loss=0.025 / T,
+    source="PAICS precursor loss is illustrative. UniProtKB P22234 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

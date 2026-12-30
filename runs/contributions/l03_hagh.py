@@ -8,6 +8,7 @@ and recovery explicitly. D-lactate stays separate from LDHA substrate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l06_cth import gsh
 from runs.contributions.l06_kcnab2 import carbonyl
 from runs.expression_inventory import cytosol
@@ -63,3 +64,22 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {glo1: 1 * U, hagh: 1 * U, adduct: 0 * U, ester: 0 * U, acid: 0 * U}
+
+
+# Human GLO1, UniProtKB 2026_04 Q04760. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q04760, RHEA:19069, reviewed subunit annotation, PMID 23122816, PMID 9218781,
+# PMID 9705294.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+# Only free competent equivalents dissociate. Keep the redox-held population separate.
+# Retain the existing allocation for the mature pool.
+glo1_assembly, expression_birth = assemble_supply(
+    parts, "GLO1", glo1, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=True,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.05 / T,
+    source="GLO1 precursor loss is illustrative. UniProtKB Q04760 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ yield C11 NaMN plus CO2 and PPi. Assume rapid nuclear exchange with
 l10_nmnat1 and l12_nampt. Ignore protons and buffer Mg.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l10_nmnat1 import namn
@@ -46,3 +47,21 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow 20 T PRPS2 active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, acid: 0 * U}
+
+
+# Human QPRT, UniProtKB 2026_04 Q15274. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q15274, RHEA:12733, reviewed subunit annotation, PMID 17868694, PMID 24038671,
+# PMID 26805589.
+# The reported organization contains 3 groups of 2 chains.
+# Count 6 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+qprt_assembly, expression_birth = assemble_supply(
+    parts, "QPRT", active, cytosol, ((1, 1, 2), (2, 2, 4), (2, 4, 6)),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="QPRT precursor loss is illustrative. UniProtKB Q15274 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -26,6 +26,7 @@ from runs.contributions.l10_fbp2 import f6p
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs import expression_sources
+from runs.oligomerization import homomer
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -75,13 +76,18 @@ reaction = HexosamineSupply(
     amidase=gfpt1, transferase=gnpnat1, fructose=f6p, gln=glutamine, glu=glutamate,
     amino=glcn6, acyl=acetyl, coa=coa, product=phosphate, feedback=donor,
 )
-# GFPT2 (UniProt O94808, RHEA:13237) supplies the cytosol pool read by HexosamineSupply.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# The empty message cohort replaces the optional zero supply. The initial protein is
-# unchanged.
+# Human GFPT2, UniProtKB O94808, RHEA:13237.
+# PMID 33303629 reports a recombinant human GFAT2 tetramer in solution.
+# Keep the original delivery route and mature start. Count one competent
+# site per assembled chain. Assembly order and all rate scales are assumed.
+gfpt2_assembly = homomer(
+    "GFPT2", cytosol, gfpt2, ((1, 1, 2), (2, 2, 4)), particles=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="PMID 33303629 reports a recombinant human GFAT2 tetramer in solution. Precursor turnover is assumed.",
+)
 expression_birth = expression_sources.supply(
-    "GFPT2", gfpt2, 0 * U / T,
+    "GFPT2", gfpt2_assembly.chain, 0 * U / T,
     source='Optional GFPT2 pulse for isoform comparison.',
     route="rapid", existing_message=True,
 )
@@ -96,3 +102,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {gfpt1: 1 * U, gfpt2: 0 * U, gnpnat1: 1 * U}
 start.update(expression_birth.start)
+parts = (*parts, *gfpt2_assembly.parts)
+start.update(gfpt2_assembly.start)

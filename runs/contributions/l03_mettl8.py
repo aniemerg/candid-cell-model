@@ -7,6 +7,7 @@ Resolve Thr, leaving the Ser(UCN) target outside this pulse.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs import expression_sources
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_ears2 import extended
 from runs.contributions.l03_mrps10 import small
 from runs.contributions.l03_rars2 import amp, ppi
@@ -126,3 +127,21 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# Human TARS2, UniProtKB 2026_04 Q9BW92. Combine matrix entry and maturation into one
+# effective transit.
+# UniProtKB Q9BW92, RHEA:24624, reviewed subunit annotation, PMID 26811336.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+# The occupied threonyl-AMP state protects its site. Count other available sites in dimers.
+# Retain the existing allocation for the mature pool.
+tars2_assembly, expression_birth_tars2 = assemble_supply(
+    parts, "TARS2", tars, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=True,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="TARS2 precursor loss is illustrative. UniProtKB Q9BW92 supports the assembly.",
+)
+parts = expression_birth_tars2.parts
+start.update(expression_birth_tars2.start)

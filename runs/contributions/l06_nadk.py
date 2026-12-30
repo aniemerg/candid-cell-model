@@ -10,6 +10,7 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs import expression_sources
+from runs.oligomerization import homomer
 from runs.protein_turnover import degradation
 
 
@@ -35,12 +36,18 @@ class CytosolicNadKinase(Component):
 
 
 active = cell.stock(cytosol, "active_nadk", U)
-# NADK (UniProt O95544, RHEA:18629) supplies the cytosol pool read by CytosolicNadKinase.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# Human NADK, UniProtKB O95544, RHEA:18629.
+# PDB 8KGC biological assembly 1 is an author-assigned 4-mer.
+# Keep the original delivery route and mature start. Count one competent
+# site per assembled chain. Assembly order and all rate scales are assumed.
+nadk_assembly = homomer(
+    "NADK", cytosol, active, ((1, 1, 2), (2, 2, 4)), particles=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="PDB 8KGC biological assembly 1 is an author-assigned 4-mer. Precursor turnover is assumed.",
+)
 expression_birth = expression_sources.supply(
-    "NADK", active, 0.005 * U / T,
+    "NADK", nadk_assembly.chain, 0.005 * U / T,
     source='Assume 0.1 U steady active sites.',
     route="rapid", existing_message=True,
 )
@@ -51,3 +58,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U}
 start.update(expression_birth.start)
+parts = (*parts, *nadk_assembly.parts)
+start.update(nadk_assembly.start)

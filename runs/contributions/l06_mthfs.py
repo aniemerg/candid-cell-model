@@ -7,6 +7,7 @@ glycine and one donated carbon. No complete purine production implied.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
+from runs.bridge_supply import assemble_supply
 from runs.contributions import l05_shmt1 as fol
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -77,3 +78,19 @@ parts: tuple[Component, ...] = (mobilize, formylate, *(
     )
 ))
 start: dict[Stock, Quantity] = {mthfs: 1 * U, mthfd1: 1 * U, stored: 0 * U, donor: 0 * U, fgar: 0 * U}
+
+
+# Human MTHFD1, UniProtKB 2026_04 P11586. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P11586, RHEA:22812, reviewed subunit annotation, PMID 10828945.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+mthfd1_assembly, expression_birth = assemble_supply(
+    parts, "MTHFD1", mthfd1, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="MTHFD1 precursor loss is illustrative. UniProtKB P11586 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

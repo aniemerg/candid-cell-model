@@ -8,6 +8,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from cellmodel import move
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l05_hpd import acid, oxygen
 from runs.contributions.l06_fah import maleyl
 from runs.expression_inventory import cytosol
@@ -41,3 +42,20 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, }
+
+
+# Human HGD, UniProtKB 2026_04 Q93099. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q93099, RHEA:15449, reviewed subunit annotation, PMID 10876237.
+# The reported organization contains 2 groups of 3 chains.
+# Count 6 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+hgd_assembly, expression_birth = assemble_supply(
+    parts, "HGD", active, cytosol, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=2 / U, loss=0.025 / T,
+    source="HGD precursor loss is illustrative. UniProtKB Q93099 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

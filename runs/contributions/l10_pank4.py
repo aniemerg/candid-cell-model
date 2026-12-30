@@ -19,6 +19,7 @@ slopes. ATP depletion can then affect the two steps differently.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -84,3 +85,19 @@ parts: tuple[Component, ...] = (
 )
 # Include free pantetheine and phosphopantetheine plus cumulative adenylation.
 start: dict[Stock, Quantity] = {pank4: 1 * U, coasy: 1 * U, substrate: 0 * U, pantetheine: 0 * U}
+
+
+# Human PANK4, UniProtKB 2026_04 Q9NVE7. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q9NVE7, RHEA:68328, reviewed subunit annotation.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+pank4_assembly, expression_birth = assemble_supply(
+    parts, "PANK4", pank4, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="PANK4 precursor loss is illustrative. UniProtKB Q9NVE7 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

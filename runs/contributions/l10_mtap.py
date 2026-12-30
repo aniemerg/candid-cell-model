@@ -84,3 +84,20 @@ aprt_assembly, expression_birth = assemble_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# Human MTAP, UniProtKB 2026_04 Q13126. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q13126, RHEA:11852, reviewed subunit annotation, PMID 10404592, PMID 14705926,
+# PMID 30860833, PMID 3091600.
+# Count 3 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+mtap_assembly, expression_birth_mtap = assemble_supply(
+    parts, "MTAP", mtap, cytosol, ((1, 1, 2), (1, 2, 3)),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=1 / U, loss=0.025 / T,
+    source="MTAP precursor loss is illustrative. UniProtKB Q13126 supports the assembly.",
+)
+parts = expression_birth_mtap.parts
+start.update(expression_birth_mtap.start)

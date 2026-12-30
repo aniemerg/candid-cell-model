@@ -7,6 +7,7 @@ does not directly oxidize, reduce or consume free NAD(H).
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l12_nampt import nmn
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,3 +48,19 @@ supply = synthesis(active, 0.05 * U / T, source="Assume steady cytoplasmic suppl
 loss = degradation(active, 0.05 / T, source="Borrow illustrative NNMT lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, capped: 0 * U, decapped: 0 * U, released: 0 * U}
+
+
+# Human NUDT12, UniProtKB 2026_04 Q9BQG2. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q9BQG2, RHEA:60876, reviewed subunit annotation, PMID 31875550.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+nudt12_assembly, expression_birth = assemble_supply(
+    parts, "NUDT12", active, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="NUDT12 precursor loss is illustrative. UniProtKB Q9BQG2 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

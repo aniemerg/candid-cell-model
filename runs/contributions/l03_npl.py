@@ -9,6 +9,7 @@ without assuming equivalent GNE kinase recognition.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_nans import neu5ac, mannac6p
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -76,3 +77,19 @@ parts: tuple[Component, ...] = (
 # through GNE and NANS additionally consumes ATP and PEP.
 start: dict[Stock, Quantity] = {active: 1 * U, gne: 1 * U, mannac: 0 * U,
                                 neu5gc: 0 * U, manngc: 0 * U}
+
+
+# Human NPL, UniProtKB 2026_04 Q9BXD5. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q9BXD5, RHEA:23296, reviewed subunit annotation.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+npl_assembly, expression_birth_npl = assemble_supply(
+    parts, "NPL", active, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="NPL precursor loss is illustrative. UniProtKB Q9BXD5 supports the assembly.",
+)
+parts = expression_birth_npl.parts
+start.update(expression_birth_npl.start)

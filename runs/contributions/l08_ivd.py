@@ -8,6 +8,7 @@ specific activity or assay duration to cell time.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l05_dbt import product as isovaleryl
 from runs.contributions.l10_etf import oxidized, radical
 from runs.expression_inventory import matrix
@@ -52,3 +53,19 @@ loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 294
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # No new substrate. Include product in the DBT carbon and bound CoA balances.
 start: dict[Stock, Quantity] = {active: 1 * U, methylcrotonyl: 0 * U}
+
+
+# Human IVD, UniProtKB 2026_04 P26440. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB P26440, RHEA:12276, reviewed subunit annotation, PMID 9214289.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+ivd_assembly, expression_birth = assemble_supply(
+    parts, "IVD", active, matrix, ((1, 1, 2), (2, 2, 4)),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="IVD precursor loss is illustrative. UniProtKB P26440 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

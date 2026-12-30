@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l02_dolichol import dol_p
 from runs.contributions.l10_cyclase import gdp
 from runs.contributions.l12_pigb import donor
@@ -70,3 +71,19 @@ parts: tuple[Component, ...] = (partition,) + tuple(
 start: dict[Stock, Quantity] = {
     mannose: 0 * U, keto: 0 * U, fucose: 0 * U, gmds: 1 * U, dpm: 1 * U,
 }
+
+
+# Human GMDS, UniProtKB 2026_04 O60547. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB O60547, RHEA:23820, PDB 1T2A biological assembly 1 assigned by the authors.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+gmds_assembly, expression_birth = assemble_supply(
+    parts, "GMDS", gmds, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="GMDS precursor loss is illustrative. PDB 1T2A supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
