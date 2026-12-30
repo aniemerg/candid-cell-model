@@ -1,0 +1,19 @@
+{
+  "study": "https://doi.org/10.1016/j.cell.2016.04.040",
+  "target": "Wang et al. Cell 2016 Fig S3 HeLa. Mean normalized GFP signals after Homo for ODC, ODC with TagBFP or MBP if present. Transfer of transit slopes.",
+  "assumptions": "24xV4 estimated 571 aa, ODC 461 aa, TagBFP 233 aa, MBP midpoint 383 aa. No sequence reconstruction. Instantaneous block on application. Sensitivity 30 s common delay and short or long tag. See data/runoff.",
+  "rates": {
+    "current": 6.0,
+    "capacity_bound": 8.034446315,
+    "polysome_speed": 10.99774291,
+    "slow": 4.0,
+    "optical_offset": 15.278982106476095,
+    "exchange_300s": 12.004180021299094
+  },
+  "primary": "polysome_speed",
+  "comparison": "current",
+  "scoring": "Average absolute error relative to initial signal on a common time grid over the first 250 s after addition. Use identified observed timestamps and average reporters equally. Report 50% times and full trace in parallel. For summary transit durations compare L/v and duration from reciprocal late slope. For length series use predicted differences \u0394L/v. If plotted coding lengths are available score these as a second, conditioned forecast.",
+  "exposure": "Metadata and reference descriptions exposed. Figure not digitized yet. Prior Ki67 and POLR2A favor high apparent speeds. This is a different lab.",
+  "times_sha256": "e20a9399ff30f4e41dc07394d61f73ea132a638316c47362de4fbda584c93be6",
+  "prediction_sha256": "b0aa34c44514272e401402c968b09623ef3f2f0953c39159c9aa10883771fe96"
+}
