@@ -65,6 +65,14 @@ second_inactive = both.with_parameters(
 )
 
 
+def exchanging_partners() -> Run:
+    """Let free SUZ12, RBBP7, EPOP and EED re-enter the shared PRC2 sets."""
+    from runs.contributions.bl_prc2_partners import mixing
+    return donor_limited().with_parameters(
+        {mixing.speed: 1 / T}, label="PRC2 with reversible partner sets",
+    )
+
+
 def donor_limited() -> Run:
     """Use separate SAM-dependent mono-, di- and trimethyl transfers for both PRC2 variants.
 
