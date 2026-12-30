@@ -25,6 +25,9 @@ def turnovers(family, genes, scenario):
     # of each chain-specific range. RRM2B borrows RRM2. Transfer the
     # resulting common capacity to all four diphosphate substrates.
     rates = {
+        # ASCT2 serine recovery in HEK293 (PMC8773628 Fig 6). Borrow
+        # across the five supported substrates in transport_data/.
+        "SLC1A5": (75., 75., 75.),
         "RRM1": (1.165, .98, 1.35), "RRM2": (2.665, 2.25, 3.08),
         "RRM2B": (2.665, 2.25, 3.08),
         # Full-length human alpha2 or alpha1, beta without or with

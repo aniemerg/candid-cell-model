@@ -45,6 +45,16 @@ AMINO = {
     "PHGDH_S": (3839, 3841, 3843),
     "SHMT_G": (3845,),
 }
+# Ordered ASCT2 exchange. Key is imported then exported. Retain
+# the two annotated transport directions and their explicit sodium.
+# The rate calculation cancels reciprocal traffic before charging it.
+ASCT = dict( AQ=5603, AS=5604, AN=5612, AT=5614,
+             QA=5618, QS=5619, QN=5627, QT=5629,
+             SA=5633, SQ=5634, SN=5642, ST=5644,
+             NA=5753, NQ=5754, NS=5755, NT=5764,
+             TA=5783, TQ=5784, TS=5785, TN=5793 )
+PAIRS = {"ASCT_" + name: (step,) for name, step in ASCT.items()}
+
 # Fast equilibrium in the host between cytosolic and matrix Gln/Glu.
 # These are measurements of existing boundary fluxes, never extra pathways.
 HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,)}
@@ -87,7 +97,7 @@ MEMBRANE = {
 # at one more ATP equivalent. See the accounting in network.py.
 SALVAGE = {"reuseA": (-4002,), "reuseC": (-4024, -4028),
            "reuseG": (-4020, -4016), "reuseU": (-4008, -4006)}
-PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **SALVAGE, **ONE_C, **HOST}
+PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **SALVAGE, **ONE_C, **PAIRS, **HOST}
 # Hydrolyze cytosolic PPi in the selected paths. Translation PPi remains
 # implicit in the four high-energy phosphate equivalents used by the host.
 PPASE = 3977

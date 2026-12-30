@@ -22,6 +22,7 @@ GROUP = {
     **{i: "LAT1" for i in routes.LAT.values()},
     **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
+    **{i: "SLC1A5" for i in routes.ASCT.values()},
     **{abs(i): "LAT3" for i in routes.FACILITATED.values()},
     5084: "LAT3", 4931: "xCT", 5068: "CAT", 5071: "CAT",
     5328: "EAAT", 5330: "EAAT", 4926: "MPC", 4954: "CTL",

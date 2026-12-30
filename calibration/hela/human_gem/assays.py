@@ -178,6 +178,14 @@ def exchange(out, *, policy, interval, rtol, report):
     # Development comparison. Try weaker human LAT counter-substrates
     # with one common heterodimer budget, and no fitted exchange rate.
     alt_policy = replace(policy, selection="spare_gln", additional_donors=True)
+    previous = Adapter(a.cell, replace(policy, asct_activity=0.))
+    report("Soma untreated, prior boundary without net ASCT2 exchange")
+    prior = advance(previous, Culture.start(previous, condition=cond, bath=bath),
+                    48., interval=interval, rtol=rtol)
+    earlier, _, ledger0 = measure(previous, prior.samples[-1])
+    no_exchange = {r["amino_acid"]: r["medium_mM"] for r in ledger0}
+    no_exchange.update({k: earlier[key] for k, key in keys.items()})
+    bg = initial["Glucose"] - no_exchange["Glucose"]
     alternative = Adapter(a.cell, alt_policy)
     report("Soma untreated, alternative donors and glutamine-sparing selection")
     seg2 = advance(alternative, Culture.start(alternative, condition=cond, bath=bath),
@@ -197,7 +205,8 @@ def exchange(out, *, policy, interval, rtol, report):
                    conditional_48h_mM=predicted[k], observed_net_in_mM=expected,
                    predicted_net_in_mM=actual, observed_mol_per_mol_glucose=expected / og,
                    predicted_mol_per_mol_glucose=actual / pg, alternative_48h_mM=other[k],
-                   alternative_mol_per_mol_glucose=(original - other[k]) / ag)
+                   alternative_mol_per_mol_glucose=(original - other[k]) / ag,
+                   no_ASCT2_mol_per_mol_glucose=(original - no_exchange[k]) / bg)
         if k in keys:
             row.update(coarse_48h_mM=coarse_end[keys[k]],
                        coarse_mol_per_mol_glucose=(original - coarse_end[keys[k]]) / cg)
@@ -208,7 +217,7 @@ def exchange(out, *, policy, interval, rtol, report):
         limitation="Unknown effective volume and sample replacement. Use signs and ratios.",
         conditions=asdict(cond), bath_mM=dict(zip(EXT, bath, strict=True)), policy=asdict(policy),
         cells=a.cell.well.initial_cells, volume_ml=a.cell.well.medium_ml,
-        alternative_policy=asdict(alt_policy), alternative_cells_48h=z2["cells"],
+        no_ASCT2_cells_48h=earlier["cells"], alternative_policy=asdict(alt_policy), alternative_cells_48h=z2["cells"],
         cells_48h=z["cells"], coarse_cells_48h=coarse_end["cells"], interval_h=interval, rtol=rtol))
 
 

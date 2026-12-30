@@ -11,7 +11,8 @@ import warnings
 import numpy as np
 from scipy.optimize import OptimizeWarning, linprog
 
-from .material import (Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
+from .exchange import ASCT2
+from .material import (EXCHANGE, Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
                        JOBS, SUPPLY, NX, FEEDS)
 from .network import (BATH, EXT, NA, NAMES, J, network, STORES, NR, CHO, PCHO,
                       CTP, GTP, CDP_CHO, REUSE, RNA_STORE)
@@ -67,6 +68,7 @@ class Result:
     growth: float
     renewal: float
     repair: float
+    exchange_factor: float
     limiting: tuple[str, ...]
     requested_limits: tuple[str, ...]
     min_margin: float
@@ -131,7 +133,7 @@ def constrain(x, cost, limit):
     return bottleneck
 
 
-PRIORITY = (REPAIR, RENEWAL, MESSAGE, PROTEIN, BIRTH)
+PRIORITY = (REPAIR, RENEWAL, MESSAGE, PROTEIN, BIRTH, EXCHANGE)
 
 
 def direct_services(x, cost, limit):
@@ -171,6 +173,7 @@ class Supply:
         self.release_h = np.full(len(AA), policy.buffer_h)
         self.release_h[[Q, E]] = min(.05, policy.buffer_h)
         self.net = n = network()
+        self.asct = ASCT2(n)
         self.carrier_columns, self.carriers, self.km = [], [], []
         self.substrate = []
         self.lat, self.donors = [], []
@@ -218,7 +221,7 @@ class Supply:
         self.carbon = np.stack([n.g6p, n.dhap, n.pg3, n.pyruvate,
                                 np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh, n.shuttle_use])
         self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
-                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen", "matrix NADH",
+                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen", "matrix NADH", "bath Q",
                       "ATP", "matrix ATP", "GTP cycling",
                       *("entry " + NAMES[j] for j in self.carrier_columns))
         self.energy_row = self.names.index("ATP")
@@ -247,6 +250,7 @@ class Supply:
             if g.family in ("LAT1", "xCT", "LAT3", "CAT", "SNAT", "EAAT"):
                 self.activity[i] = policy.carrier_activity
         self.activity[e.i["LAT1"]] *= policy.lat_activity
+        self.activity[e.i["SLC1A5"]] *= policy.carrier_activity * policy.asct_activity
         # Single, named points of intervention on the actual sites.
         # Every de novo nucleotide here requires one RPIA turnover.
         self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
@@ -255,7 +259,8 @@ class Supply:
         self.readouts = {k: n.paths[n.id.index(k)]
                          for k in ("MAR05493", "MAR05085", "MAR05324")}
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
-        self.readouts["Gln_for_exchange"][J["SNAT_Q"]:] = 0.
+        self.readouts["Gln_for_exchange"][NA:] = 0.
+        self.q_import = np.maximum(n.q_in, 0.)
 
     def constraints(self, d: Boundary):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
@@ -267,9 +272,10 @@ class Supply:
         base[Q] += d.gln_transport - d.gls
         base[E] += d.gls - d.aspartate - d.deamination - d.glu_boundary
         base[ASP] += d.aspartate
+        caps = np.minimum(d.capacity * self.activity, self.group_bound)
+        b[self.asct.columns, EXCHANGE] = self.asct.rates(d, free, caps[e.i["SLC1A5"]])
         change = n.aa @ b
         change[:, PROTEIN] -= req.aa
-        caps = np.minimum(d.capacity * self.activity, self.group_bound)
         # Host transport and oxidation already used these sites. The
         # remaining system-A capacity is shared by other substrates.
         i = e.i["SNAT"]
@@ -356,9 +362,13 @@ class Supply:
                      - d.basal_matrix - req.retirement_cost)
         # Charge proline production to the matrix explicitly.
         cost = np.vstack((enzyme_cost, snat_row, self.imports @ b, self.carbon @ b,
-                          charge, n.matrix_cost @ b, cycling, self.takes))
+                          self.q_import @ b, charge, n.matrix_cost @ b, cycling, self.takes))
         medium = d.medium_mm * (d.volume_ml * 1e9 / d.cells)  # mM*mL -> fmol
-        cap = np.concatenate((caps, [snat2], medium / p.buffer_h, carbon,
+        # The host's pre-existing SNAT uptake has first claim on the
+        # available medium Gln. Never use simultaneous export as a source.
+        remaining_q = max(0., d.gln_mm * d.volume_ml * 1.e9 / (d.cells * p.buffer_h)
+                          - max(0., d.gln_transport))
+        cap = np.concatenate((caps, [snat2], medium / p.buffer_h, carbon, [remaining_q],
                               [budget, d.matrix_atp / ENERGY_H, 3600 * stores[GTP]], entry))
         return Constraints(b, cost, cap, change, base, self.price, process,
                            n.stores @ b - process.use, maximum)
@@ -449,7 +459,7 @@ class Supply:
         growth = r.growth / d.request.growth if d.request.growth else 0.
         outputs = r.paths[FEEDS]
         outputs[RNA_STORE] += r.paths[REUSE][1:]
-        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair, outputs]
+        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair, r.exchange_factor, outputs]
         return self.variability(lin, a, b, x)
 
     def allocate(self, d: Boundary, plan: Plan):
@@ -547,7 +557,7 @@ class Supply:
         diverted = n.shuttle_use @ flux
         return Result(flux, exchange, actual, delta, lin.store_change @ x,
                       lin.production.use @ x, x[PROTEIN], x[MESSAGE],
-                      req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], labels, cuts,
+                      req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], x[EXCHANGE], labels, cuts,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
                       float(max(0., margin[self.enzyme.i["LAT1"]])),
                       float(self.charge @ flux), d.basal_cyt + d.basal_matrix,

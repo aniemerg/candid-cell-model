@@ -41,8 +41,8 @@ RNA_LOSS_H = 0.012  # assumed other RNA loss (tRNA, small and noncoding RNA)
 # New stocks exclude both host pools. Never advance a shadow Gln/Glu stock.
 EXTRA = tuple(a for a in AA if a not in "QE")
 POOLS = np.array([INDEX[k] for k in EXTRA])
-CLIENTS = ("protein", "messages", "birth", "rna_renewal", "membrane_repair")
-PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR = range(NA, NA + len(CLIENTS))
+CLIENTS = ("protein", "messages", "birth", "rna_renewal", "membrane_repair", "ASCT2")
+PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, EXCHANGE = range(NA, NA + len(CLIENTS))
 JOBS = slice(NA, NA + len(CLIENTS))
 NX = JOBS.stop + NR
 SUPPLY = slice(JOBS.stop, NX)
@@ -74,6 +74,7 @@ class Policy:
     proteasome_activity: float = 1.
     uba1_activity: float = 1.
     lat_activity: float = 1.0
+    asct_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
