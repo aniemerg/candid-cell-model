@@ -13,6 +13,7 @@ Assume balanced replacement over a 10 T mean lifetime for both enzymes.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -66,3 +67,19 @@ start: dict[Stock, Quantity] = {
     dtd1: 0.25 * U, yars1: 0.25 * U, error: 0 * U, free: 0 * U, d_tyr: 0 * U,
     l_tyr: 1 * U, charged: 0 * U, amp: 0 * U, ppi: 0 * U,
 }
+
+
+# Human DTD1, UniProtKB 2026_04 Q8TEA8. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q8TEA8, RHEA:13953, reviewed subunit annotation, PMID 15653697.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+dtd1_assembly, expression_birth = assemble_supply(
+    parts, "DTD1", dtd1, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="DTD1 precursor loss is illustrative. UniProtKB Q8TEA8 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

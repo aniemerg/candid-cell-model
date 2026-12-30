@@ -6,6 +6,7 @@ lumen UMP per export, no implicit regeneration from transferase UDP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l03_dystroglycan import golgi_stock
 from runs.contributions.l10_glycogen import udp_glucose
@@ -61,3 +62,19 @@ parts: tuple[Component, ...] = (route, *(
 # 0 vs 1 U lumen UMP. Each delivered donor permits one galactose
 # transfer and displaces one UMP. Include glycogen in hexose recovery.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, carrier: 1 * U, galactose: 0 * U, counter: 0 * U}
+
+
+# Human GALE, UniProtKB 2026_04 Q14376. Delay cytosolic competence by one effective folding
+# step.
+# UniProtKB Q14376, RHEA:22168, reviewed subunit annotation, PMID 10801319, PMID 16302980.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+gale_assembly, expression_birth = assemble_supply(
+    parts, "GALE", enzyme, cytosol, ((1, 1, 2),),
+    route="folding", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="GALE precursor loss is illustrative. UniProtKB Q14376 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

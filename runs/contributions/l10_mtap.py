@@ -9,6 +9,7 @@ methylthioribose phosphate, distinct from the new AMP ribose.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l04_dtwd2 import mta
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l10_nak import phosphate_c
@@ -67,3 +68,19 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {mtap: 1 * U, aprt: 1 * U, adenine: 0 * U, mtr1p: 0 * U}
+
+
+# Human APRT, UniProtKB 2026_04 P07741. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P07741, RHEA:16609, reviewed subunit annotation.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+aprt_assembly, expression_birth = assemble_supply(
+    parts, "APRT", aprt, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="APRT precursor loss is illustrative. UniProtKB P07741 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
