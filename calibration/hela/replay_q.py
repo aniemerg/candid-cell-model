@@ -46,6 +46,7 @@ def pulse(run, tag):
                     pred[k],
                     archive[d, g, t, "quasi_buffered"],
                     use=t > 0,
+                    width=0.0005,
                 )
                 for k, t in enumerate(TIMES)
             ]
@@ -66,6 +67,7 @@ def pulse(run, tag):
             zz,
             plot="line",
             axis="Time after addition (h)",
+            uncertainty="Reading range",
             caption="The zero-hour measurement initializes each curve and carries no score. Lines join the sampling times.",
         )
         if key == "q_joint4":
@@ -76,6 +78,7 @@ def pulse(run, tag):
         z,
         plot="line",
         axis="Time after addition (h)",
+        uncertainty="Reading range",
         caption="This was the first pilot’s challenge. The connected model has since used it in development.",
     )
 
@@ -218,4 +221,36 @@ def respiration(run, tag):
                 )
             ],
             caption="Deficient over supplemented. A ratio of one means no change between conditions.",
+        )
+
+
+def salvage(run, tag):
+    from . import q_salvage as q
+
+    run.source("data/hung/lcms", "hung/other_bars", "q_salvage/metrics")
+    by, records = q.trial(tag, rtol=run.rtol)
+    for g, z in by.items():
+        run.balance(g, z)
+    for endpoint in q.ENDPOINTS:
+        pts = []
+        for i, r in enumerate(q.group(records, endpoint)):
+            group = "WT" if r["genotype"] == "WT" else "QNG1 knockout"
+            molecule = "Q-5′MP" if r["analyte"] == "Q5MP" else r["analyte"]
+            compartment = "Cell" if r["compartment"] == "cytosol" else "Medium"
+            pts.append(
+                point(
+                    group,
+                    i,
+                    f"{compartment} {molecule}",
+                    r["observed"],
+                    r["predicted"],
+                    r["reference"],
+                    width=r["width"],
+                )
+            )
+        run.measure(
+            "salvage_" + endpoint,
+            pts,
+            uncertainty="Reading range",
+            caption="250 nM queuosine for 24 h. Amounts per 2 mL well. The reading range covers two pixels. Q is the nucleoside and q the base.",
         )

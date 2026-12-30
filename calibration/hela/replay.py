@@ -18,6 +18,7 @@ import numpy
 import scipy
 
 from .ledger import file
+from .tools.sensitivity import summarize
 from .measures import HERE, ROOT, digest, write, write_json
 
 
@@ -52,6 +53,7 @@ def signature():
         [
             *(ROOT / "runs/hela").glob("*.py"),
             *(ROOT / "runs/hela").glob("*.json"),
+            HERE / "tools/sensitivity.py",
             *(p for p in HERE.glob("*.py") if p.name != "dashboard.py"),
             *(
                 p
@@ -195,6 +197,7 @@ def export(folder, data):
     write_json(Path(folder) / "replay.json", data)
     scores = list(data["scores"].values())
     if scores:
+        write(folder / "sensitivity.csv", summarize(data))
         write(
             folder / "current.csv",
             ({k: v for k, v in r.items() if k not in {"points", "crossings"}} for r in scores),

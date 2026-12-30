@@ -1,0 +1,6 @@
+{
+  "study": "https://doi.org/10.1093/nar/gkac1231 Fig 4H/I. WT and QNG1-KO HeLa, 250 nM Q, 24 h, 2 mL. Amounts in pmol per well.",
+  "design": "Original is the primary archived estimate for a 250,000-cell inoculum. The new scenarios use the same active-cell physiology and common assumed count (543243.1955). That effective count and the 0.43376/h phosphorylation constant were inferred jointly from the knockout under another population law. Not a validation of either.",
+  "cases": "Hung transfers the prior KO fit, with no Q return and 1.8/h q return. Shared uses 0.1/h phosphorylation, 0.2/h Q return and 0.9/h q return. Phosphorylation or return changes one group back. Fast and base_fast raise both or only q transport capacity by 75% in the shared model. Specific combines the prior KO law with faster transport only for q.",
+  "scope": "No new fit. The knockout Q-5\u2032MP comparison is a subset of the KO panel. Missing markers are left out, including WT Q-5\u2032MP. Error bars here describe an estimated two-pixel reading range only. The uncertain upper caps are not used as SEM. All outcomes are known."
+}

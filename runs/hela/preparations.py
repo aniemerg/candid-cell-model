@@ -45,3 +45,25 @@ PREPARATIONS = {
         543243.1954976661, 1.75, replace(LATE, capacity_scale=1.0, phosphorylation_h=0.1)
     ),
 }
+
+
+CONVERSION = ("hung", "phosphorylation", "return")
+
+
+def conversion(cfg, mode):
+    """Transfer the 24 h KO calibration as one block or two separate factors.
+
+    Hung et al. doi:10.1093/nar/gkac1231 Fig 4I, 250 nM Q in QNG1-KO
+    HeLa. HUNG_PHOS was inferred assuming no Q return, before adding
+    population and energy feedback. The earlier 1.8/h free-base return
+    came from the S9 study. q return has no effect on unsalvaged Q when
+    QNG1 is missing and the cells have no initial q marks.
+    """
+    if mode not in CONVERSION:
+        raise ValueError(mode)
+    k = cfg.kinetics
+    if mode in ("hung", "phosphorylation"):
+        k = replace(k, phosphorylation_h=HUNG_PHOS)
+    if mode in ("hung", "return"):
+        k = replace(k, q_export_h=1.8, Q_export_h=0.0)
+    return replace(cfg, kinetics=k)

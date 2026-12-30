@@ -251,3 +251,77 @@ def add(book):
                 rival="weaker",
                 labels=("Common cell", "Redistribution", "Half redistribution"),
             )
+
+    g = book.group(
+        Q, "Hung · 4H–I", "https://doi.org/10.1093/nar/gkac1231", "q_salvage/metrics", "q_salvage"
+    )
+    for k, title in (
+        ("nucleotide", "Cytosolic Q-5′MP in QNG1 knockout"),
+        ("ko", "QNG1 knockout · medium and cell extract"),
+        ("wt", "Wild type · medium and cell extract"),
+    ):
+        g.pair(
+            "salvage_" + k,
+            title,
+            DEVELOPMENT,
+            "pmol",
+            "scenario",
+            "original",
+            "hung",
+            "At 24 h with 250 nM Q. The original forecast assumed 250,000 initial cells. The two connected simulations use an effective 543,243 derived from knockout Q plus Q-5′MP. "
+            "The knockout fit also supplies phosphorylation and assumes no Q export. Changing the cell physiology means it need no longer match exactly. WT did not set that rate. "
+            "The nucleotide is part of the knockout panel. Only visible bars enter.",
+            rival="shared",
+            labels=("First forecast", "KO calibration", "Common cell"),
+            endpoint=k,
+        )
+    g = book.group(Q, "Burtnyak · S9–10", bt, "q_exit/genotype", "q_exit")
+    for form, label in (("q", "Queuine"), ("Q", "Queuosine")):
+        g.pair(
+            "exit_" + label.lower(),
+            label + " in medium · exit sensitivity",
+            LIMIT,
+            "ratio",
+            "scenario",
+            "constant_0",
+            "constant_50",
+            "WT / SLC35F2 knockout. Retain a total 0.9/h free-base exit rate. Divert 0%, 50% or 100% to a cumulative unobserved pool. The experiment does not identify a chemical fate. "
+            "The ratio shares the same markers as the carrier comparison. Q can change indirectly through competition and recycling.",
+            rival="constant_100",
+            labels=("Return all", "Return half", "Return none"),
+            form=form,
+            endpoint="ratio",
+        )
+    for endpoint, description in (
+        ("gel", "His and Asn gels"),
+        ("medium", "Medium analytes"),
+        ("cytosol", "Cell extracts"),
+        ("pulse", "Four-family pulse"),
+    ):
+        early = endpoint == "pulse"
+        g = book.group(
+            Q,
+            "Zhang · S2" if early else "Burtnyak · S9–10",
+            zg if early else bt,
+            "q_specific/metrics",
+            "q_specific",
+        )
+        for form, label in (("q", "base"), ("Q", "nucleoside")):
+            if early and form == "Q":
+                continue
+            g.pair(
+                f"routes_{endpoint}_{label}",
+                description + " · " + form + " supplied",
+                DEVELOPMENT,
+                "fraction" if early or endpoint == "gel" else "pmol",
+                "scenario",
+                "constant",
+                "specific",
+                "Combine the earlier QNG1 knockout calibration with 75% faster transport of free q alone. "
+                "The rival changes only q entry. All use the same SLC35F2 abundance, one competing carrier and a separate residual q route. "
+                "The label names the supplied compound. A well can contain multiple measured products. These observations also enter the surface comparison.",
+                form=form,
+                endpoint=endpoint,
+                rival="base_fast",
+                labels=("Common cell", "Combined", "q speed only"),
+            )

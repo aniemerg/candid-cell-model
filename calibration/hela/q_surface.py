@@ -11,7 +11,8 @@ from statistics import mean, median
 from math import log2
 import sys
 
-from runs.hela import shared, q_surface
+from runs.hela import shared
+from . import q_salvage
 from runs.hela.cell import CellConfig, Cell, s
 from runs.hela.preparations import PREPARATIONS
 from .retention_grid import DOSE
@@ -43,7 +44,7 @@ def projected(
         genotype=genotype,
     )
     base = CellConfig(well=well, start_fractions=tuple(start) if start is not None else (0.0,) * 6)
-    cfg = q_surface.apply(shared.configure(base), tag)
+    cfg = q_salvage.apply(shared.configure(base), tag)
     if exit_fraction is not None:
         cfg = replace(cfg, kinetics=cfg.kinetics.partition_exit(exit_fraction))
     c = Cell(cfg)

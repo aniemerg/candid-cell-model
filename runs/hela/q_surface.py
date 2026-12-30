@@ -40,7 +40,7 @@ class Redistribution:
         return self.per_h * max(0.0, surface_u) * burden / (1.0 + burden)
 
 
-OPTIONS = ("constant", "fast", "traffic", "weaker", "stronger", "feedback", "slow")
+OPTIONS = ("constant", "fast", "base_fast", "traffic", "weaker", "stronger", "feedback", "slow")
 
 
 def apply(cfg, name):
@@ -56,6 +56,12 @@ def apply(cfg, name):
     rates = replace(
         k, capacity_scale=k.capacity_scale * speed, residual_scale=k.residual_scale / speed
     )
+    if name == "base_fast":
+        # Apparent maximal capacities for q and Q came from separate KO
+        # preparations in Burtnyak Fig 4. Changing turnover for q alone
+        # leaves k.capacity_scale * k.Q_over_q invariant. Surface chains
+        # and competition between the two molecular forms are unchanged.
+        rates = replace(rates, Q_over_q=k.Q_over_q / speed)
     if name == "feedback":
         # Previously implemented intracellular q+Q attenuation, assumed
         # half-response of 1 µM. This leaves the surface count unchanged.

@@ -13,7 +13,12 @@ from . import replay
 # Each first scenario reproduces the recorded model for the named assay.
 # There is no assumption that one preparation wins on all endpoints.
 SCENARIOS = {
-    "carrier": ("history", "traffic constant fast weaker stronger feedback slow"),
+    "carrier": (
+        "history",
+        "traffic constant fast weaker stronger feedback slow base_fast hung specific",
+    ),
+    "salvage": ("q", "hung phosphorylation return fast base_fast specific"),
+    "routes": ("history", "specific base_fast hung constant"),
     "pulse": ("q", "finite renewal finite_export"),
     "fresh": ("history", "joint constant carrier exchange one_hour two_hours slow fast intact"),
     "conditioning": ("history", "matched utilization measured conditioned"),
@@ -59,6 +64,8 @@ SCENARIOS = {
 SHARED = (
     "pulse",
     "carrier",
+    "salvage",
+    "routes",
     "s3",
     "expression",
     "matrix",
@@ -228,6 +235,7 @@ def main(argv=None):
         replay.export(target / "shared", common)
         data["companion"] = "shared/replay.json"
         write(target / "paired.csv", comparison)
+        write(target / "paired_sensitivity.csv", replay.summarize(paired["run"]))
         write(
             target / "paired_points.csv",
             (

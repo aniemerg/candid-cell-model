@@ -158,7 +158,11 @@ def limitation(run, tag):
             )
 
 
-def carrier(run, tag):
+def routes(run, tag):
+    carrier(run, tag, by_form=True)
+
+
+def carrier(run, tag, *, by_form=False):
     """Use the same two forms, matched knockout and WT dose schedule for every law."""
     from itertools import groupby
     from . import q_surface as q, q_recovery as recovery
@@ -174,11 +178,14 @@ def carrier(run, tag):
         "q_recovery/points",
     )
     law = "constant" if tag == "shared" else tag
-    z, records, timing = q.trial(law, rtol=run.rtol)
+    if getattr(run, "surface_law", None) != law:
+        run.surface_profiles = q.trial(law, rtol=run.rtol)
+        run.surface_law = law
+    z, records, timing = run.surface_profiles
     wild = {
         (r["form"], r["dose_nM"]): r for r in z if r["study"] == "burtnyak" and r["time_h"] == 48
     }
-    by, contrast = recovery.protocols(law, wild=wild, rtol=run.rtol)
+    by, contrast = ({}, []) if by_form else recovery.protocols(law, wild=wild, rtol=run.rtol)
     for key, block in groupby(z, key=lambda r: (r["study"], r["form"], r["dose_nM"])):
         run.balance(f"{key[0]} · {key[1]} · {key[2]} nM", list(block))
     for (form, d, g), v in by.items():
@@ -188,7 +195,9 @@ def carrier(run, tag):
     def index(r):
         return r["form"], float(r["dose_nM"]), float(r["time_h"]), r["readout"]
 
-    reference = {index(r): r["predicted"] for r in subset("q_surface/points", scenario="constant")}
+    reference_path = "q_specific/points" if by_form else "q_surface/points"
+    run.source(reference_path)
+    reference = {index(r): r["predicted"] for r in subset(reference_path, scenario="constant")}
     groups = {k: [] for k in ("pulse", "asn", "gel", "medium", "cytosol")}
     for r in records:
         key = r["category"]
@@ -200,10 +209,36 @@ def carrier(run, tag):
             species = name.split("_")[1]
             series = f"{form} supplied · {species}"
             x, label = d, f"{d:g} nM"
-        v = point(series, x, label, r["observed"], r["predicted"], reference[index(r)])
+        v = point(
+            series,
+            x,
+            label,
+            r["observed"],
+            r["predicted"],
+            reference[index(r)],
+            width=0.0005 if key == "pulse" else None,
+        )
         groups[key].append(v)
         if key == "pulse" and d == 10 and name == "fraction_Asn":
             groups["asn"].append(v)
+    if by_form:
+        run.measure(
+            "routes_pulse_base",
+            groups["pulse"],
+            plot="line",
+            axis="Hours after q addition",
+            uncertainty="Reading range",
+            caption="Same 72 post-dose observations as the surface comparison. Time zero provides the initial state.",
+        )
+        for k in ("gel", "cytosol", "medium"):
+            for form, code in (("q", "base"), ("Q", "nucleoside")):
+                pts = [p for p in groups[k] if p.series.startswith(form + " supplied")]
+                run.measure(
+                    f"routes_{k}_{code}",
+                    pts,
+                    caption="Wild type at 48 h. q denotes free queuine and Q the nucleoside. The measurement series identifies the product.",
+                )
+        return
     for key, pts in groups.items():
         early = key in ("pulse", "asn")
         run.measure(
@@ -211,6 +246,7 @@ def carrier(run, tag):
             pts,
             plot="line" if early else "dot",
             axis="Hours after q addition" if early else "Starting dose (nM)",
+            uncertainty="Reading range" if early else "",
             caption="All measured starts are inputs. Only post-dose samples appear here."
             if early
             else "Wild type at 48 h. Lowercase q denotes the base and uppercase Q the nucleoside. Select an analyte to see each dose series.",

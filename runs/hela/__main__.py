@@ -10,7 +10,7 @@ import numpy as np
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
-from .preparations import PREPARATIONS
+from .preparations import PREPARATIONS, CONVERSION, conversion
 from . import shared, q_surface
 from calibration.hela.measures import write, write_json
 
@@ -251,6 +251,11 @@ def arguments(argv):
         help="Effective cytosol pL for molecular conversion",
     )
     p.add_argument(
+        "--q-conversion",
+        choices=CONVERSION,
+        help="Transfer the 24 h QNG1-KO phosphorylation and return parameters or either part",
+    )
+    p.add_argument(
         "--q-surface",
         choices=q_surface.OPTIONS,
         help="Apply a carrier activity or surface redistribution scenario to q and Q",
@@ -394,6 +399,8 @@ def setup(a):
         cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
     if a.trna_loss_h is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, trna_loss_h=a.trna_loss_h))
+    if a.q_conversion:
+        cfg = conversion(cfg, a.q_conversion)
     if a.q_surface:
         cfg = q_surface.apply(cfg, a.q_surface)
     if a.q_export is not None:
