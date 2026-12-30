@@ -87,6 +87,22 @@ Of the 662 active IDs, 440 are beyond the kinetic routes and direct host records
 
 The [reserved experiment](holdout/README.md) and [first prediction](holdout/first_prediction/) are retained separately. Later comparisons are exploratory. No observation supplies a future growth, translation or uptake rate. The [original host output](reference/trajectory.csv) was saved before the opt-in changes. With the coupling absent, the 24-hour run reproduced both original files byte for byte in this environment.
 
+The [uninterrupted batch](results/batch/comparison.json) retained its bath through a disk restart at hour 12, a routing boundary. All 668 packed states, the additional reaction throughput and structural products matched the continuous 24-hour run exactly in this environment. A different integrator, solver or interval can change pathway selection.
+
+### Reserved leucine doses
+
+[Bruhat et al., Figure 3A](https://doi.org/10.1074/jbc.272.28.17588) measured ³⁵S-methionine incorporation after 16 hours in DMEM/F12. The [working proxy](results/bruhat.csv) sums methionine incorporated across the well over hours 13–16. The [mean absolute error](results/bruhat_score.json) across the four lower doses was 8.38 percentage points, compared with 14.66 for the coarse host. The 420 µM reference is a shared denominator. The experiment was selected before tuning. Its values were visible during development.
+
+| Free leucine, µM | Figure reading, % | Per well, % | Per live cell-hour, % | Coarse, % |
+| ---: | ---: | ---: | ---: | ---: |
+| 420 | 100.0 | 100.0 | 100.0 | 100.0 |
+| 140 | 100.0 | 100.0 | 100.0 | 100.0 |
+| 70 | 101.1 | 100.0 | 100.0 | 100.0 |
+| 35 | 90.9 | 94.9 | 96.6 | 100.0 |
+| 0 | 51.5 | 23.0 | 32.6 | 100.0 |
+
+The largest discrepancy is at zero free leucine. The article also describes about 60% of control in its text. The [leucine budget](results/bruhat_budget.csv) accounts for 382.13 pmol incorporated, including 379.66 pmol recovered and 2.47 pmol from serum protein. The inferred requirement for the figure reading at the modeled composition is 856.99 pmol. Even granting all pending and retired leucine immediately, the simulated history supplies only enough for 33.3% of control. This conditional bound would change with cell counts, turnover, exogenous sources, composition or tracer interpretation. Treating net entry as isotope influx gives almost no label at zero leucine. Adding a borrowed self-exchange rate yields 21.0% and worsens agreement at intermediate doses. Gross exchange and intracellular labeling remain unresolved.
+
 ## What remains open
 
 The model uses one aggregate translation response and estimates single-nutrient induction of protein clearance from broader starvation measurements. The isotope enrichment of intracellular methionine, residual serum nutrients, actual turnover and cell counts in the same challenge would help identify the source of disagreement. Relative enzyme activity, unknown protein assignments, intracellular pool accessibility, lipid composition, folate exchange, buffer ions, some respiratory yields and gas transfer remain approximate. The calculation pays for genome equivalents, membrane, cofactors and RNA per gross birth. Cell-cycle timing and successful cytokinesis remain unresolved.
