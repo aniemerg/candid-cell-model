@@ -1,15 +1,14 @@
 # HeLa protein size observations
 
-## Reserved age versus protein measurement
+## Age versus protein measurement
 
 Ginzberg et al., *Cell size sensing in animal cells coordinates anabolic
 growth rates and cell cycle progression to maintain cell size uniformity*,
 [eLife 2018](https://doi.org/10.7554/eLife.26957).
 [Figure 2 source archive](https://cdn.elifesciences.org/articles/26957/elife-26957-fig2-data1-v2.zip)
 contains `DATA_HeLa_Exp3.mat`, `DATA_HeLa_Timelapse.mat` and MATLAB
-figure scripts. The archive's numeric observations remain reserved until
-the integrated forecast is frozen. The archive was inspected in memory
-for filenames, MATLAB variable shapes and analysis code only.
+figure scripts. The integrated forecast was frozen before the third
+array element was extracted. The first two elements remain uninspected.
 
 The experiment tracks HeLa birth by time-lapse and then fixes and stains
 cells with SE-A647. Integrated fluorescence reports protein-associated
@@ -25,7 +24,7 @@ converts age from 15-minute frames to hours. It bins in open intervals
 of 10 frames, nominally 2.5 h, from 0 to 25 h. The first and last
 included discrete frames in a bin are 2.25 h apart. The script plots
 within-bin mean age and mean size with standard error. Its plotted x-axis
-is 0–23 h. Actual sample support and bin counts are reserved.
+is 0–23 h. Exact bin boundaries are excluded by the source script.
 
 The separate timelapse MAT file contains `CtrlsGoodTraces` and related
 arrays for live nuclear-area traces. These are shape-dependent projected
@@ -68,3 +67,18 @@ integrating concentration over each compartment's actual volume.
 Applying the cytoplasmic concentration to the whole-cell volume would
 ignore the nuclear and other compartments. No absolute pg conversion
 of the SE-A647 age observations is supported by these measurements.
+
+## Extraction after release
+
+The Figure 2 archive SHA-256 is
+`a858776cd0506072b893b065374e02e91584582eb5dd80246fa2c874721ade10`.
+After the forecast is frozen and release is authorized, run
+`python extract_ginzberg.py elife-26957-fig2-data1-v2.zip` with NumPy
+and SciPy. The extractor retains source indices and source values from
+the third MATLAB cell array without a size-based filter. All 5,537
+source rows have finite values in the exported columns. The file carries
+source indices, frame ages, age in hours, protein, geminin and DNA
+fluorescence, and projected nuclear area. Earlier tracking and segmentation
+selection are inherited from the source and cannot be reconstructed from
+these endpoint rows. The MATLAB loader reads the container, but the
+extractor does not export the first two elements.
