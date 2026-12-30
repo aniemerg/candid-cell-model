@@ -1,0 +1,8 @@
+{
+  "source": "https://doi.org/10.1038/s41467-024-48386-y",
+  "role": "Transfer after fitting only Ram\u00edrez-Peinado PI data. No estimate fitted using these readings. The two means each use three source values. Related readouts do not add experiments.",
+  "interpretation": "Measured outcome is PI positivity of recovered events. 1 mM glucose, no added pyruvate, dialyzed FBS versus complete medium. The starting medium and seeding density are uncertain. The primary trajectory assumes 100000 cells/mL, complete medium at 25 mM glucose and no loss of PI-positive events during collection. Dose availability, division and loss are coupled. Data at 48 h alone cannot identify clearance or the history of ATP starvation.",
+  "primary": "stain",
+  "baseline": "late_loss",
+  "null": "no_loss"
+}

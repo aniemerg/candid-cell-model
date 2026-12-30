@@ -70,3 +70,21 @@ class Parameters:
             population_error=1.0 + state[0] - removed - pop,
         )
         return a
+
+
+def calibrated(key="stain"):
+    """Estimates from Ramírez-Peinado Fig 1A/B, doi 10.1074/jbc.M113.490581.
+
+    Fit only 16 h and 24 h HeLa PI fractions, 25 vs 0 mM glucose without
+    3-MA. Use the frozen rates directly. Do not use the 48 h outcome to
+    set the loss or the recovery fraction.
+    """
+    import json
+    from .context import INPUTS
+
+    if key == "late_loss":
+        return Parameters()
+    data = json.loads((INPUTS / "survival_revision" / "settings.json").read_text())
+    if key not in data["estimates"]:
+        raise ValueError("Unknown survival parameterization")
+    return Parameters(**data["estimates"][key])

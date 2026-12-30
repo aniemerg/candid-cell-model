@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia
+from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -61,6 +61,11 @@ def arguments(argv):
         "--adaptive",
         action="store_true",
         help="Combine --responsive, --storage-response and --pfk-effectors with slow demand and glycolytic reserve",
+    )
+    p.add_argument(
+        "--survival",
+        choices=("stain", "late_loss", "clear_fit", "linear_fit"),
+        help="Optional PI-positive event model. Implies --adaptive. Use --batch for a finite medium.",
     )
     p.add_argument(
         "--q-respiration",
@@ -229,7 +234,7 @@ def arguments(argv):
         a.oxygen_mm = hypoxia.BATH if a.hypoxia else 0.2
     if a.hypoxia:
         a.fuel = True
-    if a.q_respiration:
+    if a.q_respiration or a.survival:
         a.adaptive = True
     if a.adaptive:
         a.responsive = a.storage_response = a.pfk_effectors = True
@@ -312,6 +317,8 @@ def setup(a):
                 scale_capacity=a.q_respiration != "fraction", use_total=a.q_respiration == "total"
             ),
         )
+    if a.survival:
+        cfg = replace(cfg, survival=survival.calibrated(a.survival))
     if a.carrying_ratio is not None or a.growth_fraction != 1.0:
         cfg = replace(
             cfg,
@@ -469,6 +476,12 @@ def main(argv=None):
     print(
         "* ATP per cell in the modeled compartments. M aa/s is million residues per cell per second."
     )
+    if a.survival:
+        print(
+            "Cells are live counts. Growth is gross. Endpoint PI-positive fraction "
+            f"{rows[-1]['PI_fraction']:.4f} of retained events. Net count rate "
+            f"{rows[-1]['net_count_rate_h']:.5f} /h."
+        )
     if a.output:
         d = a.output
         write(d / "trajectory.csv", rows)
@@ -490,8 +503,13 @@ def main(argv=None):
                 solver="SciPy solve_ivp BDF, rtol 2e-7, atol 2e-10. Observation times in hours.",
                 jumps="Event timestamps report the pre-intervention state. Subsequent samples use the new medium or activities.",
                 amount_unit_amol=cell.context.cytosol_pl,
-                scope="Selected SC03 mechanisms, connected continuous populations. No death model. "
-                "A depleted trajectory is a stress scenario, not a viability forecast.",
+                scope="Selected SC03 mechanisms with continuous mean-cell populations. "
+                + (
+                    "Optional PI-linked loss. Active cells alone consume medium. "
+                    "Removed material is inert. Recovery is conditional."
+                    if a.survival
+                    else "Cell losses are off. Depletion can slow or arrest proliferation."
+                ),
             ),
         )
         if a.stocks:

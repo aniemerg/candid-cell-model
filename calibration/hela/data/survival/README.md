@@ -68,3 +68,17 @@ resolve reliably and its SEM is left blank. The ±0.006 fraction reading
 uncertainty is approximate image/calibration error, independent of SEM.
 The chart is low resolution and values are approximate, not raw counts.
 All Levy numerical outcomes remain held.
+
+## Released Levy Fig. 1B vehicle data
+
+`levy_2024_fig1b.csv` transcribes Fig 1 worksheet B10:B12 (with Glc Vehicle)
+and C10:C12 (Glc strv Vehicle). B9/C9 contain group labels and A10:A12
+contain replicate labels. Values are the source's percentage points; divide
+by 100 to obtain PI-positive fractions. The complete medium glucose
+concentration is left blank because the methods do not specify it in the
+starvation comparison. The starved medium contains 1 mM glucose and no added
+sodium pyruvate, with 10% dialyzed FBS. Replicate labels do not establish
+paired statistical sampling across conditions. The worksheet is not raw
+flow-event data, and the measured fraction is conditional on recovered,
+gated events. Cell loss, debris exclusion and PI-negative early apoptosis
+are not represented by a simple cumulative death probability.
