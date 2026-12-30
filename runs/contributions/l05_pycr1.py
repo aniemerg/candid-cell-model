@@ -12,6 +12,7 @@ P5C and supply PARS2 and PRODH. Compare ALDH4A1 availability as
 the donor ratio changes. Count one donor oxidized per proline."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -59,3 +60,20 @@ parts: tuple[Component, ...] = (reaction, *(
 start: dict[Stock, Quantity] = {
     active: 1 * U,
 }
+
+
+# Human PYCR1, UniProtKB 2026_04 P32322. Combine matrix entry and maturation into one
+# effective transit.
+# UniProtKB P32322, RHEA:14109, reviewed subunit annotation, PMID 16730026, PMID 28258219.
+# The reported organization contains 5 groups of 2 chains.
+# Count 10 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+pycr1_assembly, expression_birth = assemble_supply(
+    parts, "PYCR1", active, matrix, ((1, 1, 2), (2, 2, 4), (2, 4, 6), (2, 6, 8), (2, 8, 10)),
+    route="matrix", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="PYCR1 precursor loss is illustrative. UniProtKB P32322 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

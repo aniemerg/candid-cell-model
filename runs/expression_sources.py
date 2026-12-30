@@ -49,7 +49,7 @@ MATRIX_PRESEQUENCES = frozenset({
     'LIPT1', 'LIPT2', 'MCAT', 'MRM1', 'MRM3', 'MTFMT', 'MTIF3', 'MTRF1', 'NADK2', 'NAGS',
     'OSGEPL1', 'PARS2', 'PCK2', 'PPA2', 'PPM1K', 'PPTC7', 'PRORP', 'SARDH', 'SDHAF4', 'TK2',
     'VARS2', 'WARS2',
-    'DECR1', 'GLDC', 'HARS2', 'IVD', 'NARS2', 'TRMT10C',
+    'DECR1', 'ECHS1', 'GLDC', 'HARS2', 'IVD', 'NARS2', 'TRMT10C',
 })
 # Selected human cargo-receptor pairs only. These shared carriers start
 # empty. A chain awaits available carrier and nuclear Ran-GTP for delivery.

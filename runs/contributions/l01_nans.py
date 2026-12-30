@@ -5,6 +5,7 @@ the precursor cohort across ManNAc-6-P, Neu5Ac-9-P and free Neu5Ac.
 CMP activation, Golgi entry and transfer to acceptors remain downstream.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l10_pyruvate import pep
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -56,3 +57,19 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {nans: 1 * U, nanp: 1 * U, mannac6p: 0 * U, neu9p: 0 * U, neu5ac: 0 * U}
+
+
+# Human NANP, UniProtKB 2026_04 Q8TBE9. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q8TBE9, RHEA:80839, PDB 2W4M biological assembly 1 assigned by the authors.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+nanp_assembly, expression_birth = assemble_supply(
+    parts, "NANP", nanp, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="NANP precursor loss is illustrative. PDB 2W4M supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

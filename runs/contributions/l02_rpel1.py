@@ -8,6 +8,7 @@ retains its original two reduction events. RPIA (UniProt P49247) lets
 ribulose compete for the ribose pool shared with ADP-ribose turnover.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l05_adprm import r5p
 from runs.contributions.l10_pgls import ribulose
 from runs.expression_inventory import cytosol
@@ -51,3 +52,19 @@ parts: tuple[Component, ...] = (
 # Compare ribose supply at matched oxidative input with and without RPEL1.
 # Count all three pentoses, including any hydrolysis input from l05_adprm.
 start: dict[Stock, Quantity] = {rpel1: 0 * U, rpia: 1 * U, xylulose: 0 * U}
+
+
+# Human RPEL1, UniProtKB 2026_04 Q2QD12. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q2QD12, RHEA:13677, inferred by similarity.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+rpel1_assembly, expression_birth = assemble_supply(
+    parts, "RPEL1", rpel1, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="RPEL1 precursor loss is illustrative. UniProtKB Q2QD12 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

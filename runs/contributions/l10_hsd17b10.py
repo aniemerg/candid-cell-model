@@ -9,6 +9,7 @@ protons. Count only catalytically available enzyme outside RNA complexes.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l10_etf import octenoyl
 from runs.expression_inventory import matrix
@@ -59,3 +60,20 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic equal enzyme stocks, products enter only through this pulse.
 start: dict[Stock, Quantity] = {echs1: 1 * U, active: 1 * U, hydroxy: 0 * U, keto: 0 * U}
+
+
+# Human ECHS1, UniProtKB 2026_04 P30084. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB P30084, RHEA:16105, reviewed subunit annotation.
+# The reported organization contains 2 groups of 3 chains.
+# Count 6 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+echs1_assembly, expression_birth = assemble_supply(
+    parts, "ECHS1", echs1, matrix, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    route="matrix", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.01 / T,
+    occupancy=1 / U, loss=0.01 / T,
+    source="ECHS1 precursor loss is illustrative. UniProtKB P30084 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

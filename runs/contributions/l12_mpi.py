@@ -12,6 +12,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs import expression_sources
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l10_cyclase import gtp
 from runs.contributions.l10_fbp2 import f6p
@@ -79,3 +80,19 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# Human PMM2, UniProtKB 2026_04 O15305. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB O15305, RHEA:11140, inferred by similarity.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+pmm2_assembly, expression_birth_pmm2 = assemble_supply(
+    parts, "PMM2", pmm, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="PMM2 precursor loss is illustrative. UniProtKB O15305 supports the assembly.",
+)
+parts = expression_birth_pmm2.parts
+start.update(expression_birth_pmm2.start)
