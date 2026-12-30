@@ -27,6 +27,26 @@ def equation(s, rid):
     return arrow.join(" + ".join(group) or "boundary" for group in parts)
 
 
+def contrasts(directory):
+    """Store two signed and two gross rates per active intervention pair."""
+    path = directory / "intervention_coverage.json"
+    if not path.exists():
+        return None
+    coverage = json.loads(path.read_text())
+    cases = list(coverage["conditions"])
+    values = defaultdict(dict)
+    for row in rows(directory / "intervention_reactions.csv"):
+        j = cases.index(row["case"])
+        pair = values[row["reaction_id"]].setdefault(j, [0.0] * 4)
+        phase = ("challenge", "recovery").index(row["phase"])
+        for i, field in enumerate(("net_fmol_cell_h", "gross_fmol_cell_h")):
+            pair[2 * phase + i] = float(f"{float(row[field]):.6g}")
+    if len(values) != coverage["union_active"] or cases[0] != "fed":
+        raise ValueError("Intervention coverage does not match reaction rates")
+    deltas = json.loads((directory / "interventions.json").read_text())["changes"]
+    return dict(names=cases, rates=values, changes=[deltas[k] for k in cases])
+
+
 def make(folder):
     root = folder / "matched"
     s = source()
@@ -101,7 +121,7 @@ def make(folder):
         )
     if len(reactions) != len(s.ids):
         raise ValueError("Incomplete catalogue")
-    return dict(facts=facts, rows=reactions, periods=sorted(starts))
+    return dict(facts=facts, rows=reactions, periods=sorted(starts), experiments=contrasts(folder))
 
 
 def main():
