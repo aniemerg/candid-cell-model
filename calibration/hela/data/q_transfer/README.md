@@ -1,0 +1,15 @@
+# Queuine transfer measurements
+
+These source descriptions are for forecasting. No band intensities or LDH activity values have been digitized here.
+
+## Tuorto et al. 2018, Figure 1C
+
+[Queuosine-modified tRNAs confer nutritional control of protein translation](https://doi.org/10.15252/embj.201899777), [article](https://pmc.ncbi.nlm.nih.gov/articles/PMC6138434/), [article PDF](https://rcastoragev2.blob.core.windows.net/ddbedbf497b8e91cd9774916c92f5d15/PMC6138434.pdf). Figure 1C compares APB Northern blot signals using a tRNAHis probe in HeLa and HCT116. The printed lanes are S, SF and 0.2, 2, 20, 200 and 2,000 nM added queuine in SF. These are dose labels, not intracellular concentrations. APB migration distinguishes modified and unmodified tRNA species. A fraction would require background-corrected band intensities, appropriate lane alignment and an assumption about equal probe response. The image is a gel, not a tabulated quantitative growth response. HCT116 is a separate cell line.
+
+S is standard medium. HeLa was maintained in DMEM with 10% heat-inactivated FBS, 2 mM L-glutamine and antibiotics. For Q conditions, the methods specify UltraCULTURE serum-free medium with 2 mM L-glutamine and 100 U/mL penicillin/streptomycin. Synthetic queuine was used at 20 nM unless otherwise specified. Accutase replaced animal-derived trypsin to avoid queuosine-family contamination. The Figure 1C caption and cell-culture methods do not give a specific dose-exposure duration or biological replicate count. Do not assign the separate Figure 2 long-term depletion and readdition schedule to Figure 1C. q denotes free queuine and Q denotes queuosine, including the modified tRNA base in context.
+
+## Reisser, Langgut and Kersten 1994
+
+[The nutrient factor queuine protects HeLa cells from hypoxic stress and improves metabolic adaptation to oxygen availability](https://doi.org/10.1111/j.1432-1033.1994.tb18814.x), European Journal of Biochemistry, pp. 979–986, [PubMed](https://pubmed.ncbi.nlm.nih.gov/8181481/). The accessible abstract describes aerobic and hypoxic HeLa conditions, with q deficiency and supplementation. Reported observables include free intracellular q, tRNA queuosinylation, LDH A mRNA and protein, and LDH A4 and LDHk enzyme activities. These are different endpoints and cannot be converted to one another. In particular, free q availability does not establish tRNA modification under serum limitation. The study contrasts oxygen conditions as well as q status, so a normoxic q-only model cannot isolate a hypoxic response without an oxygen-dependent component.
+
+The full article is not available from the accessible indexes. Exact oxygen percentages, q doses, exposure durations, medium composition, activity units and normalization remain unverified. No quantitative LDH activity result is provided here. The abstract includes a fold comparison for LDH A mRNA and protein, which has been seen incidentally. Obtain the primary figures or tables before scoring any other numeric prediction.

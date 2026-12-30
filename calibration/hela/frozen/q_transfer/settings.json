@@ -1,0 +1,12 @@
+{
+  "doi": "10.15252/embj.201899777",
+  "target": "Fig 1C. HeLa SF plus q. Exclude HCT116, serum and imposed SF zero.",
+  "status": "Known from caption that 20 nM is sufficient. Other lane heights unquantified as of forecast. Different laboratory, unspecified incubation, serum-free protocol.",
+  "primary": "late",
+  "bath": "native",
+  "hours": 48.0,
+  "basis": "Long serum-free dose series, choose the previous 48 h preparation. Other durations and starting counts are scenarios. Large bath approximates buffered q. No claim of a literal 2 L culture.",
+  "assay": "Modified/(modified+unmodified) background-corrected band signal. Score the five positive lanes including two weak doses, with each dose weighted equally. Report a control contrast anchored at SF and 2000 nM as sensitivity. The threshold-only rule gives 1 starting at 20 nM, otherwise 0. A 2 nM one-site midpoint rule is an illustrative smooth alternative.",
+  "caveat": "The gel could be nonlinear. No uncertainty model for a population. The article does not give a usable duration or a starting cell count.",
+  "prediction_sha256": "d102678b0dd957f36c831104960d48bfa103d1b04883dde547ee2a0a523bf625"
+}
