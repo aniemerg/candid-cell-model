@@ -56,3 +56,24 @@ start: dict[Stock, Quantity] = {
     unfolded: 0 * U,
     bound: 0 * U,
 }
+
+
+# P68104, human EEF1A1. HPA hepatocyte RNA ENSG00000156508.
+# Tiana et al., RNA 2020, PMID 32295863, Supplementary Table S1,
+# EEF1A1 row 2488. Normoxic human endothelial RNA half-lives of
+# 14.9905, 33.7538 and 17.9128 hours give a median of 17.9128 h.
+# Borrow that time for this finite cohort. PMID 9852145 supports
+# interaction with ZPR1. Folding is the existing downstream assumption.
+# ZPR1 starts empty here, so released chains wait for independent
+# chaperone availability. No GTP-bound or mature factor is created here.
+from runs import carrier_supply
+
+expression_birth_eef1a1 = None
+if "EEF1A1" in carrier_supply.PULSES:
+    expression_birth_eef1a1 = carrier_supply.pulse(
+        "EEF1A1", unfolded, residues=462, ncpm=449.2,
+        half_hours=17.9127734, endogenous=False,
+        rapid_clearance=False,
+    )
+    parts = (*parts, *expression_birth_eef1a1.parts)
+    start.update(expression_birth_eef1a1.start)

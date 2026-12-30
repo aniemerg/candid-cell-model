@@ -52,3 +52,12 @@ supply = synthesis(active, 0.025 * U / T, source="Implicit EEF2 expression balan
 loss = degradation(active, 0.05 / T, source="Synthetic slow turnover of free eEF2 over the pulse.")
 parts: tuple[Component, ...] = (step, supply, loss)
 start: dict[Stock, Quantity] = {active: 0.5 * U, bound: 0 * U}
+
+
+# In the optional finite EEF2 pulse the only new chains enter the
+# unmodified pool in l05_dph1_dph2. Retain the original mature start,
+# free-factor loss, allocation and translocation components.
+from runs import carrier_supply
+
+if "EEF2" in carrier_supply.PULSES:
+    parts = tuple(part for part in parts if part is not supply)
