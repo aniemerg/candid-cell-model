@@ -56,8 +56,7 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in states}
 
 from runs.contributions.l09_turnover import Access as SharedDemand
 
-# The same finite stock now serves multiple demands.
+# partner_access already allocates free PFDN1 across all three demands.
 parts = (*parts,
     SharedDemand(pool=core).named("bl_l02_pfdn1_core_access"),
-    SharedDemand(pool=one).named("bl_l02_pfdn1_one_access"),
 )
