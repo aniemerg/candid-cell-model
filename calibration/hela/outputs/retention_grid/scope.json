@@ -1,0 +1,11 @@
+{
+  "n": 481,
+  "intent": "Retrospective tension between early Zhang fractions, long Burtnyak gel fractions and the mass recovered in the two experiments. No new blind data.",
+  "source": "Burtnyak Fig S9 and S10, Fig 4D/E, Zhang Figs S2 and S3, Hung Fig 4I",
+  "concentration": "Separate 2 mL culture wells. Vary starting count for Burtnyak. All predictions use a proliferating 24.67 h reference. Long exposure may violate this constant-growth assumption.",
+  "base": "Scenario 0 Hung-alias kinetics. Scenario 1 original integrated reference.",
+  "pulse": "Zhang .25 million at start, 2 mL, measured initial fractions. common_import=1 forces the identical per-cell entry rate across cultures. 0 scales the Zhang reference entry with the tRNA total independently of its value in the separate long-exposure experiment.",
+  "parameter_sha256": "e7c4d47d504d58a232926a67c13f34d4bb2bd32234b1c409a2f4a720f267b8c6",
+  "prediction_sha256": "d1bfd28f425884f387e94ee55cee196c5e33405f91b44eeb3bdd85371b3bbb1e",
+  "pulse_sha256": "51d8e38fcdd7f2ee370622473a326453a668287dbccf89f1605d908cb0185686"
+}
