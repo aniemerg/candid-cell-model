@@ -34,7 +34,21 @@ class MalicEnzymeThree(Component):
 active = cell.stock(matrix, "active_me3", U)
 route = MalicEnzymeThree(active=active, substrate=malate_m, product=pyruvate,
                         gas=co2, oxidized=nadp, reduced=nadph)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced import at 1 U.")
-loss = degradation(active, 0.05 / T, source="Borrow l03_pdk4 active lifetime of 20 T.")
+# Newly supplied ME3 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_me3
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as me3_location
+from runs.nuclear_inventory import cell as me3_inventory
+from runs.contributions.l09_turnover import Access as me3_access
+me3_unloaded = me3_inventory.stock(me3_location, "me3_unloaded", U)
+me3_retirement = 0.05 / T
+
+supply = synthesis(me3_unloaded, 0.05 * U / T, source="Assume balanced import at 1 U.")
+loss = degradation(me3_unloaded, me3_retirement, source="Borrow l03_pdk4 active lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U}
+start[me3_unloaded] = 0 * U
+parts = (*parts,
+    me3_access(pool=me3_unloaded).named("bl_me3_unloaded_access"),
+    me3_access(pool=active).named("bl_me3_competent_access"),
+)

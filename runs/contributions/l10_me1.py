@@ -47,9 +47,23 @@ active = cell.stock(cytosol, "active_me1", U)
 reaction = MalicDecarboxylation(
     enzyme=active, malate=malate_c, oxidized=nadp, keto=pyruvate, carbon=gas, reduced=nadph,
 )
+# Newly supplied ME1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_me1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as me1_location
+from runs.nuclear_inventory import cell as me1_inventory
+from runs.contributions.l09_turnover import Access as me1_access
+me1_unloaded = me1_inventory.stock(me1_location, "me1_unloaded", U)
+me1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction, Access(pool=malate_c).named("cytosolic_malate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(me1_unloaded, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(me1_unloaded, me1_retirement, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start[me1_unloaded] = 0 * U
+parts = (*parts,
+    me1_access(pool=me1_unloaded).named("bl_me1_unloaded_access"),
+    me1_access(pool=active).named("bl_me1_competent_access"),
+)
