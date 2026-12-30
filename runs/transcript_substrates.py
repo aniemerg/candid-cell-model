@@ -43,8 +43,13 @@ from cellmodel import Quantity, U, form, function, spend
 USE_NTP: frozenset[str] = frozenset()
 REQUIREMENTS = {
     'AARS1': ('NM_001605.3', ((9405, 9200, 9200, 9404),), 0.39, 'serial', 'matched'),
+    'DNAJC10': ('NM_018981.4', ((24915, 14189, 14189, 24915),), 0.39, 'serial', 'matched'),
     'EPOP': ('NM_001130677.2', ((585, 1043, 1043, 584),), 0.39, 'serial', 'matched'),
     'HGD': ('NM_000187.4', ((8012, 5505, 5506, 8011), (7872, 5645, 5645, 7872)), 0.39, 'serial', 'matched'),
+    'MTF2': ('NM_007358.4', ((18733, 11164, 11165, 18732),), 0.39, 'serial', 'matched'),
+    'NADK': ('NM_023018.5', ((6390, 7230, 7230, 6389),), 0.39, 'serial', 'ceiling'),
+    'PDE3A': ('NM_000921.5', ((51241, 28770, 28771, 51241), (51269, 28743, 28744, 51268)), 0.39, 'serial', 'ceiling'),
+    'PHF19': ('NM_015651.3', ((5015, 5754, 5754, 5015),), 0.39, 'serial', 'matched'),
 }
 
 
