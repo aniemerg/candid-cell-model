@@ -1,0 +1,13 @@
+scenario,group,curves,targets,curve_mae,first_crossings_both,within_bracket
+quasi_buffered,S2_HN,4,36,0.05502980708,4,4
+quasi_buffered,S2_all,8,72,0.04407941867,8,6
+quasi_buffered,S3_plain,4,36,0.05402091015,1,1
+finite,S2_HN,4,36,0.05498369897,4,4
+finite,S2_all,8,72,0.04408313359,8,6
+finite,S3_plain,4,36,0.05404574353,1,1
+renewal,S2_HN,4,36,0.05430910403,4,4
+renewal,S2_all,8,72,0.04433907094,8,6
+renewal,S3_plain,4,36,0.05309769032,1,1
+finite_export,S2_HN,4,36,0.07315169416,4,2
+finite_export,S2_all,8,72,0.06272530944,8,4
+finite_export,S3_plain,4,36,0.05726901703,1,1
