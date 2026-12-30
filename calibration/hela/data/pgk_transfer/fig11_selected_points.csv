@@ -1,0 +1,13 @@
+figure,glucose_mM,analyte,condition,time_h,cumulative,unit,pixel_halfwidth,marker_y
+11B,8,glucose_consumption,HeLa-NC,3,2.05,umol/1e6_cells,0.11,202
+11B,8,glucose_consumption,HeLa-siPGK1,3,2.44,umol/1e6_cells,0.11,195
+11B,8,glucose_consumption,HeLa-NC,4,3.12,umol/1e6_cells,0.11,183
+11B,8,glucose_consumption,HeLa-siPGK1,4,3.41,umol/1e6_cells,0.11,178
+11B,8,glucose_consumption,HeLa-NC,5,3.75,umol/1e6_cells,0.11,172
+11B,8,glucose_consumption,HeLa-siPGK1,5,4.03,umol/1e6_cells,0.11,167
+11C,8,lactate_generation,HeLa-NC,3,3.55,umol/1e6_cells,0.18,341
+11C,8,lactate_generation,HeLa-siPGK1,3,3.09,umol/1e6_cells,0.18,346
+11C,8,lactate_generation,HeLa-NC,4,4.64,umol/1e6_cells,0.18,329
+11C,8,lactate_generation,HeLa-siPGK1,4,4.18,umol/1e6_cells,0.18,334
+11C,8,lactate_generation,HeLa-NC,6,6.82,umol/1e6_cells,0.18,305
+11C,8,lactate_generation,HeLa-siPGK1,6,6.36,umol/1e6_cells,0.18,310

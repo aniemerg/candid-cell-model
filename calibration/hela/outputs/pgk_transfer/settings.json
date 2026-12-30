@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.1074/jbc.RA119.012312",
+  "primary": "revised on 11 and 13, joint on 12 because it has a glutamine input",
+  "partial": "Relative effects in the same HeLa study. Qualitative conclusion known. 22 bar pairs across 11 media or densities. Cumulative absolute scores restricted to 12 separable markers in the 8 mM panel. Bar resolutions are approximate, not biological SD.",
+  "note": "No scale inferred from the held bars. Fig 12 time courses have protein normalization and are not scored. Fig 12C rate ratios may retain differences in protein per cell. Under the reference conditions biomass is effectively constant per cell, while stress can change it. No comparable within-study seeding exposures for Vmax fitting."
+}
