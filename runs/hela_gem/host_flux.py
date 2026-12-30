@@ -53,12 +53,25 @@ def recorded(m):
     return (H * v for v in (*values, *gross))
 
 
+def panel_exchanges(s, n):
+    """The release uses -1 on each extracellular exchange row.
+
+    Take extracellular production from the original signed paths. Whole
+    allocation transfers are already present in the full LP solution.
+    """
+    from .network import EXTERNAL
+
+    for label, name in EXTERNAL.items():
+        key = name + "[e]"
+        if key in n.keys and np.any(n.row(key)):
+            yield s.exchanges[s.by_name[key]], label, n.row(key)
+
+
 class KineticRecords:
     """Map the cell's paid transfers to release IDs after integration."""
 
     def __init__(self, adapter):
         from .adapter import LEDGER
-        from .network import EXTERNAL
 
         g, n = adapter.solver.genome, adapter.net
         s = g.s
@@ -70,21 +83,14 @@ class KineticRecords:
         self.labels[self.oxygen] = "Respiratory oxygen exchange, net of full allocation"
         self.ledger = adapter.y.ledger.start + LEDGER.index(FIELDS[0])
         self.oxygen_index = adapter.y.ledger.start + LEDGER.index("oxygen_pmol")
-        # Only real bath substrates/products have an exchange ledger. Each
-        # native exchange is -1 on the extracellular row. Its required net
-        # value therefore equals the extracellular *production* in S v.
-        # Use the original kinetic path coefficients before adding whole
-        # transfers, which are already present in the full LP solution.
+        # Only real bath substrates/products have an exchange ledger.
         medium = {}
         self.claims = dict(g.exchanges)
-        for key_name, name in EXTERNAL.items():
-            key = name + "[e]"
-            if key in n.keys and np.any(n.row(key)):
-                j = s.exchanges[s.by_name[key]]
-                medium[j] = n.row(key)
-                self.labels[j] = "Exchange with the kinetic medium"
-                if self.claims.setdefault(j, key_name) != key_name:
-                    raise ValueError(f"Conflicting medium mapping for {s.ids[j]}")
+        for j, name, row in panel_exchanges(s, n):
+            medium[j] = row
+            self.labels[j] = "Exchange with the kinetic medium"
+            if self.claims.setdefault(j, name) != name:
+                raise ValueError(f"Conflicting medium mapping for {s.ids[j]}")
         self.exchanges = np.array(list(medium))
         self.signs = np.array(list(medium.values()))
         self.boundaries = {

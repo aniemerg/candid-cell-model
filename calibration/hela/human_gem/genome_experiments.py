@@ -9,6 +9,7 @@ from scipy import sparse as sp
 from runs.hela_gem.files import write_csv, write_json
 from runs.hela_gem.genome import minimize
 from runs.hela_gem.genome_input import LOADS
+from runs.hela_gem.host_flux import panel_exchanges
 from runs.hela_gem.network import EXT, TASKS, TRANSFERS, J
 from runs.hela_gem.port import open_solver, request
 from runs.hela_gem.supply import Supply
@@ -95,6 +96,8 @@ def alternatives(solver, d, actual):
     selected = e.incidence @ v
     rows = []
     fixed = solver.net.signed_reactions(base)
+    for j, _, row in panel_exchanges(s, solver.net):
+        fixed[s.ids[j]] = row @ base
     for rid in PROBES:
         j = s.rx[rid]
         objective = e.incidence[j].toarray().ravel()

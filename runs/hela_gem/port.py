@@ -13,6 +13,7 @@ import numpy as np
 from .autophagy import Bulk
 from .clearance import Processing
 from .enzymes import Catalog, Group
+from .host_flux import panel_exchanges
 from .material import CLIENTS, Boundary, Policy, Requests
 from .network import BATH, CHARGING, NAMES, STORES, TASKS, J
 from .supply import LIMITED, Supply
@@ -168,6 +169,12 @@ def fixture(solver, d, plan, r):
     n = solver.net
     extra = r.genome.reactions(r.paths[TASKS]) if r.genome is not None else {}
     signed = n.signed_reactions(r.paths)
+    if r.genome is not None:
+        s = solver.genome.s
+        for j, _, row in panel_exchanges(s, n):
+            value = row @ r.paths
+            if value:
+                signed[s.ids[j]] = float(value)
     for rid, flux in extra.items():
         signed[rid] = signed.get(rid, 0.0) + flux
     inputs = asdict(d)
@@ -202,7 +209,10 @@ def fixture(solver, d, plan, r):
             enzyme_shares="dimensionless",
             atp_per_o2="ATP equivalents/O2",
             protein="pg/living cell, pg/living cell/h",
-            sign="positive into cell",
+            sign="positive uptake into cell for exchange, source direction for signed MAR rates",
+            reaction_scope="Kinetic paths and full allocation, including kinetic bath exchanges when the complete matrix is loaded. The host reports its separate core glycolysis and remaining respiratory fluxes.",
+            bulk_retired="normalized host protein stock/h by cohort",
+            owner_scale="dimensionless effective protein amount per reference cohort",
             growth="gross h^-1",
             interconversion="3600 s/h; 1000 fmol/pmol",
         ),
