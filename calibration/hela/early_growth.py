@@ -13,7 +13,7 @@ import math
 import numpy as np
 from scipy.optimize import least_squares
 
-from runs.hela.growth import CycleLaw, EarlyGrowth, REFERENCE_PG
+from runs.hela.growth import CycleLaw, EarlyGrowth, REFERENCE_PG, peer_clocks
 from runs.hela.turnover import DOUBLING_H
 from .growth import SOURCE, tracks
 from .measures import OUT, FROZEN, digest, read, write, write_json
@@ -59,26 +59,7 @@ def fit(name, cells):
 
 
 def peer_models(name, baseline, early):
-    """Use only other cells' early log slopes in the same experiment.
-
-    Compare this conditional forecast separately. It is unavailable from
-    one isolated cell. The original dataset selected full-cycle tracks.
-    """
-    x = np.asarray(early)
-    slopes = baseline.rates(x)[0]
-    models = []
-    for i, row in enumerate(x):
-        middle = float(np.median(np.delete(slopes, i)))
-        if name == "cohort_size":
-            size_term = baseline.log_rate[1]
-            event_term = baseline.division_age[1]
-        else:
-            size_term = event_term = 0.
-        # Independent population timing prior. Do not make a faster
-        # short-term growth rate imply a proportionally shorter cycle.
-        models.append(EarlyGrowth(name, (middle, size_term, 0.),
-                                   (DOUBLING_H, event_term, 0.)))
-    return models
+    return peer_clocks(early, baseline=baseline, size=name=="cohort_size")
 
 
 def score_cell(name, cell, age, observed, predicted, actual_div, div):

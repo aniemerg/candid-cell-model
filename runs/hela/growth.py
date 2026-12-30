@@ -124,3 +124,40 @@ class EarlyGrowth:
             raise ValueError("Forecast from age 6 h")
         _, k, _ = self.rates(early)
         return np.asarray(early)[..., -1] * np.exp(k * (age - 6.))
+
+
+
+def peer_clocks(early, *, baseline=None, size=True):
+    """One clock per eligible cell from seven early masses per cell.
+
+    Use the median log-mass slope of the other cells in the same culture.
+    An isolated cell has no such input. Source for the default size terms
+    is the frozen Liu et al. 30-minute experiments 1–3. The time prior is
+    independent of pace. No mass observed after age 6 h is an input.
+    """
+    from .turnover import DOUBLING_H
+    if baseline is None:
+        from .context import INPUTS
+        import json
+        params=json.loads((INPUTS/"early_growth/settings.json").read_text())
+        baseline=EarlyGrowth(**params["models"]["size"])
+    x=np.asarray(early,dtype=float)
+    if x.ndim!=2 or len(x)<2:
+        raise ValueError("Need a same-culture cohort with at least two cells")
+    slopes=baseline.rates(x)[0]
+    rate_size=baseline.log_rate[1] if size else 0.
+    event_size=baseline.division_age[1] if size else 0.
+    return [EarlyGrowth("cohort_size" if size else "cohort",
+                        (float(np.median(np.delete(slopes,i))),rate_size,0.),
+                        (DOUBLING_H,event_size,0.)) for i in range(len(x))]
+
+
+def cohort_inputs(early):
+    """Return mass, rate and division at the 6 h handoff, in original order."""
+    clocks=peer_clocks(early)
+    result=[]
+    for cell,clock in zip(early,clocks,strict=True):
+        _,rate,division=clock.rates(cell)
+        result.append(dict(mass_pg=float(cell[-1]), growth_h_inv=float(rate),
+                           division_age_h=float(division)))
+    return result
