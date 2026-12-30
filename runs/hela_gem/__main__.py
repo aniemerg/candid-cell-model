@@ -79,6 +79,14 @@ def main():
     parser.add_argument("--extra-glycans-per-aa", type=float)
     parser.add_argument("--membrane-complement", type=float)
     parser.add_argument("--coenzyme-scale", type=float)
+    parser.add_argument("--fluid-pl-h", type=float, help="retained fluid pL per cell per hour")
+    parser.add_argument("--albumin-capture", type=float, help="fraction delivered to lysosomes")
+    parser.add_argument(
+        "--lysosomal-protons-s", type=float, help="maximum lysosomal H+ exit per cell per second"
+    )
+    parser.add_argument(
+        "--albumin-half-h", type=float, help="lysosomal processing half-time in hours"
+    )
     parser.add_argument("--recycling", type=float)
     parser.add_argument(
         "--proteasome-fraction", type=float, help="cytosolic loss routed to the 26S"
@@ -180,6 +188,10 @@ def main():
         "extra_glycans_per_aa",
         "membrane_complement",
         "coenzyme_scale",
+        "fluid_pl_h",
+        "albumin_capture",
+        "lysosomal_protons_s",
+        "albumin_half_h",
         "recycling",
         "selection",
         "lat_activity",

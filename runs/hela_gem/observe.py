@@ -150,6 +150,12 @@ def measure(adapter, sample):
     mrna = a.message_stock(x, phase[0])
     rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
+        lysosomal_albumin_error_pmol=(
+            paths[J["whole_albumin_in"]]
+            - paths[J["whole_albumin_digest"]]
+            - b["removed_albumin_pmol"]
+            - live * x[y.albumin]
+        ),
         pending_error_pmol=max(abs(pending_errors)),
         pending_chains_error_pmol=(
             waiting0[-1] * seed
@@ -342,6 +348,12 @@ def measure(adapter, sample):
         GSH_medium_mM=medium[EXT["GSH"]],
         ASCT2_exchange_pmol=paths[a.solver.asct.columns].sum(),
         ASCT2_factor=res.exchange_factor,
+        lysosomal_albumin_fmol=x[y.albumin],
+        albumin_mM=medium[EXT["albumin"]],
+        albumin_entry_pmol=paths[J["whole_albumin_in"]],
+        albumin_digested_pmol=paths[J["whole_albumin_digest"]],
+        albumin_leucine_pmol=64 * paths[J["whole_albumin_digest"]],
+        lysosome_protons_pmol=paths[J["whole_lysosome_H"]],
         ASCT2_net_gln_pmol=n.q_in[a.solver.asct.columns] @ paths[a.solver.asct.columns],
         gtp_cycling_fmol_h=res.made.sum() * 2,
         rna_supplied_pmol=paths[R].sum() + paths[REUSE].sum(),

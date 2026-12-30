@@ -14,9 +14,11 @@ from scipy.optimize import OptimizeWarning, linprog
 
 from .charging import Charging
 from .exchange import ASCT2
-from .genome import Genome, Quota
+from .genome import Genome, Quota, albumin_rates
 from .material import (
     BIRTH,
+    DIGEST,
+    ENDOCYTOSIS,
     EXCHANGE,
     FEEDS,
     JOBS,
@@ -51,7 +53,8 @@ from .network import (
     network,
 )
 from .routes import COUNTERS
-from .units import AA, INDEX, E, Q
+from .units import AA, INDEX, E, H, Q
+from .units import MOLECULES_PER_FMOL as F
 
 ASP, GLY, SER, ASN = (INDEX[k] for k in "DGSN")
 # Timescales are assumed smooth accessibility limits, not solver time
@@ -105,6 +108,8 @@ class Result:
     renewal: float
     repair: float
     exchange_factor: float
+    capture_factor: float
+    digest_factor: float
     limiting: tuple[str, ...]
     requested_limits: tuple[str, ...]
     min_margin: float
@@ -179,7 +184,7 @@ def constrain(x, cost, limit):
     return bottleneck
 
 
-PRIORITY = (REPAIR, RENEWAL, MESSAGE, PROTEIN, BIRTH, EXCHANGE)
+PRIORITY = (REPAIR, RENEWAL, MESSAGE, ENDOCYTOSIS, DIGEST, PROTEIN, BIRTH, EXCHANGE)
 
 
 def direct_services(x, cost, limit):
@@ -400,6 +405,7 @@ class Supply:
             b[TASKS[1], BIRTH] = req.membrane
             b[TASKS[1], REPAIR] = req.repair
             b[TASKS[2], BIRTH] = req.growth
+            b[TASKS[3], ENDOCYTOSIS], b[TASKS[4], DIGEST] = albumin_rates(d, p)
             b[TRANSFERS] = genome.transfer @ b[TASKS]
         # Supply two acyl chains per PC, even for repair. Renewal can
         # import both, expansion requires the selected local fraction.
@@ -586,11 +592,14 @@ class Supply:
         names = self.names
         if genome is not None:
             blocked = TASKS[genome.feasible == 0.0]
-            cost = np.vstack((cost, genome.extra @ b[TASKS], b[blocked]))
-            cap = np.r_[cap, genome.limits(d), np.zeros(len(blocked))]
+            cost = np.vstack((cost, genome.extra @ b[TASKS], b[J["whole_lysosome_H"]], b[blocked]))
+            cap = np.r_[
+                cap, genome.limits(d), p.lysosomal_protons_s * H / F, np.zeros(len(blocked))
+            ]
             names = (
                 *names,
                 *genome.names,
+                "lysosome H+ exit",
                 *("infeasible " + NAMES[k] for k in blocked),
             )
         return Constraints(
@@ -733,6 +742,8 @@ class Supply:
             r.renewal,
             r.repair,
             r.exchange_factor,
+            r.capture_factor,
+            r.digest_factor,
             outputs,
         ]
 
@@ -868,6 +879,8 @@ class Supply:
             x[RENEWAL],
             x[REPAIR],
             x[EXCHANGE],
+            x[ENDOCYTOSIS],
+            x[DIGEST],
             labels,
             cuts,
             float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),

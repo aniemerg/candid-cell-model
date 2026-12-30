@@ -22,7 +22,7 @@ from .material import (
     soluble_stores,
     starting_pools,
 )
-from .network import NAMES, NR, PC, network
+from .network import NAMES, NR, PC, J, network
 from .residues import Composition
 from .supply import Plan, Result, Supply
 from .units import AA, E, H, Q
@@ -69,6 +69,7 @@ LEDGER = (
     "committed_chains_pmol",
     "cleared_chains_pmol",
     "removed_pending_chains_pmol",
+    "removed_albumin_pmol",
 )
 
 
@@ -92,7 +93,8 @@ class Layout:
         self.pc, self.other_rna = self.free.stop, self.free.stop + 1
         self.stocks = slice(self.other_rna + 1, self.other_rna + 1 + NR)
         self.waiting = slice(self.stocks.stop, self.stocks.stop + len(AA) + 1)
-        self.paths = slice(self.waiting.stop, self.waiting.stop + len(NAMES))
+        self.albumin = self.waiting.stop
+        self.paths = slice(self.albumin + 1, self.albumin + 1 + len(NAMES))
         self.made = slice(self.paths.stop, self.paths.stop + len(AA))
         self.lost = slice(self.made.stop, self.made.stop + len(AA))
         self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
@@ -186,6 +188,7 @@ class Allocation:
                 ups.committed_chains,
                 ups.cleared_chains,
                 hazard * ups.pending_chains,
+                hazard * x[y.albumin],
             )
         )
         totals = per_cell * pop
@@ -201,6 +204,11 @@ class Allocation:
                 r.stock_change - expr.growth * x[y.stocks],
                 ups.committed - ups.cleared - expr.growth * x[y.waiting][:-1],
                 [ups.committed_chains - ups.cleared_chains - expr.growth * x[y.waiting][-1]],
+                [
+                    r.paths[J["whole_albumin_in"]]
+                    - r.paths[J["whole_albumin_digest"]]
+                    - expr.growth * x[y.albumin]
+                ],
                 r.paths * pop,
                 r.made * pop,
                 req.retired * pop,
@@ -442,6 +450,7 @@ class Adapter:
             capacity=capacity,
             stocks=x[a.stocks],
             stock_target=self.stock_target,
+            lysosomal_albumin=max(0.0, x[a.albumin]),
             snat2=snat2,
             request=req,
             gln_transport=H * s.uptake,

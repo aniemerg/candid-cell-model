@@ -280,7 +280,11 @@ class Sites:
                         elif k is not None:
                             borrowed += 1
                         missing += int(g not in s.measurements)
-                        terms[gene_index[g]] = 1.0 / (k or policy.unspecified_kcat)
+                        # One MAR05259 consumes one whole albumin, not one
+                        # peptide bond. Apply the per-site assumption to
+                        # all 608 hydrolyses of the source's 609-mer.
+                        cycles = 608 if rid == "MAR05259" else 1
+                        terms[gene_index[g]] = cycles / (k or policy.unspecified_kcat)
                     for i, value in terms.items():
                         rows.append(i)
                         cols.append(len(records))

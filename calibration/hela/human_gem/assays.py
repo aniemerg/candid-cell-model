@@ -15,7 +15,7 @@ from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.culture import Culture, advance
 from runs.hela_gem.genome_input import SUPPLEMENTS
 from runs.hela_gem.material import medium
-from runs.hela_gem.network import EXT
+from runs.hela_gem.network import EXT, J
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, write_csv, write_json
 from runs.hela_gem.supply import HALF
@@ -120,7 +120,7 @@ def pulse(a, segment):
         return np.array(
             [
                 r.result.exchange[EXT["M"]],
-                r.boundary.request.returned[MET],
+                r.boundary.request.returned[MET] + max(0.0, r.result.paths[J["whole_aa_M"]]),
                 amount,
                 swap,
                 r.boundary.cells,
@@ -159,6 +159,9 @@ def pulse(a, segment):
     pending0 = x0[y.waiting][L] * live0
     free0, free1 = a.free(x0)[L] * live0, a.free(x1)[L] * live1
     uptake = a.net.external[EXT["L"]] @ dx[y.paths]
+    # Additional net contribution from full Human-GEM, including
+    # serum protein hydrolysis. Do not count the latter twice.
+    other = a.net.nonprotein[L] @ dx[y.paths] - uptake
     retired = dx[y.lost][L]
     liberated = retired - dx[y.committed][L] + dx[y.cleared][L]
     returned = a.policy.recycling * liberated
@@ -168,12 +171,20 @@ def pulse(a, segment):
         L_free_end_pmol=free1,
         L_pending_start_pmol=pending0,
         L_net_uptake_pmol=uptake,
+        L_other_net_pmol=other,
+        L_albumin_released_pmol=64 * dx[y.paths][J["whole_albumin_digest"]],
         L_retired_pmol=retired,
         L_liberated_pmol=liberated,
         L_recovered_pmol=returned,
         L_incorporated_pmol=incorporated,
         L_removed_free_pmol=dx[y.removed][L],
-        L_balance_error_pmol=free0 + uptake + returned - incorporated - dx[y.removed][L] - free1,
+        L_balance_error_pmol=free0
+        + uptake
+        + other
+        + returned
+        - incorporated
+        - dx[y.removed][L]
+        - free1,
     )
     return dict(
         **leu,
@@ -244,7 +255,7 @@ def leucine(out, *, policy, interval, rtol, report):
     # culture with changed survival, turnover, exposure or labeling.
     budget = []
     for r in predictions:
-        delivered = r["L_free_start_pmol"] + r["L_net_uptake_pmol"]
+        delivered = r["L_free_start_pmol"] + r["L_net_uptake_pmol"] + r["L_other_net_pmol"]
         regular = delivered + r["L_liberated_pmol"]
         extreme = delivered + r["L_pending_start_pmol"] + r["L_retired_pmol"]
         contrast = r["L_incorporated_pmol"] / r["met_pmol"] * reference["met_pmol"] / 100
@@ -300,6 +311,64 @@ def leucine(out, *, policy, interval, rtol, report):
     )
     write_json(out / "bruhat_score.json", summary)
     return summary
+
+
+def serum(out, *, policy, interval, rtol, report):
+    """Can protein carried by retained fluid cover the pulse shortfall?
+
+    Each transfer hypothesis has its own fed comparator. This experiment
+    never supplies the measured incorporation or an inferred missing pool.
+    """
+    variants = {
+        "no_capture": replace(policy, albumin_capture=0.0),
+        "working": policy,
+        # Pelchen-Matthews et al., J Exp Med Table 2, CD4-expressing
+        # HeLa. Optimistic capture and faster processing are assumptions.
+        "high_delivery": replace(
+            policy, fluid_pl_h=0.02958, albumin_capture=1.0, albumin_half_h=0.25
+        ),
+    }
+    rows = []
+    for name, settings in variants.items():
+        a = Adapter(shared_cell(), settings)
+        reference = None
+        for dose in (420.0, 0.0):
+            report(f"Serum albumin {name}, {dose:g} µM free leucine")
+            recipe = medium("f12", L=dose / 1000.0)
+            initial = Culture.start(a, condition=F12, bath=recipe)
+            seg = advance(
+                a,
+                initial,
+                PULSE[1],
+                interval=interval,
+                rtol=rtol,
+                include=np.linspace(*PULSE, 181),
+            )
+            exposure = pulse(a, seg)
+            if reference is None:
+                reference = exposure["met_pmol"]
+            last, error, _ = measure(a, seg.samples[-1])
+            rows.append(
+                dict(
+                    assumption=name,
+                    dose_uM=dose,
+                    initial_albumin_uM=1000 * recipe[EXT["albumin"]],
+                    fluid_fL_h=1000 * settings.fluid_pl_h,
+                    captured=settings.albumin_capture,
+                    digestion_half_h=settings.albumin_half_h,
+                    lysosome_fmol=last["lysosomal_albumin_fmol"],
+                    entry_pmol=last["albumin_entry_pmol"],
+                    digested_pmol=last["albumin_digested_pmol"],
+                    albumin_balance_error_pmol=error["lysosomal_albumin_error_pmol"],
+                    pulse_relative_pct=100 * exposure["met_pmol"] / reference,
+                    pulse_Met_pmol=exposure["met_pmol"],
+                    pulse_leucine_from_albumin_fmol_h=1000
+                    * exposure["L_albumin_released_pmol"]
+                    / exposure["live_cell_hours"],
+                    **{k: v for k, v in exposure.items() if k.startswith("L_")},
+                )
+            )
+        write_csv(out / "serum_albumin.csv", rows)
 
 
 def exchange(out, *, policy, interval, rtol, report):

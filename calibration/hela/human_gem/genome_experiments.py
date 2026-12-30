@@ -82,7 +82,7 @@ def alternatives(solver, d, actual):
     upper = np.maximum(upper, v)
     ine = g.ine[:, : g.ncol]
     caps = np.maximum(caps, ine @ v)
-    eq = sp.vstack((e.s, e.incidence[s.rx["MAR09048"]]), format="csc")
+    eq = sp.vstack((e.s, e.incidence[[s.rx["MAR09048"], s.rx["MAR09730"]]]), format="csc")
     rhs = eq @ v
     nominal = price @ v
     scale = 100.0
@@ -145,7 +145,7 @@ def variability(out, *, policy, interval, rtol, report):
         out / "full_ranges.json",
         dict(
             units="Signed fmol per living cell per hour, positive in the reaction's source direction.",
-            fixed="Realized demands and all net intracellular bridges, effective host and kinetic panel decisions, oxygen draw. All substrate and enzyme budgets apply after prior occupancy.",
+            fixed="Realized demands and all net intracellular bridges, effective host and kinetic panel decisions, oxygen draw and albumin capture. All substrate and enzyme budgets apply after prior occupancy.",
             objective="Allow up to 101% of the selected gross flux and occupancy cost for full-network reactions at that instant. Chemical intermediates may be shared between clients in this envelope.",
             interpretation="Each endpoint is a different constrained optimum. These are conditional alternatives, not simultaneous choices, confidence intervals or predictions of downstream changes. Near-optimal solutions can include cycles.",
             cases=details,

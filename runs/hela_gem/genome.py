@@ -17,7 +17,8 @@ from scipy.optimize import OptimizeWarning, linprog
 from .genome_input import BUFFER, CARBON, FORMULAS, LIPIDS, LOADS, PORTS, SUPPLEMENTS
 from .genome_source import Sites, source
 from .network import AMINO_NAMES, EXT, network
-from .units import AA, Q
+from .units import AA, H, Q
+from .units import MOLECULES_PER_FMOL as F
 
 # HeLa already accounts for the glutamine/glutamate fuel system, core
 # glycolytic ATP, lactate and ATP synthase. Disable a *second* occurrence
@@ -45,6 +46,18 @@ PRECURSORS = (
     "pyruvate[c]",
 )
 P = {k: i for i, k in enumerate(PORTS)}
+
+
+def albumin_rates(d, p):
+    """Retained fluid pL/h times mM gives fmol/cell/h.
+
+    Delivery is the captured fraction. Noncaptured protein stays in
+    the bath. Digestion spends only the actual lysosomal inventory.
+    """
+    return (
+        d.medium_mm[EXT["albumin"]] * p.fluid_pl_h * p.albumin_capture,
+        np.log(2.0) / p.albumin_half_h * d.lysosomal_albumin,
+    )
 
 
 @dataclass(frozen=True)
@@ -164,6 +177,9 @@ def interfaces():
     # nucleotide can enter the system as mass through this boundary.
     add({"NADPH[c]": 1, "NADP+[c]": -1, "H+[c]": -1})
     add({"NADH[c]": 1, "NAD+[c]": -1, "H+[c]": -1})
+    # Explicit local transport only, conserving both mass and charge.
+    # Open only to lysosomal digestion, never to energy production.
+    add({"H+[l]": -1, "H+[c]": 1})
     return sp.csc_matrix(np.stack(columns, axis=1))
 
 
@@ -236,6 +252,38 @@ class Genome:
         self.port = ports = interfaces()
         self.eq = sp.hstack((e.s, ports), format="csc")
         self.ncol = len(e.choices)
+        # Extracellular albumin must pass through the finite, delayed
+        # lysosomal stock. No extra direct import via reversible MAR05198.
+        self.delivery = np.zeros(self.eq.shape[1])
+        for rid, sign in (("MAR09730", -1), ("MAR05197", 1)):
+            (index,) = np.flatnonzero((e.reaction == s.rx[rid]) & (e.sign == sign))
+            if self.bound[index] <= 0:
+                raise ValueError("The albumin delivery direction is unavailable")
+            self.delivery[index] = 1.0
+        self.cyt_aa = [s.by_name[k + "[c]"] for k in AMINO_NAMES.values()]
+        lys_aa = [s.by_name[k + "[l]"] for k in AMINO_NAMES.values()]
+        self.albumin_aa = s.original[lys_aa, s.rx["MAR05259"]].toarray().ravel()
+        if self.albumin_aa.sum() != 609:
+            raise ValueError("Expected Human-GEM albumin precursor equivalents")
+        # Limit digestion to native proteolysis, ATP recycling, water,
+        # phosphate and amino-acid transport, plus actual proton efflux.
+        # Otherwise the release can circulate large amounts of ganglioside
+        # to export lysosomal H+ in the absence of explicit conductance.
+        direct = [
+            66,
+            1386,
+            1650,
+            4885,
+            4887,
+            4907,
+            *range(5047, 5068),
+            5259,
+            7101,
+            9047,
+            9079,
+            11318,
+        ]
+        self.digest = np.isin(e.reaction, [s.rx[f"MAR{k:05d}"] for k in direct])
         self.ine = sp.hstack(
             (
                 sp.vstack((e.cost, e.gross)),
@@ -273,6 +321,9 @@ class Genome:
                 # supply (MAR00012) and an explicit F12 supplement.
                 limit += bath[EXT["FA"]]
             upper[j] = min(upper[j], max(0.0, limit))
+        # Two delivery columns are prescribed together outside this LP.
+        # Other jobs may neither take the same protein nor bypass capture.
+        upper[self.delivery[: self.ncol] > 0] = 0.0
         avail = np.r_[lin.limit[: e.offset], e.bounds(d), self.budget]
         if self.fats:
             avail = np.r_[avail, bath[EXT["FA"]] + bath[EXT["linoleate"]]]
@@ -289,6 +340,7 @@ class Genome:
             1.0,
             2.0,
             2.0,
+            0.5,
         ]
         # Pay a modest penalty for exhausting a catalyst needed by
         # other clients. One fully occupied row has the selection cost
@@ -316,6 +368,7 @@ class Genome:
             min(budget, 30 * d.matrix_atp),
             0.0,
             36000.0 * d.nadh,
+            0.0,
         ]
         return price, np.maximum(0.0, upper), np.maximum(0.0, avail)
 
@@ -324,7 +377,7 @@ class Genome:
         price, upper, limit = inputs
         if not np.any(job):
             return np.zeros(len(price)), 1.0, 0.0
-        rate = max(1e-3, amount)
+        rate = max(1e-5, amount)
         # Keep tiny micronutrient fractions above the solver tolerance.
         # Scale all rates in the LP together and convert back on output.
         scale = 100.0
@@ -360,9 +413,27 @@ class Genome:
     def solve(self, d, lin):
         job, aa = requirement(d, self.policy)
         req = d.request
-        requests = (req.cyt_aa.sum(), req.membrane + req.repair, req.growth)
+        arrival, digestion = albumin_rates(d, self.policy)
+        requests = (req.cyt_aa.sum(), req.membrane + req.repair, req.growth, arrival, digestion)
         problem = self.problem(d, lin)
-        routes = [self.route(problem, job[:, i], v) for i, v in enumerate(requests)]
+        routes = [self.route(problem, job[:, i], v) for i, v in enumerate(requests[:3])]
+        # The two legs use the same material in different intervals.
+        # Preserve the exact source dosage, lysosomal ATP, transport,
+        # hydrolase occupancy and the cytosolic destination of each AA.
+        stock = self.s.met["MAM01308l"]
+        job[stock, 3] = 1.0
+        routes.append((self.delivery, 1.0, np.max(np.abs(self.eq @ self.delivery - job[:, 3]))))
+        if arrival > 0 or digestion > 0:
+            job[stock, 4] = -1.0
+            job[self.cyt_aa, 4] = self.albumin_aa
+        price, upper, limit = problem
+        direct = np.zeros_like(upper)
+        direct[: self.ncol] = self.digest * upper[: self.ncol]
+        # One ATP->ADP equivalent per scission, from the shared cytosol.
+        atp = self.ncol + 2 * len(AA) + len(CARBON)
+        direct[atp] = upper[atp]
+        direct[-1] = self.policy.lysosomal_protons_s * H / F
+        routes.append(self.route((price, direct, limit), job[:, 4], max(arrival, digestion)))
         all_flux = np.column_stack([r[0] for r in routes])
         success = np.array([r[1] for r in routes])
         residual = np.array([r[2] for r in routes])
@@ -377,7 +448,9 @@ class Genome:
         transfer[:na] = u[na : 2 * na] - u[:na]
         if success[0]:
             transfer[:na, 0] += aa
-        for i, name in enumerate((*CARBON, "ATP", "ATP_m", "NADPH", "NADH")):
+        if success[4]:
+            transfer[:na, 4] += job[self.cyt_aa, 4]
+        for i, name in enumerate((*CARBON, "ATP", "ATP_m", "NADPH", "NADH", "lysosome_H")):
             transfer[P[name]] = u[2 * na + i]
         for j, k in self.exchanges.items():
             if k not in BUFFER:
@@ -401,8 +474,8 @@ class Genome:
         # The amino-acid delivery is already in the named transfers.
         # Keep every other product and acceptor at the composition
         # selected for this interval for an independent S @ flux check.
-        for name in AMINO_NAMES.values():
-            job[self.s.by_name[name + "[c]"], 0] = 0.0
+        job[self.cyt_aa, 0] = 0.0
+        job[self.cyt_aa, 4] = 0.0
         products = {self.s.mids[k]: job[k] for k in np.flatnonzero(job.any(axis=1))}
         # At every inner rate, check the SUM of the realized uses.
         # Both directions have the same magnitude bound whenever both

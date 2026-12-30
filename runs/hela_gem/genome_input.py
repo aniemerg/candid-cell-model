@@ -17,6 +17,10 @@ with (SOURCE / "medium/medium.csv").open() as f:
 # transporter. No concurrent uptake of the lipoprotein or ester pools.
 # See genome_data/sterols for the distinction between form and total.
 FORMULAS["sterol"] = dict(exchange_id="MAR09285", role="serum", dmem_mM=0.0075, f12_mM=0.0075)
+# Albumin equivalents at 10% serum. Use the ordinary 39-lot mean in
+# DMEM and a dialyzed lot in the F12 assay. Concentrations are proxies
+# for the unknown lots (genome_data/albumin). No free amino acid credit.
+FORMULAS["albumin"] = dict(exchange_id="MAR09730", role="serum", dmem_mM=0.0372, f12_mM=0.0271)
 BUFFER = tuple(k for k, r in FORMULAS.items() if r["role"] == "buffer")
 SUPPLEMENTS = tuple(k for k in FORMULAS if k not in BUFFER)
 
@@ -65,10 +69,11 @@ PORTS = (
     "O2",
     "NADPH",
     "NADH",
+    "lysosome_H",
     *("bath_" + k for k in BATH_PORTS),
 )
 # One integral per request suffices, because its entire reaction vector
 # stays fixed within the accepted interval. Additional port integrals
 # retain changing yields correctly across replanning and renewals.
-LOADS = ("proteome", "membranes", "coenzymes")
+LOADS = ("proteome", "membranes", "coenzymes", "albumin_in", "albumin_digest")
 INTERFACE = {f"whole_{k}": () for k in (*LOADS, *PORTS)}

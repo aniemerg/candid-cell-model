@@ -62,6 +62,7 @@ def full_balance(g, arm, net, last, paths):
             [-paths[J["whole_aa_" + k]] for k in AA],
             np.zeros(len(AA)),
             [paths[J["whole_" + k]] for k in (*CARBON, "ATP", "ATP_m", "NADPH", "NADH")],
+            paths[J["whole_lysosome_H"]],
         ]
     )
     product = np.zeros(len(s.mids))

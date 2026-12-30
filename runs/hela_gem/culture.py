@@ -140,30 +140,34 @@ class Segment:
     windows: list[Sample]
     evaluations: int
 
-    def checkpoint(self,adapter,start,time_h):
+    def checkpoint(self, adapter, start, time_h):
         """Keep the accumulated release ledger at an accepted boundary."""
-        if time_h==self.end.time_h:
+        if time_h == self.end.time_h:
             return self.end
-        history=start.history.copy()
-        products=start.products.copy()
-        if start.time_h!=self.windows[0].time_h or not np.array_equal(start.state,self.windows[0].state):
+        history = start.history.copy()
+        products = start.products.copy()
+        if start.time_h != self.windows[0].time_h or not np.array_equal(
+            start.state, self.windows[0].state
+        ):
             raise ValueError("Use this segment's starting culture")
-        for window,end in zip(self.windows,[*self.windows[1:],self.end],strict=True):
-            if window.time_h==time_h:
-                return replace(start,state=window.state,time_h=time_h,history=history,products=products)
-            accepted(adapter,window,end.state,history,products)
+        for window, end in zip(self.windows, [*self.windows[1:], self.end], strict=True):
+            if window.time_h == time_h:
+                return replace(
+                    start, state=window.state, time_h=time_h, history=history, products=products
+                )
+            accepted(adapter, window, end.state, history, products)
         raise ValueError("Choose a planning boundary for an exact restart")
 
 
-def accepted(adapter,window,state,history,products):
+def accepted(adapter, window, state, history, products):
     """Only count final accepted extents, never a trial step or sample."""
-    whole=window.inputs.resources.plan.genome
+    whole = window.inputs.resources.plan.genome
     if whole is not None:
-        delta=(state[adapter.y.paths]-window.state[adapter.y.paths])[TASKS]
-        for j,rates in whole.choices:
-            history[j]=history.get(j,0.)+rates*delta
-        for key,rates in whole.products.items():
-            products[key]=products.get(key,0.)+float(rates@delta)
+        delta = (state[adapter.y.paths] - window.state[adapter.y.paths])[TASKS]
+        for j, rates in whole.choices:
+            history[j] = history.get(j, 0.0) + rates * delta
+        for key, rates in whole.products.items():
+            products[key] = products.get(key, 0.0) + float(rates @ delta)
 
 
 def advance(
@@ -203,7 +207,7 @@ def advance(
         states, count = adapter.advance(x, t, times, u, rtol=rtol)
         # Integrate exactly the accepted extents. Failed trial steps,
         # observation times and a change of medium have no ledger effects.
-        accepted(adapter,windows[-1],states[-1],history,products)
+        accepted(adapter, windows[-1], states[-1], history, products)
         evaluations += count
         samples.extend(Sample(h, z, u) for h, z in zip(times, states, strict=True) if h in grid)
         x, t = states[-1], stop

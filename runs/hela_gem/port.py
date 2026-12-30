@@ -228,6 +228,11 @@ def fixture(solver, d, plan, r):
             limits=r.limiting,
             requested_limits=r.requested_limits,
             asct_factor=r.exchange_factor,
+            endocytosis_factor=r.capture_factor,
+            lysosome_factor=r.digest_factor,
+            lysosomal_albumin_change_before_dilution=(
+                r.paths[J["whole_albumin_in"]] - r.paths[J["whole_albumin_digest"]]
+            ),
             paths=mapping(NAMES, r.paths),
             signed_reactions=signed,
             whole_network_contribution=extra,

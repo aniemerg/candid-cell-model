@@ -62,8 +62,19 @@ RNA_LOSS_H = 0.012  # assumed other RNA loss (tRNA, small and noncoding RNA)
 # New stocks exclude both host pools. Never advance a shadow Gln/Glu stock.
 EXTRA = tuple(a for a in AA if a not in "QE")
 POOLS = np.array([INDEX[k] for k in EXTRA])
-CLIENTS = ("protein", "messages", "birth", "rna_renewal", "membrane_repair", "ASCT2")
-PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, EXCHANGE = range(NA, NA + len(CLIENTS))
+CLIENTS = (
+    "protein",
+    "messages",
+    "birth",
+    "rna_renewal",
+    "membrane_repair",
+    "ASCT2",
+    "endocytosis",
+    "lysosome",
+)
+PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, EXCHANGE, ENDOCYTOSIS, DIGEST = range(
+    NA, NA + len(CLIENTS)
+)
 JOBS = slice(NA, NA + len(CLIENTS))
 NX = JOBS.stop + NR
 SUPPLY = slice(JOBS.stop, NX)
@@ -107,6 +118,17 @@ class Policy:
     extra_glycans_per_aa: float = 0.0
     membrane_complement: float = 1.0
     coenzyme_scale: float = 1.0
+    # HeLa 1 h retained fluid tracer minus cold background, 27-7.1 fL/h
+    # (Goldmacher Table II, doi:10.1083/jcb.102.4.1312). The fraction
+    # reaching a degradable lysosome and its half-time are assumed.
+    fluid_pl_h: float = 0.0199
+    albumin_capture: float = 0.5
+    albumin_half_h: float = 1.0
+    # Effective downhill lysosomal proton clearance, whole cell.
+    # Use the upper end of the order-of-magnitude estimate in
+    # PMC9236176. The molecular identity and available fraction are
+    # unresolved (PMC13023085). Never an ATP source.
+    lysosomal_protons_s: float = 1.0e5
     # Righetti et al., doi:10.1016/S0021-9258(18)61865-4, HeLa:
     # inferred Leu reuse 81% by ferritin labeling vs ~40% assuming
     # a single free pool. Neither measures a universal salvage fraction.
@@ -196,6 +218,7 @@ class Policy:
         if (
             min(
                 self.buffer_h,
+                self.albumin_half_h,
                 self.restore_h,
                 self.dry_pg,
                 self.reserve_scale,
@@ -204,6 +227,7 @@ class Policy:
             <= 0
             or max(
                 self.recycling,
+                self.albumin_capture,
                 self.unassigned_enzymes,
                 self.glycan_occupancy,
                 self.rna_recycling,
@@ -449,6 +473,7 @@ class Boundary:
     target: np.ndarray
     stocks: np.ndarray
     stock_target: np.ndarray
+    lysosomal_albumin: float
     active: np.ndarray
     capacity: np.ndarray
     snat2: float

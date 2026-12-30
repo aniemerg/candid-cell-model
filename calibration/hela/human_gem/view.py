@@ -33,6 +33,8 @@ FIELDS = {
     "FA_made_pmol": ("Fatty acids made", "nmol C16 equivalents / well", 1e-3, 3),
     "sterol_pmol": ("Sterol uptake", "pmol / well", 1, 2),
     "riboflavin_pmol": ("Riboflavin uptake", "pmol / well", 1, 3),
+    "albumin_leucine_pmol": ("Leucine released from albumin", "pmol / well", 1, 3),
+    "lysosomal_albumin_fmol": ("Lysosomal albumin", "amol / live cell", 1000, 3),
     "nicotinamide_pmol": ("Nicotinamide uptake", "pmol / well", 1, 3),
     "inositol_pmol": ("Inositol uptake", "pmol / well", 1, 3),
     "whole_network_ATP_pmol": ("Full allocation · ATP draw", "nmol equivalents / well", 1e-3, 3),

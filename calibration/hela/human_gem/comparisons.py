@@ -29,6 +29,10 @@ COLUMNS = (
     "translation_aa_s",
     "sterol_mM",
     "sterol_pmol",
+    "albumin_entry_pmol",
+    "albumin_digested_pmol",
+    "lysosomal_albumin_fmol",
+    "albumin_leucine_pmol",
     "riboflavin_mM",
     "riboflavin_pmol",
     "nicotinamide_pmol",
@@ -140,6 +144,7 @@ def series(a, parts, name):
             "carbon_error_pmol",
             "charge_error_pmol",
             "pending_error_pmol",
+            "lysosomal_albumin_error_pmol",
             "precursor_error_pmol",
             "min_precursor_fmol",
             "min_medium_mM",
@@ -167,7 +172,7 @@ def uninterrupted(out, *, policy, interval, rtol, report):
     )
     # Save the live state, retain the existing bath and every extensive offset.
     # The default 12 h is an actual route-update boundary in this calculation.
-    mid = seg.checkpoint(a,c,12.)
+    mid = seg.checkpoint(a, c, 12.0)
     mid.save(directory / "hour12.json", a)
     reloaded, restored = Culture.load(directory / "hour12.json")
     suffix = advance(reloaded, restored, 24.0, **opts)
@@ -195,8 +200,9 @@ def uninterrupted(out, *, policy, interval, rtol, report):
         renewed=False,
         states=len(seg.end.state),
         max_scaled_state_delta=delta,
-        same_genome_throughput=seg.end.history.keys()==suffix.end.history.keys() and all(np.array_equal(seg.end.history[k],suffix.end.history[k]) for k in seg.end.history),
-        same_genome_products=seg.end.products==suffix.end.products,
+        same_genome_throughput=seg.end.history.keys() == suffix.end.history.keys()
+        and all(np.array_equal(seg.end.history[k], suffix.end.history[k]) for k in seg.end.history),
+        same_genome_products=seg.end.products == suffix.end.products,
         scale="max(1, absolute uninterrupted final value) for each state",
         restart_on_planning_boundary=any(s.time_h == 12.0 for s in seg.windows),
         at_24h=summarize([measure(a, suffix.samples[-1])[0]]),

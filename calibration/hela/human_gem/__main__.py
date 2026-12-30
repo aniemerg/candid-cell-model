@@ -18,17 +18,20 @@ from pathlib import Path
 from runs.hela_gem.material import Policy
 from runs.hela_gem.report import matched
 
-from .assays import exchange, leucine, valine
+from .assays import exchange, leucine, serum, valine
 from .comparisons import challenges, depletion, membranes, sensitivity, uninterrupted
 from .genome_experiments import diagnostics, variability
 from .ledgers import ledgers
+from .recovery import recovery
 
 SECTIONS = dict(
     matched=matched,
     batch=uninterrupted,
     dose=leucine,
+    serum=serum,
     exchange=exchange,
     valine=valine,
+    recovery=recovery,
     depletion=depletion,
     challenges=challenges,
     membranes=membranes,
