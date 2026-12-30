@@ -1,7 +1,6 @@
 """Jin HeLa PGK1 series and upstream storage, with frozen alternatives."""
 
 import json
-from math import log2
 
 import numpy as np
 

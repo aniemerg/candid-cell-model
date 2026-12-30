@@ -1,0 +1,61 @@
+{
+  "source": "https://doi.org/10.1074/jbc.RA119.012312",
+  "role": "Jin Table 1 and Fig 8A development after release. 8 mM glucose at 6 h. Explore one PGK1-effective fraction. Report inferred GAPDH as fraction of lysate. Changing this fraction also re-solves reference BPG and GAPDH drive.",
+  "grid": [
+    1.0,
+    0.5,
+    0.2,
+    0.1,
+    0.07,
+    0.05,
+    0.04,
+    0.03,
+    0.025,
+    0.02,
+    0.0175,
+    0.015,
+    0.0125,
+    0.01,
+    0.0075,
+    0.005
+  ],
+  "failed": [
+    {
+      "scenario": "reference_0.005",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "matched_0.0075",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "matched_0.005",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.0175",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.015",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.0125",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.01",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.0075",
+      "reason": "Proposed reference pools do not drive the stipulated forward flux"
+    },
+    {
+      "scenario": "measured_Km_0.005",
+      "reason": "Insufficient PGK capacity for the prescribed basal flux"
+    }
+  ],
+  "relative_pair": "Exploratory average of two absolute log2 errors. One for Fig 8A glucose and lactate relative rates, one for Table 1 FBP, GAP and DHAP ratios. Never an independent score."
+}
