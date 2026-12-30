@@ -68,7 +68,25 @@ cannot uniquely identify water uptake and dry-mass accumulation.
 Fig. 2B contains a separate prerounded, nonadherent H2B-mCherry
 HeLa cohort, n=14, N=3, in the same publication. The reported
 overshoot of 17.49% (SEM 0.88%) is already known from the caption.
-Its time-series curve is reserved for an exploratory context transfer.
-Fig. 2C repeats Fig. 1H and is not independent. Figure 2B has not been
-numerically digitized. No quantitative validation credit is warranted
+Its time-series curve was released after the rounding law was frozen.
+Fig. 2C repeats Fig. 1H and is not independent. Figure 2B has now been
+graphically digitized for the context transfer. No quantitative validation credit is warranted
 for the known amplitude or for reusing the same laboratory study.
+
+The released Fig. 2B source is [the figure JPEG](https://pmc-oa-opendata.s3.amazonaws.com/PMC4657168.1/JCB_201505056_Fig2.jpg),
+SHA-256 `50a021d1e8e4ac818db160548397b64bb5d1c86a8e7e82dd36f088c8f6793a53`.
+The 10-minute grid is extracted near the plotted black mean using
+graphical guides to avoid annotation marks. It is approximate and
+does not recover individual cells. The plotted peak is marked at
+54 minutes. Fig. 2B does not fully specify a comparable rounding
+event for already-rounded cells, so the plotted time zero is used
+as a provisional origin. The reported amplitude is compared separately
+from the shape, which is normalized by the digitized peak excess.
+Shape error includes late drift of mean volume below the initial
+reference and therefore mixes growth and water dynamics.
+
+For reproduction, retrieve the cited JPEGs and run
+`calibration.hela.volume.release(source_fig1)`,
+`rounding_diagnostic(source_fig1)` and
+`release_nonadherent(source_fig2)` from the project environment.
+The forecast uses no Fig. 1C observations at the scored times.

@@ -112,7 +112,7 @@ def rounding_diagnostic(source):
     rgb = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(source),
                                     "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
     # Approximate graphical guide positions for the black mean curve in Fig. 1F.
-    guides = [(0, 607.5), (39, 540), (60, 558.75), (90, 595), (120, 612.5)]
+    guides = [(0, 610), (39, 539), (60, 552), (90, 575), (120, 594)]
     volumes = []
     for t, guide in guides:
         x = round(119.25 + .424*t)
@@ -136,3 +136,62 @@ def rounding_diagnostic(source):
             w.writerow((t, v, v/baseline,
                         1+VolumeLaw().water_fraction(19+t/60),
                         1+MitoticWater().fraction(t)))
+
+def release_nonadherent(source):
+    """Graphical transfer to Fig. 2B after the rounding law was frozen."""
+    import hashlib
+    import statistics
+    import subprocess
+    from runs.hela.volume import MitoticWater
+    source = Path(source)
+    if hashlib.sha256(source.read_bytes()).hexdigest() != "50a021d1e8e4ac818db160548397b64bb5d1c86a8e7e82dd36f088c8f6793a53":
+        raise ValueError("Unexpected Fig. 2 image")
+    rgb = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(source),
+                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    # Graphical guides select the mean line and avoid annotations.
+    guides = [(0,140), (20,91), (40,69), (54,65), (75,88),
+              (105,110), (150,145), (200,144)]
+    def guide(t):
+        for (a, ya), (b, yb) in zip(guides, guides[1:]):
+            if a <= t <= b:
+                return ya+(yb-ya)*(t-a)/(b-a)
+        raise ValueError(t)
+    rows = []
+    for t in range(0, 201, 10):
+        x = round(438 + .53*t)
+        g = guide(t)
+        ys = []
+        for xx in range(x-1, x+2):
+            for y in range(round(g)-6, round(g)+7):
+                i = 3*(y*738+xx)
+                r, c, b = rgb[i:i+3]
+                if max(r,c,b) < 110 and max(r,c,b)-min(r,c,b) < 30:
+                    ys.append(y)
+        if not ys:
+            continue
+        volume = 5000+(169-statistics.median(ys))*12.5
+        rows.append((t, volume))
+    baseline = rows[0][1]
+    peak = max(v for _, v in rows)
+    amplitude = peak/baseline-1
+    law = MitoticWater()
+    table = [(t,v,v/baseline,(v-baseline)/(peak-baseline),1+law.fraction(t),
+              law.fraction(t)/law.amplitude) for t,v in rows]
+    out = ROOT / "outputs/volume"
+    with (out/"nonadherent.csv").open("w",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(("figure_time_min","digitized_volume_um3","observed_ratio",
+                    "observed_shape_peak_normalized","predicted_ratio","predicted_shape_peak_normalized"))
+        w.writerows(table)
+    timing_error = sum(abs(r[3]-r[5]) for r in table if r[0] > 0)/sum(r[0]>0 for r in table)
+    (out/"nonadherent_summary.json").write_text(json.dumps({
+        "observed_graphical_amplitude": amplitude,
+        "published_amplitude": .1749, "published_sem": .0088,
+        "predicted_amplitude": law.amplitude,
+        "published_amplitude_difference": law.amplitude-.1749,
+        "observed_annotated_peak_min": 54, "predicted_peak_min": law.rise_min,
+        "peak_time_difference_min": law.rise_min-54,
+        "shape_mean_absolute_error": timing_error,
+        "origin": "Fig 2B plotted zero; event alignment for prerounded cells uncertain",
+        "interpretation": "Graphical guided extraction, 10 min grid; normalized mean volume includes growth. Same paper, distinct condition, n=14 N=3. Published amplitude already known."
+    },indent=2)+"\n")
