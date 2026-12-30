@@ -1,0 +1,64 @@
+{
+  "accessed_utc": "2026-12-30",
+  "quantitative_source": {
+    "provider": "PaxDB contributors",
+    "version": "6.1",
+    "id": "1741115303",
+    "url": "https://pax-db.org/downloads/6.1/datasets/9606/9606-PXD014877_Mueller_Nature_2020_Homo_sapiens_HeLa.txt",
+    "units": "protein molecule parts per million",
+    "license": "CC BY 4.0",
+    "license_url": "https://v5.pax-db.org/license",
+    "publication": "https://doi.org/10.1093/nar/gkaf1066"
+  },
+  "primary_study": {
+    "authors": "Müller et al.",
+    "year": 2020,
+    "doi": "10.1038/s41586-020-2402-x",
+    "pxd": "PXD014877",
+    "pride_metadata_url": "https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD014877",
+    "pride_license_verbatim": "Creative Commons Public Domain (CC0)",
+    "primary_processing": "MaxQuant 1.6.1.13; DDA; 1% protein and peptide FDR",
+    "cell_line": "HeLa ATCC CCL-2 per Supplementary Table 1 row 52",
+    "sample_replicates": "Eight deposited HeLa fractions; not eight biological replicates",
+    "medium": "not established from inspected metadata"
+  },
+  "changes": [
+    "restricted to pinned Human-GEM genes",
+    "crosswalked Ensembl protein IDs to Ensembl genes and source UniProt annotations",
+    "retained source ppm without conversion to copies",
+    "annotated primary protein-group ambiguity and HeLa_new/HeLa_old LFQ presence",
+    "joined existing frozen baseline fields for later independent normalization"
+  ],
+  "source_files": [
+    {
+      "name": "mueller-pride-metadata.json",
+      "url": "https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD014877",
+      "sha256": "511a5416cfaef269eac0573bb24e5c85d24db987b4a54c1b17a1889dd99ad591",
+      "redistributed_full_source": false
+    },
+    {
+      "name": "mueller-pride-readme.txt",
+      "url": "https://ftp.pride.ebi.ac.uk/pride/data/archive/2020/06/PXD014877/README.txt",
+      "sha256": "88fef6ad7f2b6fb01011c14f9ad3774775b33ec9afed6f4b462d739a46bc4f73",
+      "redistributed_full_source": false
+    },
+    {
+      "name": "mueller2020-organisms.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2402-x/MediaObjects/41586_2020_2402_MOESM2_ESM.xlsx",
+      "sha256": "849e5fd42a8fc5f32cb148cc83140a1d7f7116aec71f36fd2bcb8adc80efdde3",
+      "redistributed_full_source": false
+    },
+    {
+      "name": "mueller2020-human-cell-lines.csv",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-020-2402-x/MediaObjects/41586_2020_2402_MOESM5_ESM.csv",
+      "sha256": "ac565c02845a90e4d95adb278c5ebe9cb5dc1b5f50f9508abdc3274cd8f1386f",
+      "redistributed_full_source": false
+    },
+    {
+      "name": "9606-PXD014877_Mueller_Nature_2020_Homo_sapiens_HeLa.txt",
+      "url": "https://pax-db.org/downloads/6.1/datasets/9606/9606-PXD014877_Mueller_Nature_2020_Homo_sapiens_HeLa.txt",
+      "sha256": "24dd9c1251671f460d861532c092d572f5ad4235c147d795417b313e173b1f00",
+      "redistributed_full_source": false
+    }
+  ]
+}

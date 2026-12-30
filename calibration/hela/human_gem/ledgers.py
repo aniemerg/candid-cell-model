@@ -196,6 +196,8 @@ def ledgers(out, *, policy, interval, rtol, report):
     """Derive tables from the matched arm extents without an extra simulation."""
     import json
 
+    from .genome_proteins import protein_table
+
     report("Projecting matched amounts onto reaction IDs and molecular formulas")
     matched = out / "matched"
     a = Adapter(shared_cell(), policy)
@@ -204,6 +206,8 @@ def ledgers(out, *, policy, interval, rtol, report):
     if params["policy"] != asdict(policy) or params["network"] != n.meta["revision"]:
         raise ValueError("Produce matching arms before exporting the reference tables")
     inputs = json.loads((matched / "boundary.json").read_text())["fed"]["inputs"]
+    if a.solver.genome is not None:
+        protein_table(out, a, inputs)
     terminal = terminal_paths(matched / "path_pmol.csv")
     reactions = list(catalogue(n, a.enzymes, terminal))
     write_csv(out / "reactions.csv", reactions)
