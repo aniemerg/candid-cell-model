@@ -51,9 +51,7 @@ class QtrtDelivery:
             return 0.0
         return completion_u_h / (self.folding_h + chain_loss_h)
 
-    def flux(
-        self, immature_u: float, completion_u_h: float, chain_loss_h: float
-    ) -> DeliveryFlux:
+    def flux(self, immature_u: float, completion_u_h: float, chain_loss_h: float) -> DeliveryFlux:
         """Partition actual QTRT1 completions from expression.Program.flux.
 
         Program.flux returns complete_h in chains per cell per hour. Convert
@@ -65,7 +63,9 @@ class QtrtDelivery:
         """
         if self.folding_h is None:
             return DeliveryFlux(0.0, completion_u_h)
-        ready = self.folding_h * immature_u
+        # Keep the signed state visible if BDF undershoots an empty pool.
+        # No negative folding flux or reverse delivery is assigned to it.
+        ready = self.folding_h * max(0.0, immature_u)
         return DeliveryFlux(completion_u_h - ready - chain_loss_h * immature_u, ready)
 
 
@@ -139,5 +139,5 @@ def initial_tgt_u(
         return 0.0
     loss_over_pairing = tgt_loss_h / pairing_per_u_h
     total = a1 + a2
-    discriminant = (a1 - a2)**2 + loss_over_pairing * (2 * total + loss_over_pairing)
+    discriminant = (a1 - a2) ** 2 + loss_over_pairing * (2 * total + loss_over_pairing)
     return 2 * a1 * a2 / (total + loss_over_pairing + math.sqrt(discriminant))

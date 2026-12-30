@@ -11,7 +11,7 @@ from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS, CONVERSION, conversion
-from . import shared, q_surface, qtrt
+from . import shared, q_surface, qtrt, qtrt_rna
 from calibration.hela.measures import write, write_json
 
 
@@ -71,6 +71,17 @@ def arguments(argv):
         choices=("balanced", "empty"),
         default="balanced",
         help="Start QTRT1 folding at reference occupancy or with all initial chains mature.",
+    )
+    p.add_argument(
+        "--qtrt-rna",
+        choices=("direct", "span", "processed"),
+        default="direct",
+        help="Use direct QTRT1/2 mRNA arrival, span-dependent elongation or full RNA transit.",
+    )
+    p.add_argument(
+        "--qtrt-speed-kb-min",
+        type=positive,
+        help="Nuclear RNA elongation speed in kb/min for QTRT1 and QTRT2 (default 1.5).",
     )
     p.add_argument(
         "--hours", type=positive, help="Duration in hours. For withdrawal includes restoration."
@@ -323,6 +334,8 @@ def arguments(argv):
         p.error("--stocks requires --output")
     if a.qtrt_delivery == "direct" and (a.qtrt_folding_h is not None or a.qtrt_start != "balanced"):
         p.error("Folding rate and initial occupancy require --qtrt-delivery boundless")
+    if a.qtrt_rna == "direct" and a.qtrt_speed_kb_min is not None:
+        p.error("Specify --qtrt-rna span or processed to change elongation speed")
     if a.net_growth_h is not None and a.growth_fraction is not None:
         p.error("Specify either net growth or gross growth fraction")
     if a.growth_fraction is not None and not 0.0 <= a.growth_fraction <= 1.0:
@@ -371,6 +384,8 @@ def setup(a):
                 a.qtrt_folding_h or qtrt.BOUNDLESS_FOLDING_H, a.qtrt_start
             ),
         )
+    if a.qtrt_rna != "direct":
+        cfg = replace(cfg, qtrt_rna=qtrt_rna.QtrtRNA(a.qtrt_rna, a.qtrt_speed_kb_min or 1.5))
     cfg = preparation.configure(cfg, cells=a.cells)
     if a.fuel:
         cfg = replace(

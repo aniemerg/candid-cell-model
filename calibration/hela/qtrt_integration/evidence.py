@@ -14,7 +14,6 @@ every 16 h. Reading allowances of 0.2 fold are geometric estimates. The
 reported 25 mM SEM is a separate quantity and is not used as a bound.
 """
 
-from dataclasses import replace
 from math import isfinite, log2
 from statistics import mean
 
@@ -38,8 +37,23 @@ def _configured(boundary, transform):
     return result
 
 
-def _point(key, series, time_h, dose, observed, predicted, *, use=True,
-           width=None, low=None, high=None, source, unit, mode="native", **extra):
+def _point(
+    key,
+    series,
+    time_h,
+    dose,
+    observed,
+    predicted,
+    *,
+    use=True,
+    width=None,
+    low=None,
+    high=None,
+    source,
+    unit,
+    mode="native",
+    **extra,
+):
     observed, predicted = float(observed), float(predicted)
     if not (isfinite(observed) and isfinite(predicted)):
         raise ValueError("A matched point must be finite")
@@ -49,12 +63,26 @@ def _point(key, series, time_h, dose, observed, predicted, *, use=True,
         low, high = observed - width, observed + width
     residual = predicted - observed
     error = log2(predicted / observed) if mode == "log2" else residual
-    return dict(key=key, series=series, time_h=float(time_h), dose=dose,
-                observed=observed, predicted=predicted, residual=residual,
-                error=error, use=use, halfwidth=width, observed_low=low,
-                observed_high=high, source=source, unit=unit, mode=mode,
-                dose_unit="nM" if source == ZHANG else "mM",
-                species=extra.get("species"), glucose_mM=extra.get("glucose_mM"))
+    return dict(
+        key=key,
+        series=series,
+        time_h=float(time_h),
+        dose=dose,
+        observed=observed,
+        predicted=predicted,
+        residual=residual,
+        error=error,
+        use=use,
+        halfwidth=width,
+        observed_low=low,
+        observed_high=high,
+        source=source,
+        unit=unit,
+        mode=mode,
+        dose_unit="nM" if source == ZHANG else "mM",
+        species=extra.get("species"),
+        glucose_mM=extra.get("glucose_mM"),
+    )
 
 
 def _scores(points):
@@ -65,10 +93,19 @@ def _scores(points):
             raise ValueError(f"No scored observations for {key}")
         errors = [p["error"] for p in rows]
         mae = mean(map(abs, errors))
-        result.append(dict(key=key, n=len(rows), mode=rows[0]["mode"],
-                           unit="log2 fold" if rows[0]["mode"] == "log2" else rows[0]["unit"],
-                           mae=mae, current=mae, bias=mean(errors),
-                           worst=max(map(abs, errors)), source=rows[0]["source"]))
+        result.append(
+            dict(
+                key=key,
+                n=len(rows),
+                mode=rows[0]["mode"],
+                unit="log2 fold" if rows[0]["mode"] == "log2" else rows[0]["unit"],
+                mae=mae,
+                current=mae,
+                bias=mean(errors),
+                worst=max(map(abs, errors)),
+                source=rows[0]["source"],
+            )
+        )
     return result
 
 
@@ -78,15 +115,18 @@ def zhang(transform=None, *, rtol=2e-7):
     profile = load_profile()
     curves = {}
     for i, dose in enumerate(qdata.DOSES):
-        boundary = CellConfig(well=s.Exposure(base_nm=dose),
-                              start_fractions=tuple(profile.starts[dose]))
+        boundary = CellConfig(
+            well=s.Exposure(base_nm=dose), start_fractions=tuple(profile.starts[dose])
+        )
         cfg = _configured(boundary, transform)
         curves[dose] = Cell(cfg).integrate(qdata.TIMES, rtol=rtol).rows()
     points = []
-    for key, species in (("q_joint", qdata.LABELS[:2]),
-                         ("q_joint4", qdata.LABELS[:4]),
-                         ("q_joint_s3", qdata.LABELS[4:]),
-                         ("asn_low", ("Asn",))):
+    for key, species in (
+        ("q_joint", qdata.LABELS[:2]),
+        ("q_joint4", qdata.LABELS[:4]),
+        ("q_joint_s3", qdata.LABELS[4:]),
+        ("asn_low", ("Asn",)),
+    ):
         for dose in sorted(qdata.DOSES):
             if key == "asn_low" and dose != 10:
                 continue
@@ -96,10 +136,21 @@ def zhang(transform=None, *, rtol=2e-7):
                 name = gene.replace("_Q", " (Q)")
                 series = f"{name} · {dose:g} nM"
                 for k, (t, row) in enumerate(zip(qdata.TIMES, curves[dose], strict=True)):
-                    points.append(_point(key, series, t, dose, obs.measured[i, j, k],
-                                         row["fraction_" + gene], use=t > 0,
-                                         width=0.0005, source=ZHANG, unit="fraction",
-                                         species=gene))
+                    points.append(
+                        _point(
+                            key,
+                            series,
+                            t,
+                            dose,
+                            obs.measured[i, j, k],
+                            row["fraction_" + gene],
+                            use=t > 0,
+                            width=0.0005,
+                            source=ZHANG,
+                            unit="fraction",
+                            species=gene,
+                        )
+                    )
     return points, _scores(points)
 
 
@@ -119,18 +170,40 @@ def singh(transform=None, *, rtol=2e-7):
     points = []
     for glucose in singh_protocol.LEVELS:
         y, width = measured[glucose]
-        points.append(_point("singh_fold", "72 h", 72, glucose, y, predicted[glucose],
-                             width=width, source=SINGH, unit="fold", mode="log2",
-                             glucose_mM=glucose))
+        points.append(
+            _point(
+                "singh_fold",
+                "72 h",
+                72,
+                glucose,
+                y,
+                predicted[glucose],
+                width=width,
+                source=SINGH,
+                unit="fold",
+                mode="log2",
+                glucose_mM=glucose,
+            )
+        )
         if glucose == 25:
             continue
         den, den_width = measured[25]
-        points.append(_point("singh_ratio", "72 h", 72, glucose, y / den,
-                             predicted[glucose] / predicted[25],
-                             low=(y - width) / (den + den_width),
-                             high=(y + width) / (den - den_width),
-                             source=SINGH, unit="ratio to 25 mM", mode="log2",
-                             glucose_mM=glucose))
+        points.append(
+            _point(
+                "singh_ratio",
+                "72 h",
+                72,
+                glucose,
+                y / den,
+                predicted[glucose] / predicted[25],
+                low=(y - width) / (den + den_width),
+                high=(y + width) / (den - den_width),
+                source=SINGH,
+                unit="ratio to 25 mM",
+                mode="log2",
+                glucose_mM=glucose,
+            )
+        )
     return points, _scores(points)
 
 
@@ -155,8 +228,18 @@ def paired_reading(points_a, points_b, key):
     if not a or len(a) != len(b):
         raise ValueError("Matching scored points are required")
     for x, y in zip(a, b, strict=True):
-        if any(x[k] != y[k] for k in ("series", "time_h", "dose", "observed",
-                                       "observed_low", "observed_high", "mode")):
+        if any(
+            x[k] != y[k]
+            for k in (
+                "series",
+                "time_h",
+                "dose",
+                "observed",
+                "observed_low",
+                "observed_high",
+                "mode",
+            )
+        ):
             raise ValueError("The two runs must share observations and masks")
     mode = a[0]["mode"]
 
@@ -184,12 +267,15 @@ def paired_reading(points_a, points_b, key):
         for x, y in zip(a, b, strict=True):
             lo = max(0.0, x["observed_low"])
             hi = min(1.0, x["observed_high"])
-            candidates = [lo, hi, min(hi, max(lo, x["predicted"])),
-                          min(hi, max(lo, y["predicted"]))]
+            candidates = [
+                lo,
+                hi,
+                min(hi, max(lo, x["predicted"])),
+                min(hi, max(lo, y["predicted"])),
+            ]
             values = [delta(x, y, v) for v in candidates]
             lows.append(min(values))
             highs.append(max(values))
         lo, hi = mean(lows), mean(highs)
         kind = "independent geometric intervals"
-    return dict(key=key, mae_change=nominal, reading_min=lo, reading_max=hi,
-                reading_method=kind)
+    return dict(key=key, mae_change=nominal, reading_min=lo, reading_max=hi, reading_method=kind)

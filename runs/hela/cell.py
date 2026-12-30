@@ -37,6 +37,7 @@ from .expression import (
 )
 from .profile import scaled_profile
 from . import qtrt
+from .qtrt_rna import GENES as QTRT_GENES, QtrtRNA, QtrtRNAFlux
 
 # Each component has its own native physical units. Conversion occurs
 # only at these interfaces. No glucose reaction is applied a second time.
@@ -181,6 +182,7 @@ class CellConfig:
     glucose_support: glucose_transport.GrowthSupport | None = None
     q_redistribution: q_surface.Redistribution | None = None
     qtrt_delivery: qtrt.QtrtDelivery = field(default_factory=qtrt.QtrtDelivery)
+    qtrt_rna: QtrtRNA | None = None
 
 
 @dataclass(frozen=True)
@@ -226,6 +228,7 @@ class Rates:
     q_response: q_oxygen.Response | None
     qtrt1_delivery: qtrt.DeliveryFlux
     exchange_pmol_h: float
+    transit: QtrtRNAFlux | None
 
 
 def _snapshot(state, *, extended):
@@ -276,6 +279,11 @@ class Cell:
         if config.qtrt_delivery.folding_h is not None:
             self.immature_index = self.size
             self.size += 1
+        self.transit_slice = None
+        if config.qtrt_rna is not None:
+            self.transit_indices = np.array([I[g] for g in QTRT_GENES])
+            self.transit_slice = slice(self.size, self.size + math.prod(config.qtrt_rna.shape))
+            self.size = self.transit_slice.stop
         self.program = b = Program(
             c,
             config.translation,
@@ -354,10 +362,22 @@ class Cell:
     def immature_qtrt1(self, state):
         return 0.0 if self.immature_index is None else state[self.immature_index]
 
+    def transit_stocks(self, state):
+        """In-flight copies per living cell, separate from usable templates."""
+        if self.transit_slice is None:
+            return None
+        return state[self.transit_slice].reshape(self.config.qtrt_rna.shape)
+
     def qtrt_chains(self, totals, tgt_u, immature_u):
         """Partition the paid-for chain totals in U, retaining signed free pools."""
         return qtrt.partition(
             totals[I["QTRT1"]], totals[I["QTRT2"]], immature_u, tgt_u, self.context.accessible_tgt
+        )
+
+    def tgt_rates(self, first, second, growth):
+        return (
+            self.context.pairing * first.free_u * second.free_u,
+            (self.tgt_loss + growth) * first.bound_u,
         )
 
     def controls(self, condition=Condition()):
@@ -405,6 +425,11 @@ class Cell:
         if self.knockout:
             phase[:, I[self.knockout]] = 0.0
         _expression(z, phase)
+        if self.config.qtrt_rna is not None:
+            selected = self.transit_indices
+            # Match reference HeLa RNA arrival, including zero for a KO.
+            target = self.program.messages.birth_h[selected] * phase[0, selected]
+            self.transit_stocks(z)[:] = self.config.qtrt_rna.initial(target, self.context.growth)
         if self.fuel is not None:
             z[FUEL] = self.fuel.initial()
         z[MT] = 1.0
@@ -442,10 +467,10 @@ class Cell:
         and retired once. Complex loss by the faster subunit leaves the
         other partner in the free fraction of its own total.
         """
-        c = self.context
         tgt, slc, glut, tetramer = assembled
         first, second = self.qtrt_chains(totals, tgt, immature_qtrt1_u)
-        d_tgt = c.pairing * first.free_u * second.free_u - (self.tgt_loss + growth) * tgt
+        pairing, retirement = self.tgt_rates(first, second, growth)
+        d_tgt = pairing - retirement
         surfaces = np.array([slc, glut])
         unexposed = np.maximum(0.0, totals[self.surface_index] - surfaces)
         d_surface = self.delivery * unexposed - (self.k_surface + ENDOCYTOSIS_H + growth) * surfaces
@@ -600,6 +625,17 @@ class Cell:
             ef = revised.channel
             f = ef.base
         availability = f.residues_s / request if request > 0.0 else 0.0
+        transit = self.config.qtrt_rna
+        if transit is not None:
+            # Regulated transcription drives new nuclear entry. The only
+            # input to the two existing cytosolic template equations is
+            # export from the current transit states. Never add both.
+            stages = self.transit_stocks(x)
+            selected = self.transit_indices
+            reference = b.messages.birth_h[selected]
+            requested_rna_h = reference * transcribe[selected]
+            transcribe = transcribe.copy()
+            transcribe[selected] = transit.arrival(stages) / reference
         expr = b.flux(
             phase,
             mito,
@@ -612,6 +648,9 @@ class Cell:
             decay=inputs.decay,
         )
         growth = expr.growth
+        transit_flux = (
+            transit.flux(stages, requested_rna_h, growth) if transit is not None else None
+        )
         # One chain enters Program.flux's total. Only its competence changes
         # here. QTRT2 remains available immediately on chain completion.
         immature = self.immature_qtrt1(x)
@@ -644,6 +683,7 @@ class Cell:
                 q_response,
                 delivery,
                 dz[s.INDEX["released_guanine_pmol"]],
+                transit_flux,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -676,6 +716,8 @@ class Cell:
         out = np.empty(self.size)
         if self.immature_index is not None:
             out[self.immature_index] = delivery.immature_u_h
+        if transit_flux is not None:
+            out[self.transit_slice] = transit_flux.dstate_copies_h.ravel()
         if response is not None:
             out[ADAPTED] = response.change_h
         _expression(out, np.concatenate((expr.template, expr.engaged, expr.protein)))
@@ -882,6 +924,7 @@ class Cell:
             phase[2] * self.protein_u, a["tgt_u"], self.immature_qtrt1(x)
         )
         qtrt_free = first.raw_free_u, second.raw_free_u
+        pairing, retirement = self.tgt_rates(first, second, expr.growth)
         unassembled = (
             self.protein_u[I["LDHA"]] * phase[2, I["LDHA"]] * self.a4_eligible - 4 * a["ldha_a4_u"]
         )
@@ -956,8 +999,8 @@ class Cell:
             QTRT2_ready_u_h=expr.complete_h[I["QTRT2"]] / self.context.copies_per_u,
             QTRT1_starts_h=expr.starts_h[I["QTRT1"]],
             QTRT2_starts_h=expr.starts_h[I["QTRT2"]],
-            tgt_pairing_u_h=self.context.pairing * first.free_u * second.free_u,
-            tgt_loss_u_h=(self.tgt_loss + expr.growth) * a["tgt_u"],
+            tgt_pairing_u_h=pairing,
+            tgt_loss_u_h=retirement,
             catalytic_tgt_u=roles.enzyme.tgt,
             exchange_pmol_h=roles.exchange_pmol_h,
             exchange_u_h=roles.exchange_pmol_h / scale,
@@ -990,6 +1033,18 @@ class Cell:
             results[gene + "_ribosomes"] = roles.ribosomes[i]
             results[gene + "_chains"] = self.program.chains[i] * phase[2, i]
             results[gene + "_chains_h"] = expr.complete_h[i]
+        if roles.transit is not None:
+            # mRNA_synthesis_h already reports arrival into the usable
+            # pool. These recruitment and in-flight amounts are upstream.
+            transit = roles.transit
+            stages = self.transit_stocks(x)
+            for j, gene in enumerate(QTRT_GENES):
+                results[gene + "_recruited_h"] = transit.recruited_copies_h[j]
+                results[gene + "_in_flight"] = stages[j].sum()
+                results[gene + "_transit_dilution_h"] = transit.dilution_copies_h[j]
+                results[gene + "_transit_change_h"] = transit.dstate_copies_h[j].sum()
+                for name, value in zip(self.config.qtrt_rna.stages, stages[j], strict=True):
+                    results[gene + "_" + name + "_copies"] = value
         return results
 
     def integrate(
@@ -1030,6 +1085,11 @@ class Cell:
         )
         if not sol.success:
             raise RuntimeError(sol.message)
+        if times[0] == t0:
+            # SciPy can reconstruct the first requested sample from its
+            # interpolant. Report the known boundary exactly, including
+            # sub-resolution values left by the preceding integration.
+            sol.y[:, 0] = x0
         return Trace(self, sol.t, sol.y.T, u, sol.nfev)
 
 

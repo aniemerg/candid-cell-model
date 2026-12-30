@@ -35,12 +35,13 @@ from runs.contributions import (
     l10_exchange as nt,
     l10_pkm as m1,
 )
-from runs.nuclear_inventory import cell as inventory
+from runs.nuclear_inventory import cell as inventory, nucleus
 from runs.expression_inventory import cytosol, matrix as matrix_compartment
 from . import native as n
 from .cell import POS, BIO, LOWER, FUEL
 from .metabolism import I, complexes
 from . import fuel
+from .qtrt_rna import GENES as QTRT_GENES
 
 q = n.q
 
@@ -50,6 +51,16 @@ nucleoside = inventory.stock(cytosol, "queuosine", U)
 # Same precursor key as Boundless f714613a2, expression_sources.supply.
 # It is a subset of QTRT1 chains and has no separate protein mass.
 immature_qtrt1 = inventory.stock(cytosol, "qtrt1_expression_new_chain", U)
+# Suffixes in Boundless f714613a2, transcript_production.locus. Each
+# quantity is an amount on the HeLa reference scale, even in the nucleus.
+TRANSIT_SUFFIX = {
+    "paused": "paused_pol_ii",
+    "elongating": "elongating_pol_ii",
+    "precursor": "precursor_rna",
+    "u2_bound": "u2_precursor",
+    "mature": "mature_rna",
+    "export_bound": "export_bound_rna",
+}
 hk2 = inventory.stock(cytosol, "active_hk2", U)
 pfkp = inventory.stock(cytosol, "pfkp_subunits", U)
 ldhb4 = inventory.stock(cytosol, "active_ldh_b4", U)
@@ -112,6 +123,21 @@ def amounts(cell, state):
     }
     if cell.immature_index is not None:
         cellular[immature_qtrt1] = first.immature_u
+    stages = cell.transit_stocks(state)
+    if stages is not None or cell.immature_index is not None:
+        for j, gene in enumerate(QTRT_GENES):
+            prefix = gene.lower() + "_expression_"
+            i = I[gene]
+            cellular[inventory.stock(cytosol, prefix + "mrna", U)] = (
+                template[i] * b.templates[i] / scale
+            )
+            cellular[inventory.stock(cytosol, prefix + "ribosomes", U)] = (
+                busy[i] * b.occupied[i] / scale
+            )
+            if stages is not None:
+                for name, value in zip(cell.config.qtrt_rna.stages, stages[j], strict=True):
+                    key = prefix + TRANSIT_SUFFIX[name]
+                    cellular[inventory.stock(nucleus, key, U)] = value / scale
     if cell.met is not None:
         v = state[BIO]
         params = cell.met.p
