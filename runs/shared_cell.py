@@ -65,12 +65,25 @@ second_inactive = both.with_parameters(
 )
 
 
-def _combined() -> Run:
+def donor_limited() -> Run:
+    """Use separate SAM-dependent mono-, di- and trimethyl transfers for both PRC2 variants.
+
+    Use mark_2320.third.extent and mark_2329.third.extent for terminal
+    writes in this case. All other components use the same shared cell.
+    """
+    return _combined(resolve_prc2=True).solved_by(left_edge(0.01 * T))
+
+
+def _combined(*, resolve_prc2: bool = False) -> Run:
     """Wire every active component to one cell. A missing initial value is an error."""
     modules = (methylation, acetylation, accessibility, *contributions.installed())
     parts = [part for module in modules for part in module.parts]
     check_owners(parts)
-    combined = compose(cell, *core, *parts)
+    active_core = core
+    if resolve_prc2:
+        from runs.prc2_transfers import writers
+        active_core = (assembly1, assembly2, *writers(), partners, sites)
+    combined = compose(cell, *active_core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
     if len(keys) != len(set(keys)):
         raise ValueError("Duplicate stock declaration")
