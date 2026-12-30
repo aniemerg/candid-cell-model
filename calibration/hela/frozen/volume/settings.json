@@ -1,0 +1,69 @@
+{
+  "laws": {
+    "constant": {
+      "mode": "constant",
+      "doubling_h": 24.67,
+      "cycle_h": 20.0,
+      "birth_pl": 1.406,
+      "anchor_h": 16.0,
+      "anchor_pl": 2.328,
+      "swelling": 0.207,
+      "rounding_h": 19.0,
+      "peak_h": 19.6,
+      "division_h": 20.0
+    },
+    "linear": {
+      "mode": "linear",
+      "doubling_h": 24.67,
+      "cycle_h": 20.0,
+      "birth_pl": 1.406,
+      "anchor_h": 16.0,
+      "anchor_pl": 2.328,
+      "swelling": 0.207,
+      "rounding_h": 19.0,
+      "peak_h": 19.6,
+      "division_h": 20.0
+    },
+    "exponential": {
+      "mode": "exponential",
+      "doubling_h": 24.67,
+      "cycle_h": 20.0,
+      "birth_pl": 1.406,
+      "anchor_h": 16.0,
+      "anchor_pl": 2.328,
+      "swelling": 0.207,
+      "rounding_h": 19.0,
+      "peak_h": 19.6,
+      "division_h": 20.0
+    },
+    "balanced": {
+      "mode": "balanced",
+      "doubling_h": 24.67,
+      "cycle_h": 20.0,
+      "birth_pl": 1.406,
+      "anchor_h": 16.0,
+      "anchor_pl": 2.328,
+      "swelling": 0.207,
+      "rounding_h": 19.0,
+      "peak_h": 19.6,
+      "division_h": 20.0
+    },
+    "duration": {
+      "mode": "duration",
+      "doubling_h": 24.67,
+      "cycle_h": 20.0,
+      "birth_pl": 1.406,
+      "anchor_h": 16.0,
+      "anchor_pl": 2.328,
+      "swelling": 0.207,
+      "rounding_h": 19.0,
+      "peak_h": 19.6,
+      "division_h": 20.0
+    }
+  },
+  "source": "Fig 1C graphical anchors t=0,16 only; Fig 1H swelling amplitude",
+  "alignment": "t=0 near birth; nominal division 20h, assumed rounding at 19h",
+  "water": "assumed smooth rise to peak at 19.6h then fall to division",
+  "comparisons": "Exclude anchors 0 and 16h. After division compare summed daughters, or divide by 2 only under equal partition. No fit to held curve.",
+  "limitations": "One graph-digitized example; unknown timing, partition and pixel error. No shared protein-to-water calibration. Fixed-amount concentration ratio assumes constant cytosolic fraction of whole volume."
+}
