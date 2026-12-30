@@ -77,6 +77,14 @@ For a length-based alternative, select GMPS in [`elongation_parameters.USE_LENGT
 | A protein can have multiple names | [DNAJC10 maturation](../runs/contributions/bl_ost_dnajc10.py) and [ERdj5 activity](../runs/contributions/l02_erp18.py) | Both products of the tracked glycan window can enter the same ERdj5 stock. Available ERdj5 and reduced glutathione govern how many disulfide-locked clients become eligible for disposal. The initial client pool is empty. |
 | Folding can affect later folding | [ERO1A maturation](../runs/contributions/bl_fold_ero1a.py) and [PDI recycling](../runs/contributions/bl_ero1a_feedback.py) | ERO1A itself enters the folding machinery. Once activated, it uses oxygen to reoxidize PDI and produces peroxide. Other chains can then use the available oxidized PDI. |
 
+## What a measured protein lifetime changes
+
+For [ACOX1](../runs/contributions/l05_catalase.py), the peroxisomal oxidase, select `ACOX1` in [`protein_lifetimes.USE_REFERENCE`](../runs/protein_lifetimes.py). The original synthesis of 0.1 U/T and loss coefficient of 0.1/T balance at 1 U. The [alternative](../runs/protein_lifetime_data.py) converts two hepatocyte half-lives, 53.573 and 56.111 hours, into separate first-order rates and averages them. At ten minutes per T this gives about 0.00211/T. Rescaling the nominal supply to 0.00211 U/T preserves that isolated balance. The transferred lifetime changes how quickly the oxidase replenishes. The same oxidase still consumes oxygen and acyl-CoA and produces peroxide.
+
+This distinction matters for a comparison. Starting exactly at the isolated balance with an unchanged input gives the same amount indefinitely. Separation requires a change in supply, a different starting amount or a competing process. [Whole-protein turnover data](https://pubmed.ncbi.nlm.nih.gov/29449567/) cannot tell us the lifetime of a free active site by themselves.
+
+Select a gene in `protein_lifetimes.USE_ORIGINAL` to restore its prior rates. This takes precedence over `USE_REFERENCE`. A measured RNA input or an explicit translation route can still change how many chains arrive.
+
 ## Choosing what to resolve
 
 Configure the desired sets in a fresh construction **before** loading the contributions. Changing a set on an already assembled cell leaves the existing components in place.
