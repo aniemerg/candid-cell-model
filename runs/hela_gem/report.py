@@ -91,7 +91,8 @@ def summarize(rows, errors=()):
     keys = ("cells", "translation_aa_s", "growth_h", "glucose_net_pmol",
             "glutamine_in_pmol", "lactate_out_pmol", "new_protein_pg", "lost_protein_pg",
             "incorporated_pmol", "recycled_pmol", "leucine_in_pmol", "atp_protein_pmol",
-            "atp_paths_pmol", "rna_pmol", "dna_pmol", "pc_pmol")
+            "atp_background_pmol", "atp_paths_pmol", "atp_made_pmol", "atp_processing_pmol",
+            "atp_tagging_pmol", "oxygen_pmol", "rna_pmol", "reused_rna_pmol", "dna_pmol", "pc_pmol")
     ans = {k: z[k] for k in keys if k in z}
     if errors:
         ans["max_abs_balance_residuals"] = {
@@ -177,7 +178,7 @@ def matched(out, *, policy=Policy(), interval=2., rtol=2e-7, cells=50000., volum
         "refed": [pre, depleted, segment("Refed", continued.renew(a, medium()), 24.)],
     }
     examples = {"fed": fed.windows[0], "withdrawn": depleted.windows[0],
-                "depleted": depleted.samples[-1], "refed": arms["refed"][-1].windows[0]}
+                "depleted": arms["withdrawn"][-1].windows[0], "refed": arms["refed"][-1].windows[0]}
     write_json(out / "boundary.json", {k: boundary_example(a, s) for k, s in examples.items()})
     return record(out, a, arms, controls=control, detail=detail,
                   parameters=dict(protocol="matched", interval_h=interval, rtol=rtol, ranges=ranges))

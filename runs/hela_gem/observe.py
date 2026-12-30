@@ -4,6 +4,7 @@ from dataclasses import asdict
 import numpy as np
 
 from runs.hela import cell as host
+from runs.hela import fuel, metabolism
 
 from .adapter import LEDGER, H
 from .material import CLIENTS, DNA_PER_BIRTH
@@ -63,6 +64,8 @@ def boundary_example(adapter, sample):
             rates=mapping(NAMES, plan.paths), ranges=plan.ranges,
         ),
         output=dict(
+            live_ranges=a.solver.live_ranges(d, r) if plan.ranges else {},
+            remaining_LAT1_capacity=r.spare_lat,
             actual_incorporation=mapping(AA, r.made), actual_aa_s=r.made.sum() * F / H,
             exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
             amino_change_before_dilution=mapping(AA, r.pool_change),
@@ -93,6 +96,15 @@ def measure(adapter, sample):
     live = z["cells"] / 1000.
     paths = x[y.paths]  # integrated using instantaneous viable counts
     medium = u.resources.feed.bath(x, y, n, d.volume_ml)
+    # Keep signed concentrations for stock checks. The host saturations
+    # regularize excursions to zero during a trial rate call.
+    h, cond, volume = u.history, u.condition, d.volume_ml * 1e6
+    host_medium = (
+        cond.glucose_mM - (x[host.POS["glucose_net_pmol"]] - h.glucose) / volume,
+        cond.glutamine_mM - (x[host.FUEL][fuel.J["glutamine_in_pmol"]] - h.glutamine) / volume,
+        cond.lactate_mM + (x[host.POS["lactate_out_pmol"]] - h.lactate) / volume,
+        cond.pyruvate_mM + (x[host.BIO][metabolism.J["pyruvate_out_pmol"]] - h.pyruvate) / volume,
+    )
     # The host Q and E identity already includes mortality. For an
     # independent 20-residue check reconstruct formation by S @ path
     # extents, plus existing mitochondrial oxidation and residual transfer.
@@ -154,7 +166,7 @@ def measure(adapter, sample):
         pc_use_error_pmol=paths[PC] - b["membrane_growth_pmol"] - b["membrane_repair_pmol"],
         growth_pc_error_pmol=b["membrane_growth_pmol"] - a.structure.pc * births,
         min_reuse_margin_fmol_h=min(d.request.available_nmp - res.paths[REUSE]),
-        min_medium_mM=min(min(medium), z["glucose_mM"], z["glutamine_mM"]),
+        min_medium_mM=min(min(medium), *host_medium),
         min_free_aa_fmol=min(d.pools), min_energy_fmol=z["min_energy_fmol"],
         min_metabolite_fmol=z["min_metabolites_fmol"], min_flux_margin_fmol_h=res.min_margin,
     )

@@ -2,7 +2,8 @@
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import BDF, solve_ivp
+from scipy.sparse import csc_matrix
 
 from runs.hela import cell as host, fuel, metabolism, shared
 from runs.hela.salvage import Exposure
@@ -27,6 +28,20 @@ LEDGER = (
     "unassigned_glu_pmol", "atp_processing_pmol", "atp_tagging_pmol",
     "path_AMP_pmol", "tagging_AMP_pmol", "host_AK_pmol", "amp_added_pmol",
 )
+
+
+class BatchBDF(BDF):
+    """Initialize the unused finite-difference workspace on each restart."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # In SciPy 1.18.1 the first difference update can subtract unused
+        # np.empty rows before the order-increase estimate is eligible.
+        # Zero that scratch space only, without suppressing warnings or
+        # changing the initialized state and first derivative.
+        history = getattr(self, "D", None)
+        if isinstance(history, np.ndarray) and getattr(self, "order", None) == 1:
+            history[2:] = 0.
 
 
 class Layout:
@@ -172,6 +187,13 @@ class Adapter:
         self.enzymes = Enzymes(b, policy.kinetics)
         self.solver = Supply(self.enzymes, policy)
         self.y = Layout(cell.size)
+        # The host remains opaque. Of our extensive totals, only paths
+        # used in the current medium balance can influence future rates.
+        # Avoid a finite-difference rate call for each passive column.
+        dependencies = np.ones((self.y.size, self.y.size), dtype=bool)
+        dependencies[:, self.y.paths] = np.any(self.net.external, axis=0)
+        dependencies[:, self.y.made.start:] = False
+        self.sparsity = csc_matrix(dependencies)
         self.initial = np.zeros(self.y.size)
         self.initial[:cell.size] = cell.start
         self.initial[self.y.pc] = self.structure.pc
@@ -302,7 +324,8 @@ class Adapter:
 
     def advance(self, x, t, times, u, *, rtol=2e-6):
         result = solve_ivp(self.rhs, (t, times[-1]), x, t_eval=times, args=(u,),
-                           method="BDF", rtol=rtol, atol=rtol * .001)
-        if not result.success:
-            raise RuntimeError(result.message)
+                           method=BatchBDF, rtol=rtol, atol=rtol * .001,
+                           jac_sparsity=self.sparsity)
+        if not result.success or not np.isfinite(result.y).all():
+            raise RuntimeError(f"Invalid trajectory at {t:g} h: {result.message}")
         return result.y.T, result.nfev
