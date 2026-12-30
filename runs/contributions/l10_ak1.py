@@ -165,3 +165,39 @@ parts = (*parts,
     ak1_access(pool=ak1_unloaded).named("bl_ak1_unloaded_access"),
     ak1_access(pool=active).named("bl_ak1_competent_access"),
 )
+
+
+# Methyl donor metabolism, translation of human AK1.
+# Reviewed UniProtKB 2026_04 P00568, GO:0005829 cytosol (TAS). Human AK1 is a monomeric,
+# magnesium-dependent adenylate kinase. Its reversible reaction converts AMP and ATP to two
+# ADP (RHEA:12973, PMID 21080915). Consider the free chain before magnesium binding. Explain
+# how ATP redistribution could affect methionine activation in either direction. Do not
+# presume a fixed direction of exchange.
+# Release only an unloaded AK1 monomer. The existing magnesium-dependent activation and
+# retirement retain the metal balance. Forward adenylate exchange uses one ATP and one AMP to
+# make two ADP. Reverse exchange can supply ATP to MAT2A, indirectly affecting SAM-limited
+# H3K27 methylation in shared_cell.donor_limited().
+# Human Protein Atlas hepatocytes, ENSG00000106992 at 11.5 nCPM. Assume one U of mature
+# message per million normalized counts across the transcriptome. This is a relative scenario
+# weight. It does not determine a protein concentration, isoform or steady replacement rate.
+# Keep the initial protein stocks unchanged.
+# RefSeq Select NM_000476.3 matches the reviewed length of 194 residues. Borrow 10 residues/s
+# from human translation reporters (Morisaki et al., PMID 27313040). Assume 600 s/T. Each
+# completed chain frees one shared ribosome. Start with mature message.
+# Assume rapid cytosolic availability after translation.
+
+from runs.processing_clients import translated_product as donor_translation
+from runs.protein_turnover import Synthesis as DonorSupply
+
+donor_previous, = (
+    part for part in parts
+    if isinstance(part, DonorSupply) and part.protein.key == ak1_unloaded.key
+)
+parts = tuple(part for part in parts if part is not donor_previous)
+
+donor_entry, donor_decay, donor_ribosomes, donor_start = donor_translation(
+    "ak1_donors_", 11.5 * U / 1_000_000, True,
+    (600 * 10 / 194) / T, ak1_unloaded,
+)
+start.update(donor_start)
+parts += (donor_entry, donor_decay, donor_ribosomes)
