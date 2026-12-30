@@ -85,6 +85,7 @@ LOCI = {
     'ADM5': ('NM_001101340.2', 982, 2, 788, 1.5, 1, 1, 'occupied', 2, 'parallel', 1, 0),
     'ADSL': ('NM_000026.4', 22868, 13, 4359, 1.5, 2, 1, 'occupied', 1, 'parallel', 1, 0),
     'AEBP1': ('NM_001129.5', 10216, 21, 4097, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1, 0),
+    'AFMID': ('NM_001010982.5', 20341, 11, 1686, 1.5, 1, 1, 'occupied', 1, 'parallel', 1, 0),
     'AGGF1': ('NM_018046.5', 34831, 14, 4490, 1.5, 1, 1, 'occupied', 1, 'parallel', 1, 0),
     'AGTPBP1': ('NM_001330701.2', 195416, 26, 4464, 1.5, 2, 1, 'occupied', 1, 'parallel', 1, 0),
     'AHCYL2': ('NM_015328.4', 205182, 17, 5049, 1.5, 1, 1, 'occupied', 1, 'parallel', 1, 0),
@@ -109,6 +110,7 @@ RNA_LOSS = {
     'ACSF2': 0.6931471805599453 / (6 * 27.99253),  # Median hours, S1 row 99
     'ACTR6': 0.6931471805599453 / (6 * 11.1067),  # Median hours, S1 row 114
     'ADSL': 0.6931471805599453 / (6 * 35.11368),  # Median hours, S1 row 167
+    'AFMID': 0.6931471805599453 / (6 * 16.24869),  # Median hours, S1 row 178
     'AGGF1': 0.6931471805599453 / (6 * 3.993553),  # Median hours, S1 row 186
     'AGTPBP1': 0.6931471805599453 / (6 * 9.053212),  # Median hours, S1 row 197
     'AHCYL2': 0.6931471805599453 / (6 * 11.35979),  # Median hours, S1 row 203
