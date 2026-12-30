@@ -1,0 +1,953 @@
+case,time_h,resource,units,cost_fmol_h,available_fmol_h,unused_fmol_h,path_turnovers_fmol_h,before_host_and_saturation_fmol_h,affected_request,binding,fully_used
+fed,8,SLC25A1,fmol/cell/h,1.4130951989,24.773903488,23.360808289,1.4130951989,24.773903488,False,False,False
+fed,8,CD36/FABP1/FABP12/FABP2/FABP3/FABP4/FABP5/FABP6/FABP7/FABP9/SLC27A1/SLC27A3/SLC27A4/SLC27A6,fmol/cell/h,0.26703689986,26.840248895,26.573211995,0.26703689986,26.840248895,False,False,False
+fed,8,ACSBG1/ACSBG2/ACSL1/ACSL3/ACSL4/ACSL5/ACSL6/SLC27A2,fmol/cell/h,0.44367379972,63.095555147,62.651881347,0.44367379972,63.095555147,False,False,False
+fed,8,GPD1/GPD1L,fmol/cell/h,0.22183689986,10.970155807,10.748318907,0.22183689986,10.970155807,False,False,False
+fed,8,GPAM/GPAT2/GPAT3/GPAT4,fmol/cell/h,0.22183689986,1.7349458518,1.513108952,0.22183689986,1.7349458518,False,False,False
+fed,8,ABHD5/AGPAT1/AGPAT2/AGPAT3/AGPAT4/AGPAT5/LCLAT1/MBOAT1/MBOAT2,fmol/cell/h,0.22183689986,15.37544444,15.15360754,0.22183689986,15.37544444,False,False,False
+fed,8,LPIN1/LPIN2/LPIN3/PLPP1/PLPP2/PLPP3/PLPP4/PLPP5/PLPPR2/PLPPR3/PLPPR4,fmol/cell/h,0.22183689986,3.7978463504,3.5760094506,0.22183689986,3.7978463504,False,False,False
+fed,8,CEPT1/CHPT1,fmol/cell/h,0.22183689986,3.2618599703,3.0400230704,0.22183689986,3.5638840416,False,False,False
+fed,8,CHKA/CHKB,fmol/cell/h,0.27408546957,0.90267018673,0.62858471716,0.27408546957,2.2385412875,False,False,False
+fed,8,PCYT1A/PCYT1B,fmol/cell/h,0.22289203178,10.25011758,10.027225548,0.22289203178,11.815806127,False,False,False
+fed,8,FASN,fmol/cell/h,1.236458299,5.8052443296,4.5687860306,1.236458299,5.8052443296,False,False,False
+fed,8,PYCR1/PYCR2,fmol/cell/h,2.4951121456,121.46005577,118.96494363,2.4951121456,121.46005577,False,False,False
+fed,8,PHGDH,fmol/cell/h,0,213.54341396,213.54341396,0,213.54341396,False,False,False
+fed,8,PSAT1,fmol/cell/h,0,107.28274582,107.28274582,0,107.28274582,False,False,False
+fed,8,PSPH,fmol/cell/h,0,46.663533473,46.663533473,0,46.663533473,False,False,False
+fed,8,SHMT1,fmol/cell/h,4.1807186193,21.158140978,16.977422359,4.1807186193,23.361161356,False,False,False
+fed,8,GLUL,fmol/cell/h,0.25191327933,0.25191327933,0,0.25191327933,0.46647413519,True,True,True
+fed,8,ALDH18A1,fmol/cell/h,2.4951121456,40.391887256,37.896775111,2.4951121456,43.313284977,False,False,False
+fed,8,ASNS,fmol/cell/h,3.0512671688,3.0512671688,0,3.0512671688,4.1612978925,True,True,True
+fed,8,TXNRD1,fmol/cell/h,1.443360683,96.453990298,95.010629615,1.443360683,96.453990298,False,False,False
+fed,8,PPA1,fmol/cell/h,90.845202661,242.18561059,151.34040793,90.845202661,242.18561059,False,False,False
+fed,8,AK1,fmol/cell/h,0.46705022725,17.956035715,17.488985488,0.46705022725,108.60990612,False,False,False
+fed,8,NME,fmol/cell/h,170.01215591,682.54268841,512.5305325,170.01215591,682.54268841,False,False,False
+fed,8,CMPK1,fmol/cell/h,2.4315114686,69.061529411,66.630017943,2.4315114686,69.061529411,False,False,False
+fed,8,GUK1,fmol/cell/h,1.2006772697,8.4756583396,7.2749810698,1.2006772697,8.4756583396,False,False,False
+fed,8,CAD,fmol/cell/h,1.803421967,14.808544275,13.005122308,1.803421967,14.808544275,False,False,False
+fed,8,UMPS,fmol/cell/h,1.803421967,35.518141345,33.714719378,1.803421967,35.518141345,False,False,False
+fed,8,ATIC,fmol/cell/h,1.8201628736,103.97877621,102.15861333,1.8201628736,103.97877621,False,False,False
+fed,8,IMPDH1/IMPDH2,fmol/cell/h,0.96581923679,137.7491274,136.78330816,0.96581923679,137.7491274,False,False,False
+fed,8,ADSS1/ADSS2,fmol/cell/h,0.85434363677,34.742530704,33.888187067,0.85434363677,34.742530704,False,False,False
+fed,8,GMPS,fmol/cell/h,0.96581923679,62.587219084,61.621399847,0.96581923679,62.587219084,False,False,False
+fed,8,PRPS1/PRPS1L1/PRPS2,fmol/cell/h,3.6235848406,77.026637611,73.403052771,3.6235848406,77.026637611,False,False,False
+fed,8,GPT2,fmol/cell/h,8.9379707777,11.315049237,2.3770784595,8.9379707777,12.133425434,False,False,False
+fed,8,MDH1,fmol/cell/h,1.4130951989,146.27782834,144.86473314,1.4130951989,183.81422381,False,False,False
+fed,8,MDH2,fmol/cell/h,0.84785711932,215.37210214,214.52424502,1.4130951989,283.61351595,False,False,False
+fed,8,CS,fmol/cell/h,0.84785711932,50.168648663,49.320791544,1.4130951989,69.634549643,False,False,False
+fed,8,ACLY,fmol/cell/h,1.4130951989,13.059387738,11.646292539,1.4130951989,13.059387738,False,False,False
+fed,8,CTPS1/CTPS2,fmol/cell/h,0.92601846339,64.811709267,63.885690803,0.92601846339,64.811709267,False,False,False
+fed,8,NNT,fmol/cell/h,2.4951121456,19.568224544,17.073112398,2.4951121456,19.568224544,False,False,False
+fed,8,GCL,fmol/cell/h,0.23566472683,0.23566472683,0,0.23566472683,0.72122134106,False,False,True
+fed,8,GSS,fmol/cell/h,0.23566472683,14.335061678,14.099396951,0.23566472683,22.40804759,False,False,False
+fed,8,DHFR/DHFR2,fmol/cell/h,0.27994217197,32.735556571,32.455614399,0.27994217197,32.735556571,False,False,False
+fed,8,MTHFD1,fmol/cell/h,3.6403257471,61.790953908,58.150628161,3.6403257471,61.790953908,False,False,False
+fed,8,RPIA,fmol/cell/h,2.8988678725,10.471056276,7.5721884033,2.8988678725,10.471056276,False,False,False
+fed,8,TKT,fmol/cell/h,1.4494339362,17.501269185,16.051835249,1.4494339362,113.88351212,False,False,False
+fed,8,PPAT,fmol/cell/h,1.8201628736,18.06343518,16.243272307,1.8201628736,18.06343518,False,False,False
+fed,8,ADSL,fmol/cell/h,2.6745065103,35.49591485,32.821408339,2.6745065103,35.49591485,False,False,False
+fed,8,PGD,fmol/cell/h,1.4494339362,106.8949998,105.44556587,1.4494339362,106.8949998,False,False,False
+fed,8,RPE,fmol/cell/h,1.4494339362,11.433986603,9.9845526663,1.4494339362,11.433986603,False,False,False
+fed,8,TALDO1,fmol/cell/h,0.72471696812,176.51628371,175.79156674,0.72471696812,176.51628371,False,False,False
+fed,8,DHODH,fmol/cell/h,1.803421967,5.8038609853,4.0004390182,1.803421967,5.8038609853,False,False,False
+fed,8,RNR,fmol/cell/h,0.94713371071,1.673799742,0.72666603133,0.94713371071,1.673799742,False,False,False
+fed,8,PGLS,fmol/cell/h,1.4494339362,68.903098053,67.453664117,1.4494339362,68.903098053,False,False,False
+fed,8,DTYMK,fmol/cell/h,0.27994217197,35.98908624,35.709144068,0.27994217197,35.98908624,False,False,False
+fed,8,TYMS,fmol/cell/h,0.27994217197,21.432012615,21.152070443,0.27994217197,21.432012615,False,False,False
+fed,8,GART,fmol/cell/h,1.8201628736,78.139355408,76.319192534,1.8201628736,78.139355408,False,False,False
+fed,8,PAICS,fmol/cell/h,1.8201628736,196.42424379,194.60408092,1.8201628736,196.42424379,False,False,False
+fed,8,PFAS,fmol/cell/h,1.8201628736,31.95768852,30.137525646,1.8201628736,31.95768852,False,False,False
+fed,8,MPC,fmol/cell/h,9.785827897,17.93814325,8.1523153534,10.351065977,37.40404423,False,False,False
+fed,8,xCT,fmol/cell/h,0.62028371532,1.965766357,1.3454826417,0.49622697225,2.10794306,False,False,False
+fed,8,CTL,fmol/cell/h,0.27818876039,3.8043930562,3.5262042958,0.27818876039,6.4648077808,False,False,False
+fed,8,CAT,fmol/cell/h,8.3367530613,16.904485625,8.5677325635,7.0882086206,16.904485625,False,False,False
+fed,8,LAT3,fmol/cell/h,0.57370846108,0.57370846108,0,0.15859628501,0.57370846108,True,True,True
+fed,8,SFXN1,fmol/cell/h,8.9379707777,77.325106842,68.387136065,8.9379707777,77.325106842,False,False,False
+fed,8,SLC25A18/SLC25A22,fmol/cell/h,11.433082923,11.433082923,0,11.433082923,11.433082923,True,True,True
+fed,8,YARS1,fmol/cell/h,2.2994793111,153.25694671,150.95746739,2.2994793111,162.13329955,False,False,False
+fed,8,AARS1,fmol/cell/h,6.442800023,120.1942921,113.75149208,6.442800023,128.14766616,False,False,False
+fed,8,RARS1,fmol/cell/h,4.550322951,81.054786989,76.504464038,4.550322951,92.852157054,False,False,False
+fed,8,NARS1,fmol/cell/h,3.1115272302,59.011376291,55.899849061,3.1115272302,69.232184738,False,False,False
+fed,8,DARS1,fmol/cell/h,4.6246109933,67.201477946,62.576866953,4.6246109933,69.129742544,False,False,False
+fed,8,CARS1,fmol/cell/h,1.1900348794,14.256297085,13.066262206,1.1900348794,18.068643583,False,False,False
+fed,8,QARS1,fmol/cell/h,3.4037358359,31.304497252,27.900761416,3.4037358359,32.122400971,False,False,False
+fed,8,EPRS1,fmol/cell/h,10.370890999,112.47654913,102.10565813,10.370890999,116.69107675,False,False,False
+fed,8,GARS1,fmol/cell/h,5.9237004209,77.153028532,71.229328111,5.9237004209,79.734457727,False,False,False
+fed,8,HARS1,fmol/cell/h,1.6655036616,42.557329798,40.891826136,1.6655036616,46.305087818,False,False,False
+fed,8,IARS1,fmol/cell/h,4.1794855654,64.179803787,60.000318222,4.1794855654,67.176060555,False,False,False
+fed,8,LARS1,fmol/cell/h,7.196231596,11.496934011,4.3007024145,7.196231596,11.859135525,False,False,False
+fed,8,KARS1,fmol/cell/h,6.5517422949,81.102629203,74.550886908,6.5517422949,86.26633862,False,False,False
+fed,8,MARS1,fmol/cell/h,2.0299243857,52.273246405,50.243322019,2.0299243857,56.941345252,False,False,False
+fed,8,FARS,fmol/cell/h,2.9283704445,28.489704928,25.561334484,2.9283704445,30.191292279,False,False,False
+fed,8,SARS1,fmol/cell/h,5.3950505856,59.210845643,53.815795058,5.3950505856,62.143482888,False,False,False
+fed,8,TARS1,fmol/cell/h,4.1919697148,163.46974975,159.27778003,4.1919697148,168.52151595,False,False,False
+fed,8,WARS1,fmol/cell/h,0.7432733064,54.973548297,54.23027499,0.7432733064,62.326509669,False,False,False
+fed,8,VARS1,fmol/cell/h,5.459369213,29.904006672,24.444637459,5.459369213,31.339301765,False,False,False
+fed,8,SNAT,fmol/cell/h,4.862817077,54.321225838,49.458408761,2.7580182403,120.80558378,False,False,False
+fed,8,EAAT,fmol/cell/h,0,5.2843822512,5.2843822512,0,5.2843822512,False,False,False
+fed,8,LAT1,fmol/cell/h,23.141834488,38.048246739,14.906412251,15.813242454,38.048246739,False,False,False
+fed,8,SLC1A5,fmol/cell/h,15.486355585,142.82457333,127.33821774,15.486355585,142.82457333,False,False,False
+fed,8,PDC,fmol/cell/h,0.84785711932,5.221497665,4.3736405457,1.4130951989,24.687398645,False,False,False
+fed,8,ACACA,fmol/cell/h,1.236458299,5.6875184657,4.4510601667,1.236458299,5.6875184657,False,False,False
+fed,8,G6PD,fmol/cell/h,1.4494339362,1400.5301709,1399.0807369,1.4494339362,1948.3919778,False,False,False
+fed,8,DUT,fmol/cell/h,0.27994217197,49.07802887,48.798086698,0.27994217197,49.07802887,False,False,False
+fed,8,SNAT2 only,fmol/cell/h,2.2446663442,40.31800065,38.073334306,,,False,False,False
+fed,8,bath A,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath C,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath D,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath E,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath F,fmol/cell/h,1.8733317,46909.962581,46908.089249,,,False,False,False
+fed,8,bath G,fmol/cell/h,1.689129505,46909.962581,46908.273451,,,False,False,False
+fed,8,bath H,fmol/cell/h,1.0688887354,23454.98129,23453.912402,,,False,False,False
+fed,8,bath I,fmol/cell/h,2.6928835437,93819.925162,93817.232278,,,False,False,False
+fed,8,bath K,fmol/cell/h,4.1880617158,93819.925162,93815.7371,,,False,False,False
+fed,8,bath L,fmol/cell/h,4.628340132,93819.925162,93815.296821,,,False,False,False
+fed,8,bath M,fmol/cell/h,1.3005480296,23454.98129,23453.680742,,,False,False,False
+fed,8,bath N,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath P,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath R,fmol/cell/h,2.9001469049,46909.962581,46907.062434,,,False,False,False
+fed,8,bath S,fmol/cell/h,7.6256724111,46909.962581,46902.336908,,,False,False,False
+fed,8,bath T,fmol/cell/h,4.3013345708,93819.925162,93815.623827,,,False,False,False
+fed,8,bath V,fmol/cell/h,3.5141317382,93819.925162,93816.41103,,,False,False,False
+fed,8,bath W,fmol/cell/h,0.4791826126,9147.4427033,9146.9635206,,,False,False,False
+fed,8,bath Y,fmol/cell/h,1.4834209831,46909.962581,46908.47916,,,False,False,False
+fed,8,bath CySS,fmol/cell/h,0.49622697225,23454.98129,23454.485063,,,False,False,False
+fed,8,bath Cho,fmol/cell/h,0.27818876039,3354.0623245,3353.7841358,,,False,False,False
+fed,8,bath FA,fmol/cell/h,0.26703689986,11727.490645,11727.223608,,,False,False,False
+fed,8,bath GSH,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath NH3,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath Na+,fmol/cell/h,0,18329436.939,18329436.939,,,False,False,False
+fed,8,bath K+,fmol/cell/h,0,629230.64142,629230.64142,,,False,False,False
+fed,8,bath Ca2+,fmol/cell/h,0,212321.01113,212321.01113,,,False,False,False
+fed,8,bath Mg2+,fmol/cell/h,0,95161.757668,95161.757668,,,False,False,False
+fed,8,bath chloride,fmol/cell/h,0,14114138.193,14114138.193,,,False,False,False
+fed,8,bath Pi,fmol/cell/h,0,106232.65895,106232.65895,,,False,False,False
+fed,8,bath sulfate,fmol/cell/h,0,95161.757668,95161.757668,,,False,False,False
+fed,8,bath Fe3+,fmol/cell/h,0,29.028441901,29.028441901,,,False,False,False
+fed,8,bath Fe2+,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath Cu2+,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath zinc,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath thiamin,fmol/cell/h,0,1390.8726504,1390.8726504,,,False,False,False
+fed,8,bath riboflavin,fmol/cell/h,0,124.64120133,124.64120133,,,False,False,False
+fed,8,bath nicotinamide,fmol/cell/h,0,3841.1433599,3841.1433599,,,False,False,False
+fed,8,bath pantothenate,fmol/cell/h,0,1968.8146478,1968.8146478,,,False,False,False
+fed,8,bath pyridoxine,fmol/cell/h,0,2281.1692073,2281.1692073,,,False,False,False
+fed,8,bath biotin,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath folate,fmol/cell/h,0,1062.7540213,1062.7540213,,,False,False,False
+fed,8,bath inositol,fmol/cell/h,0,4686.9342071,4686.9342071,,,False,False,False
+fed,8,bath hypoxanthine,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath thymidine,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath linoleate,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath lipoic acid,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath putrescine,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,bath sterol,fmol/cell/h,0,879.56179839,879.56179839,,,False,False,False
+fed,8,bath albumin,fmol/cell/h,0,4362.62652,4362.62652,,,False,False,False
+fed,8,G6P,fmol/cell/h,1.4494339362,14.316351338,12.866917402,,,False,False,False
+fed,8,F6P,fmol/cell/h,1.4494339362,12.577309887,11.127875951,,,False,False,False
+fed,8,DHAP,fmol/cell/h,0.22183689986,311.89716924,311.67533234,,,False,False,False
+fed,8,GAP,fmol/cell/h,0.72471696812,45.606371597,44.881654629,,,False,False,False
+fed,8,3PG,fmol/cell/h,0,107.10651858,107.10651858,,,False,False,False
+fed,8,pyruvate,fmol/cell/h,10.351065977,11.21534371,0.86427773395,,,False,False,False
+fed,8,NADH,fmol/cell/h,1.6349320987,37.38201715,35.747085051,,,False,False,False
+fed,8,NAD+,fmol/cell/h,0.96581923679,1695.8034995,1694.8376802,,,False,False,False
+fed,8,respiratory pairs,fmol/cell/h,4.6296123648,97.329504899,92.699892535,,,False,False,False
+fed,8,matrix NADH,fmol/cell/h,4.9902242912,37.536395469,32.546171178,,,False,False,False
+fed,8,bath Q,fmol/cell/h,3.5593486026,234483.32855,234479.7692,,,False,False,False
+fed,8,ATP,fmol/cell/h,392.53123401,700.14483396,307.61359996,,,False,False,False
+fed,8,matrix ATP,fmol/cell/h,3.1755972762,17.132146931,13.956549655,,,False,False,False
+fed,8,GTP cycling,fmol/cell/h,164.57834777,4172.94,4008.3616522,,,False,False,False
+fed,8,entry LAT_M,fmol/cell/h,1.3005480296,21.101496374,19.800948344,,,False,False,False
+fed,8,entry LAT_W,fmol/cell/h,0.4791826126,13.870084695,13.390902082,,,False,False,False
+fed,8,entry LAT_F,fmol/cell/h,1.8733317,25.321795648,23.448463948,,,False,False,False
+fed,8,entry LAT_Y,fmol/cell/h,1.4834209831,25.321795648,23.838374665,,,False,False,False
+fed,8,entry LAT_L,fmol/cell/h,4.628340132,28.135328498,23.506988366,,,False,False,False
+fed,8,entry LAT_V,fmol/cell/h,3.3555354532,28.135328498,24.779793045,,,False,False,False
+fed,8,entry LAT_I,fmol/cell/h,2.6928835437,28.135328498,25.442444955,,,False,False,False
+fed,8,entry LATA_M,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_W,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_F,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_Y,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_L,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_V,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATA_I,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_M,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_W,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_F,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_Y,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_L,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_V,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATN_I,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_M,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_W,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_F,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_Y,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_L,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_V,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LATP_I,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry SNAT_A,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry SNAT_N,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry SNAT_F,fmol/cell/h,0,35.045952154,35.045952154,,,False,False,False
+fed,8,entry SNAT_G,fmol/cell/h,1.689129505,35.045952154,33.356822649,,,False,False,False
+fed,8,entry SNAT_P,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry SNAT_M,fmol/cell/h,0,25.867250399,25.867250399,,,False,False,False
+fed,8,entry SNAT_T,fmol/cell/h,0,42.604883011,42.604883011,,,False,False,False
+fed,8,entry SNAT_H,fmol/cell/h,1.0688887354,25.867250399,24.798361664,,,False,False,False
+fed,8,entry SNAT_S,fmol/cell/h,0,35.045952154,35.045952154,,,False,False,False
+fed,8,entry LAT3_Y,fmol/cell/h,0,0.068250358739,0.068250358739,,,False,False,False
+fed,8,entry LAT3_W,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LAT3_F,fmol/cell/h,0,0.079796380678,0.079796380678,,,False,False,False
+fed,8,entry LAT3_L,fmol/cell/h,0,0.067818572077,0.067818572077,,,False,False,False
+fed,8,entry LAT3_V,fmol/cell/h,0.15859628501,0.15859628501,0,,,True,True,True
+fed,8,entry LAT3_I,fmol/cell/h,0,0.14599749368,0.14599749368,,,False,False,False
+fed,8,entry CAT_R,fmol/cell/h,2.9001469049,13.5235885,10.623441595,,,False,False,False
+fed,8,entry CAT_K,fmol/cell/h,4.1880617158,15.026209444,10.838147728,,,False,False,False
+fed,8,entry EAAT_D,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry EAAT_E,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry LAT3_C,fmol/cell/h,0,0,0,,,False,False,False
+fed,8,entry xCT_C,fmol/cell/h,0.49622697225,1.5726130856,1.0763861134,,,False,False,False
+fed,8,free A,fmol/cell/h,11.453935864,13.603100683,2.149164819,,,False,False,False
+fed,8,free C,fmol/cell/h,1.4260148148,1.8314438025,0.40542898764,,,False,False,False
+fed,8,free D,fmol/cell/h,12.154970555,32.713045948,20.558075393,,,False,False,False
+fed,8,free E,fmol/cell/h,18.434095232,295.19444172,276.76034649,,,False,False,False
+fed,8,free F,fmol/cell/h,2.9298118262,5.6940744658,2.7642626395,,,False,False,False
+fed,8,free G,fmol/cell/h,5.9715393938,16.17305122,10.201511826,,,False,False,False
+fed,8,free H,fmol/cell/h,1.6663189503,3.2121632327,1.5458442824,,,False,False,False
+fed,8,free I,fmol/cell/h,4.1824854769,8.5160747216,4.3335892447,,,False,False,False
+fed,8,free K,fmol/cell/h,6.5523838073,9.0437203495,2.4913365422,,,False,False,False
+fed,8,free L,fmol/cell/h,7.2010678768,13.191711249,5.9906433724,,,False,False,False
+fed,8,free M,fmol/cell/h,2.0313983303,3.5480006613,1.5166023311,,,False,False,False
+fed,8,free N,fmol/cell/h,4.1891939597,4.8439973682,0.65480340853,,,False,False,False
+fed,8,free P,fmol/cell/h,3.9783643138,6.8081858933,2.8298215795,,,False,False,False
+fed,8,free Q,fmol/cell/h,33.799453244,133.1490599,99.349606661,,,False,False,False
+fed,8,free R,fmol/cell/h,4.5510580053,5.3658577382,0.81479973288,,,False,False,False
+fed,8,free S,fmol/cell/h,9.5773560727,13.428706509,3.8513504359,,,False,False,False
+fed,8,free T,fmol/cell/h,4.1949648773,17.924968731,13.730003853,,,False,False,False
+fed,8,free V,fmol/cell/h,5.4609676272,9.5606198851,4.0996522579,,,False,False,False
+fed,8,free W,fmol/cell/h,0.74388618491,1.6464104842,0.90252429934,,,False,False,False
+fed,8,free Y,fmol/cell/h,2.3006085534,5.211081651,2.9104730976,,,False,False,False
+fed,8,free CTP,fmol/cell/h,0.98529029491,46.685466179,45.700175884,,,False,False,False
+fed,8,free GTP,fmol/cell/h,0.98450901527,70.496209921,69.511700906,,,False,False,False
+fed,8,free UTP,fmol/cell/h,0.74889151764,99.573820086,98.824928568,,,False,False,False
+fed,8,free dATP,fmol/cell/h,0.27938304975,2.151151006,1.8717679563,,,False,False,False
+fed,8,free dCTP,fmol/cell/h,0.19334630685,1.1038694939,0.91052318707,,,False,False,False
+fed,8,free dGTP,fmol/cell/h,0.19334630685,0.67010866678,0.47676235993,,,False,False,False
+fed,8,free dTTP,fmol/cell/h,0.27938304975,1.9388681723,1.6594851226,,,False,False,False
+fed,8,free choline,fmol/cell/h,0.27408546957,12.818473121,12.544387651,,,False,False,False
+fed,8,free phosphocholine,fmol/cell/h,0.22289203178,157.41410836,157.19121633,,,False,False,False
+fed,8,free CDP-choline,fmol/cell/h,0.22183689986,3.4039829409,3.182146041,,,False,False,False
+fed,8,free GSH,fmol/cell/h,0,1018.1155042,1018.1155042,,,False,False,False
+fed,8,free NADPH,fmol/cell/h,2.8407096856,5.1836838523,2.3429741666,,,False,False,False
+withdrawn,8,SLC25A1,fmol/cell/h,1.4130951989,24.773903488,23.360808289,1.4130951989,24.773903488,False,False,False
+withdrawn,8,CD36/FABP1/FABP12/FABP2/FABP3/FABP4/FABP5/FABP6/FABP7/FABP9/SLC27A1/SLC27A3/SLC27A4/SLC27A6,fmol/cell/h,0.26703689986,26.840248895,26.573211995,0.26703689986,26.840248895,False,False,False
+withdrawn,8,ACSBG1/ACSBG2/ACSL1/ACSL3/ACSL4/ACSL5/ACSL6/SLC27A2,fmol/cell/h,0.44367379972,63.095555147,62.651881347,0.44367379972,63.095555147,False,False,False
+withdrawn,8,GPD1/GPD1L,fmol/cell/h,0.22183689986,10.970155807,10.748318907,0.22183689986,10.970155807,False,False,False
+withdrawn,8,GPAM/GPAT2/GPAT3/GPAT4,fmol/cell/h,0.22183689986,1.7349458518,1.513108952,0.22183689986,1.7349458518,False,False,False
+withdrawn,8,ABHD5/AGPAT1/AGPAT2/AGPAT3/AGPAT4/AGPAT5/LCLAT1/MBOAT1/MBOAT2,fmol/cell/h,0.22183689986,15.37544444,15.15360754,0.22183689986,15.37544444,False,False,False
+withdrawn,8,LPIN1/LPIN2/LPIN3/PLPP1/PLPP2/PLPP3/PLPP4/PLPP5/PLPPR2/PLPPR3/PLPPR4,fmol/cell/h,0.22183689986,3.7978463504,3.5760094506,0.22183689986,3.7978463504,False,False,False
+withdrawn,8,CEPT1/CHPT1,fmol/cell/h,0.22183689986,3.2618599703,3.0400230704,0.22183689986,3.5638840416,False,False,False
+withdrawn,8,CHKA/CHKB,fmol/cell/h,0.27408546957,0.90267018673,0.62858471716,0.27408546957,2.2385412875,False,False,False
+withdrawn,8,PCYT1A/PCYT1B,fmol/cell/h,0.22289203178,10.25011758,10.027225548,0.22289203178,11.815806127,False,False,False
+withdrawn,8,FASN,fmol/cell/h,1.236458299,5.8052443296,4.5687860306,1.236458299,5.8052443296,False,False,False
+withdrawn,8,PYCR1/PYCR2,fmol/cell/h,2.4951121456,121.46005577,118.96494363,2.4951121456,121.46005577,False,False,False
+withdrawn,8,PHGDH,fmol/cell/h,0,213.54341396,213.54341396,0,213.54341396,False,False,False
+withdrawn,8,PSAT1,fmol/cell/h,0,107.28274582,107.28274582,0,107.28274582,False,False,False
+withdrawn,8,PSPH,fmol/cell/h,0,46.663533473,46.663533473,0,46.663533473,False,False,False
+withdrawn,8,SHMT1,fmol/cell/h,5.8698481243,21.158140978,15.288292854,5.8698481243,23.361161356,False,False,False
+withdrawn,8,GLUL,fmol/cell/h,0.25191327933,0.25191327933,0,0.25191327933,0.46647413519,True,True,True
+withdrawn,8,ALDH18A1,fmol/cell/h,2.4951121456,40.391887256,37.896775111,2.4951121456,43.313284977,False,False,False
+withdrawn,8,ASNS,fmol/cell/h,3.0512671688,3.0512671688,0,3.0512671688,4.1612978925,True,True,True
+withdrawn,8,TXNRD1,fmol/cell/h,1.443360683,96.453990298,95.010629615,1.443360683,96.453990298,False,False,False
+withdrawn,8,PPA1,fmol/cell/h,90.845202661,242.18561059,151.34040793,90.845202661,242.18561059,False,False,False
+withdrawn,8,AK1,fmol/cell/h,0.46705022725,17.956035715,17.488985488,0.46705022725,108.60990612,False,False,False
+withdrawn,8,NME,fmol/cell/h,170.01215591,682.54268841,512.5305325,170.01215591,682.54268841,False,False,False
+withdrawn,8,CMPK1,fmol/cell/h,2.4315114686,69.061529411,66.630017943,2.4315114686,69.061529411,False,False,False
+withdrawn,8,GUK1,fmol/cell/h,1.2006772697,8.4756583396,7.2749810698,1.2006772697,8.4756583396,False,False,False
+withdrawn,8,CAD,fmol/cell/h,1.803421967,14.808544275,13.005122308,1.803421967,14.808544275,False,False,False
+withdrawn,8,UMPS,fmol/cell/h,1.803421967,35.518141345,33.714719378,1.803421967,35.518141345,False,False,False
+withdrawn,8,ATIC,fmol/cell/h,1.8201628736,103.97877621,102.15861333,1.8201628736,103.97877621,False,False,False
+withdrawn,8,IMPDH1/IMPDH2,fmol/cell/h,0.96581923679,137.7491274,136.78330816,0.96581923679,137.7491274,False,False,False
+withdrawn,8,ADSS1/ADSS2,fmol/cell/h,0.85434363677,34.742530704,33.888187067,0.85434363677,34.742530704,False,False,False
+withdrawn,8,GMPS,fmol/cell/h,0.96581923679,62.587219084,61.621399847,0.96581923679,62.587219084,False,False,False
+withdrawn,8,PRPS1/PRPS1L1/PRPS2,fmol/cell/h,3.6235848406,77.026637611,73.403052771,3.6235848406,77.026637611,False,False,False
+withdrawn,8,GPT2,fmol/cell/h,8.9379707777,11.315049237,2.3770784595,8.9379707777,12.133425434,False,False,False
+withdrawn,8,MDH1,fmol/cell/h,1.4130951989,146.27782834,144.86473314,1.4130951989,183.81422381,False,False,False
+withdrawn,8,MDH2,fmol/cell/h,0.84785711932,215.37210214,214.52424502,1.4130951989,283.61351595,False,False,False
+withdrawn,8,CS,fmol/cell/h,0.84785711932,50.168648663,49.320791544,1.4130951989,69.634549643,False,False,False
+withdrawn,8,ACLY,fmol/cell/h,1.4130951989,13.059387738,11.646292539,1.4130951989,13.059387738,False,False,False
+withdrawn,8,CTPS1/CTPS2,fmol/cell/h,0.92601846339,64.811709267,63.885690803,0.92601846339,64.811709267,False,False,False
+withdrawn,8,NNT,fmol/cell/h,2.4951121456,19.568224544,17.073112398,2.4951121456,19.568224544,False,False,False
+withdrawn,8,GCL,fmol/cell/h,0.23566472683,0.23566472683,0,0.23566472683,0.72122134106,False,False,True
+withdrawn,8,GSS,fmol/cell/h,0.23566472683,14.335061678,14.099396951,0.23566472683,22.40804759,False,False,False
+withdrawn,8,DHFR/DHFR2,fmol/cell/h,0.27994217197,32.735556571,32.455614399,0.27994217197,32.735556571,False,False,False
+withdrawn,8,MTHFD1,fmol/cell/h,3.6403257471,61.790953908,58.150628161,3.6403257471,61.790953908,False,False,False
+withdrawn,8,RPIA,fmol/cell/h,2.8988678725,10.471056276,7.5721884033,2.8988678725,10.471056276,False,False,False
+withdrawn,8,TKT,fmol/cell/h,1.4494339362,17.501269185,16.051835249,1.4494339362,113.88351212,False,False,False
+withdrawn,8,PPAT,fmol/cell/h,1.8201628736,18.06343518,16.243272307,1.8201628736,18.06343518,False,False,False
+withdrawn,8,ADSL,fmol/cell/h,2.6745065103,35.49591485,32.821408339,2.6745065103,35.49591485,False,False,False
+withdrawn,8,PGD,fmol/cell/h,1.4494339362,106.8949998,105.44556587,1.4494339362,106.8949998,False,False,False
+withdrawn,8,RPE,fmol/cell/h,1.4494339362,11.433986603,9.9845526663,1.4494339362,11.433986603,False,False,False
+withdrawn,8,TALDO1,fmol/cell/h,0.72471696812,176.51628371,175.79156674,0.72471696812,176.51628371,False,False,False
+withdrawn,8,DHODH,fmol/cell/h,1.803421967,5.8038609853,4.0004390182,1.803421967,5.8038609853,False,False,False
+withdrawn,8,RNR,fmol/cell/h,0.94713371071,1.673799742,0.72666603133,0.94713371071,1.673799742,False,False,False
+withdrawn,8,PGLS,fmol/cell/h,1.4494339362,68.903098053,67.453664117,1.4494339362,68.903098053,False,False,False
+withdrawn,8,DTYMK,fmol/cell/h,0.27994217197,35.98908624,35.709144068,0.27994217197,35.98908624,False,False,False
+withdrawn,8,TYMS,fmol/cell/h,0.27994217197,21.432012615,21.152070443,0.27994217197,21.432012615,False,False,False
+withdrawn,8,GART,fmol/cell/h,1.8201628736,78.139355408,76.319192534,1.8201628736,78.139355408,False,False,False
+withdrawn,8,PAICS,fmol/cell/h,1.8201628736,196.42424379,194.60408092,1.8201628736,196.42424379,False,False,False
+withdrawn,8,PFAS,fmol/cell/h,1.8201628736,31.95768852,30.137525646,1.8201628736,31.95768852,False,False,False
+withdrawn,8,MPC,fmol/cell/h,9.785827897,17.93814325,8.1523153534,10.351065977,37.40404423,False,False,False
+withdrawn,8,xCT,fmol/cell/h,0.62028371532,1.965766357,1.3454826417,0.49622697225,2.10794306,False,False,False
+withdrawn,8,CTL,fmol/cell/h,0.27818876039,3.8043930562,3.5262042958,0.27818876039,6.4648077808,False,False,False
+withdrawn,8,CAT,fmol/cell/h,8.3367530613,16.904485625,8.5677325635,7.0882086206,16.904485625,False,False,False
+withdrawn,8,LAT3,fmol/cell/h,0.57370846108,0.57370846108,0,0.15859628501,0.57370846108,True,True,True
+withdrawn,8,SFXN1,fmol/cell/h,8.9379707777,77.325106842,68.387136065,8.9379707777,77.325106842,False,False,False
+withdrawn,8,SLC25A18/SLC25A22,fmol/cell/h,11.433082923,11.433082923,0,11.433082923,11.433082923,True,True,True
+withdrawn,8,YARS1,fmol/cell/h,2.2994793111,153.25694671,150.95746739,2.2994793111,162.13329955,False,False,False
+withdrawn,8,AARS1,fmol/cell/h,6.442800023,120.1942921,113.75149208,6.442800023,128.14766616,False,False,False
+withdrawn,8,RARS1,fmol/cell/h,4.550322951,81.054786989,76.504464038,4.550322951,92.852157054,False,False,False
+withdrawn,8,NARS1,fmol/cell/h,3.1115272302,59.011376291,55.899849061,3.1115272302,69.232184738,False,False,False
+withdrawn,8,DARS1,fmol/cell/h,4.6246109933,67.201477946,62.576866953,4.6246109933,69.129742544,False,False,False
+withdrawn,8,CARS1,fmol/cell/h,1.1900348794,14.256297085,13.066262206,1.1900348794,18.068643583,False,False,False
+withdrawn,8,QARS1,fmol/cell/h,3.4037358359,31.304497252,27.900761416,3.4037358359,32.122400971,False,False,False
+withdrawn,8,EPRS1,fmol/cell/h,10.370890999,112.47654913,102.10565813,10.370890999,116.69107675,False,False,False
+withdrawn,8,GARS1,fmol/cell/h,5.9237004209,77.153028532,71.229328111,5.9237004209,79.734457727,False,False,False
+withdrawn,8,HARS1,fmol/cell/h,1.6655036616,42.557329798,40.891826136,1.6655036616,46.305087818,False,False,False
+withdrawn,8,IARS1,fmol/cell/h,4.1794855654,64.179803787,60.000318222,4.1794855654,67.176060555,False,False,False
+withdrawn,8,LARS1,fmol/cell/h,7.196231596,11.496934011,4.3007024145,7.196231596,11.859135525,False,False,False
+withdrawn,8,KARS1,fmol/cell/h,6.5517422949,81.102629203,74.550886908,6.5517422949,86.26633862,False,False,False
+withdrawn,8,MARS1,fmol/cell/h,2.0299243857,52.273246405,50.243322019,2.0299243857,56.941345252,False,False,False
+withdrawn,8,FARS,fmol/cell/h,2.9283704445,28.489704928,25.561334484,2.9283704445,30.191292279,False,False,False
+withdrawn,8,SARS1,fmol/cell/h,5.3950505856,59.210845643,53.815795058,5.3950505856,62.143482888,False,False,False
+withdrawn,8,TARS1,fmol/cell/h,4.1919697148,163.46974975,159.27778003,4.1919697148,168.52151595,False,False,False
+withdrawn,8,WARS1,fmol/cell/h,0.7432733064,54.973548297,54.23027499,0.7432733064,62.326509669,False,False,False
+withdrawn,8,VARS1,fmol/cell/h,5.459369213,29.904006672,24.444637459,5.459369213,31.339301765,False,False,False
+withdrawn,8,SNAT,fmol/cell/h,4.8628170657,54.321225838,49.458408773,2.7580182331,120.80558378,False,False,False
+withdrawn,8,EAAT,fmol/cell/h,0,5.2843822512,5.2843822512,0,5.2843822512,False,False,False
+withdrawn,8,LAT1,fmol/cell/h,16.882791614,38.048246739,21.165455125,11.184902322,38.048246739,False,False,False
+withdrawn,8,SLC1A5,fmol/cell/h,15.486355585,142.82457333,127.33821774,15.486355585,142.82457333,False,False,False
+withdrawn,8,PDC,fmol/cell/h,0.84785711932,5.221497665,4.3736405457,1.4130951989,24.687398645,False,False,False
+withdrawn,8,ACACA,fmol/cell/h,1.236458299,5.6875184657,4.4510601667,1.236458299,5.6875184657,False,False,False
+withdrawn,8,G6PD,fmol/cell/h,1.4494339362,1400.5301709,1399.0807369,1.4494339362,1948.3919778,False,False,False
+withdrawn,8,DUT,fmol/cell/h,0.27994217197,49.07802887,48.798086698,0.27994217197,49.07802887,False,False,False
+withdrawn,8,SNAT2 only,fmol/cell/h,2.2446663442,40.31800065,38.073334306,,,False,False,False
+withdrawn,8,bath A,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath C,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath D,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath E,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath F,fmol/cell/h,1.8733317,46909.962581,46908.089249,,,False,False,False
+withdrawn,8,bath G,fmol/cell/h,0,46909.962581,46909.962581,,,False,False,False
+withdrawn,8,bath H,fmol/cell/h,1.0688887354,23454.98129,23453.912402,,,False,False,False
+withdrawn,8,bath I,fmol/cell/h,2.6928835437,93819.925162,93817.232278,,,False,False,False
+withdrawn,8,bath K,fmol/cell/h,4.1880617158,93819.925162,93815.7371,,,False,False,False
+withdrawn,8,bath L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath M,fmol/cell/h,1.3005480296,23454.98129,23453.680742,,,False,False,False
+withdrawn,8,bath N,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath P,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath R,fmol/cell/h,2.9001469049,46909.962581,46907.062434,,,False,False,False
+withdrawn,8,bath S,fmol/cell/h,9.3148019088,46909.962581,46900.647779,,,False,False,False
+withdrawn,8,bath T,fmol/cell/h,4.3013345708,93819.925162,93815.623827,,,False,False,False
+withdrawn,8,bath V,fmol/cell/h,3.5141317382,93819.925162,93816.41103,,,False,False,False
+withdrawn,8,bath W,fmol/cell/h,0.4791826126,9147.4427033,9146.9635206,,,False,False,False
+withdrawn,8,bath Y,fmol/cell/h,1.4834209831,46909.962581,46908.47916,,,False,False,False
+withdrawn,8,bath CySS,fmol/cell/h,0.49622697225,23454.98129,23454.485063,,,False,False,False
+withdrawn,8,bath Cho,fmol/cell/h,0.27818876039,3354.0623245,3353.7841358,,,False,False,False
+withdrawn,8,bath FA,fmol/cell/h,0.26703689986,11727.490645,11727.223608,,,False,False,False
+withdrawn,8,bath GSH,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath NH3,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath Na+,fmol/cell/h,0,18329436.939,18329436.939,,,False,False,False
+withdrawn,8,bath K+,fmol/cell/h,0,629230.64142,629230.64142,,,False,False,False
+withdrawn,8,bath Ca2+,fmol/cell/h,0,212321.01113,212321.01113,,,False,False,False
+withdrawn,8,bath Mg2+,fmol/cell/h,0,95161.757668,95161.757668,,,False,False,False
+withdrawn,8,bath chloride,fmol/cell/h,0,14114138.193,14114138.193,,,False,False,False
+withdrawn,8,bath Pi,fmol/cell/h,0,106232.65895,106232.65895,,,False,False,False
+withdrawn,8,bath sulfate,fmol/cell/h,0,95161.757668,95161.757668,,,False,False,False
+withdrawn,8,bath Fe3+,fmol/cell/h,0,29.028441901,29.028441901,,,False,False,False
+withdrawn,8,bath Fe2+,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath Cu2+,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath zinc,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath thiamin,fmol/cell/h,0,1390.8726504,1390.8726504,,,False,False,False
+withdrawn,8,bath riboflavin,fmol/cell/h,0,124.64120133,124.64120133,,,False,False,False
+withdrawn,8,bath nicotinamide,fmol/cell/h,0,3841.1433599,3841.1433599,,,False,False,False
+withdrawn,8,bath pantothenate,fmol/cell/h,0,1968.8146478,1968.8146478,,,False,False,False
+withdrawn,8,bath pyridoxine,fmol/cell/h,0,2281.1692073,2281.1692073,,,False,False,False
+withdrawn,8,bath biotin,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath folate,fmol/cell/h,0,1062.7540213,1062.7540213,,,False,False,False
+withdrawn,8,bath inositol,fmol/cell/h,0,4686.9342071,4686.9342071,,,False,False,False
+withdrawn,8,bath hypoxanthine,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath thymidine,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath linoleate,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath lipoic acid,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath putrescine,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,bath sterol,fmol/cell/h,0,879.56179839,879.56179839,,,False,False,False
+withdrawn,8,bath albumin,fmol/cell/h,0,4362.62652,4362.62652,,,False,False,False
+withdrawn,8,G6P,fmol/cell/h,1.4494339362,14.316351338,12.866917402,,,False,False,False
+withdrawn,8,F6P,fmol/cell/h,1.4494339362,12.577309887,11.127875951,,,False,False,False
+withdrawn,8,DHAP,fmol/cell/h,0.22183689986,311.89716924,311.67533234,,,False,False,False
+withdrawn,8,GAP,fmol/cell/h,0.72471696812,45.606371597,44.881654629,,,False,False,False
+withdrawn,8,3PG,fmol/cell/h,0,107.10651858,107.10651858,,,False,False,False
+withdrawn,8,pyruvate,fmol/cell/h,10.351065977,11.21534371,0.86427773395,,,False,False,False
+withdrawn,8,NADH,fmol/cell/h,1.6349320987,37.38201715,35.747085051,,,False,False,False
+withdrawn,8,NAD+,fmol/cell/h,0.96581923679,1695.8034995,1694.8376802,,,False,False,False
+withdrawn,8,respiratory pairs,fmol/cell/h,4.6296123648,97.329504899,92.699892535,,,False,False,False
+withdrawn,8,matrix NADH,fmol/cell/h,4.9902242912,37.536395469,32.546171178,,,False,False,False
+withdrawn,8,bath Q,fmol/cell/h,3.5593486026,234483.32855,234479.7692,,,False,False,False
+withdrawn,8,ATP,fmol/cell/h,392.531234,700.14483396,307.61359996,,,False,False,False
+withdrawn,8,matrix ATP,fmol/cell/h,3.1755972762,17.132146931,13.956549655,,,False,False,False
+withdrawn,8,GTP cycling,fmol/cell/h,164.57834777,4172.94,4008.3616522,,,False,False,False
+withdrawn,8,entry LAT_M,fmol/cell/h,1.3005480296,21.101496374,19.800948344,,,False,False,False
+withdrawn,8,entry LAT_W,fmol/cell/h,0.4791826126,13.870084695,13.390902082,,,False,False,False
+withdrawn,8,entry LAT_F,fmol/cell/h,1.8733317,25.321795648,23.448463948,,,False,False,False
+withdrawn,8,entry LAT_Y,fmol/cell/h,1.4834209831,25.321795648,23.838374665,,,False,False,False
+withdrawn,8,entry LAT_L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LAT_V,fmol/cell/h,3.3555354532,28.135328498,24.779793045,,,False,False,False
+withdrawn,8,entry LAT_I,fmol/cell/h,2.6928835437,28.135328498,25.442444955,,,False,False,False
+withdrawn,8,entry LATA_M,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_W,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_F,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_Y,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_V,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATA_I,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_M,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_W,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_F,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_Y,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_V,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATN_I,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_M,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_W,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_F,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_Y,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_V,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LATP_I,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry SNAT_A,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry SNAT_N,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry SNAT_F,fmol/cell/h,0,35.045952154,35.045952154,,,False,False,False
+withdrawn,8,entry SNAT_G,fmol/cell/h,0,35.045952154,35.045952154,,,False,False,False
+withdrawn,8,entry SNAT_P,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry SNAT_M,fmol/cell/h,0,25.867250399,25.867250399,,,False,False,False
+withdrawn,8,entry SNAT_T,fmol/cell/h,0,42.604883011,42.604883011,,,False,False,False
+withdrawn,8,entry SNAT_H,fmol/cell/h,1.0688887354,25.867250399,24.798361664,,,False,False,False
+withdrawn,8,entry SNAT_S,fmol/cell/h,1.6891294977,35.045952154,33.356822656,,,False,False,False
+withdrawn,8,entry LAT3_Y,fmol/cell/h,0,0.068250358739,0.068250358739,,,False,False,False
+withdrawn,8,entry LAT3_W,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LAT3_F,fmol/cell/h,0,0.079796380678,0.079796380678,,,False,False,False
+withdrawn,8,entry LAT3_L,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LAT3_V,fmol/cell/h,0.15859628501,0.15859628501,0,,,True,True,True
+withdrawn,8,entry LAT3_I,fmol/cell/h,0,0.14599749368,0.14599749368,,,False,False,False
+withdrawn,8,entry CAT_R,fmol/cell/h,2.9001469049,13.5235885,10.623441595,,,False,False,False
+withdrawn,8,entry CAT_K,fmol/cell/h,4.1880617158,15.026209444,10.838147728,,,False,False,False
+withdrawn,8,entry EAAT_D,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry EAAT_E,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry LAT3_C,fmol/cell/h,0,0,0,,,False,False,False
+withdrawn,8,entry xCT_C,fmol/cell/h,0.49622697225,1.5726130856,1.0763861134,,,False,False,False
+withdrawn,8,free A,fmol/cell/h,11.453935864,13.603100683,2.149164819,,,False,False,False
+withdrawn,8,free C,fmol/cell/h,1.4260148148,1.8314438025,0.40542898764,,,False,False,False
+withdrawn,8,free D,fmol/cell/h,12.154970555,32.713045948,20.558075393,,,False,False,False
+withdrawn,8,free E,fmol/cell/h,18.434095232,295.19444172,276.76034649,,,False,False,False
+withdrawn,8,free F,fmol/cell/h,2.9298118262,5.6940744658,2.7642626395,,,False,False,False
+withdrawn,8,free G,fmol/cell/h,5.9715393938,16.17305122,10.201511826,,,False,False,False
+withdrawn,8,free H,fmol/cell/h,1.6663189503,3.2121632327,1.5458442824,,,False,False,False
+withdrawn,8,free I,fmol/cell/h,4.1824854769,8.5160747216,4.3335892447,,,False,False,False
+withdrawn,8,free K,fmol/cell/h,6.5523838073,9.0437203495,2.4913365422,,,False,False,False
+withdrawn,8,free L,fmol/cell/h,7.2010678768,8.5633711172,1.3623032404,,,False,False,False
+withdrawn,8,free M,fmol/cell/h,2.0313983303,3.5480006613,1.5166023311,,,False,False,False
+withdrawn,8,free N,fmol/cell/h,4.1891939597,4.8439973682,0.65480340853,,,False,False,False
+withdrawn,8,free P,fmol/cell/h,3.9783643138,6.8081858933,2.8298215795,,,False,False,False
+withdrawn,8,free Q,fmol/cell/h,29.171113112,133.1490599,103.97794679,,,False,False,False
+withdrawn,8,free R,fmol/cell/h,4.5510580053,5.3658577382,0.81479973288,,,False,False,False
+withdrawn,8,free S,fmol/cell/h,11.266485578,15.117836006,3.8513504287,,,False,False,False
+withdrawn,8,free T,fmol/cell/h,4.1949648773,17.924968731,13.730003853,,,False,False,False
+withdrawn,8,free V,fmol/cell/h,5.4609676272,9.5606198851,4.0996522579,,,False,False,False
+withdrawn,8,free W,fmol/cell/h,0.74388618491,1.6464104842,0.90252429934,,,False,False,False
+withdrawn,8,free Y,fmol/cell/h,2.3006085534,5.211081651,2.9104730976,,,False,False,False
+withdrawn,8,free CTP,fmol/cell/h,0.98529029491,46.685466179,45.700175884,,,False,False,False
+withdrawn,8,free GTP,fmol/cell/h,0.98450901527,70.496209921,69.511700906,,,False,False,False
+withdrawn,8,free UTP,fmol/cell/h,0.74889151764,99.573820086,98.824928568,,,False,False,False
+withdrawn,8,free dATP,fmol/cell/h,0.27938304975,2.151151006,1.8717679563,,,False,False,False
+withdrawn,8,free dCTP,fmol/cell/h,0.19334630685,1.1038694939,0.91052318707,,,False,False,False
+withdrawn,8,free dGTP,fmol/cell/h,0.19334630685,0.67010866678,0.47676235993,,,False,False,False
+withdrawn,8,free dTTP,fmol/cell/h,0.27938304975,1.9388681723,1.6594851226,,,False,False,False
+withdrawn,8,free choline,fmol/cell/h,0.27408546957,12.818473121,12.544387651,,,False,False,False
+withdrawn,8,free phosphocholine,fmol/cell/h,0.22289203178,157.41410836,157.19121633,,,False,False,False
+withdrawn,8,free CDP-choline,fmol/cell/h,0.22183689986,3.4039829409,3.182146041,,,False,False,False
+withdrawn,8,free GSH,fmol/cell/h,0,1018.1155042,1018.1155042,,,False,False,False
+withdrawn,8,free NADPH,fmol/cell/h,2.8407096856,5.1836838523,2.3429741666,,,False,False,False
+depleted,16,SLC25A1,fmol/cell/h,0,23.837476703,23.837476703,0,23.837476703,False,False,False
+depleted,16,CD36/FABP1/FABP12/FABP2/FABP3/FABP4/FABP5/FABP6/FABP7/FABP9/SLC27A1/SLC27A3/SLC27A4/SLC27A6,fmol/cell/h,0.0904,25.825716487,25.735316487,0.0904,25.825716487,False,False,False
+depleted,16,ACSBG1/ACSBG2/ACSL1/ACSL3/ACSL4/ACSL5/ACSL6/SLC27A2,fmol/cell/h,0.0904,61.551789813,61.461389813,0.0904,61.551789813,False,False,False
+depleted,16,GPD1/GPD1L,fmol/cell/h,0.0452,10.55549577,10.51029577,0.0452,10.55549577,False,False,False
+depleted,16,GPAM/GPAT2/GPAT3/GPAT4,fmol/cell/h,0.0452,1.6693667732,1.6241667732,0.0452,1.6693667732,False,False,False
+depleted,16,ABHD5/AGPAT1/AGPAT2/AGPAT3/AGPAT4/AGPAT5/LCLAT1/MBOAT1/MBOAT2,fmol/cell/h,0.0452,14.794269253,14.749069253,0.0452,14.794269253,False,False,False
+depleted,16,LPIN1/LPIN2/LPIN3/PLPP1/PLPP2/PLPP3/PLPP4/PLPP5/PLPPR2/PLPPR3/PLPPR4,fmol/cell/h,0.0452,3.6542918619,3.6090918619,0.0452,3.6542918619,False,False,False
+depleted,16,CEPT1/CHPT1,fmol/cell/h,0.0452,3.1385651878,3.0933651878,0.0452,3.4291730755,False,False,False
+depleted,16,CHKA/CHKB,fmol/cell/h,0.0452,0.87019875295,0.82499875295,0.0452,2.1539268456,False,False,False
+depleted,16,PCYT1A/PCYT1B,fmol/cell/h,0.0452,9.8626742106,9.8174742106,0.0452,11.369181422,False,False,False
+depleted,16,FASN,fmol/cell/h,0,5.5858123664,5.5858123664,0,5.5858123664,False,False,False
+depleted,16,PYCR1/PYCR2,fmol/cell/h,0,119.98692514,119.98692514,0,119.98692514,False,False,False
+depleted,16,PHGDH,fmol/cell/h,0,212.66613639,212.66613639,0,212.66613639,False,False,False
+depleted,16,PSAT1,fmol/cell/h,0,103.22757394,103.22757394,0,103.22757394,False,False,False
+depleted,16,PSPH,fmol/cell/h,0,46.471830669,46.471830669,0,46.471830669,False,False,False
+depleted,16,SHMT1,fmol/cell/h,1.3194514089,22.110554533,20.791103124,1.3194514089,22.478134698,False,False,False
+depleted,16,GLUL,fmol/cell/h,0,0.27790405368,0.27790405368,0,0.4488419169,True,False,False
+depleted,16,ALDH18A1,fmol/cell/h,0,40.495064296,40.495064296,0,41.676089604,False,False,False
+depleted,16,ASNS,fmol/cell/h,0.54812601407,3.6344990951,3.086373081,0.54812601407,4.1442024774,False,False,False
+depleted,16,TXNRD1,fmol/cell/h,0.11879514138,92.808133681,92.68933854,0.11879514138,92.808133681,False,False,False
+depleted,16,PPA1,fmol/cell/h,34.243709005,233.03125619,198.78754718,34.243709005,233.03125619,False,False,False
+depleted,16,AK1,fmol/cell/h,0.074934755319,73.743274586,73.66833983,0.074934755319,108.21411707,False,False,False
+depleted,16,NME,fmol/cell/h,65.390571925,656.74331226,591.35274034,65.390571925,656.74331226,False,False,False
+depleted,16,CMPK1,fmol/cell/h,0.8350547491,68.777811316,67.942756567,0.8350547491,68.777811316,False,False,False
+depleted,16,GUK1,fmol/cell/h,0.44909783673,8.1552876121,7.7061897754,0.44909783673,8.1552876121,False,False,False
+depleted,16,CAD,fmol/cell/h,0.63982653912,14.747707916,14.107881377,0.63982653912,14.747707916,False,False,False
+depleted,16,UMPS,fmol/cell/h,0.63982653912,35.372225964,34.732399425,0.63982653912,35.372225964,False,False,False
+depleted,16,ATIC,fmol/cell/h,0.65972570447,103.55161132,102.89188562,0.65972570447,103.55161132,False,False,False
+depleted,16,IMPDH1/IMPDH2,fmol/cell/h,0.36459611708,136.52754517,136.16294905,0.36459611708,136.52754517,False,False,False
+depleted,16,ADSS1/ADSS2,fmol/cell/h,0.2951295874,33.429300582,33.134170995,0.2951295874,33.429300582,False,False,False
+depleted,16,GMPS,fmol/cell/h,0.36459611708,60.221489827,59.856893709,0.36459611708,60.221489827,False,False,False
+depleted,16,PRPS1/PRPS1L1/PRPS2,fmol/cell/h,1.2995522436,74.115113935,72.815561692,1.2995522436,74.115113935,False,False,False
+depleted,16,GPT2,fmol/cell/h,1.9460466998,11.3439524,9.3979057,1.9460466998,11.674795062,False,False,False
+depleted,16,MDH1,fmol/cell/h,0,145.13885033,145.13885033,0,177.83542734,False,False,False
+depleted,16,MDH2,fmol/cell/h,0,228.62889939,228.62889939,0,292.60565257,False,False,False
+depleted,16,CS,fmol/cell/h,0,46.86305412,46.86305412,0,67.002438905,False,False,False
+depleted,16,ACLY,fmol/cell/h,0,12.565756992,12.565756992,0,12.565756992,False,False,False
+depleted,16,CTPS1/CTPS2,fmol/cell/h,0.34607932406,62.615030856,62.268951531,0.34607932406,62.615030856,False,False,False
+depleted,16,NNT,fmol/cell/h,0,19.4878345,19.4878345,0,19.4878345,False,False,False
+depleted,16,GCL,fmol/cell/h,0.24059822414,0.24059822414,0,0.24059822414,0.71825842457,False,False,True
+depleted,16,GSS,fmol/cell/h,0.24059822414,17.757816418,17.517218194,0.24059822414,22.315991005,False,False,False
+depleted,16,DHFR/DHFR2,fmol/cell/h,0,31.498187903,31.498187903,0,31.498187903,False,False,False
+depleted,16,MTHFD1,fmol/cell/h,1.3194514089,61.537104741,60.217653332,1.3194514089,61.537104741,False,False,False
+depleted,16,RPIA,fmol/cell/h,1.0396417949,10.075261662,9.0356198674,1.0396417949,10.075261662,False,False,False
+depleted,16,TKT,fmol/cell/h,0.51982089744,23.146873825,22.627052927,0.51982089744,109.57883841,False,False,False
+depleted,16,PPAT,fmol/cell/h,0.65972570447,17.380656848,16.720931143,0.65972570447,17.380656848,False,False,False
+depleted,16,ADSL,fmol/cell/h,0.95485529187,34.154207621,33.199352329,0.95485529187,34.154207621,False,False,False
+depleted,16,PGD,fmol/cell/h,0.51982089744,102.85448431,102.33466341,0.51982089744,102.85448431,False,False,False
+depleted,16,RPE,fmol/cell/h,0.51982089744,11.001794263,10.481973366,0.51982089744,11.001794263,False,False,False
+depleted,16,TALDO1,fmol/cell/h,0.25991044872,169.84415891,169.58424846,0.25991044872,169.84415891,False,False,False
+depleted,16,DHODH,fmol/cell/h,0.63982653912,5.584481311,4.9446547719,0.63982653912,5.584481311,False,False,False
+depleted,16,RNR,fmol/cell/h,0,1.6105319203,1.6105319203,0,1.6105319203,False,False,False
+depleted,16,PGLS,fmol/cell/h,0.51982089744,66.298635395,65.778814498,0.51982089744,66.298635395,False,False,False
+depleted,16,DTYMK,fmol/cell/h,0,35.841236126,35.841236126,0,35.841236126,False,False,False
+depleted,16,TYMS,fmol/cell/h,0,20.621905694,20.621905694,0,20.621905694,False,False,False
+depleted,16,GART,fmol/cell/h,0.65972570447,75.185772201,74.526046497,0.65972570447,75.185772201,False,False,False
+depleted,16,PAICS,fmol/cell/h,0.65972570447,188.99961961,188.3398939,0.65972570447,188.99961961,False,False,False
+depleted,16,PFAS,fmol/cell/h,0.65972570447,31.826400166,31.166674462,0.65972570447,31.826400166,False,False,False
+depleted,16,MPC,fmol/cell/h,1.9460466998,15.850826988,13.904780288,1.9460466998,35.990211773,False,False,False
+depleted,16,xCT,fmol/cell/h,0.14849392673,1.9707877108,1.8222937841,0.11879514138,2.0282650899,False,False,False
+depleted,16,CTL,fmol/cell/h,0.0452,3.6605911092,3.6153911092,0.0452,6.2204450317,False,False,False
+depleted,16,CAT,fmol/cell/h,0.0056142092773,16.265514333,16.259900124,0.0049904082465,16.265514333,False,False,False
+depleted,16,LAT3,fmol/cell/h,0.00099758456174,0.55202290113,0.55102531657,0.00026880347881,0.55202290113,True,False,False
+depleted,16,SFXN1,fmol/cell/h,1.9460466998,74.402301352,72.456254652,1.9460466998,74.402301352,False,False,False
+depleted,16,SLC25A18/SLC25A22,fmol/cell/h,1.9460466998,11.000924742,9.0548780422,1.9460466998,11.000924742,True,False,False
+depleted,16,YARS1,fmol/cell/h,0.89202257438,152.70163857,151.809616,0.89202257438,161.46722466,False,False,False
+depleted,16,AARS1,fmol/cell/h,2.4974953448,120.1270148,117.62951945,2.4974953448,127.62121081,False,False,False
+depleted,16,RARS1,fmol/cell/h,1.7653077519,78.030654073,76.265346321,1.7653077519,89.342445842,False,False,False
+depleted,16,NARS1,fmol/cell/h,1.2060640579,59.077594487,57.871530429,1.2060640579,66.615282959,False,False,False
+depleted,16,DARS1,fmol/cell/h,1.7933044658,67.107431113,65.314126647,1.7933044658,68.845744216,False,False,False
+depleted,16,CARS1,fmol/cell/h,0.46139867095,14.204641106,13.743242435,0.46139867095,17.994414107,False,False,False
+depleted,16,QARS1,fmol/cell/h,1.3206878758,30.184692951,28.864005075,1.3206878758,30.908208922,False,False,False
+depleted,16,EPRS1,fmol/cell/h,4.0233258843,108.37491467,104.35158879,4.0233258843,112.28028013,False,False,False
+depleted,16,GARS1,fmol/cell/h,2.2959000856,74.661154666,72.36525458,2.2959000856,76.720581376,False,False,False
+depleted,16,HARS1,fmol/cell/h,0.64566078445,42.421158257,41.775497472,0.64566078445,46.114857578,False,False,False
+depleted,16,IARS1,fmol/cell/h,1.6197125354,61.783939147,60.164226612,1.6197125354,64.636878049,False,False,False
+depleted,16,LARS1,fmol/cell/h,2.7910948312,2.7910948312,0,2.7910948312,11.410873016,True,True,True
+depleted,16,KARS1,fmol/cell/h,2.540765455,78.075026903,75.534261448,2.540765455,83.005564229,False,False,False
+depleted,16,MARS1,fmol/cell/h,0.78683920591,50.438232213,49.651393007,0.78683920591,54.789023926,False,False,False
+depleted,16,FARS,fmol/cell/h,1.1355089797,27.488501769,26.352992789,1.1355089797,29.050094052,False,False,False
+depleted,16,SARS1,fmol/cell/h,2.0920856945,58.205055775,56.112970081,2.0920856945,59.794526379,False,False,False
+depleted,16,TARS1,fmol/cell/h,1.6252304187,158.18127988,156.55604946,1.6252304187,162.15158473,False,False,False
+depleted,16,WARS1,fmol/cell/h,0.28809699711,52.949478271,52.661381273,0.28809699711,59.970634946,False,False,False
+depleted,16,VARS1,fmol/cell/h,2.1153330169,29.795653097,27.68032008,2.1153330169,31.210553864,False,False,False
+depleted,16,SNAT,fmol/cell/h,0,68.374111695,68.374111695,0,118.94686675,False,False,False
+depleted,16,EAAT,fmol/cell/h,0,5.0846383117,5.0846383117,0,5.0846383117,False,False,False
+depleted,16,LAT1,fmol/cell/h,0.019031640562,36.610064123,36.591032482,0.015826775516,36.610064123,False,False,False
+depleted,16,SLC1A5,fmol/cell/h,3.8589124779,141.22588861,137.36697613,3.8589124779,141.22588861,False,False,False
+depleted,16,PDC,fmol/cell/h,0,3.6148568653,3.6148568653,0,23.75424165,False,False,False
+depleted,16,ACACA,fmol/cell/h,0,5.0041315992,5.0041315992,0,5.0041315992,False,False,False
+depleted,16,G6PD,fmol/cell/h,0.51982089744,1454.0573839,1453.537563,0.51982089744,1940.3876075,False,False,False
+depleted,16,DUT,fmol/cell/h,0,47.222932406,47.222932406,0,47.222932406,False,False,False
+depleted,16,SNAT2 only,fmol/cell/h,0,50.468187566,50.468187566,,,False,False,False
+depleted,16,bath A,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath C,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath D,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath E,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath F,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+depleted,16,bath G,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+depleted,16,bath H,fmol/cell/h,0,24014.775843,24014.775843,,,False,False,False
+depleted,16,bath I,fmol/cell/h,0.0046798164885,96059.103373,96059.098694,,,False,False,False
+depleted,16,bath K,fmol/cell/h,0.0049904082465,96059.103373,96059.098383,,,False,False,False
+depleted,16,bath L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath M,fmol/cell/h,0,24014.775843,24014.775843,,,False,False,False
+depleted,16,bath N,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath P,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath R,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+depleted,16,bath S,fmol/cell/h,1.2274199806,48029.551687,48028.324267,,,False,False,False
+depleted,16,bath T,fmol/cell/h,0.66772576833,96059.103373,96058.435648,,,False,False,False
+depleted,16,bath V,fmol/cell/h,0.010896145851,96059.103373,96059.092477,,,False,False,False
+depleted,16,bath W,fmol/cell/h,0,9365.7625789,9365.7625789,,,False,False,False
+depleted,16,bath Y,fmol/cell/h,0.00051961665493,48029.551687,48029.551167,,,False,False,False
+depleted,16,bath CySS,fmol/cell/h,0.11879514138,24014.775843,24014.657048,,,False,False,False
+depleted,16,bath Cho,fmol/cell/h,0.0452,3434.1129456,3434.0677456,,,False,False,False
+depleted,16,bath FA,fmol/cell/h,0.0904,12007.387922,12007.297522,,,False,False,False
+depleted,16,bath GSH,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath NH3,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath Na+,fmol/cell/h,0,18766901.324,18766901.324,,,False,False,False
+depleted,16,bath K+,fmol/cell/h,0,644248.34198,644248.34198,,,False,False,False
+depleted,16,bath Ca2+,fmol/cell/h,0,217388.42704,217388.42704,,,False,False,False
+depleted,16,bath Mg2+,fmol/cell/h,0,97432.961082,97432.961082,,,False,False,False
+depleted,16,bath chloride,fmol/cell/h,0,14450997.029,14450997.029,,,False,False,False
+depleted,16,bath Pi,fmol/cell/h,0,108768.08897,108768.08897,,,False,False,False
+depleted,16,bath sulfate,fmol/cell/h,0,97432.961082,97432.961082,,,False,False,False
+depleted,16,bath Fe3+,fmol/cell/h,0,29.721256935,29.721256935,,,False,False,False
+depleted,16,bath Fe2+,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath Cu2+,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath zinc,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath thiamin,fmol/cell/h,0,1424.0682826,1424.0682826,,,False,False,False
+depleted,16,bath riboflavin,fmol/cell/h,0,127.61598373,127.61598373,,,False,False,False
+depleted,16,bath nicotinamide,fmol/cell/h,0,3932.8190301,3932.8190301,,,False,False,False
+depleted,16,bath pantothenate,fmol/cell/h,0,2015.8038865,2015.8038865,,,False,False,False
+depleted,16,bath pyridoxine,fmol/cell/h,0,2335.6133393,2335.6133393,,,False,False,False
+depleted,16,bath biotin,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath folate,fmol/cell/h,0,1088.118523,1088.118523,,,False,False,False
+depleted,16,bath inositol,fmol/cell/h,0,4798.7961697,4798.7961697,,,False,False,False
+depleted,16,bath hypoxanthine,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath thymidine,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath linoleate,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath lipoic acid,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath putrescine,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,bath sterol,fmol/cell/h,0,900.55409413,900.55409413,,,False,False,False
+depleted,16,bath albumin,fmol/cell/h,0,4466.7483069,4466.7483069,,,False,False,False
+depleted,16,G6P,fmol/cell/h,0.51982089744,16.744076149,16.224255252,,,False,False,False
+depleted,16,F6P,fmol/cell/h,0.51982089744,14.710133157,14.190312259,,,False,False,False
+depleted,16,DHAP,fmol/cell/h,0.0452,1169.9494516,1169.9042516,,,False,False,False
+depleted,16,GAP,fmol/cell/h,0.25991044872,171.0728878,170.81297735,,,False,False,False
+depleted,16,3PG,fmol/cell/h,0,326.33187388,326.33187388,,,False,False,False
+depleted,16,pyruvate,fmol/cell/h,1.9460466998,6.1207328492,4.1746861495,,,True,False,False
+depleted,16,NADH,fmol/cell/h,0.0452,31.230733711,31.185533711,,,False,False,False
+depleted,16,NAD+,fmol/cell/h,0.36459611708,1701.9547829,1701.5901868,,,False,False,False
+depleted,16,respiratory pairs,fmol/cell/h,0.63982653912,100.69692392,100.05709739,,,False,False,False
+depleted,16,matrix NADH,fmol/cell/h,0,32.696577018,32.696577018,,,False,False,False
+depleted,16,bath Q,fmol/cell/h,1.963766729,240097.18568,240095.22191,,,False,False,False
+depleted,16,ATP,fmol/cell/h,141.90882752,455.69082738,313.78199986,,,False,False,False
+depleted,16,matrix ATP,fmol/cell/h,0,20.601399769,20.601399769,,,False,False,False
+depleted,16,GTP cycling,fmol/cell/h,63.811289751,4172.94,4109.1287102,,,False,False,False
+depleted,16,entry LAT_M,fmol/cell/h,0,22.91708458,22.91708458,,,False,False,False
+depleted,16,entry LAT_W,fmol/cell/h,0,15.063476943,15.063476943,,,False,False,False
+depleted,16,entry LAT_F,fmol/cell/h,0,27.500501496,27.500501496,,,False,False,False
+depleted,16,entry LAT_Y,fmol/cell/h,0.00051961665493,27.500501496,27.49998188,,,False,False,False
+depleted,16,entry LAT_L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LAT_V,fmol/cell/h,0.010708104699,30.556112774,30.545404669,,,False,False,False
+depleted,16,entry LAT_I,fmol/cell/h,0.0045990541623,30.556112774,30.551513719,,,False,False,False
+depleted,16,entry LATA_M,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_W,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_F,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_Y,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_V,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATA_I,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_M,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_W,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_F,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_Y,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_V,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATN_I,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_M,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_W,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_F,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_Y,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_V,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LATP_I,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry SNAT_A,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry SNAT_N,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry SNAT_F,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+depleted,16,entry SNAT_G,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+depleted,16,entry SNAT_P,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry SNAT_M,fmol/cell/h,0,32.559100807,32.559100807,,,False,False,False
+depleted,16,entry SNAT_T,fmol/cell/h,0,53.62675427,53.62675427,,,False,False,False
+depleted,16,entry SNAT_H,fmol/cell/h,0,32.559100807,32.559100807,,,False,False,False
+depleted,16,entry SNAT_S,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+depleted,16,entry LAT3_Y,fmol/cell/h,0,0.065670568921,0.065670568921,,,False,False,False
+depleted,16,entry LAT3_W,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LAT3_F,fmol/cell/h,0,0.061848775316,0.061848775316,,,False,False,False
+depleted,16,entry LAT3_L,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LAT3_V,fmol/cell/h,0.00018804115255,0.1526015168,0.15241347564,,,True,False,False
+depleted,16,entry LAT3_I,fmol/cell/h,8.0762326261e-05,0.14047894617,0.14039818384,,,True,False,False
+depleted,16,entry CAT_R,fmol/cell/h,0,13.012411466,13.012411466,,,False,False,False
+depleted,16,entry CAT_K,fmol/cell/h,0.0049904082465,14.458234963,14.453244555,,,False,False,False
+depleted,16,entry EAAT_D,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry EAAT_E,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry LAT3_C,fmol/cell/h,0,0,0,,,False,False,False
+depleted,16,entry xCT_C,fmol/cell/h,0.11879514138,1.5766301686,1.4578350272,,,False,False,False
+depleted,16,free A,fmol/cell/h,4.4431711686,6.9708774634,2.5277062949,,,False,False,False
+depleted,16,free C,fmol/cell/h,0.70209616401,1.1055350556,0.40343889159,,,False,False,False
+depleted,16,free D,fmol/cell/h,3.9364788636,49.414208353,45.477729489,,,False,False,False
+depleted,16,free E,fmol/cell/h,4.6310965306,690.35783492,685.72673839,,,False,False,False
+depleted,16,free F,fmol/cell/h,1.1359629153,4.0904799722,2.9545170569,,,False,False,False
+depleted,16,free G,fmol/cell/h,2.4591586742,25.436368716,22.977210042,,,False,False,False
+depleted,16,free H,fmol/cell/h,0.64591754403,2.1959509588,1.5500334148,,,False,False,False
+depleted,16,free I,fmol/cell/h,1.6206573001,5.9331610034,4.3125037033,,,False,False,False
+depleted,16,free K,fmol/cell/h,2.5409674871,5.02017392,2.4792064329,,,False,False,False
+depleted,16,free L,fmol/cell/h,2.7926179253,2.7994298828,0.0068119575202,,,False,False,False
+depleted,16,free M,fmol/cell/h,0.78730339654,2.3590125546,1.5717091581,,,False,False,False
+depleted,16,free N,fmol/cell/h,1.7587528367,2.7053695794,0.94661674263,,,False,False,False
+depleted,16,free P,fmol/cell/h,1.5430947533,4.5538334453,3.010738692,,,False,False,False
+depleted,16,free Q,fmol/cell/h,4.5548851254,312.57182244,308.01693732,,,False,False,False
+depleted,16,free R,fmol/cell/h,1.7655392432,2.576721253,0.81118200981,,,False,False,False
+depleted,16,free S,fmol/cell/h,3.412036857,27.389905032,23.977868175,,,False,False,False
+depleted,16,free T,fmol/cell/h,1.8180984164,53.412980614,51.594882198,,,False,False,False
+depleted,16,free V,fmol/cell/h,2.1158364069,6.1955403211,4.0797039142,,,False,False,False
+depleted,16,free W,fmol/cell/h,0.28829001147,1.1914882193,0.90319820781,,,False,False,False
+depleted,16,free Y,fmol/cell/h,0.89237820763,3.7886837167,2.8963055091,,,False,False,False
+depleted,16,free CTP,fmol/cell/h,0.47142706121,46.156705655,45.685278594,,,False,False,False
+depleted,16,free GTP,fmol/cell/h,0.44909783673,69.938149554,69.489051717,,,False,False,False
+depleted,16,free UTP,fmol/cell/h,0.36362768789,99.156364084,98.792736396,,,False,False,False
+depleted,16,free dATP,fmol/cell/h,0,1.8711396545,1.8711396545,,,False,False,False
+depleted,16,free dCTP,fmol/cell/h,0,0.91020837283,0.91020837283,,,False,False,False
+depleted,16,free dGTP,fmol/cell/h,0,0.47658960064,0.47658960064,,,False,False,False
+depleted,16,free dTTP,fmol/cell/h,0,1.6589260003,1.6589260003,,,False,False,False
+depleted,16,free choline,fmol/cell/h,0.0452,12.58548436,12.54028436,,,False,False,False
+depleted,16,free phosphocholine,fmol/cell/h,0.0452,157.18522289,157.14002289,,,False,False,False
+depleted,16,free CDP-choline,fmol/cell/h,0.0452,3.2262909091,3.1810909091,,,False,False,False
+depleted,16,free GSH,fmol/cell/h,0,899.94428271,899.94428271,,,False,False,False
+depleted,16,free NADPH,fmol/cell/h,0.11879514138,2.3590932038,2.2402980624,,,False,False,False
+refed,16,SLC25A1,fmol/cell/h,0,23.837476703,23.837476703,0,23.837476703,False,False,False
+refed,16,CD36/FABP1/FABP12/FABP2/FABP3/FABP4/FABP5/FABP6/FABP7/FABP9/SLC27A1/SLC27A3/SLC27A4/SLC27A6,fmol/cell/h,0.0904,25.825716487,25.735316487,0.0904,25.825716487,False,False,False
+refed,16,ACSBG1/ACSBG2/ACSL1/ACSL3/ACSL4/ACSL5/ACSL6/SLC27A2,fmol/cell/h,0.0904,61.551789813,61.461389813,0.0904,61.551789813,False,False,False
+refed,16,GPD1/GPD1L,fmol/cell/h,0.0452,10.55549577,10.51029577,0.0452,10.55549577,False,False,False
+refed,16,GPAM/GPAT2/GPAT3/GPAT4,fmol/cell/h,0.0452,1.6693667732,1.6241667732,0.0452,1.6693667732,False,False,False
+refed,16,ABHD5/AGPAT1/AGPAT2/AGPAT3/AGPAT4/AGPAT5/LCLAT1/MBOAT1/MBOAT2,fmol/cell/h,0.0452,14.794269253,14.749069253,0.0452,14.794269253,False,False,False
+refed,16,LPIN1/LPIN2/LPIN3/PLPP1/PLPP2/PLPP3/PLPP4/PLPP5/PLPPR2/PLPPR3/PLPPR4,fmol/cell/h,0.0452,3.6542918619,3.6090918619,0.0452,3.6542918619,False,False,False
+refed,16,CEPT1/CHPT1,fmol/cell/h,0.0452,3.1385651878,3.0933651878,0.0452,3.4291730755,False,False,False
+refed,16,CHKA/CHKB,fmol/cell/h,0.0452,0.87019875295,0.82499875295,0.0452,2.1539268456,False,False,False
+refed,16,PCYT1A/PCYT1B,fmol/cell/h,0.0452,9.8626742106,9.8174742106,0.0452,11.369181422,False,False,False
+refed,16,FASN,fmol/cell/h,0,5.5858123664,5.5858123664,0,5.5858123664,False,False,False
+refed,16,PYCR1/PYCR2,fmol/cell/h,0,119.98692514,119.98692514,0,119.98692514,False,False,False
+refed,16,PHGDH,fmol/cell/h,0,212.66613639,212.66613639,0,212.66613639,False,False,False
+refed,16,PSAT1,fmol/cell/h,0,103.22757394,103.22757394,0,103.22757394,False,False,False
+refed,16,PSPH,fmol/cell/h,0,46.471830669,46.471830669,0,46.471830669,False,False,False
+refed,16,SHMT1,fmol/cell/h,1.3194514089,22.110554533,20.791103124,1.3194514089,22.478134698,False,False,False
+refed,16,GLUL,fmol/cell/h,0,0.27790405368,0.27790405368,0,0.4488419169,True,False,False
+refed,16,ALDH18A1,fmol/cell/h,0,40.495064296,40.495064296,0,41.676089604,False,False,False
+refed,16,ASNS,fmol/cell/h,0.54812601407,3.6344990951,3.086373081,0.54812601407,4.1442024774,False,False,False
+refed,16,TXNRD1,fmol/cell/h,0.11879514138,92.808133681,92.68933854,0.11879514138,92.808133681,False,False,False
+refed,16,PPA1,fmol/cell/h,34.243709005,233.03125619,198.78754718,34.243709005,233.03125619,False,False,False
+refed,16,AK1,fmol/cell/h,0.074934755319,73.743274586,73.66833983,0.074934755319,108.21411707,False,False,False
+refed,16,NME,fmol/cell/h,65.390571925,656.74331226,591.35274034,65.390571925,656.74331226,False,False,False
+refed,16,CMPK1,fmol/cell/h,0.8350547491,68.777811316,67.942756567,0.8350547491,68.777811316,False,False,False
+refed,16,GUK1,fmol/cell/h,0.44909783673,8.1552876121,7.7061897754,0.44909783673,8.1552876121,False,False,False
+refed,16,CAD,fmol/cell/h,0.63982653912,14.747707916,14.107881377,0.63982653912,14.747707916,False,False,False
+refed,16,UMPS,fmol/cell/h,0.63982653912,35.372225964,34.732399425,0.63982653912,35.372225964,False,False,False
+refed,16,ATIC,fmol/cell/h,0.65972570447,103.55161132,102.89188562,0.65972570447,103.55161132,False,False,False
+refed,16,IMPDH1/IMPDH2,fmol/cell/h,0.36459611708,136.52754517,136.16294905,0.36459611708,136.52754517,False,False,False
+refed,16,ADSS1/ADSS2,fmol/cell/h,0.2951295874,33.429300582,33.134170995,0.2951295874,33.429300582,False,False,False
+refed,16,GMPS,fmol/cell/h,0.36459611708,60.221489827,59.856893709,0.36459611708,60.221489827,False,False,False
+refed,16,PRPS1/PRPS1L1/PRPS2,fmol/cell/h,1.2995522436,74.115113935,72.815561692,1.2995522436,74.115113935,False,False,False
+refed,16,GPT2,fmol/cell/h,1.9460466998,11.3439524,9.3979057,1.9460466998,11.674795062,False,False,False
+refed,16,MDH1,fmol/cell/h,0,145.13885033,145.13885033,0,177.83542734,False,False,False
+refed,16,MDH2,fmol/cell/h,0,228.62889939,228.62889939,0,292.60565257,False,False,False
+refed,16,CS,fmol/cell/h,0,46.86305412,46.86305412,0,67.002438905,False,False,False
+refed,16,ACLY,fmol/cell/h,0,12.565756992,12.565756992,0,12.565756992,False,False,False
+refed,16,CTPS1/CTPS2,fmol/cell/h,0.34607932406,62.615030856,62.268951531,0.34607932406,62.615030856,False,False,False
+refed,16,NNT,fmol/cell/h,0,19.4878345,19.4878345,0,19.4878345,False,False,False
+refed,16,GCL,fmol/cell/h,0.24059822414,0.24059822414,0,0.24059822414,0.71825842457,False,False,True
+refed,16,GSS,fmol/cell/h,0.24059822414,17.757816418,17.517218194,0.24059822414,22.315991005,False,False,False
+refed,16,DHFR/DHFR2,fmol/cell/h,0,31.498187903,31.498187903,0,31.498187903,False,False,False
+refed,16,MTHFD1,fmol/cell/h,1.3194514089,61.537104741,60.217653332,1.3194514089,61.537104741,False,False,False
+refed,16,RPIA,fmol/cell/h,1.0396417949,10.075261662,9.0356198674,1.0396417949,10.075261662,False,False,False
+refed,16,TKT,fmol/cell/h,0.51982089744,23.146873825,22.627052927,0.51982089744,109.57883841,False,False,False
+refed,16,PPAT,fmol/cell/h,0.65972570447,17.380656848,16.720931143,0.65972570447,17.380656848,False,False,False
+refed,16,ADSL,fmol/cell/h,0.95485529187,34.154207621,33.199352329,0.95485529187,34.154207621,False,False,False
+refed,16,PGD,fmol/cell/h,0.51982089744,102.85448431,102.33466341,0.51982089744,102.85448431,False,False,False
+refed,16,RPE,fmol/cell/h,0.51982089744,11.001794263,10.481973366,0.51982089744,11.001794263,False,False,False
+refed,16,TALDO1,fmol/cell/h,0.25991044872,169.84415891,169.58424846,0.25991044872,169.84415891,False,False,False
+refed,16,DHODH,fmol/cell/h,0.63982653912,5.584481311,4.9446547719,0.63982653912,5.584481311,False,False,False
+refed,16,RNR,fmol/cell/h,0,1.6105319203,1.6105319203,0,1.6105319203,False,False,False
+refed,16,PGLS,fmol/cell/h,0.51982089744,66.298635395,65.778814498,0.51982089744,66.298635395,False,False,False
+refed,16,DTYMK,fmol/cell/h,0,35.841236126,35.841236126,0,35.841236126,False,False,False
+refed,16,TYMS,fmol/cell/h,0,20.621905694,20.621905694,0,20.621905694,False,False,False
+refed,16,GART,fmol/cell/h,0.65972570447,75.185772201,74.526046497,0.65972570447,75.185772201,False,False,False
+refed,16,PAICS,fmol/cell/h,0.65972570447,188.99961961,188.3398939,0.65972570447,188.99961961,False,False,False
+refed,16,PFAS,fmol/cell/h,0.65972570447,31.826400166,31.166674462,0.65972570447,31.826400166,False,False,False
+refed,16,MPC,fmol/cell/h,1.9460466998,15.850826988,13.904780288,1.9460466998,35.990211773,False,False,False
+refed,16,xCT,fmol/cell/h,0.14849392673,1.9707877108,1.8222937841,0.11879514138,2.0282650899,False,False,False
+refed,16,CTL,fmol/cell/h,0.0452,3.6605911092,3.6153911092,0.0452,6.2204450317,False,False,False
+refed,16,CAT,fmol/cell/h,0.0056142092773,16.265514333,16.259900124,0.0049904082465,16.265514333,False,False,False
+refed,16,LAT3,fmol/cell/h,0,0.55202290113,0.55202290113,0,0.55202290113,False,False,False
+refed,16,SFXN1,fmol/cell/h,1.9460466998,74.402301352,72.456254652,1.9460466998,74.402301352,False,False,False
+refed,16,SLC25A18/SLC25A22,fmol/cell/h,1.9460466998,11.000924742,9.0548780422,1.9460466998,11.000924742,True,False,False
+refed,16,YARS1,fmol/cell/h,0.89202257438,152.70163857,151.809616,0.89202257438,161.46722466,False,False,False
+refed,16,AARS1,fmol/cell/h,2.4974953448,120.1270148,117.62951945,2.4974953448,127.62121081,False,False,False
+refed,16,RARS1,fmol/cell/h,1.7653077519,78.030654073,76.265346321,1.7653077519,89.342445842,False,False,False
+refed,16,NARS1,fmol/cell/h,1.2060640579,59.077594487,57.871530429,1.2060640579,66.615282959,False,False,False
+refed,16,DARS1,fmol/cell/h,1.7933044658,67.107431113,65.314126647,1.7933044658,68.845744216,False,False,False
+refed,16,CARS1,fmol/cell/h,0.46139867095,14.204641106,13.743242435,0.46139867095,17.994414107,False,False,False
+refed,16,QARS1,fmol/cell/h,1.3206878758,30.184692951,28.864005075,1.3206878758,30.908208922,False,False,False
+refed,16,EPRS1,fmol/cell/h,4.0233258843,108.37491467,104.35158879,4.0233258843,112.28028013,False,False,False
+refed,16,GARS1,fmol/cell/h,2.2959000856,74.661154666,72.36525458,2.2959000856,76.720581376,False,False,False
+refed,16,HARS1,fmol/cell/h,0.64566078445,42.421158257,41.775497472,0.64566078445,46.114857578,False,False,False
+refed,16,IARS1,fmol/cell/h,1.6197125354,61.783939147,60.164226612,1.6197125354,64.636878049,False,False,False
+refed,16,LARS1,fmol/cell/h,2.7910948312,2.7910948312,0,2.7910948312,11.410873016,True,True,True
+refed,16,KARS1,fmol/cell/h,2.540765455,78.075026903,75.534261448,2.540765455,83.005564229,False,False,False
+refed,16,MARS1,fmol/cell/h,0.78683920591,50.438232213,49.651393007,0.78683920591,54.789023926,False,False,False
+refed,16,FARS,fmol/cell/h,1.1355089797,27.488501769,26.352992789,1.1355089797,29.050094052,False,False,False
+refed,16,SARS1,fmol/cell/h,2.0920856945,58.205055775,56.112970081,2.0920856945,59.794526379,False,False,False
+refed,16,TARS1,fmol/cell/h,1.6252304187,158.18127988,156.55604946,1.6252304187,162.15158473,False,False,False
+refed,16,WARS1,fmol/cell/h,0.28809699711,52.949478271,52.661381273,0.28809699711,59.970634946,False,False,False
+refed,16,VARS1,fmol/cell/h,2.1153330169,29.795653097,27.68032008,2.1153330169,31.210553864,False,False,False
+refed,16,SNAT,fmol/cell/h,0,68.374111695,68.374111695,0,118.94686675,False,False,False
+refed,16,EAAT,fmol/cell/h,0,5.0846383117,5.0846383117,0,5.0846383117,False,False,False
+refed,16,LAT1,fmol/cell/h,3.5872954258,36.610064123,33.022768697,2.9940316282,36.610064123,False,False,False
+refed,16,SLC1A5,fmol/cell/h,3.8589124779,141.22588861,137.36697613,3.8589124779,141.22588861,False,False,False
+refed,16,PDC,fmol/cell/h,0,3.6148568653,3.6148568653,0,23.75424165,False,False,False
+refed,16,ACACA,fmol/cell/h,0,5.0041315992,5.0041315992,0,5.0041315992,False,False,False
+refed,16,G6PD,fmol/cell/h,0.51982089744,1454.0573839,1453.537563,0.51982089744,1940.3876075,False,False,False
+refed,16,DUT,fmol/cell/h,0,47.222932406,47.222932406,0,47.222932406,False,False,False
+refed,16,SNAT2 only,fmol/cell/h,0,50.468187566,50.468187566,,,False,False,False
+refed,16,bath A,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath C,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath D,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath E,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath F,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+refed,16,bath G,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+refed,16,bath H,fmol/cell/h,0,24014.775843,24014.775843,,,False,False,False
+refed,16,bath I,fmol/cell/h,0.0046798164885,96059.103373,96059.098694,,,False,False,False
+refed,16,bath K,fmol/cell/h,0.0049904082465,96059.103373,96059.098383,,,False,False,False
+refed,16,bath L,fmol/cell/h,2.9779360492,96059.103373,96056.125437,,,False,False,False
+refed,16,bath M,fmol/cell/h,0,24014.775843,24014.775843,,,False,False,False
+refed,16,bath N,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath P,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath R,fmol/cell/h,0,48029.551687,48029.551687,,,False,False,False
+refed,16,bath S,fmol/cell/h,1.2274199806,48029.551687,48028.324267,,,False,False,False
+refed,16,bath T,fmol/cell/h,0.66772576833,96059.103373,96058.435648,,,False,False,False
+refed,16,bath V,fmol/cell/h,0.010896145851,96059.103373,96059.092477,,,False,False,False
+refed,16,bath W,fmol/cell/h,0,9365.7625789,9365.7625789,,,False,False,False
+refed,16,bath Y,fmol/cell/h,0.00051961665493,48029.551687,48029.551167,,,False,False,False
+refed,16,bath CySS,fmol/cell/h,0.11879514138,24014.775843,24014.657048,,,False,False,False
+refed,16,bath Cho,fmol/cell/h,0.0452,3434.1129456,3434.0677456,,,False,False,False
+refed,16,bath FA,fmol/cell/h,0.0904,12007.387922,12007.297522,,,False,False,False
+refed,16,bath GSH,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath NH3,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath Na+,fmol/cell/h,0,18766901.324,18766901.324,,,False,False,False
+refed,16,bath K+,fmol/cell/h,0,644248.34198,644248.34198,,,False,False,False
+refed,16,bath Ca2+,fmol/cell/h,0,217388.42704,217388.42704,,,False,False,False
+refed,16,bath Mg2+,fmol/cell/h,0,97432.961082,97432.961082,,,False,False,False
+refed,16,bath chloride,fmol/cell/h,0,14450997.029,14450997.029,,,False,False,False
+refed,16,bath Pi,fmol/cell/h,0,108768.08897,108768.08897,,,False,False,False
+refed,16,bath sulfate,fmol/cell/h,0,97432.961082,97432.961082,,,False,False,False
+refed,16,bath Fe3+,fmol/cell/h,0,29.721256935,29.721256935,,,False,False,False
+refed,16,bath Fe2+,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath Cu2+,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath zinc,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath thiamin,fmol/cell/h,0,1424.0682826,1424.0682826,,,False,False,False
+refed,16,bath riboflavin,fmol/cell/h,0,127.61598373,127.61598373,,,False,False,False
+refed,16,bath nicotinamide,fmol/cell/h,0,3932.8190301,3932.8190301,,,False,False,False
+refed,16,bath pantothenate,fmol/cell/h,0,2015.8038865,2015.8038865,,,False,False,False
+refed,16,bath pyridoxine,fmol/cell/h,0,2335.6133393,2335.6133393,,,False,False,False
+refed,16,bath biotin,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath folate,fmol/cell/h,0,1088.118523,1088.118523,,,False,False,False
+refed,16,bath inositol,fmol/cell/h,0,4798.7961697,4798.7961697,,,False,False,False
+refed,16,bath hypoxanthine,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath thymidine,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath linoleate,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath lipoic acid,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath putrescine,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,bath sterol,fmol/cell/h,0,900.55409413,900.55409413,,,False,False,False
+refed,16,bath albumin,fmol/cell/h,0,4466.7483069,4466.7483069,,,False,False,False
+refed,16,G6P,fmol/cell/h,0.51982089744,16.744076149,16.224255252,,,False,False,False
+refed,16,F6P,fmol/cell/h,0.51982089744,14.710133157,14.190312259,,,False,False,False
+refed,16,DHAP,fmol/cell/h,0.0452,1169.9494516,1169.9042516,,,False,False,False
+refed,16,GAP,fmol/cell/h,0.25991044872,171.0728878,170.81297735,,,False,False,False
+refed,16,3PG,fmol/cell/h,0,326.33187388,326.33187388,,,False,False,False
+refed,16,pyruvate,fmol/cell/h,1.9460466998,6.1207328492,4.1746861495,,,True,False,False
+refed,16,NADH,fmol/cell/h,0.0452,31.230733711,31.185533711,,,False,False,False
+refed,16,NAD+,fmol/cell/h,0.36459611708,1701.9547829,1701.5901868,,,False,False,False
+refed,16,respiratory pairs,fmol/cell/h,0.63982653912,100.69692392,100.05709739,,,False,False,False
+refed,16,matrix NADH,fmol/cell/h,0,32.696577018,32.696577018,,,False,False,False
+refed,16,bath Q,fmol/cell/h,1.963766729,240097.18568,240095.22191,,,False,False,False
+refed,16,ATP,fmol/cell/h,141.90882752,455.69082738,313.78199986,,,False,False,False
+refed,16,matrix ATP,fmol/cell/h,0,20.601399769,20.601399769,,,False,False,False
+refed,16,GTP cycling,fmol/cell/h,63.811289751,4172.94,4109.1287102,,,False,False,False
+refed,16,entry LAT_M,fmol/cell/h,0,22.91708458,22.91708458,,,False,False,False
+refed,16,entry LAT_W,fmol/cell/h,0,15.063476943,15.063476943,,,False,False,False
+refed,16,entry LAT_F,fmol/cell/h,0,27.500501496,27.500501496,,,False,False,False
+refed,16,entry LAT_Y,fmol/cell/h,0.00051961665493,27.500501496,27.49998188,,,False,False,False
+refed,16,entry LAT_L,fmol/cell/h,2.9779360492,30.556112774,27.578176724,,,False,False,False
+refed,16,entry LAT_V,fmol/cell/h,0.010896145851,30.556112774,30.545216628,,,False,False,False
+refed,16,entry LAT_I,fmol/cell/h,0.0046798164885,30.556112774,30.551432957,,,False,False,False
+refed,16,entry LATA_M,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_W,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_F,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_Y,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_L,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_V,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATA_I,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_M,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_W,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_F,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_Y,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_L,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_V,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATN_I,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_M,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_W,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_F,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_Y,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_L,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_V,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LATP_I,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry SNAT_A,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry SNAT_N,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry SNAT_F,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+refed,16,entry SNAT_G,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+refed,16,entry SNAT_P,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry SNAT_M,fmol/cell/h,0,32.559100807,32.559100807,,,False,False,False
+refed,16,entry SNAT_T,fmol/cell/h,0,53.62675427,53.62675427,,,False,False,False
+refed,16,entry SNAT_H,fmol/cell/h,0,32.559100807,32.559100807,,,False,False,False
+refed,16,entry SNAT_S,fmol/cell/h,0,44.112330126,44.112330126,,,False,False,False
+refed,16,entry LAT3_Y,fmol/cell/h,0,0.065670568921,0.065670568921,,,False,False,False
+refed,16,entry LAT3_W,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LAT3_F,fmol/cell/h,0,0.061848775316,0.061848775316,,,False,False,False
+refed,16,entry LAT3_L,fmol/cell/h,0,0.46379739261,0.46379739261,,,False,False,False
+refed,16,entry LAT3_V,fmol/cell/h,0,0.1526015168,0.1526015168,,,False,False,False
+refed,16,entry LAT3_I,fmol/cell/h,0,0.14047894617,0.14047894617,,,False,False,False
+refed,16,entry CAT_R,fmol/cell/h,0,13.012411466,13.012411466,,,False,False,False
+refed,16,entry CAT_K,fmol/cell/h,0.0049904082465,14.458234963,14.453244555,,,False,False,False
+refed,16,entry EAAT_D,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry EAAT_E,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry LAT3_C,fmol/cell/h,0,0,0,,,False,False,False
+refed,16,entry xCT_C,fmol/cell/h,0.11879514138,1.5766301686,1.4578350272,,,False,False,False
+refed,16,free A,fmol/cell/h,4.4431711686,6.9708774634,2.5277062949,,,False,False,False
+refed,16,free C,fmol/cell/h,0.70209616401,1.1055350556,0.40343889159,,,False,False,False
+refed,16,free D,fmol/cell/h,3.9364788636,49.414208353,45.477729489,,,False,False,False
+refed,16,free E,fmol/cell/h,4.6310965306,690.35783492,685.72673839,,,False,False,False
+refed,16,free F,fmol/cell/h,1.1359629153,4.0904799722,2.9545170569,,,False,False,False
+refed,16,free G,fmol/cell/h,2.4591586742,25.436368716,22.977210042,,,False,False,False
+refed,16,free H,fmol/cell/h,0.64591754403,2.1959509588,1.5500334148,,,False,False,False
+refed,16,free I,fmol/cell/h,1.6206573001,5.9331610034,4.3125037033,,,False,False,False
+refed,16,free K,fmol/cell/h,2.5409674871,5.02017392,2.4792064329,,,False,False,False
+refed,16,free L,fmol/cell/h,2.7926179253,5.777365932,2.9847480067,,,False,False,False
+refed,16,free M,fmol/cell/h,0.78730339654,2.3590125546,1.5717091581,,,False,False,False
+refed,16,free N,fmol/cell/h,1.7587528367,2.7053695794,0.94661674263,,,False,False,False
+refed,16,free P,fmol/cell/h,1.5430947533,4.5538334453,3.010738692,,,False,False,False
+refed,16,free Q,fmol/cell/h,7.5330899781,312.57182244,305.03873246,,,False,False,False
+refed,16,free R,fmol/cell/h,1.7655392432,2.576721253,0.81118200981,,,False,False,False
+refed,16,free S,fmol/cell/h,3.412036857,27.389905032,23.977868175,,,False,False,False
+refed,16,free T,fmol/cell/h,1.8180984164,53.412980614,51.594882198,,,False,False,False
+refed,16,free V,fmol/cell/h,2.1158364069,6.1955403211,4.0797039142,,,False,False,False
+refed,16,free W,fmol/cell/h,0.28829001147,1.1914882193,0.90319820781,,,False,False,False
+refed,16,free Y,fmol/cell/h,0.89237820763,3.7886837167,2.8963055091,,,False,False,False
+refed,16,free CTP,fmol/cell/h,0.47142706121,46.156705655,45.685278594,,,False,False,False
+refed,16,free GTP,fmol/cell/h,0.44909783673,69.938149554,69.489051717,,,False,False,False
+refed,16,free UTP,fmol/cell/h,0.36362768789,99.156364084,98.792736396,,,False,False,False
+refed,16,free dATP,fmol/cell/h,0,1.8711396545,1.8711396545,,,False,False,False
+refed,16,free dCTP,fmol/cell/h,0,0.91020837283,0.91020837283,,,False,False,False
+refed,16,free dGTP,fmol/cell/h,0,0.47658960064,0.47658960064,,,False,False,False
+refed,16,free dTTP,fmol/cell/h,0,1.6589260003,1.6589260003,,,False,False,False
+refed,16,free choline,fmol/cell/h,0.0452,12.58548436,12.54028436,,,False,False,False
+refed,16,free phosphocholine,fmol/cell/h,0.0452,157.18522289,157.14002289,,,False,False,False
+refed,16,free CDP-choline,fmol/cell/h,0.0452,3.2262909091,3.1810909091,,,False,False,False
+refed,16,free GSH,fmol/cell/h,0,899.94428271,899.94428271,,,False,False,False
+refed,16,free NADPH,fmol/cell/h,0.11879514138,2.3590932038,2.2402980624,,,False,False,False
