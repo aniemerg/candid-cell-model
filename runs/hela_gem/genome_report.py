@@ -143,6 +143,7 @@ def whole_report(out, adapter, arms):
                     selected_complex=" & ".join(s.symbol[k] for k in sub),
                     source_genes="|".join(sub),
                     ecmodel_terms=choice.borrowed,
+                    assay_or_proxy=" | ".join(choice.assays),
                     unknown_stock_terms=sum(k not in s.measurements for k in sub),
                     active_rows="|".join(
                         (adapter.enzymes.names + e.names)[k] for k in e.cost[:, j].nonzero()[0]

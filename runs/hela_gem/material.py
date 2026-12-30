@@ -8,7 +8,7 @@ from math import isfinite
 import numpy as np
 
 from .clearance import Processing
-from .genome_input import basal
+from .genome_input import LIPIDS, basal
 from .kinetics import SCENARIOS
 from .network import (
     BATH,
@@ -94,6 +94,9 @@ class Policy:
     genome: bool = True
     ecmodel: bool = True
     glycan_assay: bool = True
+    release_glycan_rules: bool = False
+    lipid_profile: str = "hela"
+    enzyme_fractions: str = ""
     # Assumptions on missing active stock and kinetics, never new mass.
     unassigned_enzymes: float = 0.05
     unspecified_kcat: float = 20.0
@@ -171,6 +174,10 @@ class Policy:
     reassign_glu: float = 0.25
 
     def __post_init__(self):
+        if self.lipid_profile not in LIPIDS:
+            raise ValueError("Unknown lipid mixture")
+        if not self.genome and self.enzyme_fractions:
+            raise ValueError("Individual genome activities require the full network")
         if self.lars_assay not in ("rapid", "slow"):
             raise ValueError("Unknown LARS1 assay")
         if self.pc_source not in ("protein", "cell", "geometry"):

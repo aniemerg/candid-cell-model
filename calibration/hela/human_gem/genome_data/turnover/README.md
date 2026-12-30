@@ -4,6 +4,8 @@
 
 These are **borrowed model parameters**, not independent measured human in-cell turnover rates. The original assay reference, substrate-matching tier, EC wildcard depth, pH, temperature, mutant status and measurement uncertainty are absent from the MAT. An empty field means unknown, not zero. The associated publication says ecHumanGEM used human kinetic entries without cross-species borrowing, but that statement cannot independently verify each MAT row's experimental provenance.
 
+The focused [glycan rate investigation](glycan_rates.md) traces a repeated low assignment to a hamster DPM record with a total-membrane-protein normalization problem and provides independent human ALG2 kinetics. This demonstrates why transfer eligibility is not kinetic validation.
+
 ## Sources and attribution
 
 The transformed table is derived from **SysBioChalmers/ecModels contributors**, [ecHumanGEM MAT](https://github.com/SysBioChalmers/ecModels/blob/d0e2ebf0c440e81f777b069fd52af037e006ea3d/ecHumanGEM/model/ecHumanGEM.mat), commit `d0e2ebf0c440e81f777b069fd52af037e006ea3d` (2022-07-01), and **Human-GEM contributors**, v2.2.0 commit `142eb12c093b8c713967de3b3699e7a6d9196f13`. Both repositories declare [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [ecModels license](https://github.com/SysBioChalmers/ecModels/blob/d0e2ebf0c440e81f777b069fd52af037e006ea3d/LICENSE.md), [Human-GEM license](https://github.com/SysBioChalmers/Human-GEM/blob/142eb12c093b8c713967de3b3699e7a6d9196f13/LICENSE.md). Changes are extraction, identifier mapping, unit conversion and eligibility classification. The repositories disclaim warranties. No BRENDA dump, `max_KCAT`, `max_SA`, protein sequence database or sequence is redistributed here.

@@ -25,6 +25,33 @@ def basal(recipe):
     return {k: float(FORMULAS[k][recipe + "_mM"] or 0) for k in SUPPLEMENTS}
 
 
+def lipid_profiles():
+    # Divide measurements by PC in the same sample. Gerl et al. wild
+    # type (alpha-MEM and 10% FCS) excludes CE and CL. Supply the two
+    # ratios from Kjellberg and Huang, respectively. See sterols/.
+    with (SOURCE / "sterols/hela_lipid_classes.csv").open() as f:
+        groups = {k: {} for k in ("Gerl", "Huang", "Kjellberg")}
+        for r in csv.DictReader(f):
+            if r["met_id"] and r["lipid_class"] != "PC":
+                groups[r["source"].split()[0]][r["met_id"]] = float(r["ratio_to_pc"])
+    mixed = {
+        "MAM01451c": groups["Kjellberg"]["MAM01451c"],
+        "MAM01589c": groups["Huang"]["MAM01589c"],
+        **groups["Gerl"],
+    }
+    if len(mixed) != 8:
+        raise ValueError("Expected eight companion lipids")
+    return {
+        "hela": mixed,
+        "kjellberg": {**mixed, **groups["Kjellberg"]},
+        "huang": {**mixed, **groups["Huang"]},
+        "release": {},
+    }
+
+
+LIPIDS = lipid_profiles()
+
+
 # Positive C, ATP and O2 transfers spend material. Each residue transfer
 # is net production after releasing the amino acid delivered to a client.
 # Host charging then consumes the ACTUAL mixture at this time exactly once.

@@ -54,6 +54,7 @@ class Choice:
     sign: int
     genes: tuple
     borrowed: int
+    assays: tuple
 
 
 def model_rates():
@@ -184,6 +185,29 @@ class Sites:
             if self.owner[i] == s.symbol[g] and s.symbol[g] not in joint
         )
         self.available[list(self.reserved)] = 0.0
+        # Perturb the existing free catalytic fraction only. Alter a
+        # whole complex by changing one limiting subunit, without
+        # changing its stock, synthesis, degradation or co-subunits.
+        adjusted = set()
+        for item in policy.enzyme_fractions.split(",") if policy.enzyme_fractions else ():
+            symbol, amount = item.split("=")
+            candidates = [i for i, g in enumerate(s.genes) if symbol in (g, s.symbol[g])]
+            if len(candidates) != 1:
+                raise ValueError(f"Expected a unique Human-GEM gene for {symbol}")
+            i = candidates[0]
+            if i in self.reserved or s.symbol[s.genes[i]] in joint:
+                raise ValueError(f"{symbol} already has a host or kinetic activity control")
+            if i in adjusted or not 0.0 <= float(amount) <= 1.0:
+                raise ValueError("Specify each catalytic fraction once in [0,1]")
+            adjusted.add(i)
+            self.available[i] *= float(amount)
+
+        # Use the documented enzyme assignment on three ER reactions
+        # while keeping all original alternatives and gene rules intact.
+        # DPM1/2/3 make the donor (PMC212771). ALG9 adds mannoses 7 and
+        # 9 (PMID 15148656), ALG12 adds mannose 8 (PMC11846398).
+        curated = {"MAR07271": "DPM1", "MAR07275": "ALG9", "MAR07276": "ALG12"}
+        self.unassigned_choices = []
 
         records = []
         rows, cols, costs, risk = [], [], [], []
@@ -194,7 +218,14 @@ class Sites:
             for sign in (1, -1) if s.lb[j] < 0 else (1,):
                 for genes in choices:
                     key = (rid, sign, genes)
+                    if (
+                        not policy.release_glycan_rules
+                        and rid in curated
+                        and curated[rid] not in {s.symbol[g] for g in genes}
+                    ):
+                        self.unassigned_choices.append(len(records))
                     terms = {}
+                    assays = []
                     borrowed = 0
                     missing = 0
                     if rid in primary:
@@ -209,6 +240,7 @@ class Sites:
                                 terms[i] = 1.0
                             continue
                         k = s.kcat.get((key, g)) if policy.ecmodel else None
+                        kind = ""
                         # Twelve assignments share exactly 2.9e-6/s.
                         # Use human ALG2 5.4/min (PMID 35136180,
                         # purified fusion protein, artificial lipid,
@@ -231,16 +263,22 @@ class Sites:
                             }
                         ):
                             k = 5.4 / 60
-                        borrowed += int(k is not None)
+                            kind = "purified human ALG2" if rid == "MAR07268" else "ALG2 proxy"
                         if policy.glycan_assay and rid == "MAR04158" and sign == 1:
                             # Matched recombinant monomer assay in Chen,
                             # Dundee thesis Table 3-3. See hexosamine/.
                             k = {"UAP1": 0.80, "UAP1L1": 0.09}.get(s.symbol[g], k)
+                            kind = "human monomer assay"
                         if policy.glycan_assay and rid == "MAR03944" and sign == 1:
                             # Durrant 2020, Fig 8B, 27.03 U/mg and
                             # 56.94 kDa per human UGP2 chain. See
                             # genome_data/hexosamine for the assay.
                             k = 25.65
+                            kind = "human UGP2 assay"
+                        if kind:
+                            assays.append(f"{s.symbol[g]} {kind} {k:.6g}/s")
+                        elif k is not None:
+                            borrowed += 1
                         missing += int(g not in s.measurements)
                         terms[gene_index[g]] = 1.0 / (k or policy.unspecified_kcat)
                     for i, value in terms.items():
@@ -248,7 +286,7 @@ class Sites:
                         cols.append(len(records))
                         costs.append(value)
                     risk.append((1.0 if not terms else 0.0) + missing * 2.0)
-                    records.append(Choice(j, sign, genes, borrowed))
+                    records.append(Choice(j, sign, genes, borrowed, tuple(assays)))
         self.choices = tuple(records)
         self.risk = np.array(risk)
         self.reaction = np.array([r.reaction for r in records])

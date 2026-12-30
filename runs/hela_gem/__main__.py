@@ -19,6 +19,7 @@ from runs.hela.cell import Condition
 
 from .adapter import Adapter, shared_cell
 from .culture import Culture, advance
+from .genome_input import LIPIDS
 from .kinetics import SCENARIOS
 from .material import Policy, medium
 from .network import BATH
@@ -48,6 +49,18 @@ def main():
         help="use the assumed kcat for additional enzyme rows",
     )
     parser.add_argument("--unassigned-enzymes", type=float)
+    parser.add_argument("--lipid-profile", choices=tuple(LIPIDS))
+    parser.add_argument(
+        "--release-glycan-rules",
+        action="store_true",
+        default=None,
+        help="leave all three upstream mannosyltransferase ORs available",
+    )
+    parser.add_argument(
+        "--enzyme-fractions",
+        metavar="SYMBOL=FRACTION,...",
+        help="multiply active enzyme amounts outside the kinetic and host panels",
+    )
     parser.add_argument(
         "--raw-glycan-kcat",
         dest="glycan_assay",
@@ -150,6 +163,9 @@ def main():
     fields = (
         "genome",
         "ecmodel",
+        "lipid_profile",
+        "release_glycan_rules",
+        "enzyme_fractions",
         "glycan_assay",
         "unassigned_enzymes",
         "unspecified_kcat",

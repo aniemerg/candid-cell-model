@@ -14,7 +14,7 @@ import numpy as np
 from scipy import sparse as sp
 from scipy.optimize import OptimizeWarning, linprog
 
-from .genome_input import BUFFER, CARBON, FORMULAS, LOADS, PORTS, SUPPLEMENTS
+from .genome_input import BUFFER, CARBON, FORMULAS, LIPIDS, LOADS, PORTS, SUPPLEMENTS
 from .genome_source import Sites, source
 from .network import AMINO_NAMES, EXT, network
 from .units import AA, Q
@@ -93,20 +93,10 @@ def requirement(d, p):
     # manufactured by the kinetic adapter. Add only its eight companions.
     mix = s.column("MAR10063")
     pc = mix.pop("MAM02684c")
-    # Huang et al. control HeLa, Table 1, PMC2692820. pmol per
-    # nmol lipid P divided by PC measured in the same samples.
-    # Keep the sterol coefficients from Human-GEM separately.
-    measured = {
-        "MAM01589c": 20.8,
-        "MAM02685c": 241.4,
-        "MAM02715c": 3.3,
-        "MAM02750c": 79.2,
-        "MAM02808c": 63.7,
-        "MAM02908c": 58.0,
-    }
+    measured = LIPIDS[p.lipid_profile]
     for mid, coefficient in mix.items():
         if coefficient < 0:
-            ratio = measured[mid] / 535.5 if mid in measured else coefficient / pc
+            ratio = measured.get(mid, coefficient / pc)
             q[s.met[mid], 1] = p.membrane_complement * ratio
     # fmol per new cell. Expand the host NAD(H) inventory as oxidized
     # NAD exactly once. The live redox variable and turnover remain
@@ -220,6 +210,7 @@ class Genome:
         self.projected = np.array([s.rx[k] for k in network().id])
         self.bound = np.where(e.sign > 0, s.ub[e.reaction], -s.lb[e.reaction]) * policy.dry_pg
         self.bound[self.closed[e.reaction]] = 0.0
+        self.bound[e.unassigned_choices] = 0.0
         self.entry = []
         for j, k in ex.items():
             if k in BUFFER:
