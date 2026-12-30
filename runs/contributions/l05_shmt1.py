@@ -117,3 +117,21 @@ gart_assembly, expression_birth_gart = assemble_supply(
 )
 parts = expression_birth_gart.parts
 start.update(expression_birth_gart.start)
+
+
+# Human SHMT1, UniProtKB 2026_04 P34896. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P34896, RHEA:15481, reviewed subunit annotation, PMID 24698160, PMID 25619277,
+# PMID 30035852, PMID 38996576.
+# The reported organization contains 2 groups of 2 chains.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+shmt1_assembly, expression_birth = assemble_supply(
+    parts, "SHMT1", shmt1, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.025 / T,
+    occupancy=1 / U, loss=0.05 / T,
+    source="SHMT1 precursor loss is illustrative. UniProtKB P34896 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

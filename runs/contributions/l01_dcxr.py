@@ -12,6 +12,7 @@ consumes one NAD+ and conserves the corresponding sugar backbone.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l02_akr1b1 import sorbitol
 from runs.contributions.l02_rpel1 import xylulose as x5p
 from runs.contributions.l05_txnrd1 import nadph, nadp
@@ -105,3 +106,20 @@ expression_birth_xylb = expression_sources.replace_supply(
 )
 parts = expression_birth_xylb.parts
 start.update(expression_birth_xylb.start)
+
+
+# Human DCXR, UniProtKB 2026_04 Q7Z4W1. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q7Z4W1, RHEA:17025, reviewed subunit annotation, PMID 11882650, PMID 15103634,
+# PMID 15906319.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+dcxr_assembly, expression_birth = assemble_supply(
+    parts, "DCXR", dcxr, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=2 / (U * T), dissociation=0.01 / T,
+    occupancy=1 / U, loss=0.01 / T,
+    source="DCXR precursor loss is illustrative. UniProtKB Q7Z4W1 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
