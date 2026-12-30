@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.1038/s41388-019-0975-3",
+  "assay": "Fig 4A, 72 h HeLa trypan-blue live counts. Vehicle, DMEM with dialyzed serum, 1, 5 or 25 mM glucose. Feed every 16 h.",
+  "stage": "Separate HeLa study. Methods and glucose arms known, vehicle response held until after commit.",
+  "primary": "stain",
+  "baseline": "constant",
+  "assumptions": "Per-well seeding unknown, use 50000 cells, assume 10 mL distributed over a 6-well plate. Sustained 2 mM Gln supply at each feed, no pyruvate or q supplementation. All arms use the same starting cell. Request the slower 72 h count-based growth rate, coupled to nutrient adaptation and fitted mortality. Use changes in living cells only. Medium exchanges replace soluble carbon every 16 h, preserve cell material and retain dead cells in the bookkeeping.",
+  "alternatives": "Constant requests the slower growth rate without stress adaptation or mortality. Arrest includes adaptation only. Vary starting count, medium volume, density limitation, supply, omission of all feeds and mortality scale.",
+  "score": "Mean absolute log2 error for two ratios to the 25 mM arm. Comparison removes any common normalization. Secondary comparison on all 3 fold levels assumes a common initial count denominator. No new scale fit. Show no differential growth (ratio 1) as a separate alternative.",
+  "sha256": "e5a44a77608b50845b784383167e7921b5f94e8d602ae8699402b4c60b11bfd2"
+}
