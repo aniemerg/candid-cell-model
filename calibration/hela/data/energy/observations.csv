@@ -1,0 +1,13 @@
+source,condition,metric,value,sd,n,unit,kind
+rodriguez2010,HeLa_normoxia_preconditioned,lactate_linked_glycolytic_flux,4,2,4,nmol/min/mg_cell_protein,measured
+rodriguez2010,HeLa_normoxia_preconditioned,oligomycin_sensitive_oxygen_atoms,6,1,4,nmol_O_atoms/min/mg_cell_protein,measured
+rodriguez2010,HeLa_normoxia_preconditioned,ATP_content,15,5,5,nmol/mg_cell_protein,measured
+rodriguez2010,HeLa_24h_hypoxia_preconditioned,lactate_linked_glycolytic_flux,24,10,4,nmol/min/mg_cell_protein,measured
+rodriguez2010,HeLa_24h_hypoxia_preconditioned,oligomycin_sensitive_oxygen_atoms,4,2,4,nmol_O_atoms/min/mg_cell_protein,measured
+rodriguez2010,HeLa_24h_hypoxia_preconditioned,ATP_content,12,2,5,nmol/mg_cell_protein,measured
+del_dotto2025,HeLa_parental_basal_24h,glucose_consumed,5.4,,,umol/1e6_cells/24h,graph_estimate
+del_dotto2025,HeLa_parental_basal_24h,lactate_released,10.1,,,umol/1e6_cells/24h,graph_estimate
+mulukutla2014,HeLa_25mM_glucose,glucose_consumption,0.31,,,mmol/1e9_cells/h,measured_text_rounded
+mulukutla2014,HeLa_0.6mM_glucose,glucose_consumption,0.05,,,mmol/1e9_cells/h,measured_text_rounded
+wu2016,HeLa_regular_culture,glycolytic_proton_production,62.5,,,pmol/min/10000_cells,graph_estimate
+wu2016,HeLa_regular_culture,OXPHOS_linked_oxygen_consumption,14.3,,,pmol_O2/min/10000_cells,graph_estimate
