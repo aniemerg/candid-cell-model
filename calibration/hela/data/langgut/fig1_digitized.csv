@@ -1,0 +1,25 @@
+panel,condition,oxygen_pct,plot_h,hours_after_q,readout,estimate,unit,pixel_x,pixel_y,digitization_halfwidth,marker_note
+A,a,shared,0,0,whole_cell_free_q,0,nM,459.5,233.2,75,overlapping origin
+A,a,21,1,1,whole_cell_free_q,1500,nM,463.3,175.0,100,early overlap
+A,a,7,1,1,whole_cell_free_q,1425,nM,463.3,178.5,100,early overlap
+A,a,21,2,2,whole_cell_free_q,1900,nM,467.0,160.0,100,early overlap
+A,a,7,2,2,whole_cell_free_q,1775,nM,467.0,164.8,100,early overlap
+A,a,21,24,24,whole_cell_free_q,800,nM,553.0,202.5,75,open circle
+A,a,7,24,24,whole_cell_free_q,625,nM,553.0,208.8,75,filled circle
+A,a,21,72,72,whole_cell_free_q,1525,nM,740.0,174.5,75,open circle
+A,a,7,72,72,whole_cell_free_q,575,nM,740.0,210.7,75,filled circle
+A,b,shared,48,0,whole_cell_free_q,0,nM,646.4,233.2,75,overlapping origin
+A,b,21,72,24,whole_cell_free_q,550,nM,740.0,212.0,75,open circle
+A,b,7,72,24,whole_cell_free_q,2225,nM,740.0,147.0,75,filled circle
+B,a,shared,0,0,modified_Q_tRNA,0,percent,459.5,411.2,2,overlapping origin
+B,a,21,1,1,modified_Q_tRNA,37,percent,463.3,354.5,3,early overlap
+B,a,7,1,1,modified_Q_tRNA,29,percent,463.3,366.3,3,early overlap
+B,a,21,2,2,modified_Q_tRNA,41,percent,467.0,347.3,3,early overlap
+B,a,7,2,2,modified_Q_tRNA,39,percent,467.0,351.3,3,early overlap
+B,a,21,24,24,modified_Q_tRNA,69,percent,553.0,304.5,2,open circle
+B,a,7,24,24,modified_Q_tRNA,67,percent,553.0,307.8,2,filled circle
+B,a,21,72,72,modified_Q_tRNA,94,percent,740.0,266.0,2,open circle
+B,a,7,72,72,modified_Q_tRNA,85,percent,740.0,280.8,2,filled circle
+B,b,shared,48,0,modified_Q_tRNA,0,percent,646.4,411.2,2,overlapping origin
+B,b,21,72,24,modified_Q_tRNA,58,percent,740.0,322.5,2,open circle
+B,b,7,72,24,modified_Q_tRNA,1,percent,740.0,409.5,2,filled circle
