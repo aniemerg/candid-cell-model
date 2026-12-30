@@ -18,7 +18,8 @@ from runs.contributions.l10_pank3 import product, pank3
 from runs.contributions.l10_pank4 import pantetheine, substrate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class PantetheineRecovery(Component):
@@ -52,9 +53,19 @@ active = cell.stock(cytosol, "active_ppcdc", U)
 reaction = PantetheineRecovery(decarboxylase=active, amino=product, intermediate=substrate,
                                co2=gas, kinase=pank3, thiol=pantetheine, vitamin=pantothenate,
                                inhibitor=donor, atp=atp_c, adp=adp_c)
+# PPCDC (UniProt Q96CD2, RHEA:16793) supplies the cytosol pool read by PantetheineRecovery.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 3 copies. Only the assembled pool supplies activity.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PPCDC", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start.update(expression_birth.start)
