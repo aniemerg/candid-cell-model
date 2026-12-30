@@ -1,0 +1,17 @@
+{
+  "source": "Arango 2018 WT BRIC apparent half-lives, source R2 >= 0.8; 24h cap is censored",
+  "target": "Hochstoeger et al. 2024 HeLa-11ht WT SLAM-seq Table S4, independent study",
+  "target_context": "canonical and 5-prime TOP reporter WT clones, n=2; no KO",
+  "matching": "Unique HGNC symbol in Arango and target; reject ambiguous/duplicate symbols. Primary requires uncapped positive Arango half-life and positive finite WT target estimates.",
+  "comparison": "Apparent rates ln(2)/half_life_h. Average target rates across WT clones per gene. Equal gene weights, same matched genes for gene-specific and median predictions.",
+  "growth": "No source-specific doubling rate reported for target. Primary compares apparent rates. Conditional intrinsic = max(0, apparent - borrowed ln(2)/24.67h); do not subtract twice.",
+  "target_filter": "Published R2 >= 0.75 in all conditions, pseudogenes excluded. Selection depends on KO data too, which may bias WT coverage.",
+  "baseline": "Median of unique positive uncapped Arango apparent rates, fixed before target release",
+  "source_growth_h_inv": 0.028096764513982377,
+  "median_apparent_h_inv": 0.21504701937272527,
+  "source_sha256": "3666f26ef8a2191a92bfc2ccd45ff027c74b14095086b764b090bb23a23b114a",
+  "forecast_sha256": "a9ed59bf5bbe38187aa8474a3629b9d2af052087c099ebe4f5a4aa3ecb765b1f",
+  "n_forecast": 11739,
+  "n_uncapped": 11693,
+  "exposure": "Read article methods and reported global median ~4h; no target table values inspected."
+}
