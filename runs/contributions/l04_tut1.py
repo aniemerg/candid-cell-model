@@ -14,7 +14,7 @@ matched short RNA, UTP and thiamine pulses. Track U6 delivery versus
 TPK1 substrate availability. Each extension moves one U6 and yields
 one PPi, retaining one added UMP until implicit downstream trimming.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l04_mettl16 import early
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l06_tpk1 import utp
@@ -34,8 +34,6 @@ class U6Extension(Component):
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     activity = parameter(1 / (U * T), nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(donor, capacity=ceiling * donor, grant=proportional)
     extend = cycle(
         rate=activity * enzyme * short * donor / (donor + 1 * U),
         per_cycle=[move(1, short, extended), spend(1, donor), form(1, spent)],
