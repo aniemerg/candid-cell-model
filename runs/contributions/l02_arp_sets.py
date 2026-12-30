@@ -57,3 +57,11 @@ binding = arp.SideBinding(polymer=filament, available=free, recruited=bound).nam
 growth = VariantGrowth(recruited=bound, monomer=actb_protein, polymer=filament)
 parts: tuple[Component, ...] = (assembly, priming, binding, growth)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (common, pair_a, pair_b, latent, free, bound)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=pair_b).named("bl_l02_arp_sets_pair_b_access"),
+)

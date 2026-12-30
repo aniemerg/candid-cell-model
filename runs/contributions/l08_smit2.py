@@ -64,3 +64,11 @@ parts: tuple[Component, ...] = (
     SharedDraw(pool=bath).named("cytosol_outside_myo_inositol_shared_draw"),
 )
 start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l08_smit2_carrier_access"),
+)

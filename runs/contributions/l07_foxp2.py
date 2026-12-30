@@ -61,3 +61,11 @@ parts: tuple[Component, ...] = (
     route.PaiDelivery(source_pool=golgi, outside=srpx2).named("srpx2_delivery"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, vacant, bound, *stocks)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=factor).named("bl_l07_foxp2_factor_access"),
+)

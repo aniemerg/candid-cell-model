@@ -65,3 +65,12 @@ route = AspartatePassage(sites=carrier, glu=pools.outside, bath=outside, cyt=asp
                          hi=pools.h_in, ko=pools.potassium_out, ki=pools.potassium_in)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {outside: 0 * U, d_in: 0 * U, d_out: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=d_out).named("bl_l08_eaat3_asp_d_out_access"),
+    SharedDemand(pool=outside).named("bl_l08_eaat3_asp_outside_access"),
+)

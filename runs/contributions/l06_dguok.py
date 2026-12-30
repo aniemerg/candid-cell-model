@@ -76,3 +76,11 @@ parts = expression_birth.parts
 start.update(expression_birth.start)
 parts = (*parts, *dguok_assembly.parts)
 start.update(dguok_assembly.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=damp).named("bl_l06_dguok_damp_access"),
+)

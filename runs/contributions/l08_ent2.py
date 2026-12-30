@@ -100,3 +100,12 @@ parts: tuple[Component, ...] = (
     transport, supply, loss, Access(pool=outside).named("external_inosine_access"),
 )
 start: dict[Stock, Quantity] = {carrier: 0 * U, adenine_out: 0 * U, uracil_out: 0 * U, thymine_out: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=adenine_out).named("bl_l08_ent2_adenine_out_access"),
+    SharedDemand(pool=carrier).named("bl_l08_ent2_carrier_access"),
+)

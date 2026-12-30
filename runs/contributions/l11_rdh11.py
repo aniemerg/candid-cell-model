@@ -41,3 +41,11 @@ supply = synthesis(enzyme, 0.05 * U / T, source="Assume ER delivery balancing un
 loss = degradation(enzyme, 0.05 / T, source="Illustrative 20 T ER lifetime as for AWAT2.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=enzyme).named("bl_l11_rdh11_enzyme_access"),
+)

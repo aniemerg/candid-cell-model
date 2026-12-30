@@ -55,3 +55,11 @@ parts: tuple[Component, ...] = (
 # At equal SMVT and biocytin compare Na/K pump input as BTD varies.
 # One lysine remains outside per liberated vitamin. No direct matrix entry.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, conjugate, lysine, outside)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_btd_active_access"),
+)

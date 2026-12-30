@@ -172,3 +172,7 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=active).named("bl_l10_adh1b_active_access"),
 )
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ethanol).named("bl_l10_adh1b_ethanol_access"),
+)

@@ -59,3 +59,11 @@ start: dict[Stock, Quantity] = {
     enzyme: 1 * U, hydrolase: 1 * U, donor: 0 * U, udp: 0 * U,
     ump_er: 0 * U, client: 0 * U, modified: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=udp).named("bl_l02_uggt2_udp_access"),
+)

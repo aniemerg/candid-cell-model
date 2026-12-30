@@ -47,3 +47,12 @@ supply = synthesis(carrier, 0.1 * U / T, source="Effective insertion balances re
 loss = degradation(carrier, 0.1 / T, source="Assume 10 T lifetime like the LONP2 scenario.")
 parts: tuple[Component, ...] = (transport, supply, loss)
 start: dict[Stock, Quantity] = {carrier: 1 * U, local_amp: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l11_pmp34_carrier_access"),
+    SharedDemand(pool=local_amp).named("bl_l11_pmp34_local_amp_access"),
+)

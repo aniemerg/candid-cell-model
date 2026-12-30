@@ -27,3 +27,11 @@ supply = synthesis(surface, 0 * U / T, source="Supply optional CAT2B surface pul
 loss = degradation(surface, 0.1 / T, source="Match CAT1 illustrative active lifetime.")
 parts: tuple[Component, ...] = (ArginineBathAccess(outside=bath), route, supply, loss)
 start: dict[Stock, Quantity] = {surface: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=surface).named("bl_l08_cat2_surface_access"),
+)
