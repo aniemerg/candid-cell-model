@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from .files import write_csv, write_json
-from .port import compact, decide, open_solver
+from .port import budget_rows, compact, decide, open_solver
 
 
 def main():
@@ -29,6 +29,7 @@ def main():
               for name, f in source.items()}
     v.output.mkdir(parents=True, exist_ok=True)
     write_json(v.output / "boundary.json", replay)
+    write_csv(v.output / "budgets.csv", budget_rows(replay))
     write_csv(v.output / "port.csv", (compact(name, f) for name, f in replay.items()))
     for key, f in replay.items():
         z = compact(key, f)

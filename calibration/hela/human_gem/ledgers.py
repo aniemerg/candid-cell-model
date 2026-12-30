@@ -8,7 +8,7 @@ from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.enzymes import ACTIVE_FRACTION, MULTIDOMAIN
 from runs.hela_gem.network import NAMES, formula
 from runs.hela_gem.report import write_csv, write_json
-from runs.hela_gem.residues import MITO, members
+from runs.hela_gem.residues import MITO, members, site_members, INPUTS, _read
 from runs.hela_gem.units import AA, MOLECULES_PER_FMOL
 
 
@@ -80,6 +80,32 @@ def capacities(a, d):
         yield row
 
 
+def site_owners(a):
+    """One row per selected accession, even for shared complex subunits."""
+    info = {r["accession"]: r for r in _read(INPUTS / "abundance/copies.csv.gz")}
+    program = a.cell.program
+    lookup = site_members(program)
+    selected = {}
+    for group in a.enzymes.groups:
+        for gene in group.genes:
+            selected.setdefault(gene, []).append(group.family)
+    for gene in a.clearance.names:
+        selected.setdefault(gene, []).append("UBA1" if gene == "UBA1" else "26S")
+    for gene, families in sorted(selected.items()):
+        member = lookup[gene]
+        row = info[member.accession]
+        i = program.names.index(member.cohort)
+        copies = (program.chains[i] if member.cohort in program.genes
+                  else member.copies * program.c.size_scale)
+        yield dict(gene=gene, accession=member.accession, groups="|".join(families),
+                   owner=member.cohort, studies=row["studies"], baseline_copies=copies,
+                   study_min=row["study_min"], study_max=row["study_max"],
+                   mass_Da=row["mass_Da"], residues_per_chain=member.length,
+                   representative_sequence=member.counts is not None,
+                   turnover_status=member.turnover_evidence, input_loss_h=member.loss_h,
+                   host_loss_h=program.intrinsic[i], host_birth_h=program.reference_birth[i])
+
+
 def cohort_table(a):
     b = a.cell.program
     seen = members()
@@ -123,6 +149,7 @@ def ledgers(out, *, policy, interval, rtol, report):
     write_csv(out / "path_endpoints.csv", transfers(n, terminal))
     write_csv(out / "capacities.csv", capacities(a, inputs))
     write_csv(out / "cohorts.csv", cohort_table(a))
+    write_csv(out / "site_owners.csv", site_owners(a))
     totals = {k: np.abs(n.paths) @ v for k, v in terminal.items()}
     active = np.max(np.array(list(totals.values())), axis=0)
     # Below 10^-6 pmol/well = about 602,000 molecules per whole well.

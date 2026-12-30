@@ -475,6 +475,13 @@ class Supply:
             fva[name] = [float(obj @ solve(sign * obj, a, b, bounds)) for sign in (1, -1)]
         return fva
 
+    def draws(self, d, lin):
+        """Direct production, consumption and mobilizable stocks per hour."""
+        change = np.vstack((lin.change, lin.store_change, self.net.nadph @ lin.B))
+        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h),
+                        accessible(np.maximum(0., d.stocks)) / STORE_H, 0.]
+        return np.maximum(change, 0.), np.maximum(-change, 0.), initial
+
     def live_ranges(self, d, r):
         """Keep the actual job rates, admissible draws and gross production.
 
@@ -482,10 +489,9 @@ class Supply:
         for the whole planning horizon. It contains the actual point.
         """
         lin = self.constraints(d)
-        available = np.maximum(0., lin.base + accessible(np.maximum(0., d.pools))
-                               / self.release_h)
-        a = np.vstack((lin.cost, -lin.change, -lin.store_change, -self.net.nadph @ lin.B))
-        b = np.concatenate((lin.limit, available, accessible(np.maximum(0., d.stocks)) / STORE_H, [0.]))
+        sources, sinks, initial = self.draws(d, lin)
+        a = np.vstack((lin.cost, sinks - sources))
+        b = np.concatenate((lin.limit, initial))
         return self.variability(lin, a, b, self.decision(d, r))
 
     @staticmethod
@@ -527,10 +533,7 @@ class Supply:
         # also constrains downstream consumers. Recompute after every cut.
         # Include cytosolic NADPH produced in the oxidative PPP, with no
         # invisible reduced cofactor import. Excess goes to an open boundary.
-        change = np.vstack((lin.change, lin.store_change, n.nadph @ lin.B))
-        sources, sinks = np.maximum(change, 0.), np.maximum(-change, 0.)
-        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h),
-                        accessible(np.maximum(0., d.stocks)) / STORE_H, 0.]
+        sources, sinks, initial = self.draws(d, lin)
         bound = set()
         # When Q is limiting, less Asn synthesis also means less Glu
         # returned. The two deductions can alternate for many iterations.

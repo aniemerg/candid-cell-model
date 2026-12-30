@@ -67,13 +67,13 @@ class Clearance:
     """Reuse host synthesis, degradation and activity of each subunit."""
 
     def __init__(self, program, composition, policy):
-        from .residues import members
+        from .residues import site_members
 
         self.program = program
         self.composition = composition
         self.policy = policy
         self.chain_loss = program.chains * program.intrinsic / F
-        gene = {m.gene: m for m in members()}
+        gene = site_members(program)
         selected = (*CORE, *CAP, "UBA1")
         self.names = selected
         self.positions = [program.names.index(gene[k].cohort) for k in selected]

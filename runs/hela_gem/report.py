@@ -10,7 +10,7 @@ from .adapter import Adapter, shared_cell
 from .culture import Culture, advance
 from .material import Policy, medium
 from .files import write_csv, write_json
-from .port import compact, configuration
+from .port import budget_rows, compact, configuration
 from .network import BATH, EXT, NAMES
 from .observe import host_columns, measure, boundary_example
 from .units import MOLECULES_PER_FMOL as F
@@ -186,6 +186,7 @@ def matched(out, *, policy=Policy(), interval=2., rtol=2e-7, cells=50000., volum
     fixtures = {k: boundary_example(a, s) for k, s in examples.items()}
     write_json(out / "boundary.json", fixtures)
     write_json(out / "mapping.json", configuration(a.solver))
+    write_csv(out / "budgets.csv", budget_rows(fixtures))
     write_csv(out / "port.csv", (compact(name, f) for name, f in fixtures.items()))
     return record(out, a, arms, controls=control, detail=detail,
                   parameters=dict(protocol="matched", interval_h=interval, rtol=rtol, ranges=ranges))

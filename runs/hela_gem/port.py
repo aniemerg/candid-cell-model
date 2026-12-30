@@ -5,13 +5,15 @@ The portable interface below takes the same inputs at one known instant.
 """
 
 from dataclasses import asdict
+from hashlib import sha256
+import json
 import numpy as np
 
 from .clearance import Processing
 from .enzymes import Group, Catalog
 from .material import Boundary, Policy, Requests, CLIENTS
 from .network import BATH, J, NAMES, STORES
-from .supply import Supply
+from .supply import LIMITED, Supply
 from .units import AA, E, Q, H, MOLECULES_PER_FMOL as F
 
 
@@ -19,12 +21,20 @@ def mapping(keys, values):
     return {k: float(v) for k, v in zip(keys, values, strict=True)}
 
 
+def projection(solver):
+    """Catch a changed subset or path mapping within the same upstream release."""
+    h = sha256(json.dumps(solver.net.meta, sort_keys=True).encode())
+    h.update(json.dumps(NAMES).encode())
+    h.update(solver.net.paths.astype("<f8").tobytes())
+    return h.hexdigest()
+
+
 def configuration(solver):
     return dict(
         network=solver.net.meta["revision"], source_sha256=solver.net.meta["sha256"],
         policy=asdict(solver.policy), groups=[asdict(k) for k in solver.enzyme.groups],
         groups_unit="chain copies and turnovers per active site per second (PDC per assembled core)",
-        schema=1,
+        schema=1, projection_sha256=projection(solver),
     )
 
 
@@ -33,7 +43,8 @@ def open_solver(configuration):
     groups = [Group(**r) for r in configuration["groups"]]
     solver = Supply(Catalog(groups), Policy(**configuration["policy"]))
     if (configuration["schema"] != 1 or configuration["network"] != solver.net.meta["revision"]
-            or configuration["source_sha256"] != solver.net.meta["sha256"]):
+            or configuration["source_sha256"] != solver.net.meta["sha256"]
+            or configuration["projection_sha256"] != projection(solver)):
         raise ValueError("Expected a matching Human-GEM projection")
     return solver
 
@@ -77,6 +88,44 @@ def decide(solver, values, *, ranges=True):
     return fixture(solver, d, plan, solver.allocate(d, plan))
 
 
+def budgets(solver, d, r):
+    """Recover the applied constraints, including work absent from S.
+
+    Costs on competitive carriers are in saturated-site equivalents.
+    For a free solute, resources include concurrent formation. NADPH
+    has no stored component. Rows with no current use remain identifiable.
+    """
+    lin = solver.constraints(d)
+    x = solver.decision(d, r)
+    sources, sinks, initial = solver.draws(d, lin)
+    used = np.r_[lin.cost @ x, sinks @ x]
+    offered = np.r_[lin.limit, initial + sources @ x]
+    names = (*solver.names, *("free " + a for a in LIMITED))
+    if len(set(names)) != len(names):
+        raise ValueError("Ambiguous resource name")
+    gross = solver.enzyme.usage @ r.paths
+    # One rapidly cycling GTP pair per ribosomal elongation. This
+    # capacity appears only here and in the NME row, not as a new charge.
+    gross[solver.enzyme.i["NME"]] += 2 * r.made.sum()
+    return {name: dict(
+        cost=float(use), available=float(cap),
+        path_turnovers=float(gross[i]) if i < len(gross) else None,
+        unsaturated_capacity=float(d.capacity[i]) if i < len(gross) else None,
+        affected_request=name in r.requested_limits, binding=name in r.limiting,
+    ) for i, (name, use, cap) in enumerate(zip(names, used, offered, strict=True))}
+
+
+def budget_rows(fixtures):
+    for name, sample in fixtures.items():
+        for k, row in sample["budgets"].items():
+            yield dict(case=name, time_h=sample["inputs"]["time_h"], resource=k,
+                       cost_fmol_h=row["cost"], available_fmol_h=row["available"],
+                       unused_fmol_h=row["available"] - row["cost"],
+                       path_turnovers_fmol_h=row["path_turnovers"],
+                       before_host_and_saturation_fmol_h=row["unsaturated_capacity"],
+                       affected_request=row["affected_request"], binding=row["binding"])
+
+
 def fixture(solver, d, plan, r):
     n = solver.net
     inputs = asdict(d)
@@ -103,7 +152,7 @@ def fixture(solver, d, plan, r):
                    enzyme_shares="dimensionless", atp_per_o2="ATP equivalents/O2",
                    protein="pg/living cell, pg/living cell/h", sign="positive into cell",
                    growth="gross h^-1", interconversion="3600 s/h; 1000 fmol/pmol"),
-        inputs=inputs,
+        inputs=inputs, budgets=budgets(solver, d, r),
         frozen_plan=dict(
             horizon_h=d.interval_h, fraction=plan.forecast.tolist(),
             order=CLIENTS,

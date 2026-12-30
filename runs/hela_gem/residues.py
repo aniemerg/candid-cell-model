@@ -27,6 +27,7 @@ class Member:
     length: int
     loss_h: float
     counts: np.ndarray | None
+    turnover_evidence: str
 
 
 @lru_cache(maxsize=1)
@@ -60,8 +61,17 @@ def members():
             name = "slow" if loss < 0.75 * typical else "fast" if loss > 1.5 * typical else "typical"
         if a in counts and counts[a].sum() != lengths[a]:
             raise ValueError(f"Residue length mismatch for {a}")
-        result.append(Member(a, gene, name, float(r["input_copies"]), lengths[a], loss, counts.get(a)))
+        result.append(Member(a, gene, name, float(r["input_copies"]), lengths[a], loss, counts.get(a), r["source_status"]))
     return tuple(result)
+
+
+def site_members(program):
+    """Select the same single protein owner in catalysis and clearance."""
+    selected = {m.gene: m for m in members() if ";" not in m.gene}
+    # Some frozen names are older symbols. Explicit ownership is assigned
+    # by accession in the host, and takes precedence over the symbol.
+    selected.update({m.cohort: m for m in members() if m.cohort in program.genes})
+    return selected
 
 
 @lru_cache(maxsize=1)

@@ -88,15 +88,10 @@ class Enzymes(Catalog):
     """Compute all active site amounts by one sparse map from the host."""
 
     def __init__(self, program, kinetics="mixed"):
-        from .residues import members
+        from .residues import site_members
 
         gem = network()
-        gene_of = {m.gene: m for m in members() if ";" not in m.gene}
-        # Explicit genes can have older frozen symbols. Accession ownership
-        # is authoritative, as in expression.cohorts.
-        for m in members():
-            if m.cohort in program.genes:
-                gene_of[m.cohort] = m
+        gene_of = site_members(program)
         groups = []
         steps = {}
         definitions = {}
