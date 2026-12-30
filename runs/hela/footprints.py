@@ -87,6 +87,36 @@ def expected_counts(rows, assigned_cds_reads, method="length"):
     return [assigned_cds_reads * s for s in footprint_shares(rows, method)]
 
 
+def occupancy_bounds(row, active_fraction=0.5, min_aa_s=MIN_AA_S,
+                     max_aa_s=MAX_AA_S, spacing_aa=SPACING_AA):
+    """Physical occupancy bounds for one fixed flux, independent of RPF shares.
+
+    Bounds are conditional on the speed, spacing and active-template assumptions.
+    Missing template amounts leave the packing limit unknown.
+    """
+    n0, _, _ = log_features(row, 0)
+    if not (0 <= active_fraction <= 1 and 0 < min_aa_s <= max_aa_s and spacing_aa > 0):
+        raise ValueError("Invalid physical assumptions")
+    m = row.get("active_templates")
+    if m is None and row.get("total_templates") is not None:
+        m = float(row["total_templates"]) * active_fraction
+    if m is not None and (not math.isfinite(float(m)) or float(m) < 0):
+        raise ValueError("Invalid active templates")
+    if (m is not None and row.get("total_templates") is not None
+            and float(m) > float(row["total_templates"])):
+        raise ValueError("Active templates exceed total templates")
+    demand = n0 * REFERENCE_AA_S
+    lower = demand / max_aa_s
+    upper_speed = demand / min_aa_s
+    capacity = float(m) * float(row["aa"]) / spacing_aa if m is not None else None
+    upper = min(upper_speed, capacity) if capacity is not None else upper_speed
+    return dict(minimum_ribosomes=lower, maximum_ribosomes=upper,
+                packing_capacity=capacity,
+                feasible=(lower <= upper if capacity is not None or demand == 0 else None),
+                maximum_chains_h=(3600 * max_aa_s * float(m) / spacing_aa
+                                  if m is not None else None))
+
+
 def feasibility(rows, shares, active_fraction=0.5, min_aa_s=MIN_AA_S,
                 max_aa_s=MAX_AA_S, spacing_aa=SPACING_AA, total_ribosomes=None):
     """Conditional total-ribosome interval if shares were physical occupancies.

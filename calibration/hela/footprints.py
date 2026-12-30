@@ -161,10 +161,13 @@ def scores(pred, obs):
         raise ValueError("Scores require positive common support")
     e = np.log2(p / y)
     e -= np.median(e)
+    rho = (float(spearmanr(p, y).statistic)
+           if np.ptp(p) > 1e-12 * np.max(p) and np.ptp(y) > 1e-12 * np.max(y)
+           else None)
     return dict(n=len(e), centered_median_abs_log2=float(np.median(np.abs(e))),
                 centered_rmse_log2=float(np.sqrt(np.mean(e ** 2))),
                 centered_p90_abs_log2=float(np.quantile(np.abs(e), .9)),
-                spearman=float(spearmanr(p, y).statistic))
+                spearman=rho)
 
 
 def evaluation(studies):
@@ -262,11 +265,119 @@ def freeze():
     return settings
 
 
+def release():
+    """Score Guo only after the stored forecasts have been frozen and released."""
+    from scipy.special import xlogy
+
+    settings = verify()
+    forecasts = read(DEST / "forecasts.csv.gz")
+    source = SOURCE / "guo_mock_counts.csv.gz"
+    by_gene = defaultdict(list)
+    for row in read(source):
+        if row["gene"]:
+            by_gene[row["gene"]].append(row)
+    joined = []
+    for r in forecasts:
+        matches = by_gene.get(r["gene"], [])
+        p = matches[0] if len(matches) == 1 else None
+        length = int(p["cds_nt"]) if p else None
+        rpf = float(p["rpf_count"]) if p else None
+        rna = float(p["rna_count"]) if p else None
+        status = ("missing_gene" if not matches else "ambiguous_gene" if len(matches) != 1
+                  else "length_mismatch" if abs(length / 3 / float(r["aa"]) - 1) > .05
+                  else "zero_rpf" if rpf == 0 else "zero_rna" if rna == 0 else "positive")
+        joined.append(dict(gene=r["gene"], accession=r["accession"], aa=float(r["aa"]),
+                           refseq=p["refseq"] if p else None, cds_nt=length,
+                           rpf_count=rpf, rna_count=rna, status=status,
+                           arango_status=next_status(r["gene"]),
+                           **{m + "_share": float(r[m + "_share"]) for m in METHODS}))
+    mapped = [r for r in joined if r["status"] in ("positive", "zero_rpf", "zero_rna")]
+    positive = [r for r in mapped if r["rpf_count"] > 0 and r["rna_count"] > 0]
+    if not positive:
+        raise ValueError("No positive Guo common support")
+    cohorts = {
+        "all_positive": positive,
+        "depth_60_each": [r for r in positive if min(r["rpf_count"], r["rna_count"]) >= 60],
+        "lower_depth": [r for r in positive if min(r["rpf_count"], r["rna_count"]) < 60],
+        "short_200aa": [r for r in positive if r["aa"] <= 200],
+        "mid_201_500aa": [r for r in positive if 200 < r["aa"] <= 500],
+        "long_gt500aa": [r for r in positive if r["aa"] > 500],
+        "arango_eligible": [r for r in positive if r["arango_status"] == "eligible"],
+        "arango_other": [r for r in positive if r["arango_status"] != "eligible"],
+    }
+    records = []
+    for cohort, rows in cohorts.items():
+        if len(rows) < 3:
+            continue
+        rpf = np.array([r["rpf_count"] for r in rows])
+        rna = np.array([r["rna_count"] for r in rows])
+        nt = np.array([r["cds_nt"] for r in rows])
+        for method in (*METHODS, "guo_rna_conditional"):
+            pred = rna.copy() if method == "guo_rna_conditional" else np.array(
+                [r[method + "_share"] for r in rows])
+            pred = pred / pred.sum()
+            observed = rpf / rpf.sum()
+            for endpoint, x, y in (
+                ("rpf_count_share", pred, observed),
+                ("rpf_rpkm", pred / nt, observed / nt),
+                ("rpf_per_rna_proxy", pred / (rna / rna.sum()),
+                 observed / (rna / rna.sum())),
+            ):
+                records.append(dict(cohort=cohort, method=method, endpoint=endpoint,
+                                    **scores(x, y)))
+    # Multinomial deviance on all mapped genes also retains observed zero counts.
+    # This is a descriptive count score, not a goodness-of-fit p value.
+    count_scores = []
+    y = np.array([r["rpf_count"] for r in mapped])
+    for method in METHODS:
+        p = np.array([r[method + "_share"] for r in mapped])
+        expected = y.sum() * p / p.sum()
+        dev = 2 * np.sum(xlogy(y, y / expected))
+        count_scores.append(dict(method=method, genes=len(y), reads=float(y.sum()),
+                                 multinomial_deviance=float(dev),
+                                 deviance_per_read=float(dev / y.sum())))
+    write(OUTDIR / "guo_scores.csv", records)
+    write(OUTDIR / "guo_count_scores.csv", count_scores)
+    write(OUTDIR / "guo_genes.csv.gz", joined)
+    write(OUTDIR / "guo_targets.csv", [r for r in joined if r["gene"] in TARGETS])
+    write_json(OUTDIR / "guo_release.json", dict(
+        forecast_sha256=settings["frozen_sha256"], source_sha256=digest(source),
+        status_counts=dict(Counter(r["status"] for r in joined)),
+        mapped_genes=len(mapped), positive_common_genes=len(positive),
+        note="No Guo values were used for fitting or selecting a model. Scores use "
+             "positive matched counts and median-centered log2 errors. The Guo RNA "
+             "conditional baseline uses measured Guo RNA and is not a forecast. "
+             "Count scores retain RPF zeros. One pooled library per assay gives no "
+             "biological replicate variance. RPKM and RPF/RNA log errors share "
+             "algebraic denominators with the count score and are not independent evidence.",
+    ))
+    return records
+
+
+def next_status(gene):
+    # Replaced by the frozen allocation annotation when joining at release.
+    return _arango_status()[gene]
+
+
+def _arango_status():
+    global _STATUS
+    if "_STATUS" not in globals():
+        _STATUS = {r["gene"]: r["footprint_status"]
+                   for r in read(FROZEN / "allocation/forecasts.csv.gz")}
+    return _STATUS
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("freeze", "verify"))
+    parser.add_argument("action", choices=("freeze", "verify", "release"))
     args = parser.parse_args()
-    print(json.dumps(freeze() if args.action == "freeze" else verify(), indent=2))
+    if args.action == "release":
+        rows = release()
+        for r in rows:
+            if r["cohort"] == "all_positive" and r["endpoint"] == "rpf_count_share":
+                print(r["method"], r["n"], round(r["centered_median_abs_log2"], 3))
+    else:
+        print(json.dumps(freeze() if args.action == "freeze" else verify(), indent=2))
 
 
 if __name__ == "__main__":
