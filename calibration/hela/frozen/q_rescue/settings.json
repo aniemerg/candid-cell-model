@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.1093/nar/23.13.2488",
+  "role": "Same-study quantitative challenge. Qualitative loss and reactivation by TPA known. No Fig. 2 values or bar ordering by height used.",
+  "protocol": "HeLa S3 at 7% oxygen, day-2 medium feed and day-4 q dose. No pretreatment arms. Use the Fig. 2 caption (150 nM at 8 h). Methods instead give 300 nM at 24 h. The latter overlaps the Fig. 1 calibration.",
+  "primary": "fresh",
+  "reference": "unchanged",
+  "hypothesis": "All stimulation arms restore effective TGT activity to the 7% fresh-medium value inferred from Fig. 1 at 24 h. Only the pre-existing complex's catalytic activity is changed. No fitted response to individual agonists or causal PKC model. The unstimulated arm uses the 7% aged-medium estimate. Aged restores only to 21% aged. Complete restores the full original active pool. tp_only and joint restrict reactivation. Ungated ignores all regulation.",
+  "score": "Primary absolute error in change of tRNA occupancy with TPA relative to q alone. Secondary mean absolute error in all five occupancies and in all four agonist-minus-q differences. Control and treated dishes are not paired biological replicates.",
+  "fitted_activity_sha256": "fbcc0643c6d88d61315ed6945e496456eb87afe28a1176894cf926c0cc48ee03",
+  "sha256": "c231ee3a2ab36a45eabdf846a28705677103d11bac9d36a6f19c47a187426db6"
+}
