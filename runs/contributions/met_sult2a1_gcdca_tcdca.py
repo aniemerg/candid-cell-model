@@ -35,12 +35,12 @@ parts: tuple[Component, ...] = (
         enzyme=active, bile=gcdca, complexed=held_gcdca, product=sulfate_gcdca,
         donor=paps, spent=pap, capture=1 / (U * T), escape=1 / T,
     ).named("met_sult2a1_gcdca"),
-    Access(pool=held_gcdca).named("met_held_sult2a1_gcdca_access"),
+    Access(pool=held_gcdca, ceiling=4 / T).named("met_held_sult2a1_gcdca_access"),
     ConjugateCapture(
         enzyme=active, bile=tcdca, complexed=held_tcdca, product=sulfate_tcdca,
         donor=paps, spent=pap, capture=0.5 / (U * T), escape=1 / T,
     ).named("met_sult2a1_tcdca"),
-    Access(pool=held_tcdca).named("met_held_sult2a1_tcdca_access"),
+    Access(pool=held_tcdca, ceiling=4 / T).named("met_held_sult2a1_tcdca_access"),
 )
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (held_gcdca, sulfate_gcdca, held_tcdca, sulfate_tcdca)
