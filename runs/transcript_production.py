@@ -98,9 +98,9 @@ def locus(gene, key, message, drive, settings, start):
             returned: Stock = reads_amount(U)
             ntp_half = parameter(profile[2] * U, within=(0.001, 1000))
             _pools = (a_ntp, c_ntp, g_ntp, u_ntp)
-            _last_speed = ntp.speed(profile, stages-1, advance, ntp_half, _pools)
+            _last_speed = ntp.speed(profile, stages - 1, advance, ntp_half, _pools)
         else:
-            _last_speed = advance * 1
+            _last_speed = advance
         mature_rate = parameter(processing_speed / T, nonnegative=True)
         encounter = parameter(1 / (U * T), nonnegative=True)
         passage = parameter(passage_speed / T, nonnegative=True)
@@ -135,7 +135,7 @@ def locus(gene, key, message, drive, settings, start):
             finish_spliced = cycle(
                 rate=_last_speed * finishing * _early,
                 per_cycle=[move(1, finishing, core), form(1, mature),
-                           *(ntp.payment(profile, stages-1, _pools, returned) if profile else ())],
+                           *(ntp.payment(profile, stages - 1, _pools, returned) if profile else ())],
                 publish_extent=True,
             )
         else:
@@ -143,7 +143,7 @@ def locus(gene, key, message, drive, settings, start):
         finish = cycle(
             rate=_pending,
             per_cycle=[move(1, finishing, core), form(1, precursor),
-                       *(ntp.payment(profile, stages-1, _pools, returned) if profile else ())],
+                       *(ntp.payment(profile, stages - 1, _pools, returned) if profile else ())],
             publish_extent=True,
         )
         if occupied:

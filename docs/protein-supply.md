@@ -37,6 +37,19 @@ The initial amount of mature message is a separate choice. It can support immedi
 
 For EZH1 the selected 44,766 nt span implies a mean elongation wait of 29.84 minutes at the illustrative 1.5 kb/min. Only 4,633 nt remain in the mature transcript. The separate cytosolic inactivation term uses a 5.56 h half-life borrowed from endothelial cells. These numbers describe different steps. For other loci with a nonzero terminal window, some RNA can finish splicing before polymerase release, subject to available U2. That fraction skips the remaining processing wait.
 
+## What the polymerase takes from the cell
+
+The standard transcription route assumes buffered nucleotide supplies. To expose competition, set [`transcript_substrates.USE_NTP`](../runs/transcript_substrates.py) to `frozenset({"EZH1", "GMPS"})` before building the cell. This example assumes fast exchange with the [cytosolic pools](../runs/nucleotide_pools.py). These estimates include introns.
+
+| Primary transcript | ATP used | CTP used | GTP used | UTP used | Pyrophosphate released |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EZH1 | 12,213 | 10,170 | 10,170 | 12,213 | 44,765 |
+| GMPS | 22,444 | 14,242 | 14,242 | 22,443 | 73,370 |
+
+The first triphosphate starts the RNA. Every subsequent incorporation releases one pyrophosphate. The GMPS route pays in two installments, at `proceed` and at completion. A polymerase in the second stage has already paid the first installment. Export incurs no second charge. ATP also serves the GMPS protein when it makes GMP from XMP.
+
+The amounts by base are estimates from [UCSC five-base GC percentages](https://genome.ucsc.edu/cgi-bin/hgc?c=chr7&db=hg38&g=gc5BaseBw&l=155799528&r=155812871). The assumed split within GC and AU can miss strand bias. The [Pol II midpoint](https://elifesciences.org/articles/00971) comes from yeast. Each reaction accounts for an entire segment at once, so even a small flux of transcripts can make a large demand on the model's initial nucleotide amounts. The selected speed is a request before allocation to competing uses.
+
 ## When a message stops serving as a template
 
 One example is [MTF2](../runs/contributions/bl_polycomb_mtf2.py), a partner of EZH1. Once its message becomes inactive, two routes compete for it. At 1 U of free DCP2, the [illustrative split](../runs/decapping_targets.py) gives a quarter of the initial demand to decapping. Capture removes one free DCP2. [Cap removal](../runs/message_clearance.py) returns it and releases methyl-GDP and an RNA body. Digestion holds one XRN1 for a mean 4,075 / 38 ≈ 107 seconds under the selected assumptions. Other messages draw from those same free enzyme pools.
