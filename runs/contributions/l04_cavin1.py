@@ -89,3 +89,10 @@ parts += (
     degradation(ddx27, 0.1 / T, source="Borrow 10 T DDX55 lifetime."),
 )
 start.update({ddx27: 1 * U, extended: 0 * U, extension: 0 * U})
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx27 = measured_lifetime("DDX27", ddx27)
+parts = life_ddx27.renew(parts)
+start.update(life_ddx27.start)

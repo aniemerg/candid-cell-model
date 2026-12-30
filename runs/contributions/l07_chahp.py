@@ -37,3 +37,10 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.05 / T, source="Borrow ADNP2 free lifetime.") for s in (adnp, ctcf)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (adnp, pair, trimer, site, occupied, ctcf, boundary)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_adnp = measured_lifetime("ADNP", adnp)
+parts = life_adnp.renew(parts)
+start.update(life_adnp.start)

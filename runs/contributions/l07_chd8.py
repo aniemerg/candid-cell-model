@@ -64,3 +64,10 @@ parts: tuple[Component, ...] = (
     pt.synthesis(chd8, 0 * U / T, source="Conditional CHD8 pulse."),
     pt.degradation(chd8, 0.1 / T, source="Assume 10 T free lifetime and protection when bound."),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_chd8 = measured_lifetime("CHD8", chd8)
+parts = life_chd8.renew(parts)
+start.update(life_chd8.start)
