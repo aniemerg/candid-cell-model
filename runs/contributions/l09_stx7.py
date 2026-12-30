@@ -72,3 +72,11 @@ parts: tuple[Component, ...] = (
     Access(pool=licensed).named("licensed_vamp7_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (delivered, docked, cis, q, vamp8)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=vamp8).named("bl_l09_stx7_vamp8_access"),
+)

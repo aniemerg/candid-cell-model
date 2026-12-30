@@ -71,3 +71,11 @@ parts: tuple[Component, ...] = (
     Access(pool=primed).named("stx17_snap47_vamp7_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (stx, snap, pair, primed, cis)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=stx).named("bl_l11_stx17_stx_access"),
+)
