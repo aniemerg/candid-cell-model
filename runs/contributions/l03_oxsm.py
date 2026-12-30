@@ -46,3 +46,10 @@ loss = degradation(active, 0.05 / T, source="Borrow the illustrative PDK4 lifeti
 parts: tuple[Component, ...] = (condensation, supply, loss)
 # Match the initial free carrier cohort with one distinct loaded primer cohort.
 start: dict[Stock, Quantity] = {active: 1 * U, hexanoyl: 1 * U, keto: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_oxsm = measured_lifetime("OXSM", active)
+parts = life_oxsm.renew(parts)
+start.update(life_oxsm.start)

@@ -6,6 +6,7 @@ not a count of mature or charged tRNA available for decoding.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l04_dtwd2 import mta
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
@@ -47,3 +48,25 @@ parts: tuple[Component, ...] = (add_sidechain, methylate, *(
 ))
 # Optional precursor pulse. Sum the three tRNA forms to recover its input.
 start: dict[Stock, Quantity] = {tyw2: 1 * U, tyw3: 1 * U, early: 0 * U, middle: 0 * U, late: 0 * U}
+
+
+# TYW2 (UniProt Q53H54, RHEA:36355) supplies the cytosol pool read by WyosineTransfer.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TYW2", tyw2, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# TYW3 (UniProt Q6IPR3, RHEA:36635) supplies the cytosol pool read by WyosineTransfer.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_tyw3 = expression_sources.replace_supply(
+    parts, "TYW3", tyw3, route="rapid", existing_message=True,
+)
+parts = expression_birth_tyw3.parts
+start.update(expression_birth_tyw3.start)

@@ -1,0 +1,9 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "primary": "capacity",
+  "baseline": "reference",
+  "role": "Fig 3C,D,E now development. Compare with numerical values in Fig 3K and M after freezing. Same paper. Qualitative direction known for the ATP/O result. M's molecular readout is uncertain without information on the number of metabolically active cells in the lysate.",
+  "interpretation": "Intact leak fraction is a limited predictor of the permeabilized ATP/O ratio. The two digitized K bars overlap within reading uncertainty. No evidence of improvement over a ratio of one. The capacity model misses the direction of the ATP-associated luminescence change. Do not adopt it as a default. No panel establishes the per-cell ATP pool or proves ATP synthase reversal. Missing assay conversion and unknown well counts prevent assigning the residual to an extra hydrolysis reaction.",
+  "units": "K assumes ATP per O atom. Ratio is invariant to the O2 convention. M compares relative light with pmol/well using linear proportionality and no background. No raw-unit error between these two quantities. Required_extra_factor is a diagnostic ratio, never fitted. Read bounds exclude well variation and source error bars.",
+  "excluded": "L plotted nmol O2/mL/min after permeabilization. No model for the duration or cell concentration of that substrate pulse."
+}

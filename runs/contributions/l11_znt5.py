@@ -6,7 +6,6 @@ unit. Include retired subunits outside the zinc balance after loss.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
 from runs.contributions.l08_zinc import mobile
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_tmem165 import protons
 from runs.contributions.l10_mct1 import h_in
 from runs.expression_inventory import cytosol
@@ -50,8 +49,6 @@ loss = degradation(carrier, 0.1 / T, source="Borrow ZnT4 10 T lifetime.")
 retire = degradation(mature, 0.05 / T, source="Illustrative 20 T lifetime after metalation.")
 # Luminal zinc is spent by the TNAP metalation above, by the ZIP13
 # return route of l11_zip13 and by CA IV metalation in l08b_ca4_zinc.
-# Those simultaneous draws were unbounded, so its one allocation
-# policy belongs here with the declaration.
-parts: tuple[Component, ...] = (route, supply, loss, retire,
-                               Access(pool=lumen).named("golgi_zinc_access"))
+# ZIP13 publishes their joint budget.
+parts: tuple[Component, ...] = (route, supply, loss, retire)
 start: dict[Stock, Quantity] = {carrier: 1 * U, lumen: 0 * U, apo: 0 * U, mature: 0 * U}

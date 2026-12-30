@@ -1,0 +1,3 @@
+gene,unique_annotation_ids,ambiguous_candidate_ids,kinetics_rows,unique_ids_without_kinetics,duplicate_kinetics_ids,reliable_nuclear_rows,reliable_both_rows,fuchs_candidate_rows,nuclear_score_status,cytosolic_score_status,fuchs_score_status
+QTRT1,2,0,1,1,0,0,0,0,unscored,unscored,unscored
+QTRT2,2,0,1,1,0,0,0,0,unscored,unscored,unscored

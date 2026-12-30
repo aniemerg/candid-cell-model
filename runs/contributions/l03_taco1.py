@@ -30,6 +30,7 @@ default cell is unchanged. Messages are conserved across free and bound
 forms. Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mrps10 import material, small
 from runs.contributions.l03_trmt61b import co1, protein
 from runs.contributions.l06_mterf4 import mature_large
@@ -102,3 +103,14 @@ parts: tuple[Component, ...] = (
 # Illustrative: supply the message and compare new COX1 and complex IV
 # with TACO1 at zero and at one unit.
 start: dict[Stock, Quantity] = {free: 1 * U, bound: 0 * U}
+
+
+# TACO1 (UniProt Q9BSH4, GO:0097177) supplies the matrix pool read by ActivatorBinding.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TACO1", free, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

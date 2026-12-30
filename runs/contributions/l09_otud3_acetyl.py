@@ -37,7 +37,7 @@ class NutrientAcetylation(Component):
     source = (
         "PMID 35675826 for the modification, its dependence on CBP and "
         "nutrients, and the direction. No rate, site or affinity is given. "
-        "Assume one acetyl group per OTUD3 and a basal 0.1/(U² T) transfer, "
+        "Assume one acetyl group per OTUD3 and a basal 0.1/(U T) transfer, "
         "a third of the CREBBP histone coefficient in runs.acetylation, with "
         "each nutrient able to double it at saturation and a 1 U half "
         "response, the reference amount, with no molar mapping. CREBBP is "
@@ -52,7 +52,7 @@ class NutrientAcetylation(Component):
     marked: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    activity = parameter(0.1 / (U * U * T), nonnegative=True)
+    activity = parameter(0.1 / (U * T), nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
     _gate = 1 + sugar / (half + sugar) + lipid / (half + lipid)
     acetylate = cycle(

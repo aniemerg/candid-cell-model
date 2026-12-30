@@ -4,6 +4,7 @@ HPGD reduces NAD+ to NADH. PTGR1 uses a different shared pool, returning
 NADP+ for each NADPH consumed. Count all three prostaglandin states.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_hpgd import keto
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.expression_inventory import cytosol
@@ -38,3 +39,15 @@ supply = synthesis(active, 0.05 * U / T, source="Assume steady unit abundance.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative HPGD lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, product: 0 * U}
+
+
+# PTGR1 (UniProt Q14914, RHEA:50584) supplies the cytosol pool read by
+# ProstaglandinReduction.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PTGR1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

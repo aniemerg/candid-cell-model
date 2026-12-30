@@ -5,6 +5,7 @@ Count docked RNA in ALDH2, cap, 12-residue tail and LSM ring totals.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_dcp2 as decay
 from runs.contributions.l04_aldh2_decap import capped
 from runs.contributions.l09_turnover import Access
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Borrow DCP2 10 T lifetime for free adaptor."),
 )
 start: dict[Stock, Quantity] = {adaptor: 0 * U, bound: 0 * U}
+
+
+# DCP1B (UniProt Q8IZD4, RHEA:67484) supplies the cytosol pool read by AlternateDecapping.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DCP1B", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

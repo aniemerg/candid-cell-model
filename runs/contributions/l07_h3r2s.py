@@ -31,6 +31,6 @@ parts: tuple[Component, ...] = (
     R2Symmetric(enzyme=active, donor=sam, spent=sah, substrate=me0, product=mono).named("prmt5_r2_first"),
     R2Symmetric(enzyme=active, donor=sam, spent=sah, substrate=mono, product=symmetric).named("prmt5_r2_second"),
     WdrContact(scaffold=symmetric, partner=wdr5, assembled=held).named("r2s_wdr5_contact"),
-    *(RemodelerAccess(pool=s).named("r2s_access_" + s.key.replace(".", "_")) for s in (mono, wdr5)),
+    *(RemodelerAccess(pool=s).named("r2s_access_" + s.key.replace(".", "_")) for s in (mono,)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (symmetric, held)}

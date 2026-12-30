@@ -1,0 +1,56 @@
+{
+  "models": {
+    "blend": {
+      "beta": 0.7137899295152006,
+      "gamma": 0.0,
+      "x_center": -4.464615994454195,
+      "intercepts": {
+        "arango": -0.009648627966789641,
+        "park": -13.602881695034991
+      }
+    },
+    "length": {
+      "beta": 0.7724347735888252,
+      "gamma": -0.5409701918755446,
+      "x_center": -4.464615994454195,
+      "intercepts": {
+        "arango": 0.2576241849612139,
+        "park": -13.320103757670386
+      }
+    }
+  },
+  "pooling": {
+    "overlap": 5750,
+    "noise_variance": 0.18447647782152043,
+    "between_variance": 0.3184496218667341,
+    "shrink_single": 0.633193668143549,
+    "shrink_double": 0.7754054898624486
+  },
+  "methods": [
+    "reference",
+    "rna",
+    "blend",
+    "length",
+    "gene"
+  ],
+  "default": "length",
+  "default_note": "Exploratory observation proxy only. No change to protein synthesis or ATP demand.",
+  "study_counts": {
+    "arango": 5987,
+    "park": 8800
+  },
+  "fit": "Equal-study Huber log loss, delta ln(2), ridge 0.01 on beta and gamma. beta in [0,1], gamma in [-1.5,1.5]. Free study intercepts.",
+  "equations": "n0=J_chains_per_h*aa/(3600*6); x=ln(M/J)-median_train; z=ln(aa/300); expected RPF share \u221d n0 exp(beta*x+gamma*z+gene_effect). RNA baseline \u221d M*aa, reference \u221d n0.",
+  "effects": "Study-centered residuals. Shrink single/double observations using robust cross-study variance components; clip raw log residual to \u00b1ln(4). Single-study fits use fixed 0.5 shrink.",
+  "scoring": "Common positive mapped support per study; log2 errors median centered. Family folds hold named-family components across both studies. Study transfer fits all parameters and gene effects using only the source study.",
+  "feasibility": "Conditional interpretation only: assume RPF shares equal physical occupancy, 3\u201312 aa/s, 10 aa spacing, active template fractions 0.25/0.5/1. Intersection is over all supplied genes; reference total is J*aa/(3600*6). No physical constraint is applied to observation weights.",
+  "reserved": "Guo 2010 GSE21992 mock 32 h GSM546920 footprint and GSM546921 RNA. Metadata only before forecast freeze. Await explicit release.",
+  "source_sha256": {
+    "frozen/allocation/forecasts.csv.gz": "6a8e4f7935239ef662ae14552707327cad4866dfe844dd4ee0509e3b40721e37",
+    "outputs/allocation/transfer_genes.csv.gz": "a96aa1098eb7f9b6bf0f6685d4ff2b7c1ae8f0d15a610da6f5830eb4bdf51c36"
+  },
+  "frozen_sha256": {
+    "forecasts.csv.gz": "172987b34215bf8889f0c49b2de3979499696ca541be5d7a4708104d0e41a8e1",
+    "gene_effects.csv.gz": "5058ad6eeb8e48bd34e17fceccaf0151c47d862e4e9b9dd1bd86c61b3946ee91"
+  }
+}

@@ -14,6 +14,7 @@ DNMT3A signal. Preserve all four K36 forms and charge one SAH per
 step. Supply no new histones or independent methyl donor.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_ehmt1 import HeterodimerWriting
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_k36_cycle import me0
@@ -46,3 +47,14 @@ for partner in (ash, mrg):
         degradation(partner, 0.1 / T, source="Assume 10 T lifetime while free."),
     )
 start: dict[Stock, Quantity] = {ash: 0.5 * U, mrg: 0.5 * U, active: 0 * U}
+
+
+# ASH1L (UniProt Q9NR48, RHEA:60324) supplies the nucleus pool read by AMCAssembly.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ASH1L", ash, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

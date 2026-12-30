@@ -45,10 +45,24 @@ enzyme = cell.stock(cytosol, "active_ttll6", U)
 extended = cell.stock(cytosol, "alpha_tubulin_branch_diglu", U)
 reaction = AlphaExtension(enzyme=enzyme, primer=alpha, neighbor=beta, longer=diglu, extended=extended,
                           glu=glutamate, atp=atp_c, adp=adp_c, pi=phosphate_c)
+# Newly supplied TTLL6 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ttll6
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ttll6_location
+from runs.nuclear_inventory import cell as ttll6_inventory
+from runs.contributions.l09_turnover import Access as ttll6_access
+ttll6_unloaded = ttll6_inventory.stock(ttll6_location, "ttll6_unloaded", U)
+ttll6_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(enzyme, 0.05 * U / T, source="Assume active supply maintains 1 U."),
-    degradation(enzyme, 0.05 / T, source="Borrow TTLL1 turnover."),
+    synthesis(ttll6_unloaded, 0.05 * U / T, source="Assume active supply maintains 1 U."),
+    degradation(ttll6_unloaded, ttll6_retirement, source="Borrow TTLL1 turnover."),
 )
 # Count extended once in alpha sites and twice in incorporated Glu.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, extended: 0 * U}
+start[ttll6_unloaded] = 0 * U
+parts = (*parts,
+    ttll6_access(pool=ttll6_unloaded).named("bl_ttll6_unloaded_access"),
+    ttll6_access(pool=enzyme).named("bl_ttll6_competent_access"),
+)

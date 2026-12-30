@@ -1,0 +1,12 @@
+{
+  "study": "https://doi.org/10.1093/nar/23.13.2488",
+  "section": "Fig 1A/B HeLa S3, 300 nM free base, fresh and two-day-old MEM with 10% q-free horse serum.",
+  "role": "Independent quantitative measurements. Investigator preparing the extraction saw a qualitative direction. The 1994 abstract on related conditions had been consulted in earlier work. Numeric values and outcomes for these experiments were not used to develop or choose the model.",
+  "primary": "late",
+  "oxygen_percent": 21,
+  "condition": "5e5 cells per dish, assume 10 mL and 48 h before dosing. No initial q, Q or modified tRNA. Assume 1 g/L glucose, 2 mM glutamine, no pyruvate. Both arms share 48 h of medium conditioning, arm a receives fresh carbon solutes and b keeps the conditioned medium. The carbon feed leaves the initially absent q/Q alone. The age and residual tRNA at dosing are uncertain. Only the existing respiratory O2 boundary scales to 7%. No extrapolation of the 1% induction program or explicit serum effects.",
+  "measurements": "Compare protein-free extract to free cytosolic amount divided by assumed whole cell volume 2.425 pL. Secondary 0.94 pL cytosol. No adjustment for extraction recovery or extracellular carryover. Use the pool-weighted fraction carrying any Q modification over four tRNA families. Sugar-bearing forms included once. Assume equal accessibility per unmodified molecule in the ex vivo acceptance assay. Report equal-family sensitivity.",
+  "scoring": "MAE in nM and fraction separately across all matched post-addition 21% observations per analyte. Also show each arm, time, 7% oxygen and whole-cell versus cytosol conversion. Use the original dose as a free-q equilibration rival and instant full modification for occupancy. Linearly interpolate inside the saved time grid only. Shared observations are not replicates.",
+  "variants": "Late from the long-incubation dual-route fits. Reference, short-pulse, early and common preparations vary delivery, tRNA capacity and q return. Hold seeding fixed. Other variants change volume (5 or 20 mL), age at dose (24 or 72 h), buffering or assume 60% Q occupancy at seeding.",
+  "sha256": "9f542917b5a73e8f318e5ff261ece3b9e0f829689ad2ebc18c1d3777eb595759"
+}

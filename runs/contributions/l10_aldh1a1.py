@@ -3,6 +3,7 @@ ALDH1A1 and ALDH1A2 at matched BCO1 retinal supply. Follow RAR
 corepressor release and LDH redox input. Preserve a C20 retinoid
 and convert one NAD+ to NADH for each aldehyde oxidized.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l08_hsd17b13 import retinal
@@ -64,9 +65,21 @@ cis13 = cell.stock(cytosol, "13_cis_retinal", U)
 cis13_acid = cell.stock(cytosol, "13_cis_retinoate", U)
 route = RetinalIsomers(enzyme=active, aldehyde=retinal, acid=acid, nad=nad, nadh=nadh,
                        cis=cis, cis_acid=cis_acid, cis13=cis13, cis13_acid=cis13_acid)
+# ALDH1A1 forms a 4-chain enzyme. Mature ALDH1A1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh1a1_assembly = homomer(
+    "ALDH1A1", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P00352 (ALDH1A1), RHEA:16185, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Conditional ALDH1A1 expression pulse only."),
+    synthesis(aldh1a1_assembly.chain, 0 * U / T, source="Conditional ALDH1A1 expression pulse only."),
     degradation(active, 0.05 / T, source="Match ALDH1A2 illustrative 20 T residence."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, cis, cis_acid, cis13, cis13_acid)}
+parts = (*parts, *aldh1a1_assembly.parts)
+start.update(aldh1a1_assembly.start)

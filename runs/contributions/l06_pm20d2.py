@@ -7,7 +7,9 @@ from runs.contributions import l11_carns1 as c
 from runs.contributions.l05_kars1 import lys_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.oligomerization import homomer
+from runs.protein_turnover import degradation
 
 
 class DipeptideRepair(Component):
@@ -41,10 +43,28 @@ class DipeptideRepair(Component):
 
 active = cell.stock(cytosol, "active_pm20d2", U)
 peptide = cell.stock(cytosol, "beta_alanyl_lysine", U)
+# Human PM20D2, UniProtKB Q8IYS1, RHEA:59608.
+# PDB 7YH4 biological assembly 1 is an author-assigned 4-mer.
+# Keep the original delivery route and mature start. Count one competent
+# site per assembled chain. Assembly order and all rate scales are assumed.
+pm20d2_assembly = homomer(
+    "PM20D2", cytosol, active, ((1, 1, 2), (2, 2, 4)), particles=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=2 / U, loss=0.025 / T,
+    source="PDB 7YH4 biological assembly 1 is an author-assigned 4-mer. Precursor turnover is assumed.",
+)
+expression_birth = expression_sources.supply(
+    "PM20D2", pm20d2_assembly.chain, 0.1 * U / T,
+    source='Assume one active unit like CARNS1.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     DipeptideRepair(ligase=c.enzyme, hydrolase=active, beta=c.beta, gaba=c.inside, lysine=lys_c,
                     peptide=peptide, atp=c.atp_c, adp=c.adp_c, pi=c.phosphate_c),
-    synthesis(active, 0.1 * U / T, source="Assume one active unit like CARNS1."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Match CARNS1 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, peptide: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *pm20d2_assembly.parts)
+start.update(pm20d2_assembly.start)

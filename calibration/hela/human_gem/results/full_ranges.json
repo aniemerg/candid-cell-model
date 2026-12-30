@@ -1,0 +1,22 @@
+{
+  "units": "Signed fmol per living cell per hour, positive in the reaction's source direction.",
+  "fixed": "Realized demands and all net intracellular bridges, effective host and kinetic panel decisions, oxygen draw and albumin capture. All substrate and enzyme budgets apply after prior occupancy.",
+  "objective": "Allow up to 101% of the selected gross flux and occupancy cost for full-network reactions at that instant. Chemical intermediates may be shared between clients in this envelope.",
+  "interpretation": "Each endpoint is a different constrained optimum. These are conditional alternatives, not simultaneous choices, confidence intervals or predictions of downstream changes. Near-optimal solutions can include cycles.",
+  "cases": {
+    "fed": {
+      "selected_price": 26.321974722300588,
+      "minimum_joint_price": 22.42017261386302,
+      "permitted_price": 26.585194479523594,
+      "columns": 35787,
+      "fixed_balances": 8351
+    },
+    "depleted": {
+      "selected_price": 7.79367310640785,
+      "minimum_joint_price": 6.32248722756544,
+      "permitted_price": 7.8716098474719285,
+      "columns": 35787,
+      "fixed_balances": 8351
+    }
+  }
+}

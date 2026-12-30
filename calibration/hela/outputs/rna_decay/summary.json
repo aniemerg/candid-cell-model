@@ -1,0 +1,84 @@
+{
+  "source_settings_sha256": "82df0f496d68c8eb2f508955752894acd77b06cf2ebd6ac3ff2ed721dee35872",
+  "target_sha256": "40cf5422ab92cb6950399e47758a640d9b7a28477f9843ff3d61c95aa4b52cb0",
+  "n_target_rows": 9836,
+  "n_forecast": 11739,
+  "n_matched": 8138,
+  "scores": {
+    "raw": {
+      "n": 8138,
+      "mean_abs_log2": 0.3251908592690324,
+      "median_abs_log2": 0.24066698582429874,
+      "median_fold": 1.1815387834131936,
+      "mean_abs_rate_h_inv": 0.038257003739339185,
+      "median_log2_bias": 0.10478299840072744,
+      "spearman": 0.7610353576389987
+    },
+    "median": {
+      "n": 8138,
+      "mean_abs_log2": 0.5172210559185818,
+      "median_abs_log2": 0.3976208332155309,
+      "median_fold": 1.3173336867182301,
+      "mean_abs_rate_h_inv": 0.062387121234734375,
+      "median_log2_bias": 0.26028786861026737,
+      "spearman": null
+    },
+    "family_held_out_shrinkage": {
+      "n": 8138,
+      "mean_abs_log2": 0.3189313974808935,
+      "median_abs_log2": 0.2409335113930941,
+      "median_fold": 1.1817570827610533,
+      "mean_abs_rate_h_inv": 0.03803478093616223,
+      "median_log2_bias": 0.11971822161670048,
+      "spearman": 0.7610051051994603
+    },
+    "target_clone_concordance": {
+      "n": 8138,
+      "mean_abs_log2": 0.1726314894551412,
+      "median_abs_log2": 0.14190119494301903,
+      "median_fold": 1.1033581723736765,
+      "mean_abs_rate_h_inv": 0.02252304483215152,
+      "median_log2_bias": -0.13104327766850862,
+      "spearman": 0.9589882770123997
+    }
+  },
+  "conditional_intrinsic": {
+    "0.00000000": {
+      "raw_mae_h_inv": 0.038257003739339185,
+      "median_mae_h_inv": 0.062387121234734375,
+      "target_floored": 0,
+      "predicted_floored": 0
+    },
+    "0.02809676": {
+      "raw_mae_h_inv": 0.038257003739339185,
+      "median_mae_h_inv": 0.06238712123473438,
+      "target_floored": 0,
+      "predicted_floored": 0
+    },
+    "0.03465736": {
+      "raw_mae_h_inv": 0.038245066828803735,
+      "median_mae_h_inv": 0.06238705763933408,
+      "target_floored": 1,
+      "predicted_floored": 35
+    },
+    "0.02310491": {
+      "raw_mae_h_inv": 0.038257003739339185,
+      "median_mae_h_inv": 0.06238712123473437,
+      "target_floored": 0,
+      "predicted_floored": 0
+    }
+  },
+  "revision": {
+    "method": "Log-rate shrinkage to fixed Arango median; minimize mean absolute log2 error on training genes",
+    "group": "Five folds by SHA256 of symbol stem after removing terminal digits and letters",
+    "lambdas": {
+      "0": 0.86,
+      "1": 0.86,
+      "2": 0.86,
+      "3": 0.86,
+      "4": 0.85
+    },
+    "all_target_fitted_lambda": 0.86,
+    "limitation": "Post-release exploratory within-study family split, not an independent validation. The all-target coefficient is fitted and requires a new study for evaluation."
+  }
+}

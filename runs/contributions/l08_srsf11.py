@@ -55,3 +55,10 @@ parts: tuple[Component, ...] = (choice, supply, loss)
 start: dict[Stock, Quantity] = {
     factor: 1 * U, precursor: 0 * U, engaged: 0 * U, three: 0 * U, four: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_srsf11 = measured_lifetime("SRSF11", factor)
+parts = life_srsf11.renew(parts)
+start.update(life_srsf11.start)

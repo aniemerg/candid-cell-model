@@ -11,6 +11,7 @@ free and occupied sets through each EMG1 release. Existing EMG1
 turnover, basal arrival and nuclear import remain separate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_emg1 import partners
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {nop14: 0 * U, noc4l: 0 * U}
+
+
+# NOP14 (UniProt P78316, GO:0005730) supplies the nucleus pool read by Nop14Supply.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NOP14", nop14, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

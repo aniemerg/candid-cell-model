@@ -10,6 +10,7 @@ RPL8 through both precursor forms and all joint descendants. Each
 mark consumes one oxygen and one 2-oxoglutarate as in RIOX2.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_gtpbp4 as joint, l06_riox2 as cosub
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -60,3 +61,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (protein, plain, enzyme, marked)}
+
+
+# RIOX1 (UniProt Q9H6W3, RHEA:42032) supplies the nucleus pool read by Ul2Assembly.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RIOX1", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

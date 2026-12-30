@@ -4,6 +4,7 @@ Each new state retains two phosphotyrosines and six Ub on one CDH1.
 Alpha, beta and p120 were already released upstream.
 """
 from cellmodel import Component, Quantity, Stock, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_cbll1 import active, stages
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_cdh1_tag import CadherinEntry, CadherinRelease, eps15
@@ -41,3 +42,5 @@ parts: tuple[Component, ...] = (
                released=gdp, phosphate=phosphate_c, delivered=arrived),
 )
 start: dict[Stock, Quantity] = {surface: 0 * U, arrived: 0 * U}
+
+parts = (*parts, *shared_draws(arrived))

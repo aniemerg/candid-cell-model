@@ -96,3 +96,10 @@ parts: tuple[Component, ...] = (
                    available=active, message=myc.message).named("l07_myc_atad2_output"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (atad2, pair, occupied, active)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_atad2 = measured_lifetime("ATAD2", atad2)
+parts = life_atad2.renew(parts)
+start.update(life_atad2.start)

@@ -46,3 +46,10 @@ supply = synthesis(enzyme, 0.1 * U / T, source="Assume balanced cytosolic supply
 loss = degradation(enzyme, 0.1 / T, source="Assumed 10 T mean lifetime.")
 parts: tuple[Component, ...] = (attempt, outcome, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, lesion: 0 * U, intermediate: 0 * U, normal: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_pcmt1 = measured_lifetime("PCMT1", enzyme)
+parts = life_pcmt1.renew(parts)
+start.update(life_pcmt1.start)

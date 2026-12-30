@@ -33,6 +33,7 @@ either resolved state, TAP carriage and the message.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l04_adar2 as export, translation as tr
 from runs.contributions.l01_tnni3 import t as protein
 from runs.contributions.l04_luc7l3 import LucChoice
@@ -104,3 +105,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (*nuclear, *(stock for group in carried.values() for stock in group))
 }
+
+parts = (*parts, *shared_draws(celf3))

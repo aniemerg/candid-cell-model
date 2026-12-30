@@ -28,7 +28,6 @@ ankyrin, plec, flnc = states = tuple(cell.stock(cytosol, key, U) for key in
     ("muscle_ank3_otbd", "ank3_if_plectin", "ank3_flnc_dimer"))
 parts: tuple[Component, ...] = (
     Access(pool=ankyrin).named("ank3_otbd_access"),
-    Access(pool=dimer).named("flnc_dimer_access"),
     OtbdContact(first=ankyrin, second=mobile, pair=plec).named("ank3_plec"),
     OtbdContact(first=ankyrin, second=dimer, pair=flnc).named("ank3_flnc"),
 )

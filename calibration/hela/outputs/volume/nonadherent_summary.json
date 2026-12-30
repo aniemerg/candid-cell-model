@@ -1,0 +1,13 @@
+{
+  "observed_graphical_amplitude": 0.15783410138248843,
+  "published_amplitude": 0.1749,
+  "published_sem": 0.0088,
+  "predicted_amplitude": 0.207,
+  "published_amplitude_difference": 0.03209999999999999,
+  "observed_annotated_peak_min": 54,
+  "predicted_peak_min": 39.0,
+  "peak_time_difference_min": -15.0,
+  "shape_mean_absolute_error": 0.11057755970003147,
+  "origin": "Fig 2B plotted zero; event alignment for prerounded cells uncertain",
+  "interpretation": "Graphical guided extraction, 10 min grid; normalized mean volume includes growth. Same paper, distinct condition, n=14 N=3. Published amplitude already known."
+}

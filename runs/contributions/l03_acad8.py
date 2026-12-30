@@ -4,6 +4,7 @@ belongs to the branched C5 substrate of the isoleucine route.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_hibch import precursor
 from runs.contributions.l10_etf import oxidized, radical
 from runs.contributions.l10_hsd17b10 import echs1
@@ -55,3 +56,5 @@ parts: tuple[Component, ...] = (
 # At fixed isobutyryl input, lowering ETF restricts HIBCH supply.
 # One CoA remains attached through hydration until HIBCH release.
 start: dict[Stock, Quantity] = {active: 1 * U, isobutyryl: 0 * U, methacrylyl: 0 * U}
+
+parts = (*parts, *shared_draws(methacrylyl))

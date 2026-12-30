@@ -16,7 +16,8 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class VacantParticleRecycling(Component):
@@ -55,10 +56,21 @@ vacant = cell.stock(matrix, "vacant_mito_55s", U)
 held = cell.stock(matrix, "gtpbp6_gtp_39s", U)
 route = VacantParticleRecycling(factor=active, monosome=vacant, held=held, small=small,
                                 large=mature_large, gtp=gtp, gdp=gdp, pi=phosphate)
+# GTPBP6 (UniProt O43824, RHEA:19669) supplies the matrix pool read by
+# VacantParticleRecycling.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GTPBP6", active, 0.1 * U / T,
+    source='Assume matrix delivery balances one free unit.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.1 * U / T, source="Assume matrix delivery balances one free unit."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow MTRFR pair lifetime of 10 T."),
 )
 # Vacant plus held plus released 39S counts the original 55S input.
 start: dict[Stock, Quantity] = {active: 1 * U, vacant: 0 * U, held: 0 * U}
+start.update(expression_birth.start)

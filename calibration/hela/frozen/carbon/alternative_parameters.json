@@ -1,0 +1,32 @@
+{
+  "michaelis": {
+    "vmax": 338.8750609326197,
+    "k_hg": 1.8596835235999474,
+    "k_lg": 1.8596835235999474,
+    "hill": 1.0,
+    "lactate_fraction": 0.9351851851851851,
+    "glut1_reference": 100000.0,
+    "ldha_reference": 1000000.0,
+    "lactate_capacity": 847.1876523315493
+  },
+  "history_michaelis": {
+    "vmax": 377.60091065504724,
+    "k_hg": 1.1603273540851562,
+    "k_lg": 5.9815429851238235,
+    "hill": 1.0,
+    "lactate_fraction": 0.9351851851851851,
+    "glut1_reference": 100000.0,
+    "ldha_reference": 1000000.0,
+    "lactate_capacity": 944.0022766376181
+  },
+  "history_hill": {
+    "vmax": 342.11703964594255,
+    "k_hg": 1.0800042814249222,
+    "k_lg": 4.475087296413011,
+    "hill": 1.5756216183804694,
+    "lactate_fraction": 0.9351851851851851,
+    "glut1_reference": 100000.0,
+    "ldha_reference": 1000000.0,
+    "lactate_capacity": 855.2925991148563
+  }
+}

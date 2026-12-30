@@ -12,6 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter,
     reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions import l03_mrps10 as m
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
@@ -84,3 +85,27 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, arginine: 0 * U, free: 1 * U, loaded: 0 * U,
     amp: 0 * U, ppi: 0 * U, extended: 0 * U,
 }
+
+
+# RARS2 (UniProt Q5T160, RHEA:20301) supplies the matrix pool read by ArgCharging.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rars2 = measured_lifetime("RARS2", active)
+parts = life_rars2.renew(parts)
+start.update(life_rars2.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "RARS2", life_rars2.arrival, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ppi).named("bl_l03_rars2_ppi_access"),
+)

@@ -2,11 +2,13 @@
 One GMP yields one IMP and ammonium, oxidizing one NADPH. Compare
 with IMP occupancy disabled to isolate feedback from extra capacity.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_gmpr import gmp, imp, ammonium, nadph, nadp, gtp, xmp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GmprTwo(Component):
@@ -47,9 +49,28 @@ class GmprTwo(Component):
 active = cell.stock(cytosol, "active_gmpr2", U)
 route = GmprTwo(sites=active, substrate=gmp, product=imp, donor=nadph, oxidized=nadp,
                 nitrogen=ammonium, activator=gtp, inhibitor=xmp)
+# GMPR2 forms a 4-chain enzyme. Mature GMPR2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gmpr2_assembly = homomer(
+    "GMPR2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9P2T1 (GMPR2), RHEA:17185. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free GMPR2 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "GMPR2", gmpr2_assembly.chain, 0 * U / T,
+    source='Optional GMPR2 cohort, no expression ratio inferred.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional GMPR2 cohort, no expression ratio inferred."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow illustrative GMPR1 mean lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *gmpr2_assembly.parts)
+start.update(gmpr2_assembly.start)

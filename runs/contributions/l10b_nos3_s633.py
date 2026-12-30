@@ -76,7 +76,7 @@ class Ser633Transfer(Component):
         "no rate or stoichiometry for the transfer. Measured, PMID "
         "9218452 as used in l03_pkig: PKI-gamma inhibits the catalytic "
         "alpha subunit competitively, which is why the free pool this "
-        "reads is the contested one. Borrowed: the 1/(U T) transfer scale "
+        "reads is the contested one. Borrowed: the 1/(U² T) transfer scale "
         "and the two ATP per dimer of the Ser1177 marking in "
         "l10_nos3_s1177, so the two marks are not separated by a fitted "
         "rate, with the kinase retained and the rate linear in ATP as "
@@ -92,7 +92,7 @@ class Ser633Transfer(Component):
     marked: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
-    transfer = parameter(1 / (U * T), nonnegative=True)
+    transfer = parameter(1 / (U * U * T), nonnegative=True)
     removal = parameter(0.1 / T, nonnegative=True)
     mark = cycle(
         rate=transfer * kinase * unmarked * atp,

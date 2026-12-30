@@ -51,3 +51,11 @@ start: dict[Stock, Quantity] = {
     peptide: 0 * U,
     beta: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l05_cndp1_active_access"),
+)

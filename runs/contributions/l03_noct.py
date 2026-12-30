@@ -48,9 +48,23 @@ class MatrixNocturnin(Component):
 
 enzyme = cell.stock(matrix, "active_noct", U)
 reaction = MatrixNocturnin(enzyme=enzyme, oxidized=nadp, reduced=nadph, nad=nad, nadh=nadh, pi=phosphate)
+# Newly supplied NOCT must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_noct
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as noct_location
+from runs.nuclear_inventory import cell as noct_inventory
+from runs.contributions.l09_turnover import Access as noct_access
+noct_unloaded = noct_inventory.stock(noct_location, "noct_unloaded", U)
+noct_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(enzyme, 0.05 * U / T, source="Assume delivery balances 1 U imported enzyme."),
-    degradation(enzyme, 0.05 / T, source="Borrow GLUD1 mean lifetime of 20 T."),
+    synthesis(noct_unloaded, 0.05 * U / T, source="Assume delivery balances 1 U imported enzyme."),
+    degradation(noct_unloaded, noct_retirement, source="Borrow GLUD1 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+start[noct_unloaded] = 0 * U
+parts = (*parts,
+    noct_access(pool=noct_unloaded).named("bl_noct_unloaded_access"),
+    noct_access(pool=enzyme).named("bl_noct_competent_access"),
+)

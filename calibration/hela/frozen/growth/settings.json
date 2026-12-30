@@ -1,0 +1,131 @@
+{
+  "development": {
+    "Expt #1": {
+      "cells": 170,
+      "median_m3_pg": 435.37887563454615,
+      "median_g1_h": 11.0,
+      "median_division_h": 28.0,
+      "mean_division_h": 28.014705882352942,
+      "median_log_mass_slope_h_inv": 0.02835476903716707,
+      "euler_lotka_h_inv": 0.0249750816913364,
+      "inferred_population_doubling_h": 27.753550083497462
+    },
+    "Expt #2": {
+      "cells": 133,
+      "median_m3_pg": 434.3193810046591,
+      "median_g1_h": 9.0,
+      "median_division_h": 22.5,
+      "mean_division_h": 23.225563909774436,
+      "median_log_mass_slope_h_inv": 0.031643314080882966,
+      "euler_lotka_h_inv": 0.03019860211162013,
+      "inferred_population_doubling_h": 22.952955835436796
+    }
+  },
+  "exclusions": [],
+  "inputs": "Mass at age 3 h only",
+  "primary": "allometric",
+  "event_candidate": "size_clock",
+  "event_criterion": "lower equal-study sum of G1/S and division MAE, scored separately",
+  "criterion": "lowest equal-study cell-mean relative mass error, event MAE breaks ties",
+  "boundaries": "Undivided potential dry mass through 72 h; score at observed ages only. Report division timing separately.",
+  "decision": "Each cell contributes its mean error after the start. Include age 14 h separately.",
+  "models": {
+    "no_gain": {
+      "name": "no_gain",
+      "power": 1.0,
+      "k_g1": 0.0,
+      "k_late": 0.0,
+      "g1_h": 9.868000000000002,
+      "late_h": 14.802,
+      "g1_size_h": 0.0,
+      "late_size_h": 0.0
+    },
+    "reference": {
+      "name": "reference",
+      "power": 1.0,
+      "k_g1": 0.028096764513982377,
+      "k_late": 0.028096764513982377,
+      "g1_h": 9.868000000000002,
+      "late_h": 14.802,
+      "g1_size_h": 0.0,
+      "late_size_h": 0.0
+    },
+    "size_clock": {
+      "name": "size_clock",
+      "power": 1.0,
+      "k_g1": 0.028096764513982377,
+      "k_late": 0.028096764513982377,
+      "g1_h": 9.868000000000002,
+      "late_h": 14.802,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    },
+    "timer": {
+      "name": "timer",
+      "power": 1.0,
+      "k_g1": 0.028905424870877862,
+      "k_late": 0.028905424870877862,
+      "g1_h": 10.0,
+      "late_h": 15.0,
+      "g1_size_h": 0.0,
+      "late_size_h": 0.0
+    },
+    "linear": {
+      "name": "linear",
+      "power": 0.0,
+      "k_g1": 0.03464047743033304,
+      "k_late": 0.03464047743033304,
+      "g1_h": 9.711216900426699,
+      "late_h": 15.089779340289018,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    },
+    "exponential": {
+      "name": "exponential",
+      "power": 1.0,
+      "k_g1": 0.028905424870848042,
+      "k_late": 0.028905424870848042,
+      "g1_h": 9.711216900426699,
+      "late_h": 15.089779340289018,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    },
+    "allometric": {
+      "name": "allometric",
+      "power": 0.4882876022991241,
+      "k_g1": 0.03186830753463707,
+      "k_late": 0.03186830753463707,
+      "g1_h": 9.711216900426699,
+      "late_h": 15.089779340289018,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    },
+    "phase_exponential": {
+      "name": "phase_exponential",
+      "power": 1.0,
+      "k_g1": 0.03480414598187045,
+      "k_late": 0.024187663237367485,
+      "g1_h": 9.711216900426699,
+      "late_h": 15.089779340289018,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    },
+    "phase_allometric": {
+      "name": "phase_allometric",
+      "power": 0.617670832335947,
+      "k_g1": 0.03366465479938014,
+      "k_late": 0.028909738358070654,
+      "g1_h": 9.711216900426699,
+      "late_h": 15.089779340289018,
+      "g1_size_h": -6.875265267685845,
+      "late_size_h": -7.265286506900672
+    }
+  },
+  "forecast_sha256": "7ae43c704261d3b935e555eac02cd7381f8ab0e16d9bee1f9faaeddf6855404d",
+  "inputs_sha256": {
+    "anchors.csv": "a05ec2950ed596f10ee9eb5df5924efeafae8dd02ffc062520da8cc27d4b95f7",
+    "development_mass_cells.csv.gz": "c8252abf33dfaf095053387eaa39e31a24411524a71364d447645f16b7766448",
+    "development_mass_trajectories.csv.gz": "b951eee450502cc501b0c876b1792357ca8b9caad597d4cf5702b2233d885c3a"
+  },
+  "runtime_sha256": "8afd54bab8392bac4228a4926d52be4bdcc9dd79e4c259c241fa2fd03d2b4401"
+}

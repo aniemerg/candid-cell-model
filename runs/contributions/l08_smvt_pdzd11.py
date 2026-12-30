@@ -28,6 +28,7 @@ mapping, and PDZD11 also owes copies to its junctional roles.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_pdzd11 import free as adaptor
 from runs.contributions.l08_smvt import carrier
 from runs.expression_inventory import cytosol
@@ -100,3 +101,5 @@ parts: tuple[Component, ...] = (
 # l05_pdzd11, and read cytosolic biotin and mobile ADAM10 together.
 # Implemented without execution; no run has exercised this.
 start: dict[Stock, Quantity] = {internal: 1 * U, held: 0 * U}
+
+parts = (*parts, *shared_draws(internal))

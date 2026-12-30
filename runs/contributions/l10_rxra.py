@@ -6,6 +6,7 @@ UBC9 returns free upon transfer. Editing releases free SUMO1 without
 recharging it. The other consumers share the same initial donor pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l04_rxra import bound
 from runs.contributions.l09_arf import charged, free, released
 from runs.nuclear_inventory import cell, nucleus
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
     degradation(senp6, 0.1 / T, source="Assume nuclear lifetime of 10 T as in l09_arf."),
 )
 start: dict[Stock, Quantity] = {senp6: 1 * U, paused: 0 * U}
+
+
+# SENP6 (UniProt Q9GZR1) supplies the nucleus pool read by RxraPause.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SENP6", senp6, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -5,6 +5,7 @@ AJUBA and PRC2 recruitment. Preserve WT1-driven synthesis. Count
 one phosphate on captured, tagged, processing and peptide units.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_ajuba import factor
 from runs.contributions.l02_frat1 import kinase
 from runs.contributions.l04_elob import ElonginExchange, pair
@@ -62,3 +63,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Borrow ASB9 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# SPSB3 (UniProt Q6PJ21, GO:1990756) supplies the nucleus pool read by ElonginExchange.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SPSB3", adaptor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

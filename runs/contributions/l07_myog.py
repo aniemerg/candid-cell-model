@@ -65,5 +65,5 @@ parts: tuple[Component, ...] = (
     LocalVariant(recruited=recruited, primed=primed, dimer=myod, enzyme=motor,
                  loaded=hira_bound, carrier=hira, atp=atp_c, adp=adp_c, pi=phosphate_c),
     *(RemodelerAccess(pool=s).named(f"myog_access_{i}")
-      for i, s in enumerate((myod, motor, occupied, recruited))),
+      for i, s in enumerate((motor, occupied, recruited), start=1)),
 )

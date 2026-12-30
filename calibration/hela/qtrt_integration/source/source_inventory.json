@@ -1,0 +1,158 @@
+{
+  "boundless_revision": "f714613a2f4d08c0774b0870f6f908d2ee0d08c2",
+  "method": "Pinned git blobs and local source parsed as text. Null is unknown or inapplicable.",
+  "boundless_defaults": {
+    "detailed": [
+      "GMPS"
+    ],
+    "detailed_source": "runs/expression_sources.py#L41",
+    "hepatocyte": [],
+    "hepatocyte_source": "runs/expression_sources.py#L42",
+    "use_length": [],
+    "use_length_source": "runs/elongation_parameters.py#L35",
+    "scale": "assigned",
+    "fallback_source": "runs/expression_sources.py#L244",
+    "completion_source": "runs/elongation_parameters.py#L114",
+    "delivery_speed_source": "runs/expression_sources.py#L103",
+    "message_route_source": "runs/expression_sources.py#L73",
+    "nuclear_locus_source": "runs/transcript_production.py#L40"
+  },
+  "hela_rules": {
+    "length_based_velocity": "self.velocity = config.speed_aa_s * 3600.0 / self.length",
+    "velocity_source": "runs/hela/expression.py#L346",
+    "default_transit": "None",
+    "transit_source": "runs/hela/cell.py#L185",
+    "default_folding_rate_setting": "None",
+    "default_folding_source": "runs/hela/qtrt.py#L33"
+  },
+  "genes": [
+    {
+      "gene": "QTRT1",
+      "boundless": {
+        "locus": {
+          "source": "runs/transcript_parameters.py#L929",
+          "transcript": "NM_031209.3",
+          "span_nt": 11927,
+          "exons": 10,
+          "exonic_nt": 1329,
+          "velocity_kb_min": 1.5,
+          "elongation_stages": 1,
+          "pause_per_T": 1,
+          "processing_mode": "occupied",
+          "processing_per_T": 1,
+          "export_mode": "pair",
+          "passage_per_T": 1,
+          "terminal_nt": 0
+        },
+        "length": {
+          "source": "runs/elongation_parameters.py#L88",
+          "aa": 403,
+          "assigned_speed": "reporter",
+          "accession": "Q9BXR0",
+          "transcript": "NM_031209.3"
+        },
+        "requested_delivery": "folding",
+        "existing_message_requested": true,
+        "request_source": "runs/contributions/l06_queuine.py#L116",
+        "nominal_source": "runs/contributions/l06_queuine.py#L100",
+        "nominal_U_per_T": 0.0075,
+        "selected_supply": "original synthesis",
+        "selected_delivery": "original synthesis",
+        "length_selection_enabled": false,
+        "completion_if_explicit": "1/T",
+        "selected_completion": "none in original synthesis"
+      },
+      "hela": {
+        "frozen_codon_mapping": {
+          "source": "calibration/hela/data/codon_use/counts.csv.gz#L8227",
+          "transcript": "NM_031209.3",
+          "protein": "NP_112486.1",
+          "accession": "Q9BXR0",
+          "mapping": "refseq_exact",
+          "canonical_identity": "yes",
+          "translated_aa": 403,
+          "cds_nt_including_stop": 1212
+        },
+        "span_nt": 11927,
+        "terminal_nt": 0,
+        "span_source": "runs/hela/qtrt_rna.py#L20",
+        "terminal_source": "runs/hela/qtrt_rna.py#L21",
+        "optional_folding_h": 6.0,
+        "delivery_source": "runs/hela/qtrt.py#L20",
+        "immediate_ready_rule": null
+      },
+      "matches": {
+        "boundless_transcript_records": true,
+        "accession_vs_hela": true,
+        "transcript_vs_hela": true,
+        "residues_vs_hela": true,
+        "span_vs_hela": true,
+        "terminal_vs_hela": true
+      }
+    },
+    {
+      "gene": "QTRT2",
+      "boundless": {
+        "locus": {
+          "source": "runs/transcript_parameters.py#L930",
+          "transcript": "NM_024638.4",
+          "span_nt": 31686,
+          "exons": 10,
+          "exonic_nt": 4023,
+          "velocity_kb_min": 1.5,
+          "elongation_stages": 1,
+          "pause_per_T": 1,
+          "processing_mode": "occupied",
+          "processing_per_T": 1,
+          "export_mode": "pair",
+          "passage_per_T": 1,
+          "terminal_nt": 2750
+        },
+        "length": {
+          "source": "runs/elongation_parameters.py#L89",
+          "aa": 415,
+          "assigned_speed": "reporter",
+          "accession": "Q9H974",
+          "transcript": "NM_024638.4"
+        },
+        "requested_delivery": "rapid",
+        "existing_message_requested": true,
+        "request_source": "runs/contributions/l06_queuine.py#L127",
+        "nominal_source": "runs/contributions/l06_queuine.py#L100",
+        "nominal_U_per_T": 0.0075,
+        "selected_supply": "original synthesis",
+        "selected_delivery": "original synthesis",
+        "length_selection_enabled": false,
+        "completion_if_explicit": "1/T",
+        "selected_completion": "none in original synthesis"
+      },
+      "hela": {
+        "frozen_codon_mapping": {
+          "source": "calibration/hela/data/codon_use/counts.csv.gz#L8743",
+          "transcript": "NM_024638.4",
+          "protein": "NP_078914.1",
+          "accession": "Q9H974",
+          "mapping": "refseq_exact",
+          "canonical_identity": "yes",
+          "translated_aa": 415,
+          "cds_nt_including_stop": 1248
+        },
+        "span_nt": 31686,
+        "terminal_nt": 2750,
+        "span_source": "runs/hela/qtrt_rna.py#L20",
+        "terminal_source": "runs/hela/qtrt_rna.py#L21",
+        "optional_folding_h": null,
+        "delivery_source": "runs/hela/cell.py#L1021",
+        "immediate_ready_rule": "expr.complete_h[I['QTRT2']] / self.context.copies_per_u"
+      },
+      "matches": {
+        "boundless_transcript_records": true,
+        "accession_vs_hela": true,
+        "transcript_vs_hela": true,
+        "residues_vs_hela": true,
+        "span_vs_hela": true,
+        "terminal_vs_hela": true
+      }
+    }
+  ]
+}

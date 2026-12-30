@@ -40,3 +40,10 @@ supply = synthesis(carrier, 0.05 * U / T, source="Assume steady insertion balanc
 loss = degradation(carrier, 0.05 / T, source="Borrow SLC35A1 mean lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {carrier: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_slc35b2 = measured_lifetime("SLC35B2", carrier)
+parts = life_slc35b2.renew(parts)
+start.update(life_slc35b2.start)

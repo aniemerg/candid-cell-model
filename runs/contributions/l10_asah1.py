@@ -79,13 +79,17 @@ laurate = cell.stock(lysosome, "laurate", U)
 base = cell.stock(lysosome, "sphingosine", U)
 bath = cell.stock(cytosol, "outside_laurate", U)
 psychosine = cell.stock(lysosome, "galactosylsphingosine", U)
+# For the prior buffered delivery experiment, substitute this supply
+# for l09_mitf_asah1.translation. The shared cell uses that translation.
+buffered_supply = synthesis(
+    active, 0.05 * U / T, source="Steady mature supply at assumed unit abundance.",
+)
 parts: tuple[Component, ...] = (
     Access(pool=galcer).named("lysosomal_galcer_access"),
     GalactosylBaseSalvage(enzyme=galc, substrate=psychosine, sugar=sugar, base=base),
     AcidCeramidase(active=active, mixed=lipid, defined=c12, acids=acids, laurate=laurate,
                    glycolipid=galcer, lyso=psychosine,
                    base=base, available=accessible, traffic=capacity, bath=bath),
-    synthesis(active, 0.05 * U / T, source="Steady mature supply at assumed unit abundance."),
     degradation(active, 0.05 / T, source="Match GALC illustrative lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, c12: 0 * U, acids: 0 * U,

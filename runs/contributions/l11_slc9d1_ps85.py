@@ -62,6 +62,7 @@ Evidence, units and context (U is the model's unit amount, T its unit time):
     The entry's disease note is not modeled and no variant is represented.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l04_clk2 import inactive as cytosolic_akt1
 from runs.contributions.l06_igf1r import active as receptor
 from runs.contributions.l09_turnover import Access
@@ -138,3 +139,5 @@ parts: tuple[Component, ...] = (
 # The carrier starts bare at its assumed steady state, so the marked form
 # and every AKT1 delivery depend on active IGF1 receptor being supplied.
 start: dict[Stock, Quantity] = {bare: 1 * U, marked: 0 * U, occupied: 0 * U}
+
+parts = (*parts, *shared_draws(marked))

@@ -56,3 +56,10 @@ parts: tuple[Component, ...] = (
 )
 # Add GDP-loaded Rab explicitly. Active + inactive stays equal to that pulse.
 start: dict[Stock, Quantity] = {gap: 1 * U, gef: 1 * U, inactive: 0 * U, active: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_tbc1d10b = measured_lifetime("TBC1D10B", gap)
+parts = life_tbc1d10b.renew(parts)
+start.update(life_tbc1d10b.start)

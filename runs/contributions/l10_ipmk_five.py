@@ -50,10 +50,24 @@ class SolubleInositolRoute(Component):
 
 active = cell.stock(cytosol, "active_ipmk", U)
 alternative = cell.stock(cytosol, "inositol_1456_tetrakisphosphate", U)
+# Newly supplied IPMK must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ipmk
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ipmk_location
+from runs.nuclear_inventory import cell as ipmk_inventory
+from runs.contributions.l09_turnover import Access as ipmk_access
+ipmk_unloaded = ipmk_inventory.stock(ipmk_location, "ipmk_unloaded", U)
+ipmk_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     SolubleInositolRoute(phosphatase=protein, protected=marked, kinase=active, signal=ip3,
                          alternative=alternative, product=five, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    synthesis(active, 0.01 * U / T, source="Assume 0.1 U soluble sites separate from nuclear IPMK."),
-    degradation(active, 0.1 / T, source="Borrow ITPK1 mean lifetime 10 T."),
+    synthesis(ipmk_unloaded, 0.01 * U / T, source="Assume 0.1 U soluble sites separate from nuclear IPMK."),
+    degradation(ipmk_unloaded, ipmk_retirement, source="Borrow ITPK1 mean lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U, alternative: 0 * U}
+start[ipmk_unloaded] = 0 * U
+parts = (*parts,
+    ipmk_access(pool=ipmk_unloaded).named("bl_ipmk_unloaded_access"),
+    ipmk_access(pool=active).named("bl_ipmk_competent_access"),
+)

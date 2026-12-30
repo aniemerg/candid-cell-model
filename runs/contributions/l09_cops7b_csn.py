@@ -49,6 +49,7 @@ pulse varies against COPS7A. Implemented, not executed. Illustrative, not a
 prediction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_ston2_csn import csn
 from runs.expression_inventory import cytosol
@@ -95,3 +96,5 @@ parts: tuple[Component, ...] = (
 # One core plus one paralog in each assembled set. Cores are illustrative at
 # 0.5 U, as for the other assembled cohorts; see the note on copy numbers.
 start: dict[Stock, Quantity] = {core: 0.5 * U, cops7b: 0 * U, cops7a: 0 * U, variant1: 0 * U}
+
+parts = (*parts, *shared_draws(cops7b, cops7a))

@@ -57,6 +57,7 @@ Compare MXD4 supply present and stopped at matched free MLXIPL for
 MXD4:MLX, mlx_gamma_chrebp, the tandem unit pool and SLC2A5 message.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l04_mlx import mlx
 from runs.contributions.l05_cap import CapPartner
 from runs.nuclear_inventory import cell, nucleus
@@ -82,3 +83,5 @@ parts: tuple[Component, ...] = (
                association=1 / (U * T)).named("l04b_mxd4_mlx_pairing"),
 )
 start: dict[Stock, Quantity] = {mxd4: 0 * U, pair: 0 * U}
+
+parts = (*parts, *shared_draws(mxd4))

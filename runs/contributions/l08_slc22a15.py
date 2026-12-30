@@ -55,3 +55,11 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T average residence as for MCT1."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bath: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=bath).named("bl_l08_slc22a15_bath_access"),
+)

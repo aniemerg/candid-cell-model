@@ -1,7 +1,6 @@
 """Finite illustrative DAB2 supply, initially all cytosolic."""
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -32,6 +31,5 @@ parts: tuple[Component, ...] = (
     # l06_cubam and l08_cubam_apoa1, PRL in l12_prl and the rest --
     # and it had no allocation at all, so withdrawals were unbounded.
     # Its one policy belongs here with the declaration.
-    Access(pool=pit).named("dab2_pit_associated_access"),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, pit: 0 * U}

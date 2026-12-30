@@ -59,6 +59,6 @@ parts: tuple[Component, ...] = (
     NosPair(chain=loaded, pair=active, off=0.1 / T),
     EndothelialSynthase(enzyme=active, ca=nos.calcium, arg=nos.arginine, cit=nos.citrulline,
                         reduced=nos.nadph, oxidized=nos.nadp, o2=nos.oxygen, product=nos.nitric_oxide),
-    *(RemodelerAccess(pool=s).named(f"nos3_access_{i}") for i, s in enumerate((chain, loaded, bh4))),
+    *(RemodelerAccess(pool=s).named(f"nos3_access_{i}") for i, s in enumerate((chain, loaded))),
 )
 start: dict[Stock, Quantity] = {**{s: 0 * U for s in (*states, factor, bound)}, site: 0.001 * U}

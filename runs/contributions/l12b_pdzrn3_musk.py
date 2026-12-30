@@ -54,7 +54,7 @@ Units and provenance. Measured: the MuSK contact, the ubiquitination,
 the requirement for the ligase domain, the accelerated endocytosis and
 the fall in surface MuSK, and the AChR clustering and junction
 phenotypes (PMID 17576800). Borrowed: the 1/(U T) association and
-0.5/T release and the 1/(U^2 T) lumped ubiquitination and uptake of
+0.5/T release and the 1/(U T) lumped ubiquitination and uptake of
 the l09_pdzrn3 FZD4 sorting step, reused so the ligase acts at one
 scale on both substrates and a revision there reaches both; two uses
 per T for a shared pool from l09_turnover; the allocation of surface
@@ -87,7 +87,7 @@ class MuskSorting(Component):
         "ubiquitination that needs the ligase domain, and loss of "
         "surface receptor through faster endocytosis, with no rate or "
         "affinity. Reuse the l09_pdzrn3 FZD4 sorting scales: 1/(U T) "
-        "association, 0.5/T release and 1/(U^2 T) for one package "
+        "association, 0.5/T release and 1/(U T) for one package "
         "committed and uptake together. Unlike that route there is no "
         "scaffold between ligase and receptor, which is what the "
         "direct contact requires. One ligase and one donor package per "
@@ -103,7 +103,7 @@ class MuskSorting(Component):
     internal: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     off = parameter(0.5 / T, nonnegative=True)
-    transfer = parameter(1 / (U * U * T), nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
     dock = cycle(rate=association * receptor * enzyme,
                  per_cycle=[move(1, receptor, docked), spend(1, enzyme)])
     release = cycle(rate=off * docked,

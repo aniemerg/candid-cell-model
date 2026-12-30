@@ -1,0 +1,7 @@
+gene,group_id,time_h,raw_H_over_M,ratio_count,labeled_fraction
+QTRT2,2290,0.5,,0,
+QTRT2,2290,4,,0,
+QTRT2,2290,7,,0,
+QTRT2,2290,11,,0,
+QTRT2,2290,27,,1,
+QTRT2,2290,48,,1,

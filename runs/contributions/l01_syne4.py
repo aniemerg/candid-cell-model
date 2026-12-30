@@ -6,7 +6,6 @@ and three zinc ions (R03 Identifiers). No exchange with SUN1-SYNE3.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l10_exchange import atp_c, adp_c
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -49,6 +48,6 @@ loss = degradation(mobile, 0.01 / T, source="Assume 100 T free lifetime and prot
 # Several routes spend mobile kinesin-1: nesprin-4 coupling here,
 # the Miro1 and Miro2 runs and the TRAK1 route in l02_rhot2_trak1.
 parts: tuple[Component, ...] = (
-    coupling, supply, loss, Access(pool=mobile).named("mobile_kinesin1_access"),
+    coupling, supply, loss,  # NesprinMotor owns the mobile motor ceiling.
 )
 start: dict[Stock, Quantity] = {nodes: 0 * U, mobile: 1 * U, occupied: 0 * U}

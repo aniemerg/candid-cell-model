@@ -5,6 +5,7 @@ Committed ribosomes finish on the existing l05_cap translation route.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
+from runs import delivery_sources
 from runs.contributions import l05_cap as cap
 from runs.contributions.l05_eif4a import active
 from runs.contributions.l05_eif3e import assembled as eif3
@@ -170,3 +171,19 @@ eif1_message = cell.stock(cytosol, "eif1_mrna", U)
 eif1_engaged = cell.stock(cytosol, "eif1_ribosomes", U)
 parts += (Eif1Feedback(factor=eif1, message=eif1_message, ribosome=free, engaged=eif1_engaged),)
 start.update({eif1_message: 0.1 * U, eif1_engaged: 0 * U})
+
+
+# Human P47813, PDB 7QP6 and PMID 35732735. Supply a recruitable cytosolic EIF1AX chain
+# distinct from eIF1. The 40S retains eIF1A through joining. The GTPase and its recycling
+# remain separate.
+# Select EIF1AX in expression_sources.DETAILED for one translated chain per completion and a
+# mean 144/400 T wait from the reviewed human UniProtKB chain length. Baseline synthesis
+# otherwise stays in place. Assume one 1/T folding step. Start with the target mRNA amount.
+# Optional HEPATOCYTE weighting uses Human Protein Atlas hepatocyte RNA, ENSG00000173674 at
+# 216.8 nCPM. This relative input does not measure free factor abundance or its lifetime.
+expression_birth = delivery_sources.replace_supply(
+    parts, "EIF1AX", eif1a, location="cytosol", route="fold",
+    resident=True, residues=144, ncpm=216.8, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

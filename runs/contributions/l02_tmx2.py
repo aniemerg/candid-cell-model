@@ -38,3 +38,10 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Assume 20 T free lifetime without calibrating T to liver hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_tmx2 = measured_lifetime("TMX2", free)
+parts = life_tmx2.renew(parts)
+start.update(life_tmx2.start)

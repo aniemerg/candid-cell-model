@@ -57,3 +57,11 @@ parts: tuple[Component, ...] = (
 # Each CoA restored for PDC costs two ATP, leaving one ADP,
 # one PPi and one adenylate in CoA. The NUDT8 PAP remains.
 start: dict[Stock, Quantity] = {active: 0 * U, precursor: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=precursor).named("bl_l03_coasy_precursor_access"),
+)

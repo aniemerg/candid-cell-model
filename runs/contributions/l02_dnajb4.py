@@ -50,3 +50,10 @@ parts: tuple[Component, ...] = (
 # With fixed Hikeshi vary free helper. Compare DNAJB1 engagement.
 # Both engaged pools retain three HSF1 and one ATP per HSPA8.
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dnajb4 = measured_lifetime("DNAJB4", free)
+parts = life_dnajb4.renew(parts)
+start.update(life_dnajb4.start)

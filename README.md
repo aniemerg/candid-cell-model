@@ -1,6 +1,24 @@
 # A model of the human cell
 
-An open attempt to put a whole human cell into one model that a computer can read and, in time, run.
+An open attempt to put a whole human cell into one runnable model.
+
+## Run the combined HeLa cell
+
+After `uv sync`, run the following command from this checkout.
+
+```sh
+./scripts/run-unified
+```
+
+The [combined cell](calibration/hela/unified/README.md) ran a 16-hour pulse with 6,036 named proteins on one clock. The command prints a new output directory containing the trajectory, shared stocks, protein cohorts and scenario. The separate [full catalogue run](calibration/hela/unified/inventory/donor_run.json) exercised all 11,207 enabled contribution files in illustrative units.
+
+## Human-GEM nutrient supply
+
+The [Human-GEM study](calibration/hela/human_gem/README.md) includes the full metabolic network, the feeding and withdrawal experiments, and saved results. Its [resource adapter](runs/hela_gem/README.md) uses the shared HeLa cell. Run it from the repository root with `PYTHONPATH=src:. python -B -m runs.hela_gem --output /tmp/hela-gem-example` in the study environment.
+
+The unified pulse and the Human-GEM study are separate configurations. The saved trajectories come from their respective pre-merge runs.
+
+## Earlier project coverage
 
 <!-- progress -->
 ![7,063 of 20,414 human proteins have a place in the model](docs/progress.svg)
@@ -10,6 +28,10 @@ An open attempt to put a whole human cell into one model that a computer can rea
 
 The bar counts the human proteins that have an amount of their own in the model. It measures coverage, not accuracy, and a finished cell would need far more than a full bar. [How it is counted](docs/cell.md#the-progress-count).
 
+## Run the HeLa experiments
+
+This branch includes a [reduced HeLa model](runs/hela/README.md), [calibration results](calibration/hela/README.md) and an [offline scorecard](calibration/hela/scorecard/index.html). Open the local HTML file to compare measured and simulated values, inspect residuals or export individual series. The experiments use selected SC03 stocks in physical time. The catalogue figures below describe the wider project.
+
 ## What is in the model
 
 Each contribution describes one mechanism: an enzyme acting on its substrate, a complex forming, a cargo moving between compartments, a gene being switched on. All of them draw on one shared inventory. When one mechanism uses up ATP, a receptor or a free binding partner, less is left for the others.
@@ -18,11 +40,11 @@ The contributions cover metabolism, transcription and RNA processing, translatio
 
 ## Where it stands
 
-The project is **accumulating biology**. The priority is to give more of the cell a place in the model. Making all of it run together comes later.
+The project is **accumulating biology**. The earlier coverage graphic counts declared proteins. The [current inventory](calibration/hela/unified/README.md) distinguishes assembly, rate evaluation and activity.
 
-- **The whole cell does not run yet.** Small parts do. The full set of contributions does not currently assemble, and an earlier version that did was run for only a single short step.
-- **Most rates are assumed.** Amounts and times are in arbitrary units. The model can express which way an effect goes, and it does not predict sizes or timing.
-- **Most contributions were written by AI agents** from public databases and papers. They cite their sources, but they have not been independently checked, and most have never been run.
+- **Both scenarios run.** The full catalogue advances in illustrative units. The HeLa model integrates the compatible, physically mapped mechanisms in hours.
+- **Many rates are assumed.** HeLa trajectories are conditional simulations. Several observations remain unexplained.
+- **Most contributions were written by AI agents** using public databases and papers. Execution alone does not establish biological accuracy.
 
 Nothing here should be used for medical decisions.
 

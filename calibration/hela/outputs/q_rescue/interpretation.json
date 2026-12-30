@@ -1,0 +1,7 @@
+{
+  "source": "https://doi.org/10.1093/nar/23.13.2488",
+  "role": "Same-study quantitative challenge. Qualitative loss and reactivation by TPA known. No Fig. 2 values or bar ordering by height used.",
+  "dose": "HeLa S3 at 7% oxygen, day-2 medium feed and day-4 q dose. No pretreatment arms. Use the Fig. 2 caption (150 nM at 8 h). Methods instead give 300 nM at 24 h. The latter overlaps the Fig. 1 calibration.",
+  "assay_sha256": "07c2aa8a916c8dec9e26c80d1a6352b4e8faa275506a884e3ec84323b21def9d",
+  "limit": "Reading ranges add for contrasts. The published SEMs apply to the original bars only. Restoring the effective activity of fresh cultures is the same intervention for all four arms in the primary model, so differential agonist effects are outside its scope. Neither TPA action nor phosphorylation is measured by the model. Activity-only fitting still misses the free pool in Fig. 1 and is conditional on an uncertain amount-to-volume conversion."
+}

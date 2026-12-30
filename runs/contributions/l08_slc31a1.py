@@ -86,7 +86,7 @@ class CopperUptake(Component):
     carrier: Stock = reads_amount(U)
     bath: Stock = reads_amount(U)
     delivered: Stock = reads_amount(U)
-    turnover = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
     half = parameter(0.005 * U, nonnegative=True)
     import_ = cycle(rate=turnover * carrier * bath / (bath + half),
                     per_cycle=[move(1, bath, delivered)], publish_extent=True)

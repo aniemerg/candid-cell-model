@@ -34,9 +34,22 @@ class GlucosePhosphomutation(Component):
 
 active = cell.stock(cytosol, "active_pgm1", U)
 shift = GlucosePhosphomutation(enzyme=active, one=g1p, six=g6p)
+# Newly supplied PGM1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pgm1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pgm1_location
+from runs.nuclear_inventory import cell as pgm1_inventory
+from runs.contributions.l09_turnover import Access as pgm1_access
+pgm1_unloaded = pgm1_inventory.stock(pgm1_location, "pgm1_unloaded", U)
+pgm1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     shift,
-    synthesis(active, 0.05 * U / T, source="Assume balanced delivery of 1 U primed enzyme."),
-    degradation(active, 0.05 / T, source="Borrow PGM2 active lifetime of 20 T."),
+    synthesis(pgm1_unloaded, 0.05 * U / T, source="Assume balanced delivery of 1 U primed enzyme."),
+    degradation(pgm1_unloaded, pgm1_retirement, source="Borrow PGM2 active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start[pgm1_unloaded] = 0 * U
+parts = (*parts,
+    pgm1_access(pool=pgm1_unloaded).named("bl_pgm1_unloaded_access"),
+)

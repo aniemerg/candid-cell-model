@@ -1,0 +1,11 @@
+genotype,dose_nm,nominal_Q_pmol,visible_pmol,marker_count,unassigned_difference_pmol,medium_Q_fraction,apparent_integrated_capacity_pmol,keys
+SLC35F2_KO,5,10,8.929,1,1.071,0.8929,40.49267889,medium_Q_pmol
+SLC35F2_KO,10,20,21.76568,2,-1.76568,1.0875,,medium_Q_pmol|cytosol_Q_pmol
+SLC35F2_KO,25,50,46.29163,2,3.70837,0.9254,30.71016247,medium_Q_pmol|cytosol_Q_pmol
+SLC35F2_KO,100,200,209.70634,3,-9.70634,1.048,,medium_Q_pmol|cytosol_Q_pmol|cytosol_q_pmol
+SLC35F2_KO,250,500,436.08898,3,63.91102,0.8718,111.8439432,medium_Q_pmol|cytosol_Q_pmol|cytosol_q_pmol
+WT,5,10,1.55241,3,8.44759,0.1454,679.5828164,medium_Q_pmol|cytosol_q_pmol|cytosol_Q_pmol
+WT,10,20,3.52083,4,16.47917,0.16525,643.1979385,medium_Q_pmol|cytosol_q_pmol|cytosol_Q_pmol|cytosol_Q5MP_pmol
+WT,25,50,25.977,5,24.023,0.1882,621.837018,medium_Q_pmol|medium_q_pmol|cytosol_q_pmol|cytosol_Q_pmol|cytosol_Q5MP_pmol
+WT,100,200,190.408,5,9.592,0.506,335.8640762,medium_Q_pmol|medium_q_pmol|cytosol_q_pmol|cytosol_Q_pmol|cytosol_Q5MP_pmol
+WT,250,500,465.721,5,34.279,0.6082,368.9435233,medium_Q_pmol|medium_q_pmol|cytosol_q_pmol|cytosol_Q_pmol|cytosol_Q5MP_pmol

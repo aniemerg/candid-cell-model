@@ -8,6 +8,7 @@ Vary the imported cohort at matched MTO1 input. Net DHF reduction
 restores one THF for SHMT2 and oxidizes one NADPH per turnover.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_mto1 import dhf
 from runs.contributions.l03_p5cs import nadp, nadph
@@ -40,23 +41,48 @@ class MitochondrialDHFR(Component):
     # first reduction only, assuming equal dilute scaling. Matrix
     # transport and the absolute mitochondrial rate are unknown.
     relative = parameter(1 / 1300, nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # Apply identical attenuation to the two directions of a reversible step.
+    # DHFR P00374, human apparent Km 2.7 uM for dihydrofolate, PMID 15039552, 19196009, 21876184.
+    # Assume 10 micromolar per U for dihydrofolate. Retain the original low-substrate slope.
+    apparent_dhfr_di = parameter(0.27 * U, within=(1e-8, 100000))
+    # DHFR P00374, human apparent Km 4 uM for NADPH, PMID 15039552, 19196009, 21876184.
+    # Assume 100 micromolar per U for nadph. Retain the original low-substrate slope.
+    apparent_dhfr_reduced = parameter(0.04 * U, within=(1e-8, 100000))
     first = cycle(rate=k * relative * enzyme * folate * reduced,
                   per_cycle=[move(1, folate, di), move(1, reduced, oxidized)], publish_extent=True)
-    recover = cycle(rate=k * enzyme * di * reduced,
+    recover = cycle(rate=(k * enzyme * di * reduced)
+                 * apparent_dhfr_di / (apparent_dhfr_di + di)
+                 * apparent_dhfr_reduced / (apparent_dhfr_reduced + reduced),
                     per_cycle=[move(1, di, tetra), move(1, reduced, oxidized)], publish_extent=True)
-    reverse = cycle(rate=k * ratio * enzyme * tetra * oxidized,
+    reverse = cycle(rate=(k * ratio * enzyme * tetra * oxidized)
+                 * apparent_dhfr_di / (apparent_dhfr_di + di)
+                 * apparent_dhfr_reduced / (apparent_dhfr_reduced + reduced),
                     per_cycle=[move(1, tetra, di), move(1, oxidized, reduced)], publish_extent=True)
 
 
 active = cell.stock(matrix, "active_dhfr", U)
 folate = cell.stock(matrix, "folic_acid", U)
 route = MitochondrialDHFR(enzyme=active, folate=folate, di=dhf, tetra=thf, reduced=nadph, oxidized=nadp)
+# DHFR forms a 2-chain enzyme. Mature DHFR counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dhfr_assembly = homomer(
+    "DHFR", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P00374 (DHFR), RHEA:15009. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=dhf).named("matrix_dhf_access"),
-    synthesis(active, 0 * U / T, source="Follow a finite imported cohort only."),
+    synthesis(dhfr_assembly.chain, 0 * U / T, source="Follow a finite imported cohort only."),
     degradation(active, 0.05 / T, source="Borrow cytosolic illustrative 20 T lifetime."),
 )
 # Compare equal local folate versus DHF pulses with imported DHFR.
 # A completed folate-to-THF passage costs two NADPH. Interception
 # by FPGS after one reduction retains the DHF backbone in longer tails.
 start: dict[Stock, Quantity] = {active: 0 * U, folate: 0 * U}
+parts = (*parts, *dhfr_assembly.parts)
+start.update(dhfr_assembly.start)

@@ -83,3 +83,10 @@ start: dict[Stock, Quantity] = {
     carrier: 1 * U, outside: 0 * U, inside: 0 * U, amd1: 0 * U,
     srm: 1 * U, dc_sam: 0 * U, spermidine: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_srm = measured_lifetime("SRM", srm)
+parts = life_srm.renew(parts)
+start.update(life_srm.start)

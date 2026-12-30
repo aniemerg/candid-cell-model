@@ -55,7 +55,7 @@ Measured, borrowed, assumed
 - Measured: that copine membrane association is calcium-dependent and C2
   domain mediated, and that CPNE3 associates with the membrane in a
   calcium-dependent way (PMID 20010870).
-- Borrowed: the 1/(U^2 T) encounter scale this cell uses for a two-partner
+- Borrowed: the 1/(U T) encounter scale this cell uses for a two-partner
   association, as in l05_orp6's own contact exchange, with one linear
   calcium factor against a 1 U reference so the rate stays in U/T.
 - Assumed: one PS equivalent per copine, where the two C2 domains could
@@ -100,7 +100,7 @@ class CopineLipidBinding(Component):
         "Reactome R-HSA-5333678: the copine C2 domains bind acidic "
         "phospholipid in a calcium-dependent way and the protein is carried "
         "through, not consumed. Calcium read and retained, one PS "
-        "equivalent per copine. Borrow the 1/(U^2 T) two-partner encounter "
+        "equivalent per copine. Borrow the 1/(U T) two-partner encounter "
         "scale of l05_orp6 with a linear calcium factor against a 1 U "
         "reference; no calcium midpoint or Kd is available, so the "
         "dependence is unsaturated and replaceable. Release at 0.5/T is "
@@ -111,7 +111,7 @@ class CopineLipidBinding(Component):
     dimer: Stock = reads_amount(U)
     lipid: Stock = reads_amount(U)
     bound: Stock = reads_amount(U)
-    encounter = parameter(1 / (U * U * T), nonnegative=True)
+    encounter = parameter(1 / (U * T), nonnegative=True)
     release_rate = parameter(0.5 / T, nonnegative=True)
     engage = cycle(
         rate=encounter * dimer * lipid * ca / (1 * U),

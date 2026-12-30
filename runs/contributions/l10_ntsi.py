@@ -38,3 +38,11 @@ parts: tuple[Component, ...] = (
     IntestinalIsomaltase(enzyme=surface, maltose=chains["s2"], isomaltose=iso, product=glucose),
 )
 start: dict[Stock, Quantity] = {iso: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=iso).named("bl_l10_ntsi_iso_access"),
+)

@@ -1,0 +1,4 @@
+source,cell,initial_glucose_mM,history_h,glycogen_nmol_glucose_equiv_per_mg_protein,sd,n
+Marin-Hernandez_2014_Table4,HeLa,25,24,72,45,5
+Marin-Hernandez_2014_Table4,HeLa,5,24,22,2,3
+Marin-Hernandez_2014_Table4,HeLa,2.5,24,14,8,5

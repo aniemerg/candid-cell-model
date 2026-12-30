@@ -43,9 +43,23 @@ class NitrogenCapture(Component):
 active = cell.stock(cytosol, "active_glul_sites", U)
 reaction = NitrogenCapture(sites=active, glu=glutamate, nitrogen=ammonium, gln=glutamine,
                            atp=atp_c, adp=adp_c, pi=phosphate_c)
+# Newly supplied GLUL must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_glul
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as glul_location
+from runs.nuclear_inventory import cell as glul_inventory
+from runs.contributions.l09_turnover import Access as glul_access
+glul_unloaded = glul_inventory.stock(glul_location, "glul_unloaded", U)
+glul_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(glul_unloaded, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(glul_unloaded, glul_retirement, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start[glul_unloaded] = 0 * U
+parts = (*parts,
+    glul_access(pool=glul_unloaded).named("bl_glul_unloaded_access"),
+    glul_access(pool=active).named("bl_glul_competent_access"),
+)

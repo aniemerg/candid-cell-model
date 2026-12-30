@@ -36,9 +36,23 @@ class ThrRemoval(Component):
 
 active = cell.stock(cytosol, "active_ppm1d", U)
 remaining = cell.stock(cytosol, "p38_phosphotyrosine_only", U)
+# Newly supplied PPM1D must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ppm1d
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ppm1d_location
+from runs.nuclear_inventory import cell as ppm1d_inventory
+from runs.contributions.l09_turnover import Access as ppm1d_access
+ppm1d_unloaded = ppm1d_inventory.stock(ppm1d_location, "ppm1d_unloaded", U)
+ppm1d_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     ThrRemoval(enzyme=active, kinase=p38, remaining=remaining, pi=phosphate_c),
-    synthesis(active, 0 * U / T, source="Optional cytosolic PPM1D pulse."),
-    degradation(active, 0.1 / T, source="Assume lifetime 10 T as for p38."),
+    synthesis(ppm1d_unloaded, 0 * U / T, source="Optional cytosolic PPM1D pulse."),
+    degradation(ppm1d_unloaded, ppm1d_retirement, source="Assume lifetime 10 T as for p38."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, remaining: 0 * U}
+start[ppm1d_unloaded] = 0 * U
+parts = (*parts,
+    ppm1d_access(pool=ppm1d_unloaded).named("bl_ppm1d_unloaded_access"),
+    ppm1d_access(pool=active).named("bl_ppm1d_competent_access"),
+)

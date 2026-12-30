@@ -17,6 +17,7 @@ per completed GNL3L step is synthetic, with phosphate implicit. GTPBP4
 hydrolysis remains a separate event. Inputs come from joint assembly.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import l06_gtpbp4 as late, l10_cyclase as donor
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -60,3 +61,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assumed 10 T lifetime for mobile GNL3L."),
 )
 start: dict[Stock, Quantity] = {active: 0.25 * U, bound: 0 * U}
+
+
+# GNL3L (UniProt Q9NVN8) supplies the nucleus pool read by Gnl3lProcessing.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GNL3L", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

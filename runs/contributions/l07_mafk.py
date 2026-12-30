@@ -30,7 +30,6 @@ parts: tuple[Component, ...] = (
     MafPair(chain=mafk, dimer=pair),
     NqoSite(free=pair, vacant=site, bound=blocked, opened=ac.opened,
             closed=ac.closed).named("nqo1_mafk_repression"),
-    *(RemodelerAccess(pool=s).named("mafk_partition_" + label)
-      for label, s in (("monomer", mafk), ("dimer", pair), ("site", site))),
+    RemodelerAccess(pool=pair).named("mafk_partition_dimer"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, blocked: 0 * U}

@@ -31,9 +31,23 @@ class PyrophosphateHydrolysis(Component):
 
 active = cell.stock(cytosol, "active_ppa1_sites", U)
 reaction = PyrophosphateHydrolysis(sites=active, substrate=ppi, product=phosphate_c)
+# Newly supplied PPA1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ppa1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ppa1_location
+from runs.nuclear_inventory import cell as ppa1_inventory
+from runs.contributions.l09_turnover import Access as ppa1_access
+ppa1_unloaded = ppa1_inventory.stock(ppa1_location, "ppa1_unloaded", U)
+ppa1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced site replacement at 1 U."),
-    degradation(active, 0.1 / T, source="Assume 10 T lifetime, slower than PPi processing."),
+    synthesis(ppa1_unloaded, 0.1 * U / T, source="Assume balanced site replacement at 1 U."),
+    degradation(ppa1_unloaded, ppa1_retirement, source="Assume 10 T lifetime, slower than PPi processing."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start[ppa1_unloaded] = 0 * U
+parts = (*parts,
+    ppa1_access(pool=ppa1_unloaded).named("bl_ppa1_unloaded_access"),
+    ppa1_access(pool=active).named("bl_ppa1_competent_access"),
+)

@@ -7,6 +7,7 @@ dimethylation of mature Arg85 and early complex I stabilization.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_trmt61b import nd1_protein
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l09_turnover import Access
@@ -68,3 +69,14 @@ parts: tuple[Component, ...] = (
 # one ND1. Marked + cumulative joining, less junctions that part in
 # l03_ndufa9, counts half the SAH made here.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, module: 0 * U, marked: 0 * U, rest: 0 * U, loose: 0 * U}
+
+
+# NDUFAF7 (UniProt Q7L592, RHEA:48108) supplies the matrix pool read by NDUFS2Completion.
+# Import the chain before a separate matrix maturation step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NDUFAF7", enzyme, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

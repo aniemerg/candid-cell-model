@@ -1,0 +1,72 @@
+{
+  "source": "Seedhom et al. eLife doi:10.7554/eLife.89015 Fig 2B and 6C/F",
+  "forecast": "Frozen abundance and turnover, 250 pg reference, 225 assigned + 25 unassigned",
+  "growth_h_inv": 0.028096764513982377,
+  "assumed_speed_aa_s": 6,
+  "assumed_ATP_eq_per_residue": 4.0,
+  "synthesis_weighted_mean_length_aa": 352.77019908461574,
+  "linear_demand_in_growth_h_inv": {
+    "cyt_demand_residues_s": {
+      "intercept": 6437977.723670732,
+      "slope_per_h_inv": 375632947.3600853
+    },
+    "mt_demand_residues_s": {
+      "intercept": 2495.4612456496748,
+      "slope_per_h_inv": 137695.79927484837
+    },
+    "total_demand_residues_s": {
+      "intercept": 6440473.184916382,
+      "slope_per_h_inv": 375770643.1593602
+    },
+    "demand_atp_eq_s": {
+      "intercept": 25761892.739665527,
+      "slope_per_h_inv": 1503082572.6374407
+    }
+  },
+  "central_demand": {
+    "growth_h_inv": 0.028096764513982377,
+    "protein_pg": 250.0,
+    "speed_aa_s": 6.0,
+    "cyt_demand_residues_s": 16992048.18934019,
+    "mt_demand_residues_s": 6364.267692439675,
+    "total_demand_residues_s": 16998412.45703263,
+    "required_active_cyt_ribosomes": 2832008.031556698,
+    "demand_atp_eq_s": 67993649.82813051
+  },
+  "observed_half_time_first_normalized_s": {
+    "0.0": 133.55354787654971,
+    "2937.5": 119.99347137958321,
+    "5875.0": 107.49729729729731
+  },
+  "best_retrospective_grid_38_to_348": {
+    "model": "distribution",
+    "extra_length_aa": 250.0,
+    "speed_aa_s": 3.0,
+    "delay_s": 0.0,
+    "exposure_s": 300.0,
+    "background_signal": 5875.0,
+    "interval": "38_to_348",
+    "n": 7,
+    "rmse": 0.03458139473546064,
+    "mae": 0.0261271175757809,
+    "EME_scale_rmse": 0.4425846359720953
+  },
+  "interpretation": [
+    "The 28S count is a 60S proxy, not an active-ribosome measurement.",
+    "Mass scaling assumes unchanged composition and intrinsic rates; unassigned mass is 10%.",
+    "Unknown unassigned length is varied 250/472/1000 aa and its loss uses the frozen median.",
+    "The 6 aa/s assumption and 3/9 alternatives are not measured in these HeLa samples.",
+    "HAR signal is relative; first observation at 38 s is the common normalization.",
+    "Background 0, half the 1044 s signal, or all of it is assumed. The tail may include long chains.",
+    "The 300 s uniform exposure is a sensitivity approximation; puromycin capture need not be uniform.",
+    "EME can enhance puromycylation. EME-scale residuals are diagnostic and do not identify absolute signal per ribosome.",
+    "At 6 aa/s, the instantaneous distribution reaches half its 38 s signal at 67 s; observed is 107\u2013134 s depending on background.",
+    "Additional waits, heterogeneous elongation and assay kinetics can each alter timing. A unique waiting step cannot be inferred.",
+    "The 6 aa/s, half-tail-background distribution favors zero delay on the uniform-exposure grid. Delay and exposure remain confounded.",
+    "Delay can represent inhibitor entry or initiation arrest; it is not independently measured.",
+    "All profile comparisons and the selected grid minimum are retrospective.",
+    "Uniform positions, constant speed, immediate arrest after delay and equal signal per ribosome are assumptions.",
+    "Termination, pausing, heterogeneous speeds, labeling kinetics and fluorescence background can alter the shape.",
+    "No profile measures absolute bulk flux or determines an active fraction."
+  ]
+}

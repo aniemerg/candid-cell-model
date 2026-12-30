@@ -1,0 +1,53 @@
+{
+  "source": "https://doi.org/10.1083/jcb.201605024",
+  "targets": "Fig 3F HeLa SunTag \u00d756 \u2013 Hygro \u2013 mouse Ki67, then Fig 5D endogenous POLR2A with N-terminal SunTag. Exclude first 15 s per methods. Plotted response divided by prebleach. Mean curve only. No raw intensities.",
+  "geometry": "Ki67 tail 3518 aa, POLR2A 1970 aa after the tag. Nominal tag 4123/3 aa vs spliced supplementary geometry 1419 aa. First-order tag ramp. Constant speed, immediate binding and release, steady initiation.",
+  "primary": "current",
+  "cases": {
+    "current": [
+      6.0,
+      1374.3333333333333,
+      0.0,
+      0.0
+    ],
+    "capacity_bound": [
+      8.034446315,
+      1374.3333333333333,
+      0.0,
+      0.0
+    ],
+    "polysome_speed": [
+      10.99774291,
+      1374.3333333333333,
+      0.0,
+      0.0
+    ],
+    "slow": [
+      4.0,
+      1374.3333333333333,
+      0.0,
+      0.0
+    ],
+    "cassette": [
+      6.0,
+      1419.0,
+      0.0,
+      0.0
+    ],
+    "tunnel": [
+      6.0,
+      1419.0,
+      35.0,
+      0.0
+    ],
+    "residual_bleach": [
+      6.0,
+      1374.3333333333333,
+      0.0,
+      0.1
+    ]
+  },
+  "comparison": "MAE, RMSE and bias over digitizable times >=15 s per reporter on a common grid. Compare slope with free intercept. Also use first eligible observation as a nuisance anchor for remaining dark fraction and exclude that observation.",
+  "exposure": "Agent saw review estimates, reporter metadata and verbal results. Numerical recoveries not digitized. Assess transfer of speed after fitting Ki67 on POLR2A. Same laboratory. Reporter rates may differ from proteome-wide average.",
+  "prediction_sha256": "2cd0512139d60a5c486070ed1e9dccf392cc5d0c19fea8345200adcc1ad435fc"
+}

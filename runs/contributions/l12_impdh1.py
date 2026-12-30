@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_aspg import asp
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l06_ldh4 import nad, nadh
@@ -94,3 +95,19 @@ start: dict[Stock, Quantity] = {
     imp: 0 * U, xmp: 0 * U, intermediate: 0 * U, fumarate: 0 * U,
     impdh1: 1 * U, adss2: 1 * U, adsl: 1 * U,
 }
+
+
+# Human ADSL, UniProtKB 2026_04 P30566. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P30566, RHEA:16853, reviewed subunit annotation.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+adsl_assembly, expression_birth_adsl = assemble_supply(
+    parts, "ADSL", adsl, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="ADSL precursor loss is illustrative. UniProtKB P30566 supports the assembly.",
+)
+parts = expression_birth_adsl.parts
+start.update(expression_birth_adsl.start)

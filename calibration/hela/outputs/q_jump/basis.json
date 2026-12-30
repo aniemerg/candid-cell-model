@@ -1,0 +1,6 @@
+{
+  "study": "https://doi.org/10.1261/rna.075556.120 HeLa, S2D, 10 nM q. The 3 h value is an input only for this local bound. Both readings are development data.",
+  "bound": "For unmodified Asn G, grant saturating q, no competition, no renewal, and fixed total T. Then \u2212dG/dt \u2264 kcat E(t) G/(K + G), K = kr / weight_Asn. The integral of kcat E must be at least T(f4 \u2212 f3) + K ln((1\u2212f3)/(1\u2212f4)). The 1 h interval makes the numerical mean enzyme equal to its integral in \u00b5M h.",
+  "comparison": "First use simulated active TGT, then hypothetically assemble every possible heterodimer from the smaller total chain pool at each time. All other simulated enzyme budgets stay fixed. Start the optimistic trajectory at the observed 3 h Asn, not the generally lower model value. The regular model_3 and model_4 outputs come from continuous simulation from time zero. Integrate capacities by trapezoids at 60 and 30 second spacing.",
+  "limits": "The envelope is conditional on the projected chain trajectories, exchange form, affinity and tRNA amounts. The fitted preference is not a measured binding constant. The reading floor favors the smallest change consistent with digitization alone. Biological scatter, assay bias and altered tRNA pools can change the conclusion."
+}

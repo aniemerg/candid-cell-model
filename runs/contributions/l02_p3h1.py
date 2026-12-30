@@ -120,3 +120,10 @@ start: dict[Stock, Quantity] = {
     p3h1: 0.25 * U, crtap: 0.2 * U, pair: 0.2 * U, ppib: 0.25 * U,
     active: 1 * U, early: 0 * U, held: 0 * U, post: 0 * U, modified: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_crtap = measured_lifetime("CRTAP", crtap)
+parts = life_crtap.renew(parts)
+start.update(life_crtap.start)

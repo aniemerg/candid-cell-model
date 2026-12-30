@@ -46,3 +46,11 @@ parts: tuple[Component, ...] = (
 )
 # External choline remains zero until supplied by a scenario.
 start: dict[Stock, Quantity] = {p2: 1 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=p2).named("bl_l10_slc44a2_p2_access"),
+)

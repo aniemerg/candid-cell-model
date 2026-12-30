@@ -1,0 +1,9 @@
+{
+  "measurement": "Chornyi et al. Fig 1A cytosolic HeLa Peredox lifetime after 10 min, 10 mM lactate + pyruvate, no glucose. External ratio approximates intracellular.",
+  "source": "https://doi.org/10.1016/j.freeradbiomed.2023.06.020",
+  "primary": "bath_pH",
+  "comparison": "Predict absolute ps with no rescaling, plus normalized response relative to own lowest and highest dose. Show MAE, bias and RMSE across equal doses. For a sensitivity subtract the low-dose offset. If labels differ use the source ratios in the same frozen equations.",
+  "scope": "Cross-platform. The extraction agent saw an automated description of approximate endpoints and ratio labels. Means unextracted before lock. No independent claim. Constant from 35 C, experiment 37 C. Unmeasured pHi.",
+  "provenance": "b2fcccf623bb0fc00c1715db7b4f896fe213c0063ae10c9b1d8e6ef4a4486fe6",
+  "response_sha256": "6e6446cecc8cc380567587c45fabc9a2f13bc3d2d55c83c3816a9fa4e2d8dc03"
+}

@@ -30,9 +30,17 @@ class VinylTransfer(Component):
     lipid: Stock = reads_amount(U)
     forward = parameter(1 / (U * U * T), nonnegative=True)
     reverse = parameter(1 / (U * U * T), nonnegative=True)
-    add = cycle(rate=forward * sites * donor * acceptor,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # Apply identical attenuation to the two directions of a reversible step.
+    # CEPT1 Q9Y6K0, human apparent Km 101 uM for CDP-ethanolamine, PMID 10191259, 12216837.
+    # Assume 100 micromolar per U for cdp_ethanolamine. Retain the original low-substrate slope.
+    apparent_cept1_donor = parameter(1.01 * U, within=(1e-8, 100000))
+    add = cycle(rate=(forward * sites * donor * acceptor)
+                 * apparent_cept1_donor / (apparent_cept1_donor + donor),
                 per_cycle=[move(1, donor, cmp), move(1, acceptor, lipid)], publish_extent=True)
-    remove = cycle(rate=reverse * sites * cmp * lipid,
+    remove = cycle(rate=(reverse * sites * cmp * lipid)
+                 * apparent_cept1_donor / (apparent_cept1_donor + donor),
                    per_cycle=[move(1, cmp, donor), move(1, lipid, acceptor)], publish_extent=True)
 
 

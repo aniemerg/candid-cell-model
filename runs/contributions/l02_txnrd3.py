@@ -5,6 +5,7 @@ Do not infer which substrate dominates in human cells. Each turnover
 returns one NADP and either one reduced thioredoxin for PRDX1 or two
 GSH for glutathione-dependent routes. Reuse l10_glo1 GSSG allocation.
 """
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
     proportional, reads_amount, share, spend,
@@ -44,10 +45,23 @@ class DualReductase(Component):
 
 
 active = cell.stock(cytosol, "active_txnrd3_dimer", U)
+# TXNRD3 forms a 2-chain enzyme. Mature TXNRD3 counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+txnrd3_assembly = homomer(
+    "TXNRD3", cytosol, active, ((1, 1, 2),),
+    particles=True, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q86VQ6 (TXNRD3), RHEA:20345, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     DualReductase(enzyme=active, txn_ss=oxidized, txn_sh=reduced, gssg=gssg,
                   gsh=gsh, donor=nadph, spent=nadp),
-    synthesis(active, 0 * U / T, source="Conditional preassembled dimer pulse."),
+    synthesis(txnrd3_assembly.chain, 2 * (0 * U / T), source="Conditional preassembled dimer pulse."),
     degradation(active, 0.1 / T, source="Borrow TXNRD1 mean 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *txnrd3_assembly.parts)
+start.update(txnrd3_assembly.start)

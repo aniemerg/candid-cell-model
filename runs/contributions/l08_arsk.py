@@ -57,3 +57,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     arsk: 1 * U, gusb: 1 * U, capped: 0.125 * U, ready: 0 * U, sugar: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gusb = measured_lifetime("GUSB", gusb)
+parts = life_gusb.renew(parts)
+start.update(life_gusb.start)

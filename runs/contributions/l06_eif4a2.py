@@ -44,3 +44,11 @@ parts: tuple[Component, ...] = (supply, loss, *(
     for path, name in ((linear, "eif4a2_linear"), (loop, "eif4a2_loop"))
 ))
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l06_eif4a2_active_access"),
+)

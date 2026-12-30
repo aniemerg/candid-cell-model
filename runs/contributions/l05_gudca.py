@@ -28,3 +28,11 @@ parts: tuple[Component, ...] = (
                              product=gudca, free=ba.free_coa).named("baat_gudca"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (udca, ester, held)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=udca).named("bl_l05_gudca_udca_access"),
+)

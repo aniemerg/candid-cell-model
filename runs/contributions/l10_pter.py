@@ -13,7 +13,8 @@ from runs.contributions.l02_csad import product as taurine
 from runs.contributions.l06_acy1 import acetate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TaurineRelease(Component):
@@ -38,9 +39,19 @@ class TaurineRelease(Component):
 active = cell.stock(cytosol, "active_pter", U)
 conjugate = cell.stock(cytosol, "n_acetyltaurine", U)
 reaction = TaurineRelease(enzyme=active, conjugate=conjugate, taurine=taurine, acetate=acetate)
+# PTER (UniProt Q96BW5, RHEA:81107) supplies the cytosol pool read by TaurineRelease.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PTER", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, conjugate: 0 * U}
+start.update(expression_birth.start)

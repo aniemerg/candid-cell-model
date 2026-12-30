@@ -1,0 +1,16 @@
+{
+  "source": "https://doi.org/10.1186/s40170-018-0192-5, Fig 2b, HeLa 6 h lactate accumulation after medium exchange, 1 g/L D-glucose. Serum-free.",
+  "primary": "nominal",
+  "conditions": [
+    "oxamate",
+    "GSK"
+  ],
+  "GSK_effective_scale": 0.46544444021019027,
+  "GSK": "Short separate HeLa lactate EC50 graph (~2 \u00b5M), recombinant IC50 ratio. Assume 1 h, 25 mM glucose for conditioning. Transfer to another duration/medium.",
+  "oxamate": "Interpolation of lysate activities after 24 h at 40 and 60 mM. A weak scenario. Does not establish acute intracellular catalytic occupancy.",
+  "caveats": "Nominal 1 mL at 700000 cells is an assumption. No target-specific concentration, toxicity, dose-dependent competition, off-target or osmotic effects included.",
+  "metric": "Post-vehicle normalized extracellular lactate MAE on two bars. Also response difference, unity and common 50% phenotypic controls, activity equivalence curve.",
+  "exposure": "Caption disclosed similar lactate output. Numeric means unextracted. Figure 4 tracer fractions reserved separately. Do not infer TCA labeling from net flux.",
+  "source_sha256": "3958d811e49d1fa3465e505f6b6820ca6088a0944bdea32c28ec95ab973118d1",
+  "prediction_sha256": "de5bfb387b3ab4318a012866f8b44b1a589b3cf3c586a7f922eb7043df31d841"
+}

@@ -14,6 +14,7 @@ both intermediates as unavailable large subunits. Follow pairing with
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_processome import spare
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
@@ -63,3 +64,14 @@ supply = synthesis(efl1, 0 * U / T, source="Optional free factor supply alongsid
 loss = degradation(efl1, 0.05 / T, source="Borrow ABCE1 free lifetime of 20 T.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (efl1, eif6, sbds, blocked, engaged)}
+
+
+# EFL1 (UniProt Q7Z2Z2, RHEA:19669) supplies the cytosol pool read by AntiAssociation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EFL1", efl1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

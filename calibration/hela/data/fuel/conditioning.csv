@@ -1,0 +1,10 @@
+panel,cell,initial_mM,endpoint,assay_mM,mean,sd,n,unit
+Results,HeLa,25,residual,,15,2,4-5,mM
+Results,HeLa,5,residual,,0.12,0.03,4-5,mM
+Results,HeLa,2.5,residual,,0.06,0.01,4-5,mM
+Table 4,HeLa,25,lactate,0,7,2,3,nmol/min/mg protein
+Table 4,HeLa,5,lactate,0,7,3,3,nmol/min/mg protein
+Table 4,HeLa,2.5,lactate,0,4,0.2,3,nmol/min/mg protein
+Table 4,HeLa,25,lactate,5,11,2,6,nmol/min/mg protein
+Table 4,HeLa,5,lactate,5,12,4,4,nmol/min/mg protein
+Table 4,HeLa,2.5,lactate,5,28,7,6,nmol/min/mg protein

@@ -1,0 +1,13 @@
+weighting,quantile,length_aa
+chain_synthesis,0.1,119
+chain_synthesis,0.25,158
+chain_synthesis,0.5,272
+chain_synthesis,0.75,472
+chain_synthesis,0.9,630
+chain_synthesis,0.99,1500
+ribosome_occupancy,0.1,166
+ribosome_occupancy,0.25,290
+ribosome_occupancy,0.5,472
+ribosome_occupancy,0.75,662
+ribosome_occupancy,0.9,1129.97036
+ribosome_occupancy,0.99,4626.109071

@@ -8,6 +8,7 @@ the SAM cost independently of aminoacylation. No assumed change to
 affinity or decoding accuracy."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -67,3 +68,14 @@ start: dict[Stock, Quantity] = {
     active: 1 * U,
     marked: 0 * U,
 }
+
+
+# TRMT2A (UniProt Q8IZ69, RHEA:42712) supplies the cytosol pool read by GlnU54.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRMT2A", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

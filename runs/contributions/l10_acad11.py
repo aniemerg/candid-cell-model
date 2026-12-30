@@ -14,6 +14,7 @@ one transferred phosphate until elimination. Split an assumed 1/T
 catalytic budget at unit stocks between the two domain activities.
 No time mapping for the hepatocyte half-life in PMID 29449567.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l02_lonp2 import atp, adp
 from runs.contributions.l05_catalase import enoyl, peroxisome
@@ -47,11 +48,23 @@ intermediate = cell.stock(peroxisome, "long_chain_4_phosphoacyl_coa", U)
 pi = cell.stock(peroxisome, "phosphate", U)
 reaction = HydroxyAcylProcessing(enzyme=active, hydroxy=hydroxy, intermediate=intermediate,
                                  enoyl=enoyl, atp=atp, adp=adp, pi=pi)
+# ACAD11 forms a 4-chain enzyme. Mature ACAD11 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+acad11_assembly = homomer(
+    "ACAD11", peroxisome, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q709F0 (ACAD11), RHEA:17721, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=atp).named("peroxisomal_atp_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced peroxisomal delivery at 1 U."),
+    synthesis(acad11_assembly.chain, 0.1 * U / T, source="Assume balanced peroxisomal delivery at 1 U."),
     degradation(active, 0.1 / T, source="Borrow LONP2 illustrative lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, hydroxy: 0 * U, intermediate: 0 * U, pi: 0 * U,
 }
+parts = (*parts, *acad11_assembly.parts)
+start.update(acad11_assembly.start)

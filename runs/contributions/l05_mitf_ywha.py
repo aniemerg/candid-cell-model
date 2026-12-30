@@ -35,3 +35,10 @@ parts: tuple[Component, ...] = tuple(
     )
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (gamma, eta, bound_g, bound_h)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ywhah = measured_lifetime("YWHAH", eta)
+parts = life_ywhah.renew(parts)
+start.update(life_ywhah.start)

@@ -1,0 +1,17 @@
+dose_axis,model,excluded_scoring_dose,rmse
+nominal_glucose_mM,michaelis,none,73.14776047300668
+nominal_glucose_mM,michaelis,25,81.73972682233779
+nominal_glucose_mM,hill,none,90.69775618594068
+nominal_glucose_mM,hill,25,91.85995287785565
+nominal_glucose_mM,history_michaelis,none,79.19766428030519
+nominal_glucose_mM,history_michaelis,25,63.25831381307544
+nominal_glucose_mM,history_hill,none,85.44972822041639
+nominal_glucose_mM,history_hill,25,70.33860347928537
+plot_glucose_mM_estimate,michaelis,none,71.30009965354421
+plot_glucose_mM_estimate,michaelis,25,79.6265910028998
+plot_glucose_mM_estimate,hill,none,87.31270347369748
+plot_glucose_mM_estimate,hill,25,88.68267512859852
+plot_glucose_mM_estimate,history_michaelis,none,79.21804251804869
+plot_glucose_mM_estimate,history_michaelis,25,56.54535583536346
+plot_glucose_mM_estimate,history_hill,none,89.4668288472014
+plot_glucose_mM_estimate,history_hill,25,58.84298005331318

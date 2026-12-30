@@ -17,6 +17,7 @@ which ALOX12 (l11_alox12) oxidizes to 12(S)-HPETE against free DHA.
 Implemented and parse-checked only. Not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_lipe import glycerol
 from runs.contributions.l06_dagla import mono
 from runs.contributions.l09_turnover import Access
@@ -126,3 +127,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {monomer: 1 * U, dimer: 0 * U}
+
+parts = (*parts, *shared_draws(dimer))

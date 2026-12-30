@@ -61,7 +61,7 @@ site and that PCs cleave the homologous LPL site; the ANGPTL4
 mechanism and its human triglyceride effect; the two-LPL
 stoichiometry, from the event. Nothing here is a measured rate. The
 capture and cleavage coefficients are the cell's dilute 1/(U T) and
-1/(U**2 T) encounter scales, the same ones l05_cangptl4 borrows for
+1/(U T) encounter scales, the same ones l05_cangptl4 borrows for
 PCSK6 cutting its own substrate, so the two convertase jobs run on one
 scale -- an assumption, since a complex on a proteoglycan is not a
 soluble chain. What the capture coefficient absorbs: the heparan
@@ -141,7 +141,7 @@ class ConvertaseRelease(Component):
         "RNKR, only some PCs do it, knockdown shows PCs are the "
         "responsible proteases in human endothelial cells, and a "
         "homologous site in LPL is cleaved by PCs too. No rate is "
-        "reported, so borrow the dilute 1/(U**2 T) scale l05_cangptl4 "
+        "reported, so borrow the dilute 1/(U T) scale l05_cangptl4 "
         "uses for this same convertase on its own substrate. Water "
         "buffered, enzyme retained."
     )
@@ -149,7 +149,7 @@ class ConvertaseRelease(Component):
     complexed: Stock = reads_amount(U)
     lipase: Stock = reads_amount(U)
     shed: Stock = reads_amount(U)
-    cutting = parameter(1 / (U * U * T), nonnegative=True)
+    cutting = parameter(1 / (U * T), nonnegative=True)
     release = cycle(rate=cutting * enzyme * complexed,
                     per_cycle=[spend(1, complexed), form(2, lipase), form(1, shed)],
                     publish_extent=True)

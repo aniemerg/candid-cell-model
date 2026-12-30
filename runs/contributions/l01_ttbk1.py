@@ -33,9 +33,23 @@ class Tau422(Component):
 
 active = cell.stock(cytosol, "active_ttbk1", U)
 marked = cell.stock(cytosol, "mapt_4r_pser422", U)
+# Newly supplied TTBK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ttbk1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ttbk1_location
+from runs.nuclear_inventory import cell as ttbk1_inventory
+from runs.contributions.l09_turnover import Access as ttbk1_access
+ttbk1_unloaded = ttbk1_inventory.stock(ttbk1_location, "ttbk1_unloaded", U)
+ttbk1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     Tau422(enzyme=active, free=tau, marked=marked, atp=atp_c, adp=adp_c),
-    synthesis(active, 0 * U / T, source="Optional neuronal TTBK1 input."),
-    degradation(active, 0.1 / T, source="Borrow MARK1 10 T active lifetime."),
+    synthesis(ttbk1_unloaded, 0 * U / T, source="Optional neuronal TTBK1 input."),
+    degradation(ttbk1_unloaded, ttbk1_retirement, source="Borrow MARK1 10 T active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U}
+start[ttbk1_unloaded] = 0 * U
+parts = (*parts,
+    ttbk1_access(pool=ttbk1_unloaded).named("bl_ttbk1_unloaded_access"),
+    ttbk1_access(pool=active).named("bl_ttbk1_competent_access"),
+)

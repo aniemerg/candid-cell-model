@@ -5,6 +5,7 @@ KIF1C dimer retained from activation until delivery. Loaded also
 holds cargo and one dynein and dynactin. Omit motor geometry.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, spend, form, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l09_aktip import fts, FhipSelection, HookCommitment
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -74,3 +75,14 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.05 / T, source="Borrow FHIP1A 20 T free lifetime.") for s in (partner, adaptor)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# FHIP1B (UniProt Q8N612, GO:0070695) supplies the cytosol pool read by FhipSelection.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "FHIP1B", partner, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

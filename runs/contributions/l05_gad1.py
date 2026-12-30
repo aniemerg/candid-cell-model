@@ -40,8 +40,21 @@ class GlutamateDecarboxylation(Component):
 
 gad1 = cell.stock(cytosol, "active_gad1", U)
 production = GlutamateDecarboxylation(enzyme=gad1, substrate=glutamate, product=gaba, co2=gas)
-supply = synthesis(gad1, 0 * U / T, source="No new synthesis in the supplied protein pulse.")
-loss = degradation(gad1, 0.1 / T, source="Assume slow loss with 10 T mean residence.")
+# Newly supplied GAD1 must acquire pyridoxal 5'-phosphate before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_gad1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as gad1_location
+from runs.nuclear_inventory import cell as gad1_inventory
+from runs.contributions.l09_turnover import Access as gad1_access
+gad1_unloaded = gad1_inventory.stock(gad1_location, "gad1_unloaded", U)
+gad1_retirement = 0.1 / T
+
+supply = synthesis(gad1_unloaded, 0 * U / T, source="No new synthesis in the supplied protein pulse.")
+loss = degradation(gad1_unloaded, gad1_retirement, source="Assume slow loss with 10 T mean residence.")
 parts: tuple[Component, ...] = (production, supply, loss)
 # Supply active GAD1 explicitly to represent the selected state.
 start: dict[Stock, Quantity] = {gad1: 0 * U}
+start[gad1_unloaded] = 0 * U
+parts = (*parts,
+    gad1_access(pool=gad1_unloaded).named("bl_gad1_unloaded_access"),
+)

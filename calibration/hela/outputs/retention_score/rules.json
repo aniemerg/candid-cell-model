@@ -1,0 +1,10 @@
+{
+  "status": "Exploratory reanalysis. Numerical outcomes and direction were already known.",
+  "group": "Remove a nominal concentration from both S9 and S10, all tRNAs and analytes at once. Zhang, and the Hung-derived count and Q kinase, are always development. The two blocks instead omit either all \u226410 or all \u226525 nM.",
+  "loss": "WT. Equal weight to early and late mean absolute fraction errors divided by 0.10 and to a composite chemical error. The latter averages whole-well and extract mean absolute log2 error, capped at four per observation, with model zeros assigned four. This choice trades 10 percentage points against a two-fold discrepancy. Report each error separately. It is neither a fitted likelihood nor a cell score.",
+  "roles": "transfer and cell reuse historical constants, common enforces one per-cell capacity and separate uses distinct preparations. dose_uncertain also permits half the nominal available q. No correction of measured concentrations. The two alternative criteria omit either the chemical errors or all non-gel errors. First minimum wins.",
+  "scoring": "No credit for imposed zero-dose start, no credit or penalty for unplotted analytes. 24 h controls and SLC35F2 knockout are diagnostics with full-data parameter values. Reported positive log errors exclude structural zeros, which are counted explicitly.",
+  "max_fraction_resolution": 1.7441881546842453e-06,
+  "max_pmol_resolution": 0.00034234777839969865,
+  "max_well_error": 3.999354589723225e-07
+}

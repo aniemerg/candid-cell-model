@@ -80,3 +80,10 @@ parts: tuple[Component, ...] = (
 # Before allocation zero net at outside Ca = H ratio squared times
 # matrix Ca. H entry is twice release minus twice uptake, now drive.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_letm1 = measured_lifetime("LETM1", active)
+parts = life_letm1.renew(parts)
+start.update(life_letm1.start)

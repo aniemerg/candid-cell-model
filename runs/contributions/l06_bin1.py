@@ -41,7 +41,6 @@ free, held, delivered = states = tuple(cell.stock(cytosol, name, U) for name in 
 parts: tuple[Component, ...] = (
     EndosomalSorting(adaptor=free, cargo=active, sorting=held, delivered=delivered).named("bin1_endosomalsorting"),
     Access(pool=free).named("endosomal_bin1_access"),
-    Access(pool=active).named("mature_bace1_access"),
     synthesis(free, 0 * U / T, source="Optional sorting-competent BIN1 input."),
     degradation(free, 0.1 / T, source="Borrow free BACE1 lifetime 10 T."),
     degradation(delivered, 0.5 / T, source="Illustrative 2 T post-delivery lifetime."),

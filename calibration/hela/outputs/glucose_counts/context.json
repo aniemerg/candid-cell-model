@@ -1,0 +1,9 @@
+{
+  "source": "https://doi.org/10.3390/sci7030105",
+  "primary": "constant_72",
+  "baseline": "unrestricted",
+  "null": "fixed_6b",
+  "role": "CCL-2 external conditional comparison. Use MC bar TOP at 24 h, not center. Corrected before subsequent counts were supplied to the modeler. The extractor had seen preliminary pixel coordinates. Superseded files show the original input error, excluded from model selection and scoring.",
+  "interpretation": "At 24 h counts differ across arms. Separate effects of initial density and media schedule are unresolved. A log ratio of two expansions conditions out an overall count scale. It does not isolate glucose causally. The changing count combines division, death, detachment and sampling. The initial population law has no clearance and therefore cannot predict a fall.",
+  "uncertainty": "Reading allowance only. The count protocol and replicate-level scatter are not documented. Do not interpret the last low count as mechanistic proof of starvation death."
+}

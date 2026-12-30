@@ -64,6 +64,7 @@ reference condition, not an unknown.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l07_ck1e import kinase
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l08_ap1b import lattice
@@ -153,3 +154,5 @@ parts: tuple[Component, ...] = (
     degradation(wnt5a, 0.1 / T, source="Assume a 10 T ligand clearance, as for surface FZD5."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (wnt5a, docked, primed, selected, captured, entered)}
+
+parts = (*parts, *shared_draws(wnt5a))

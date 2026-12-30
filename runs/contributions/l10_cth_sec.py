@@ -5,7 +5,8 @@ plus one C3 yields a C7 intermediate. Cleavage restores C4 as
 selenium equivalent through SCLY, without charging a tRNA directly.
 """
 from cellmodel import Component, Quantity, Stock, T, U
-from runs.contributions.l06_cbs import SerineCondensation, active, serine
+from runs.contributions.l09_turnover import shared_draws
+from runs.contributions.l06_cbs import SerineCondensation, active, serine, feedback_sam, feedback_sah
 from runs.contributions.l06_cth import Cleavage, cth, ketoacid, ammonium
 from runs.contributions.l06_scly import free
 from runs.expression_inventory import cytosol
@@ -33,9 +34,14 @@ class SeleniumCleavage(Cleavage):
 precursor = cell.stock(cytosol, "selenohomocysteine", U)
 intermediate = cell.stock(cytosol, "selenocystathionine", U)
 parts: tuple[Component, ...] = (
-    SeleniumCondensation(active=active, serine=serine, hcy=precursor,
+    # Bind the same CBS inputs. Preserve the earlier selenium rate law
+    # until regulation of the alternate reaction is established.
+    SeleniumCondensation(sam=feedback_sam, sah=feedback_sah, sam_gain=1, sah_gain=1,
+                         active=active, serine=serine, hcy=precursor,
                          product=intermediate, turnover=0.69 / T),
     SeleniumCleavage(enzyme=cth, substrate=intermediate, cysteine=free,
                      ketoacid=ketoacid, ammonium=ammonium, turnover=3 / T),
 )
 start: dict[Stock, Quantity] = {precursor: 0 * U, intermediate: 0 * U}
+
+parts = (*parts, *shared_draws(precursor))

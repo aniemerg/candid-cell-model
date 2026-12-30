@@ -11,6 +11,7 @@ per cut. No further initiation on fragments. Committed ribosomes finish
 as in the common translation approximation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l10_exchange as energy, translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,3 +54,22 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, message: 0 * U, left: 0 * U, right: 0 * U, engaged: 0 * U, product: 0 * U,
 }
+
+
+# Human ENDOV (UniProtKB Q8N8Q3, GO:0005737 cytoplasm, IDA, PMID 23139746) supplies
+# InosineCleavage.
+# Human endonuclease V is reported as a monomer. Consider the cytoplasmic enzyme acting on an
+# accessible inosine in an RNA substrate. PMID 23912683, 23912718 and 25195743.
+# Each mature chain provides one assumed cleavage site. RNA susceptibility remains substrate
+# specific. Assume one cytosolic maturation delay before use.
+# Human Protein Atlas hepatocytes, ENSG00000173818, 16 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 282/400 T from the UniProt chain length. Select ENDOV in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "ENDOV", active, location="cytosol", route="fold",
+    resident=True, residues=282, ncpm=16.0, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

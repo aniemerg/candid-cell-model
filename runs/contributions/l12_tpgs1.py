@@ -7,6 +7,7 @@ Compare C2CD3 localization and active TTLL1 at limiting PCM1.
 Each captured factor withholds one PCM1 site until escape or handoff.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_c2cd3_capture import slots
 from runs.contributions.l12_tpgs2 import partners
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Match free TPGS2 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# TPGS1 (UniProt Q6ZTW0, GO:0030674) supplies the cytosol pool read by SatelliteHandoff.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TPGS1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

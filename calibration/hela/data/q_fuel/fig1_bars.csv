@@ -1,0 +1,13 @@
+panel,analyte,condition,readout,unit,mean,sd_approx,sd_status,pixel_halfwidth,bar_y_px,upper_cap_y_px
+E,LDH_activity,q_minus,lysate_activity,delta_A_per_min_per_mg,35.2612,3.3582,approximate_upper_cap,0.7463,71.5,62.5
+E,LDH_activity,q_plus,lysate_activity,delta_A_per_min_per_mg,25.7463,2.2388,approximate_upper_cap,0.7463,97.0,91.0
+F,glucose,q_minus,remaining,mM,12.1947,,unresolved,0.2290,57.5,
+F,glucose,q_plus,remaining,mM,13.5687,,unresolved,0.2290,45.5,
+G,lactate,q_minus,produced,mM,11.7063,,unresolved,0.1984,36.0,
+G,lactate,q_plus,produced,mM,9.6726,,unresolved,0.1984,56.5,
+H,glutamine,q_minus,remaining,mM,0.5679,,unresolved,0.0143,74.5,
+H,glutamine,q_plus,remaining,mM,0.7964,,unresolved,0.0143,42.5,
+I,glutamate,q_minus,produced,mM,1.0240,,unresolved,0.0192,45.5,
+I,glutamate,q_plus,produced,mM,1.0000,,unresolved,0.0192,48.0,
+J,ammonia,q_minus,produced,mM,1.5299,,unresolved,0.0299,50.5,
+J,ammonia,q_plus,produced,mM,1.4254,,unresolved,0.0299,57.5,

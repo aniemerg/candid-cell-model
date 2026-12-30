@@ -1,0 +1,6 @@
+{
+  "status": "Published workbook results released after 5048a4bef. Eight conditions per assay, unpaired means. Compare SD descriptively.",
+  "units": "ATP nmol/mg protein, glycogen micrograms per 100000 cells. Multiplier 10 to pg/cell confirmed from the printed Fig 2d axis. No change to reported units. The 250 pg protein normalization, whole-cell volume and polymer calibration are scenarios only.",
+  "scoring": "Raw scores use eight points. Response uses seven after one control division. CP minus vehicle at four matched doses uses the same assays. The relative contrast is in units of vehicle at 5 mM glucose.",
+  "caveats": "The 5 mM value is from different wells than the no-glucose value. Missing initial glycogen precludes inference of turnover. The nominal inhibitor dose has no calibrated occupancy in this preparation."
+}

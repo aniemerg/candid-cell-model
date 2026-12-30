@@ -5,7 +5,9 @@ GlcNAc6P. Each amino sugar gives one hexose phosphate and one ammonium.
 Regulatory sampling does not spend a second GlcNAc6P. Assume a forward
 pulse, rapid anomer exchange and buffered water.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_amdhd2 import glcn6
 from runs.contributions.l09_hexb import phosphate as glcnac6
 from runs.contributions.l10_fbp2 import f6p
@@ -41,9 +43,29 @@ class AminoSugarReturn(Component):
 active = cell.stock(cytosol, "active_gnpda1_sites", U)
 reaction = AminoSugarReturn(enzyme=active, substrate=glcn6, effector=glcnac6,
                             product=f6p, nitrogen=ammonium)
+# GNPDA1 forms a 6-chain enzyme. Mature GNPDA1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+gnpda1_assembly = homomer(
+    "GNPDA1", cytosol, active, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P46926 (GNPDA1), RHEA:12172. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume delivery matching unit active AMDHD2 supply."),
+    synthesis(gnpda1_assembly.chain, 0.1 * U / T, source="Assume delivery matching unit active AMDHD2 supply."),
     degradation(active, 0.1 / T, source="Borrow AMDHD2 10 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# GNPDA1 delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "GNPDA1", gnpda1_assembly.chain, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *gnpda1_assembly.parts)
+start.update(gnpda1_assembly.start)

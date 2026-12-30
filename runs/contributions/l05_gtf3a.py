@@ -12,6 +12,7 @@ bare, TFIIIA, TFIIIC, ready and writing, with one GTF3A in all
 except bare. Only free factor turns over.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l06_tfiiic import rrna
 from runs.contributions.l09_turnover import Access
@@ -33,3 +34,14 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Illustrative 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, bare: 0 * U}
+
+
+# GTF3A (UniProt Q92664, GO:0042273) supplies the nucleus pool read by FiveSPromoter.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GTF3A", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

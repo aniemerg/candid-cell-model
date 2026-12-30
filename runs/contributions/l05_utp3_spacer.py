@@ -21,6 +21,7 @@ Track UTP24 through NGDN states, the existing A1 cut and subsequent
 processome reuse. Vary UTP24 and compare A0 and A1 fragments."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.nuclear_inventory import cell, nucleus
 from cellmodel import move
 from runs.protein_turnover import synthesis, degradation
@@ -73,3 +74,14 @@ start: dict[Stock, Quantity] = {
     occupied: 0 * U, nuclease: 0.25 * U, waiting: 0 * U,
     fragment: 0 * U,
 }
+
+
+# FCF1 (UniProt Q9Y324, GO:0032040) supplies the nucleus pool read by Utp3Spacer.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FCF1", nuclease, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

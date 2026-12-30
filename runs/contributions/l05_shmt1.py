@@ -16,6 +16,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount,
     share, spend,
 )
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l06_asct1 import serine
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -98,3 +99,39 @@ start: dict[Stock, Quantity] = {
     shmt1: 1 * U, gart: 1 * U, thf: 1 * U, methylene: 0 * U,
     glycine: 0 * U, amine: 0.25 * U, gar: 0 * U,
 }
+
+
+# Human GART, UniProtKB 2026_04 P22102. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P22102, RHEA:17453, reviewed subunit annotation, PMID 20631005.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+# Free assembled equivalents can still enter the shared purinosome.
+# Retain the existing allocation for the mature pool.
+gart_assembly, expression_birth_gart = assemble_supply(
+    parts, "GART", gart, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=True,
+    association=1 / (U * T), dissociation=0.01 / T,
+    occupancy=0 / U, loss=0.05 / T,
+    source="GART precursor loss is illustrative. UniProtKB P22102 supports the assembly.",
+)
+parts = expression_birth_gart.parts
+start.update(expression_birth_gart.start)
+
+
+# Human SHMT1, UniProtKB 2026_04 P34896. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P34896, RHEA:15481, reviewed subunit annotation, PMID 24698160, PMID 25619277,
+# PMID 30035852, PMID 38996576.
+# The reported organization contains 2 groups of 2 chains.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+shmt1_assembly, expression_birth = assemble_supply(
+    parts, "SHMT1", shmt1, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.025 / T,
+    occupancy=1 / U, loss=0.05 / T,
+    source="SHMT1 precursor loss is illustrative. UniProtKB P34896 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

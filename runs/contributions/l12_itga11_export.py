@@ -48,3 +48,10 @@ parts: tuple[Component, ...] = (
     degradation(beta, 0.05 / T, source="Match unpaired alpha11 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_itga11 = measured_lifetime("ITGA11", alpha)
+parts = life_itga11.renew(parts)
+start.update(life_itga11.start)

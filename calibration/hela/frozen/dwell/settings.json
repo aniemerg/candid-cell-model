@@ -1,0 +1,13 @@
+{
+  "model": "HN_share",
+  "estimated_HN_share": 0.4578934435521309,
+  "estimated_all_share": 0.359853551790269,
+  "min_HN_single_pair": 0.41925075180352217,
+  "max_HN_single_pair": 0.495892820265773,
+  "fixed_speed_ratio": 1.6,
+  "source": "ccd49bfeea0e0360f389aaa48639b0cacf847e25bffbf1fc1ba76a3b2e436176",
+  "target": "Previously unused SFqR, 15 days of rescue after 30 in SF. SF reused.",
+  "endpoint": "MAE of centered log2 SF/SFqR across His+Asn. Same controls as SFq.",
+  "comparison": "SC03_HN, no_change, full-supplement carry forward, all-family sensitivity.",
+  "caveat": "Use a relative footprint proxy only. No acute speed or whole-cell output inferred."
+}

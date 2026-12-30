@@ -49,3 +49,10 @@ parts: tuple[Component, ...] = (
     VesicleDestination(sector=golgi, head=v1, factor=rave, pump=pump),
 )
 start: dict[Stock, Quantity] = {a1: 0 * U, rest: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_atp6v0a1 = measured_lifetime("ATP6V0A1", a1)
+parts = life_atp6v0a1.renew(parts)
+start.update(life_atp6v0a1.start)

@@ -54,6 +54,5 @@ parts: tuple[Component, ...] = (
     degradation(rorb, 0.25 / T, source="Borrow RORA 4 T lifetime."),
     RemodelerAccess(pool=rorb).named("ror_beta_access"),
     BetaBinding(free=rorb, vacant=bm.vacant, bound=bound, opened=ac.opened, closed=ac.closed),
-    RemodelerAccess(pool=cofactors).named("pgc1a_nrip1_access"),
     *recruit("arntl_rorb", bound), *recruit("arntl_rorc", gamma.bound),
 )

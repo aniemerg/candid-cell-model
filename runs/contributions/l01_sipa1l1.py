@@ -44,3 +44,10 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume free GAP lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, bound, loaded, reset)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_sipa1l1 = measured_lifetime("SIPA1L1", free)
+parts = life_sipa1l1.renew(parts)
+start.update(life_sipa1l1.start)

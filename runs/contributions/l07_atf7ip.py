@@ -12,6 +12,7 @@ H3K9me1 with HP1 capture of H3K9me3 from a finite me2 pool. Each
 trimethylation step draws one SAM, preserving K9 tail number.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_setdb1 import setdb1, sam, sah
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Borrow SETDB1 20 T lifetime while free."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, active: 0 * U}
+
+
+# ATF7IP (UniProt Q6VMQ6) supplies the nucleus pool read by Atf7ipBinding.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATF7IP", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

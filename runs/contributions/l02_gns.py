@@ -56,3 +56,15 @@ parts: tuple[Component, ...] = (
 # a capped pulse. Capped + accessible + remainder changes only with
 # HGSNAT input. Each increment in remainder releases one free GlcNAc.
 start: dict[Stock, Quantity] = {gns: 1 * U, naglu: 1 * U, capped: 0 * U, remainder: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gns = measured_lifetime("GNS", gns)
+parts = life_gns.renew(parts)
+start.update(life_gns.start)
+
+
+life_naglu = measured_lifetime("NAGLU", naglu)
+parts = life_naglu.renew(parts)
+start.update(life_naglu.start)

@@ -38,15 +38,12 @@ class ZincDimerization(Component):
 
 class ZincAccess(Component):
     source = (
-        "Allow two carriers at their reference 1/T zinc depletion each. "
+        "Use the common mobile zinc allocation in l08_zinc. "
         "Assume a slower acid mobilization ceiling of 1/T, sufficient for "
         "the initial 0.25 U zinc pulse. Share both pools proportionally."
     )
-    zinc: Stock = reads_amount(U)
     acid: Stock = reads_amount(U)
-    mobilization = parameter(2 / T, nonnegative=True)
     release = parameter(1 / T, nonnegative=True)
-    zinc_access = share(zinc, capacity=mobilization * zinc, grant=proportional)
     acid_access = share(acid, capacity=release * acid, grant=proportional)
 
 
@@ -60,7 +57,7 @@ transport = z.ZincAntiport(
 ).named("znt4_homodimer_exchange")
 supply = synthesis(subunits, 0 * U / T, source="Pulse only. Optional additional ZnT4 supply.")
 parts: tuple[Component, ...] = (
-    assembly, transport, ZincAccess(zinc=z.mobile, acid=z.acid), supply,
+    assembly, transport, ZincAccess(acid=z.acid), supply,
     degradation(subunits, 0.1 / T, source="Borrow 10 T mean lifetime from heterodimer."),
     degradation(dimer, 0.1 / T, source="Assume same lifetime after dimer formation."),
 )

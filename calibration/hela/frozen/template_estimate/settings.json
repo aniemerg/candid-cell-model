@@ -1,0 +1,12 @@
+{
+  "input_sha256": {
+    "outputs/absolute_translation/crossfit_forecasts.csv.gz": "0e3afb8826256c9ae25b053d873630d8600a330610bc59cabe573f3a482801d7",
+    "frozen/turnover/maintenance.csv.gz": "734da5ec1965635b572e640483a31838583fed1a7efd6aea2802e723d246a0c3",
+    "frozen/abundance/copies.csv.gz": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8",
+    "frozen/turnover/settings.json": "73cdf7b72b751102419681c3e40b1574ac73dbb675de4c352ac691dd52c312ba"
+  },
+  "features_sha256": "28d04b10e37c65e6b8bb26d466048f1647448a4b2dcd47fa6ce6f733e0ebe2d3",
+  "grouping": "Expression cohort rules on unique gene symbols; missing, ambiguous and mitochondrial mappings assigned to effective unassigned pool.",
+  "provenance": "Earlier family-held-out Battich smFISH correction. Study data already exposed; no targets fitted in this module.",
+  "n": 15591
+}

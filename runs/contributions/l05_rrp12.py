@@ -45,3 +45,10 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Borrow free RIOK2 lifetime."),
 )
 start: dict[Stock, Quantity] = {s0: 0 * U for s0 in (factor, held, ready)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rrp12 = measured_lifetime("RRP12", factor)
+parts = life_rrp12.renew(parts)
+start.update(life_rrp12.start)

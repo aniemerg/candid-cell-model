@@ -61,7 +61,7 @@ helper, ligase, loaded, waiting, tagged, held = states = tuple(cell.stock(cytoso
 ))
 parts: tuple[Component, ...] = (
     *(Access(pool=s).named("dnaja2_access_" + label)
-      for s, label in ((helper, "sites"), (client, "cftr"), (waiting, "loaded"))),
+      for s, label in ((helper, "sites"), (waiting, "loaded"))),
     ChannelTriage(helper=helper, hsc=hspa8, substrate=client, loaded=loaded, waiting=waiting,
                   ligase=ligase, package=donor, tagged=tagged, atp=atp_c, adp=adp_c, pi=phosphate_c),
     ExtractionQueue(available=motor, tagged=tagged, engaged=held, extracted=extracted,
@@ -75,3 +75,10 @@ parts: tuple[Component, ...] = (
 # Loaded and waiting retain HSPA8. Only waiting retains ADP.
 # Include cumulative extraction in the pre-merge CFTR balance.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dnaja2 = measured_lifetime("DNAJA2", helper)
+parts = life_dnaja2.renew(parts)
+start.update(life_dnaja2.start)

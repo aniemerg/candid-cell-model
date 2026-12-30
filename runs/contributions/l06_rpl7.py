@@ -67,3 +67,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {protein: 0 * U, early: 0 * U}
 # One nuclear unit as for RPL21. Optional messages replenish this reserve.
 start.update({imported: 1 * U, waiting: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, el14: 0 * U})
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rpl7 = measured_lifetime("RPL7", protein)
+parts = life_rpl7.renew(parts)
+start.update(life_rpl7.start)

@@ -6,6 +6,7 @@ Compare throughput for the two precursors with limited USE1 loading.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l12_ntaq1 as q, l09_ubr1 as r
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, **{s: 0 * U for s in (client, acidic, modified, *chain, tagged, occupied, products)},
 }
+
+
+# NTAN1 (UniProt Q96AB6, RHEA:50676) supplies the cytosol pool read by AsnProcessing.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NTAN1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

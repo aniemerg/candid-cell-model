@@ -15,6 +15,7 @@ all downstream compartments. No extra ER supply or ribosome pool.
 
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l02_pdgfa, l04_mnt, l04_nkx28, transcription as tx, translation as tr
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
@@ -61,3 +62,5 @@ parts: tuple[Component, ...] = (
     # is the available_sp1_access of l07_sp1.
     tr.MessageDecay(message=message, inactive=inactive).named("pdgfa_decay"), translate,
 )
+
+parts = (*parts, *shared_draws(sp1))

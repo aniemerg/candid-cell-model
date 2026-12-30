@@ -12,6 +12,7 @@ at unit enzyme. Hepatocyte total copies and half-lives cannot set
 nucleolar U or T."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.nuclear_inventory import cell, nucleus
 from cellmodel import move
 from runs.contributions.l05_fbl import active
@@ -60,3 +61,14 @@ start: dict[Stock, Quantity] = {
     busy: 0 * U,
     products: 0 * U,
 }
+
+
+# USP36 (UniProt Q9P275, GO:0004843) supplies the nucleus pool read by FibrillarinRecovery.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP36", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -43,3 +43,11 @@ parts: tuple[Component, ...] = (
     degradation(carrier, 0.05 / T, source="Borrow ENT1 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {carrier: 0 * U, outside: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l08_enbt1_carrier_access"),
+)

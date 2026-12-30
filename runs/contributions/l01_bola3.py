@@ -9,6 +9,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_mettl17 import immature
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -61,3 +62,5 @@ parts: tuple[Component, ...] = (delivery,)
 # A unit pulse of donor and precursor can reuse the quarter-unit carrier
 # capacity. Donor + loaded + delivery extent counts the cluster input.
 start: dict[Stock, Quantity] = {empty: 0.25 * U, loaded: 0 * U, precursor: 0 * U}
+
+parts = (*parts, *shared_draws(empty))

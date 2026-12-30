@@ -1,0 +1,12 @@
+{
+  "excluded": [],
+  "primary": "allometric",
+  "cells": 37,
+  "median_m3_pg": 445.4722051680412,
+  "median_g1_h": 9.5,
+  "median_division_h": 23.5,
+  "mean_division_h": 24.635135135135137,
+  "median_log_mass_slope_h_inv": 0.03615506763416007,
+  "euler_lotka_h_inv": 0.02837209654298589,
+  "inferred_population_doubling_h": 24.430594316841354
+}

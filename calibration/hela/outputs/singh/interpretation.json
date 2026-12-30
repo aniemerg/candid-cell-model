@@ -1,0 +1,12 @@
+{
+  "source": "https://doi.org/10.1038/s41388-019-0975-3",
+  "readout": "Mean absolute log2 error for two ratios to the 25 mM arm. Comparison removes any common normalization. Secondary comparison on all 3 fold levels assumes a common initial count denominator. No new scale fit. Show no differential growth (ratio 1) as a separate alternative.",
+  "primary": "stain",
+  "baseline": "constant",
+  "common_read_shift_range": [
+    -0.3052572585870157,
+    -0.3052572585870156
+  ],
+  "caution": "Only the 25 mM bar has a resolvable upper error cap. \u00b10.2 fold reading sensitivity on each bar is a grid of 27 coupled scenarios, not an interval for biological variation. The ratio interpretation requires a common count reference.",
+  "computation": "A SciPy BDF difference-array warning occurred during the original 36 runs. All reported states were finite. refinement.csv compares the primary and reference predictions to BDF at 2e-9 and Radau at 2e-8 over the same scheduled exchanges."
+}

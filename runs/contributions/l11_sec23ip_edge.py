@@ -66,6 +66,7 @@ organization or in the inner coat is claimed, so those are unknown here
 rather than zero.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_sec13 import edge, sec13
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_copii import free as capacity
@@ -112,3 +113,5 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Assume a 10 T free lifetime as for other free coat proteins."),
 )
 start: dict[Stock, Quantity] = {adaptor: 0 * U, bound: 0 * U}
+
+parts = (*parts, *shared_draws(adaptor))

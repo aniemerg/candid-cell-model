@@ -13,6 +13,7 @@ stored, DBH-converted and 3-methoxytyramine forms. Limit products
 to the meta branch. Rapid SAM exchange follows l04_elp3.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l11_vmat1 import cargo
@@ -50,3 +51,5 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=cargo).named("cytosolic_catecholamine_access"),
     MembraneCOMT(enzyme=enzyme, dopamine=cargo, product=product, donor=sam, spent=sah),
 )
+
+parts = (*parts, *shared_draws(product))

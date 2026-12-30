@@ -59,7 +59,6 @@ loss = degradation(motor, 0.02 / T, source="Slow effective motor retirement, ill
 parts: tuple[Component, ...] = (
     motion, supply, loss,
     # Loss here, FLCN transport (l01_flcn_kif3) and dynactin pairing (l01b_dctn1_kif3a) draw on the motor.
-    Access(pool=motor).named("active_kif3_access"),
     # Runs here, BLOC-3 assisted runs (l09_bloc3_lysosome_motion) and l11_clcn6 meet at this pool.
     Access(pool=central).named("l09_central_late_endosome_access"),
 )

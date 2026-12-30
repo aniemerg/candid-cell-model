@@ -1,0 +1,4 @@
+panel,condition,mean,se,unit,reading_error
+5B,NT siRNA,2.25,0.12,mpH/min/ug protein,0.02
+5C,NT siRNA,2.04,0.24,mpH/min/ug protein,0.04
+5D,NT siRNA,1.37,0.13,mpH/min/ug protein,0.02

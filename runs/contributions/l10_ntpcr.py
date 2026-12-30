@@ -11,7 +11,8 @@ from runs.contributions.l10_srd5a3 import cdp
 from runs.contributions.l12_sgpl1 import ctp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CompetingTriphosphates(Component):
@@ -39,9 +40,29 @@ class CompetingTriphosphates(Component):
 
 active = cell.stock(cytosol, "active_ntpcr", U)
 reaction = CompetingTriphosphates(enzyme=active, ctp=ctp, cdp=cdp, atp=atp_c, adp=adp_c, pi=phosphate_c)
+# NTPCR (UniProt Q9BSD7, RHEA:29387) supplies the cytosol pool read by
+# CompetingTriphosphates.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "NTPCR", active, 0 * U / T,
+    source='Optional supplied cytosolic fraction.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0 * U / T, source="Optional supplied cytosolic fraction."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CTPS2 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l10_ntpcr_active_access"),
+)

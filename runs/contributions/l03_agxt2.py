@@ -41,9 +41,22 @@ class BAIBATransfer(Component):
 active = cell.stock(matrix, "active_agxt2", U)
 baiba = cell.stock(matrix, "r_beta_aminoisobutyrate", U)
 reaction = BAIBATransfer(active=active, amino=baiba, acceptor=pyruvate, carbonyl=aldehyde, alanine=ala)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced matrix delivery at 1 U.")
-loss = degradation(active, 0.05 / T, source="Borrow GPT2 mean lifetime of 20 T.")
+# Newly supplied AGXT2 must acquire pyridoxal 5'-phosphate before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_agxt2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as agxt2_location
+from runs.nuclear_inventory import cell as agxt2_inventory
+from runs.contributions.l09_turnover import Access as agxt2_access
+agxt2_unloaded = agxt2_inventory.stock(agxt2_location, "agxt2_unloaded", U)
+agxt2_retirement = 0.05 / T
+
+supply = synthesis(agxt2_unloaded, 0.05 * U / T, source="Assume balanced matrix delivery at 1 U.")
+loss = degradation(agxt2_unloaded, agxt2_retirement, source="Borrow GPT2 mean lifetime of 20 T.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # At fixed pyruvate delivery add 1 U R-BAIBA. Each extent transfers
 # one nitrogen to the C3 skeleton, retaining the C4 skeleton in aldehyde.
 start: dict[Stock, Quantity] = {active: 1 * U, baiba: 0 * U}
+start[agxt2_unloaded] = 0 * U
+parts = (*parts,
+    agxt2_access(pool=agxt2_unloaded).named("bl_agxt2_unloaded_access"),
+)

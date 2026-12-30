@@ -6,6 +6,7 @@ enzymes. Compare USP36 and proteasome commitment as tagged CLSPN
 diverts free USP28 (PMID 16901786). No checkpoint output assumed.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_b56a import tagged, ligase
 from runs.contributions.l09_usp36_myc import MycRecovery
 from runs.contributions.l09_turnover import Access
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# USP28 (UniProt Q96RU2) supplies the nucleus pool read by MycRecovery.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP28", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

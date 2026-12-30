@@ -46,6 +46,7 @@ keeps, but they are not mapped to U or T and do not set the slot
 count. Illustrative, not a prediction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l02_folding import cct
 from runs.contributions.l09_sphingosine import sk1
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -108,3 +109,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {nascent: 0 * U, waiting: 0 * U, closed: 0 * U}
+
+parts = (*parts, *shared_draws(nascent))

@@ -7,6 +7,8 @@ turnover/T remain assumptions. Count active sites of assembled HINT2.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_rars2 import amp
 from runs.contributions.l07_hint1 import Phosphoramidase
@@ -30,3 +32,19 @@ parts: tuple[Component, ...] = (
 # Increase HINT2 at fixed substrate and compare AK3 and CPS1
 # substrate supply. One AMP and one ammonium per hydrolysis.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
+
+
+# Human HINT2, UniProtKB 2026_04 Q9BX68. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB Q9BX68, RHEA:67916, PDB 4INC biological assembly 1 assigned by the authors.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+hint2_assembly, expression_birth = assemble_supply(
+    parts, "HINT2", active, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="HINT2 precursor loss is illustrative. PDB 4INC supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

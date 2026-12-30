@@ -1,0 +1,11 @@
+day,condition,million_cells_per_ml,pixel_halfwidth,marker_x_px,marker_y_px,overlap
+1,q_plus,0.1038,0.0154,75.5,160.0,yes
+1,q_minus,0.1038,0.0154,75.5,160.0,yes
+2,q_plus,0.1654,0.0154,128.5,152.0,yes
+2,q_minus,0.1654,0.0154,128.5,152.0,yes
+3,q_plus,0.3231,0.0154,181.0,131.5,no
+3,q_minus,0.2692,0.0154,181.0,138.5,no
+4,q_plus,0.5346,0.0154,233.5,104.0,no
+4,q_minus,0.4654,0.0154,233.5,113.0,no
+5,q_plus,0.7115,0.0154,286.0,81.0,partial
+5,q_minus,0.6885,0.0154,286.0,84.0,partial

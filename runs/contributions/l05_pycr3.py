@@ -17,7 +17,8 @@ from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l06_pat1 import free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CytosolicP5C(Component):
@@ -40,9 +41,19 @@ class CytosolicP5C(Component):
 active = cell.stock(cytosol, "active_pycr3", U)
 p5c = cell.stock(cytosol, "p5c_and_glutamate_semialdehyde", U)
 route = CytosolicP5C(enzyme=active, substrate=p5c, product=free, donor=nadph, spent=nadp)
+# PYCR3 (UniProt Q53H96, RHEA:14109) supplies the cytosol pool read by CytosolicP5C.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PYCR3", active, 0.025 * U / T,
+    source='Maintain an illustrative 0.5 U of cytosolic sites.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.025 * U / T, source="Maintain an illustrative 0.5 U of cytosolic sites."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow 20 T lifetime from EPRS1."),
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, p5c: 0 * U}
+start.update(expression_birth.start)

@@ -49,7 +49,21 @@ class MutasePartition(Component):
 
 active = cell.stock(cytosol, "active_pgm2", U)
 partition = MutasePartition(enzyme=active, r1=ribose, r5=r5p, g1=g1p, g6=g6p)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady primed supply at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime slower than pentose turnover.")
+# Newly supplied PGM2 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pgm2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pgm2_location
+from runs.nuclear_inventory import cell as pgm2_inventory
+from runs.contributions.l09_turnover import Access as pgm2_access
+pgm2_unloaded = pgm2_inventory.stock(pgm2_location, "pgm2_unloaded", U)
+pgm2_retirement = 0.05 / T
+
+supply = synthesis(pgm2_unloaded, 0.05 * U / T, source="Assume steady primed supply at 1 U.")
+loss = degradation(pgm2_unloaded, pgm2_retirement, source="Assume 20 T lifetime slower than pentose turnover.")
 parts: tuple[Component, ...] = (partition, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U}
+start[pgm2_unloaded] = 0 * U
+parts = (*parts,
+    pgm2_access(pool=pgm2_unloaded).named("bl_pgm2_unloaded_access"),
+    pgm2_access(pool=active).named("bl_pgm2_competent_access"),
+)

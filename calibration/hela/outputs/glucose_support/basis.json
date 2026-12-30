@@ -1,0 +1,12 @@
+{
+  "source": "https://doi.org/10.1111/febs.12864",
+  "procedure": "Re-evaluate the four glucose_entry preparations. Retain net transport and PI-calibrated loss. Before allocating synthesis, limit nutrient-dependent growth by relative surface carrier occupancy. Apply the lower of this ceiling and the slow demand set by hexokinase occupancy. Replacing lost material remains possible.",
+  "primary": "growth",
+  "response": "Share chosen so that reference surface protein at 5 mM requests 68% of the 25 mM rate, from the abstracted 32% reduction in growth. This assumes a rate interpretation of an ambiguous growth endpoint. Depletion, enzyme turnover and energy balance are simulated. Other scenarios use half or all of growth as glucose-sensitive.",
+  "fractions": {
+    "partial": 0.5,
+    "growth": 0.6857142857142857,
+    "full": 1.0
+  },
+  "scope": "Development only. Parameters reflect an external study, but the form and the four challenged preparations were selected after seeing the errors. No implication of a direct GLUT1 signaling mechanism. Scores in the same units as glucose_entry."
+}

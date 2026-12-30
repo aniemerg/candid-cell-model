@@ -1,0 +1,10 @@
+{
+  "source": "https://doi.org/10.3390/ijms23020989",
+  "primary": "assay",
+  "baseline": "original",
+  "role": "Fig 3d glutamine uptake already used for development. New links to Fig 3a and 3b untreated growth. Figures were available to the earlier 3d digitizer, so a partial within-study challenge. No new score for glutamine as independent evidence.",
+  "units": "nmol per million cells per minute, net consumption of glucose and glutamine, net formation of lactate. Ratio lactate/glucose is secondary. Positive sign by convention.",
+  "score": "Compare glucose and lactate separately for 21% O2 and 1% O2 control arms. Primary final day (48\u201372 h), cell-hours denominator. Show first, middle, three-day aggregate and endpoint-normalized rates. Inhibition or metformin not modeled.",
+  "model": "Wako 041-29775 nominal 5.55 mM glucose, 1 mM pyruvate, 4 mM glutamine. Calibrate transporter capacity at 4 mM instead of assigning 0.90 to 2 mM. Approximate continuous 0.2 mM and 0.2/21 mM oxygen, no HIF response. Assume 250000 cells at the start of the challenge and 10 mL. Renew four carbon solutes daily, keep the q bath continuous. Plating, serum dilution, growth, medium volume and unknown sampling convention are explicit sensitivities.",
+  "prediction_sha256": "c0690951cc4eb8da29994725b6a3e7c2b0367494a0fb469cd8cc80ce141ea2a1"
+}

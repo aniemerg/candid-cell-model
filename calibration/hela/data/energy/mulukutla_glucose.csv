@@ -1,0 +1,11 @@
+nominal_glucose_mM,plot_glucose_mM_estimate,history,glucose_uptake_mmol_per_1e9_cells_h,glucose_uptake_nmol_per_1e6_cells_h
+0.6,0.6,HG,0.053,52.9
+0.6,0.6,LG,0.061,61.2
+2,2.32,HG,0.27,269.8
+2,2.32,LG,0.126,126.0
+3,3.47,HG,0.31,310.3
+3,3.47,LG,0.131,130.8
+4.5,4.62,HG,0.325,324.5
+4.5,4.62,LG,0.121,121.2
+25,25,HG,0.32,319.8
+25,25,LG,0.31,310.3

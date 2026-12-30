@@ -11,7 +11,6 @@ from cellmodel import (
 )
 from runs.contributions.l01_pitpna import er_pi
 from runs.contributions.l08_orp8 import pm_pip
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -71,10 +70,16 @@ parts: tuple[Component, ...] = (
     # of PI4P. A pool two components spend needs one shared ceiling, and
     # it belongs with the declaration, here. No import of that module is
     # added, so nothing points back into it.
-    Access(pool=surface).named("pm_pi_access"),
     synthesis(free, 0 * U / T, source="Optional carrier pulse without replenishment."),
     degradation(free, 0.1 / T, source="Assume 10 T free lifetime and protection while loaded."),
     synthesis(kinase, 0.1 * U / T, source="Assume balanced surface delivery at 1 U."),
     degradation(kinase, 0.1 / T, source="Assume turnover tenfold slower than PI phosphorylation."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, loaded: 0 * U, surface: 0 * U, kinase: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_scp2 = measured_lifetime("SCP2", free)
+parts = life_scp2.renew(parts)
+start.update(life_scp2.start)

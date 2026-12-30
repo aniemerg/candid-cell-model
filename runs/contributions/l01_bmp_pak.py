@@ -48,12 +48,25 @@ class BmpPakRelay(Component):
 
 gef = cell.stock(cytosol, "bmp_coupled_cdc42_gef", U)
 pak = cell.stock(cytosol, "competent_pak1", U)
+# Newly supplied PAK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pak1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pak1_location
+from runs.nuclear_inventory import cell as pak1_inventory
+from runs.contributions.l09_turnover import Access as pak1_access
+pak1_unloaded = pak1_inventory.stock(pak1_location, "pak1_unloaded", U)
+pak1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     BmpPakRelay(receptor=bound, gef=gef, inactive=off, active=on, donor=gtp, released=gdp,
                 kinase=pak, lipid=pip3, resting=limk, marked=activated, atp=atp_c, adp=adp_c),
     synthesis(gef, 0 * U / T, source="Optional BMP-responsive GEF supply."),
     degradation(gef, 0.1 / T, source="Borrow 10 T FGD5 lifetime."),
-    synthesis(pak, 0 * U / T, source="Optional PAK1 supply."),
-    degradation(pak, 0.1 / T, source="Borrow free PAK3 10 T lifetime."),
+    synthesis(pak1_unloaded, 0 * U / T, source="Optional PAK1 supply."),
+    degradation(pak1_unloaded, pak1_retirement, source="Borrow free PAK3 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {gef: 0 * U, pak: 0 * U}
+start[pak1_unloaded] = 0 * U
+parts = (*parts,
+    pak1_access(pool=pak1_unloaded).named("bl_pak1_unloaded_access"),
+)

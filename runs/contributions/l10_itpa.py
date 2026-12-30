@@ -11,6 +11,8 @@ production after adding a dITP pulse. Each dITP yields dIMP and PPi.
 NT5C releases Pi which PNP can use to separate base and deoxyribose.
 """
 
+from runs.contributions.l09_turnover import shared_draws
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -22,7 +24,8 @@ from runs.contributions.l10_nt5c_dc import dump, dtmp, dcmp, dgmp, damp
 from runs.contributions.l12_impdh1 import imp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class InosineTriphosphatase(Component):
@@ -81,11 +84,32 @@ ditp = cell.stock(cytosol, "ditp", U)
 dimp = cell.stock(cytosol, "dimp", U)
 reaction = InosineTriphosphatase(enzyme=active, substrate=itp, product=imp, released=ppi,
                                 deoxy=ditp, mono=dimp)
+# ITPA forms a 2-chain enzyme. Mature ITPA counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+itpa_assembly = homomer(
+    "ITPA", cytosol, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=2 / U, loss=0.025 / T,
+    source=("UniProtKB Q9BY32 (ITPA), RHEA:29399. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free ITPA chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "ITPA", itpa_assembly.chain, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
     DeoxyinosinateRelease(sites=nt5c, uracil=dump, thymine=dtmp, cytosine=dcmp,
                           guanine=dgmp, adenine=damp, source_pool=dimp, nucleoside=di, pi=phosphate_c),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, itp: 0 * U, ditp: 0 * U, dimp: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *itpa_assembly.parts)
+start.update(itpa_assembly.start)
+
+parts = (*parts, *shared_draws(dimp))

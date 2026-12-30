@@ -6,6 +6,7 @@ edited. Count all four subunits throughout the latter route.
 Retain unedited material outside the active pool during this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_granule import usp10
 from runs.contributions.l09_ulk import site
 from runs.contributions.l09_usp21 import Usp21Hydrolysis
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, complex_ub, usp10_ub, held_b, held_u, packages)}
+
+
+# USP13 (UniProt Q92995) supplies the cytosol pool read by Usp13Capture.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP13", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -21,6 +21,7 @@ preassembled comparisons are unchanged until a cohort is supplied.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l04_asxl3 import free as asxl3
 from runs.contributions.l09_asxl2 import AsxlTwoCapture, AsxlTwoRelease, active as core_two
 from runs.contributions.l09_turnover import Access
@@ -86,3 +87,5 @@ parts: tuple[Component, ...] = (
     degradation(asxl2, 0.05 / T, source="Assume the same 20 T lifetime while unpaired."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (bap1, asxl2, core_three, held)}
+
+parts = (*parts, *shared_draws(asxl2))

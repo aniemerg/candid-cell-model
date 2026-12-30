@@ -1,0 +1,20 @@
+{
+  "source": "https://doi.org/10.1038/s41467-022-33079-1",
+  "endpoint": "HeLa, Fig 2c ATP measured by luciferase after extraction, nmol/mg protein. Fig 2d glycogen mass per 100000 cells. 1 h, 0/0.25/1/5 mM glucose. Both \u00b150 \u00b5M CP91149. No 2-DG or oligomycin in this computation.",
+  "primary": "reference",
+  "other": [
+    "reference",
+    "partial",
+    "no_effect",
+    "concentrated",
+    "low_store",
+    "small_concentrated",
+    "slow",
+    "batch"
+  ],
+  "bounds": "Primary CP91149 effect is idealized complete block of modeled phosphorylase. Partial and null alternatives bound interpretation, without assuming target engagement from nominal bath dose. No claim of selectivity.",
+  "readout": "Score all eight means separately for each analyte. Compare trajectories relative to the untreated 5 mM mean excluding that anchor, and treatment minus control contrasts within glucose levels. Baseline equals the initial predicted amount at all doses, relative response one. Missing data stay missing.",
+  "history": "Nominal starts as in fed 10 mM glucose reference. 19 pg/cell or 72 nmol glucosyl/mg protein, Zhao or Choe (25 mM) adenylates. Glucose buffered except batch case. No added modeled glutamine, medium composition and effective number per mL unresolved.",
+  "exposure": "Qualitative consumption of glycogen and study title known. Excel text labels and axes known, original numeric sheets not examined.",
+  "prediction_sha256": "db9109cb52821c150e02650f9c628b6bbb2c38de51cd64c6f0ab4eb9a4d93c1e"
+}

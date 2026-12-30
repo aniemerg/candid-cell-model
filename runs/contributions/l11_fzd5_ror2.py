@@ -72,6 +72,7 @@ at the surface.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_ap1b import lattice
 from runs.contributions.l09_fzd5 import free as fzd5
 from runs.contributions.l09_turnover import Access
@@ -138,3 +139,5 @@ parts: tuple[Component, ...] = (
     degradation(ror2, 0.1 / T, source="Borrow the 10 T surface lifetime used for FZD5."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (ror2, surface, captured, internal)}
+
+parts = (*parts, *shared_draws(ror2))

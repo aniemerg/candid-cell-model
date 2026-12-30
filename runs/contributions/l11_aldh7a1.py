@@ -4,6 +4,7 @@ Vary matrix nonanal at fixed AASS lysine input. Compare aminoadipate
 and respiratory NADH availability. Each oxidized chain remains in its
 own acid pool and reduces one NAD. Buffer water and protons.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l03_aass import allysine
 from runs.contributions.l03_oxidation import nad, nadh
@@ -46,7 +47,19 @@ nonanoate = cell.stock(matrix, "nonanoate", U)
 aminoacid = cell.stock(matrix, "alpha_aminoadipate", U)
 route = MatrixAntiquitin(enzyme=enzyme, allysine=allysine, nonanal=nonanal, nad=nad,
                         nadh=nadh, aminoacid=aminoacid, nonanoate=nonanoate)
-supply = synthesis(enzyme, 0.05 * U / T, source="Assume balanced matrix import at unit enzyme.")
+# ALDH7A1 forms a 4-chain enzyme. Mature ALDH7A1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh7a1_assembly = homomer(
+    "ALDH7A1", matrix, enzyme, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=1 / U, loss=0.025 / T,
+    source=("UniProtKB P49419 (ALDH7A1), RHEA:12308. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(aldh7a1_assembly.chain, 0.05 * U / T, source="Assume balanced matrix import at unit enzyme.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow AASS 20 T lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, nonanal: 0 * U, nonanoate: 0 * U, aminoacid: 0 * U}
+parts = (*parts, *aldh7a1_assembly.parts)
+start.update(aldh7a1_assembly.start)

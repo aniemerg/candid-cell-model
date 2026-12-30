@@ -9,6 +9,7 @@ stable incorporation and illustrative assembly order. The separate
 RPP38-limited cohort arrives with this center and both RPP30s.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_rpp40 import SubunitAccess
 from runs.contributions.l06_rpp30 import core
 from runs.nuclear_inventory import cell, nucleus
@@ -44,3 +45,25 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free RPP30 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, partial, rpp14, empty)}
+
+
+# POP5 (UniProt Q969H6, GO:0004526) supplies the nucleus pool read by Pop5Center.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "POP5", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# RPP14 (UniProt O95059, GO:0004526) supplies the nucleus pool read by Pop5Center.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_rpp14 = expression_sources.replace_supply(
+    parts, "RPP14", rpp14, route="nuclear", existing_message=True,
+)
+parts = expression_birth_rpp14.parts
+start.update(expression_birth_rpp14.start)

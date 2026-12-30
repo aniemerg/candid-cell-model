@@ -13,6 +13,7 @@ and PWWP2A-driven K9 removal even at fixed total deacetylase.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs import accessibility as ac
+from runs import expression_sources
 from runs.contributions.l07_nurd_bridge import core
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
     degradation(reader, 0.05 / T, source="Borrow unbound bridge partner lifetime, bound protected."),
 )
 start: dict[Stock, Quantity] = {reader: 0 * U, bound: 0 * U}
+
+
+# PWWP2B (UniProt Q6NUJ5, GO:0120325) supplies the nucleus pool read by Pwwp2BAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PWWP2B", reader, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

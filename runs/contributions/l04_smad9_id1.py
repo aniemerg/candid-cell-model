@@ -44,7 +44,6 @@ message, busy, inactive = (cell.stock(cytosol, key, U) for key in ("id1_mrna", "
 parts: tuple[Component, ...] = (
     Access(pool=site).named("id1_bre_access"),
     Access(pool=nine.trimer).named("id1_smad9_access"),
-    Access(pool=partner.inhibitor).named("id1_inhibitor_access"),
     *(IdFootprint(free=free, vacant=site, bound=held, opened=ac.opened, closed=ac.closed).named(label)
       for free, held, label in ((one.heterotrimer, first, "id1_smad1"), (nine.trimer, ninth, "id1_smad9"))),
     IdResponse(first=first, ninth=ninth, productive=ac.productive, actb=tx.actb_available,

@@ -5,7 +5,7 @@ and count each free subunit cohort plus assembled complex. No direct jump
 from the first precursor to late GPI transfer.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_pitpna import er_pi as pi
 from runs.contributions.l02_glycan import donor, udp
 from runs.expression_inventory import cytosol
@@ -29,8 +29,7 @@ class GpiInitiation(Component):
     sugar: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     # PITPNA and glycan initiation compete for the same ER lipid.
-    ceiling = parameter(2 / T, nonnegative=True)
-    allocation = share(acceptor, capacity=ceiling * acceptor, grant=proportional)
+    # acceptor shares the allocation published by l01_pitpna.
     binding = parameter(2 / (U * T), nonnegative=True)
     turnover = parameter(0.5 / T, nonnegative=True)
     activity = parameter(1 / (U * U * T), nonnegative=True)

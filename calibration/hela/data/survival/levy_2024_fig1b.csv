@@ -1,0 +1,7 @@
+panel,time_h,condition,glucose_mM,replicate,pi_positive_percent,pi_positive_fraction,source_cell
+1B,48,complete_vehicle,,1,9.876543,0.09876543,B10
+1B,48,complete_vehicle,,2,8.860759,0.08860759,B11
+1B,48,complete_vehicle,,3,10.227,0.10227,B12
+1B,48,starved_vehicle,1,1,50,0.50,C10
+1B,48,starved_vehicle,1,2,55.2381,0.552381,C11
+1B,48,starved_vehicle,1,3,57.025,0.57025,C12

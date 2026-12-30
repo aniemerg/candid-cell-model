@@ -1,0 +1,6 @@
+{
+  "n": 700,
+  "median_abs_log2_ratio": 0.15724976726265458,
+  "p90_abs_log2_ratio": 0.6060303176704465,
+  "note": "Between-replicate mean spot counts, not within-cell CV or a standard error."
+}

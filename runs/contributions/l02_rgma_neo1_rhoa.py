@@ -75,7 +75,9 @@ class GefArming(Component):
     adp: Stock = reads_amount(U)
     off = parameter(1 / T, nonnegative=True)
     mark = cycle(
-        rate=reaction.activity * kinase * loaded * atp / (reaction.half + loaded),
+        # Unlike the paxillin relay, loaded is itself the client.
+        # Borrow its coefficient at a 1 U reference client concentration.
+        rate=reaction.activity * (1 * U) * kinase * loaded * atp / (reaction.half + loaded),
         per_cycle=[move(1, loaded, armed), move(1, atp, adp), form(1, exchange)],
         publish_extent=True,
     )

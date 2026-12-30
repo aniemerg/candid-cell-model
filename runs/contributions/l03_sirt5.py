@@ -53,10 +53,19 @@ class SharedDraw(Component):
     access = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+# Newly supplied SIRT5 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_sirt5
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as sirt5_location
+from runs.nuclear_inventory import cell as sirt5_inventory
+from runs.contributions.l09_turnover import Access as sirt5_access
+sirt5_unloaded = sirt5_inventory.stock(sirt5_location, "sirt5_unloaded", U)
+sirt5_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Balance unit cytosolic SIRT5 supply."),
-    degradation(active, 0.05 / T, source="Borrow active GAPDH lifetime of 20 T."),
+    synthesis(sirt5_unloaded, 0.05 * U / T, source="Balance unit cytosolic SIRT5 supply."),
+    degradation(sirt5_unloaded, sirt5_retirement, source="Borrow active GAPDH lifetime of 20 T."),
     degradation(blocked, 0.05 / T, source="Assume equal loss for marked cohort with adduct."),
     SharedDraw(pool=blocked).named("cytosol_malonyl_gapdh_shared_draw"),
 )
@@ -64,3 +73,8 @@ parts: tuple[Component, ...] = (
 # at limiting NAD. Each recovery supplies one NNMT substrate but
 # consumes one NAD otherwise available for triose oxidation.
 start: dict[Stock, Quantity] = {active: 1 * U, blocked: 0 * U, acyl: 0 * U}
+start[sirt5_unloaded] = 0 * U
+parts = (*parts,
+    sirt5_access(pool=sirt5_unloaded).named("bl_sirt5_unloaded_access"),
+    sirt5_access(pool=active).named("bl_sirt5_competent_access"),
+)

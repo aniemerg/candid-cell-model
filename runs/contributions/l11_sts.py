@@ -45,3 +45,18 @@ supply = synthesis(enzyme, 0.05 * U / T, source="Effective delivery after SUMF1 
 loss = degradation(enzyme, 0.05 / T, source="Borrow HSD3B2 synthetic 20 T lifetime.")
 parts: tuple[Component, ...] = (route, conversion, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, substrate: 0 * U, sulfate: 0 * U, alcohol: 0 * U, product: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=enzyme).named("bl_l11_sts_enzyme_access"),
+)
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_sts = measured_lifetime("STS", enzyme)
+parts = life_sts.renew(parts)
+start.update(life_sts.start)

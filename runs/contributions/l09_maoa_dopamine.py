@@ -22,17 +22,14 @@ The aldehyde dehydrogenase step is lumped into this one event, as Reactome
 does, so no aldehyde intermediate is counted and the NAD it would spend is
 not debited: that is a gap, not a claim. Implemented, not exercised.
 """
-from cellmodel import Component, Quantity, Stock, U
-from runs.contributions.l02_csad import oxygen
-from runs.contributions.l05_catalase import cytosolic as peroxide
-from runs.contributions.l10_maoa import MonoamineTurnover, reduced, resting
+from cellmodel import Component, Quantity, Stock
+from runs.contributions.l10_maoa import SubstrateOxidation, reduced, resting
 from runs.contributions.l11_vmat1 import cargo
 from runs.contributions.l12_upb1 import ammonium
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.contributions.l05_dopac import acid
 
 
-class DopamineTurnover(MonoamineTurnover):
+class DopamineTurnover(SubstrateOxidation):
     source = (
         "R-HSA-379382 and PMID 6408492 for the reaction. Reuse the l10_maoa "
         "half reactions and their assumed scales, 1/(U T) oxidation and "
@@ -43,15 +40,11 @@ class DopamineTurnover(MonoamineTurnover):
     )
 
 
-acid = cell.stock(cytosol, "dopac", U)
-# MAOA in both flavin states, oxygen, the peroxide sink, the ammonium pool
-# and the cytosolic dopamine all keep their declarations, starting amounts
-# and policies with their owners.
-parts: tuple[Component, ...] = (
-    DopamineTurnover(resting=resting, reduced=reduced, amine=cargo, aldehyde=acid,
-                     nitrogen=ammonium, oxygen=oxygen,
-                     peroxide=peroxide).named("l09_maoa_dopamine_turnover"),
-)
-# One dopamine per acid, with its nitrogen in the ammonium pool and one
-# peroxide per reoxidation of the flavin.
-start: dict[Stock, Quantity] = {acid: 0 * U}
+# Alternative to the DOPAL-producing route in l05_dopac, with ALDH
+# lumped into the first event. Keep it available for substitution, but
+# install only the resolved reaction, which also accounts for NAD.
+lumped = DopamineTurnover(
+    resting=resting, reduced=reduced, amine=cargo, aldehyde=acid, nitrogen=ammonium,
+).named("l09_maoa_dopamine_turnover")
+parts: tuple[Component, ...] = ()
+start: dict[Stock, Quantity] = {}

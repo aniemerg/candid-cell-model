@@ -5,7 +5,6 @@ retain access to the unmarked ER cohort only during this insulin pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l04_brf1_akt import active as akt
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l11_ptpn1 import active, inhibited
 from runs.protein_turnover import degradation
@@ -32,7 +31,7 @@ class InsulinPhosphataseFeedback(Component):
 
 
 parts: tuple[Component, ...] = (
-    Access(pool=active).named("ptpn1_mark_or_retire"),
+    # ER PTP1B already has a shared budget in l11_ptpn1.
     InsulinPhosphataseFeedback(kinase=akt, plain=active, modified=inhibited, donor=atp_c, spent=adp_c),
     degradation(inhibited, 0.1 / T, source="Match unmodified ER PTP1B 10 T lifetime."),
 )

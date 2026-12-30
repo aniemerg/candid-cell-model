@@ -14,7 +14,6 @@ from runs.protein_turnover import degradation, synthesis
 from cellmodel import flow
 from runs.contributions import l11_copii as coat
 from runs.contributions.l10_exchange import atp_c, adp_c
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
 
 
@@ -60,11 +59,9 @@ parts: tuple[Component, ...] = (
     # ATP8B2 with either CDC50B or CDC50A (l11b_atp8b2_cdc50a), ATP10A,
     # ATP10D, ABCA1, ABCB4, the scramblases and secreted PLA2. It carried
     # no allocation policy, so those simultaneous draws were unbounded.
-    Access(pool=outer).named("outer_pc_access"),
     # The inner leaflet is spent by every outward instance: ABCA1 in
     # l09_abca1, its PLTP-occupied form in l08_pltp_abca1 and its
     # PKA-marked form in l08b_abca1_pka. It had no policy either.
-    Access(pool=inner).named("inner_pc_access"),
 )
 # Track a synthetic external PC pulse and only newly supplied pumps.
 start: dict[Stock, Quantity] = {

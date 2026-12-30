@@ -32,7 +32,7 @@ class CalciumRelay(Component):
     adp: Stock = reads_amount(U)
     limit = parameter(2 / T, nonnegative=True)
     access = share(available, capacity=limit * available, grant=proportional)
-    allocation = share(resting, capacity=limit * resting, grant=proportional)
+    # resting shares the allocation published by l12_rock2.
     prime = parameter(1 / (U * U * T), nonnegative=True)
     turnover = parameter(1 / (U * U * T), nonnegative=True)
     recruit = cycle(rate=prime * upstream * available * atp * signal / (1 * U + signal),

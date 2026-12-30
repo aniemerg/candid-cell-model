@@ -6,6 +6,7 @@ These are illustrative conversions, not a calibration of the common cell.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -106,3 +107,25 @@ start: dict[Stock, Quantity] = {
     tgt: 0.1 * U, queuine: 0.5 * U, guanine: 0 * U, g34: 1 * U, q34: 0 * U,
     engaged: 0 * U, ready: 0 * U, product: 0 * U,
 }
+
+
+# QTRT1 (UniProt Q9BXR0, RHEA:16633) supplies the cytosol pool read by TgtAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "QTRT1", qtrt1, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# QTRT2 (UniProt Q9H974, GO:0140767) supplies the cytosol pool read by TgtAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_qtrt2 = expression_sources.replace_supply(
+    parts, "QTRT2", qtrt2, route="rapid", existing_message=True,
+)
+parts = expression_birth_qtrt2.parts
+start.update(expression_birth_qtrt2.start)

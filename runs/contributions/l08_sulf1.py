@@ -8,7 +8,6 @@ intact during editing. Model no change in uptake probability.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_sgsh import sulfated
 from runs.expression_inventory import cytosol
@@ -57,7 +56,6 @@ parts: tuple[Component, ...] = (
     # The external pool is drawn by SLC13A1 in l08_slc13a1, the SLC26A2
     # exchange in l02_slc26a2 and now the SLC26A11 uptake in
     # l08_slc26a11_sulfate, and had no published split.
-    Access(pool=sulfate).named("external_sulfate_access"),
 )
 # Add original sites alongside the pre-existing SGSH pulse. Count one
 # 6-O sulfate among original, alternative or released for each new site.

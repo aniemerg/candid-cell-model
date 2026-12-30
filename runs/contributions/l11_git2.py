@@ -7,7 +7,7 @@ inbound and returned for the receptor cohort. The endpoint counts ER
 arrivals, before another round of receptor export.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions import l11_arf1 as arf, l11_copi as coat
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,8 +26,7 @@ class GitHydrolysis(Component):
     active: Stock = reads_amount(U)
     inactive: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * T), nonnegative=True)
-    ceiling = parameter(1 / T, nonnegative=True)
-    access = share(active, capacity=ceiling * active, grant=proportional)
+    # active shares the allocation published by l11_arf1.
     reset = flow(
         source=active, target=inactive, rate=activity * enzyme * active, publish_total=True,
     )

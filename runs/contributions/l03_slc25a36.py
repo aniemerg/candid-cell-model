@@ -138,3 +138,11 @@ parts: tuple[Component, ...] = (
 # Pre-existing polymerase can decline while new transcripts mature.
 start: dict[Stock, Quantity] = {active: 1 * U, polrmt: 1 * U, ctp_m: 0 * U, cmp_m: 1 * U, ends: 1 * U, extended: 0 * U, nuclear: 0 * U, message: 0 * U, inactive: 0 * U, engaged: 0 * U, precursor: 0 * U}
 start.update({mrpl12: 0.1 * U, occupied: 0 * U})
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_slc25a36_active_access"),
+)

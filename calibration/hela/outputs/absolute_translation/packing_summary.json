@@ -1,0 +1,79 @@
+{
+  "nagaraj": {
+    "infeasible_current": [],
+    "infeasible_all_active": [],
+    "bulk_template_multiplier": 0.9999999999999998
+  },
+  "midpoint": {
+    "infeasible_current": [
+      "MDH2",
+      "GOT1",
+      "GOT2"
+    ],
+    "infeasible_all_active": [],
+    "bulk_template_multiplier": 1.0070007915591856
+  },
+  "n_fit": {
+    "infeasible_current": [
+      "LDHA",
+      "PKM",
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH1",
+      "MDH2",
+      "GOT1",
+      "GOT2"
+    ],
+    "infeasible_all_active": [
+      "LDHA",
+      "PKM",
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH1"
+    ],
+    "bulk_template_multiplier": 1.0192634415654696
+  },
+  "n_encode_fit": {
+    "infeasible_current": [
+      "LDHA",
+      "PKM",
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH1",
+      "MDH2",
+      "GOT1",
+      "GOT2"
+    ],
+    "infeasible_all_active": [
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH2"
+    ],
+    "bulk_template_multiplier": 1.0189996640004388
+  },
+  "n_encode_length_fit": {
+    "infeasible_current": [
+      "LDHA",
+      "PKM",
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH1",
+      "MDH2",
+      "GOT1",
+      "GOT2"
+    ],
+    "infeasible_all_active": [
+      "LDHA",
+      "LDHB",
+      "GAPDH",
+      "PGK1",
+      "MDH2"
+    ],
+    "bulk_template_multiplier": 1.0193064454373986
+  }
+}

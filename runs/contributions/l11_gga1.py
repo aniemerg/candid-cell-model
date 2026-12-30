@@ -4,6 +4,7 @@ ARF1-GTP in each intermediate, one loaded CD-MPR and clathrin only
 in coated. Productive passage returns two GDP forms and two Pi.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l08_ap1b import lattice
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_arf1 import active as arf, inactive as resting
@@ -68,3 +69,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume free lifetime as for RIN3."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, docked, coated)}
+
+
+# GGA1 (UniProt Q9UJY5, GO:0031267) supplies the cytosol pool read by GgaExport.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GGA1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

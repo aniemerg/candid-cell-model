@@ -14,7 +14,8 @@ from cellmodel import (
 )
 from runs.contributions import l04_priming as prior, l10_exchange as energy
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class MajorSecondStep(Component):
@@ -57,11 +58,21 @@ processing = MajorSecondStep(
     competent=prior.competent, branched=branched, dhx38=dhx38, atp=energy.atp_c,
     adp=energy.adp_c, first=first, second=second, ligated=ligated,
 )
+# DHX38 (UniProt Q92620, RHEA:13065) supplies the nucleus pool read by MajorSecondStep.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DHX38", dhx38, 0.1 * U / T,
+    source='Borrow DHX16 supply scale including nuclear import.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     processing,
-    synthesis(dhx38, 0.1 * U / T, source="Borrow DHX16 supply scale including nuclear import."),
+    *expression_birth.parts,
     degradation(dhx38, 0.1 / T, source="Balance synthesis at 1 U as for DHX16."),
 )
 start: dict[Stock, Quantity] = {
     dhx38: 1 * U, branched: 0 * U, first: 0 * U, second: 0 * U, ligated: 0 * U,
 }
+start.update(expression_birth.start)

@@ -4,6 +4,7 @@ as ACSL1 reactivates released oleate. One thioester hydrolysis
 returns one CoA and one C18:1 chain with no nucleotide recovery.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l01_lipe import oleate
 from runs.contributions.l03_acot7 import LongAcylHydrolysis
 from runs.contributions.l06_scd5 import coa, oleoyl
@@ -28,3 +29,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05/T, source="Borrow ACOT7 effective lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# ACOT1 (UniProt Q86TX2, RHEA:16645) supplies the cytosol pool read by OleoylHydrolysis.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACOT1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

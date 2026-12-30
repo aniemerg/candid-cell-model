@@ -1,0 +1,18 @@
+{
+  "sixplex": {
+    "source_rows": 1365,
+    "scored": 883,
+    "frozen_measured": 352,
+    "relative_half_reconstruction_n": 1365,
+    "median_relative_half_difference": 0.0006014079576757794,
+    "p90_relative_half_difference": 0.0012952994871649286
+  },
+  "mito": {
+    "source_rows": 832,
+    "scored": 759,
+    "frozen_measured": 267,
+    "relative_half_reconstruction_n": 771,
+    "median_relative_half_difference": 7.319902769215678e-11,
+    "p90_relative_half_difference": 2.458717014525823e-10
+  }
+}

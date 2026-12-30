@@ -1,5 +1,8 @@
-"""R-HSA-109380. NT5C1A takes dCMP off the salvage path, and ADP is
-what tells it to.
+"""R-HSA-109380, isolated NT5C1A dCMP pulse.
+
+The combined cell uses the competing-substrate model in l10_nt5c1a.
+For the original isolated dCMP comparison, replace l10_nt5c1a.reaction
+with dcmp_only; the enzyme stock, supply and retirement are shared.
 
 UniProt Q9BXI3, cytosolic 5'-nucleotidase 1A (cN-IA): hydrolyses
 ribonucleoside and deoxyribonucleoside monophosphates to the
@@ -37,28 +40,16 @@ left at the default two unit demands and dCMP now has four,
 counting DCTD deamination, the two CMPK1 phosphoryl transfers and
 this hydrolysis, so its ceiling is raised there.
 
-Absorbed or unresolved: the millimolar Km values are not mapped to U,
-so the 1 U half-saturation convention of l06_nt5c and l04_nt5c3b is
-kept and only the ordering of the three substrates is taken from the
-measurements; a concentration mapping would replace it. The AMP and
-IMP branches are not added, so this file does not make the enzyme
-compete for the adenine nucleotide pool, which its own entry calls
-its major substrate; that is left open, not set to zero, and adding
-it would need the AMP and IMP ceilings revisited. ADP activation is
-represented as a saturable factor with an assumed midpoint and an
-assumed basal activity, since the entry gives no activation constant.
-Magnesium and water are buffered and the pH optimum is not
-represented. The muscle enrichment is why the supply is off by
-default. Illustrative, not a prediction.
+The original isolated law borrows the 1 U half-saturation convention of
+l06_nt5c and l04_nt5c3b. ADP activation is saturable, with an assumed
+midpoint and basal activity. Magnesium and water are buffered.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l01_dctd import dcmp
 from runs.contributions.l10_dck import dc
 from runs.contributions.l10_exchange import adp_c
 from runs.contributions.l10_nak import phosphate_c
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.contributions.l10_nt5c1a import active as enzyme
 
 
 class AdpActivatedHydrolysis(Component):
@@ -87,18 +78,8 @@ class AdpActivatedHydrolysis(Component):
     )
 
 
-enzyme = cell.stock(cytosol, "active_nt5c1a", U)
-parts: tuple[Component, ...] = (
-    AdpActivatedHydrolysis(enzyme=enzyme, activator=adp_c, nucleotide=dcmp, nucleoside=dc,
-                           phosphate=phosphate_c).named("l05_nt5c1a_dcmp_hydrolysis"),
-    # dCMP keeps the one policy of l10_cmpk1, whose ceiling this change
-    # raises. Deoxycytidine and phosphate are only formed here, and ADP
-    # is read, not drawn.
-    synthesis(enzyme, 0 * U / T, source=(
-        "Optional supply, off by default. The enzyme is enriched in "
-        "skeletal muscle, so a resting hepatocyte-scaled cell carries "
-        "little of it. No Translation makes it."
-    )),
-    degradation(enzyme, 0.1 / T, source="Borrow the 10 T active lifetime of NT5C in l06_nt5c."),
-)
-start: dict[Stock, Quantity] = {enzyme: 0 * U}
+dcmp_only = AdpActivatedHydrolysis(
+    enzyme=enzyme, activator=adp_c, nucleotide=dcmp, nucleoside=dc, phosphate=phosphate_c,
+).named("l05_nt5c1a_dcmp_hydrolysis")
+parts: tuple[Component, ...] = ()
+start: dict[Stock, Quantity] = {}

@@ -58,5 +58,5 @@ parallel = VhlSumoylation(
 ).named("primed_pias4_vhl")
 # SUMO tagging, TNIK, Wnt sites and the l11_lcell_gcg enhancer all draw on free TCF7L2.
 parts: tuple[Component, ...] = (reaction, parallel, Access(pool=active).named("pias4_access"),
-                                Access(pool=tcf).named("nuclear_tcf7l2_access"))
+)
 start: dict[Stock, Quantity] = {primed: 0 * U, tcf: 0 * U, product: 0 * U}

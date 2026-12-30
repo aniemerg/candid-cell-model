@@ -51,7 +51,7 @@ and an inhibitor acts on the kinase rather than on RHEB. Lowering the
 marking coefficient is the WYE-132 arm of the comparison; lowering
 RHEB-GTP is the upstream arm, and the two are not equivalent.
 
-Rates, all assumed. Marking at 1/(U T) against unit RHEB-GTP, an
+Rates, all assumed. Marking at 1/T against unit RHEB-GTP, an
 effective 0.5/T loss of the mark, 0.5/T import of the unmarked form
 and 0.25/T return from the nucleus, giving a resting distribution
 weighted to the nucleus when the mark is absent and to the cytosol when
@@ -94,7 +94,7 @@ from runs.nuclear_inventory import cell
 class Maf1Shuttle(Component):
     source = (
         "PMID 20233713. One Ser-75 mark per MAF1, standing for the four "
-        "conserved sites together. Assume 1/(U T) marking at unit "
+        "conserved sites together. Assume 1/T marking at unit "
         "mTORC1 proxy, an effective 0.5/T loss of the mark, 0.5/T import "
         "of the unmarked form and 0.25/T return. The marking rate "
         "absorbs mTOR abundance, localization and ATP. The mTORC1 proxy "
@@ -105,7 +105,7 @@ class Maf1Shuttle(Component):
     marked: Stock = reads_amount(U)
     nuclear: Stock = reads_amount(U)
     signal: Stock = reads_amount(U)
-    marking = parameter(1 / (U * T), nonnegative=True)
+    marking = parameter(1 / T, nonnegative=True)
     demarking = parameter(0.5 / T, nonnegative=True)
     entry = parameter(0.5 / T, nonnegative=True)
     back = parameter(0.25 / T, nonnegative=True)

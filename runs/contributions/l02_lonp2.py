@@ -49,3 +49,10 @@ loss = degradation(active, 0.1 / T, source="Illustrative mean lifetime 10 T.")
 parts: tuple[Component, ...] = (demand, supply, loss)
 # Illustrative charged pool at rest. The client pulse begins absent.
 start: dict[Stock, Quantity] = {active: 1 * U, client: 0 * U, fragments: 0 * U, atp: 1 * U, adp: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lonp2 = measured_lifetime("LONP2", active)
+parts = life_lonp2.renew(parts)
+start.update(life_lonp2.start)

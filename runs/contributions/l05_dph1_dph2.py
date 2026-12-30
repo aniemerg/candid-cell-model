@@ -148,3 +148,24 @@ parts: tuple[Component, ...] = (
 # l05_dph6 does, so l06_eef2 keeps its own supply of mature factor.
 start: dict[Stock, Quantity] = {apo: 0.2 * U, partial: 0 * U, holo: 0 * U,
                                 nascent: 0 * U, modified: 0 * U}
+
+
+# P13639, human EEF2. HPA hepatocyte RNA ENSG00000167658.
+# Tiana et al., RNA 2020, PMID 32295863 reported 8.7 h for the
+# normoxic human endothelial transcript population median. Borrow
+# this as a proxy. The EEF2-specific half-life remains unknown.
+# Each completion joins the unmodified pool. Separate existing
+# maturation steps control the availability of functional eEF2.
+# The reference supply described above remains in the default cell.
+# With this pulse l06_eef2 excludes that direct mature input.
+from runs import carrier_supply
+
+expression_birth_eef2 = None
+if "EEF2" in carrier_supply.PULSES:
+    expression_birth_eef2 = carrier_supply.pulse(
+        "EEF2", nascent, residues=858, ncpm=818.0,
+        half_hours=8.7, endogenous=False,
+        rapid_clearance=False,
+    )
+    parts = (*parts, *expression_birth_eef2.parts)
+    start.update(expression_birth_eef2.start)

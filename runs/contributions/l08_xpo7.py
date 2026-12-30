@@ -50,3 +50,10 @@ parts: tuple[Component, ...] = (
     degradation(gap, 0.1 / T, source="Assume 10 T lifetime as for ARHGAP18."),
 )
 start: dict[Stock, Quantity] = {cargo: 0 * U, receptor: 1 * U, loaded: 0 * U, arrived: 0 * U, gap: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_arhgap1 = measured_lifetime("ARHGAP1", gap)
+parts = life_arhgap1.renew(parts)
+start.update(life_arhgap1.start)

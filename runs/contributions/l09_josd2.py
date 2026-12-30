@@ -5,6 +5,7 @@ USP53 tags and USP5 on the K48 product of triubiquitin trimming.
 Count two ubiquitins per free or bound dimer before E1 recharging.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_ankzf1 import di
 from runs.contributions.l09_stambpl1 import K63Recovery
 from runs.contributions.l09_turnover import Access
@@ -34,3 +35,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Match free USP5 lifetime at 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (enzyme, first, second)}
+
+
+# JOSD2 (UniProt Q8TAC2, GO:0004843) supplies the cytosol pool read by JosephinCut.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "JOSD2", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

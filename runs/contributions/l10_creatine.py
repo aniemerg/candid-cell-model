@@ -81,3 +81,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     mct12: 1 * U, ckb: 1 * U, outside: 1 * U, creatine: 0 * U, phosphocreatine: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=mct12).named("bl_l10_creatine_mct12_access"),
+)

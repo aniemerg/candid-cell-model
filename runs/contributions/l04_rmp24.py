@@ -14,6 +14,7 @@ An RMP24 supply change therefore affects new assembly with a delay,
 leaving loaded MRP intact until it enters the existing reuse cycle.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l04_rpp40 as shared
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
 )
 # One spare RMP24, no extra empty scaffold beyond the original MRP accounting.
 start: dict[Stock, Quantity] = {free: 1 * U, scaffold: 0 * U}
+
+
+# RMP24 (UniProt Q32NC0) supplies the nucleus pool read by RMP24Loading.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RMP24", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

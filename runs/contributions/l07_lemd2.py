@@ -40,6 +40,5 @@ parts: tuple[Component, ...] = (
     LemTether(scaffold=lem, partner=dimer, assembled=tether),
     LemJunction(partial=tether, final=bare, complete=opening),
     RemodelerAccess(pool=tether).named("lemd2_tether_access"),
-    RemodelerAccess(pool=dimer).named("banf1_dimer_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

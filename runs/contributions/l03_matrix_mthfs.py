@@ -36,11 +36,25 @@ class MatrixFormylCyclization(Component):
 active = cell.stock(matrix, "active_mthfs", U)
 store = cell.stock(matrix, "five_formyl_thf", U)
 route = MatrixFormylCyclization(active=active, store=store, ring=methenyl, atp=atp_m, adp=adp_m, pi=phosphate)
+# Newly supplied MTHFS must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_mthfs
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as mthfs_location
+from runs.nuclear_inventory import cell as mthfs_inventory
+from runs.contributions.l09_turnover import Access as mthfs_access
+mthfs_unloaded = mthfs_inventory.stock(mthfs_location, "mthfs_unloaded", U)
+mthfs_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     route,
-    degradation(active, 0.1 / T, source="Borrow the cytosolic MTHFS 10 T lifetime."),
-    synthesis(active, (0.1 * 15 / 85) * U / T, source="Balance estimated active fraction."),
+    degradation(mthfs_unloaded, mthfs_retirement, source="Borrow the cytosolic MTHFS 10 T lifetime."),
+    synthesis(mthfs_unloaded, (0.1 * 15 / 85) * U / T, source="Balance estimated active fraction."),
 )
 # With equal stored pulses vary ATP and follow MTHFD2L ring opening.
 # Each mobilized folate retains its C1 and costs ATP without NADH gain.
 start: dict[Stock, Quantity] = {active: (15 / 85) * U, store: 0 * U}
+start[mthfs_unloaded] = 0 * U
+parts = (*parts,
+    mthfs_access(pool=mthfs_unloaded).named("bl_mthfs_unloaded_access"),
+    mthfs_access(pool=active).named("bl_mthfs_competent_access"),
+)

@@ -1,0 +1,25 @@
+{
+  "scope": "Recompute the same experiments and initial states. No optimization at either tolerance. Differences in average error retain each metric's scoring unit. Point changes are in observation units. Compare the ordering of the two current simulations separately from either model's comparison to its original reference. A near-zero difference can change sign without practical significance.",
+  "solver": "SciPy solve_ivp BDF on the connected cell, atol=rtol \u00d7 0.001. Auxiliary preparation calculations can retain their own tolerances.",
+  "versions": {
+    "python": "3.13.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "signature": "52e4b3730f49aeae7e0eef6a5db247766373abe391715bbb25ccd73396760d91",
+  "default_rtol": 2e-07,
+  "tight_rtol": 2e-08,
+  "fingerprints": {
+    "default": {
+      "replay.json": "ddfcc6d467a93e54c38bee1a97c95c951a9868f69aaefa47dc66b45143ac160d",
+      "shared/replay.json": "87e280915c1d6ab50a1ba4ef51df6c0d307885611f0dc8ee98b2aaf83600d173"
+    },
+    "tight": {
+      "replay.json": "f27f560c21e575c14419e7e6888a9fdd9133bd5e1b8f60a8b8b743765fb3d897",
+      "shared/replay.json": "d5cbb238c3de1ea925f390adc5149970766cf9b00a61227922da791b19075ec6"
+    }
+  },
+  "comparisons": 61,
+  "changed_sign": [],
+  "balances": "Extremes over reported samples of each assay. Units are embedded in the quantity where applicable. Minima can be slightly negative near depletion. Reported material residuals are numerical diagnostics, not extra evidence of biological fit."
+}

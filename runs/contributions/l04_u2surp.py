@@ -11,6 +11,7 @@ Include trimer and either occupied state in RBM17 accounting.
 Return one intact trimer after one RNA and one intron are released.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_rbm17 as short
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -49,3 +50,19 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# U2SURP (UniProt O15042, GO:0005686) supplies the nucleus pool read by Rbm17Protection.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_u2surp = measured_lifetime("U2SURP", surp)
+parts = life_u2surp.renew(parts)
+start.update(life_u2surp.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "U2SURP", life_u2surp.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

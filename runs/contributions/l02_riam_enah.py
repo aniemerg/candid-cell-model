@@ -31,6 +31,7 @@ type without this adhesion route and sets no U. RIAM is absent by
 default, as are Rap1-GTP and Mena.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l05_rap1b import active
 from runs.contributions.l09_turnover import Access
@@ -78,3 +79,5 @@ parts: tuple[Component, ...] = (
 # one Mena, and growing one end and one terminal ACTB. Vary RIAM at
 # matched lamellipodin and compare recruited Mena on either adaptor.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(pair))

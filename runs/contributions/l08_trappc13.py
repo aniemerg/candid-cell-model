@@ -22,6 +22,7 @@ stock and is left out. Each completed state downstream counts one
 TRAPPC13. Implemented without execution, illustrative U,T scale.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_trappiii import partial
 from runs.expression_inventory import cytosol
@@ -61,3 +62,15 @@ parts: tuple[Component, ...] = (
       )),
 )
 start: dict[Stock, Quantity] = {c13: 0 * U, lacking: 0 * U}
+
+
+# TRAPPC13 (UniProt A5PLN9, GO:1990072) supplies the cytosol pool read by
+# TrappThirteenIncorporation.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRAPPC13", c13, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

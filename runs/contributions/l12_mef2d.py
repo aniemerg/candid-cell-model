@@ -10,7 +10,6 @@ l07_slc2a4rg.message and its nascent GLUT4 output. Include held in
 the promoter and MEF2D balances. No new Pol II weight is reserved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l07_slc2a4rg import site
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -38,7 +37,6 @@ held = cell.stock(nucleus, "mef2d_slc2a4_promoter", U)
 parts: tuple[Component, ...] = (
     AlternativeOccupancy(available=site, factor=factor, held=held),
     # l02_cdk4_mef2d marks the same free units, a second consumer.
-    Access(pool=factor).named("available_mef2d_access"),
     synthesis(factor, 0 * U / T, source="Optional nuclear MEF2D pulse."),
     degradation(factor, 0.05 / T, source="Assume free lifetime ten promoter residences."),
 )

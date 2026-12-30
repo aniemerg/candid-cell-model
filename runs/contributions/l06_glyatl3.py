@@ -9,7 +9,8 @@ from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l06_scd5 import oleoyl
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class OleoylTransfer(Component):
@@ -34,9 +35,20 @@ class OleoylTransfer(Component):
 
 active = cell.stock(cytosol, "active_glyatl3", U)
 amide = cell.stock(cytosol, "n_oleoylglycine", U)
+# GLYATL3 (UniProt Q5SZD4, RHEA:19869) supplies the cytosol pool read by OleoylTransfer.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "GLYATL3", active, 0 * U / T,
+    source='Optional cytosol-accessible human cohort.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     OleoylTransfer(enzyme=active, acyl=oleoyl, amino=glycine, product=amide, cofactor=coa).named("glyatl3_oleoyltransfer"),
-    synthesis(active, 0 * U / T, source="Optional cytosol-accessible human cohort."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Assume 20 T lifetime as for GLYAT."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, amide: 0 * U}
+start.update(expression_birth.start)

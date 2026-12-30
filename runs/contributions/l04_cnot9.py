@@ -11,6 +11,7 @@ one scaffold, CAF1 and CNOT9 per ternary or engaged assembly and
 one VAPA and guide in engaged. Recycle the intact nuclease module.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l04_cnot6l as ccr
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
@@ -50,3 +51,24 @@ parts: tuple[Component, ...] = (
                  guide=ccr.vapa.ready, short=ccr.inactive, amp=ccr.module.caf.amp),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, assembly, engaged)}
+
+
+# Human CNOT9 (UniProtKB Q92600, GO:0005829 cytosol, TAS) supplies CapPartner.
+# Human CNOT9 can associate with CNOT1 in the cytoplasmic CCR4-NOT complex. Consider only a
+# free chain available to CNOT1. Self-association is also reported. Do not equate a chain with
+# a complete nuclease complex. UniProtKB Q92600, Chen et al. Molecular Cell 2014 PII
+# S1097276514002676.
+# Supply a free CNOT9 chain for CNOT1 recruitment. Count only the available monomer fraction
+# and keep self-association outside this cohort. Assume one cytosolic maturation delay before
+# use.
+# Human Protein Atlas hepatocytes, ENSG00000144580, 28.6 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 299/400 T from the UniProt chain length. Select CNOT9 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "CNOT9", free, location="cytosol", route="fold",
+    resident=True, residues=299, ncpm=28.6, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

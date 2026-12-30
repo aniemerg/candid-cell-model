@@ -1,0 +1,22 @@
+{
+  "source_sha256": "8cfea42e79cf0a08c7d65ba5f4f6d7e86762694105a90ae92f41bedee7e4a935",
+  "n": 15591,
+  "scales": {
+    "model_580k": 580000,
+    "borrowed_200k": 200000,
+    "borrowed_330k": 330000,
+    "capture_69752": 69752
+  },
+  "scale_sources": {
+    "model_580k": "Current Cell total mRNA assumption",
+    "borrowed_200k": "Tauber et al. 2020 cites prior HeLa estimate (doi:10.1016/j.cell.2019.12.031)",
+    "borrowed_330k": "Tauber et al. 2020 borrows U2OS estimate for HeLa",
+    "capture_69752": "Walsh 2015 UCSD thesis, Table 3.3 adjusted 9-cell mean, related to doi:10.1039/c5lc00445d; capture bias unknown"
+  },
+  "target": "Battich et al. 2013 HeLa Kyoto bDNA-smFISH, Supplementary Table 3",
+  "target_doi": "10.1038/nmeth.2657",
+  "comparison": "Exact unique symbol or uniquely mapped Ensembl ID; arithmetic mean of two biological replicate spots/cell",
+  "metrics": "Equal gene weight, positive in both replicates; Spearman, log2 MAE and RMSE. Report coverage and zeros separately. No pseudocount.",
+  "scale_diagnostic": "Median log2 observed/predicted is descriptive only; no scale is fitted for primary scores.",
+  "exposure": "Paper methods and aggregate study descriptions seen. No gene-level target table opened."
+}

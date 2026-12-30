@@ -11,6 +11,7 @@ Each ester records one PAPS spent. Cytosolic PAP production is cumulative
 transfer across the cytosolic sulfotransferases. Keep luminal PAPS separate.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l10_sult2b1 import pap, paps
 from runs.expression_inventory import cytosol
@@ -43,7 +44,20 @@ active = cell.stock(cytosol, "active_sult1e1_dimer", U)
 estradiol = cell.stock(cytosol, "17beta_estradiol", U)
 ester = cell.stock(cytosol, "estradiol_3_sulfate", U)
 transfer = EstradiolSulfation(dimer=active, steroid=estradiol, ester=ester, donor=paps, spent=pap)
-supply = synthesis(active, 0.05 * U / T, source="Assume steady supply of assembled dimer at 1 U.")
+# SULT1E1 forms a 2-chain enzyme. Mature SULT1E1 counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+sult1e1_assembly = homomer(
+    "SULT1E1", cytosol, active, ((1, 1, 2),),
+    particles=True, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.01 / T,
+    source=("UniProtKB P49888 (SULT1E1), RHEA:15973. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(sult1e1_assembly.chain, 2 * (0.05 * U / T), source="Assume steady supply of assembled dimer at 1 U.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative SULT2B1b lifetime of 20 T.")
 parts: tuple[Component, ...] = (transfer, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, estradiol: 0 * U, ester: 0 * U}
+parts = (*parts, *sult1e1_assembly.parts)
+start.update(sult1e1_assembly.start)

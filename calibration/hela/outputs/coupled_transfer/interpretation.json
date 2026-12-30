@@ -1,0 +1,8 @@
+{
+  "purpose": "Does the ranking from the fast physical chemistry survive expression, finite ATP and growth? These are replays on development data, no new predictive credit.",
+  "reference": "q/Q reference culture .25M per 2 mL, 10 mM buffered glucose. Late starts 1M cells, 0.3\u00d7 entry, 1.75\u00d7 four tRNA pools. Batch10 and batch25 start like late, with finite glucose and monocarboxylates. Batch supply is a sensitivity. Exact glucose history not established.",
+  "caveats": "No confluence, cell death, or pH response. Buffered oxygen. Batch extrapolation beyond depletion is particularly uncertain.",
+  "max_well_error_pmol": 4.675105114415601e-05,
+  "max_carbon_error_pmol": 0.8822830975987017,
+  "min_physical": -8.740032568630566e-09
+}

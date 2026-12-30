@@ -82,3 +82,10 @@ parts: tuple[Component, ...] = (
     degradation(senp3, 0.1 / T, source="Borrow SENP1 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {senp3: 0.5 * U, single: 0 * U, double: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_senp3 = measured_lifetime("SENP3", senp3)
+parts = life_senp3.renew(parts)
+start.update(life_senp3.start)

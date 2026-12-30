@@ -1,0 +1,4 @@
+source,condition,glucose_added_mM,history,reported_lysate_glycogen_ug_per_mL,cell_equivalents,lysate_uL,glycogen_pg_per_cell
+Leippe_2024_Fig2B,complete_DMEM,25,unstarved,19,25000,25,19
+Leippe_2024_Fig3A,defined_medium_overnight,25,unstarved,19,25000,25,19
+Leippe_2024_Fig3A,defined_medium_overnight,0,glucose_starvation,0.17,25000,25,0.17

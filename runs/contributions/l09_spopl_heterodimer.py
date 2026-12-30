@@ -24,7 +24,7 @@ The homodimeric SPOPL complex of the entry is left to l09_spopl, which keeps
 its own adaptor pool, and MACROH2A1 is not read. Compare tagged DAXX across
 SPOPL inputs at equal core and set supply. Implemented, not exercised.
 """
-from cellmodel import Component, Quantity, Stock, T, U, parameter
+from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_spop import (
     Assembly, Tagging, adaptor, client, core_n, nuclear_donor, tagged,
 )
@@ -51,7 +51,6 @@ class SlowTagging(Tagging):
         "slower without being switched off, which is unknown rather than "
         "zero. One precharged nuclear package per commitment, as there."
     )
-    transfer = parameter((1 / 3) / (U * U * T), nonnegative=True)
 
 
 spopl = cell.stock(nucleus, "available_nuclear_spopl", U)
@@ -64,7 +63,7 @@ parts: tuple[Component, ...] = (
     HeterodimerFormation(inhibitor=spopl, partner=adaptor, bound=pair).named("l09_spop_spopl_pair"),
     Assembly(core=core_n, adaptor=pair, active=ligase).named("l09_assemble_spop_spopl"),
     SlowTagging(ligase=ligase, donor=nuclear_donor, client=client,
-                tagged=tagged).named("l09_spop_spopl_tags_daxx"),
+                tagged=tagged, transfer=(1 / 3) / (U * U * T)).named("l09_spop_spopl_tags_daxx"),
     Access(pool=spopl).named("l09_nuclear_spopl_access"),
     Access(pool=pair).named("l09_spop_spopl_sets_access"),
     synthesis(spopl, 0 * U / T, source="Optional nuclear SPOPL cohort."),

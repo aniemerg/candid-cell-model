@@ -13,6 +13,7 @@ four GSH equivalents per input cluster, retained in the ligand ledger
 on transfer without inferring availability for free GSH reactions.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.contributions.l10_respiration import phosphate
@@ -58,9 +59,22 @@ outside = cell.stock(cytosol, "gs4_bound_2fe2s", U)
 ligands = cell.stock(cytosol, "processed_cluster_ligand_equivalents", U)
 route = ClusterExport(carrier=active, inside=inside, outside=outside, atp=atp_m,
                       adp=adp_m, pi=phosphate, empty=discharged, full=donor, ligands=ligands)
+# ABCB7 forms a 2-chain enzyme. Mature ABCB7 counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+abcb7_assembly = homomer(
+    "ABCB7", matrix, active, ((1, 1, 2),),
+    particles=True, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB O75027 (ABCB7), RHEA:67028, PMID 30765471. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume unit inner membrane dimer delivery balance."),
+    synthesis(abcb7_assembly.chain, 2 * (0.05 * U / T), source="Assume unit inner membrane dimer delivery balance."),
     degradation(active, 0.05 / T, source="Borrow 20 T phosphate carrier lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, inside: 0 * U, outside: 0 * U, ligands: 0 * U}
+parts = (*parts, *abcb7_assembly.parts)
+start.update(abcb7_assembly.start)

@@ -14,6 +14,7 @@ the tail balance. At fixed SAM compare KMT2A first transfer and K4me1
 availability for CHD7. Two SAH accompany each completed R2me2a.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_carm1 import active as carm1
 from runs.contributions.l07_kmt2a import me0, sam, sah
 from runs.contributions.l07_prmt1 import TypeITransfer
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
     R2Methylation(enzyme=prmt6, donor=sam, spent=sah, substrate=mono, product=double).named("prmt6_finish"),
 )
 start: dict[Stock, Quantity] = {prmt6: 0 * U, mono: 0 * U, double: 0 * U}
+
+
+# PRMT6 (UniProt Q96LA8, RHEA:48096) supplies the nucleus pool read by R2Methylation.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PRMT6", prmt6, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -53,7 +53,7 @@ adenylate pool.
 Borrowed. The l07_esbaf45 1/(U T) capture and 2 T residence for the
 kinase-substrate complex, which is this cell's standard pairing
 scale; no constant is reported for GSK3B with RUNX2. The l06_cdh1_ck2
-tail transfer rate, 1/(U T) at unit complex with a 1 U ATP half
+tail transfer rate, 1/T at unit complex with a 1 U ATP half
 response, as l07_gata2 borrows it for the AKT2 mark on GATA2, with
 the shared l10_exchange adenylate pool that l06_creb1 also uses for a
 nuclear mark. The 10 T free-factor lifetime for the marked form.
@@ -112,7 +112,7 @@ class Runx2Inhibition(Component):
         "phosphorylation on RUNX2 at a specific site, and halving the kinase "
         "raises RUNX2 activity. One phosphate per bound RUNX2, with the "
         "kinase released intact. Borrow the l06_cdh1_ck2 transfer rate, "
-        "1/(U T) at unit complex with a 1 U ATP half response, as l07_gata2 "
+        "1/T at unit complex with a 1 U ATP half response, as l07_gata2 "
         "does for the AKT2 mark on GATA2. No rate is reported for this pair."
     )
     complex_: Stock = reads_amount(U)
@@ -120,7 +120,7 @@ class Runx2Inhibition(Component):
     product: Stock = reads_amount(U)
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
-    activity = parameter(1 / (U * T), nonnegative=True)
+    activity = parameter(1 / T, nonnegative=True)
     transfer = cycle(
         rate=activity * complex_ * atp / (1 * U + atp),
         per_cycle=[spend(1, complex_), form(1, product), form(1, enzyme), move(1, atp, adp)],

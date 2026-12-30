@@ -1,0 +1,10 @@
+{
+  "halfpipe_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11833738.1/lqaf006_supplemental_files.zip",
+  "halfpipe_sha256": "eb90317e192a5ac97f8a4d1ef35ec41e42ca65fdc4366320a2c0aec59208e936",
+  "halfpipe_workbook_sha256": "568fbbd81c13df78f6a729c4abaa8ca81b92b64164a5553c3acceca7f5b44d28",
+  "tempomap_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10172111.1/41592_2023_1829_MOESM3_ESM.xlsx",
+  "tempomap_sha256": "4a0f2bfdcfed2c32049bf437aa33ab08b10c92597fba34177be5b8e2407048bf",
+  "nuclear_forecast_sha256": "44ff7e3ecc988584e95d72052f682186158c33a09ef6bde186f4a857603e574f",
+  "spatial_forecast_sha256": "2082f0b3395778240f88343786c1aeec194791fd044ca147d7e10e9538e20be7",
+  "frozen_rules": "frozen/compartments.md"
+}

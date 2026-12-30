@@ -28,16 +28,20 @@ rephosphorylates. The pool keeps the ceiling already published for it in
 l10_ak5; none is added here. With ADP low the whole site is quiet, so
 the deoxy branch is as energy-state conditional as the other two.
 
-The deoxy branch is implemented and parse-checked only, not exercised in
-a run.
+dCMP joins the same catalytic site. Recombinant human NT5C1A dCMP Km
+was 0.193 mM (PMID 11133996), translated to 1.93 U using the local
+100 micromolar/U convention. Its product feeds DCK, which can make
+dCMP again at one ATP per turn. DCTD and CMPK1 draw on the same dCMP.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l01_dctd import dcmp
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l08_ent1 import cyt
 from runs.contributions.l09_ada2 import inside
 from runs.contributions.l10_ada1 import da
 from runs.contributions.l10_ak1 import damp
+from runs.contributions.l10_dck import dc
 from runs.contributions.l10_exchange import adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_impdh1 import imp
@@ -49,7 +53,7 @@ from runs.protein_turnover import degradation, synthesis
 class MuscleNucleotidase(Component):
     source = (
         "ADP supports maximal activity. Assume 1 U ADP midpoint and "
-        "resolve only that increment with Mg and water buffered. "
+        "zero default basal activity, with Mg and water buffered. "
         "Use NT5C2 1/T plateau for each substrate. BRENDA 652095 "
         "(PMID 11133996) reports AMP Km 1.87 mM with 1 mM ADP at "
         "pH 7 and 37 C, IMP Km 12.11 mM without ADP. Borrow both as "
@@ -63,15 +67,21 @@ class MuscleNucleotidase(Component):
     adenosine: Stock = reads_amount(U)
     deoxyadenylate: Stock = reads_amount(U)
     deoxyadenosine: Stock = reads_amount(U)
+    deoxycytidylate: Stock = reads_amount(U)
+    deoxycytidine: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
+    basal = parameter(0, within=(0, 1))
+    dcmp_half = parameter(1.93 * U, within=(0.001, 1000))
     _imp = substrate / (121.1 * U)
     _amp = adenylate / (18.7 * U)
     # Borrowed from AMP: R-HSA-109387 includes the 2'-deoxy substrate but
-    # PMID 11133996 reports no dAMP Km. All three share one site, so the
+    # PMID 11133996 reports no dAMP Km. All substrates share one site, so the
     # deoxy term enters the same denominator rather than adding capacity.
     _damp = deoxyadenylate / (18.7 * U)
-    _available = turnover * enzyme * signal / (1 * U + signal) / (1 + _imp + _amp + _damp)
+    _dcmp = deoxycytidylate / dcmp_half
+    _activation = basal + (1 - basal) * signal / (1 * U + signal)
+    _available = turnover * enzyme * _activation / (1 + _imp + _amp + _damp + _dcmp)
     release = cycle(
         rate=_available * _amp,
         per_cycle=[move(1, adenylate, adenosine), form(1, pi)],
@@ -88,11 +98,17 @@ class MuscleNucleotidase(Component):
         per_cycle=[move(1, deoxyadenylate, deoxyadenosine), form(1, pi)],
         publish_extent=True,
     )
+    release_deoxycytidine = cycle(
+        rate=_available * _dcmp,
+        per_cycle=[move(1, deoxycytidylate, deoxycytidine), form(1, pi)],
+        publish_extent=True,
+    )
 
 
 active = cell.stock(cytosol, "active_nt5c1a", U)
 reaction = MuscleNucleotidase(
     adenylate=amp, adenosine=cyt, deoxyadenylate=damp, deoxyadenosine=da,
+    deoxycytidylate=dcmp, deoxycytidine=dc,
     enzyme=active, signal=adp_c, substrate=imp, product=inside, pi=phosphate_c,
 )
 parts: tuple[Component, ...] = (

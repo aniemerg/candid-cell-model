@@ -106,7 +106,7 @@ class Autoacylation(Component):
         "DHHC3; borrowed here as the mechanism for ZDHHC8 (Q9ULC8), for "
         "which no kinetics are available. One palmitate per enzyme, one "
         "CoA released, the enzyme conserved between the two pools. "
-        "Assume 1/(U T) loading at unit apo enzyme with a 1 U "
+        "Assume 1/T loading at unit apo enzyme with a 1 U "
         "palmitoyl-CoA half-saturation: the paper's low-micromolar "
         "affinities cannot be carried onto this unit scale, so the "
         "saturation term marks that the donor saturates, not at what "
@@ -116,7 +116,7 @@ class Autoacylation(Component):
     donor: Stock = reads_amount(U)
     loaded: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
-    loading = parameter(1 / (U * T), nonnegative=True)
+    loading = parameter(1 / T, nonnegative=True)
     half = parameter(1 * U, nonnegative=True)
     acylate = cycle(rate=loading * apo * donor / (donor + half),
                     per_cycle=[move(1, apo, loaded), move(1, donor, released)],

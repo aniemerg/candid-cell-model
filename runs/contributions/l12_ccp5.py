@@ -7,6 +7,7 @@ VGLUT1 loading with and without CCP5 at fixed initial glutamate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l08_ttll7 import bare, marked, glutamate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
 # Bare + marked is fixed. Net glutamate cost equals the change in marked
 # sites. Phosphate production instead follows cumulative TTLL7 extent.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# AGBL5 (UniProt Q8NDL9, RHEA:60152) supplies the cytosol pool read by BranchRemoval.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AGBL5", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -53,3 +53,10 @@ parts: tuple[Component, ...] = (
 # extent at fixed GDP-fucose and varied POFUT1. Each site past initial
 # transfer accounts for one GDP, and loaded reserves one COPII slot.
 start: dict[Stock, Quantity] = {active: 1 * U, repeat: 0 * U, modified: 0 * U, loaded: 0 * U, outbound: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_pofut1 = measured_lifetime("POFUT1", active)
+parts = life_pofut1.renew(parts)
+start.update(life_pofut1.start)

@@ -7,6 +7,7 @@ Leave NEDD4L channel retrieval to l11_sgk3.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l08_ipo11 import DirectImport, receptor, returning, ran_gtp
 from runs.contributions.l09_per2 import E2Exchange
 from runs.contributions.l09_turnover import Access
@@ -30,3 +31,14 @@ parts: tuple[Component, ...] = (
     degradation(idle, 0.1 / T, source="Borrow UBE2E2 10 T idle lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (idle, charged, bound, delivered)}
+
+
+# UBE2E3 (UniProt Q969T4, GO:0004842) supplies the cytosol pool read by E2Exchange.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBE2E3", idle, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

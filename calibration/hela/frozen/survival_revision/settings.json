@@ -1,0 +1,43 @@
+{
+  "source": "https://doi.org/10.1038/s41467-024-48386-y",
+  "role": "Fit Ram\u00edrez-Peinado Fig 1A/B. Hold Levy HeLa 48 h vehicle outcome. Same scenario assumptions as the original freeze. No use of Levy PI values.",
+  "primary": "stain",
+  "baseline": "late_loss",
+  "null": "no_loss",
+  "estimates": {
+    "stain": {
+      "stress_h": 0.030079331782556527,
+      "basal_h": 0.0035199284885363844,
+      "clearance_h": 0.0,
+      "power": 2.0
+    },
+    "first": {
+      "stress_h": 0.030204576561565777,
+      "basal_h": 0.0046008028832160396,
+      "clearance_h": 0.0,
+      "power": 2.0
+    },
+    "last": {
+      "stress_h": 0.030006437769125077,
+      "basal_h": 0.002848290390937972,
+      "clearance_h": 0.0,
+      "power": 2.0
+    },
+    "linear_fit": {
+      "stress_h": 0.0264897021420918,
+      "basal_h": 0.003476282207690862,
+      "clearance_h": 0.0,
+      "power": 1.0
+    },
+    "clear_fit": {
+      "stress_h": 0.04320378012865625,
+      "basal_h": 0.005591685580198869,
+      "clearance_h": 0.057762265046662105,
+      "power": 2.0
+    }
+  },
+  "procedure": "Least squares on fractions of recovered events at 16 and 24 h. Effective basal and stress rates per hour, clearance zero and power 2. Fit uses fixed no-loss growth and adaptation on a 15 min grid then reruns the coupled culture with depletion, living count and removed material. Alternate kinetics and timing fits show sensitivity.",
+  "interpretation": "These data do not separate initial PI staining, delay, clearance, floating-cell recovery and a true hazard. The count-based first scenario uses the observed M2 72\u201396 h count drop and need not hold in another experiment.",
+  "score": "Absolute error on two PI fractions and separately on their difference. Replicates summarized once per arm. No inhibitor conditions.",
+  "prediction_sha256": "dd2ea2ff711e2237b0e2c194c573fdb29e62968d88176a4712706f0c92c91de7"
+}

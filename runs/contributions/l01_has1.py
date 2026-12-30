@@ -47,13 +47,12 @@ parts: tuple[Component, ...] = (
     extension, supply, loss,
     # HAS1 here, HAS3 in l08_has3 and HAS2 in l08_has2 all draw this
     # uronate pool, and it had no published split. The owner adds one.
-    Access(pool=uronate).named("udp_glucuronate_access"),
+    Access(pool=uronate, ceiling=1 / T).named("udp_glucuronate_access"),
     # The extruded product is now spent by many components at once: HARE
     # uptake (l11_stab2), the aggrecan, versican V1 and V2 link-protein
     # aggregates (l02_acan, l02_hapln1_vcan, l05_hapln2, ten repeats each),
     # IMPG2 retention (l02_impg2) and HYAL2 complex assembly
     # (l06b_hyal2_nhe1). It carried no ceiling, so the owner adds the one.
-    Access(pool=repeats).named("pericellular_ha_disaccharides_access"),
 )
 # No glucuronate pulse or newly extruded product initially. Background unresolved.
 start: dict[Stock, Quantity] = {has1: 1 * U, uronate: 0 * U, repeats: 0 * U}

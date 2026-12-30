@@ -1,0 +1,8 @@
+{
+  "source": "https://doi.org/10.1074/mcp.RA119.001401",
+  "role": "Secondary study found after the 72 h SILAC plan. The existing high-glucose 48 h predictions were frozen before these measurements were obtained. No parameters or simulated trajectories changed for this comparison. Study selection and mapping are retrospective. Qualitative directions were exposed.",
+  "primary": "full",
+  "panel": "available",
+  "basis": "Normalized hypoxia/normoxia SILAC before immunoprecipitation. Use the geometric mean of available positive ratios per gene. Assess both-available and individual lysates separately. One matched protein group per gene per input, group can combine isoforms.",
+  "limits": "Nominal oxygen 1% vs control modeled as 19%, unknown pericellular tension and preparative differences. Equal total lysate mass assumed. No validation of copies/cell, active complex concentration or turnover flux."
+}

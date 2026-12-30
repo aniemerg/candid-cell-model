@@ -31,7 +31,6 @@ parts: tuple[Component, ...] = (
     Jarid2Recruitment(inhibitor=assembled, partner=h2aub, bound=held,
                       release=0.25 / T).named("jarid2_anchor"),
     Access(pool=free).named("jarid2_access"),
-    Access(pool=p.active).named("ezh2_aebp2_access"),
     Access(pool=assembled).named("jarid2_prc2_access"),
     *(p.AebpTransfer(enzyme=held, site=site, product=product, donor=p.sam, spent=p.sah)
       .named("jarid2_" + label) for label, site, product in (

@@ -7,7 +7,7 @@ human VLCAD and LCAD with 25 micromolar palmitoyl-CoA. Include VLCAD
 as one available route, with FAD loaded. Omit oxygen side reactions.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_bbox1 import acyl_m, carrier
 from runs.contributions.l10_etf import oxidized, radical
 from runs.expression_inventory import matrix
@@ -27,8 +27,6 @@ class LongChainOxidation(Component):
     acceptor: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     activity = parameter(0.2 / (U * U * T), nonnegative=True)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(acceptor, capacity=limit * acceptor, grant=proportional)
     transfer = cycle(
         rate=activity * active * donor * acceptor,
         per_cycle=[spend(1, donor), spend(2, acceptor), form(1, product), form(2, reduced)],

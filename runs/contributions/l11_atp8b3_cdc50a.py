@@ -59,6 +59,7 @@ as an alternative partner for this pump, since no evidence for that pairing
 was found, so it is unknown here rather than excluded.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l11_copii as coat
 from runs.contributions.l08_atp10a import FlippaseAssembly, partner as cdc50a
 from runs.contributions.l08_atp8b3 import active
@@ -94,3 +95,5 @@ parts: tuple[Component, ...] = (
     degradation(chain, 0.2 / T, source="Borrow the l11_cdc50b orphan lifetime, half the surface pump."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (chain, er, loaded, outbound, golgi)}
+
+parts = (*parts, *shared_draws(chain))

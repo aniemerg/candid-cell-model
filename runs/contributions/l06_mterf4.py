@@ -12,6 +12,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs import protein_turnover as turnover
+from runs import expression_sources
 from runs.contributions import translation as tr
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
@@ -108,3 +109,14 @@ start: dict[Stock, Quantity] = {
     message: 0 * U, engaged: 0 * U, precursor: 0 * U, dimer: 0 * U,
     immature: 1 * U, exposed: 0 * U, modified: 0 * U, mature_large: 0 * U, mrm2: 1 * U,
 }
+
+
+# MRM2 (UniProt Q9UI43, RHEA:47764) supplies the matrix pool read by LargeSubunitMaturation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MRM2", mrm2, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

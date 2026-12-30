@@ -5,6 +5,7 @@ and without the phosphotyrosine tracer. Count PRL2 as free, modified
 or bound to CNNM4. Include both PRL intermediates in tracer phosphate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l07_slc41a1 import mg_in, mg_out
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_ptp4a1 import PrlTurnover, substrate, product
@@ -57,3 +58,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Assume 10 T free lifetime, protected when occupied."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (enzyme, modified, site, held)}
+
+
+# PTP4A2 (UniProt Q12974, RHEA:10684) supplies the cytosol pool read by MagnesiumRetention.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PTP4A2", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

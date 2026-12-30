@@ -154,3 +154,11 @@ start: dict[Stock, Quantity] = {
     vacant: 0.001 * U,
     **{s: 0 * U for s in (bound, factor, message, inactive, engaged)},
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=factor).named("bl_l07_cebpe_rare_factor_access"),
+)

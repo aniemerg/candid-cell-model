@@ -7,6 +7,7 @@ from these particles. Retain all other structural subunits implicitly.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_pusl1 import scaffold
 from runs.contributions.l03_vars2 import free
 from runs.contributions.l06_mterf4 import immature
@@ -60,3 +61,14 @@ parts: tuple[Component, ...] = (
 # Under limiting ATP compare trapped particles and VARS2 loading.
 # Each binding removes one tRNA from charging even after release.
 start: dict[Stock, Quantity] = {active: 1 * U, bound: 0 * U}
+
+
+# DDX28 (UniProt Q9NUL7, RHEA:13065) supplies the matrix pool read by ValineParticle.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DDX28", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -9,6 +9,7 @@ is illustrative. Include held in KPNB1 totals and count incorporated
 RPL23A via the loading extent through subsequent ERI1 and pairing.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l06_rpl4 as k, l06_rpl27a as large
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -57,3 +58,32 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.2 / T, source="Borrow free uL15 loss without mapping total hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, held, imported, precursor)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rpl23a = measured_lifetime("RPL23A", free)
+parts = life_rpl23a.renew(parts)
+start.update(life_rpl23a.start)
+
+
+# Human RPL23A (UniProtKB P62750, GO:0005737 cytoplasm, HDA, PMID 16791210) supplies
+# DirectImport.
+# Newly synthesized RPL23A can enter the nucleus by receptor-dependent import. Focus only on
+# the soluble precursor that can be captured by an import receptor before nuclear entry. PMID
+# 9687515 and 16791210.
+# Stop at the cytosolic precursor. Nuclear entry still uses the existing receptor and Ran
+# cycle. Assume one cytosolic maturation delay before use.
+# Supply the lifetime owner's arrival pool. Its renewal still chooses any early loss and
+# stabilization.
+# Human Protein Atlas hepatocytes, ENSG00000198242, 2766.4 nCPM. The optional HEPATOCYTE
+# setting uses this relative RNA input.
+# Assume a mean translation time of 156/400 T from the UniProt chain length. Select RPL23A in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "RPL23A", life_rpl23a.arrival, location="cytosol", route="fold",
+    resident=True, residues=156, ncpm=2766.4, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

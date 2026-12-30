@@ -1,0 +1,4 @@
+{
+  "counts": "Revisit CCL-2 MC and M2 after fitting loss only from the independent Ram\u00edrez-Peinado PI series. Accommodating death does not establish that the plotted counts are viable cells. The first loss scale came from M2. Use this as a diagnostic rather than external evidence.",
+  "refinement": "BDF relative tolerance 2e-7 versus 2e-9, absolute tolerance \u00d70.001. Finite 1 mM glucose, 2 mM glutamine. Four additions every 12 h of 10 nM q and 25 nM Q. Double substrate stresses the accounting for all marks lost from live cells. Compare identical hourly read times to 48 h. This is a numerical exercise, not a published assay or a measurement of PI responses."
+}

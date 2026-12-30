@@ -35,7 +35,6 @@ parts: tuple[Component, ...] = (
     AtaxinContact(inhibitor=free, partner=held, bound=scaffold).named("atxn2_cin85"),
     AtaxinContact(inhibitor=free, partner=a3, bound=occupied).named("atxn2_endophilin"),
     Access(pool=free).named("atxn2_access"),
-    Access(pool=a3).named("sh3gl3_access"),
     Access(pool=pair).named("sh3gl3_sh3gl1_access"),
     synthesis(free, 0 * U / T, source="Optional ATXN2 pulse, excluding RNP-associated material."),
     degradation(free, 0.1 / T, source="Borrow free SHKBP1 10 T lifetime."),

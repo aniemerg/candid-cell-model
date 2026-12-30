@@ -4,6 +4,7 @@ Completion denotes side-chain chemistry only, without assuming charging.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l05_tyw5 import intermediate
 from runs.contributions.l07_kmt2a import sam, sah
@@ -66,3 +67,14 @@ supply = synthesis(active, 0.1 * U / T, source="Assume unit steady supply matchi
 loss = degradation(active, 0.1 / T, source="Borrow 10 T lifetime from l05_tyw5.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, modified: 0 * U, ester: 0 * U, wybutosine: 0 * U}
+
+
+# LCMT2 (UniProt O60294, RHEA:36903) supplies the cytosol pool read by WybutosineCompletion.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "LCMT2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

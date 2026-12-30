@@ -1,0 +1,5 @@
+source,condition,component,mean,sem,n,unit,kind
+herst2007,basal_suspended,total,26.86,0.85,3_to_6,amol_O2_per_cell_per_s,reported_mean_sem
+herst2007,basal_suspended,mitochondrial,25.25,0.84,3_to_6,amol_O2_per_cell_per_s,reported_mean_sem
+herst2007,basal_suspended,cell_surface,0.42,0.05,3_to_6,amol_O2_per_cell_per_s,reported_mean_sem
+herst2007,basal_suspended,residual,1.19,0.04,3_to_6,amol_O2_per_cell_per_s,reported_mean_sem

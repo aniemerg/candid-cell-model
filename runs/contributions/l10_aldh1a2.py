@@ -3,6 +3,7 @@ the same all-trans-retinoate that promotes RAR corepressor exchange.
 Each retinoid retains its carbon skeleton and each oxidized molecule
 reduces one NAD+. Water and protons buffered.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l08_hsd17b13 import retinal
@@ -36,9 +37,21 @@ class RetinalOxidationA2(Component):
 
 active = cell.stock(cytosol, "active_aldh1a2", U)
 route = RetinalOxidationA2(enzyme=active, aldehyde=retinal, acid=acid, nad=nad, nadh=nadh)
+# ALDH1A2 forms a 4-chain enzyme. Mature ALDH1A2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh1a2_assembly = homomer(
+    "ALDH1A2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O94788 (ALDH1A2), RHEA:16177. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional free-retinal oxidation pulse."),
+    synthesis(aldh1a2_assembly.chain, 0 * U / T, source="Optional free-retinal oxidation pulse."),
     degradation(active, 0.05 / T, source="Assume 20 T persistence beyond pulse."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *aldh1a2_assembly.parts)
+start.update(aldh1a2_assembly.start)

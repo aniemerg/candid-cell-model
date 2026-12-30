@@ -5,6 +5,7 @@ one VPS37C through each stage. Follow competition for TSG101 and
 delivery by the separate UBAP1 route. No cargo preference assigned.
 """
 from cellmodel import Component, Quantity, Stock, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_mvb12a import MvbAssembly, client
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_vps28 import Vps28Commitment, vps28, b
@@ -41,3 +42,5 @@ parts: tuple[Component, ...] = (
     CAssembly(tsg=client, partners=trio, assembled=assembled),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (mvb, free_b, free_c, c, trio, assembled)}
+
+parts = (*parts, *shared_draws(free_c))

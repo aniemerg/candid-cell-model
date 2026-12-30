@@ -17,6 +17,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, param
 from runs.contributions import l08_assembly as assembly, l04_trex_loading as trex
 from runs.contributions import l08_nup62 as npc
 from runs.contributions.l08_nup98 import resident, primed
+from runs.export_inventory import pair as pair
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 
@@ -82,7 +83,6 @@ class TapLoading(Component):
 
 
 tap = cell.stock(nucleus, "free_nxf1", U)
-pair = cell.stock(nucleus, "nxf1_nxt1", U)
 loaded = cell.stock(nucleus, "nxf1_nxt1_cbc_am", U)
 docked = cell.stock(nucleus, "npc_nxf1_nxt1_cbc_am", U)
 arrived = cell.stock(cytosol, "pore_nxf1_nxt1_cbc_am", U)

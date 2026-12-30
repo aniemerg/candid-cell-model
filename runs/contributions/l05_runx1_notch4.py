@@ -16,7 +16,6 @@ from runs.protein_turnover import degradation
 from cellmodel import flow, share, proportional
 from runs.nuclear_inventory import nucleus
 from runs.contributions.l06_runx1 import product
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l05_sirt6 import marked
 
 
@@ -48,11 +47,9 @@ reaction = RunxOccupancy(
     marked=marked,
 )
 # Free RUNX1 is drawn by this element, by its own loss and by the TJP1
-# element of l04b_tjp1_runx1, so its one policy sits here with the
-# declaration.
+# element of l04b_tjp1_runx1. RunxOccupancy.factor_access serves all three.
 parts: tuple[Component, ...] = (
     reaction, degradation(factor, 0.1 / T, source=__doc__),
-    Access(pool=factor).named("free_runx1_access"),
 )
 start: dict[Stock, Quantity] = {
     factor: 0 * U,

@@ -16,6 +16,7 @@ in this cohort by default.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l05_snat1 as gln, l06_queuine as decoding, l08_zinc as lys, l10_nak
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -83,3 +84,5 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic sodium reserve. Track an explicitly supplied lysosomal digest.
 start: dict[Stock, Quantity] = {active: 1 * U, sodium: 1 * U, lumen: 0 * U, waiting: 0 * U}
+
+parts = (*parts, *shared_draws(active, sodium))

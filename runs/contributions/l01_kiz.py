@@ -58,7 +58,6 @@ parts: tuple[Component, ...] = (
     PcmContact(receptor=factor, sites=site, occupied=pair),
     PcmRetention(kinase=free, available=site, factor=factor, pair=pair, protected=protected,
                  lost=lost, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    Access(pool=site).named("core_pcnt_access"),
     Access(pool=pair).named("pcnt_kiz_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

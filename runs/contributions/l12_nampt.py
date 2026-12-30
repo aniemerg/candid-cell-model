@@ -39,13 +39,19 @@ class NuclearSalvage(Component):
     ppi: Stock = reads_amount(U)
     salvage = parameter(0.5 / (U * U * U * T), nonnegative=True)
     activation = parameter(0.5 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NMNAT1 Q9HAN9, human apparent Km 40 uM for ATP, PMID 16118205, 17402747.
+    # Assume 1000 micromolar per U for atp. Retain the original low-substrate slope.
+    apparent_nmnat1_atp = parameter(0.04 * U, within=(1e-8, 100000))
     recover = cycle(
         rate=salvage * nampt * nam * prpp * atp,
         per_cycle=[spend(1, nam), spend(1, prpp), spend(1, atp), form(1, nmn),
                    form(1, ppi), form(1, adp), form(1, phosphate)], publish_extent=True,
     )
     restore = cycle(
-        rate=activation * nmnat * nmn * atp,
+        rate=(activation * nmnat * nmn * atp)
+                 * apparent_nmnat1_atp / (apparent_nmnat1_atp + atp),
         per_cycle=[spend(1, nmn), spend(1, atp), form(1, nad), form(1, ppi)],
         publish_extent=True,
     )

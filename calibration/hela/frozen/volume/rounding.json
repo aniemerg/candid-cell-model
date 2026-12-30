@@ -1,0 +1,10 @@
+{
+  "parameters": {
+    "amplitude": 0.207,
+    "rise_min": 39.0,
+    "fall_min": 90.0
+  },
+  "basis": "Fig 1F annotated 39 min rise; Fig 1H amplitude 20.7%; approximate fall 90 min",
+  "comparison": "Fig 1F exploratory, same publication; Fig 2B nonadherent HeLa n=14 N=3 reserved curve",
+  "limitation": "Amplitude of nonadherent Fig 2C already published as 17.49%; timing trace unseen"
+}

@@ -69,3 +69,10 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {shpk: 1 * U, taldo1: 1 * U, sugar: 0 * U, s7p: 0 * U, e4p: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_taldo1 = measured_lifetime("TALDO1", taldo1)
+parts = life_taldo1.renew(parts)
+start.update(life_taldo1.start)

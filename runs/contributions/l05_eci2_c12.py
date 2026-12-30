@@ -37,9 +37,15 @@ class C12Handling(Component):
     fragment: Stock = reads_amount(U)
     back = parameter(0.1 / (U * T), nonnegative=True)
     activity = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HSD17B4 P51659, human apparent Km 13 uM for NAD, PMID 9089413.
+    # Assume 1000 micromolar per U for nad_plus. Retain the original low-substrate slope.
+    apparent_hsd17b4_nad = parameter(0.013 * U, within=(1e-8, 100000))
     reverse = flow(source=trans, target=cis, rate=back * enzyme * trans, publish_total=True)
     hydrate = flow(source=trans, target=wet, rate=px.dbp.route.hydration * (whole + hyd) * trans)
-    oxidize = cycle(rate=px.dbp.route.oxidation * (whole + dh) * wet * nad,
+    oxidize = cycle(rate=(px.dbp.route.oxidation * (whole + dh) * wet * nad)
+                 * apparent_hsd17b4_nad / (apparent_hsd17b4_nad + nad),
                     per_cycle=[spend(1, wet), spend(1, nad), form(1, keto), form(1, nadh)])
     shorten = cycle(rate=activity * thiolase * keto * coa,
                     per_cycle=[spend(1, keto), spend(1, coa), form(1, shorter), form(1, fragment)],

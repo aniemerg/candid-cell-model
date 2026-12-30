@@ -1,0 +1,7 @@
+gene,phase,table1_rows,table2_rows,panel_matches,estimate_rows,eligible
+QTRT1,G1,998,800,0,0,0
+QTRT1,G1/S,998,800,0,0,0
+QTRT1,G2/M,998,800,0,0,0
+QTRT2,G1,998,800,0,0,0
+QTRT2,G1/S,998,800,0,0,0
+QTRT2,G2/M,998,800,0,0,0

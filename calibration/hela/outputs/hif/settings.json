@@ -1,0 +1,25 @@
+{
+  "role": "Development only after seeing the 6 h HK2 and SLC2A1 peaks in GSE141941. No new independent response.",
+  "basis": "https://doi.org/10.1074/jbc.M113.500405",
+  "timing": "Figure 3A with Figure 4D medians, step effective hydroxylation from 1 to 0.14, no free time shift. Optional first-order expression filter with the same 0.70 h constant as in the one-hour RNA fit. Each induced gene still targets GSE186370's 24 h value in the constant-growth approximation.",
+  "entry": [
+    "SLC2A1",
+    "HK1",
+    "HK2"
+  ],
+  "broad": [
+    "SLC2A1",
+    "HK1",
+    "HK2",
+    "PFKP",
+    "GAPDH",
+    "PGK1",
+    "PKM",
+    "LDHA",
+    "LDHB",
+    "SLC16A1",
+    "SLC16A3",
+    "BSG"
+  ],
+  "meaning": "Only members of the named panel with a 24 h fold above one use the transient drive. Others keep the original step. Entry was selected after seeing the residuals, so compare it to the broader hypothesis. PHD is an effective enzyme activity in reporter units and the boundary is one-way, with no oxygen cost in the cell budget. The 1 h readout uses the buffered 20% reference for these diagnostics. Lysate, selected SILAC and Liu share their earlier assumptions."
+}

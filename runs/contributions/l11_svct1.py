@@ -44,3 +44,11 @@ supply = synthesis(carrier, 0 * U / T, source="Optional surface pulse without ne
 loss = degradation(carrier, 0.1 / T, source="Illustrative 10 T active surface lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {carrier: 0 * U, outside: 0 * U, inside: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l11_svct1_carrier_access"),
+)

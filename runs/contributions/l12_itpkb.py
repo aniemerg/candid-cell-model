@@ -7,6 +7,7 @@ proxy and assume abundant calmodulin. Do not consume regulatory calcium.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l05_bdkrb2 import pip2, dag, ip3
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -59,3 +60,14 @@ parts: tuple[Component, ...] = (
 )
 # Initially no product. Count IP3 plus IP4 when following the cleavage pulse.
 start: dict[Stock, Quantity] = {active: 1 * U, ip4: 0 * U}
+
+
+# ITPKB (UniProt P27987, RHEA:11020) supplies the cytosol pool read by InositolResponse.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ITPKB", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

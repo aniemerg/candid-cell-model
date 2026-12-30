@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.1042/BCJ20200656",
+  "role": "Retrospective PGK Table 1 and Fig 8A development.",
+  "design": "A1 replaces PFK shape by a normalized human PFK-P response with adenylates. D weakens effective FBP product feedback. P is the fraction of assayed PGK capacity. The original A0 D1 grid is in pgk_grid. No fit to Figs 11, 12 or 13.",
+  "interpretation": "Check Fig 8A cumulative as well as relative glucose and lactate. Check all 11 pool ratios, effective GAPDH activity and upstream responses, not just FBP."
+}

@@ -1,0 +1,8 @@
+{
+  "source": "https://doi.org/10.1016/j.cell.2016.04.040",
+  "primary": "polysome_speed",
+  "comparison": "current",
+  "available": "One author-reported rounded velocity. The late slope over lengths was locked as dT/dL = 1/v. No time-series or individual Ttrans data were recovered. Do not infer a sampling uncertainty or count derived slopes as extra points.",
+  "constraint": "Uniform velocity applied to the entire proteome as a counterfactual. Required residues per second include replacement and balanced net growth. At speed v occupied particles = residues/s divided by v. Upper growth bounds preserve replacement and use the reference protein composition. An optimistic monosome ceiling allows one on every mRNA plus polysomal particles.",
+  "mixture": "For slow residue share f, total occupancy = demand \u00d7 (f/vslow + (1-f)/vfast). The 4 aa/s reporter alone cannot assign f. The two reporters and polysome fraction were measured in separate HeLa cultures."
+}

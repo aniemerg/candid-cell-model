@@ -5,6 +5,7 @@ l09_usp21 buffered H2A ubiquitin bookkeeping, returning only H2B
 ubiquitin to the exchangeable reservoir as in l07_eny2.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_ube2a import site, marked, ubiquitin
 from runs.contributions.l09_usp21 import Usp21Capture, Usp21Hydrolysis
 from runs.contributions.l09_turnover import Access
@@ -30,3 +31,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, held_a, held_b, buffer)}
+
+
+# USP3 (UniProt Q9Y6I4) supplies the nucleus pool read by Usp21Capture.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP3", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

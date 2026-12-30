@@ -11,6 +11,7 @@ in the same external pool as ZIP4. Transfer two proton equivalents
 from the surface bath per export, distinct from lysosomal acid.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_zip4 import outside, mobile
 from runs.contributions.l10_mct1 import h_in, h_out
 from runs.expression_inventory import cytosol
@@ -45,3 +46,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T surface residence, slow relative to uptake."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+parts = (*parts, *shared_draws(active))

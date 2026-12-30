@@ -1,0 +1,7 @@
+{
+  "source": "https://doi.org/10.1093/nar/23.13.2488",
+  "measurement_sha256": "3a000c78a4df191d60aa02f5dc00e0bad4da3d43cf86d4f54aa10e669350542f",
+  "question": "Can the same transport and incorporation law account for both tRNA and free q?",
+  "role": "Use first_metrics for the original forecast. The quantitative Fig. 1 outcomes were released after 523f80534. Condition a was correctly timed to the caption. Condition b should have two additional days of q-free culture. For clock_metrics, feed both on day 2 and delay adding q to b until day 4 as described in the caption. This is a protocol correction after learning the experimental outcome. Keep it separate.",
+  "scope": "Each arm combines distinct dishes at successive times. MAE bounds move every point to the closest or farthest end of its reading range. No biological error bars. No volume calibration lets the whole-cell or cytosolic model identify extraction efficiency. Treat all doses and times here as development if used subsequently."
+}

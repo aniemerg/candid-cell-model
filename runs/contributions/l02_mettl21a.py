@@ -12,7 +12,8 @@ from runs.contributions.l04_prmt7 import plain
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Hspa8Lysine(Component):
@@ -43,10 +44,20 @@ class Hspa8Lysine(Component):
 
 enzyme = cell.stock(cytosol, "active_mettl21a", U)
 states = tuple(cell.stock(cytosol, f"hspa8_atp_lys_me{i}", U) for i in range(4))
+# METTL21A (UniProt Q8WXB1, RHEA:54192) supplies the cytosol pool read by Hspa8Lysine.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "METTL21A", enzyme, 0.1 * U / T,
+    source='Assume steady supply at 1 U.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Hspa8Lysine(enzyme=enzyme, donor=sam, spent=sah, zero=states[0], one=states[1],
                 two=states[2], three=states[3], onward=plain),
-    synthesis(enzyme, 0.1 * U / T, source="Assume steady supply at 1 U."),
+    *expression_birth.parts,
     degradation(enzyme, 0.1 / T, source="Borrow PRMT7 illustrative 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, **{s: 0 * U for s in states}}
+start.update(expression_birth.start)

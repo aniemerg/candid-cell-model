@@ -11,6 +11,7 @@ main product and free ribosome time available for ACTB. Count each
 held ribosome once and return one cofactor at either decision.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_prrc2c as dr
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -45,3 +46,19 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Match PRRC2C free lifetime."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, held: 0 * U}
+
+
+# PRRC2B (UniProt Q5JSZ5) supplies the cytosol pool read by PrRc2bScan.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_prrc2b = measured_lifetime("PRRC2B", factor)
+parts = life_prrc2b.renew(parts)
+start.update(life_prrc2b.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "PRRC2B", life_prrc2b.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

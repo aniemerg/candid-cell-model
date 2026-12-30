@@ -62,6 +62,8 @@ Evidence, units and context (U is the model's unit amount, T its unit time):
     pattern of l11_tbc1d11 (RABGAP1 on Rab6A-GTP).
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_mcc import early
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -138,3 +140,17 @@ parts: tuple[Component, ...] = (
 # complexed states fill from it, so the inactivation is driven by
 # recruitment rather than by a preplaced enzyme.
 start: dict[Stock, Quantity] = {free: 1 * U, recruited: 0 * U, bound: 0 * U}
+
+
+# RABGAP1L (UniProt Q5R372, GO:0005096) supplies the cytosol pool read by
+# EndosomeRecruitment.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RABGAP1L", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+parts = (*parts, *shared_draws(recruited))

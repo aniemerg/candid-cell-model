@@ -8,6 +8,7 @@ stoichiometry. Use l05_pnpla2 droplet labels and l02_lamp2a docking.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l02_lamp2a as cma
 from runs.contributions.l05_pnpla2 import tag
 from runs.contributions.l09_turnover import Access
@@ -104,3 +105,5 @@ parts: tuple[Component, ...] = (
 # Compare auxilin-driven uncoating and PNPLA2 product at fixed free TAG.
 # Covered, bound, engaged, post_transfer and marked retain lipid. Ternary and docked hold LAMP2A.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (covered, bound, engaged, post_transfer, marked, soluble, ternary, docked)}
+
+parts = (*parts, *shared_draws(soluble))

@@ -1,0 +1,11 @@
+study,endpoint,value,uncertainty,unit,uncertainty_kind,n,n_unit,location,context,evidence
+Borle1969,protein_mass,250.9,11.3,pg/cell,reported_plus_minus_unspecified,28,bulk_measurements,Table III,HeLa monolayer cultures; protein and diameter separate measurements,measured
+Borle1969,diameter,17.1,0.14,um,reported_plus_minus_unspecified,100,diameter_measurements,Table III,HeLa diameter; separate from protein measurements,measured
+Borle1969,volume_from_mean_diameter,2.618104357333146,,pL,not_reported,,,Table III,Sphere of mean diameter; not mean of cell volumes,derived
+Borle1969,protein_per_derived_volume,95.83269639242792,,mg/mL,not_reported,,,Table III,Ratio of separate population estimates; no covariance,derived
+Fujioka2006,cytoplasmic_volume,0.94,,pL,not_reported,30,cells_imaged,morphometric analysis,RFP-NLS HeLa trypsinized and suspended in PBS; spherical diameters; cytoplasm includes organelles,measured_geometric_estimate
+Fujioka2006,nuclear_volume,0.22,,pL,not_reported,30,cells_imaged,morphometric analysis,RFP-NLS HeLa trypsinized and suspended in PBS; spherical diameters,measured_geometric_estimate
+Fujioka2006,whole_volume_sum,1.16,,pL,not_reported,30,cells_imaged,morphometric analysis,Sum of reported nuclear and cytoplasmic volumes,derived
+MudrakRanaModel2017,apparent_protein_concentration,194,18,mg/mL,SD_repeated_observations,116,observations,Figure 2A and text,HeLa observed every 2.5 h for 25 h under coverslip in DMEM/AB9; BSA-calibrated brightfield,optical_estimate
+Herzog2024,wet_mass,3.14,0.26,ng/cell,SD_across_repeats,8,experimental_repeats,Figure 1c and text,Untreated round suspended HeLa; Coulter volume converted to mass using assumed 1.06 g/cm3; >3000 cells/repeat,derived_from_measured_volume
+Herzog2024,whole_volume,2.9622641509433962,0.24528301886792453,pL,SD_across_repeats,8,experimental_repeats,Figure 1c and text,Undo assumed density in reported wet mass; diameter gate 9–24 um,derived

@@ -51,3 +51,11 @@ salvage = IodideSalvage(apo=apo, flavin=fmn, oxidized=oxidized, reduced=reduced,
 parts: tuple[Component, ...] = (salvage,)
 # Supply both apo sites and substrate in the optional cohort.
 start: dict[Stock, Quantity] = {apo: 0 * U, oxidized: 0 * U, reduced: 0 * U, client: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=reduced).named("bl_l02_iyd_reduced_access"),
+)

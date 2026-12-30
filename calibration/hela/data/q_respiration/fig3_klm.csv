@@ -1,0 +1,7 @@
+panel,readout,condition,unit,mean,sd_approx,pixel_halfwidth,bar_y_px,upper_cap_y_px
+K,ATP_per_O,q_minus,ratio,2.743,0.306,0.087,51.25,44.25
+K,ATP_per_O,q_plus,ratio,2.710,0.164,0.087,52.0,48.25
+L,rate_of_ATP_synthase_as_labelled,q_minus,nmol_O2_per_mL_per_min,4.230,0.482,0.175,71.0,65.5
+L,rate_of_ATP_synthase_as_labelled,q_plus,nmol_O2_per_mL_per_min,5.436,0.614,0.175,57.25,50.25
+M,CellTiter_Glo,q_minus,RLU,228.883,42.507,13.079,84.25,77.75
+M,CellTiter_Glo,q_plus,RLU,447.956,39.237,13.079,50.75,44.75

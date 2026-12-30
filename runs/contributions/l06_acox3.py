@@ -3,6 +3,7 @@ the same 2S substrate and catalase turnover. One peroxide per enoyl
 product. Include both isomers in the conserved acyl-CoA total.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_amacr import s, enoyl, oxygen, peroxide, peroxisome
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -37,3 +38,5 @@ parts: tuple[Component, ...] = (
     degradation(active, loss, source="Hepatocyte half-life proxy with local 6 T/h."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+parts = (*parts, *shared_draws(active))

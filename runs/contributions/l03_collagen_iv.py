@@ -7,8 +7,8 @@ specifies a withheld input, supply 1 U to match both other chains.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
-    reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter,
+    reads_amount, spend,
 )
 from runs.contributions import l11_copii as coat
 from runs.expression_inventory import cytosol
@@ -33,16 +33,8 @@ class CollagenIVAssembly(Component):
     )
 
 
-class COPIIAllocation(Component):
-    source = (
-        "PMID 32554938, tagged alpha1(IV) in human HT-1080 cells, supports "
-        "COPII involvement. Extrapolate to alpha345. Reuse effective coat "
-        "slots and transit rates without equating carrier sizes. Assume "
-        "proportional recruitment up to twice the unit-cargo capture rate."
-    )
-    free: Stock = reads_amount(U)
-    ceiling = parameter(1.8 / T, nonnegative=True)
-    allocation = share(free, capacity=ceiling * free, grant=proportional)
+# PMID 32554938 supports COPII involvement. Extrapolate to alpha345 and use
+# the common l11_copii slots and ceiling for all competing cargo.
 
 
 class NC1Junction(Component):
@@ -74,11 +66,10 @@ golgi = collagen("golgi_345")
 secreted = collagen("secreted_345")
 paired = collagen("nc1_pairs_345")
 assembly = CollagenIVAssembly(a3=a3, a4=a4, a5=a5, trimer=trimer)
-allocation = COPIIAllocation(free=coat.free)
 transport = coat.Budding(cargo=trimer, capacity=coat.free, loaded=loaded,
                          outbound=outbound, arrived=golgi).named("collagen_iv_export")
 junction = NC1Junction(golgi=golgi, secreted=secreted, paired=paired)
-parts: tuple[Component, ...] = (assembly, allocation, transport, junction)
+parts: tuple[Component, ...] = (assembly, transport, junction)
 start: dict[Stock, Quantity] = {
     a3: 1 * U, a4: 1 * U, a5: 0 * U, trimer: 0 * U, loaded: 0 * U,
     outbound: 0 * U, golgi: 0 * U, secreted: 0 * U, paired: 0 * U,

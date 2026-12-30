@@ -14,6 +14,7 @@ low-occupancy rates, chosen for a 1 T timescale at unit stocks.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -82,3 +83,14 @@ parts: tuple[Component, ...] = (salvage, charging, *(
     )
 ))
 start: dict[Stock, Quantity] = {bhmt2: 1 * U, mars1: 1 * U, smm: 0 * U, charged: 0 * U}
+
+
+# MARS1 (UniProt P56192, RHEA:13481) supplies the cytosol pool read by InitiatorCharging.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MARS1", mars1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

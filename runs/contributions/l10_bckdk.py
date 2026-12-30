@@ -11,6 +11,7 @@ at 1 U catalysts, 3 U ATP and equal target stocks. No hours/T calibration
 for the hepatocyte BCKDK half-life (PMID 29449567).
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_dbt import active
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_m, adp_m
@@ -54,3 +55,15 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {bckdk: 1 * U, ppm1k: 1 * U, inactive: 0 * U}
+
+
+# PPM1K (UniProt Q8N3J5, RHEA:77247) supplies the matrix pool read by BckdhSwitch.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_ppm1k = expression_sources.replace_supply(
+    parts, "PPM1K", ppm1k, route="matrix", existing_message=True,
+)
+parts = expression_birth_ppm1k.parts
+start.update(expression_birth_ppm1k.start)

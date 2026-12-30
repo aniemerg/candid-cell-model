@@ -6,6 +6,7 @@ change to membrane potential or mature channel gating.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_smdt1 import bare, free, awaiting_sensor
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -71,3 +72,5 @@ parts: tuple[Component, ...] = (
 # consumes one more EMRE before sensor-dependent uptake can spend
 # two electrical drive units per calcium ion.
 start: dict[Stock, Quantity] = {factor: 0 * U, held: 0 * U}
+
+parts = (*parts, *shared_draws(factor))

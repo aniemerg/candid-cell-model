@@ -60,3 +60,10 @@ parts: tuple[Component, ...] = (
     degradation(aldoc, 0.05 / T, source="Assume a 20 T lifetime. The only loss of aldolase C."),
 )
 start: dict[Stock, Quantity] = {aldoc: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_aldoc = measured_lifetime("ALDOC", aldoc)
+parts = life_aldoc.renew(parts)
+start.update(life_aldoc.start)

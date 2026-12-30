@@ -6,6 +6,7 @@ including cis, primed and NSF-bound sets. Repartition of BET1L tracks
 capacity only, leaving individual local partners unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_ggtase import ggpp, ppi
 from runs.contributions.l11_cog import ready
 from runs.expression_inventory import cytosol
@@ -51,3 +52,5 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Assume 10 T active lifetime over Golgi transit."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(enzyme, double))

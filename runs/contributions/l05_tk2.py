@@ -17,6 +17,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
     spend,
 )
+from runs import expression_sources
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -86,3 +87,15 @@ parts: tuple[Component, ...] = (salvage, supply, loss,
     SharedDraw(pool=active).named("mitochondrial_matrix_tk2_shared_draw"))
 # Explicit nucleoside pulses only. No previously phosphorylated cohort.
 start: dict[Stock, Quantity] = {active: 0.1 * U, dt: 0 * U, dc: 0 * U, dtmp: 0 * U, dcmp: 0 * U}
+
+
+# TK2 (UniProt O00142, RHEA:19129) supplies the matrix pool read by MitochondrialTk2.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TK2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

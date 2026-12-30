@@ -1,0 +1,8 @@
+phase,inhibitor,dose_ug_ml,oxygen_uptake_inhibition_pct,sem_pct,n_experiments
+peak_S,cycloheximide,60,62,2,4
+early_G1,cycloheximide,60,19,,4
+metaphase,cycloheximide,60,5,,4
+peak_S,cytosine_arabinoside,40,34,1,4
+peak_S,actinomycin_D,2,19,1,4
+early_G1,actinomycin_D,2,8,,4
+metaphase,actinomycin_D,2,2,,4

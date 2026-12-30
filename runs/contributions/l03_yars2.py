@@ -5,6 +5,7 @@ delivery. Stop at ternary complex formation before hydrolysis.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_exchange import atp_m
 from runs.contributions.l12_mocs1 import gtp
@@ -65,3 +66,19 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, tyr: 0 * U, free: 1 * U, charged: 0 * U, factor: 1 * U, held: 0 * U,
 }
+
+
+# Human YARS2, UniProtKB 2026_04 Q9Y2Z4. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB Q9Y2Z4, RHEA:10220, reviewed subunit annotation, PMID 15779907, PMID 17997975.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+yars2_assembly, expression_birth = assemble_supply(
+    parts, "YARS2", active, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="YARS2 precursor loss is illustrative. UniProtKB Q9Y2Z4 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

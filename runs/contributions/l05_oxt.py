@@ -12,6 +12,7 @@ remains extracellular after release. Each primed unit holds one
 exchangeable calcium until unbinding or fusion.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l08_oxtr import ligand
 from runs.contributions.l11_syt10 import Syt10Release, calcium, ready, cis
@@ -48,3 +49,5 @@ parts: tuple[Component, ...] = (
     CarrierBinding(first=ligand, second=carrier, pair=complexed, binding=0.1 / (U * T), off=1 / T),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(loaded))

@@ -39,3 +39,11 @@ start: dict[Stock, Quantity] = {
     receptor: 1 * U, active: 0 * U, cyclin: 0 * U, tagged: 0 * U,
     occupied: 0 * U, products: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=receptor).named("bl_l09_ambra1_receptor_access"),
+)

@@ -1,0 +1,9 @@
+{
+  "source": "https://doi.org/10.1074/jbc.RA119.012312",
+  "role": "Within-study transfer after Figs 8A and Table 1,2. Paper reports small effects. No ordinate values from Figs 11\u201313 used for selection. Related culture replicates may overlap.",
+  "primary": "revised on 11 and 13, joint on 12 because it has a glutamine input",
+  "design": "Initial 8 mM glucose, 2 mM glutamine, 250k cells per mL in 1 mL except named axis. Treat density labels as \u00d710^4 cells at assay start per well. Actual volume and timing of density measurement unknown. No additional density feedback. PGK activity from siPGK1/NC HeLa lysate ratio. Revised uses 10% intracellular activity and removes effective FBP inhibition. Joint includes Choe initial adenylates, ATP feedback and shared glutamine. All finite except buffered. No impact of transfection on other transcripts.",
+  "score": "Glucose and lactate cumulative \u00b5mol per million if legible. Primary comparison siPGK1/NC relative rates in identical nutrient or density conditions. Use the ratio of plotted bars if a common reference was used for a group. Model linear slope with free intercept through 1\u20136 h or actual integer hours plotted. Compare no effect, previous PGK and lumped. Absolute NC changes across doses separately if identifiable. Cell divisor interval mean, sensitivity to start/end normalized. No pooling of trajectory and bars.",
+  "slopes_sha256": "af6e2df1da5d8694ef5b6befa8136d58492d6a9ed78a0dfbf6fbbdcd36a64c06",
+  "predictions_sha256": "742598c0f43f29194746758a386ad0d585a4294f7f46a447b9008047e970bdbd"
+}

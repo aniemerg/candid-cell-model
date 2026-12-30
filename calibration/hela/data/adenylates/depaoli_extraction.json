@@ -1,0 +1,60 @@
+{
+  "source": "Depaoli 2018 Fig. 2B, D, E, embedded image in PDF page 22",
+  "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6456002.1/PMC6456002.1.pdf",
+  "image_size_px": [
+    1672,
+    2099
+  ],
+  "panel_E": {
+    "x_zero_min": 1180,
+    "pixels_per_min": 33,
+    "switch_x": 1246,
+    "y_ratio_1": 260,
+    "pixels_per_ratio": 650,
+    "sampling_s": 5,
+    "trace_tolerance_px": [
+      7,
+      5
+    ],
+    "note": "Manual anchor-guided extraction; overlapping lines and legend limit precision."
+  },
+  "panel_B": {
+    "reported_cells": 76,
+    "detected_candidates": 75,
+    "x_zero_s": 110,
+    "pixels_per_500s": 386,
+    "note": "Overlapping markers can merge or split. Candidate count is not the sample size."
+  },
+  "panel_D": {
+    "reported_cells": 74,
+    "red_ink_x_range_px": [
+      609.0,
+      637.0
+    ],
+    "approx_ink_onset_range_s": [
+      14.248704663212436,
+      50.51813471502591
+    ],
+    "note": "Ink bounds include marker radius; individual points cannot be resolved."
+  },
+  "panel_I": {
+    "source": "Manually read Fig. 2I bar tops and SEM whiskers",
+    "peak_axis_y_px": [
+      1075,
+      1386
+    ],
+    "peak_axis_values": [
+      0.06,
+      0
+    ],
+    "minimum_axis_y_px": [
+      1075,
+      1386
+    ],
+    "minimum_axis_values": [
+      0,
+      -0.4
+    ],
+    "note": "Separate siRNA experiment, graphical approximations. Error bars are SEM."
+  }
+}

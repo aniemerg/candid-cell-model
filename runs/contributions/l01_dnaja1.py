@@ -84,3 +84,10 @@ parts: tuple[Component, ...] = (
     SharedDraw(pool=client).named("cytosol_cftr_er_immature_shared_draw"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cofactor, *cohort)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dnaja1 = measured_lifetime("DNAJA1", cofactor)
+parts = life_dnaja1.renew(parts)
+start.update(life_dnaja1.start)

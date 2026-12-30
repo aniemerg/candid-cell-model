@@ -13,7 +13,8 @@ from runs.contributions.l08_ttll7 import glutamate
 from runs.contributions.l12_ccp1 import soluble as delta2
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SolubleTailCleavage(Component):
@@ -36,9 +37,34 @@ class SolubleTailCleavage(Component):
 
 
 active = cell.stock(cytosol, "active_agbl2", U)
+# Newly supplied AGBL2 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_agbl2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as agbl2_location
+from runs.nuclear_inventory import cell as agbl2_inventory
+from runs.contributions.l09_turnover import Access as agbl2_access
+agbl2_unloaded = agbl2_inventory.stock(agbl2_location, "agbl2_unloaded", U)
+agbl2_retirement = 0.05 / T
+
+# AGBL2 (UniProt Q5U5Z8, RHEA:60004) supplies the cytosol pool read by SolubleTailCleavage.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "AGBL2", agbl2_unloaded, 0 * U / T,
+    source='Optional pulse in ciliated cells.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     SolubleTailCleavage(enzyme=active, detyr=incoming, product=delta2, glu=glutamate, mixed=soluble),
-    synthesis(active, 0 * U / T, source="Optional pulse in ciliated cells."),
-    degradation(active, 0.05 / T, source="Borrow CCP1 illustrative 20 T lifetime."),
+    *expression_birth.parts,
+    degradation(agbl2_unloaded, agbl2_retirement, source="Borrow CCP1 illustrative 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)
+start[agbl2_unloaded] = 0 * U
+parts = (*parts,
+    agbl2_access(pool=agbl2_unloaded).named("bl_agbl2_unloaded_access"),
+    agbl2_access(pool=active).named("bl_agbl2_competent_access"),
+)

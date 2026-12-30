@@ -10,7 +10,8 @@ from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class ANTMark(Component):
@@ -35,12 +36,22 @@ route = ANTMark(enzyme=active, bare=ant.active, marked=marked, donor=sam, spent=
 exchange = ant.ANT3Exchange(carrier=marked, drive=ant.ref.gradient, inside_atp=ant.ref.atp_m,
                             outside_adp=ant.ref.adp_c, inside_adp=ant.ref.adp_m,
                             outside_atp=ant.ref.atp_c).named("trimethyl_ant3_exchange")
+# ANTKMT (UniProt Q9BQD7, RHEA:54192) supplies the matrix pool read by ANTMark.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ANTKMT", active, 0.05 * U / T,
+    source='Assume unit competent writer supply balance.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, exchange, Access(pool=ant.active).named("unmarked_ant3_access"),
-    synthesis(active, 0.05 * U / T, source="Assume unit competent writer supply balance."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CSKMT lifetime of 20 T."),
     degradation(marked, ant.loss, source="Retain ANT3 hepatocyte turnover approximation."),
 )
 # Compare CSKMT methylation at fixed SAM input. New SAH equals
 # three times marking extent. Sum exchange over both ANT3 states.
 start: dict[Stock, Quantity] = {active: 1 * U, marked: 0 * U}
+start.update(expression_birth.start)

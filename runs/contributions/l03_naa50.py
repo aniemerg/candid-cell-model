@@ -26,8 +26,14 @@ class SolubleH4Acetylation(Component):
     donor: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     activity = parameter(0.3 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NAA50 Q9GZZ1, human apparent Km 5 uM for Acetyl-CoA, PMID 22311970.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_naa50_donor = parameter(0.05 * U, within=(1e-8, 100000))
     transfer = cycle(
-        rate=activity * enzyme * acceptor * donor,
+        rate=(activity * enzyme * acceptor * donor)
+                 * apparent_naa50_donor / (apparent_naa50_donor + donor),
         per_cycle=[spend(1, acceptor), spend(1, donor), form(1, modified), form(1, released)],
         publish_extent=True,
     )

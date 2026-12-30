@@ -89,7 +89,7 @@ module touches that file only to publish the allocation of the
 biotinyl-AMP both branches now draw on.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, parameter
+from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l03_hlcs_mcc import MCCBiotinTransfer
 from runs.contributions.l03_pcc_import import precursors
 from runs.contributions.l03_pccb import alpha
@@ -117,12 +117,11 @@ class PrecursorBiotinTransfer(MCCBiotinTransfer):
         "coefficient l03_hlcs and l03_hlcs_mcc already use for the "
         "mitochondrial acceptors; the abstract reports no constant."
     )
-    k = parameter(1 / (U * T), nonnegative=True)
 
 
 loaded = cell.stock(cytosol, "biotinylated_pcca_precursor", U)
 transfer = PrecursorBiotinTransfer(
-    ligase=ligase, complexed=bound, apo=precursors["pcca"], holo=loaded, amp=amp,
+    ligase=ligase, complexed=bound, apo=precursors["pcca"], holo=loaded, amp=amp, k=1 / (U * T),
 ).named("l08_pcca_precursor_biotin_transfer")
 # Reuse the TFAM import chain for the loaded chain, as l03_pcc_import
 # does for the apo one. The mature product is the matrix biotinylated

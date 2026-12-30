@@ -39,7 +39,6 @@ fes = cell.stock(cytosol, "plexin_accessible_active_fes", U)
 marked = cell.stock(cytosol, "fes_liganded_phospho_plxna1", U)
 occupied = cell.stock(cytosol, "fes_liganded_phospho_plxna1_crmp2", U)
 parts: tuple[Component, ...] = (
-    Access(pool=site).named("liganded_plxna1_access"),
     Access(pool=fes).named("active_fes_access"),
     FesPlexin(kinase=fes, receptor=site, marked=marked, donor=atp_c, spent=adp_c),
     CrmpCapture(first=marked, second=free, pair=occupied),

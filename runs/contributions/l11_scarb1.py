@@ -33,9 +33,8 @@ class HdlExchange(Component):
     release = parameter(1 / T, nonnegative=True)
     transfer = parameter(0.5 / (U * T), nonnegative=True)
     docking_limit = parameter(2 / T, nonnegative=True)
-    lipid_limit = parameter(1 / T, nonnegative=True)
     sites = share(particle, capacity=docking_limit * particle, grant=proportional)
-    accessible = share(membrane, capacity=lipid_limit * membrane, grant=proportional)
+    # membrane shares the allocation published by l03_osbpl2.
     bind = cycle(rate=binding * free * particle,
                  per_cycle=[move(1, free, bound), spend(1, particle)])
     leave = cycle(rate=release * bound,

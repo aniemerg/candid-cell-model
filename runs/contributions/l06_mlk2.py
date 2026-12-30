@@ -38,9 +38,23 @@ class MlkPartition(Component):
 
 
 active = cell.stock(cytosol, "active_map3k10", U)
+# Newly supplied MAP3K10 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_map3k10
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as map3k10_location
+from runs.nuclear_inventory import cell as map3k10_inventory
+from runs.contributions.l09_turnover import Access as map3k10_access
+map3k10_unloaded = map3k10_inventory.stock(map3k10_location, "map3k10_unloaded", U)
+map3k10_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     MlkPartition(kinase=active, first=four, second=seven, mkk4=mkk4, mkk7=mkk7, atp=atp_c, adp=adp_c),
-    synthesis(active, 0 * U / T, source="Optional activated MLK2 cohort."),
-    degradation(active, 0.1 / T, source="Match free MLK3 lifetime."),
+    synthesis(map3k10_unloaded, 0 * U / T, source="Optional activated MLK2 cohort."),
+    degradation(map3k10_unloaded, map3k10_retirement, source="Match free MLK3 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start[map3k10_unloaded] = 0 * U
+parts = (*parts,
+    map3k10_access(pool=map3k10_unloaded).named("bl_map3k10_unloaded_access"),
+    map3k10_access(pool=active).named("bl_map3k10_competent_access"),
+)

@@ -1080,6 +1080,7 @@ class Interpretation:
     method: str = "accurate"
     step: Quantity | None = None
     tolerance: Fraction = Fraction(1, 10**9)
+    independent_grants: bool = False
 
 
 @dataclass(frozen=True)
@@ -1138,6 +1139,16 @@ class Run:
 
     def with_rules(self, *rules: JointRule) -> Run:
         return self._copy(model=self.model.with_rules(*rules))
+
+    def with_independent_grants(self) -> Run:
+        """Coordinate simultaneous budgets by reserving each award once.
+
+        Each owner allocates against the original requests. A reaction
+        performs the least extent awarded by any owner. Unused reservations
+        stay in the stock and cannot be reassigned during this allocation.
+        Unspecified, conflicting and incomplete policies remain unresolved.
+        """
+        return self._copy(interpretation=replace(self.interpretation, independent_grants=True))
 
     def with_model(self, model: Model, *, label: str) -> Run:
         return self._copy(model=model, label=label, expectations=())

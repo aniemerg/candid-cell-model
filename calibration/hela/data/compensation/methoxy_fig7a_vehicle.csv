@@ -1,0 +1,13 @@
+approx_time_min,phase,ecar_mph_min,upper_bar_extent,reading_error_mph_min
+1,pre_glucose,,,0.5
+10,pre_glucose,,,0.5
+19,pre_glucose,,,0.5
+27,glucose,10.4,7.0,0.5
+36,glucose,8.6,5.2,0.5
+45,glucose,8.6,5.1,0.5
+53,oligomycin,12.1,7.3,0.5
+62,oligomycin,13.0,7.4,0.5
+71,oligomycin,14.0,8.5,0.5
+80,2_DG,5.2,3.2,0.5
+88,2_DG,4.1,2.1,0.5
+97,2_DG,3.3,1.7,0.5

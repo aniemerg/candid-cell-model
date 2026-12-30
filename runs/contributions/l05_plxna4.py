@@ -113,3 +113,10 @@ start: dict[Stock, Quantity] = {
     receptor: 0 * U, sema6a: 0 * U, class3_site: 0 * U, class3_dimer: 0 * U,
     class6_site: 0 * U, class6_dimer: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_plxna4 = measured_lifetime("PLXNA4", receptor)
+parts = life_plxna4.renew(parts)
+start.update(life_plxna4.start)

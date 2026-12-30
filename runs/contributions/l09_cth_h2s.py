@@ -25,7 +25,7 @@ beyond the title. Implemented, not exercised.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs.contributions.l01_sqor import sulfide
 from runs.contributions.l06_cth import cth, cysteine
-from runs.contributions.l09_turnover import Access
+from runs.contributions.l02_selenbp1 import sulfur as gas
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -67,15 +67,13 @@ class SulfideEquilibration(Component):
 
 
 lanthionine = cell.stock(cytosol, "lanthionine", U)
-gas = cell.stock(cytosol, "sulfide", U)
 # CTH, cysteine and the matrix sulfide keep their declarations, starting
 # amounts and policies with their owners, l06_cth and l01_sqor.
 parts: tuple[Component, ...] = (
     CysteineDesulfhydration(enzyme=cth, cysteine=cysteine, lanthionine=lanthionine,
                             gas=gas).named("l09_cth_lanthionine_h2s"),
     SulfideEquilibration(outside=gas, inside=sulfide).named("l09_sulfide_equilibration"),
-    Access(pool=gas).named("l09_cytosolic_sulfide_access"),
 )
 # Two cysteine sulfurs per event: one stays in the lanthionine and one leaves
 # as sulfide, counted in the cytosolic pool until it reaches the matrix.
-start: dict[Stock, Quantity] = {lanthionine: 0 * U, gas: 0 * U}
+start: dict[Stock, Quantity] = {lanthionine: 0 * U}

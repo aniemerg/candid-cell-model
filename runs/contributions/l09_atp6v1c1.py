@@ -9,6 +9,7 @@ to hours. Compare added C1 at fixed V1 remainder and V0 delivery
 via the existing mRAVE ATP request and gross proton equivalents.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_atp6ap2 import v1
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -44,3 +45,5 @@ parts: tuple[Component, ...] = (
     degradation(c1, 0.1 / T, source="Assume 10 T free lifetime, five recruitment times at 1 U."),
 )
 start: dict[Stock, Quantity] = {c1: 0 * U, partial: 0 * U}
+
+parts = (*parts, *shared_draws(partial))

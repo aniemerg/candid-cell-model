@@ -9,6 +9,7 @@ can occupy PMM1 and reduce M1P supply to GMPPB. Each pair conserves
 sugar and phosphate separately.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l05_ppp1r3e import g1p
 from runs.contributions.l09_turnover import Access
@@ -16,7 +17,8 @@ from runs.contributions.l10_agl import g6p
 from runs.contributions.l12_mpi import one, six
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class HexoseCompetition(Component):
@@ -42,9 +44,28 @@ class HexoseCompetition(Component):
 
 active = cell.stock(cytosol, "active_pmm1", U)
 shift = HexoseCompetition(enzyme=active, m1=one, m6=six, g1=g1p, g6=g6p)
+# PMM1 forms a 2-chain enzyme. Mature PMM1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+pmm1_assembly = homomer(
+    "PMM1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q92871 (PMM1), RHEA:11140. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free PMM1 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "PMM1", pmm1_assembly.chain, 0 * U / T,
+    source='Optional primed PMM1 cohort in the basal comparison.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     shift, Access(pool=g1p).named("glucose_1p_access"),
-    synthesis(active, 0 * U / T, source="Optional primed PMM1 cohort in the basal comparison."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow PMM2 mean active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *pmm1_assembly.parts)
+start.update(pmm1_assembly.start)

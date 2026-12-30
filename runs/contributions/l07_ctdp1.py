@@ -16,6 +16,7 @@ the original kinase draws from a buffered phosphate source.
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions import l04_scaf8 as scaf, l07_cdk13 as ctd
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -57,3 +58,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(free, 0 * U / T, source="Optional nuclear CTDP1 supply."),
     pt.degradation(free, 0.1 / T, source="Borrow CDK13 10 T effective lifetime when free."),
 )
+
+
+# CTDP1 (UniProt Q9Y5B0, RHEA:20629) supplies the nucleus pool read by FcpContact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CTDP1", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

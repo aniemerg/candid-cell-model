@@ -5,6 +5,7 @@ glutamine activity separate. Buffer H+ in both directions.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_aadat import glycine
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l05_dbt import product as isovaleryl
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
 # One net conjugate withholds one glycine from ALAS1 and one
 # isovaleryl group from IVD, releasing one CoA for matrix PDH.
 start: dict[Stock, Quantity] = {active: 0 * U, conjugate: 0 * U}
+
+
+# GLYAT (UniProt Q6IB77, RHEA:19869) supplies the matrix pool read by GlycineConjugation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GLYAT", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -22,6 +22,7 @@ malonyl-CoA from FASN and ELOVL6 (l05_elovl6).
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_acaca import apo, metalled
 from runs.contributions.l09_tmem165 import mn
 from runs.expression_inventory import cytosol
@@ -92,3 +93,5 @@ parts: tuple[Component, ...] = (
 # malonyl-CoA formation and Golgi manganese together. Implemented
 # without execution; no run has exercised this.
 start: dict[Stock, Quantity] = {held: 0 * U}
+
+parts = (*parts, *shared_draws(held))

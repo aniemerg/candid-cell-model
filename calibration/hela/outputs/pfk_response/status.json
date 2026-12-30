@@ -1,0 +1,7 @@
+{
+  "source": "https://doi.org/10.1074/jbc.RA119.012312",
+  "role": "Jin Table 1 and Fig 8A development after release. 8 mM glucose at 6 h. Explore one PGK1-effective fraction. Report inferred GAPDH as fraction of lysate. Changing this fraction also re-solves reference BPG and GAPDH drive.",
+  "grid": "see pfk_response.py",
+  "failed": [],
+  "relative_pair": "Exploratory average of two absolute log2 errors. One for Fig 8A glucose and lactate relative rates, one for Table 1 FBP, GAP and DHAP ratios. Never an independent score."
+}

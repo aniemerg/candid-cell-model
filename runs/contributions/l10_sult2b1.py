@@ -7,7 +7,7 @@ sulfation donor is assumed. Simultaneous enzyme expression and equal access
 to the same sterol cohort are hypotheses. No conversion to membrane mol%.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.contributions.l11_hsd3b7 import substrate
@@ -36,8 +36,7 @@ class SterolPartition(Component):
     hydroxylated: Stock = reads_amount(U)
     transfer = parameter(0.5 / (U * U * T), nonnegative=True)
     oxidation = parameter(0.5 / (U * U * T), nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    allocation = share(free, capacity=ceiling * free, grant=proportional)
+    # free shares the allocation published by l02_sc5d.
     sulfation = cycle(
         rate=transfer * transferase * free * donor,
         per_cycle=[move(1, free, sulfate), move(1, donor, spent)], publish_extent=True,

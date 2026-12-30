@@ -54,6 +54,7 @@ step; the dimer is the only competent form, which is what all three users
 already assume by counting dimers.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_kif18a import motor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -89,3 +90,5 @@ parts: tuple[Component, ...] = (
                        "no separate measurement for an unpaired chain was found."),
 )
 start: dict[Stock, Quantity] = {chain: 0 * U}
+
+parts = (*parts, *shared_draws(chain))

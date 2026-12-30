@@ -149,3 +149,10 @@ start: dict[Stock, Quantity] = {
 }
 # Vary NGRN at equal 16S and ND6. Count early losses separately
 # from post-FASTKD2 retirement. Both exits return one FASTKD2.
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_fastkd2 = measured_lifetime("FASTKD2", factor)
+parts = life_fastkd2.renew(parts)
+start.update(life_fastkd2.start)

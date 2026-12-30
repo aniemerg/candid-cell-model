@@ -7,7 +7,8 @@ from runs.contributions.l05_adprm import r5p
 from runs.contributions.l06_queuine import queuine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class QueuosineSalvage(Component):
@@ -28,9 +29,19 @@ class QueuosineSalvage(Component):
 
 active = cell.stock(cytosol, "active_qng1", U)
 qmp = cell.stock(cytosol, "queuosine_5_monophosphate", U)
+# QNG1 (UniProt Q5T6V5, RHEA:75387) supplies the cytosol pool read by QueuosineSalvage.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "QNG1", active, 0.005 * U / T,
+    source='Assume balanced 0.1 U matching TGT.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     QueuosineSalvage(enzyme=active, nucleotide=qmp, base=queuine, sugar=r5p),
-    synthesis(active, 0.005 * U / T, source="Assume balanced 0.1 U matching TGT."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow QTGAL 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U, qmp: 0 * U}
+start.update(expression_birth.start)

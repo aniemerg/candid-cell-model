@@ -1,6 +1,8 @@
 """Supply the five-membered ketimine of the existing CRYM reaction."""
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_crym import pyr2c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,9 +30,29 @@ class Dehydration(Component):
 active = cell.stock(cytosol, "active_l3hypdh", U)
 substrate = cell.stock(cytosol, "trans_3_hydroxyproline", U)
 route = Dehydration(enzyme=active, substrate=substrate, product=pyr2c)
-supply = synthesis(active, 0.1 * U / T, source="Assume replacement at unit active abundance.")
+# L3HYPDH forms a 2-chain enzyme. Mature L3HYPDH counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+l3hypdh_assembly = homomer(
+    "L3HYPDH", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q96EM0 (L3HYPDH), RHEA:10320. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(l3hypdh_assembly.chain, 0.1 * U / T, source="Assume replacement at unit active abundance.")
 loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime versus 1 T turnover.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # At fixed P2C and NADPH, add 1 U substrate. Substrate + Pyr2C + CRYM
 # five-membered reduction extent recovers the initial five-carbon pulse.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
+
+
+# L3HYPDH delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "L3HYPDH", l3hypdh_assembly.chain, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *l3hypdh_assembly.parts)
+start.update(l3hypdh_assembly.start)

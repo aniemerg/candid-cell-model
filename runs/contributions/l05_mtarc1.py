@@ -36,7 +36,6 @@ parts: tuple[Component, ...] = (
     Mtarc1Reduction(enzyme=active, substrate=m.substrate, arginine=m.arginine,
                     reduced=m.ferrous, oxidized=m.ferric),
     Access(pool=m.substrate).named("noha_access"),
-    Access(pool=m.ferrous).named("omm_reduced_cyb5b_access"),
     synthesis(active, 0 * U / T, source="Optional outer membrane delivery."),
     degradation(active, 0.05 / T, source="Borrow MTARC2 lifetime."),
 )

@@ -10,6 +10,7 @@ at 2/(U T), assume 0.5/T escape and free loss over 10 T without
 converting hepatocyte protein half-lives."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 from cellmodel import proportional, share
@@ -60,3 +61,19 @@ start: dict[Stock, Quantity] = {
     incomplete: 0 * U,
     ready: 0 * U,
 }
+
+
+# NOL7 (UniProt Q9UMY1, GO:0032040) supplies the nucleus pool read by Nol7Recruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_nol7 = measured_lifetime("NOL7", active)
+parts = life_nol7.renew(parts)
+start.update(life_nol7.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "NOL7", life_nol7.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -1,0 +1,24 @@
+{
+  "status": "post-release development",
+  "matrix_hk_fractions": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "delay_fit": "glucose trace only, squared error over separable points through 110 s",
+  "fitted_delay_s": 57.076860693298215,
+  "delay_bounds_s": [
+    0,
+    100
+  ],
+  "parameters": "Same as primary frozen model, with local HK fraction changed.",
+  "solver": {
+    "method": "BDF",
+    "rtol": 1e-09,
+    "atol": 1e-11,
+    "max_step_s": 2.0
+  },
+  "interpretation": "The local HK fraction is an assumed scenario, not fitted or measured."
+}

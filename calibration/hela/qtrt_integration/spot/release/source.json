@@ -1,0 +1,10 @@
+{
+  "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8748498.1/41467_2021_27639_MOESM4_ESM.xlsx",
+  "doi": "10.1038/s41467-021-27639-0",
+  "sha256": "a26bbde9c832ae4ed79255acb686ce1b3d0ee2a7a821424ec23d4cc9f3773f2c",
+  "sheets": [
+    "pSILAC",
+    "pSILAC-TMT"
+  ],
+  "note": "Protein columns only. Aggregation interpretation documented in README."
+}

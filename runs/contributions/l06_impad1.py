@@ -22,7 +22,8 @@ Implemented and parse-checked only. Not exercised in a run.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l02_gal3st1 import pap
 from runs.contributions.l09_turnover import Access
-from runs.contributions.l10_nak import phosphate_c
+from runs.contributions.l01_entpd6 import phosphate as phosphate_golgi
+from runs.contributions.l03_dystroglycan import golgi_stock
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -54,11 +55,14 @@ class LuminalPapHydrolysis(Component):
 
 # Owned here: the enzyme and Golgi AMP. Golgi PAP keeps its owner
 # (l02_gal3st1) and the phosphate pool keeps l10_nak.
-active = cell.stock(cytosol, "golgi_active_impad1", U)
-product = cell.stock(cytosol, "golgi_amp", U)
+# IMPAD1 and BPNT2 are the same Golgi PAP phosphatase (Q9NX62).
+# Use one active cohort for both names. The alternative 2/T estimate from
+# l11_bpnt2 can be set on this reaction's turnover parameter.
+active = golgi_stock("active_impad1")
+product = golgi_stock("amp")
 parts: tuple[Component, ...] = (
     LuminalPapHydrolysis(active=active, substrate=pap, product=product,
-                         phosphate=phosphate_c).named("l06_impad1_pap_hydrolysis"),
+                         phosphate=phosphate_golgi).named("l06_impad1_pap_hydrolysis"),
     Access(pool=active).named("l06_impad1_active_access"),
     synthesis(active, 0.1 * U / T, source="Borrow the BPNT1 supply, balanced at 1 U."),
     degradation(active, 0.1 / T, source="Borrow the same 10 T lifetime."),

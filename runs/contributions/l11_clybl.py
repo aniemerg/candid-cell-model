@@ -5,7 +5,9 @@ support PDH. Keep this reaction separate from citramalyl-CoA cleavage,
 which would generate acetyl-CoA and pyruvate.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_slc25a1 import malate_m
 from runs.expression_inventory import matrix
@@ -36,8 +38,28 @@ class MalylHydrolysis(Component):
 active = cell.stock(matrix, "active_clybl", U)
 ester = cell.stock(matrix, "malyl_coa", U)
 reaction = MalylHydrolysis(enzyme=active, ester=ester, malate=malate_m, released=coa)
-supply = synthesis(active, 0.1 * U / T, source="Effective import and assembly balance at one U.")
+# CLYBL forms a 3-chain enzyme. Mature CLYBL counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+clybl_assembly = homomer(
+    "CLYBL", matrix, active, ((1, 1, 2), (1, 2, 3)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q8N0X4 (CLYBL), RHEA:22612. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(clybl_assembly.chain, 0.1 * U / T, source="Effective import and assembly balance at one U.")
 loss = degradation(active, 0.1 / T, source="Assume a 10 T lifetime longer than tracer clearance.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Optional pre-existing thioester includes its own bound CoA.
 start: dict[Stock, Quantity] = {active: 1 * U, ester: 0 * U}
+
+
+# CLYBL delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "CLYBL", clybl_assembly.chain, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *clybl_assembly.parts)
+start.update(clybl_assembly.start)

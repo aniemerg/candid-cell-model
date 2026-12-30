@@ -15,6 +15,7 @@ Chromatin RCC1 supply and loss stay with l08_ran_import.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_camkmt import CamMethyl
 from runs.contributions.l07_cenpb import ntmt1
 from runs.contributions.l07_kmt2a import sam, sah
@@ -69,3 +70,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(ntmt2, 0 * U / T, source="Optional nuclear NTMT2 pulse."),
     pt.degradation(ntmt2, 0.05 / T, source="Borrow NTMT1 20 T lifetime."),
 )
+
+
+# NTMT2 (UniProt Q5VVY1, RHEA:54096) supplies the nucleus pool read by Rcc1Prime.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NTMT2", ntmt2, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

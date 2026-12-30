@@ -1,0 +1,18 @@
+{
+  "model": "michaelis",
+  "parameters": {
+    "vmax": 338.8750609326197,
+    "k_hg": 1.8596835235999474,
+    "k_lg": 1.8596835235999474,
+    "hill": 1.0,
+    "lactate_fraction": 0.9351851851851851,
+    "glut1_reference": 100000.0,
+    "ldha_reference": 1000000.0,
+    "lactate_capacity": 847.1876523315493
+  },
+  "glucose_data_sha256": "50ac7d993e77bca667c5254c394409f3c292ba295357fff7c2f710013c074ec7",
+  "selection": "minimum grouped leave-dose-out RMSE",
+  "target": "Mulukutla 2014 Fig 3B, unseen lactate efflux",
+  "assumptions": "Del Dotto basal lactate/glucose ratio transferred; no net uptake",
+  "units": "flux nmol / million cells / hour"
+}

@@ -6,6 +6,7 @@ identity or relative enzyme efficiency assigned.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l09_desi1 as d
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -25,3 +26,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow DESI1 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# DESI2 (UniProt Q9BSY9, RHEA:19233) supplies the cytosol pool read by
+# CytosolicDepalmitoylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DESI2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

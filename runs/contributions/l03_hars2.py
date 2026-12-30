@@ -5,6 +5,7 @@ unmodified RNA as unavailable to HARS2 in this limiting comparison.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.bridge_supply import assemble_supply
 from runs.contributions import l03_aars2 as model
 from runs.contributions.l03_cars2 import product as acceptor
 from runs.contributions.l03_pdpr import mg
@@ -59,3 +60,19 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, writer: 0.5 * U, precursor: 0 * U, free: 0 * U,
     charged: 0 * U, his: 0 * U, product: 0 * U,
 }
+
+
+# Human HARS2, UniProtKB 2026_04 P49590. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB P49590, RHEA:17313, reviewed subunit annotation, PMID 21464306.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+hars2_assembly, expression_birth = assemble_supply(
+    parts, "HARS2", active, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="HARS2 precursor loss is illustrative. UniProtKB P49590 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

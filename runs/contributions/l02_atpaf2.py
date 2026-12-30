@@ -6,6 +6,8 @@ ATPAF1-bound beta. Each head still takes three alpha-beta pairs.
 Compare trapped alpha and complex V supply at matched beta arrival.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l03_atp5f1b as head
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -90,3 +92,16 @@ start: dict[Stock, Quantity] = {
     alpha: 0 * U, factor: 1 * U, protected: 0 * U, trapped: 0 * U,
     helper: 1 * U, supported: 0 * U,
 }
+
+
+# ATPAF2 (UniProt Q8N5M1, GO:0044183) supplies the matrix pool read by ChaperoneSupport.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATPAF2", factor, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+parts = (*parts, *shared_draws(supported))

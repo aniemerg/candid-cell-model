@@ -67,3 +67,11 @@ start: dict[Stock, Quantity] = {
     pair: 0 * U,
     bound: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=fra).named("bl_l05_notch4_ap1_fra_access"),
+)

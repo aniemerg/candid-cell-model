@@ -8,6 +8,7 @@ glycine and different alpha3 amounts. Three sodium leave, two potassium
 enter, and one ATP gives ADP and phosphate per completed cycle.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l10_nak as ions
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -46,3 +47,5 @@ supply = synthesis(active, 0 * U / T, source="Optional assembled surface cohort.
 loss = degradation(active, 0.1 / T, source="Borrow illustrative alpha1 surface lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+parts = (*parts, *shared_draws(active))

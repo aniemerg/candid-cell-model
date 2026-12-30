@@ -10,6 +10,7 @@ from runs.contributions.l04_pan2 import active
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs import expression_sources
 from runs.protein_turnover import synthesis, degradation
 
 
@@ -22,13 +23,23 @@ class PanAssembly(MicroprocessorAssembly):
 
 pan2 = cell.stock(cytosol, "free_pan2", U)
 pan3 = cell.stock(cytosol, "free_pan3_dimer", U)
+# PAN2 (UniProt Q504Q3, GO:0000175) supplies the cytosol pool read by PanAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PAN2", pan2, 0.125 * U / T,
+    source='Balance capture and free PAN2 loss.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     PanAssembly(nuclease=pan2, dimer=pan3, active=active),
     Access(pool=pan2).named("pan2_access"),
     Access(pool=pan3).named("pan3_access"),
-    synthesis(pan2, 0.125 * U / T, source="Balance capture and free PAN2 loss."),
+    *expression_birth.parts,
     synthesis(pan3, 0.14 * U / T, source="Balance capture and free PAN3 dimer loss."),
     degradation(pan2, 0.1 / T, source="Borrow assembled 10 T lifetime."),
     degradation(pan3, 0.1 / T, source="Borrow assembled 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {pan2: 0.25 * U, pan3: 0.4 * U}
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ Include tagged, engaged and peptide equivalents in the RAF1 balance.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_shoc2 import raf1
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
@@ -37,3 +38,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Borrow 10 T cytosolic ligase lifetime."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U}
+
+
+# HERC1 (UniProt Q15751, GO:0005085) supplies the cytosol pool read by RafCommitment.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "HERC1", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

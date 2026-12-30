@@ -11,7 +11,6 @@ state contributes to tracer balance.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l07_esbaf45 import BAF45Binding
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_scarf1 import receptor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -28,7 +27,6 @@ class SrecContact(BAF45Binding):
 opposing = cell.stock(cytosol, "opposing_scarf2", U)
 contact = cell.stock(cytosol, "scarf1_trans_scarf2", U)
 parts: tuple[Component, ...] = (
-    Access(pool=receptor).named("scarf1_surface_access"),
     SrecContact(scaffold=receptor, partner=opposing, assembled=contact),
 )
 start: dict[Stock, Quantity] = {opposing: 0 * U, contact: 0 * U}

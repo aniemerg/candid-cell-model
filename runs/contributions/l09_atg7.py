@@ -7,6 +7,7 @@ Count active sites in assembled dimers. Assume independent sites.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l09_phagophore as ph
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l09_turnover import Access
@@ -181,3 +182,14 @@ start: dict[Stock, Quantity] = {
     pair8: 0 * U, pair12: 0 * U, associated: 0 * U, atg10: 1 * U, loaded10: 0 * U,
     site: 0.5 * U, lc3: 1 * U, bound8: 0 * U, bound12: 0 * U,
 }
+
+
+# ATG7 (UniProt O95352) supplies the cytosol pool read by Activation.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATG7", site, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

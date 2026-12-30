@@ -1,0 +1,15 @@
+{
+  "source": "https://doi.org/10.3390/sci7030105",
+  "role": "Published qualitative direction and 24 h MC and M2 data available. Later quantitative counts at 48, 72 and 96 h held. This is conditional transfer to a different HeLa culture with an unusual starting imbalance.",
+  "primary": "constant_72",
+  "baseline": "unrestricted",
+  "null": "fixed_6b",
+  "additional": "fixed_24.67",
+  "context": "HeLa CCL-2 DMEM with 2 mM glutamine and 10% FBS. Start each arm at its own measured 24 h concentration with fresh nominal nutrients in 1 mL. No further renewal in the primary case. Assume 10 nM free queuine. Growth-directed translation request from the independent MYPOP 6b constant fit after the fixed rate rival outperformed crowding in Fig 6c. No survival or cell-size effect on observed counts.",
+  "score": "Equal weight mean absolute log2 error in cells/mL at six subsequent points. Native errors and normalized expansion MC/M2 contrast on log2 scale separately. A simple fixed-rate extrapolation predicts identical expansion. Do not attribute a contrast uniquely to glucose when 24 h counts differ.",
+  "sensitivity": "Growth-density scenarios from 6b, other nutrient demand, optional pyruvate, daily carbon renewal, buffered medium, no q, inferred spent first day and uncertainty of the first marker, applied to both arms.",
+  "anchor_sha256": "860d66d712b90481231f21c6f569a79da6c37957c749dd650c071d038c023409",
+  "anchor": "sci_2025_corrected_24h.csv",
+  "correction": "MC is a bar. Use its top, not its center. Initial lock remains in glucose_counts. An extractor saw some later pixel geometry. No later outcomes were delivered or used to alter growth, model parameters or the analysis before this amended forecast.",
+  "prediction_sha256": "2e60167e0dd3645fa41519a25a64c0d43d2be884931f4f07e317f7596f4e4ac7"
+}

@@ -39,6 +39,7 @@ for this change.
 
 from cellmodel import (Component, Quantity, Stock, T, U, cycle, flow, form,
                        parameter, reads_amount, spend)
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_notch4 import protein as er_precursor
 from runs.contributions.l09_aph1a import enzyme as secretase
 from runs.contributions.l09_erad import Delivery
@@ -170,3 +171,5 @@ start: dict[Stock, Quantity] = {
     ligase: 0.5 * U,
     **{s: 0 * U for s in (stub, remnant, domain, nuclear, held, tagged, busy, products)},
 }
+
+parts = (*parts, *shared_draws(tagged))

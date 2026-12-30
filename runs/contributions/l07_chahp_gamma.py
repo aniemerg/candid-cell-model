@@ -26,7 +26,7 @@ class GammaAccess(Component):
 trimer = cell.stock(nucleus, "adnp_chd4_cbx3", U)
 occupied = cell.stock(nucleus, "sine_chahp_gamma", U)
 parts: tuple[Component, ...] = (
-    GammaAccess(free=reader),
+    # Use the CBX3 owner’s common 2/T budget for all captures.
     AdnpContact(reader=pair, free=reader, bound=trimer).named("chahp_gamma_assembly"),
     RemodelerAccess(pool=trimer).named("chahp_gamma_access"),
     AdnpContact(reader=trimer, free=site, bound=occupied).named("sine_chahp_gamma"),

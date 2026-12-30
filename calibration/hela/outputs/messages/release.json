@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "3c5cf7fb2711c488657fadda2fe0544ac17e04d8d27d22753e2d2d82ceccc223",
+  "source_rows": 58283,
+  "frozen_rows": 10921,
+  "matched_unique_ensembl": 10921,
+  "target_symbol_disagreements": 420,
+  "duplicated_source_ids": 0,
+  "columns": [
+    "hela_0h_A",
+    "hela_0h_B",
+    "hela_1h_A",
+    "hela_2h_A",
+    "hela_3h_A",
+    "hela_4h_A",
+    "hela_5h_A",
+    "hela_6h_A",
+    "hela_6h_B"
+  ]
+}

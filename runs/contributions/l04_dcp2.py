@@ -15,8 +15,12 @@ unit enzyme), allowing twice that rate for the initial cap hydrolysis.
 All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import delivery_sources
+from runs import expression_sources
+from runs.clearance_inventory import cap, dcp2, xrn1
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
 from runs.contributions import l05_dtd1 as products
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -74,10 +78,7 @@ class Exonuclease(Component):
     clear_are = flow(source=are, target=are_done, rate=_common * are, publish_total=True)
 
 
-dcp2 = cell.stock(cytosol, "active_dcp2", U)
-xrn1 = cell.stock(cytosol, "active_xrn1", U)
 body = cell.stock(cytosol, "nmd_decapped_body", U)
-cap = cell.stock(cytosol, "m7gdp", U)
 cleared = cell.stock(cytosol, "nmd_cleared_bodies", U)
 fragments = cell.stock(cytosol, "endov_cleared_downstream", U)
 # Also receives the 5'-phosphate pieces of guide-directed AGO2 cuts (l04_risc_slicing).
@@ -98,6 +99,9 @@ clearance = Exonuclease(epc=epc, epc_done=epc_done, vapa=vapa, vapa_done=vapa_do
                         cut_body=smg6_body, cut_cleared=smg6_cleared,
                         enzyme=xrn1, body=body, fragment=endov.right, cleared=cleared, fragments=fragments)
 parts: tuple[Component, ...] = (
+    # Existing EDC4 docking owns the free DCP2 limit. Message-specific
+    # body capture also competes with turnover of free XRN1.
+    Access(pool=xrn1).named("xrn1_free_access"),
     decapping, clearance,
     *(part for enzyme in (dcp2, xrn1) for part in (
         synthesis(enzyme, 0.1 * U / T, source="Assume effective cytosolic enzyme supply."),
@@ -114,3 +118,32 @@ start: dict[Stock, Quantity] = {
 start.update({epc: 0 * U, epc_done: 0 * U, vapa: 0 * U, vapa_done: 0 * U, lsm: 1 * U, aldh: 0 * U, done: 0 * U})
 
 
+# XRN1 (UniProt Q8IZH2) supplies the cytosol pool read by Exonuclease.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_xrn1 = expression_sources.replace_supply(
+    parts, "XRN1", xrn1, route="rapid", existing_message=True,
+)
+parts = expression_birth_xrn1.parts
+start.update(expression_birth_xrn1.start)
+
+
+# Human DCP2 (UniProtKB Q8IU60, GO:0005829 cytosol, TAS) supplies Decapping.
+# Human DCP2 hydrolyzes capped mRNA. Consider an available cytoplasmic decapping site only
+# under permissive cofactor availability. This would leave activating partners implicit. PMID
+# 21070968, PMCID PMC139098.
+# The supplied site assumes permissive activation partners as in the decapping reaction. Cap
+# hydrolysis still requires a committed substrate. Assume one cytosolic maturation delay
+# before use.
+# Human Protein Atlas hepatocytes, ENSG00000172795, 12 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 420/400 T from the UniProt chain length. Select DCP2 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DCP2", dcp2, location="cytosol", route="fold",
+    resident=True, residues=420, ncpm=12.0, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

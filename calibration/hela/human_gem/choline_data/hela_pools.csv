@@ -1,0 +1,15 @@
+metabolite,abbreviation,pool,human_gem_id,source_value,source_uncertainty,uncertainty_type,source_unit,cells_per_source_sample,fmol_per_cell,fmol_per_cell_uncertainty,condition,source,locator
+choline,Cho,soluble,MAM01513c,2.1,0.2,SE,nmol per 1e7 cells,10000000,0.21,0.02,2 h vehicle control,Guy and Murray 1982,Table 3
+phosphocholine,PCho,soluble,MAM02738c,26.2,2.2,SE,nmol per 1e7 cells,10000000,2.62,0.22,2 h vehicle control,Guy and Murray 1982,Table 3
+CDP-choline,CDP-Cho,soluble,MAM01425c,0.54,0.05,SE,nmol per 1e7 cells,10000000,0.054,0.005,2 h vehicle control,Guy and Murray 1982,Table 3
+phosphatidylcholine,PC,membrane lipid class,,90.4,3.5,SE,nmol per 1e7 cells,10000000,9.04,0.35,2 h vehicle control,Guy and Murray 1982,Table 3
+phosphatidylcholine,PC,membrane lipid class,,91.3,4.2,SE,nmol per 1e7 cells,10000000,9.13,0.42,4 h vehicle control,Guy and Murray 1982,Table 3
+phosphatidylcholine,PC,membrane lipid class,,89.3,3.4,SE,nmol per 1e7 cells,10000000,8.93,0.34,6 h vehicle control,Guy and Murray 1982,Table 3
+phosphocholine,PCho,soluble,MAM02738c,0.913,,,umol per sample,1200000000,0.761,,suspension culture below confluence,Evans and Kaplan 1977,Table 1
+glycerophosphocholine,GPC,soluble catabolite,,0.02,,,umol per sample,1200000000,0.017,,suspension culture below confluence,Evans and Kaplan 1977,Table 1
+choline,Cho,soluble,MAM01513c,25,,,uM,,,,"control siRNA; approximate figure reading",Roci et al. 2020,Figure 4g
+phosphatidylcholine,PC,membrane lipid class,,55.5,3.1,SD,mol percent of phospholipid panel,,,,control siRNA,Hermansson et al. 2016,Table 1
+total lipid phosphorus,,membrane lipid class,,135,7,SD,nmol per mg cellular protein,,,,control siRNA,Hermansson et al. 2016,Table 1
+phosphatidylcholine,PC,membrane lipid class,,4837.4,194.7,SD,pmol per 500000 cells,500000,9.675,0.389,mock control,Kjellberg et al. 2014,Table S3 total diacyl PC
+phosphatidylcholine 16:0/18:1,PC 16:0/18:1,membrane lipid species,,1449.6,44.4,SD,pmol per 500000 cells,500000,2.899,0.089,mock control,Kjellberg et al. 2014,Table S3
+ether phosphatidylcholine 18:0/16:0,PC O 18:0/16:0,membrane lipid species,,38.9,6.1,SD,pmol per 500000 cells,500000,0.078,0.012,mock control,Kjellberg et al. 2014,Table S3

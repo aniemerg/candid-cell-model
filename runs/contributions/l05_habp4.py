@@ -45,3 +45,10 @@ parts: tuple[Component, ...] = (
     degradation(habp4, 0.05 / T, source="Borrow free eEF2 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {habp4: 0 * U, dormant: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_habp4 = measured_lifetime("HABP4", habp4)
+parts = life_habp4.renew(parts)
+start.update(life_habp4.start)

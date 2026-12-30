@@ -3,6 +3,7 @@ Compare Pol I recruitment and 47S release. Count one SNF2H per
 NoRC, myosin pair or B-WICH, and one promoter per wrapping event.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions import l07_bwich as opening
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
@@ -49,6 +50,8 @@ snf2h, baz2a, myosin, active = (
     ("free_smarca5", "free_baz2a", "available_bwich_myosin", "active_norc")
 )
 parts: tuple[Component, ...] = (
+    opening.RemodelerAccess(pool=snf2h).named("free_smarca5_access"),
+    opening.RemodelerAccess(pool=myosin).named("free_bwich_myosin_access"),
     NoRCAssembly(available=snf2h, complex_site=baz2a, recruited=active),
     MyosinPair(available=myosin, complex_site=snf2h, recruited=opening.partners),
     opening.RemodelerAccess(pool=opening.partners).named("snf2h_myosin_access"),
@@ -61,3 +64,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (snf2h, baz2a, myosin, active)}
+
+
+# SMARCA5 (UniProt O60264, RHEA:13065) supplies the nucleus pool read by MyosinPair.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SMARCA5", snf2h, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

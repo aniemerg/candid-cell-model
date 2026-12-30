@@ -7,6 +7,7 @@ Changing the donor pulse at fixed carrier tests supply for condensation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l03_pdk4 import coa
 from runs.expression_inventory import matrix
@@ -59,3 +60,15 @@ parts: tuple[Component, ...] = (
 )
 # Reference condition has no added malonyl-CoA. No background abundance inferred.
 start: dict[Stock, Quantity] = {active: 1 * U, donor: 0 * U, free: 1 * U, malonyl: 0 * U}
+
+
+# MCAT (UniProt Q8IVS2, RHEA:41792) supplies the matrix pool read by MatrixMalonylTransfer.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MCAT", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -35,7 +35,6 @@ supply, = (p for p in ssat.parts if isinstance(p, pt.Synthesis) and p.protein.ke
 # Match NQO1 capture, 2 T dwell and rapid export for both routes.
 parts: tuple[Component, ...] = (
     n.NqoContact(reader=factor, free=n.acetyl, bound=pair).named("pmf1_nrf2_pair"),
-    RemodelerAccess(pool=n.acetyl).named("nrf2_partner_access"),
     RemodelerAccess(pool=pair).named("pmf1_nrf2_access"),
     n.NqoSite(free=pair, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed).named("pmf1_sat1"),
     n.NqoOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,

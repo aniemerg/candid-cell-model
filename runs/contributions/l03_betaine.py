@@ -8,6 +8,7 @@ competition remains explicit. Buffer water and acid equivalents.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_chdh import aldehyde
 from runs.contributions.l11_aldh7a1 import enzyme, allysine, nonanal, nad, nadh
 from runs.expression_inventory import matrix
@@ -43,3 +44,5 @@ parts: tuple[Component, ...] = (
 # At equal SLC25A48 supply vary nonanal. Each CHDH turnover leaves
 # one aldehyde or betaine and delivers one QH2 to complex III.
 start: dict[Stock, Quantity] = {betaine: 0 * U}
+
+parts = (*parts, *shared_draws(betaine))

@@ -5,6 +5,7 @@ and outer PC with and without ATP10A. Include both leaflets and
 exported PC. Each active pump retains one CDC50A until retirement.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l11_copii as coat
 from runs.contributions.l05_atp8b2 import SurfaceFlip, inner, outer
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -48,3 +49,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     p: 0 * U for p in (chain, partner, er, loaded, outbound, golgi, active)
 }
+
+parts = (*parts, *shared_draws(active))

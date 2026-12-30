@@ -14,7 +14,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions import l06_gtpbp4 as late, l08_lsg1 as release
 from runs.contributions import l10_exchange as energy, l10_cyclase as donor, l10_nak as ions
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LargeSubunitExport(Component):
@@ -56,12 +57,22 @@ class LargeSubunitExport(Component):
 active = cell.stock(nucleus, "active_ddx55", U)
 ready = cell.stock(nucleus, "ddx55_remodeled_gtpbp4_pre60s", U)
 adapter = cell.stock(nucleus, "available_nmd3", U)
+# DDX55 (UniProt Q8NHQ9, RHEA:13065) supplies the nucleus pool read by LargeSubunitExport.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DDX55", active, 0.025 * U / T,
+    source='Assume GNL3L-like nucleoplasmic delivery.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     LargeSubunitExport(enzyme=active, particle=late.bound, ready=ready, gtpase=late.active,
                        adapter=adapter, exported=release.particle, released=release.adapter,
                        atp=energy.atp_c, adp=energy.adp_c, gtp=donor.gtp, gdp=donor.gdp,
                        phosphate=ions.phosphate_c),
-    synthesis(active, 0.025 * U / T, source="Assume GNL3L-like nucleoplasmic delivery."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow GNL3L lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0.25 * U, ready: 0 * U, adapter: 1 * U}
+start.update(expression_birth.start)

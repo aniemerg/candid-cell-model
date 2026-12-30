@@ -1,0 +1,25 @@
+workbook_row,glucose_label,glucose_initial_mM,CP91149_external_uM,measurement,unit,value
+3,Normal,5,0,ATP,nmol/mg protein,41.53
+3,Mi-low,1,0,ATP,nmol/mg protein,41.02
+3,Ex-low,0.25,0,ATP,nmol/mg protein,28.89
+3,GD,0,0,ATP,nmol/mg protein,26.92
+3,Normal,5,50,ATP,nmol/mg protein,38.56
+3,Mi-low,1,50,ATP,nmol/mg protein,22.84
+3,Ex-low,0.25,50,ATP,nmol/mg protein,14.41
+3,GD,0,50,ATP,nmol/mg protein,12.21
+4,Normal,5,0,ATP,nmol/mg protein,41.01
+4,Mi-low,1,0,ATP,nmol/mg protein,38.71
+4,Ex-low,0.25,0,ATP,nmol/mg protein,26.41
+4,GD,0,0,ATP,nmol/mg protein,25.32
+4,Normal,5,50,ATP,nmol/mg protein,37.47
+4,Mi-low,1,50,ATP,nmol/mg protein,21.99
+4,Ex-low,0.25,50,ATP,nmol/mg protein,14.02
+4,GD,0,50,ATP,nmol/mg protein,10.38
+5,Normal,5,0,ATP,nmol/mg protein,37.79
+5,Mi-low,1,0,ATP,nmol/mg protein,35.84
+5,Ex-low,0.25,0,ATP,nmol/mg protein,26.03
+5,GD,0,0,ATP,nmol/mg protein,24.68
+5,Normal,5,50,ATP,nmol/mg protein,33.78
+5,Mi-low,1,50,ATP,nmol/mg protein,19.5
+5,Ex-low,0.25,50,ATP,nmol/mg protein,12.19
+5,GD,0,50,ATP,nmol/mg protein,12.23

@@ -1,0 +1,2 @@
+study,cell,compartment,analyte,mean_uM,sd_uM,method
+Sallin2018,HeLa,cytosol,free_NAD_plus,49.8,2.4,TCSPC_FLIM

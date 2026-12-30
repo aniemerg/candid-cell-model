@@ -8,6 +8,7 @@ Later change (l04_akt_foxo, untested): nuclear AKT1 now makes the
 pSer253 form from available FOXO3, so the pulse has a source.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_foxo3 import foxo3, ywhaz, bound
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assume 20 T persistence beyond export pulse."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, marked: 0 * U}
+
+
+# CTDSPL2 (UniProt Q05D32, RHEA:20629) supplies the nucleus pool read by Foxo3Retention.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CTDSPL2", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -1,0 +1,229 @@
+scenario,panel,protocol,day,analyte,dose_nM,observed,read_halfwidth,measured_unit,predicted,predicted_unit,residual,observed_over_day1,predicted_over_day1,role
+initial,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.2910964936,million cells/mL,0.1872964936,1,1,unknown resuspension volume
+initial,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.2939259789,million cells/mL,0.1901259789,1,1,unknown resuspension volume
+initial,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.5634998871,million cells/mL,0.3980998871,1.59344894,1.935783837,unknown resuspension volume
+initial,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.574875452,million cells/mL,0.409475452,1.59344894,1.955851109,unknown resuspension volume
+initial,C,count,3,count,0,0.2692,0.0154,million cells/mL,1.078244253,million cells/mL,0.8090442532,2.59344894,3.704078466,unknown resuspension volume
+initial,C,count,3,count,1000,0.3231,0.0154,million cells/mL,1.11063673,million cells/mL,0.7875367303,3.112716763,3.778627307,unknown resuspension volume
+initial,C,count,4,count,0,0.4654,0.0154,million cells/mL,1.496433309,million cells/mL,1.031033309,4.483622351,5.140677893,unknown resuspension volume
+initial,C,count,4,count,1000,0.5346,0.0154,million cells/mL,1.511394052,million cells/mL,0.9767940515,5.150289017,5.14209073,unknown resuspension volume
+initial,C,count,5,count,0,0.6885,0.0154,million cells/mL,1.496433309,million cells/mL,0.8079333092,6.632947977,5.140677893,unknown resuspension volume
+initial,C,count,5,count,1000,0.7115,0.0154,million cells/mL,1.511394052,million cells/mL,0.7998940515,6.854527938,5.14209073,unknown resuspension volume
+initial,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1678.171506,nmol/min/mg,,,,LDH ratio only
+initial,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1674.936521,nmol/min/mg,,,,LDH ratio only
+initial,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.175948,nmol/min/mg,,,,LDH density sensitivity
+initial,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1677.006142,nmol/min/mg,,,,LDH density sensitivity
+initial,F,medium,3,glucose,0,12.1947,0.229,mM,1.019661877e-05,mM,-12.1946898,,,remaining
+initial,F,medium,3,glucose,1000,13.5687,0.229,mM,4.517668831e-06,mM,-13.56869548,,,remaining
+initial,G,medium,3,lactate,0,11.7063,0.1984,mM,31.84763745,mM,20.14133745,,,"produced, assumed zero start"
+initial,G,medium,3,lactate,1000,9.6726,0.1984,mM,31.81426934,mM,22.14166934,,,"produced, assumed zero start"
+initial,H,medium,3,glutamine,0,0.5679,0.0143,mM,0.01103559464,mM,-0.5568644054,,,remaining
+initial,H,medium,3,glutamine,1000,0.7964,0.0143,mM,0.01005555512,mM,-0.7863444449,,,remaining
+initial,I,medium,3,glutamate,0,1.024,0.0192,mM,0.9306778013,mM,-0.09332219871,,,unallocated glutamate as export ceiling
+initial,I,medium,3,glutamate,1000,1,0.0192,mM,0.9280405095,mM,-0.07195949054,,,unallocated glutamate as export ceiling
+initial,J,medium,3,ammonia,0,1.5299,0.0299,mM,1.665028049,mM,0.135128049,,,all ammonia released ceiling
+initial,J,medium,3,ammonia,1000,1.4254,0.0299,mM,1.663714442,mM,0.2383144424,,,all ammonia released ceiling
+slower,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.2445726176,million cells/mL,0.1407726176,1,1,unknown resuspension volume
+slower,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.2462510747,million cells/mL,0.1424510747,1,1,unknown resuspension volume
+slower,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.3983562274,million cells/mL,0.2329562274,1.59344894,1.628785067,unknown resuspension volume
+slower,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.4040099079,million cells/mL,0.2386099079,1.59344894,1.640642212,unknown resuspension volume
+slower,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.6464120946,million cells/mL,0.3772120946,2.59344894,2.643027257,unknown resuspension volume
+slower,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.6602764169,million cells/mL,0.3371764169,3.112716763,2.681313849,unknown resuspension volume
+slower,C,count,4,count,0,0.4654,0.0154,million cells/mL,1.031209359,million cells/mL,0.5658093587,4.483622351,4.216372908,unknown resuspension volume
+slower,C,count,4,count,1000,0.5346,0.0154,million cells/mL,1.059487556,million cells/mL,0.5248875562,5.150289017,4.302468761,unknown resuspension volume
+slower,C,count,5,count,0,0.6885,0.0154,million cells/mL,1.197767606,million cells/mL,0.5092676058,6.632947977,4.897390467,unknown resuspension volume
+slower,C,count,5,count,1000,0.7115,0.0154,million cells/mL,1.211549936,million cells/mL,0.5000499364,6.854527938,4.919978269,unknown resuspension volume
+slower,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1678.045675,nmol/min/mg,,,,LDH ratio only
+slower,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1676.105934,nmol/min/mg,,,,LDH ratio only
+slower,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1678.808992,nmol/min/mg,,,,LDH density sensitivity
+slower,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1676.882751,nmol/min/mg,,,,LDH density sensitivity
+slower,F,medium,3,glucose,0,12.1947,0.229,mM,0.9431846839,mM,-11.25151532,,,remaining
+slower,F,medium,3,glucose,1000,13.5687,0.229,mM,0.7284770044,mM,-12.840223,,,remaining
+slower,G,medium,3,lactate,0,11.7063,0.1984,mM,30.37762877,mM,18.67132877,,,"produced, assumed zero start"
+slower,G,medium,3,lactate,1000,9.6726,0.1984,mM,30.83027756,mM,21.15767756,,,"produced, assumed zero start"
+slower,H,medium,3,glutamine,0,0.5679,0.0143,mM,0.07204504544,mM,-0.4958549546,,,remaining
+slower,H,medium,3,glutamine,1000,0.7964,0.0143,mM,0.06648574896,mM,-0.729914251,,,remaining
+slower,I,medium,3,glutamate,0,1.024,0.0192,mM,1.011194679,mM,-0.01280532064,,,unallocated glutamate as export ceiling
+slower,I,medium,3,glutamate,1000,1,0.0192,mM,1.009071006,mM,0.00907100615,,,unallocated glutamate as export ceiling
+slower,J,medium,3,ammonia,0,1.5299,0.0299,mM,1.669351485,mM,0.1394514855,,,all ammonia released ceiling
+slower,J,medium,3,ammonia,1000,1.4254,0.0299,mM,1.669496116,mM,0.2440961164,,,all ammonia released ceiling
+geometry,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1226265817,million cells/mL,0.0188265817,1,1,unknown resuspension volume
+geometry,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.1238202202,million cells/mL,0.02002022019,1,1,unknown resuspension volume
+geometry,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.2379034964,million cells/mL,0.07250349641,1.59344894,1.940064651,unknown resuspension volume
+geometry,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.2427233946,million cells/mL,0.07732339464,1.59344894,1.960288831,unknown resuspension volume
+geometry,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.4604487464,million cells/mL,0.1912487464,2.59344894,3.754885278,unknown resuspension volume
+geometry,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.4746348543,million cells/mL,0.1515348543,3.112716763,3.833258038,unknown resuspension volume
+geometry,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.8836185143,million cells/mL,0.4182185143,4.483622351,7.205766499,unknown resuspension volume
+geometry,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.9196551867,million cells/mL,0.3850551867,5.150289017,7.427342523,unknown resuspension volume
+geometry,C,count,5,count,0,0.6885,0.0154,million cells/mL,1.409388718,million cells/mL,0.7208887178,6.632947977,11.49333773,unknown resuspension volume
+geometry,C,count,5,count,1000,0.7115,0.0154,million cells/mL,1.423762474,million cells/mL,0.7122624741,6.854527938,11.49862657,unknown resuspension volume
+geometry,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1677.721784,nmol/min/mg,,,,LDH ratio only
+geometry,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1674.474375,nmol/min/mg,,,,LDH ratio only
+geometry,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1678.155241,nmol/min/mg,,,,LDH density sensitivity
+geometry,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1674.919844,nmol/min/mg,,,,LDH density sensitivity
+geometry,F,medium,3,glucose,0,12.1947,0.229,mM,6.451336436,mM,-5.743363564,,,remaining
+geometry,F,medium,3,glucose,1000,13.5687,0.229,mM,6.149890616,mM,-7.418809384,,,remaining
+geometry,G,medium,3,lactate,0,11.7063,0.1984,mM,20.20253997,mM,8.496239969,,,"produced, assumed zero start"
+geometry,G,medium,3,lactate,1000,9.6726,0.1984,mM,20.74861606,mM,11.07601606,,,"produced, assumed zero start"
+geometry,H,medium,3,glutamine,0,0.5679,0.0143,mM,0.4959297608,mM,-0.0719702392,,,remaining
+geometry,H,medium,3,glutamine,1000,0.7964,0.0143,mM,0.4741959033,mM,-0.3222040967,,,remaining
+geometry,I,medium,3,glutamate,0,1.024,0.0192,mM,0.8378687929,mM,-0.1861312071,,,unallocated glutamate as export ceiling
+geometry,I,medium,3,glutamate,1000,1,0.0192,mM,0.8447387346,mM,-0.1552612654,,,unallocated glutamate as export ceiling
+geometry,J,medium,3,ammonia,0,1.5299,0.0299,mM,1.286333901,mM,-0.2435660992,,,all ammonia released ceiling
+geometry,J,medium,3,ammonia,1000,1.4254,0.0299,mM,1.300776749,mM,-0.1246232505,,,all ammonia released ceiling
+both,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1030090177,million cells/mL,-0.000790982333,1,1,unknown resuspension volume
+both,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.1037163036,million cells/mL,-8.369636732e-05,1,1,unknown resuspension volume
+both,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.1679596608,million cells/mL,0.002559660829,1.59344894,1.630533565,unknown resuspension volume
+both,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.1703480136,million cells/mL,0.004948013605,1.59344894,1.642442004,unknown resuspension volume
+both,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.273619084,million cells/mL,0.00441908398,2.59344894,2.656263405,unknown resuspension volume
+both,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.2795276976,million cells/mL,-0.04357230242,3.112716763,2.6951182,unknown resuspension volume
+both,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.4447681546,million cells/mL,-0.02063184538,4.483622351,4.317759403,unknown resuspension volume
+both,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.4576399561,million cells/mL,-0.07696004385,5.150289017,4.412420614,unknown resuspension volume
+both,C,count,5,count,0,0.6885,0.0154,million cells/mL,0.7181743495,million cells/mL,0.02967434951,6.632947977,6.971956104,unknown resuspension volume
+both,C,count,5,count,1000,0.7115,0.0154,million cells/mL,0.7439145042,million cells/mL,0.03241450418,6.854527938,7.172589826,unknown resuspension volume
+both,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1677.881833,nmol/min/mg,,,,LDH ratio only
+both,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1675.938133,nmol/min/mg,,,,LDH ratio only
+both,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1678.03914,nmol/min/mg,,,,LDH density sensitivity
+both,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1676.099287,nmol/min/mg,,,,LDH density sensitivity
+both,F,medium,3,glucose,0,12.1947,0.229,mM,10.19973295,mM,-1.994967051,,,remaining
+both,F,medium,3,glucose,1000,13.5687,0.229,mM,10.06092948,mM,-3.507770522,,,remaining
+both,G,medium,3,lactate,0,11.7063,0.1984,mM,13.43647458,mM,1.73017458,,,"produced, assumed zero start"
+both,G,medium,3,lactate,1000,9.6726,0.1984,mM,13.6890328,mM,4.016432796,,,"produced, assumed zero start"
+both,H,medium,3,glutamine,0,0.5679,0.0143,mM,0.8530418735,mM,0.2851418735,,,remaining
+both,H,medium,3,glutamine,1000,0.7964,0.0143,mM,0.8398312728,mM,0.04343127283,,,remaining
+both,I,medium,3,glutamate,0,1.024,0.0192,mM,0.7167400516,mM,-0.3072599484,,,unallocated glutamate as export ceiling
+both,I,medium,3,glutamate,1000,1,0.0192,mM,0.7230358173,mM,-0.2769641827,,,unallocated glutamate as export ceiling
+both,J,medium,3,ammonia,0,1.5299,0.0299,mM,1.024832612,mM,-0.5050673881,,,all ammonia released ceiling
+both,J,medium,3,ammonia,1000,1.4254,0.0299,mM,1.034880132,mM,-0.3905198685,,,all ammonia released ceiling
+response,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1024906058,million cells/mL,-0.001309394213,1,1,unknown resuspension volume
+response,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.103189354,million cells/mL,-0.0006106460389,1,1,unknown resuspension volume
+response,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.1661865832,million cells/mL,0.000786583208,1.59344894,1.621481129,unknown resuspension volume
+response,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.1685332105,million cells/mL,0.003133210463,1.59344894,1.633242229,unknown resuspension volume
+response,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.2691431439,million cells/mL,-5.685614255e-05,2.59344894,2.626027447,unknown resuspension volume
+response,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.274914486,million cells/mL,-0.04818551398,3.112716763,2.664174893,unknown resuspension volume
+response,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.4348112582,million cells/mL,-0.03058874181,4.483622351,4.24244988,unknown resuspension volume
+response,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.4473059073,million cells/mL,-0.08729409267,5.150289017,4.334806743,unknown resuspension volume
+response,C,count,5,count,0,0.6885,0.0154,million cells/mL,0.6983263385,million cells/mL,0.009826338534,6.632947977,6.813564357,unknown resuspension volume
+response,C,count,5,count,1000,0.7115,0.0154,million cells/mL,0.7232763609,million cells/mL,0.0117763609,6.854527938,7.009214935,unknown resuspension volume
+response,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.182476,nmol/min/mg,,,,LDH ratio only
+response,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.251182,nmol/min/mg,,,,LDH ratio only
+response,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.467829,nmol/min/mg,,,,LDH density sensitivity
+response,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.539463,nmol/min/mg,,,,LDH density sensitivity
+response,F,medium,3,glucose,0,12.1947,0.229,mM,10.18477499,mM,-2.009925007,,,remaining
+response,F,medium,3,glucose,1000,13.5687,0.229,mM,10.07104718,mM,-3.497652817,,,remaining
+response,G,medium,3,lactate,0,11.7063,0.1984,mM,13.29385472,mM,1.587554725,,,"produced, assumed zero start"
+response,G,medium,3,lactate,1000,9.6726,0.1984,mM,13.52465724,mM,3.852057241,,,"produced, assumed zero start"
+response,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.042688152,mM,0.4747881524,,,remaining
+response,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.03166252,mM,0.2352625199,,,remaining
+response,I,medium,3,glutamate,0,1.024,0.0192,mM,0.5325727897,mM,-0.4914272103,,,unallocated glutamate as export ceiling
+response,I,medium,3,glutamate,1000,1,0.0192,mM,0.5370657681,mM,-0.4629342319,,,unallocated glutamate as export ceiling
+response,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.8390871147,mM,-0.6908128853,,,all ammonia released ceiling
+response,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.8469863676,mM,-0.5784136324,,,all ammonia released ceiling
+oxygen_only,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1024906062,million cells/mL,-0.001309393839,1,1,unknown resuspension volume
+oxygen_only,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.103189354,million cells/mL,-0.000610646017,1,1,unknown resuspension volume
+oxygen_only,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.1661865872,million cells/mL,0.0007865872488,1.59344894,1.621481163,unknown resuspension volume
+oxygen_only,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.168533212,million cells/mL,0.003133211952,1.59344894,1.633242243,unknown resuspension volume
+oxygen_only,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.2691436947,million cells/mL,-5.630534738e-05,2.59344894,2.626032812,unknown resuspension volume
+oxygen_only,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.2749144885,million cells/mL,-0.04818551149,3.112716763,2.664174916,unknown resuspension volume
+oxygen_only,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.4348116735,million cells/mL,-0.03058832651,4.483622351,4.242453916,unknown resuspension volume
+oxygen_only,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.4473059112,million cells/mL,-0.0872940888,5.150289017,4.334806779,unknown resuspension volume
+oxygen_only,C,count,5,count,0,0.6885,0.0154,million cells/mL,0.6983268874,million cells/mL,0.009826887413,6.632947977,6.813569688,unknown resuspension volume
+oxygen_only,C,count,5,count,1000,0.7115,0.0154,million cells/mL,0.7232763667,million cells/mL,0.01177636671,6.854527938,7.00921499,unknown resuspension volume
+oxygen_only,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.182475,nmol/min/mg,,,,LDH ratio only
+oxygen_only,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.251182,nmol/min/mg,,,,LDH ratio only
+oxygen_only,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.467824,nmol/min/mg,,,,LDH density sensitivity
+oxygen_only,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.539463,nmol/min/mg,,,,LDH density sensitivity
+oxygen_only,F,medium,3,glucose,0,12.1947,0.229,mM,10.0599837,mM,-2.1347163,,,remaining
+oxygen_only,F,medium,3,glucose,1000,13.5687,0.229,mM,10.03665779,mM,-3.532042213,,,remaining
+oxygen_only,G,medium,3,lactate,0,11.7063,0.1984,mM,13.6408705,mM,1.934570504,,,"produced, assumed zero start"
+oxygen_only,G,medium,3,lactate,1000,9.6726,0.1984,mM,13.62703781,mM,3.954437812,,,"produced, assumed zero start"
+oxygen_only,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.042687525,mM,0.4747875245,,,remaining
+oxygen_only,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.031662485,mM,0.2352624848,,,remaining
+oxygen_only,I,medium,3,glutamate,0,1.024,0.0192,mM,0.530346606,mM,-0.493653394,,,unallocated glutamate as export ceiling
+oxygen_only,I,medium,3,glutamate,1000,1,0.0192,mM,0.5364036015,mM,-0.4635963985,,,unallocated glutamate as export ceiling
+oxygen_only,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.8393141957,mM,-0.6905858043,,,all ammonia released ceiling
+oxygen_only,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.8470537474,mM,-0.5783462526,,,all ammonia released ceiling
+oxygen,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1024906058,million cells/mL,-0.00130939425,1,1,unknown resuspension volume
+oxygen,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.1031893535,million cells/mL,-0.0006106465433,1,1,unknown resuspension volume
+oxygen,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.1661866145,million cells/mL,0.0007866144904,1.59344894,1.621481435,unknown resuspension volume
+oxygen,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.1685332196,million cells/mL,0.003133219551,1.59344894,1.633242325,unknown resuspension volume
+oxygen,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.2691429614,million cells/mL,-5.703862187e-05,2.59344894,2.626025668,unknown resuspension volume
+oxygen,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.2749145025,million cells/mL,-0.04818549748,3.112716763,2.664175066,unknown resuspension volume
+oxygen,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.434810517,million cells/mL,-0.03058948296,4.483622351,4.24244265,unknown resuspension volume
+oxygen,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.4473059342,million cells/mL,-0.08729406578,5.150289017,4.334807025,unknown resuspension volume
+oxygen,C,count,5,count,0,0.6885,0.0154,million cells/mL,0.6983249757,million cells/mL,0.009824975668,6.632947977,6.813551062,unknown resuspension volume
+oxygen,C,count,5,count,1000,0.7115,0.0154,million cells/mL,0.7232764033,million cells/mL,0.01177640333,6.854527938,7.00921538,unknown resuspension volume
+oxygen,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.18248,nmol/min/mg,,,,LDH ratio only
+oxygen,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.251182,nmol/min/mg,,,,LDH ratio only
+oxygen,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.46783,nmol/min/mg,,,,LDH density sensitivity
+oxygen,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.539463,nmol/min/mg,,,,LDH density sensitivity
+oxygen,F,medium,3,glucose,0,12.1947,0.229,mM,10.39375294,mM,-1.800947064,,,remaining
+oxygen,F,medium,3,glucose,1000,13.5687,0.229,mM,10.07785053,mM,-3.490849469,,,remaining
+oxygen,G,medium,3,lactate,0,11.7063,0.1984,mM,11.69823361,mM,-0.008066390283,,,"produced, assumed zero start"
+oxygen,G,medium,3,lactate,1000,9.6726,0.1984,mM,13.51982457,mM,3.847224571,,,"produced, assumed zero start"
+oxygen,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.042688093,mM,0.4747880927,,,remaining
+oxygen,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.03166251,mM,0.2352625102,,,remaining
+oxygen,I,medium,3,glutamate,0,1.024,0.0192,mM,0.4274445144,mM,-0.5965554856,,,unallocated glutamate as export ceiling
+oxygen,I,medium,3,glutamate,1000,1,0.0192,mM,0.5321024111,mM,-0.4678975889,,,unallocated glutamate as export ceiling
+oxygen,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.8497683518,mM,-0.6801316482,,,all ammonia released ceiling
+oxygen,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.8474888724,mM,-0.5779111276,,,all ammonia released ceiling
+ldh,C,count,1,count,0,0.1038,0.0154,million cells/mL,0.1024906107,million cells/mL,-0.001309389274,1,1,unknown resuspension volume
+ldh,C,count,1,count,1000,0.1038,0.0154,million cells/mL,0.1031893535,million cells/mL,-0.0006106465433,1,1,unknown resuspension volume
+ldh,C,count,2,count,0,0.1654,0.0154,million cells/mL,0.1661866261,million cells/mL,0.0007866260729,1.59344894,1.621481469,unknown resuspension volume
+ldh,C,count,2,count,1000,0.1654,0.0154,million cells/mL,0.1685332196,million cells/mL,0.003133219551,1.59344894,1.633242325,unknown resuspension volume
+ldh,C,count,3,count,0,0.2692,0.0154,million cells/mL,0.2691432631,million cells/mL,-5.673689105e-05,2.59344894,2.626028484,unknown resuspension volume
+ldh,C,count,3,count,1000,0.3231,0.0154,million cells/mL,0.2749145025,million cells/mL,-0.04818549748,3.112716763,2.664175066,unknown resuspension volume
+ldh,C,count,4,count,0,0.4654,0.0154,million cells/mL,0.4348113262,million cells/mL,-0.0305886738,4.483622351,4.242450339,unknown resuspension volume
+ldh,C,count,4,count,1000,0.5346,0.0154,million cells/mL,0.4473059342,million cells/mL,-0.08729406578,5.150289017,4.334807025,unknown resuspension volume
+ldh,C,count,5,count,0,0.6885,0.0154,million cells/mL,0.6983258922,million cells/mL,0.00982589224,6.632947977,6.813559674,unknown resuspension volume
+ldh,C,count,5,count,1000,0.7115,0.0154,million cells/mL,0.7232764033,million cells/mL,0.01177640333,6.854527938,7.00921538,unknown resuspension volume
+ldh,E,count,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,2301.117071,nmol/min/mg,,,,LDH ratio only
+ldh,E,count,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.251182,nmol/min/mg,,,,LDH ratio only
+ldh,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,2301.507877,nmol/min/mg,,,,LDH density sensitivity
+ldh,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.539463,nmol/min/mg,,,,LDH density sensitivity
+ldh,F,medium,3,glucose,0,12.1947,0.229,mM,10.39718054,mM,-1.797519462,,,remaining
+ldh,F,medium,3,glucose,1000,13.5687,0.229,mM,10.07785053,mM,-3.490849469,,,remaining
+ldh,G,medium,3,lactate,0,11.7063,0.1984,mM,11.73530462,mM,0.02900462248,,,"produced, assumed zero start"
+ldh,G,medium,3,lactate,1000,9.6726,0.1984,mM,13.51982457,mM,3.847224571,,,"produced, assumed zero start"
+ldh,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.042687227,mM,0.4747872272,,,remaining
+ldh,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.03166251,mM,0.2352625102,,,remaining
+ldh,I,medium,3,glutamate,0,1.024,0.0192,mM,0.4275750003,mM,-0.5964249997,,,unallocated glutamate as export ceiling
+ldh,I,medium,3,glutamate,1000,1,0.0192,mM,0.5321024111,mM,-0.4678975889,,,unallocated glutamate as export ceiling
+ldh,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.8497561652,mM,-0.6801438348,,,all ammonia released ceiling
+ldh,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.8474888724,mM,-0.5779111276,,,all ammonia released ceiling
+slow_oxygen,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.273274,nmol/min/mg,,,,LDH density sensitivity
+slow_oxygen,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1679.342763,nmol/min/mg,,,,LDH density sensitivity
+slow_oxygen,F,medium,3,glucose,0,12.1947,0.229,mM,12.92770636,mM,0.7330063624,,,remaining
+slow_oxygen,F,medium,3,glucose,1000,13.5687,0.229,mM,12.82294488,mM,-0.7457551247,,,remaining
+slow_oxygen,G,medium,3,lactate,0,11.7063,0.1984,mM,6.999739718,mM,-4.706560282,,,"produced, assumed zero start"
+slow_oxygen,G,medium,3,lactate,1000,9.6726,0.1984,mM,8.055476676,mM,-1.617123324,,,"produced, assumed zero start"
+slow_oxygen,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.35784089,mM,0.7899408898,,,remaining
+slow_oxygen,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.353984918,mM,0.557584918,,,remaining
+slow_oxygen,I,medium,3,glutamate,0,1.024,0.0192,mM,0.3408282557,mM,-0.6831717443,,,unallocated glutamate as export ceiling
+slow_oxygen,I,medium,3,glutamate,1000,1,0.0192,mM,0.407995886,mM,-0.592004114,,,unallocated glutamate as export ceiling
+slow_oxygen,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.6052726901,mM,-0.9246273099,,,all ammonia released ceiling
+slow_oxygen,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.6016753367,mM,-0.8237246633,,,all ammonia released ceiling
+scaled,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,1680.229775,nmol/min/mg,,,,LDH density sensitivity
+scaled,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.298939,nmol/min/mg,,,,LDH density sensitivity
+scaled,F,medium,3,glucose,0,12.1947,0.229,mM,13.73576312,mM,1.541063122,,,remaining
+scaled,F,medium,3,glucose,1000,13.5687,0.229,mM,13.56837846,mM,-0.0003215447395,,,remaining
+scaled,G,medium,3,lactate,0,11.7063,0.1984,mM,6.237710844,mM,-5.468589156,,,"produced, assumed zero start"
+scaled,G,medium,3,lactate,1000,9.6726,0.1984,mM,7.206230079,mM,-2.466369921,,,"produced, assumed zero start"
+scaled,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.463427926,mM,0.8955279257,,,remaining
+scaled,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.456670084,mM,0.6602700839,,,remaining
+scaled,I,medium,3,glutamate,0,1.024,0.0192,mM,0.253979474,mM,-0.770020526,,,unallocated glutamate as export ceiling
+scaled,I,medium,3,glutamate,1000,1,0.0192,mM,0.3102178008,mM,-0.6897821992,,,unallocated glutamate as export ceiling
+scaled,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.4788480673,mM,-1.051051933,,,all ammonia released ceiling
+scaled,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.4785331941,mM,-0.9468668059,,,all ammonia released ceiling
+scaled_ldh,E,medium,2,LDH_activity,0,35.2612,0.7463,delta_A_per_min_per_mg,2301.181846,nmol/min/mg,,,,LDH density sensitivity
+scaled_ldh,E,medium,2,LDH_activity,1000,25.7463,0.7463,delta_A_per_min_per_mg,1678.298939,nmol/min/mg,,,,LDH density sensitivity
+scaled_ldh,F,medium,3,glucose,0,12.1947,0.229,mM,13.73766292,mM,1.542962923,,,remaining
+scaled_ldh,F,medium,3,glucose,1000,13.5687,0.229,mM,13.56837846,mM,-0.0003215447395,,,remaining
+scaled_ldh,G,medium,3,lactate,0,11.7063,0.1984,mM,6.26052623,mM,-5.44577377,,,"produced, assumed zero start"
+scaled_ldh,G,medium,3,lactate,1000,9.6726,0.1984,mM,7.206230079,mM,-2.466369921,,,"produced, assumed zero start"
+scaled_ldh,H,medium,3,glutamine,0,0.5679,0.0143,mM,1.463427223,mM,0.8955272227,,,remaining
+scaled_ldh,H,medium,3,glutamine,1000,0.7964,0.0143,mM,1.456670084,mM,0.6602700839,,,remaining
+scaled_ldh,I,medium,3,glutamate,0,1.024,0.0192,mM,0.2540521173,mM,-0.7699478827,,,unallocated glutamate as export ceiling
+scaled_ldh,I,medium,3,glutamate,1000,1,0.0192,mM,0.3102178008,mM,-0.6897821992,,,unallocated glutamate as export ceiling
+scaled_ldh,J,medium,3,ammonia,0,1.5299,0.0299,mM,0.4788413215,mM,-1.051058679,,,all ammonia released ceiling
+scaled_ldh,J,medium,3,ammonia,1000,1.4254,0.0299,mM,0.4785331941,mM,-0.9468668059,,,all ammonia released ceiling

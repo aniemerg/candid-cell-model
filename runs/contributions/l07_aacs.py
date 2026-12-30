@@ -14,9 +14,9 @@ one CoA. Further cytosolic acetoacetyl-CoA use is outside this step.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l01_naa80 import coa
 from runs.contributions.l05_dtd1 import amp, ppi
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -55,7 +55,18 @@ reaction = AcetoacetateLigation(
 )
 parts: tuple[Component, ...] = (
     reaction,
-    # Split cytosolic CoA proportionally at two pool equivalents per T.
+    # The CoA owner l01_naa80 allocates the free cofactor across ligases.
     pt.synthesis(aacs, 0.1 * U / T, source="Assume replacement balances initial losses."),
     pt.degradation(aacs, 0.1 / T, source="Borrow the ACSL1 10 T effective lifetime."),
 )
+
+
+# AACS (UniProt Q86V21, RHEA:16117) supplies the cytosol pool read by AcetoacetateLigation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AACS", aacs, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

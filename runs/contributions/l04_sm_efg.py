@@ -11,7 +11,8 @@ from runs.contributions import l03_snrpe as e, l06_snrpf as f
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SmTrimer(Component):
@@ -27,12 +28,28 @@ class SmTrimer(Component):
 
 
 smg = cell.stock(cytosol, "free_snrpg", U)
+# SNRPG (UniProt P62308, GO:0005683) supplies the cytosol pool read by SmTrimer.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_snrpg = measured_lifetime("SNRPG", smg)
+expression_birth = expression_sources.supply(
+    "SNRPG", life_snrpg.arrival, life_snrpg.input(0 * U / T, 0.05 / T),
+    source='Optional free SmG pulse as for SmF.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Access(pool=e.sme).named("sm_e_access"),
     Access(pool=f.free).named("sm_f_access"),
     Access(pool=smg).named("sm_g_access"),
     SmTrimer(sme=e.sme, smf=f.free, smg=smg, product=f.trimer),
-    synthesis(smg, 0 * U / T, source="Optional free SmG pulse as for SmF."),
-    degradation(smg, 0.05 / T, source="Borrow SmF lifetime of 20 T."),
+    *expression_birth.parts,
+    life_snrpg.retire(0.05 / T, source="Borrow SmF lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {smg: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *life_snrpg.acquisition)
+start.update(life_snrpg.start)

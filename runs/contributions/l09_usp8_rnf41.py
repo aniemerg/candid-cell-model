@@ -39,6 +39,7 @@ marked RNF41, surface ERBB3 and free slots as USP8 varies. Count a marked
 ligase as one RNF41 and one package. Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
@@ -101,3 +102,5 @@ parts: tuple[Component, ...] = (
     p.Access(pool=marked).named("l09_ub_rnf41_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(held))

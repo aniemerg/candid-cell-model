@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, priority, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l08_export as export
 from runs.nuclear_inventory import cell, nucleus
 
@@ -63,3 +64,5 @@ assembly = CarrierAssembly(nxf5=nxf5, nxt1=nxt1, dimer=dimer, carrier=export.fre
 parts: tuple[Component, ...] = (assembly,)
 # Synthetic starting cohort has all tracked subunits in the existing carrier pool.
 start: dict[Stock, Quantity] = {nxf5: 0 * U, nxt1: 0 * U, dimer: 0 * U}
+
+parts = (*parts, *shared_draws(nxf5))

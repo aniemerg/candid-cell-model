@@ -126,9 +126,11 @@ class PartnerBinding(Component):
 # can import the adaptor and spend it without adding a policy of their own.
 mtmr6 = cell.stock(cytosol, "free_mtmr6", U)
 mtmr9 = cell.stock(cytosol, "free_mtmr9", U)
+binding = PartnerBinding(
+    phosphatase=mtmr6, adaptor=mtmr9, held=assembled,
+).named("l06b_mtmr6_mtmr9_binding")
 parts: tuple[Component, ...] = (
-    PartnerBinding(phosphatase=mtmr6, adaptor=mtmr9,
-                   held=assembled).named("l06b_mtmr6_mtmr9_binding"),
+    binding,
     Access(pool=mtmr6).named("l06b_free_mtmr6_access"),
     Access(pool=mtmr9).named("l06b_free_mtmr9_access"),
     synthesis(mtmr6, 0.11 * U / T, source=(

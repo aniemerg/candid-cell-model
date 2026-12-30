@@ -1,0 +1,7 @@
+phase,gene,phase_rows,phase_unique_utr_ids,target_rows,target_unique_utr_ids,nuclear_eligible,cytosolic_eligible
+G1,QTRT1,15779,15779,1,1,0,0
+G1,QTRT2,15779,15779,2,2,0,0
+Mitosis,QTRT1,16517,16517,1,1,0,0
+Mitosis,QTRT2,16517,16517,3,3,0,0
+Unsynchronized,QTRT1,11625,11625,1,1,0,0
+Unsynchronized,QTRT2,11625,11625,1,1,0,0

@@ -1,0 +1,15 @@
+# Two HeLa compartment comparisons
+
+The studies, overall findings and table headers were available before looking up the two genes. The published Müller estimates, which failed the reliability rule, were already known. The new phases and spatial data have not contributed to a parameter. Use only exact QTRT1 or QTRT2 symbols including QTRTD1. Retain all matching gene-level entries. Resolve neither ambiguous identities nor duplicates by choosing a value. Keep coverage, unreliability and zero separate.
+
+## Fractionation
+
+[Halfpipe, Müller et al.](https://doi.org/10.1093/nargab/lqaf006) reports synchronized HeLa-S3 measurements in G1 and mitosis and an unsynchronized reanalysis. Use the [supplementary workbook](https://pmc-oa-opendata.s3.amazonaws.com/PMC11833738.1/lqaf006_supplemental_files.zip) and [existing nuclear forecast](nuclear.csv) with the [same scoring rules](design.md). Use the reported half-lives in minutes, the nuclear flag for the nucleus and the joint flag for the cytosol. Require a unique 3′ UTR ID within phase and a finite positive estimate. Take the median across qualifying UTRs per gene. Use mature as the primary boundary, precursor as a sensitivity and the apparent cytosolic lifetime only once. Show signed log₂(prediction/estimate) and equal-gene mean absolute log₂ error separately for each phase and compartment. G1 is the closest comparison. Mitosis is descriptive. Unsynchronized data reanalyze an earlier source and carry no new weight.
+
+## Spatial readout
+
+[Ren et al.](https://doi.org/10.1038/s41592-023-01829-8) measure the fraction of labeled reads in the nucleus over a chase. The linear slope with sign reversed is their export parameter λ. It is a change in fraction per hour. A first-order removal hazard or its reciprocal would give a different quantity. The [forecast](spatial.csv) follows a one-hour influx of label at transcriptional recruitment. The direct contribution of pre-existing partly transcribed RNA to labeling is omitted. Assume equal detection per completed molecule. A uniform mixture of cells with fixed reference growth stands in for each cell-cycle phase. Include post-elongation RNA from the precursor state onward for the primary readout. Repeat counting only mature nuclear and receptor-bound RNA, or including elongating RNA. These are detection sensitivities. Fit the model's nuclear fraction by ordinary least squares with intercept at 0, 1, 2, 4 and 6 hours.
+
+Use [Supplementary Tables 1 and 2](https://pmc-oa-opendata.s3.amazonaws.com/PMC10172111.1/41592_2023_1829_MOESM3_ESM.xlsx) for HeLa panel membership and phase-specific estimates. Score only unique Table 2 matches with finite reported λ, including zero and negative values. Compare by signed and absolute difference in fraction per hour. Keep G1, G1/S and G2/M separate. Use no substitute when a gene is missing. The phases describe sensitivity to the cellular context. The model has no phase-specific transport.
+
+Reproduce the slope predictions with `PYTHONPATH=src:. ../sc03/.venv/bin/python -B -m calibration.hela.qtrt_integration.spatial_forecast /path/to/new.csv`.

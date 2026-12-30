@@ -52,3 +52,11 @@ parts: tuple[Component, ...] = (
 # can retain 2 and 6 even when closure stalls. Without translation or loss, one plus closure
 # extent is conserved, as is four plus closure extent.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# partner_access already allocates free PFDN1 across all three demands.
+parts = (*parts,
+    SharedDemand(pool=core).named("bl_l02_pfdn1_core_access"),
+)

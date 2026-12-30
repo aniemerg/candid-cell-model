@@ -12,7 +12,6 @@ and ternary stocks. One LRP4 and MuSK in each free or occupied pair.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_agrn_dag1 import plus
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -40,6 +39,5 @@ parts: tuple[Component, ...] = (
     # Agrin capture here and the PDZRN3 contact in l12b_pdzrn3_musk both claim
     # these surface receptor pairs, which carried no allocation policy. Add
     # the one policy here, in the owner's file, at the usual two uses per T.
-    Access(pool=pair).named("sarcolemma_lrp4_musk_access"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, bound: 0 * U}

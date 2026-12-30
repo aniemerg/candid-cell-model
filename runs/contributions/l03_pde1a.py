@@ -7,6 +7,7 @@ damaged calmodulin. Follow newly formed GMP through guanylate kinase
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l10_cyclase import cgmp, gdp
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (recovery, *(
 ))
 # Match unit cyclase capacity. Count only GMP generated in this interval.
 start: dict[Stock, Quantity] = {pde1a: 1 * U, guk1: 1 * U, gmp: 0 * U}
+
+
+# GUK1 (UniProt Q16774, RHEA:20780) supplies the cytosol pool read by CyclicGMPRecovery.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GUK1", guk1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

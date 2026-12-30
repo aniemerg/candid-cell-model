@@ -43,7 +43,21 @@ active = cell.stock(cytosol, "active_adprm", U)
 adpr = cell.stock(cytosol, "adp_ribose", U)
 r5p = cell.stock(cytosol, "ribose_5_phosphate", U)
 hydrolase = AdpRiboseHydrolysis(enzyme=active, substrate=adpr, amp=amp, sugar=r5p)
-supply = synthesis(active, 0.025 * U / T, source="Assume production includes Mn loading.")
-loss = degradation(active, 0.1 / T, source="Synthetic 10 T lifetime balancing supply at 0.25 U.")
+# Newly supplied ADPRM must acquire Mn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_adprm
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as adprm_location
+from runs.nuclear_inventory import cell as adprm_inventory
+from runs.contributions.l09_turnover import Access as adprm_access
+adprm_unloaded = adprm_inventory.stock(adprm_location, "adprm_unloaded", U)
+adprm_retirement = 0.1 / T
+
+supply = synthesis(adprm_unloaded, 0.025 * U / T, source="Assume production includes Mn loading.")
+loss = degradation(adprm_unloaded, adprm_retirement, source="Synthetic 10 T lifetime balancing supply at 0.25 U.")
 parts: tuple[Component, ...] = (hydrolase, supply, loss)
 start: dict[Stock, Quantity] = {active: 0.25 * U, adpr: 0 * U, r5p: 0 * U}
+start[adprm_unloaded] = 0 * U
+parts = (*parts,
+    adprm_access(pool=adprm_unloaded).named("bl_adprm_unloaded_access"),
+    adprm_access(pool=active).named("bl_adprm_competent_access"),
+)

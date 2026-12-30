@@ -54,6 +54,7 @@ TFIIE. Illustrative, not a prediction. Implemented and parsed only, not
 run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l04_mediator_pic import scaffold
 from runs.contributions.l07_tfiif import TfiifCompletion
 from runs.contributions.l09_turnover import Access
@@ -86,3 +87,14 @@ parts: tuple[Component, ...] = (
     degradation(gtf2e2, 0.1 / T, source="Borrow the 10 T free nuclear factor lifetime used here."),
 )
 start: dict[Stock, Quantity] = {gtf2e2: 0 * U, partial: 0 * U}
+
+
+# GTF2E2 (UniProt P29084, GO:0016251) supplies the nucleus pool read by TfiieCompletion.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GTF2E2", gtf2e2, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

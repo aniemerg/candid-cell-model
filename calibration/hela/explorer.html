@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeLa · Experimental comparisons</title>
+<style>
+:root{--paper:#f7f7f2;--card:#fffefa;--ink:#162e35;--muted:#566970;--rule:#d9ded8;--green:#006e62;--tint:#e0f0e9;--rust:#a8411e;--ref:#a96226;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:3px}button,select,input,summary{color:inherit;font:inherit}button,select,summary,a{cursor:pointer}button,input,select{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:7px 10px}button:hover,select:hover{border-color:#73928c}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dc9229;outline-offset:1px}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.12;letter-spacing:-.025em}
+main{max-width:1550px;padding:0 clamp(15px,3.15vw,52px) 26px;margin:auto}
+header,nav,.line,.chartTools,.top,.legend,.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding:14px 0;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-size:12px;font-weight:650;letter-spacing:.13em}
+.brand span{color:var(--muted);font-weight:500;border-left:1px solid var(--rule);padding-left:12px}
+.buttons button{padding:5px 10px;font-size:13px;background:transparent}
+.top{padding:22px 0 21px;justify-content:space-between;gap:16px}
+h1{font-size:clamp(33px,3.2vw,48px)}
+.top p{margin-top:6px;color:var(--muted)}
+#counts{display:flex;gap:21px}
+#counts div{padding-left:16px;border-left:1px solid var(--rule);color:var(--muted);font-size:12px}
+#counts strong{display:block;font:500 30px/1.12 var(--serif);color:var(--ink);font-variant-numeric:lining-nums}
+nav{gap:0;border-bottom:1px solid #bfcac5;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+nav button{flex-shrink:0;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 14px 10px;font-weight:540;color:var(--muted)}
+nav button:first-child{padding-left:5px}
+nav button[aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:650}
+nav small{font:11px var(--mono);opacity:.87;margin-left:5px}
+.workspace{display:grid;grid-template-columns:minmax(372px,.85fr) minmax(0,1.4fr);gap:clamp(14px,2vw,34px);align-items:start;padding:20px 0 15px}
+aside{min-width:0;position:sticky;top:8px}
+#search{width:100%;padding:10px 13px 10px 37px;background:var(--card)}
+.search{position:relative}.search svg{position:absolute;top:12px;left:12px;pointer-events:none}
+.tools{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+select{min-width:0;max-width:100%;font-size:13px}
+#only{font-size:13px}#only[aria-pressed=true],.mode[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.caption,.micro{font-size:12px;color:var(--muted)}
+.tablehead,.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,15%) minmax(65px,15%);gap:5px;align-items:center}
+.tablehead{color:var(--muted);font-size:12px;padding:11px 14px 7px 12px}
+.tablehead span:not(:first-child),.value{text-align:right}
+#list{max-height:max(345px,calc(100vh - 391px));overflow:auto;scrollbar-width:thin;scrollbar-color:#becbc3 transparent;border-block:1px solid var(--rule);background:var(--card);overscroll-behavior:contain}
+.item{width:100%;border:0;border-bottom:1px solid var(--rule);border-left:3px solid transparent;border-radius:0;text-align:left;padding:12px 11px 12px 10px;line-height:1.3;min-height:68px}
+.item:hover{background:#f1f4ee}
+.item[aria-current=true]{border-left-color:var(--green);background:var(--tint)}
+.item:focus-visible{outline-offset:-3px}
+.item .name{font-size:13.5px;font-weight:570;display:block}
+.item .sub{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-top:5px;flex-wrap:wrap}
+.runDot{display:inline-block;background:var(--green);width:6px;height:6px;border-radius:50%;vertical-align:middle}
+.value,.num,code{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.value{font-size:12.5px}.better{color:var(--green)}.worse{color:var(--rust)}
+.sideNote{font-size:12px;color:var(--muted);margin:9px 2px}
+#detail{background:var(--card);border:1px solid var(--rule);border-radius:10px;min-width:0;overflow-wrap:anywhere;padding:clamp(16px,1.75vw,28px);box-shadow:0 2px 3px #14272404}
+.kicker{font-size:11px;letter-spacing:.1em;font-weight:630;text-transform:uppercase;color:var(--green);line-height:1.4}
+.stage{font-size:12px;border-radius:4px;padding:2px 6px;background:#eaf0ec;letter-spacing:.015em;font-weight:500}
+.stage[data-type=Development]{background:#f4ebd9;color:#78480e}
+.stage[data-type=Conditional]{background:#e9edf2;color:#425672}
+h2{font-size:clamp(25px,2.15vw,34px);margin:8px 0}
+.byline{font-size:13px;color:var(--muted)}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 14px;border-block:1px solid var(--rule);padding:12px 0;gap:10px}
+.summary>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.summary>div+div{border-left:1px solid var(--rule);padding-left:clamp(10px,1.5vw,23px)}
+.summary .reading{font-variant-numeric:tabular-nums;font-size:clamp(20px,1.8vw,28px);font-weight:560;letter-spacing:-.03em;line-height:1.25}
+.label{font-size:12px;color:var(--muted)}
+.chartTools{justify-content:space-between;gap:6px;margin-bottom:9px}.chartTools select{padding:5px 6px;font-weight:550;max-width:100%}
+.mode{font-size:12px;background:transparent;padding:4px 9px;border-radius:4px}
+.segment{display:flex;gap:4px}
+.legend{font-size:12px;color:var(--muted);gap:15px;line-height:1.25;padding:3px 0 4px}
+.sym{display:inline-block;margin-right:5px;vertical-align:2px;width:16px;height:3px;background:var(--green)}
+.sym.ref{height:0;border-top:2px dashed var(--ref);background:transparent}
+.sym.obs{background:var(--ink);border-radius:50%;height:8px;width:8px;vertical-align:0}
+.sym.keydot,.sym.opendo{width:8px;height:8px;vertical-align:0;border-radius:50%}
+.sym.opendo{background:transparent;border:1.65px solid var(--ref)}
+.sym.guide{height:0;border-top:1px dashed var(--muted)}
+.sym.err{border-left:1px solid #576b76;border-right:1px solid #576b76;height:7px;background:linear-gradient(transparent 43%,#576b76 43% 57%,transparent 57%);vertical-align:0}
+#plot{width:100%;position:relative;margin:2px 0;min-height:170px}
+#plot svg{display:block;overflow:visible;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+#plot text{fill:var(--muted)}
+#plot .marker:focus{outline:none;stroke:var(--ref);stroke-width:2}
+#probe{font-size:12px;padding:8px 10px;background:#f0f4ef;border-radius:5px;display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+#probe strong{margin-right:auto}.model{color:var(--green)}.reference{color:#8c4f1d}
+.chartNote{font-size:12.5px;color:var(--muted);margin:10px 0 12px}
+.context{border-top:1px solid var(--rule);padding:13px 0 4px}
+.context p{margin-top:5px}.context h3{font-size:14px}
+details{margin-top:11px;padding-top:10px;border-top:1px solid var(--rule)}summary{font-size:13px;font-weight:600}
+.detailsBody{padding-top:9px;color:var(--muted);font-size:13px}
+.detailsBody p+p{margin-top:6px}
+pre{white-space:pre-wrap;word-break:break-word;padding:12px;background:#f2f4ef;font-size:12px}.twrap{max-height:290px;overflow:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:12px;text-align:right}
+th{background:#eef1ec;position:sticky;top:0;font-weight:560}th,td{padding:6px;border-bottom:1px solid var(--rule);white-space:nowrap}td:first-child,th:first-child{text-align:left}
+.compare{margin:13px 0 21px}.barrow{margin:13px 0;display:grid;grid-template-columns:minmax(90px,1fr) 1.5fr 65px;gap:10px;align-items:center;font-size:13px}.track{background:#edf1ea;border-radius:2px;height:10px}.track i{display:block;height:100%;background:var(--green);border-radius:2px}
+.empty{padding:24px;line-height:1.6}
+footer{border-top:1px solid var(--rule);padding:12px 0;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+dialog{width:min(640px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 36px #0a2f3433;color:var(--ink);background:var(--card);padding:25px}dialog::backdrop{background:#0f252c66}dialog p,dl{margin:12px 0}dt{font-weight:630;margin:11px 0 3px}dd{margin:0;color:var(--muted)}dialog h2{font-size:29px}
+#mobile{display:none}
+@media(max-width:1060px){.workspace{grid-template-columns:minmax(355px,.89fr) minmax(0,1.3fr)}nav button{padding-inline:9px}#counts{gap:12px}#counts div{padding-left:10px}.tools{grid-template-columns:1fr 1fr}#only{grid-column:1/-1;padding:4px}#list{max-height:calc(100vh - 305px)}}
+@media(max-width:835px){.workspace{grid-template-columns:1fr;padding-top:13px;gap:10px}aside{position:static}.top{gap:13px;padding:16px 0 9px}#counts{display:none}.brand span{display:none}#mobile{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}#mobile button{background:var(--ink);color:white}aside:not(.open){display:none}#list{max-height:49vh}#detail{padding:16px}.summary .reading{font-size:23px}h2{font-size:27px}.tools{grid-template-columns:1fr 1fr auto}#only{grid-column:auto;padding:5px}.buttons{gap:6px}nav button{padding:10px 9px;font-size:13px}#plot svg{font-size:10.5px}.chartTools{gap:8px}.summary{gap:6px}.summary>div+div{padding-left:9px}.chartTools select{font-size:13px}.kicker{font-size:10px}.legend{gap:10px}.top p{font-size:13px}}
+@media(max-width:480px){header{flex-wrap:nowrap}.brand{font-size:10px;letter-spacing:.08em;gap:6px}.buttons button{font-size:12px;padding:5px 7px}.buttons{flex-wrap:nowrap}#detail{padding:13px}.summary .reading{font-size:20px}.summary .label{font-size:11px}.item{padding-inline:6px}.item .name{font-size:13px}.tablehead,.item{grid-template-columns:minmax(0,1fr) 56px 60px}.value{font-size:11px}.tools select{padding-inline:4px}.legend{font-size:11.5px}.stage{font-size:11.5px}h1{font-size:32px}}
+#views:not([hidden]){display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;margin:0 0 11px}
+#views button{font-size:13px;font-weight:550;white-space:nowrap;padding:6px 11px;background:transparent}
+#views [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#viewDesc{font-size:13px;color:var(--muted);max-width:735px}
+body.shared #only,body.shared .sideNote{display:none}
+body.shared .tools{grid-template-columns:1fr 1fr}
+body.dual #list{max-height:max(345px,calc(100vh - 444px))}
+@media(max-width:835px){body.dual #list{max-height:49vh}#views:not([hidden]){margin-top:3px;margin-bottom:5px}#views button{font-size:12px;padding:6px 10px}#viewDesc{font-size:12px}}
+@media print{header,aside,nav,#mobile,.mode,footer,.buttons,#views{display:none}main{padding:0}#detail{border:0;padding:0}.workspace{display:block}body{background:white}#plot svg{max-height:250px}details:not([open]){display:none}}
+</style>
+</head>
+
+<body>
+<main>
+<header>
+<div class="brand">
+<svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+<path d="M2 25C7 25 10 24 13 17S19 5 32 5" fill="none" stroke="#006e62" stroke-width="2.5"/>
+<g fill="#162e35" stroke="#f7f7f2" stroke-width="1.8"><circle cx="4" cy="24" r="3.6"/><circle cx="14" cy="16" r="3.6"/><circle cx="25" cy="5" r="3.6"/></g>
+</svg>SC03 <span>HUMAN CELL MODEL</span></div>
+<div class="buttons"><button id="guide">Reading the scores</button><button id="download">Export CSV ↓</button></div>
+</header>
+<div class="top">
+<div><h1>HeLa model &amp; measurements</h1>
+<p>Lower error is better. Compare models within each experiment. Several scores share data.</p></div>
+<div id="counts"></div>
+</div>
+<div id="views" hidden>
+<div class="segment" role="group" aria-label="Comparison type"><button id="switchAll">All experiments</button><button id="switchShared">One shared cell</button></div>
+<p id="viewDesc"></p>
+</div>
+<nav id="domains" aria-label="Biological process"></nav>
+<div class="workspace">
+<div id="mobile"><button id="browse" aria-controls="catalog" aria-expanded="false">Browse measurements</button><span id="mobileCount"></span></div>
+<aside id="catalog" aria-label="Find a comparison">
+<div class="search">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#566970" stroke-width="1.65" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.6 12.6L18 18"/></svg>
+<input type="search" aria-label="Search comparisons" id="search" placeholder="Search by outcome, gene or study" autocomplete="off">
+</div>
+<div class="tools">
+<select id="stage" aria-label="Evidence stage"><option value="">All evidence</option></select>
+<select id="change" aria-label="Error direction"><option value="">All changes</option><option value="better">Lower error</option><option value="worse">Higher error</option><option value="same">Near tie</option></select>
+<button id="only" aria-pressed="false" title="Show only scores with matched simulated observations">Rerun only</button>
+</div>
+<div class="tablehead"><span id="total" aria-live="polite"></span><span id="oldhead">Reference</span><span id="newhead">Model</span></div>
+<div id="list" aria-label="Results"></div>
+<p class="sideNote"><span class="runDot"></span> Rerun with individual measurements. Other rows show recorded comparisons.</p>
+</aside>
+<article id="detail" aria-label="Selected measurement"></article>
+</div>
+<footer><span id="runinfo"></span><span>Offline snapshot · Filtered CSV includes all visible scores</span></footer>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="line" style="justify-content:space-between"><h2 id="helpTitle">Reading the scores</h2><button id="close">Close</button></div>
+<p>Each row compares errors against the same observations. Select a row to see its units, method, treatment and source. The reference may be an earlier model, a simpler baseline or another preparation.</p>
+<dl>
+<dt>Transfer</dt><dd>The comparison uses another condition, dataset or measurement. A known direction, shared study or prior exposure can limit independence. See each note.</dd>
+<dt>Internal holdout</dt><dd>Part of a study was left out of a fit. The study may already have influenced model design.</dd>
+<dt>Development</dt><dd>These measurements informed parameter estimates, assumptions or later revisions.</dd>
+<dt>Conditional</dt><dd>The comparison depends on a particular mapping, subset, preparation or sensitivity assumption.</dd>
+</dl>
+<p>MAE is the mean absolute error. For log₂ ratios a one-unit error is a factor of two in either direction. The count is the number of scored items in the stated comparison. Time points, genes and alternative summaries often share data. They cannot be counted as independent replicates.</p>
+<p>Green dots identify simulations included in this file. An alternative simulation changes the model column while retaining the earlier score in the detail. The selected parameters can vary by assay. There is no single combined score.</p>
+<p id="pairHelp" hidden>In the shared-cell view, the reference is the study-specific simulation for each row. The candidate uses the same cell parameters across assays. Initial observations, cell numbers, treatments and medium can differ by protocol. Only identical observations and scoring rules are paired. The evidence stage describes the original comparison. This cross-study comparison is retrospective.</p>
+<p>Differences smaller than 0.5% of the larger error are grouped as near ties for browsing. This is a display convention. It says nothing about statistical significance. Error bars have the meaning stated on each plot.</p>
+<p id="versions" class="caption"></p>
+</dialog>
+<noscript>This offline explorer needs JavaScript. The adjacent scores.csv and points.csv contain the numerical results.</noscript>
+<script type="application/json" id="payload">__HELA_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const full = JSON.parse(el("payload").textContent);
+const {domains,stages,status:runStatus,paired} = full;
+const hasShared = () => !!paired && location.hash.startsWith("#shared/");
+const usePair = hasShared();
+const {rows,run}=usePair?paired:full;
+const keyHash = () => location.hash.slice(usePair ? 8 : 1);
+const urlKey = (key,shared=usePair) => "#" + (shared?"shared/":"") + key;
+const modelLabel = usePair?"Shared":"Model", refLabel = usePair?"Study":"Reference";
+const e = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const unique = xs => Array.from(new Set(xs));
+const fm = (v,n=3) => {
+  if(v===null || v===undefined) return "—";
+  if(!Number.isFinite(v)) return "—";
+  if(!v) return "0";
+  if(Math.abs(v)<.0001 || Math.abs(v)>=1e7) return v.toExponential(n-1).replace("e+","e");
+  return Number(v.toPrecision(n)).toLocaleString("en-US",{maximumSignificantDigits:n});
+};
+const signed = (v,n=3) => (v>0?"+":"")+fm(v,n);
+const current = r => run.scores[r.key]?.current ?? r.new;
+const direction = r => Math.abs(current(r)-r.old)<=Math.max(1e-12,.005*Math.max(current(r),r.old))?"same":current(r)<r.old?"better":"worse";
+const keys = Object.fromEntries(rows.map(r=>[r.key,r]));
+const defaultKey = rows.find(r=>r.key==="asn_low" && run.scores[r.key])?.key || Object.keys(run.scores)[0] || rows[0].key;
+let picked = keys[keyHash()]?.key || defaultKey, domain="", only=false, visible=[], series="", mode="values";
+const mobile = matchMedia("(max-width:835px)");
+const corpus = new Map(rows.map(r=>[r.key,[...Object.values(r),run.scores[r.key]?.assay,
+  ...(run.scores[r.key]?.points || []).map(p=>p.series+" "+p.label)].join(" ").toLowerCase()]));
+const count = (v,label) => '<div><strong>'+v+'</strong>'+label+'</div>';
+el("counts").innerHTML=count(rows.length,usePair?"matched scores":"comparisons")+(usePair?count(run.jobs.length,"shared assays"):count(Object.keys(run.scores).length,"rerun scores"))+count(unique(rows.map(r=>r.url)).length,"source links");
+if(paired){
+  document.body.classList.add("dual");
+  document.body.classList.toggle("shared",usePair);
+  el("pairHelp").hidden=el("views").hidden=false;
+  el("viewDesc").textContent=usePair?"Same kinetics across studies. These retrospective comparisons use identical observations.":"Study-specific comparisons and earlier results. Green dots mark rerun scores.";
+  el("oldhead").textContent=refLabel;
+  el("newhead").textContent=modelLabel;
+  for(const [id,choice] of [["switchAll",false],["switchShared",true]]){
+    const b=el(id);b.setAttribute("aria-pressed",String(choice===usePair));
+    b.onclick=()=>{
+      if(choice===usePair)return;
+      const target=choice&&!paired.run.scores[picked]?"asn_low":picked;
+      location.hash=urlKey(target,choice);
+    };
+  }
+}
+if(!paired && run.jobs.length && run.jobs.every(j=>j.scenario==="shared"))only=true;
+el("runinfo").textContent=runStatus+" · "+run.jobs.length+" assays · relative tolerance "+run.rtol;
+el("versions").textContent=Object.entries(run.versions).map(([k,v])=>k+" "+v).join(" · ")+" · input fingerprint "+run.signature.slice(0,16);
+el("guide").onclick=()=>el("help").showModal();
+el("close").onclick=()=>el("help").close();
+stages.forEach(s=>el("stage").add(new Option(s,s)));
+const short=["All","Queuine","RNA & proteins","Energy & exchange","Growth & size","Oxygen & survival"];
+const all=["",...domains];
+el("domains").innerHTML=all.map((s,i)=>'<button data-domain="'+i+'" aria-pressed="false">'+short[i]+'<small>'+rows.filter(r=>!s||r.domain===s).length+'</small></button>').join("");
+function drawer(open){
+  el("catalog").classList.toggle("open",open);
+  el("browse").setAttribute("aria-expanded",String(open));
+  el("browse").textContent=open?"Hide list":"Browse measurements";
+}
+el("browse").onclick=()=>{drawer(!el("catalog").classList.contains("open"));scrollSelected()};
+el("domains").onclick=ev=>{
+  let b=ev.target.closest("button"); if(!b) return;
+  domain=all[+b.dataset.domain];if(mobile.matches)drawer(true);filter(true);
+};
+el("only").onclick=()=>{only=!only;filter(true)};
+for(const id of ["stage","change","search"]) el(id).addEventListener("input",()=>filter(true));
+function resetFilters(){
+  domain="";only=false;for(const id of ["stage","change","search"])el(id).value="";
+}
+function scrollSelected(){
+  const root=el("list"), row=root.querySelector('[aria-current="true"]');
+  if(!row) return;
+  const box=row.getBoundingClientRect(), outer=root.getBoundingClientRect();
+  if(box.top<outer.top || box.bottom>outer.bottom)
+    root.scrollTop+=box.top-outer.top-Math.min(88,root.clientHeight*.25);
+}
+function filter(reset=false){
+  const terms=el("search").value.toLowerCase().trim().split(/\s+/);
+  visible=rows.filter(r=>(!domain||r.domain===domain) && (!only||run.scores[r.key])
+      && (!el("stage").value||r.stage===el("stage").value)
+      && (!el("change").value||direction(r)===el("change").value)
+      && terms.every(t=>corpus.get(r.key).includes(t)));
+  const featured=["asn_low","singh_ratio","protein_oxygen","salvage_nucleotide","q_joint4","pi_transfer","viable_counts","surface_asn","recovery_base_ratio","routes_medium_nucleoside","fresh_base_7","support_ratio","s3_occupancy","stock_delivered","pgk_transfer","history_five","oxygen_lactate"];
+  const rank=r=>!run.scores[r.key]?100:featured.includes(r.key)?featured.indexOf(r.key):50;
+  visible.sort((a,b)=>rank(a)-rank(b));
+  if(visible.length && !visible.some(r=>r.key===picked)){picked=visible[0].key;series="";mode="values"}
+  el("domains").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(domain===all[i])));
+  el("only").setAttribute("aria-pressed",String(only));
+  el("total").textContent=visible.length+" of "+rows.length+" comparisons";
+  el("mobileCount").textContent=visible.length+" matches";
+  el("download").disabled=!visible.length;
+  el("list").innerHTML=visible.map(r=>{
+    const c=direction(r), v=current(r), dot=run.scores[r.key]?'<span class="runDot" aria-label="Rerun"></span>':"";
+    return '<button class="item" data-key="'+e(r.key)+'" aria-current="'+(picked===r.key)+'" title="'+e(r.statistic+" · "+r.unit)+'"><span><span class="name">'+e(r.endpoint)+'</span><span class="sub">'+dot+e(r.source)+' · '+e(r.stage)+'</span></span><span class="value">'+fm(r.old)+'</span><span class="value '+c+'">'+fm(v)+'</span></button>';
+  }).join("")||'<div class="empty">No matching measurements.<br><button id="reset">Clear filters</button></div>';
+  if(el("reset")) el("reset").onclick=()=>{resetFilters();filter(true)};
+  if(reset)el("list").scrollTop=0;
+  show();scrollSelected();
+}
+el("list").addEventListener("click",ev=>{
+  const b=ev.target.closest("button.item"); if(!b)return;
+  picked=b.dataset.key;series="";mode="values";
+  el("list").querySelectorAll(".item").forEach(x=>x.setAttribute("aria-current",String(x.dataset.key===picked)));
+  if(mobile.matches)drawer(false);
+  show();scrollSelected();
+  if(mobile.matches)el("mobile").scrollIntoView({block:"start"});
+});
+function save(rows,name){
+  if(!rows.length)return;
+  const field = v => '"'+String(v??"").replaceAll('"','""')+'"';
+  const cols=Object.keys(rows[0]);
+  const text=[cols,...rows.map(x=>cols.map(k=>x[k]))].map(v=>v.map(field).join(",")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+el("download").onclick=()=>save(visible.map(r=>({...r,assay:run.scores[r.key]?.assay,scenario:run.scores[r.key]?.scenario,rerun:run.scores[r.key]?.current,displayed_error:current(r),displayed_minus_reference:current(r)-r.old})),usePair?"HeLa-shared-vs-study.csv":"HeLa-comparisons.csv");
+
+function show(){
+  if(!visible.length){el("detail").innerHTML='<p class="empty">Try another term or evidence stage.</p>';return}
+  const r=keys[picked], v=run.scores[picked], value=current(r), d=direction(r);
+  if(keyHash()!==picked)try{history.replaceState(null,"",urlKey(picked))}catch{}
+  const alternative=v && Math.abs(v.current-v.recorded)>2e-5*Math.max(1,v.recorded);
+  const model=v?.scenario==="shared"?"Shared cell":alternative?v.scenario.replaceAll("_"," "):r.model;
+  function reading(title,val,name,cls=""){
+    return '<div><span class="label">'+title+'</span><span class="reading '+cls+'">'+val+'</span><span class="label">'+e(name)+'</span></div>';
+  }
+  function bars(){
+    const z=[[r.reference,r.old,"var(--ref)"],[model,value,"var(--green)"]];
+    if(v && alternative)z.push([r.model+" · recorded",r.new,"#849699"]);
+    if(r.rival)z.push([r.rival,r.simple,"#687e87"]);
+    const max=Math.max(...z.map(a=>a[1]),1e-14);
+    return '<div class="compare">'+z.map(([label,x,c])=>'<div class="barrow"><span>'+e(label)+'</span><div class="track"><i style="width:'+100*x/max+'%;background:'+c+'"></i></div><span class="value">'+fm(x,4)+'</span></div>').join("")+'</div>';
+  }
+  function influence(){
+    const z=run.sensitivity?.[r.key]; if(!z)return "";
+    const item=(title,lo,hi)=>lo==null?"":'<p><b>'+title+'</b> &nbsp; '+signed(lo,4)+' to '+signed(hi,4)+' '+e(r.unit)+(lo<0&&hi>0?" · Ranking can reverse":"")+'</p>';
+    const ranges=item("Omit one scored item",z.omit_point_min,z.omit_point_max)
+      +item("Omit one series",z.omit_series_min,z.omit_series_max)
+      +item("Vary figure readings",z.reading_min,z.reading_max);
+    return '<details><summary>Sensitivity of this comparison</summary><div class="detailsBody"><p>Absolute error fell on '+z.absolute_improvements+' of '+z.n+' scored items and rose on '+z.absolute_deteriorations+'. Items can share a source or denominator.</p>'+
+      (ranges?'<p>Each range gives the change in mean absolute error ('+modelLabel.toLowerCase()+' minus '+refLabel.toLowerCase()+') without refitting. A negative value favors the '+modelLabel.toLowerCase()+' result.</p>'+ranges:'<p>One scored item gives no omission range.</p>')+
+      (z.reading_min==null?"":'<p>For each marker, both predictions use the same point within its reading range. This is a worst-case envelope for reading the figure.</p>')+
+      '<p>These comparisons do not estimate biological uncertainty or statistical significance.</p></div></details>';
+  }
+  const note=v?'<span class="runDot"></span> '+e(runStatus)+' · '+e(v.assay)+' / '+e(v.scenario.replaceAll("_"," ")):'Recorded comparison';
+  const details=v?'<div class="chartTools"><div id="seriesBox"></div><div class="segment"><button class="mode" id="values">Values</button><button class="mode" id="errors">Residuals</button></div></div><div id="legend" class="legend"></div><figure><div id="plot"></div><div id="probe"></div><figcaption class="chartNote" id="caption"></figcaption></figure>':bars();
+  const rival=r.rival?'<p class="byline">Additional comparison · '+e(r.rival)+' <b>'+fm(r.simple,4)+'</b> '+e(r.unit)+'</p>':"";
+  const earlier=alternative?'<p class="byline">Recorded '+e(r.model)+' · '+fm(r.new,4)+' &nbsp; Rerun change '+signed(v.change)+'</p>':"";
+  const lines=r.command.split(" ").map(s=>s+".py").join(", ");
+  const files=r.evidence.split(" | ").map(s=>'<code>'+e(s)+'</code>').join("<br>");
+  const scenario=run.jobs.find(j=>j.assay===v?.assay)?.scenario;
+  const flags = usePair ? "--compare" : scenario==="shared"?"--shared "+v.assay:v?"--live "+v.assay+" --set "+v.assay+"="+scenario:"";
+  const cmd=v?'<pre>PYTHONPATH=src:. python -B -m calibration.hela '+e(flags)+' --rtol '+run.rtol+'</pre>':"";
+  el("detail").innerHTML=
+    '<div class="line"><span class="kicker">'+e(r.domain)+'</span><span class="stage" data-type="'+e(r.stage)+'">'+(usePair?"Original · ":"")+e(r.stage)+'</span></div>'+
+    '<h2>'+e(r.endpoint)+'</h2><div class="byline"><a rel="noopener noreferrer" target="_blank" href="'+e(r.url)+'">'+e(r.source)+' ↗</a> &nbsp;·&nbsp; '+e(r.statistic)+' in '+e(r.unit)+' &nbsp;·&nbsp; '+r.n+' scored</div>'+
+    '<div class="summary">'+reading(refLabel,fm(r.old,4),r.reference)+reading(modelLabel,fm(value,4),model,"model")+reading("Difference",signed(value-r.old),d==="better"?"Lower error":d==="worse"?"Higher error":"Near tie",d)+'</div>'+
+    details+'<section class="context"><h3>'+(usePair?"Original study comparison":"What this measures")+'</h3><p>'+e(r.note)+'</p>'+rival+earlier+'</section>'+
+    (v?'<details><summary>Individual observations and errors</summary><div id="raw" class="detailsBody"></div></details>':"")+
+    influence()+'<details><summary>Source and calculation</summary><div class="detailsBody"><p>'+note+'</p>'+
+    '<p><a target="_blank" rel="noopener noreferrer" href="'+e(r.url)+'">'+e(r.url)+'</a></p><p>Comparison <code>'+e(r.key)+'</code> · '+e(lines)+'</p><p>'+files+'</p>'+cmd+
+    (v?'<p>Mean signed error '+signed(v.bias,4)+' · largest absolute error '+fm(v.worst,4)+' '+e(r.unit)+'. The full comparison includes all series.</p>'+bars():"")+'</div></details>';
+  if(!v)return;
+  const groups=unique(v.points.map(p=>p.series));
+  if(!groups.includes(series))series=(["q_joint4","surface_pulse","routes_pulse_base"].includes(picked)&&groups.includes("Asn · 10 nM"))?"Asn · 10 nM":groups[0];
+  if(groups.length>1){
+    const select=document.createElement("select");select.id="series";select.setAttribute("aria-label","Displayed series");
+    for(const name of groups)select.add(new Option(name,name));
+    select.value=series;select.oninput=()=>{series=select.value;draw()};el("seriesBox").appendChild(select);
+  }else el("seriesBox").innerHTML='<strong>'+e(series)+'</strong>';
+  for(const id of ["values","errors"])el(id).onclick=()=>{mode=id;draw()};
+  draw();
+}
+function draw(){
+  const plot=el("plot"), v=run.scores[picked];if(!plot||!v||!visible.length)return;
+  const r=keys[picked], z=v.points.filter(p=>p.series===series).sort((a,b)=>a.x-b.x);
+  const resid=mode==="errors", scatter=v.plot==="scatter" && !resid;
+  const dots=v.plot==="dot" || z.length===1 || (v.plot==="scatter"&&resid&&z.length<=8);
+  const ranked=v.plot==="scatter"&&resid&&!dots;
+  if(ranked)z.sort((a,b)=>a.error-b.error);
+  const raw=v.mode==="log2"?"log₂(model / measured)":"model − measured";
+  const ref="#a96226", green="#006e62", ink="#162e35", grid="#d9ded8";
+  const uncertainty=!resid&&z.some(p=>p.halfwidth!==null);
+  const obs=resid?"":scatter?'<span><i class="sym guide"></i>Agreement</span>':'<span><i class="sym obs"></i>Measured</span>';
+  const markers=scatter || dots || ranked;
+  el("legend").innerHTML=obs+'<span><i class="sym '+(markers?"keydot":"")+'"></i>'+modelLabel+'</span><span><i class="sym '+(markers?"opendo":"ref")+'"></i>'+refLabel+'</span>'+
+      (uncertainty?'<span><i class="sym err"></i>'+e(v.uncertainty||"Reading range")+'</span>':"");
+  for (const id of ["values","errors"])el(id).setAttribute("aria-pressed",String(mode===id));
+  const W=Math.max(240,Math.round(plot.getBoundingClientRect().width)), small=W<440;
+  const compactDose=dots && z.length>3 && z.every(p=>/^\d+(\.\d+)? nM$/.test(p.label));
+  const H=small?247:258, L=small?52:61, R=W-(small?16:22), T=28, B=H-(dots&&!compactDose?30:45);
+  const predicted=p=>resid?p.error:p.predicted, reference=p=>resid?p.reference_error:p.reference;
+  const obsValue=p=>resid?0:p.observed;
+  const a=z.flatMap(p=>[predicted(p),reference(p),obsValue(p)+(uncertainty?p.halfwidth||0:0),obsValue(p)-(uncertainty?p.halfwidth||0:0)]);
+  const unit=resid?r.unit:v.unit, frac=unit==="fraction"&&!resid;
+  const xt=z.map((p,i)=>scatter?p.observed:dots||ranked?i:p.x);
+  let xmin=Math.min(...xt),xmax=Math.max(...xt),lo=Math.min(...a),hi=Math.max(...a);
+  const base10=x=>Math.log10(x);
+  const span=hi-lo||Math.abs(hi)||1;
+  if(scatter){
+    lo=Math.log10(lo);hi=Math.log10(hi);const pad=Math.max(.02,(hi-lo)*.06);
+    lo-=pad;hi+=pad;xmin=lo;xmax=hi;
+  }else if(resid){
+    const b=Math.max(Math.abs(lo),Math.abs(hi),1e-10)*1.10;lo=-b;hi=b;
+  }else if(frac){lo=Math.min(0,lo);hi=Math.max(1,hi)}
+  else{lo=lo>=0&&lo<span*.45?0:lo-.09*span;hi+=.1*span}
+  if(dots){xmin-=.5;xmax+=.5}
+  function nice(lo,hi,maxTicks,log=false){
+    const step=(hi-lo)/maxTicks,p=Math.pow(10,Math.floor(Math.log10(step))),s=[1,1.5,2,2.5,4,5,8,10].find(x=>x*p>=step)*p;
+    const result=[];
+    if(!Number.isFinite(s)||s<=0)return [lo,hi];
+    if(log&&hi-lo>1.9){
+      const skip=Math.ceil((hi-lo)/maxTicks);
+      for(let t=Math.ceil(lo);t<=hi;t+=skip)result.push(t);
+    }else{
+      for(let i=Math.ceil(lo/s-1e-9);i<=Math.floor(hi/s+1e-9)&&result.length<20;i++)result.push(i*s);
+    }
+    return result;
+  }
+  const X=t=>L+(R-L)*(t-xmin)/(xmax-xmin);
+  const Y=t=>B-(B-T)*(t-lo)/(hi-lo);
+  const y=v=>Y(scatter?base10(v):v), px=i=>X(scatter?base10(xt[i]):xt[i]);
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+e(r.endpoint+' · '+series)+'">';
+  function line(x1,y1,x2,y2,c,w=1,dash=""){
+    svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+  }
+  function label(x,y,str,anchor="middle",size=0){
+    svg+='<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"'+(size?' font-size="'+size+'"':"")+'>'+e(str)+'</text>';
+  }
+  function circle(x,y,r,c,stroke="none",width=1){
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+  }
+  function tick(t,log=false){
+    const z=log?10**t:t;
+    if(Math.abs(z)>=1000000)return fm(z/1e6,3)+"M";
+    if(Math.abs(z)>=10000)return fm(z/1000,3)+"k";
+    if(Math.abs(z)>0&&Math.abs(z)<.001)return z.toExponential(1);
+    return fm(z,3);
+  }
+  const yTicks=frac?[0,.25,.5,.75,1]:nice(lo,hi,5,scatter);
+  for(const t of yTicks){
+    line(L,Y(t),R,Y(t),resid&&t===0?"#758992":grid);
+    label(L-8,Y(t)+4,tick(t,scatter),"end");
+  }
+  label(L,14,(resid?"Residual · ":scatter?"Predicted · ":"")+unit,"start");
+  if(scatter)line(L,B,R,T,"#70868a",1.1,"4 4");
+  if(dots){
+    z.forEach((p,i)=>{
+      let labelText=p.label;
+      if(compactDose){
+        label(px(i),B+17,labelText.replace(/ nM$/,""),"middle",small?10:11);
+        if(!i)label((L+R)/2,H-5,"Starting dose (nM)");
+        return;
+      }
+      if(v.plot==="scatter"&&small&&z.length>3){
+        if(labelText.length*6.9>2*(R-L)/z.length-4)labelText=String(i+1);
+        label(px(i),B+(i%2?25:13),labelText,"middle",10);return;
+      }
+      if (z.length>3 && labelText.includes(" · ") && (R-L)/z.length<92){
+        const [medium,dose]=labelText.split(" · ");
+        label(px(i),B+13,medium,"middle",10);label(px(i),B+25,dose,"middle",10);return;
+      }
+      if(z.length>3 && labelText==="EGF + PDGF" && (R-L)/z.length<82)labelText="Both";
+      if(labelText.length>(R-L)/z.length/5.3 && z.length>3)labelText=String(i+1);
+      label(px(i),B+18,labelText,"middle",small?10:11);
+    });
+  }else{
+    const ticks=nice(xmin,xmax,small?4:6,scatter);
+    for(const t of ticks)label(X(t),B+16,tick(t,scatter),"middle");
+    label((L+R)/2,H-5,scatter?"Measured · "+v.unit:ranked?"Gene rank by signed error":v.axis);
+  }
+  if(!scatter&&!dots&&!ranked){
+    for(const [read,color,dash,w] of [[reference,ref,"5 4",2],[predicted,green,"",2.7]]){
+      const coords=z.map((p,i)=>px(i)+","+y(read(p))).join(" ");
+      svg+='<polyline points="'+coords+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linejoin="round"/>';
+    }
+  }
+  const many=z.length>40, pad=dots?Math.min(9,(R-L)/z.length*.19):0;
+  z.forEach((p,i)=>{
+    const x=px(i),b=y(predicted(p)),h=y(reference(p));
+    if(uncertainty && p.halfwidth!==null){
+      const upper=y(p.observed+p.halfwidth), lower=y(p.observed-p.halfwidth);
+      line(x,upper,x,lower,"#60737a",1.4);line(x-3,upper,x+3,upper,"#60737a",1.4);line(x-3,lower,x+3,lower,"#60737a",1.4);
+    }
+    if(dots||ranked||scatter){
+      line(x-pad,h,x+pad,b,"#c1ccc6",1);
+      circle(x-pad,h,3.4,"#fffefa",ref,1.65);
+      circle(x+pad,b,4.2,green,"white",.9);
+    }else if(!many) circle(x,b,3.5,green,"white",.95);
+    if(!resid&&!scatter)circle(x,y(p.observed),many?2.15:3.8,p.use?ink:"#fffefa",p.use?"#fffefa":ink,p.use?.9:1.6);
+  });
+  svg+='<line id="hair" stroke="#82958f" stroke-dasharray="2 3" y1="'+T+'" y2="'+B+'" visibility="hidden"/>';
+  svg+='<circle id="hot" r="7" fill="none" stroke="'+green+'" stroke-width="1.4" visibility="hidden"/>';
+  z.forEach((p,i)=>{
+    const text=p.label+", observed "+fm(p.observed,5)+", model "+fm(p.predicted,5)+", reference "+fm(p.reference,5);
+    svg+='<circle class="marker" cx="'+px(i)+'" cy="'+y(predicted(p))+'" r="6" tabindex="0" role="img" aria-label="'+e(text)+'" data-i="'+i+'" fill="transparent"/>';
+  });
+  plot.innerHTML=svg+'</svg>';
+  function probe(i,highlight=true){
+    const p=z[i], x=px(i);
+    el("probe").innerHTML='<strong>'+e(p.label)+(p.use?"":" · input")+'</strong><span>Measured '+fm(p.observed,4)+(p.halfwidth!==null?" ± "+fm(p.halfwidth):"")+'</span><span class="model">'+modelLabel+' '+fm(p.predicted,4)+'</span><span class="reference">'+(usePair?"Study":"Ref.")+' '+fm(p.reference,4)+'</span>'+(resid?'<span>Residual '+signed(p.error,4)+'</span>':"");
+    const h=el("hair");h.setAttribute("x1",x);h.setAttribute("x2",x);h.setAttribute("visibility",highlight&&!scatter?"visible":"hidden");
+    const m=el("hot");m.setAttribute("cx",x+pad);m.setAttribute("cy",y(predicted(p)));m.setAttribute("visibility",highlight?"visible":"hidden");
+  }
+  const worst=z.reduce((ix,p,i)=>p.use&&(!z[ix].use||Math.abs(p.error)>Math.abs(z[ix].error))?i:ix,0);
+  probe(worst,false);
+  plot.querySelectorAll(".marker").forEach(b=>{b.onfocus=()=>probe(+b.dataset.i)});
+  plot.onpointermove=plot.onclick=event=>{
+    const box=plot.getBoundingClientRect();
+    const x=event.clientX-box.left,t=(event.clientY-box.top)*H/box.height;
+    const dist=(p,i)=>(x-px(i))**2+(scatter?Math.min((y(predicted(p))-t)**2,(y(reference(p))-t)**2):0);
+    const index=z.reduce((ix,p,i)=>dist(p,i)<dist(z[ix],ix)?i:ix,0);
+    probe(index);
+  };
+  const active=z.filter(p=>p.use);
+  const average=active.length?active.reduce((s,p)=>s+Math.abs(p.error),0)/active.length:undefined;
+  const crossing=v.crossings?.find(p=>p.label===series);
+  const crossingTime=t=>t==null?"not reached":fm(t)+" h";
+  const cross=crossing?' Time to 50% by interpolation · measured '+crossingTime(crossing.observed_h)+(usePair?", study "+crossingTime(crossing.reference_h):"")+', '+modelLabel.toLowerCase()+' '+crossingTime(crossing.predicted_h)+'.':"";
+  const summary=(v.points.length>z.length?'Showing '+active.length+' of '+v.n+' scored. Series MAE '+fm(average,4)+' '+r.unit+'. ':"");
+  el("caption").textContent=summary+(resid?"Signed errors use "+raw+". Zero means agreement. ":v.caption)+cross;
+  el("raw").innerHTML='<p>'+e(series)+' · '+e(v.unit)+'. Signed error in '+e(r.unit)+' uses '+e(raw)+'.</p><div class="twrap"><table><thead><tr><th>Item</th><th>Measured</th><th>'+modelLabel+'</th><th>'+refLabel+'</th><th>Error</th></tr></thead><tbody>'+
+    z.map((p,i)=>'<tr><td>'+(dots?i+1+". ":"")+e(p.label)+'</td><td>'+fm(p.observed,5)+(p.halfwidth===null?"":" ± "+fm(p.halfwidth))+'</td><td>'+fm(p.predicted,5)+'</td><td>'+fm(p.reference,5)+'</td><td>'+(p.use?signed(p.error,4):"Input")+'</td></tr>').join("")+'</tbody></table></div><button id="pointcsv">All series ↓</button>';
+  el("pointcsv").onclick=()=>save(v.points.map(p=>({key:picked,model:v.scenario,reference_model:r.reference,unit:v.unit,error_unit:r.unit,...p})),(usePair?"shared-":"")+picked+"-observations.csv");
+}
+let resizeTimer;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,90)});
+window.addEventListener("hashchange",()=>{if(usePair!==hasShared()){location.reload();return}if(keys[keyHash()]){picked=keyHash();resetFilters();series="";mode="values";filter()}});
+filter();
+</script>
+</body>
+</html>

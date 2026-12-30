@@ -41,7 +41,8 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SubunitHold(Component):
@@ -72,6 +73,15 @@ class SubunitHold(Component):
 
 free = cell.stock(matrix, "free_eral1", U)
 held = cell.stock(matrix, "eral1_pre_ssu", U)
+# ERAL1 (UniProt O75616, GO:0043024) supplies the matrix pool read by SubunitHold.
+# Combine matrix entry and maturation into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ERAL1", free, 0.05 * U / T,
+    source='Assume matrix delivery balancing loss at 1 U free factor.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     SubunitHold(factor=free, particle=unmarked, held=held, gtp=gtp, gdp=gdp,
                 pi=phosphate).named("l03b_eral1_pre_ssu_hold"),
@@ -80,7 +90,7 @@ parts: tuple[Component, ...] = (
     # Niu PMID 35579278 EV2 Tab3 row 2637: 1.34e4 copies per hepatocyte,
     # total protein, not mapped to U. Start one unit, as for the other
     # assembly factors here.
-    synthesis(free, 0.05 * U / T, source="Assume matrix delivery balancing loss at 1 U free factor."),
+    *expression_birth.parts,
     degradation(free, 0.05 / T, source="Borrow the 20 T free lifetime of the other matrix assembly factors."),
 )
 # The pre-SSU particle, matrix GTP, GDP and phosphate keep their owners'
@@ -88,3 +98,4 @@ parts: tuple[Component, ...] = (
 # Illustrative: pulse pre-SSU particles and compare the C841 mark and
 # METTL17 loading at high and low matrix GTP.
 start: dict[Stock, Quantity] = {free: 1 * U, held: 0 * U}
+start.update(expression_birth.start)

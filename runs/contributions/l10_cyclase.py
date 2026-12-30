@@ -18,6 +18,7 @@ from runs.contributions.l05_exchange import ready, spent
 from runs.contributions.l05_dtd1 import ppi
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.nucleotide_pools import gtp
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -60,7 +61,6 @@ class GTPPartition(Component):
     )
 
 
-gtp = cell.stock(cytosol, "gtp", U)
 gdp = cell.stock(cytosol, "gdp", U)
 cgmp = cell.stock(cytosol, "cgmp", U)
 sgc = cell.stock(cytosol, "active_sgc_a1b1", U)

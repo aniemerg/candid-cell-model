@@ -8,6 +8,7 @@ return to ADP. Either direction preserves adenine and phosphate totals.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l08_dynein2 import cilium
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -52,3 +53,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow AK8 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+parts = (*parts, *shared_draws(active))

@@ -7,6 +7,7 @@ and one 2-keto-4-methylthiobutyrate per oxygenated acireductone.
 No automatic conversion to methionine or alternative metal chemistry.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_maoa import oxygen
 from runs.contributions.l05_lss import formate
@@ -51,3 +52,19 @@ parts: tuple[Component, ...] = (route,) + tuple(
 start: dict[Stock, Quantity] = {
     enzyme: 1 * U, iron: 1 * U, precursor: 0 * U, intermediate: 0 * U, product: 0 * U,
 }
+
+
+# ENOPH1 (UniProt Q9UHY7, RHEA:21700) supplies the cytosol pool read by AcireductoneSupply.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_enoph1 = measured_lifetime("ENOPH1", enzyme)
+parts = life_enoph1.renew(parts)
+start.update(life_enoph1.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "ENOPH1", life_enoph1.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -164,3 +164,15 @@ start: dict[Stock, Quantity] = {
     s: 0 * U for s in (active, ethanol, cyp, hydroxy, hydroxy_aldehyde, oxo, oxo_aldehyde,
                        tetrol, sterol_al)
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l10_adh1b_active_access"),
+)
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ethanol).named("bl_l10_adh1b_ethanol_access"),
+)

@@ -8,6 +8,7 @@ and can be allocated to competing F-box proteins. No duplicate synthesis.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l09_ube2m as e2
 from runs.contributions.l09_kdm2a import core
 from runs.contributions.l09_turnover import Access
@@ -68,3 +69,23 @@ parts: tuple[Component, ...] = (
 # Precursor remaining plus both transfer extents traces the added cohort,
 # including recruited precursor and excluding pre-existing competent cores.
 start: dict[Stock, Quantity] = {inactive: 0 * U, factor: 1 * U, recruited: 0 * U}
+
+
+# Human DCUN1D5 (UniProtKB Q9BTE7, GO:0005634 nucleus, IDA, PMID 18445686) supplies
+# DCNRecruitment.
+# DCUN1D5 is a nuclear cullin-binding factor that promotes neddylation. Consider its
+# availability to assist recruitment of UBE2M to CUL1-RBX1. PMID 18445686 and 24192928,
+# UniProtKB Q9BTE7.
+# Supply the free cofactor before CUL1 engagement. No new NEDD8 is implied. Apply one folding
+# step before effective nuclear entry.
+# Human Protein Atlas hepatocytes, ENSG00000137692, 39.5 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 237/400 T from the UniProt chain length. Select DCUN1D5 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DCUN1D5", factor, location="nucleus", route="fold_entry",
+    resident=True, residues=237, ncpm=39.5, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

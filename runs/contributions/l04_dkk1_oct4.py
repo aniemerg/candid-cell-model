@@ -60,8 +60,6 @@ a run.
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
 from runs.contributions import l06_oct4 as pou, transcription as tx, translation as tr
-from runs.contributions.l02_dkk1 import ligand
-from runs.contributions.l04_apoa5_ppara import secretory_route
 from runs.contributions.l04_mnt import MNTTemplate
 from runs.contributions.l05_sox2 import free as sox2
 from runs.contributions.l07_oct4_autoloop import CompositeBinding
@@ -94,7 +92,6 @@ vacant, silenced = nuclear_states = tuple(cell.stock(nucleus, key, U) for key in
 message, inactive = cytosolic_states = tuple(cell.stock(cytosol, key, U) for key in (
     "dkk1_mrna", "dkk1_inactive_mrna",
 ))
-_route, _amounts = secretory_route("dkk1", message, ligand)
 # Free OCT4 and available SOX2 keep their one policy each in l06_oct4
 # and l05_sox2, and external DKK1 is only added to here. Every stock
 # declared here is drawn by one component.
@@ -104,8 +101,7 @@ parts: tuple[Component, ...] = (
     Dkk1Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=vacant, message=message).named("l04_dkk1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04_dkk1_message_decay"),
-    *_route,
 )
 start: dict[Stock, Quantity] = {
-    vacant: 0.001 * U, silenced: 0 * U, **{s: 0 * U for s in cytosolic_states}, **_amounts,
+    vacant: 0.001 * U, silenced: 0 * U, **{s: 0 * U for s in cytosolic_states},
 }

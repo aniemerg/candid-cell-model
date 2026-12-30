@@ -40,3 +40,11 @@ parts: tuple[Component, ...] = (
     CorticalPair(single=single, sites=cortex),
 )
 start: dict[Stock, Quantity] = {gpsm2: 0 * U, single: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=gpsm2).named("bl_l12_gpsm2_gpsm2_access"),
+)

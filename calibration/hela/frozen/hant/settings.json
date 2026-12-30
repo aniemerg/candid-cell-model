@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.1098/rsob.150108",
+  "target": "HeLa Fig 3a total SRB protein relative to 0 h, 3b [lactate] change/endpoint SRB protein relative to CTRL first window, 3d ATP/Bradford protein normalized to CTRL DMSO.",
+  "primary": "responsive",
+  "culture": "Illustrative 50000 cells, 2 mL complete 25 mM glucose or 0 mM, 2 mM gln, no pyruvate, fresh carbon medium at 24 h per general protocol. No added q. Exact concentrations and plating geometry unreported. Include 5.5 mM glucose, 4 mM glutamine and higher starting density sensitivities.",
+  "drug": "Primary after 24 h adaptation and 30 min exposure. Vehicle compared with complete loss of ATP synthase activity for both oligomycin levels (1 and 2.5 \u00b5M). No concentration-response data. Explore 48 h and 5\u2013120 min, 10% and 50% residual. Omit this intervention for the original projection because it lacks the activity target.",
+  "score": "MAE on non-anchor fold values per panel. Within-condition drug ratios separately. Benchmark no change and original (a,b only). Interpret units only as relative unless explicit reference printed. Do not fit unknown normalizations to observed targets.",
+  "exposure": "Protocol, axes and paper title known. Metadata researcher separately saw automated descriptions. Numeric outcomes not used or passed to the model author before freeze.",
+  "culture_sha256": "fe8e84d056e72c53231f87bbf8c386e931f78c7959fdbac71e1d5d91db6d6987",
+  "ATP_sha256": "5b4962f3170dc73f05272f34d0d73d9acd5d6f6ea6c04f786f3ba15bfb66e7fd"
+}

@@ -16,6 +16,7 @@ relative turnover for this secondary acceptor. UDP-galactose feeds
 GALE without spending UDP-glucose at GALT.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -27,7 +28,8 @@ from runs.contributions.l06_tpk1 import utp
 from runs.contributions.l10_glycogen import udp_glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GlucoseUridylation(Component):
@@ -64,10 +66,29 @@ reaction = GlucoseUridylation(
     enzyme=active, sugar=g1p, nucleotide=utp, product=udp_glucose, diphosphate=ppi,
     alternative=gal1p, galactosyl=udp_galactose,
 )
+# UGP2 forms a 8-chain enzyme. Mature UGP2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ugp2_assembly = homomer(
+    "UGP2", cytosol, active, ((1, 1, 2), (2, 2, 4), (4, 4, 8)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.01 / T, occupancy=0 / U, loss=0.01 / T,
+    source=("UniProtKB Q16851 (UGP2), RHEA:19889. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free UGP2 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "UGP2", ugp2_assembly.chain, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=gal1p).named("galactose_1_phosphate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start.update(expression_birth.start)
+parts = (*parts, *ugp2_assembly.parts)
+start.update(ugp2_assembly.start)

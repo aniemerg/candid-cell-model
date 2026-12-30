@@ -9,6 +9,7 @@ dimers instead of their equivalent deposited H3 sites. Omit other
 marks and any replication progression.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_bgn import ProteoglycanRetention
 from runs.contributions.l07_nurd_core import rbbp4
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -55,3 +56,19 @@ parts: tuple[Component, ...] = (
 # Each empty or loaded CAF-1 retains one RBBP4. Dimer, held and
 # loaded count one H3.1-H4 each. Each deposition restores two sites.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# ASF1B (UniProt Q9NVP2, GO:0140713) supplies the nucleus pool read by DimerSupply.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_asf1b = measured_lifetime("ASF1B", free)
+parts = life_asf1b.renew(parts)
+start.update(life_asf1b.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "ASF1B", life_asf1b.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

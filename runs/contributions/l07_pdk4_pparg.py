@@ -80,12 +80,12 @@ PDC, acetyl-CoA and citrate, matrix ATP, and the pair and WRAD
 complexes the other elements lose. Implemented and parsed only, not
 run.
 """
-from cellmodel import Component, Quantity, Stock
+from cellmodel import Component, Flow, Quantity, Stock, T, U, control, reads_amount, reads_flow
 from runs.contributions import l03_pdk4 as kinase, l04_acsl1_pparg as ascom
-from runs.contributions.l07_sirt1_expression import SirtSupply
+from runs.contributions import l10_ppara as alpha
 
 
-class Pdk4Supply(SirtSupply):
+class Pdk4Supply(Component):
     source = (
         "PMIDs 27110487 and 17669420 for direction only. Borrow the "
         "twofold limit and 0.001 U message midpoint of the inducible "
@@ -96,6 +96,16 @@ class Pdk4Supply(SirtSupply):
     )
 
 
+    # One replaceable twofold ceiling. Both dimensionless inputs recover
+    # their individual induction curves when the other receptor is absent.
+    supply: Flow = reads_flow(U / T)
+    message: Stock = reads_amount(U)
+    receptor: Stock = reads_amount(U)
+    marked: Stock = reads_amount(U)
+    _drive = (receptor + marked) / (1 * U) + message / (0.001 * U)
+    induce = control(target=supply, replace=supply.baseline * (1 + _drive / (1 + _drive)))
+
+
 # Element, pair occupancy, held ASCOM core, both outputs, the message,
 # its decay and the one policy on the occupied element come from the
 # ACSL1 factory with the PDK4 label.
@@ -104,6 +114,7 @@ promoter, amounts, message = ascom.ascom_message("pdk4")
 # element only scales it. The message is drawn by its decay alone.
 parts: tuple[Component, ...] = (
     *promoter,
-    Pdk4Supply(supply=kinase.supply.produce, message=message).named("l07_pdk4_pparg_supply"),
+    Pdk4Supply(supply=kinase.supply.produce, message=message, receptor=alpha.receptor,
+               marked=alpha.marked).named("pdk4_ppar_supply"),
 )
 start: dict[Stock, Quantity] = dict(amounts)

@@ -7,6 +7,7 @@ Keep l12_ip6k2's triphosphate isomer separate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_plpp3 import phosphate
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -61,3 +62,14 @@ parts: tuple[Component, ...] = (
     *(degradation(e, 0.1 / T, source="Borrow IP6K2 model lifetime.") for e in (enzyme, xpr1)),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, xpr1: 1 * U, ip8: 0 * U}
+
+
+# PPIP5K2 (UniProt O43314, RHEA:37459) supplies the cytosol pool read by IP8ExportSignal.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PPIP5K2", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -1,0 +1,1932 @@
+{
+  "network": "142eb12c093b8c713967de3b3699e7a6d9196f13",
+  "source_sha256": "168b2aad3cdb25a2ecebf04989ae683b570dcbf817afe2f22bb94705a2e4745d",
+  "policy": {
+    "genome": true,
+    "ecmodel": true,
+    "glycan_assay": true,
+    "release_glycan_rules": false,
+    "dpm_pair": 0.1,
+    "allow_charge_residuals": false,
+    "lipid_profile": "hela",
+    "enzyme_fractions": "",
+    "unassigned_enzymes": 0.05,
+    "unspecified_kcat": 20.0,
+    "glycan_occupancy": 0.5,
+    "extra_glycans_per_aa": 0.0,
+    "membrane_complement": 1.0,
+    "coenzyme_scale": 1.0,
+    "fluid_pl_h": 0.0199,
+    "albumin_capture": 0.5,
+    "albumin_half_h": 1.0,
+    "lysosomal_protons_s": 100000.0,
+    "induced_loss_h": 0.0031499999999999996,
+    "induction_half_h": 0.25,
+    "atg7_activity": 1.0,
+    "bulk_atp_per_bond": 1.0,
+    "recycling": 0.8,
+    "rna_recycling": 0.5,
+    "formate_share": 0.0,
+    "proteasome_fraction": 0.6666666666666666,
+    "proteasome_activity": 1.0,
+    "uba1_activity": 1.0,
+    "lat_activity": 1.0,
+    "lars_assay": "rapid",
+    "lars_activity": 1.0,
+    "synthetase_activity": 1.0,
+    "asct_activity": 1.0,
+    "carrier_activity": 1.0,
+    "nucleotide_activity": 1.0,
+    "nonoxidative_share": 0.6,
+    "tkt_activity": 1.0,
+    "membrane_activity": 1.0,
+    "lipogenesis": 0.5,
+    "fasn_activity": 1.0,
+    "nnt_activity": 1.0,
+    "gsh_fmol": 22.9,
+    "gsh_efflux_h": 0.03,
+    "gcl_activity": 1.0,
+    "glul_activity": 1.0,
+    "pc_source": "cell",
+    "pc_loss_h": 0.005,
+    "reserve_scale": 1.0,
+    "additional_donors": false,
+    "parallel_carriers": true,
+    "selection": "economy",
+    "kinetics": "mixed",
+    "dry_pg": 400.0,
+    "pool_source": "low",
+    "buffer_h": 0.25,
+    "restore_h": 0.5,
+    "reassign_cyt": 0.1,
+    "reassign_matrix": 0.03,
+    "reassign_glu": 0.25
+  },
+  "groups": [
+    {
+      "family": "SLC25A1",
+      "genes": [
+        "SLC25A1"
+      ],
+      "copies": [
+        414462.7958
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR00125"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CD36/FABP1/FABP12/FABP2/FABP3/FABP4/FABP5/FABP6/FABP7/FABP9/SLC27A1/SLC27A3/SLC27A4/SLC27A6",
+      "genes": [
+        "FABP3",
+        "SLC27A1",
+        "CD36",
+        "SLC27A3",
+        "FABP1",
+        "FABP5",
+        "SLC27A4",
+        "FABP6"
+      ],
+      "copies": [
+        348031.6667,
+        3017.714195,
+        1215.878035,
+        3230.534536,
+        676.9626804,
+        30809.13156,
+        52211.75033,
+        9838.731948
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00216"
+      ],
+      "unquantified": [
+        "SLC27A6",
+        "FABP2",
+        "FABP7",
+        "FABP4",
+        "FABP12",
+        "FABP9"
+      ]
+    },
+    {
+      "family": "ACSBG1/ACSBG2/ACSL1/ACSL3/ACSL4/ACSL5/ACSL6/SLC27A2",
+      "genes": [
+        "ACSL4",
+        "ACSL3",
+        "SLC27A2",
+        "ACSL1",
+        "ACSL5"
+      ],
+      "copies": [
+        331424.7964,
+        407590.9204,
+        291114.6944,
+        20568.34018,
+        4464.689958
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00217"
+      ],
+      "unquantified": [
+        "ACSBG1",
+        "ACSBG2",
+        "ACSL6"
+      ]
+    },
+    {
+      "family": "GPD1/GPD1L",
+      "genes": [
+        "GPD1L",
+        "GPD1"
+      ],
+      "copies": [
+        177899.0588,
+        5629.606686
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00479"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GPAM/GPAT2/GPAT3/GPAT4",
+      "genes": [
+        "GPAM",
+        "GPAT3",
+        "GPAT4"
+      ],
+      "copies": [
+        2556.732994,
+        10239.32992,
+        18402.48142
+      ],
+      "kind": "or",
+      "turnover_s": [
+        3.0,
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00493"
+      ],
+      "unquantified": [
+        "GPAT2"
+      ]
+    },
+    {
+      "family": "ABHD5/AGPAT1/AGPAT2/AGPAT3/AGPAT4/AGPAT5/LCLAT1/MBOAT1/MBOAT2",
+      "genes": [
+        "ABHD5",
+        "AGPAT4",
+        "MBOAT2",
+        "AGPAT5",
+        "AGPAT3",
+        "AGPAT2",
+        "MBOAT1",
+        "LCLAT1",
+        "AGPAT1"
+      ],
+      "copies": [
+        21949.68136,
+        29493.34996,
+        1815.714659,
+        30022.04479,
+        20156.41201,
+        12305.19293,
+        16685.63446,
+        78066.84633,
+        46733.44815
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00589"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "LPIN1/LPIN2/LPIN3/PLPP1/PLPP2/PLPP3/PLPP4/PLPP5/PLPPR2/PLPPR3/PLPPR4",
+      "genes": [
+        "PLPP1",
+        "LPIN2",
+        "PLPPR3",
+        "LPIN3",
+        "LPIN1",
+        "PLPP2",
+        "PLPP3"
+      ],
+      "copies": [
+        6790.600333,
+        4269.744727,
+        561.2689364,
+        1672.109415,
+        6007.321947,
+        36145.92243,
+        8090.295009
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00597"
+      ],
+      "unquantified": [
+        "PLPPR2",
+        "PLPPR4",
+        "PLPP5",
+        "PLPP4"
+      ]
+    },
+    {
+      "family": "CEPT1/CHPT1",
+      "genes": [
+        "CHPT1",
+        "CEPT1"
+      ],
+      "copies": [
+        8949.158103,
+        50673.9588
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR00625"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CHKA/CHKB",
+      "genes": [
+        "CHKB",
+        "CHKA"
+      ],
+      "copies": [
+        1858.896927,
+        8340.009471
+      ],
+      "kind": "or",
+      "turnover_s": [
+        30.1,
+        83.1
+      ],
+      "reactions": [
+        "MAR00636"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PCYT1A/PCYT1B",
+      "genes": [
+        "PCYT1A"
+      ],
+      "copies": [
+        197676.238
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR00638"
+      ],
+      "unquantified": [
+        "PCYT1B"
+      ]
+    },
+    {
+      "family": "FASN",
+      "genes": [
+        "FASN"
+      ],
+      "copies": [
+        1940472.677
+      ],
+      "kind": "or",
+      "turnover_s": [
+        1.0010000000000001
+      ],
+      "reactions": [
+        "MAR02150",
+        "MAR02151",
+        "MAR02152",
+        "MAR02153",
+        "MAR02154",
+        "MAR02155",
+        "MAR02156",
+        "MAR02157",
+        "MAR02158",
+        "MAR02159",
+        "MAR02160",
+        "MAR02161",
+        "MAR02162",
+        "MAR02163",
+        "MAR02164",
+        "MAR02165",
+        "MAR02166",
+        "MAR02167",
+        "MAR02168",
+        "MAR02169",
+        "MAR02170",
+        "MAR02171",
+        "MAR02173",
+        "MAR02174",
+        "MAR02175",
+        "MAR02176",
+        "MAR02178",
+        "MAR02179",
+        "MAR02180",
+        "MAR02181",
+        "MAR02182"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PYCR1/PYCR2",
+      "genes": [
+        "PYCR2",
+        "PYCR1"
+      ],
+      "copies": [
+        483733.5935,
+        1546729.296
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR03837"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PHGDH",
+      "genes": [
+        "PHGDH"
+      ],
+      "copies": [
+        3568985.254
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03839"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PSAT1",
+      "genes": [
+        "PSAT1"
+      ],
+      "copies": [
+        1794820.376
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03841"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PSPH",
+      "genes": [
+        "PSPH"
+      ],
+      "copies": [
+        779895.1032
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03843"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SHMT1",
+      "genes": [
+        "SHMT1"
+      ],
+      "copies": [
+        390827.8828
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03845"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GLUL",
+      "genes": [
+        "GLUL"
+      ],
+      "copies": [
+        14002.0696
+      ],
+      "kind": "or",
+      "turnover_s": [
+        11.14696
+      ],
+      "reactions": [
+        "MAR03890"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ALDH18A1",
+      "genes": [
+        "ALDH18A1"
+      ],
+      "copies": [
+        724623.1986
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03895",
+        "MAR03897"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ASNS",
+      "genes": [
+        "ASNS"
+      ],
+      "copies": [
+        1675865.968
+      ],
+      "kind": "or",
+      "turnover_s": [
+        0.83
+      ],
+      "reactions": [
+        "MAR03903"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TXNRD1",
+      "genes": [
+        "TXNRD1"
+      ],
+      "copies": [
+        1613657.311
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03931",
+        "MAR03995"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PPA1",
+      "genes": [
+        "PPA1"
+      ],
+      "copies": [
+        4051720.203
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR03977"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "AK1",
+      "genes": [
+        "AK1"
+      ],
+      "copies": [
+        1430715.21
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04002"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "NME",
+      "genes": [
+        "NME1",
+        "NME2"
+      ],
+      "copies": [
+        1126117.09,
+        10292695.09
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR04006",
+        "MAR04016",
+        "MAR04028",
+        "MAR04044",
+        "MAR04570",
+        "MAR04635",
+        "MAR04670",
+        "MAR04673"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CMPK1",
+      "genes": [
+        "CMPK1"
+      ],
+      "copies": [
+        1154236.394
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04008",
+        "MAR04024"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GUK1",
+      "genes": [
+        "GUK1"
+      ],
+      "copies": [
+        141796.187
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04020"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CAD",
+      "genes": [
+        "CAD"
+      ],
+      "copies": [
+        247497.5705
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04034",
+        "MAR04050",
+        "MAR04608"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "UMPS",
+      "genes": [
+        "UMPS"
+      ],
+      "copies": [
+        593620.3808
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04036",
+        "MAR04577"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ATIC",
+      "genes": [
+        "ATIC"
+      ],
+      "copies": [
+        1737813.928
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04038",
+        "MAR04814"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "IMPDH1/IMPDH2",
+      "genes": [
+        "IMPDH1",
+        "IMPDH2"
+      ],
+      "copies": [
+        325592.315,
+        1976955.012
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR04040"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ADSS1/ADSS2",
+      "genes": [
+        "ADSS2",
+        "ADSS1"
+      ],
+      "copies": [
+        565268.6045,
+        15967.46982
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR04042"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GMPS",
+      "genes": [
+        "GMPS"
+      ],
+      "copies": [
+        1047072.53
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04046"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PRPS1/PRPS1L1/PRPS2",
+      "genes": [
+        "PRPS2",
+        "PRPS1"
+      ],
+      "copies": [
+        318370.6224,
+        970270.6929
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR04052"
+      ],
+      "unquantified": [
+        "PRPS1L1"
+      ]
+    },
+    {
+      "family": "GPT2",
+      "genes": [
+        "GPT2"
+      ],
+      "copies": [
+        46825.82466
+      ],
+      "kind": "or",
+      "turnover_s": [
+        86.7
+      ],
+      "reactions": [
+        "MAR04109"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "MDH1",
+      "genes": [
+        "MDH1"
+      ],
+      "copies": [
+        3077675.302
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04139"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "MDH2",
+      "genes": [
+        "MDH2"
+      ],
+      "copies": [
+        4739074.245
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04141"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CS",
+      "genes": [
+        "CS"
+      ],
+      "copies": [
+        1164973.059
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04145"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ACLY",
+      "genes": [
+        "ACLY"
+      ],
+      "copies": [
+        1820676.058
+      ],
+      "kind": "or",
+      "turnover_s": [
+        2.4
+      ],
+      "reactions": [
+        "MAR04149"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CTPS1/CTPS2",
+      "genes": [
+        "CTPS2",
+        "CTPS1"
+      ],
+      "copies": [
+        125573.7814,
+        958588.927
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR04194"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "NNT",
+      "genes": [
+        "NNT"
+      ],
+      "copies": [
+        327046.8686
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04271"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GCL",
+      "genes": [
+        "GCLC",
+        "GCLM"
+      ],
+      "copies": [
+        113633.1089,
+        817673.937
+      ],
+      "kind": "and",
+      "turnover_s": [
+        2.121545,
+        2.121545
+      ],
+      "reactions": [
+        "MAR04324"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GSS",
+      "genes": [
+        "GSS"
+      ],
+      "copies": [
+        477690.4154
+      ],
+      "kind": "or",
+      "turnover_s": [
+        15.68
+      ],
+      "reactions": [
+        "MAR04326"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "DHFR/DHFR2",
+      "genes": [
+        "DHFR"
+      ],
+      "copies": [
+        547659.7705
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04333"
+      ],
+      "unquantified": [
+        "DHFR2"
+      ]
+    },
+    {
+      "family": "MTHFD1",
+      "genes": [
+        "MTHFD1"
+      ],
+      "copies": [
+        1032722.102
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04338",
+        "MAR04442",
+        "MAR04503"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "RPIA",
+      "genes": [
+        "RPIA"
+      ],
+      "copies": [
+        70071.52928
+      ],
+      "kind": "or",
+      "turnover_s": [
+        50.0
+      ],
+      "reactions": [
+        "MAR04352"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TKT",
+      "genes": [
+        "TKT"
+      ],
+      "copies": [
+        6048412.597
+      ],
+      "kind": "or",
+      "turnover_s": [
+        6.3
+      ],
+      "reactions": [
+        "MAR04404",
+        "MAR04501"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PPAT",
+      "genes": [
+        "PPAT"
+      ],
+      "copies": [
+        302197.9096
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04406"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ADSL",
+      "genes": [
+        "ADSL"
+      ],
+      "copies": [
+        593840.0509
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04412",
+        "MAR04812"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PGD",
+      "genes": [
+        "PGD"
+      ],
+      "copies": [
+        2020715.771
+      ],
+      "kind": "or",
+      "turnover_s": [
+        17.7
+      ],
+      "reactions": [
+        "MAR04474"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "RPE",
+      "genes": [
+        "RPE"
+      ],
+      "copies": [
+        191288.4684
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04477"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TALDO1",
+      "genes": [
+        "TALDO1"
+      ],
+      "copies": [
+        2953084.583
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04565"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "DHODH",
+      "genes": [
+        "DHODH"
+      ],
+      "copies": [
+        97097.51439
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04575"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "RNR",
+      "genes": [
+        "RRM1",
+        "RRM2",
+        "RRM2B",
+        "TXN"
+      ],
+      "copies": [
+        691011.4281,
+        202938.9884,
+        7210.041614,
+        10468599.24
+      ],
+      "kind": "RRM1 and (RRM2 or RRM2B) and TXN",
+      "turnover_s": [
+        1.165,
+        2.665,
+        2.665,
+        20.0
+      ],
+      "reactions": [
+        "MAR04612",
+        "MAR04615",
+        "MAR04619",
+        "MAR04621"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PGLS",
+      "genes": [
+        "PGLS"
+      ],
+      "copies": [
+        1152736.01
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04625"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "DTYMK",
+      "genes": [
+        "DTYMK"
+      ],
+      "copies": [
+        601491.3582
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04637"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TYMS",
+      "genes": [
+        "TYMS"
+      ],
+      "copies": [
+        358553.5833
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04644"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GART",
+      "genes": [
+        "GART"
+      ],
+      "copies": [
+        1307256.877
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04799",
+        "MAR04802",
+        "MAR04806"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PAICS",
+      "genes": [
+        "PAICS"
+      ],
+      "copies": [
+        3286141.051
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04804",
+        "MAR04810"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PFAS",
+      "genes": [
+        "PFAS"
+      ],
+      "copies": [
+        534113.9629
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04808"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "MPC",
+      "genes": [
+        "MPC1",
+        "MPC2"
+      ],
+      "copies": [
+        20858.75668,
+        52077.99636
+      ],
+      "kind": "and",
+      "turnover_s": [
+        600.0,
+        600.0
+      ],
+      "reactions": [
+        "MAR04926"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "xCT",
+      "genes": [
+        "SLC7A11",
+        "SLC3A2"
+      ],
+      "copies": [
+        17632.74759,
+        654172.8361
+      ],
+      "kind": "and",
+      "turnover_s": [
+        40.0,
+        40.0
+      ],
+      "reactions": [
+        "MAR04931"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CTL",
+      "genes": [
+        "SLC44A1",
+        "SLC44A2"
+      ],
+      "copies": [
+        14742.84936,
+        28519.16316
+      ],
+      "kind": "or",
+      "turnover_s": [
+        50.0,
+        50.0
+      ],
+      "reactions": [
+        "MAR04954"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CAT",
+      "genes": [
+        "SLC7A1"
+      ],
+      "copies": [
+        51419.79985
+      ],
+      "kind": "or",
+      "turnover_s": [
+        110.0
+      ],
+      "reactions": [
+        "MAR05068",
+        "MAR05071"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "LAT3",
+      "genes": [
+        "SLC43A1"
+      ],
+      "copies": [
+        6398.690538
+      ],
+      "kind": "or",
+      "turnover_s": [
+        30.0
+      ],
+      "reactions": [
+        "MAR05074",
+        "MAR05080",
+        "MAR05082",
+        "MAR05084",
+        "MAR05085",
+        "MAR05089",
+        "MAR05092"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SFXN1",
+      "genes": [
+        "SFXN1"
+      ],
+      "copies": [
+        1293634.65
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05113"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SLC25A18/SLC25A22",
+      "genes": [
+        "SLC25A22",
+        "SLC25A18"
+      ],
+      "copies": [
+        184202.7679,
+        7070.582113
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR05122"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "YARS1",
+      "genes": [
+        "YARS1"
+      ],
+      "copies": [
+        2709759.784
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05130"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "AARS1",
+      "genes": [
+        "AARS1"
+      ],
+      "copies": [
+        2141752.454
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05131"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "RARS1",
+      "genes": [
+        "RARS1"
+      ],
+      "copies": [
+        1553399.311
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05132"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "NARS1",
+      "genes": [
+        "NARS1"
+      ],
+      "copies": [
+        1158241.569
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05133"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "DARS1",
+      "genes": [
+        "DARS1"
+      ],
+      "copies": [
+        1155376.451
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05134"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "CARS1",
+      "genes": [
+        "CARS1"
+      ],
+      "copies": [
+        301984.132
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05135"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "QARS1",
+      "genes": [
+        "QARS1"
+      ],
+      "copies": [
+        537401.7914
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05136"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "EPRS1",
+      "genes": [
+        "EPRS1"
+      ],
+      "copies": [
+        1952220.002
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05137",
+        "MAR05146"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "GARS1",
+      "genes": [
+        "GARS1"
+      ],
+      "copies": [
+        1333942.642
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05138"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "HARS1",
+      "genes": [
+        "HARS1"
+      ],
+      "copies": [
+        773904.3436
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05139"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "IARS1",
+      "genes": [
+        "IARS1"
+      ],
+      "copies": [
+        1123842.994
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05140"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "LARS1",
+      "genes": [
+        "LARS1"
+      ],
+      "copies": [
+        737550.672
+      ],
+      "kind": "or",
+      "turnover_s": [
+        2.69
+      ],
+      "reactions": [
+        "MAR05141"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "KARS1",
+      "genes": [
+        "KARS1"
+      ],
+      "copies": [
+        1443219.794
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05142"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "MARS1",
+      "genes": [
+        "MARS1"
+      ],
+      "copies": [
+        952618.1113
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05143"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "FARS",
+      "genes": [
+        "FARSA",
+        "FARSB"
+      ],
+      "copies": [
+        505094.7023,
+        585075.1465
+      ],
+      "kind": "and",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR05145"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SARS1",
+      "genes": [
+        "SARS1"
+      ],
+      "copies": [
+        1039648.906
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05147"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TARS1",
+      "genes": [
+        "TARS1"
+      ],
+      "copies": [
+        2819333.606
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05148"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "WARS1",
+      "genes": [
+        "WARS1"
+      ],
+      "copies": [
+        1042710.91
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05149"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "VARS1",
+      "genes": [
+        "VARS1"
+      ],
+      "copies": [
+        523778.7661
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR05150"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SNAT",
+      "genes": [
+        "SLC38A1",
+        "SLC38A2"
+      ],
+      "copies": [
+        173521.5304,
+        500013.6069
+      ],
+      "kind": "or",
+      "turnover_s": [
+        60.0,
+        60.0
+      ],
+      "reactions": [
+        "MAR05305",
+        "MAR05311",
+        "MAR05319",
+        "MAR05320",
+        "MAR05322",
+        "MAR05324",
+        "MAR05326",
+        "MAR05333",
+        "MAR06375"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "EAAT",
+      "genes": [
+        "SLC1A3"
+      ],
+      "copies": [
+        35362.69273
+      ],
+      "kind": "or",
+      "turnover_s": [
+        50.0
+      ],
+      "reactions": [
+        "MAR05328",
+        "MAR05330"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "LAT1",
+      "genes": [
+        "SLC7A5",
+        "SLC3A2"
+      ],
+      "copies": [
+        652673.0835,
+        654172.8361
+      ],
+      "kind": "and",
+      "turnover_s": [
+        20.0,
+        20.0
+      ],
+      "reactions": [
+        "MAR05475",
+        "MAR05476",
+        "MAR05477",
+        "MAR05478",
+        "MAR05480",
+        "MAR05483",
+        "MAR05486",
+        "MAR05488",
+        "MAR05489",
+        "MAR05490",
+        "MAR05491",
+        "MAR05493",
+        "MAR05496",
+        "MAR05499",
+        "MAR05517",
+        "MAR05518",
+        "MAR05527",
+        "MAR05528",
+        "MAR05536",
+        "MAR05537",
+        "MAR05544",
+        "MAR05545",
+        "MAR05557",
+        "MAR05558",
+        "MAR05564",
+        "MAR05567",
+        "MAR05568",
+        "MAR05571"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "SLC1A5",
+      "genes": [
+        "SLC1A5"
+      ],
+      "copies": [
+        636866.879
+      ],
+      "kind": "or",
+      "turnover_s": [
+        75.0
+      ],
+      "reactions": [
+        "MAR05603",
+        "MAR05604",
+        "MAR05612",
+        "MAR05614",
+        "MAR05618",
+        "MAR05619",
+        "MAR05627",
+        "MAR05629",
+        "MAR05633",
+        "MAR05634",
+        "MAR05642",
+        "MAR05644",
+        "MAR05753",
+        "MAR05754",
+        "MAR05755",
+        "MAR05764",
+        "MAR05783",
+        "MAR05784",
+        "MAR05785",
+        "MAR05793"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "PDC",
+      "genes": [
+        "PDHA1",
+        "PDHB",
+        "DLAT",
+        "PDHX",
+        "DLD"
+      ],
+      "copies": [
+        660824.9374,
+        810262.731,
+        372338.0983,
+        157771.1971,
+        1003620.264
+      ],
+      "kind": "and",
+      "turnover_s": [
+        600.0,
+        600.0,
+        600.0,
+        600.0,
+        600.0
+      ],
+      "reactions": [
+        "MAR06409",
+        "MAR06412",
+        "MAR08746",
+        "MAR20069"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "ACACA",
+      "genes": [
+        "ACACA"
+      ],
+      "copies": [
+        188976.1274
+      ],
+      "kind": "or",
+      "turnover_s": [
+        10.1
+      ],
+      "reactions": [
+        "MAR07672",
+        "MAR07673"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "G6PD",
+      "genes": [
+        "G6PD"
+      ],
+      "copies": [
+        2795174.846
+      ],
+      "kind": "or",
+      "turnover_s": [
+        233.0
+      ],
+      "reactions": [
+        "MAR08971"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "DUT",
+      "genes": [
+        "DUT"
+      ],
+      "copies": [
+        821066.2913
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR11398"
+      ],
+      "unquantified": []
+    }
+  ],
+  "groups_unit": "chain copies and turnovers per active site per second (PDC per assembled core)",
+  "schema": 2,
+  "projection_sha256": "603bdd6bd79bc71f3968b338a17326b7382648ffab032626345b1d4588b11f8f"
+}

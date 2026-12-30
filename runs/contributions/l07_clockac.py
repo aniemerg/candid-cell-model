@@ -72,7 +72,6 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=occupied).named("sirt1_clock_access"),
     RemodelerAccess(pool=modified).named("sirt1_clock_ac_access"),
     RemodelerAccess(pool=c.cry).named("clock_cry_access"),
-    RemodelerAccess(pool=s.sirt1).named("sirt1_free_access"),
     pt.synthesis(s.sirt1, 0.05 * U / T, source="Replace basal loss at 1 U free nuclear SIRT1."),
     pt.degradation(s.sirt1, 0.05 / T, source="Assume 20 T free lifetime, protected in eNoSC."),
 )

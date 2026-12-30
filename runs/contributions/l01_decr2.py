@@ -68,3 +68,18 @@ start: dict[Stock, Quantity] = {
     decr2: 1 * U, isomerase: 1 * U, hydratase: 1 * U, diene: 0 * U,
     trans3: 0 * U, hydroxy: 0 * U, nadph: 1 * U, nadp: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=isomerase).named("bl_l01_decr2_isomerase_access"),
+)
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_decr2 = measured_lifetime("DECR2", decr2)
+parts = life_decr2.renew(parts)
+start.update(life_decr2.start)

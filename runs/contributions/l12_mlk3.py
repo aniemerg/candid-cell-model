@@ -4,6 +4,7 @@ JNK site preferences in vitro. Use a threonine-first path that feeds
 the shared MKK4 relay. Alternative ordering remains unresolved.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l11_lzk import primed
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -40,9 +41,21 @@ active = cell.stock(cytosol, "active_mkk7", U)
 unmarked = cell.stock(cytosol, "unmarked_jnk", U)
 relay = JnkPriming(kinase=mlk3, resting=resting, active=active, unmarked=unmarked,
                    marked=primed, atp=atp_c, adp=adp_c)
-supply = synthesis(mlk3, 0 * U / T, source="Optional activated MLK3 pulse only.")
+# MAP3K11 forms a 2-chain enzyme. Mature MAP3K11 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+map3k11_assembly = homomer(
+    "MAP3K11", cytosol, mlk3, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q16584 (MAP3K11), RHEA:17989, PMID 9829970. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(map3k11_assembly.chain, 0 * U / T, source="Optional activated MLK3 pulse only.")
 loss = degradation(mlk3, 0.1 / T, source="Assume 10 T active lifetime as for LZK.")
 retire = degradation(active, 0.1 / T, source="Assume stable MKK7 input, activated lifetime as MKK4.")
 parts: tuple[Component, ...] = (relay, supply, loss, retire)
 # Supply active MLK3 and resting MKK4 for a two-branch comparison.
 start: dict[Stock, Quantity] = {mlk3: 0 * U, resting: 1 * U, active: 0 * U, unmarked: 1 * U}
+parts = (*parts, *map3k11_assembly.parts)
+start.update(map3k11_assembly.start)

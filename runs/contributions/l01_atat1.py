@@ -7,7 +7,6 @@ from cellmodel import (
     reads_amount, share,
 )
 from runs.contributions.l01_naa80 import donor, coa
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_krit1 import krit
 from runs.contributions.l12_krit_tracks import sites, LatticeRetention
 from runs.expression_inventory import cytosol
@@ -37,7 +36,13 @@ class LatticeAcetylation(Component):
     ceiling = parameter(3 / T, nonnegative=True)
     bare_access = share(bare, capacity=ceiling * bare, grant=proportional)
     modified_access = share(modified, capacity=ceiling * modified, grant=proportional)
-    mark = cycle(rate=transfer * enzyme * bare * acetyl,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ATAT1 Q5SQI0, human apparent Km 2.2 uM for acetyl-CoA, PMID 21068373, 23071314.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_atat1_acetyl = parameter(0.022 * U, within=(1e-8, 100000))
+    mark = cycle(rate=(transfer * enzyme * bare * acetyl)
+                 * apparent_atat1_acetyl / (apparent_atat1_acetyl + acetyl),
                  per_cycle=[move(1, bare, modified), move(1, acetyl, cofactor)],
                  publish_extent=True)
     damage = flow(source=bare, target=damaged, rate=breakage * bare)
@@ -57,7 +62,6 @@ parts: tuple[Component, ...] = (
     # The enzyme pool is claimed by pit recruitment (l12_ap2_atat1), TAK1
     # activation (l12b_atat1_tak1) and its own loss, with no allocation
     # policy. Add the one policy here, in the owner's file.
-    Access(pool=active).named("active_atat1_access"),
     synthesis(active, 0.05 * U / T, source="Assume effective supply supporting 1 U active ATAT1."),
     degradation(active, 0.05 / T, source="Borrow TTLL7 20 T transferase lifetime."),
 )

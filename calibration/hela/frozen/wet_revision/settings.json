@@ -1,0 +1,35 @@
+{
+  "target": "Herzog et al. 2024, Fig 1c Coulter wet mass. Repeats 7 and 8. No response values used except previously available aggregate over all 8.",
+  "calibration": "Fit equally weighted mean cumulative distribution in repeats 1\u20136 by integrated squared residual. Evaluate leaving each repeat out.",
+  "primary": "paired_events",
+  "omitted_W1_ng": {
+    "scale_only": 0.4107217721634771,
+    "extra_spread": 0.3346556379547765,
+    "paired_events": 0.3324118989777765,
+    "lognormal": 0.3355220269040635,
+    "empirical": 0.31318052932117196
+  },
+  "parameters": {
+    "scale_only": [
+      3.025779581162547
+    ],
+    "extra_spread": [
+      3.103497780836144,
+      0.26200715871203606
+    ],
+    "paired_events": [
+      2.7850181217763628,
+      0.13591960339844122
+    ],
+    "lognormal": [
+      3.0995962449115737,
+      0.3752314559083206
+    ],
+    "empirical": []
+  },
+  "meanings": "First parameter is the pre-gate singlet mean ng. Second is additional multiplicative log SD for extra_spread or the pre-gate fraction of unresolved pairs for paired_events. lognormal has a free total log SD. Empirical averages the six normalized histograms.",
+  "comparison": "Equal-repeat W1 distance (ng), KS, CV, quantiles and tails. No gating correction to source heights. Include scales and mean-conditioned forecast from first lock.",
+  "axis_sha256": "aa54c06ea3169495de80e8d1fa8ff2bf0638fc6ff4067b1c56c68d8fa522dee1",
+  "training_sha256": "5bf193ddc49f683bb95f59baaf31e905dbbd8fe803707a0462bf795beefe1d54",
+  "prediction_sha256": "c67d730050d86d0b4fc1ca25aebf421c5746064aa363debfee61dccad95fb726"
+}

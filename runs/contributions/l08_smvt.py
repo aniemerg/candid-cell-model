@@ -10,6 +10,7 @@ No assumption of direct mitochondrial cofactor salvage.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_pank2 import pantothenate
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
@@ -59,3 +60,5 @@ parts: tuple[Component, ...] = (
     degradation(carrier, 0.1 / T, source="Borrow SGLT1 surface residence of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (carrier, acid, vitamin, lipoate)}
+
+parts = (*parts, *shared_draws(acid, vitamin))

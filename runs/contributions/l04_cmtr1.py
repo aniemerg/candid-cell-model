@@ -14,6 +14,7 @@ the cohort. No ATP is required for this methyl transfer, protons buffered.
 Unconverted pulse material is retained for the observation interval.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l04_pcif1 as caps, l04_prmt5 as transfer, l07_kmt2a as donor
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -34,3 +35,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T mean lifetime as for PCIF1."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, cap0: 0 * U}
+
+
+# CMTR1 (UniProt Q8N1G2, RHEA:67020) supplies the nucleus pool read by CapOneFormation.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CMTR1", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

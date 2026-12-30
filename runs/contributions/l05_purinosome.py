@@ -98,8 +98,6 @@ class ClusteredRingFormation(RingFormation):
         "its only difference from the free-monomer route. One cluster "
         "serves as both the synthetase and the cyclase."
     )
-    amidation = parameter(2 / (U * U * U * T), nonnegative=True)
-    closure = parameter(2 / (U * U * T), nonnegative=True)
 
 
 cluster = cell.stock(cytosol, "purinosome_pfas_gart", U)
@@ -108,7 +106,8 @@ parts: tuple[Component, ...] = (
                        purine=imp).named("l05_purinosome_assembly"),
     ClusteredRingFormation(synthetase=cluster, cyclase=cluster, precursor=fgar, intermediate=fgam,
                            ring=air, gln=glutamine, glu=glutamate, atp=atp_c, adp=adp_c,
-                           pi=phosphate_c).named("l05_purinosome_ring_formation"),
+                           pi=phosphate_c,
+                           amidation=2 / (U * U * U * T), closure=2 / (U * U * T)).named("l05_purinosome_ring_formation"),
     # Each of these now has a second draw: the enzymes are clustered as
     # well as retired, FGAR is amidated by both routes, FGAM is closed
     # by both, and the cluster is dispersed as well as working. One

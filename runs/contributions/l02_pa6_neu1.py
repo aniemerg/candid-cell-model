@@ -62,3 +62,10 @@ parts: tuple[Component, ...] = (
                     sugar=sugar).named("glb1_pa6"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_neu1 = measured_lifetime("NEU1", free)
+parts = life_neu1.renew(parts)
+start.update(life_neu1.start)

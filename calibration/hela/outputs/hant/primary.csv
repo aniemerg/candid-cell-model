@@ -1,0 +1,15 @@
+scenario,panel,medium,culture_h,drug,adaptation_h,exposure_min,activity,prediction,observation,difference,anchor,use
+responsive,3a,CTRL,24,none,,,,1.941158602,3.271271271,-1.330112669,0,1
+responsive,3b,CTRL,24,none,,,,1,1,0,1,0
+responsive,3a,CTRL,48,none,,,,3.768441417,9.128128128,-5.359686711,0,1
+responsive,3b,CTRL,48,none,,,,0.9974625591,0.7937937938,0.2036687653,0,1
+responsive,3a,GLN,24,none,,,,0.8975187626,1.762762763,-0.8652440002,0,1
+responsive,3b,GLN,24,none,,,,0.01984980659,0.2082082082,-0.1883584016,0,1
+responsive,3a,GLN,48,none,,,,0.7353775108,0.9329329329,-0.1975554221,0,1
+responsive,3b,GLN,48,none,,,,1.855055403e-07,0,1.855055403e-07,0,0
+responsive,3d,CTRL,24,DMSO,24,30,0,1,1,0,1,0
+responsive,3d,CTRL,24,oligomycin 1 uM,24,30,0,0.3827755286,1.278537612,-0.8957620832,0,1
+responsive,3d,CTRL,24,oligomycin 2.5 uM,24,30,0,0.3827755286,0.7995791689,-0.4168036403,0,1
+responsive,3d,GLN,24,DMSO,24,30,0,0.2354361469,0.7417148869,-0.50627874,0,1
+responsive,3d,GLN,24,oligomycin 1 uM,24,30,0,4.278363867e-05,0.05576012625,-0.05571734261,0,1
+responsive,3d,GLN,24,oligomycin 2.5 uM,24,30,0,4.278363867e-05,0.04234613361,-0.04230334998,0,1

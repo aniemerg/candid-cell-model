@@ -51,7 +51,7 @@ class MembraneScaffold(Component):
     source = (
         "PMID 21498506 for the membrane requirement and for AXIN "
         "stabilization; no association constant or rate is reported. "
-        "Borrow the l06_amer1 values unchanged: 1/(U U T) capture with a "
+        "Use 1/(U T) capture of AXIN and scaffold with a "
         "1 U half response on accessible PI(4,5)P2, and 0.5/T release, "
         "which is also the escape rate of the receptor complex. On those "
         "numbers the scaffold protects AXIN only while it is occupied, so "
@@ -67,7 +67,7 @@ class MembraneScaffold(Component):
     bound: Stock = reads_amount(U)
     receptor: Stock = reads_amount(U)
     docked: Stock = reads_amount(U)
-    capture = parameter(1 / (U * U * T), nonnegative=True)
+    capture = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     docking = parameter(1 / (U * T), nonnegative=True)
     recruit = cycle(rate=capture * scaffold * axin * lipid / (1 * U + lipid),

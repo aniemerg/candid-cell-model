@@ -4,6 +4,7 @@ competing with IP6K1/2. Conserve inositol rings and adenylates, adding
 one terminal phosphate per turn. No inference of relative expression.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_nudt4 import ip6, ip7
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -41,3 +42,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow IP6K2 illustrative 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# IP6K3 (UniProt Q96PC2, RHEA:12793) supplies the cytosol pool read by ThirdInsP6Kinase.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "IP6K3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

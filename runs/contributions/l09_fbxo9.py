@@ -37,7 +37,7 @@ parts: tuple[Component, ...] = (
     Delivery(extracted=tagged, available=free, occupied=busy).named("deliver_pparg2"),
     Process(bound=busy, free=free, products=products).named("process_pparg2"),
     *(Access(pool=s).named("fbxo9_" + key + "_access") for s, key in (
-        (active, "promoter"), (mobile, "mobile"), (held, "bound"), (ligase, "assembled"), (adaptor, "free"),
+        (mobile, "mobile"), (held, "bound"), (ligase, "assembled"), (adaptor, "free"),
     )),
     synthesis(adaptor, 0 * U / T, source="Conditional adipocyte FBXO9 pulse."),
     degradation(adaptor, 0.1 / T, source="Borrow free F-box receptor 10 T lifetime."),

@@ -4,6 +4,7 @@ No charged tRNA participates, and the Se ledger carries no chemical form.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l11_lat2 import alanine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,3 +38,19 @@ supply = synthesis(active, 0.05 * U / T, source="Illustrative balanced holoenzym
 loss = degradation(active, 0.05 / T, source="Assume 20 T active lifetime.")
 parts: tuple[Component, ...] = (recovery, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, free: 0 * U, unassigned: 0 * U}
+
+
+# Human SCLY, UniProtKB 2026_04 Q96I15. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q96I15, RHEA:11632, inferred by similarity.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+scly_assembly, expression_birth = assemble_supply(
+    parts, "SCLY", active, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="SCLY precursor loss is illustrative. UniProtKB Q96I15 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

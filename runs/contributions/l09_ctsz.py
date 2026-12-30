@@ -61,3 +61,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 0 * U, intact: 0 * U, first: 0 * U, second: 0 * U, residues: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ctsz = measured_lifetime("CTSZ", active)
+parts = life_ctsz.renew(parts)
+start.update(life_ctsz.start)

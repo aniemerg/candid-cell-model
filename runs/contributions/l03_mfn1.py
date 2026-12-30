@@ -53,3 +53,10 @@ parts: tuple[Component, ...] = (
 # At fixed MFN2 input vary MFN1. Count two copies in homotypic
 # contacts and one per mixed contact when comparing tag availability.
 start: dict[Stock, Quantity] = {active: 1 * U, paired: 0 * U, mixed: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_mfn1 = measured_lifetime("MFN1", active)
+parts = life_mfn1.renew(parts)
+start.update(life_mfn1.start)

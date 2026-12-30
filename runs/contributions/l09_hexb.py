@@ -7,6 +7,7 @@ Assume pseudo-first-order export with unsaturated transport and no return.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_zinc import lysosome
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -75,3 +76,5 @@ start: dict[Stock, Quantity] = {
     dimer: 1 * U, kinase: 1 * U, glycan: 0 * U, remainder: 0 * U,
     lumen: 0 * U, sugar: 0 * U, phosphate: 0 * U,
 }
+
+parts = (*parts, *shared_draws(lumen))

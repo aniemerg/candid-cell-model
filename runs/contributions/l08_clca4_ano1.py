@@ -30,6 +30,7 @@ the same cytosolic chloride all see it.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l06_slc6a14 import chloride_in
 from runs.contributions.l08_ano1 import ThyroidHalides, active
@@ -98,3 +99,5 @@ parts: tuple[Component, ...] = (
 # chloride and iodide against the pendrin exchange extent. Implemented
 # without execution; no run has exercised this.
 start: dict[Stock, Quantity] = {regulator: 0 * U, held: 0 * U, protected: 0 * U}
+
+parts = (*parts, *shared_draws(regulator))

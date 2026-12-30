@@ -1,0 +1,63 @@
+{
+  "target": "Pichon et al. 2016, Fig 5D endogenous HeLa POLR2A. Measurement same as Fig 3F.",
+  "primary": "optical_offset",
+  "models": [
+    {
+      "model": "optical_offset",
+      "speed_aa_s": 15.278982106476095,
+      "residual": 0.5144720847933427,
+      "plateau": 1.0,
+      "exchange_half_s": null,
+      "last_fit_second": 372.5,
+      "n": 131,
+      "bias": 0.014888825959814176,
+      "mae": 0.03538872110378321,
+      "rmse": 0.04354464544684246,
+      "worst": 0.11399999999999999
+    },
+    {
+      "model": "limited_plateau",
+      "speed_aa_s": 19.866907152039676,
+      "residual": 0.4818559373587326,
+      "plateau": 0.9338098366445954,
+      "exchange_half_s": null,
+      "last_fit_second": 372.5,
+      "n": 131,
+      "bias": 7.492301944250725e-12,
+      "mae": 0.02164105183536589,
+      "rmse": 0.025922884340662426,
+      "worst": 0.06366763163539135
+    },
+    {
+      "model": "exchange_300s",
+      "speed_aa_s": 12.004180021299094,
+      "residual": 0.47657615474253723,
+      "plateau": 1.0,
+      "exchange_half_s": 300.0,
+      "last_fit_second": 372.5,
+      "n": 131,
+      "bias": 0.004304733051431201,
+      "mae": 0.02807195747890279,
+      "rmse": 0.034318150114682526,
+      "worst": 0.09625158424847446
+    },
+    {
+      "model": "exchange_600s",
+      "speed_aa_s": 13.797008540236629,
+      "residual": 0.4942446345089777,
+      "plateau": 1.0,
+      "exchange_half_s": 600.0,
+      "last_fit_second": 372.5,
+      "n": 131,
+      "bias": 0.010269888522344811,
+      "mae": 0.03145204810408423,
+      "rmse": 0.0392179528542583,
+      "worst": 0.1108638828504046
+    }
+  ],
+  "metrics": "Compare full prediction and dark fraction anchored to first eligible point against other speeds. MAE at >=15s, exclude anchor when used. Equal samples. Plotted means, heavily correlated. No independent-cell standard errors.",
+  "explanation": "Hold unit plateau and v constant in primary. Fit nonzero y-intercept to Ki67 15.4\u2013372.5 s. Alternatives allow an empirical plateau or exchange. Do not transfer the reporter speed to bulk translation as a measurement.",
+  "exposure": "Ki67 reporter rate of 18 aa/s reported by authors seen after Fig 3F lock. Fig 5D numerical recovery not used. No certainty of blind qualitative transfer.",
+  "source": "87a161174366e8862497d79af0927cdf91b1222181512631e75804173b6d5b47",
+  "prediction_sha256": "42dde54745d060b91a3262598bcc2d609ccc1af2b164f9e8a1ae1dd1bf0814bc"
+}

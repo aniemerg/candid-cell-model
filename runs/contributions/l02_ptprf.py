@@ -37,3 +37,10 @@ supply = synthesis(lar, 0 * U / T, source="No continuing delivery in this option
 loss = degradation(lar, 0.1 / T, source="Assume surface activity persists for 10 T on average.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {lar: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ptprf = measured_lifetime("PTPRF", lar)
+parts = life_ptprf.renew(parts)
+start.update(life_ptprf.start)

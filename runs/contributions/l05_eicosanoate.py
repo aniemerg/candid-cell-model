@@ -35,3 +35,11 @@ parts: tuple[Component, ...] = (
                           atp=ligase.atp_c, amp=ligase.amp, ppi=ligase.ppi),
 )
 start: dict[Stock, Quantity] = {held: 0 * U, acid: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=acid).named("bl_l05_eicosanoate_acid_access"),
+)

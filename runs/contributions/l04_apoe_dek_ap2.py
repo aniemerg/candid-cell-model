@@ -56,6 +56,7 @@ from runs.contributions.l08_ldlr import surface
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
+from runs.protein_turnover import degradation
 
 
 class ApoeSite(PromoterBinding):
@@ -113,6 +114,10 @@ parts: tuple[Component, ...] = (
                available=occupied, message=message).named("l04_apoe_dek_ap2_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04_apoe_decay"),
     *_route,
+    Access(pool=secreted).named("apoe_secreted_access"),
+    degradation(secreted, 0.05 / T,
+                source="Assume 20 T effective clearance of free extracellular APOE, "
+                       "lumping diffusion from the pericellular space."),
     RemnantEnrichment(reader=secreted, free=outside, bound=enriched).named("l04_apoe_remnant_enrichment"),
     EnrichedCapture(enriched=enriched, receptor=surface,
                     complex_=remnant.bound).named("l04_apoe_enriched_remnant_capture"),

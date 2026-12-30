@@ -6,6 +6,7 @@ The downstream l12_dnajc7 pass retains the effective HSP90 ATP cost
 and implicit p23 maturation. Keep the reserved response element.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l12_dnajc7 import early, late, hspa8, empty, atp_c, adp_c, phosphate_c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -63,3 +64,30 @@ parts: tuple[Component, ...] = (
 # Compare cortisol capture and CDK4 release at fixed DNAJC7. Count
 # two HSP90AA1 per scaffold and loaded, two HSPA8 and ADP per loaded.
 start: dict[Stock, Quantity] = {hop: 0 * U, scaffold: 0 * U, loaded: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_stip1 = measured_lifetime("STIP1", hop)
+parts = life_stip1.renew(parts)
+start.update(life_stip1.start)
+
+
+# Human STIP1 (UniProtKB P31948, GO:0005829 cytosol, TAS) supplies HopReload.
+# Human HOP (STIP1) bridges HSP70 and HSP90 in chaperone assemblies. Consider free cytosolic
+# HOP before participation in a loading complex. DOI 10.1038/s41586-021-04252-1.
+# Supply one available HOP chain, leaving HSP70 and HSP90 as distinct partners. Assume one
+# cytosolic maturation delay before use.
+# Supply the lifetime owner's arrival pool. Its renewal still chooses any early loss and
+# stabilization.
+# Human Protein Atlas hepatocytes, ENSG00000168439, 33.3 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 543/400 T from the UniProt chain length. Select STIP1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "STIP1", life_stip1.arrival, location="cytosol", route="fold",
+    resident=True, residues=543, ncpm=33.3, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

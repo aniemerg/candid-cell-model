@@ -60,7 +60,7 @@ route = CyclinAPulse(outer=cyclin, inner=inner, enzyme=active, inhibitor=free,
 parts: tuple[Component, ...] = (
     route, CyclinAAssembly(kinase=cdk2, cyclin=inner, active=active),
     *(Access(pool=x).named("ccna2_" + label + "_access") for x, label in (
-        (cyclin, "outer"), (inner, "inner"), (active, "cdk2"), (held, "p27"),
+        (inner, "inner"), (active, "cdk2"), (held, "p27"),
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (inner, active, held)}

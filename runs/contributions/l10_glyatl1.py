@@ -8,7 +8,8 @@ from runs.contributions.l03_gls import glutamine
 from runs.contributions.l03_pdk4 import coa
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GlutamineAcylation(Component):
@@ -34,9 +35,20 @@ active = cell.stock(matrix, "active_glyatl1", U)
 donor = cell.stock(matrix, "phenylacetyl_coa", U)
 product = cell.stock(matrix, "phenylacetylglutamine", U)
 route = GlutamineAcylation(enzyme=active, donor=donor, acceptor=glutamine, product=product, free=coa)
+# GLYATL1 (UniProt Q969I3, RHEA:18469) supplies the matrix pool read by GlutamineAcylation.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "GLYATL1", active, 0 * U / T,
+    source='Optional hepatic mitochondrial activity cohort.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional hepatic mitochondrial activity cohort."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow illustrative matrix GLUD1 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, donor: 0 * U, product: 0 * U}
+start.update(expression_birth.start)

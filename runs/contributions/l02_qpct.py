@@ -50,3 +50,11 @@ start: dict[Stock, Quantity] = {
     enzyme: 1 * U, precursor: 0 * U, loaded: 0 * U, outbound: 0 * U,
     arrived: 0 * U, substrate: 0 * U, product: 0 * U, ammonium: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=substrate).named("bl_l02_qpct_substrate_access"),
+)

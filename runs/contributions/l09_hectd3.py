@@ -7,6 +7,7 @@ client ledger, without inferring release of free Ub at delivery.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l08_pex5l_tag import e2
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_per2 import E2Exchange
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
     degradation(idle, 0.1 / T, source="Assume 10 T idle lifetime with loaded enzyme protected."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (idle, loaded, *stages, busy, products)}
+
+
+# HECTD3 (UniProt Q5T447, GO:0004842) supplies the cytosol pool read by HectLoading.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "HECTD3", idle, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

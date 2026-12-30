@@ -6,7 +6,6 @@ able to exchange with the apical pool. Keep FLNB and FLNC separate.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
 from runs.contributions.l01_migfilin import filamin
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_cplane import mobile, basal
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -40,7 +39,6 @@ class ApicalPositioning(Component):
 apical = cell.stock(cytosol, "apical_meckelin", U)
 bound = cell.stock(cytosol, "apical_meckelin_flna", U)
 parts: tuple[Component, ...] = (
-    Access(pool=filamin).named("shared_filamin_a_access"),
     ApicalPositioning(apical=apical, linker=filamin, bound=bound, tracks=filament,
                       mobile=mobile, basal=basal),
 )

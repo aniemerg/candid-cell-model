@@ -29,8 +29,14 @@ class LHydroxyglutarateRecovery(Component):
     oxidized: Stock = reads_amount(U)
     reduced: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # L2HGDH Q9H9P8, human apparent Km 800 uM for L-2-hydroxyglutarate, PMID 16005139.
+    # Assume 1000 micromolar per U for l_2_hydroxyglutarate. Retain the original low-substrate slope.
+    apparent_l2hgdh_hydroxyacid = parameter(0.8 * U, within=(1e-8, 100000))
     recover = cycle(
-        rate=activity * active * hydroxyacid * oxidized,
+        rate=(activity * active * hydroxyacid * oxidized)
+                 * apparent_l2hgdh_hydroxyacid / (apparent_l2hgdh_hydroxyacid + hydroxyacid),
         per_cycle=[spend(1, hydroxyacid), spend(1, oxidized),
                    form(1, ketoacid), form(1, reduced)],
         publish_extent=True,
@@ -43,8 +49,17 @@ recovery = LHydroxyglutarateRecovery(
     active=active, hydroxyacid=substrate, ketoacid=alpha_ketoglutarate,
     oxidized=ubiquinone, reduced=ubiquinol,
 )
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced holoenzyme arrival at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assume slow loss over a 20 T mean lifetime.")
+# Newly supplied L2HGDH must acquire FAD before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_l2hgdh
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as l2hgdh_location
+from runs.nuclear_inventory import cell as l2hgdh_inventory
+from runs.contributions.l09_turnover import Access as l2hgdh_access
+l2hgdh_unloaded = l2hgdh_inventory.stock(l2hgdh_location, "l2hgdh_unloaded", U)
+l2hgdh_retirement = 0.05 / T
+
+supply = synthesis(l2hgdh_unloaded, 0.05 * U / T, source="Assume balanced holoenzyme arrival at 1 U.")
+loss = degradation(l2hgdh_unloaded, l2hgdh_retirement, source="Assume slow loss over a 20 T mean lifetime.")
 # Matrix L-2-hydroxyglutarate is drawn by this repair and by the exit of
 # l03_l2hg_exchange.
 parts: tuple[Component, ...] = (
@@ -54,3 +69,8 @@ parts: tuple[Component, ...] = (
 # Compare a 1 U pulse against no added hydroxyacid at fixed TMLHE substrate.
 # recover.extent counts gross recovery even as hydroxylation spends it.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
+start[l2hgdh_unloaded] = 0 * U
+parts = (*parts,
+    l2hgdh_access(pool=l2hgdh_unloaded).named("bl_l2hgdh_unloaded_access"),
+    l2hgdh_access(pool=active).named("bl_l2hgdh_competent_access"),
+)

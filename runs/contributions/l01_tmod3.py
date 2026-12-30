@@ -4,6 +4,7 @@ three per capped patch and one shared end per cap across isoforms.
 Assume mutually exclusive binding and no monomer transfer to ends.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l01_tmod2 import PointedEndCap, filament, opportunities
 from runs.contributions.l09_turnover import Access
@@ -34,3 +35,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Match TMOD1 free lifetime. No hour conversion."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, pair: 0 * U, capped: 0 * U}
+
+
+# TMOD3 (UniProt Q9NYL9, GO:0098641) supplies the cytosol pool read by Tmod3Cap.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TMOD3", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -4,6 +4,7 @@ and one DNAJC13 per new complex, adding one nexin dimer in the bridge.
 Transfer that dimer to the existing motor-loading carrier on handoff.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_dctn1 import nexin, carrier, held
 from runs.contributions.l12_washc2a import exposed
@@ -57,3 +58,14 @@ parts: tuple[Component, ...] = (
                 "79.095/73.047 h (PMID 29449567 Data 2 row 1277) cannot set T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, docked, bridge)}
+
+
+# DNAJC13 (UniProt O75165, GO:0071203) supplies the cytosol pool read by WashCoordination.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DNAJC13", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

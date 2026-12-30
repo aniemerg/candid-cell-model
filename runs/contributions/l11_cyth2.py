@@ -6,6 +6,7 @@ in both ARF1 and CYTH2 totals and count its guanine as bound. Only
 exchange moves guanine across the free/bound boundary here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l11_arf1 import active, inactive
@@ -49,3 +50,14 @@ supply = synthesis(free, 0 * U / T, source="Optional CYTH2 pulse with no further
 loss = degradation(free, 0.1 / T, source="Assume 10 T free lifetime and protection when bound.")
 parts: tuple[Component, ...] = (Access(pool=free).named("cyth2_recruitment_or_loss"), route, supply, loss)
 start: dict[Stock, Quantity] = {free: 0 * U, docked: 0 * U}
+
+
+# CYTH2 (UniProt Q99418, GO:0005085) supplies the cytosol pool read by ArnoExchange.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CYTH2", free, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

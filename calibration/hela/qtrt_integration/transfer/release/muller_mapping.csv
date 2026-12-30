@@ -1,0 +1,5 @@
+utr_id,gene_id,source_gene_name,resolved_gene,mapping_status
+uc002mpr.3_utr3_9_0_chr19_10823947_f,gene35448,QTRT1,QTRT1,unique
+uc003eay.4_utr3_9_0_chr3_113804752_f,gene8084,QTRT2,QTRT2,unique
+uc003eba.3_utr3_2_0_chr3_113795806_f,gene8084,QTRT2,QTRT2,unique
+uc010dxk.2_utr3_0_0_chr19_10823794_f,gene35448,QTRT1,QTRT1,unique

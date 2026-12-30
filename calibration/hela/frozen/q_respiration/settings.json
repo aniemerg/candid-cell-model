@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "role": "Conditional quantitative transfer to Fig 3C,D,E. Fig 1C, E\u2013J known. Title, methods and Fig 3 caption disclose direction of some effects. No Fig 3 amplitudes used.",
+  "primary": "coupled",
+  "control": "neutral",
+  "original": "original",
+  "design": "48 h \u00b11 \u00b5M q, added daily. Use the Fig 1 counting protocol as primary. For C,D,E, wash intact cells into no glucose, pyruvate or glutamine, wait five min then inhibit ATP synthase for five min. MiR05 composition otherwise unmodeled. Unknown harvest selection, equilibration time, altered density, residual medium, nonmitochondrial O2 or activity of other fuels. Retain q and assume negligible impact of geometry in this brief interval. Fed and timing scenarios.",
+  "score": "Compare C and D as pmol O2 per s per million and no q / q ratios. Treat E as derived, D/C leak fraction secondary, report opposite or zero changes. No targeted uncoupling or ETC complex assay in this version.",
+  "reserve": "Keep K,L,M held after C,D,E. M CellTiter-Glo relative whole-well ATP, per-cell and protein normalization as sensitivities. K ATP/O per atom conditional on the effective yield carrying from intact cells to the permeabilized substrate pulse. No kinetic L prediction for permeabilized cells.",
+  "prediction_sha256": "d57111c98ba2cd4e72ae0ee60d877c17dc17ca76060d4f40eb356725f990a927"
+}

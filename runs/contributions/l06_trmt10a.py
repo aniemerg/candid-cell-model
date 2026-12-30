@@ -7,7 +7,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l05_pus7 import folded
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GuanosineNine(Component):
@@ -39,9 +40,19 @@ class GuanosineNine(Component):
 active = cell.stock(nucleus, "active_trmt10a", U)
 early = cell.stock(nucleus, "gln_trna_before_g9_processing", U)
 bound = cell.stock(nucleus, "trmt10a_bound_gln_trna", U)
+# TRMT10A (UniProt Q8TBZ6, RHEA:43156) supplies the nucleus pool read by GuanosineNine.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "TRMT10A", active, 0.1 * U / T,
+    source='Assume balanced import at 1 U free enzyme.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     GuanosineNine(enzyme=active, early=early, occupied=bound, donor=sam, spent=sah, mature=folded),
-    synthesis(active, 0.1 * U / T, source="Assume balanced import at 1 U free enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow PUS7 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, early: 0 * U, bound: 0 * U}
+start.update(expression_birth.start)

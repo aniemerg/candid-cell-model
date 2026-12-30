@@ -47,12 +47,21 @@ ready, sulfenic, damaged, repaired, reduced, oxidized, dimer = (
         "txn2_dithiol", "txn2_disulfide", "active_txnrd2_dimer",
     )
 )
+# Newly supplied MSRB2 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_msrb2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as msrb2_location
+from runs.nuclear_inventory import cell as msrb2_inventory
+from runs.contributions.l09_turnover import Access as msrb2_access
+msrb2_unloaded = msrb2_inventory.stock(msrb2_location, "msrb2_unloaded", U)
+msrb2_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     MatrixRepair(ready=ready, sulfenic=sulfenic, damaged=damaged, repaired=repaired,
                  donor=reduced, disulfide=oxidized).named("msrb2_matrixrepair"),
     MatrixReduction(enzyme=dimer, oxidized=oxidized, reduced=reduced, nadph=nadph, nadp=nadp),
-    synthesis(ready, 0.1 * U / T, source="Assume unit free steady MSRB2 after import."),
-    degradation(ready, 0.1 / T, source="Borrow MSRA lifetime of 10 T."),
+    synthesis(msrb2_unloaded, 0.1 * U / T, source="Assume unit free steady MSRB2 after import."),
+    degradation(msrb2_unloaded, msrb2_retirement, source="Borrow MSRA lifetime of 10 T."),
     synthesis(dimer, 0.05 * U / T, source="Assume 0.5 U assembled TXNRD2 at steady state."),
     degradation(dimer, 0.1 / T, source="Borrow TXNRD1 lifetime of 10 T."),
 )
@@ -60,3 +69,7 @@ start: dict[Stock, Quantity] = {
     ready: 1 * U, sulfenic: 0 * U, damaged: 0 * U, repaired: 0 * U,
     reduced: 1 * U, oxidized: 0 * U, dimer: 0.5 * U,
 }
+start[msrb2_unloaded] = 0 * U
+parts = (*parts,
+    msrb2_access(pool=msrb2_unloaded).named("bl_msrb2_unloaded_access"),
+)

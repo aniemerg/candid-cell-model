@@ -6,6 +6,7 @@ neutral comparison without inferring substrate specificity.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l03_bcat2 import valine
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l03_yars2 import TyrosineLoading, factor
@@ -37,3 +38,15 @@ parts: tuple[Component, ...] = (
 # At fixed valine import vary VARS2. Each charged or held Val
 # diverts one valine from BCAT2 and accounts for one AMP and PPi.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 1 * U, charged: 0 * U, held: 0 * U}
+
+
+# VARS2 (UniProt Q5ST30, RHEA:10704) supplies the matrix pool read by TyrosineLoading.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "VARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

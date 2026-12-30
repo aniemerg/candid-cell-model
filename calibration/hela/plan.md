@@ -1,0 +1,24 @@
+# How the HeLa model will be judged
+
+Starting point: SC03 at `4b6090449f1890e5ea88120baef92a922bc43df0` and the completed [first experiment](https://doi.org/10.1261/rna.075556.120) on a free-queuine pulse. The old 10 nM Asn challenge is spent. This branch keeps growing, asynchronous HeLa cells as the reference and names each different strain, medium and perturbation. A measurement in a different preparation is a transfer, even within HeLa.
+
+## Before opening the numerical challenges
+
+| Observable | Development evidence | Withheld numerical comparison |
+|---|---|---|
+| Copies of a protein per cell | [Dolgalev et al. Table S3](https://doi.org/10.3390/ijms24032081), HeLa, raw columns NA11, WI12, KU14, HE15, IT16 | BJ17 and MO21, reported separately. Table S1 study totals and overlap and the earlier pilot's few consensus estimates are known. Ignore the consensus column. |
+| Decay and replacement | [Boisvert et al.](https://doi.org/10.1074/mcp.M111.011429) with study growth distinguished from biochemical loss | [Independent six-plex data](https://pmc.ncbi.nlm.nih.gov/articles/PMC3650664/), Table S4. Compare only compatible rate definitions, recording omissions. |
+| q incorporation | [Zhang et al. Fig S2B,D](https://doi.org/10.1261/rna.075556.120), both doses and all species available for development | Leave complete trajectories out for retrospective comparisons. Never treat the old Asn result as a fresh prediction. |
+| q and Q transport | [Burtnyak et al. Fig 4 and S9](https://doi.org/10.1073/pnas.2425364122), q and Q kinetics measured in different genotypes | Fig S10, Q condition at 48 h. Summary seen incidentally by a data extractor, so exploratory. |
+| Nucleoside salvage | Uptake of **Q** and the biochemical QMP → **q** reaction. Free **q** bypasses QNG1. | [Hung et al. Fig 4I](https://doi.org/10.1093/nar/gkac1231), cytosolic Q-5′MP after 24 h at 250 nM extracellular Q in QNG1-deficient HeLa. Known direction, reserve the magnitude. |
+| Energy and carbon | Glucose rates, neutral-medium lactate and respiration. Resolve O atoms vs O₂, protein vs cells, culture vs assay. | [Mulukutla et al. Fig 3B](https://doi.org/10.1371/journal.pone.0098756.g003), HeLa lactate conditional on glucose and history. Reserve the numerical series. Acidosis in [PMC5130031](https://pmc.ncbi.nlm.nih.gov/articles/PMC5130031/) is exploratory because a data extractor encountered the text. |
+
+Freeze the model version, parameters, scenario assumptions and numerical predictions before reading the corresponding held values. Report any unavoidable earlier exposure. After a result changes the model, call that condition development and preserve the earlier forecast. Exclude an incompatible endpoint with its specific reason. Record limits and censored values as such. No zero imputation.
+
+## Scoring rules
+
+* Keep units, denominators, source and independent experimental context attached to each target. Distinguish initialization, fixed input, calibration, transfer and prediction. Never credit an initialized value, fitted normalization, conservation identity or derived duplicate as prediction.
+* Give every compared model the same rows. Report the number measured, eligible and predicted, exclusions and non-crossings. For positive values use signed log₂(predicted/observed), median absolute log₂ error, fraction within twofold, and rank association where meaningful. Report raw protein scale separately from within-study composition on matched proteins. Use between-study variation to judge improvement. No pooled significance over proteins from the same experiment.
+* Compare proteomic estimates with a typical protein, raw copy median and a study-normalized estimate. Choose among the latter using whole-study leave-out on development columns. The primary estimate requires at least two development detections. Keep other counts for coverage. Report all compatible proteins and the conservatively mapped SC03 subset separately. A name match is a candidate for a total abundance constraint. The actual complex, fraction active and free pools require explicit decisions.
+* For fractions, use post-initial absolute error, signed residuals and time to first 50% crossing against both the sampled bracket and its linear interpolation. Give each dose × species curve equal weight. Include simple empirical alternatives. For concentrations, per-cell stocks and rates retain original-unit errors as well as fold errors where possible, including separate signs and absolute errors around zero. Separate assay uncertainty, digitization resolution, transfer assumptions and solver error.
+* Use balances, positivity, activity-off scenarios and step or tolerance refinement to judge the calculation. Show whether a change survives plausible volume, growth and abundance variation. Count each measured process once. Do not sum thousands of protein estimates and a few functional trajectories into one percentage of a human cell.

@@ -17,7 +17,8 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SmallSubunitInitiation(Component):
@@ -68,6 +69,18 @@ joined = cell.stock(matrix, "mtif3_mtif2_gtp_fmet_mrna_55s", U)
 # Mathieson PMID 29449567 Data 2 row 6010 nondividing hepatocyte
 # mean 47.14 and 47.747 h. Map locally at 10 min/T to free factor.
 loss = 0.693147 / (47.4435 * 6 * T)
+# MTIF3 (UniProt Q9H2K0, GO:0043024) supplies the matrix pool read by
+# SmallSubunitInitiation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "MTIF3", active, 0 * U / T,
+    source='Optional mtIF3 cohort.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     SmallSubunitInitiation(ssu=small, lsu=mature_large, third=active, second=mtif2, primed=primed,
                            loaded=loaded, mrna=message, initiator=second, ready=waiting, joined=joined,
@@ -76,10 +89,11 @@ parts: tuple[Component, ...] = (
     Access(pool=active).named("mtif3_access"),
     Access(pool=message).named("terminal_arg_message_access"),
     Access(pool=second).named("fmet_f5c_access"),
-    synthesis(active, 0 * U / T, source="Optional mtIF3 cohort."),
+    *expression_birth.parts,
     degradation(active, loss, source="MTIF3 hepatocyte half-life proxy above."),
 )
 # Limit 39S at fixed mtIF3. Each loaded 28S withholds one mtIF2,
 # message and initiator from monosome loading. Both initiation
 # factors remain occupied until the post-joining release step.
 start: dict[Stock, Quantity] = {active: 0 * U, primed: 0 * U, loaded: 0 * U, joined: 0 * U}
+start.update(expression_birth.start)

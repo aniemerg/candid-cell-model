@@ -1,0 +1,382 @@
+{
+  "role": "Conditional comparisons after opening all source tables. Development selection and laboratory conditions differ across studies. Whole chain abundance and mRNA copy assays refer to named cell stocks, not the bulk complement, an enzyme fraction or a single organelle by default.",
+  "setup": "Buffered 10 mM glucose, 2 mM Gln, initial 10 nM q, reference inoculum. Responsive program after 24 h, 36 explicit gene products. Effective label losses use the simulated growth rate. MitoCoP uses intrinsic rates only.",
+  "mapping": "Require a scored accession or unique gene symbol in the original assay-specific mappings. Missing rates stay missing. Only seven of the nine matched MitoCoP entries supply named mitochondrial processes. QTRT1/2 remain cytosolic and unchanged. The separate named-protein comparison of a uniform scale includes them for diagnostic purposes only.",
+  "membership": {
+    "QTRT1": {
+      "accession": "Q9BXR0",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "mito"
+      ]
+    },
+    "QTRT2": {
+      "accession": "Q9H974",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "mito"
+      ]
+    },
+    "QNG1": {
+      "accession": "Q5T6V5",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM"
+      ]
+    },
+    "QTMAN": {
+      "accession": "Q4AE62",
+      "mitochondrial": false,
+      "scored": [
+        "TPM"
+      ]
+    },
+    "QTGAL": {
+      "accession": "Q67FW5",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "TPM"
+      ]
+    },
+    "SLC35F2": {
+      "accession": "Q8IXU6",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "SLC2A1": {
+      "accession": "P11166",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "LDHA": {
+      "accession": "P00338",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "spots"
+      ]
+    },
+    "HK1": {
+      "accession": "P19367",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "HK2": {
+      "accession": "P52789",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "PFKP": {
+      "accession": "Q01813",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "spots",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "PKM": {
+      "accession": "P14618",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "sixplex"
+      ]
+    },
+    "LDHB": {
+      "accession": "P07195",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "spots",
+        "sixplex"
+      ]
+    },
+    "GAPDH": {
+      "accession": "P04406",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "sixplex"
+      ]
+    },
+    "PGK1": {
+      "accession": "P00558",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "TPM",
+        "spots"
+      ]
+    },
+    "SLC16A1": {
+      "accession": "P53985",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "SLC16A3": {
+      "accession": "O15427",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "spots",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "BSG": {
+      "accession": "P35613",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM"
+      ]
+    },
+    "MDH1": {
+      "accession": "P40925",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "TPM"
+      ]
+    },
+    "MDH2": {
+      "accession": "P40926",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "mito",
+        "delivered"
+      ]
+    },
+    "GOT1": {
+      "accession": "P17174",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "GOT2": {
+      "accession": "P00505",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex",
+        "mito",
+        "delivered"
+      ]
+    },
+    "SLC25A11": {
+      "accession": "Q02978",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "TPM",
+        "RNA",
+        "mito",
+        "delivered"
+      ]
+    },
+    "SLC25A13": {
+      "accession": "Q9UJS0",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "SLC25A12": {
+      "accession": "O75746",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "mito",
+        "delivered"
+      ]
+    },
+    "PYGL": {
+      "accession": "P06737",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "GYS1": {
+      "accession": "P13807",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "GYG1": {
+      "accession": "P46976",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "SLC38A1": {
+      "accession": "Q9H2H9",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "SLC38A2": {
+      "accession": "Q96QD8",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA"
+      ]
+    },
+    "SLC1A5": {
+      "accession": "Q15758",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "GLS": {
+      "accession": "O94925",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "spots",
+        "RNA",
+        "sixplex",
+        "mito",
+        "delivered"
+      ]
+    },
+    "GLUD1": {
+      "accession": "P00367",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "mito",
+        "delivered"
+      ]
+    },
+    "SLC25A5": {
+      "accession": "P05141",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "mito",
+        "delivered"
+      ]
+    },
+    "ATP5F1A": {
+      "accession": "P25705",
+      "mitochondrial": true,
+      "scored": [
+        "BJ17",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    },
+    "AK1": {
+      "accession": "P00568",
+      "mitochondrial": false,
+      "scored": [
+        "BJ17",
+        "MO21",
+        "TPM",
+        "RNA",
+        "sixplex"
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@ and TIMM8A-only joining and do not substitute TIMM8B for TIMM8A
 during carrier import. Matrix only indexes the IMS interface.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l02_timm13 import held, competent, free, second
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -52,3 +53,5 @@ parts: tuple[Component, ...] = (
 # Reserve three distinct TIMM13 per additional complex. Loaded counts
 # one COX2 and two Cu. Free plus loaded TIMM8B complexes conserved.
 start: dict[Stock, Quantity] = {available: 0 * U, loaded: 0 * U}
+
+parts = (*parts, *shared_draws(available))

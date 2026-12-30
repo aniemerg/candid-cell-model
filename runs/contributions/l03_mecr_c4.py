@@ -32,7 +32,8 @@ condensation step: read the C4 condensation as an upper bound.
 Carriers are conserved: each round consumes one loaded and one
 malonyl carrier and returns one free one. Implemented, not executed.
 """
-from cellmodel import Component, Quantity, Stock, T, U, parameter
+from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l02_cbr4 import KetoacylReduction, active as kar
 from runs.contributions.l03_mcat import free, malonyl
 from runs.contributions.l03_oxsm import ACPCondensation, active as oxsm, hexanoyl
@@ -53,7 +54,6 @@ class ButenoylReduction(EnoylReduction):
         "port is unused for this entry, so its rate is set to zero and "
         "the C4 enoyl ester enters as the intermediate."
     )
-    dehydration = parameter(0 / (U * T), nonnegative=True)
 
 
 class C4Condensation(ACPCondensation):
@@ -81,7 +81,7 @@ butenoyl, butanoyl, keto6, hydroxy6, enoyl6 = (
 parts: tuple[Component, ...] = (
     ButenoylReduction(dehydratase=htd2, reductase=mecr, substrate=butenoyl,
                       intermediate=butenoyl, product=butanoyl, donor=nadph,
-                      spent=nadp).named("l03b_mecr_c4_reduction"),
+                      spent=nadp, dehydration=0 / (U * T)).named("l03b_mecr_c4_reduction"),
     C4Condensation(enzyme=oxsm, primer=butanoyl, extender=malonyl, released=free,
                    product=keto6, gas=co2).named("l03b_oxsm_c4_condensation"),
     C6Processing(holo=kar, substrate=keto6, product=hydroxy6, donor=nadph,
@@ -102,3 +102,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     butenoyl: 0 * U, butanoyl: 0 * U, keto6: 0 * U, hydroxy6: 0 * U, enoyl6: 0 * U,
 }
+
+parts = (*parts, *shared_draws(butenoyl))

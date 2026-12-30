@@ -4,6 +4,7 @@ Compare ABAT delivery and beta-alanine import with CARNS1 supply and
 initial enzyme omitted. Each dipeptide holds one histidine and one donor.
 The sum of dipeptides tracks ATP consumed and Pi released by this route.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l08_taut import inside
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -54,7 +55,19 @@ homo = cell.stock(cytosol, "homocarnosine", U)
 carnosine = cell.stock(cytosol, "carnosine", U)
 route = HistidineLigation(enzyme=enzyme, his=his, gaba=inside, beta=beta, atp=atp_c,
                           adp=adp_c, pi=phosphate_c, homo=homo, carnosine=carnosine)
-supply = synthesis(enzyme, 0.1 * U / T, source="Assume replacement at unit CARNS1.")
+# CARNS1 forms a 4-chain enzyme. Mature CARNS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+carns1_assembly = homomer(
+    "CARNS1", cytosol, enzyme, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB A5YM72 (CARNS1), RHEA:19297, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(carns1_assembly.chain, 0.1 * U / T, source="Assume replacement at unit CARNS1.")
 loss = degradation(enzyme, 0.1 / T, source="Assume mean 10 T active lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, his: 0 * U, homo: 0 * U, carnosine: 0 * U}
+parts = (*parts, *carns1_assembly.parts)
+start.update(carns1_assembly.start)

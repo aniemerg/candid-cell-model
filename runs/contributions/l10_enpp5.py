@@ -36,7 +36,7 @@ route = EctoNadCleavage(enzyme=active, nad=nad, nmn=nmn, amp=amp)
 # (R-HSA-8940070), so the pool needs the one share policy it lacked. It
 # is declared here, with the stock.
 parts: tuple[Component, ...] = (
-    route, Access(pool=nad).named("nad_outside_access"),
+    route,
     synthesis(active, 0.05 * U / T, source="Assume balanced surface delivery at 1 U."),
     degradation(active, 0.05 / T, source="Assume 20 T surface lifetime beyond bath pulse."),
 )

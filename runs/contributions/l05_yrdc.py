@@ -50,3 +50,10 @@ supply = synthesis(active, 0.025 * U / T, source="Assume steady arrival matching
 loss = degradation(active, 0.1 / T, source="Borrow CDKAL1's 10 T lifetime.")
 parts: tuple[Component, ...] = (production, supply, loss)
 start: dict[Stock, Quantity] = {active: 0.25 * U, thr: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_yrdc = measured_lifetime("YRDC", active)
+parts = life_yrdc.renew(parts)
+start.update(life_yrdc.start)

@@ -51,9 +51,22 @@ route = KinaseRetention(
     parvin=alpha, kinase=active, inhibited=bound, substrate=cofilin, product=marked,
     atp=atp_c, adp=adp_c,
 )
+# Newly supplied TESK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_tesk1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as tesk1_location
+from runs.nuclear_inventory import cell as tesk1_inventory
+from runs.contributions.l09_turnover import Access as tesk1_access
+tesk1_unloaded = tesk1_inventory.stock(tesk1_location, "tesk1_unloaded", U)
+tesk1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional TESK1 pulse without continued input."),
-    degradation(active, 0.05 / T, source="Assume 20 T lifetime of free kinase only."),
+    synthesis(tesk1_unloaded, 0 * U / T, source="Optional TESK1 pulse without continued input."),
+    degradation(tesk1_unloaded, tesk1_retirement, source="Assume 20 T lifetime of free kinase only."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U, cofilin: 0 * U, marked: 0 * U}
+start[tesk1_unloaded] = 0 * U
+parts = (*parts,
+    tesk1_access(pool=tesk1_unloaded).named("bl_tesk1_unloaded_access"),
+)

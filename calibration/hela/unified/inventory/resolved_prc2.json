@@ -1,0 +1,101 @@
+{
+  "units": "Illustrative U and T. No physical time conversion.",
+  "modules": 11207,
+  "components": 57661,
+  "outcomes": {
+    "no default components": 17,
+    "no positive grant": 7856,
+    "other declarations": 18,
+    "positive grant": 3316
+  },
+  "facts": 51559,
+  "starts": 51559,
+  "parameters": 89735,
+  "sharing_rules": 17472,
+  "flows": {
+    "declared": 27385,
+    "evaluated": 27385,
+    "positive": 11878
+  },
+  "cycles": {
+    "declared": 47449,
+    "evaluated": 47449,
+    "positive": 11214
+  },
+  "inactive_rates": {
+    "zero request with empty reactant": 45114,
+    "zero request with zero read": 3470,
+    "zero request without persistent empty input": 3158
+  },
+  "status": "settled",
+  "findings": 0,
+  "resolve_prc2": true,
+  "step_T": 0.01,
+  "until_T": 0.12,
+  "intervals": [
+    {
+      "start_T": 0.0,
+      "end_T": 0.01,
+      "positive_grants": 6797
+    },
+    {
+      "start_T": 0.01,
+      "end_T": 0.02,
+      "positive_grants": 9974
+    },
+    {
+      "start_T": 0.02,
+      "end_T": 0.03,
+      "positive_grants": 12348
+    },
+    {
+      "start_T": 0.03,
+      "end_T": 0.04,
+      "positive_grants": 14710
+    },
+    {
+      "start_T": 0.04,
+      "end_T": 0.05,
+      "positive_grants": 16870
+    },
+    {
+      "start_T": 0.05,
+      "end_T": 0.06,
+      "positive_grants": 18662
+    },
+    {
+      "start_T": 0.06,
+      "end_T": 0.07,
+      "positive_grants": 20059
+    },
+    {
+      "start_T": 0.07,
+      "end_T": 0.08,
+      "positive_grants": 21118
+    },
+    {
+      "start_T": 0.08,
+      "end_T": 0.09,
+      "positive_grants": 21961
+    },
+    {
+      "start_T": 0.09,
+      "end_T": 0.1,
+      "positive_grants": 22455
+    },
+    {
+      "start_T": 0.1,
+      "end_T": 0.11,
+      "positive_grants": 22824
+    },
+    {
+      "start_T": 0.11,
+      "end_T": 0.12,
+      "positive_grants": 23091
+    }
+  ],
+  "changed": 14278,
+  "minimum_final": 0.0,
+  "elapsed_s": 55.2,
+  "with_attribution_s": 57.637
+}

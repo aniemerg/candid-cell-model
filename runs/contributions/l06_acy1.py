@@ -53,3 +53,10 @@ loss = degradation(active, 0.1 / T, source="Borrow the synthetic 10 T enzyme lif
 parts: tuple[Component, ...] = (salvage, supply, loss)
 # Pulse absent at baseline, no prior acetate credited.
 start: dict[Stock, Quantity] = {active: 0.25 * U, acetylalanine: 0 * U, acetate: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_acy1 = measured_lifetime("ACY1", active)
+parts = life_acy1.renew(parts)
+start.update(life_acy1.start)

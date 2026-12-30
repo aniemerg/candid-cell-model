@@ -1,0 +1,29 @@
+{
+  "forecast": "Unmodified Nagaraj gene FPKM / sum of all source gene FPKM",
+  "comparison": "ENCODE ENCSR000CPR, HeLa-S3 whole-cell poly(A), two biological replicates",
+  "scoring": "Unique gene matches, positive predicted and observed TPM; report zeros and exclusions. Compare unadjusted TPM and shared-support renormalized TPM, no fitted correction.",
+  "total_mrna_scenarios": [
+    300000,
+    580000
+  ],
+  "active_fraction_scenarios": [
+    0.1,
+    0.5,
+    1.0
+  ],
+  "elongation_aa_s": 6.0,
+  "source_growth_h_inv": 0.028096764513982377,
+  "decay": "BRIC apparent loss minus borrowed source growth, clamped at zero. Alternative treats BRIC as intrinsic. Capped 24 h is a lower bound on half-life.",
+  "missing_decay": "Median positive uncapped uniquely mapped WT apparent loss",
+  "median_fallback_h_inv": 0.21504701937272527,
+  "stocks": 15591,
+  "excluded": 963,
+  "sha256_sources": {
+    "nagaraj_expression.csv.gz": "1ab69450488a440e702295dc157b9acd56e5dd8da088a2132f7aabd3c0ee5551",
+    "arango_wt_half_lives.csv.gz": "3666f26ef8a2191a92bfc2ccd45ff027c74b14095086b764b090bb23a23b114a"
+  },
+  "frozen_sha256": {
+    "stocks.csv.gz": "8cfea42e79cf0a08c7d65ba5f4f6d7e86762694105a90ae92f41bedee7e4a935",
+    "excluded.csv.gz": "9ddc3d35b22a5cc2ebb5155e2fdeca2343208b7aeabedf028bc4c7546cec40b7"
+  }
+}

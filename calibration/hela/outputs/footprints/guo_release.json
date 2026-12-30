@@ -1,0 +1,18 @@
+{
+  "forecast_sha256": {
+    "forecasts.csv.gz": "172987b34215bf8889f0c49b2de3979499696ca541be5d7a4708104d0e41a8e1",
+    "gene_effects.csv.gz": "5058ad6eeb8e48bd34e17fceccaf0151c47d862e4e9b9dd1bd86c61b3946ee91"
+  },
+  "source_sha256": "8a4aafaaaaa53bd5dd7cf677b4f3e23febbc5d2e98a978b0913d1db41c6b0513",
+  "status_counts": {
+    "zero_rpf": 667,
+    "positive": 8124,
+    "missing_gene": 206,
+    "length_mismatch": 660,
+    "zero_rna": 30,
+    "ambiguous_gene": 15
+  },
+  "mapped_genes": 8821,
+  "positive_common_genes": 8124,
+  "note": "No Guo values were used for fitting or selecting a model. Scores use positive matched counts and median-centered log2 errors. The Guo RNA conditional baseline uses measured Guo RNA and is not a forecast. Count scores retain RPF zeros. One pooled library per assay gives no biological replicate variance. RPKM and RPF/RNA log errors share algebraic denominators with the count score and are not independent evidence."
+}

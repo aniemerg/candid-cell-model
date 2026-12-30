@@ -20,6 +20,7 @@ of it holds UQCC3 in the lipid-free form.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import translation as tr
 from runs.contributions.l03_crls1 import pa
 from runs.contributions.l03_fech import product as heme_b
@@ -165,3 +166,5 @@ start.update({ub: 1 * U, uq: 1 * U, early: 0 * U, b_message: 0 * U, b_engaged: 0
 # The helper now starts lipid free and loads from l03_crls1 phosphatidate,
 # which itself starts empty there, so this cohort waits for lipid supply.
 start.update({bare: 1 * U, helper: 0 * U, comc: 0 * U, loaded: 0 * U, first: 0 * U})
+
+parts = (*parts, *shared_draws(helper))

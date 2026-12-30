@@ -9,6 +9,7 @@ l10_respiration. No catalytic contribution from the isolated protein.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import translation as tr
 from runs.contributions.l01_niaufx import small
 from runs.contributions.l02_bcs1l import rieske
@@ -67,3 +68,19 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Borrow BCS1L 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {message: 0 * U, engaged: 0 * U, apo: 0 * U, bound: 0 * U, factor: 1 * U}
+
+
+# LYRM7 (UniProt Q5U5X0, GO:0044183) supplies the matrix pool read by RieskeLoading.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lyrm7 = measured_lifetime("LYRM7", factor)
+parts = life_lyrm7.renew(parts)
+start.update(life_lyrm7.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "LYRM7", life_lyrm7.arrival, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

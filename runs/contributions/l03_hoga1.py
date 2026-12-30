@@ -9,6 +9,7 @@ ignore reverse condensation. Retain the C2 glyoxylate separately.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_pdk4 import substrate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -48,3 +49,19 @@ loss = degradation(active, retirement, source="Measured hepatocyte half-life, PM
 parts: tuple[Component, ...] = (cleavage, supply, loss)
 # Synthetic pulse at the assumed half-saturation scale.
 start: dict[Stock, Quantity] = {active: 1 * U, hog: 0.1 * U, glyoxylate: 0 * U}
+
+
+# Human HOGA1, UniProtKB 2026_04 Q86XE5. Combine matrix entry and maturation into one
+# effective transit.
+# UniProtKB Q86XE5, RHEA:35639, inferred by similarity.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+hoga1_assembly, expression_birth = assemble_supply(
+    parts, "HOGA1", active, matrix, ((1, 1, 2), (2, 2, 4)),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="HOGA1 precursor loss is illustrative. UniProtKB Q86XE5 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -47,7 +47,6 @@ occupied = cell.stock(cytosol, "proteasome_setd5", U)
 products = cell.stock(cytosol, "setd5_peptide_equivalents", U)
 parts: tuple[Component, ...] = (
     Setd5Capture(scaffold=ncor, partner=factor, assembled=bound),
-    RemodelerAccess(pool=ncor).named("ncor1_partition_access"),
     RemodelerAccess(pool=factor).named("setd5_access"),
     synthesis(factor, 0 * U / T, source="Optional early differentiation pulse only."),
     Setd5Clearance(ligase=apc.active, opposed=apc.paired, donor=apc.donor, free=factor, tagged=tagged),

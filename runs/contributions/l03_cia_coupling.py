@@ -25,6 +25,7 @@ reaches lysyl-tRNA modification. NADPH is debited once, in l06_ndor1.
 No abundance or half-life estimate was supplied for either subunit.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_cdkal1 import donor as clusters
 from runs.contributions.l06_ndor1 import reduced
 from runs.contributions.l12_bola2 import discharged, donor, holo
@@ -70,3 +71,5 @@ parts: tuple[Component, ...] = (
 # plus loaded CIAPIN1 is conserved here. Each cluster costs one NADPH
 # upstream and one loaded donor that apo CIAPIN1 could have used.
 start: dict[Stock, Quantity] = {scaffold: 1 * U}
+
+parts = (*parts, *shared_draws(scaffold))

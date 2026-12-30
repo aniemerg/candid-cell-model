@@ -14,7 +14,8 @@ from runs.contributions.l10_agl import g6p
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class InositolProduction(Component):
@@ -51,9 +52,19 @@ route = InositolProduction(
     synthase=active, phosphatase=impa1, substrate=g6p, cofactor=nad,
     intermediate=mono, product=inositol, pi=phosphate_c,
 )
+# ISYNA1 (UniProt Q9NPH2, RHEA:10716) supplies the cytosol pool read by InositolProduction.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ISYNA1", active, 0.1 * U / T,
+    source='Assume balanced delivery at 1 U as for IMPA1.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.1 * U / T, source="Assume balanced delivery at 1 U as for IMPA1."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow IMPA1 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, mono: 0 * U}
+start.update(expression_birth.start)

@@ -62,3 +62,10 @@ start: dict[Stock, Quantity] = {
     sc5d: 1 * U, dhcr7: 1 * U, lathosterol: 0 * U, dhc: 0 * U,
     cholesterol: 0 * U, reduced: 2 * U, oxidized: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dhcr7 = measured_lifetime("DHCR7", dhcr7)
+parts = life_dhcr7.renew(parts)
+start.update(life_dhcr7.start)

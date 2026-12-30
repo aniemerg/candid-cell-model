@@ -42,3 +42,11 @@ supply = synthesis(active, 0.05 * U / T, source="Assume ER insertion balancing 1
 loss = degradation(active, 0.05 / T, source="Borrow 20 T lifetime from GPCPD1.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l01_tmem86b_active_access"),
+)

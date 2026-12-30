@@ -7,7 +7,6 @@ potassium_in. Junctional transfer conserves their sum. Include extracellular
 K for the pump and cotransporter balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend, when
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import potassium_in
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -60,7 +59,6 @@ parts: tuple[Component, ...] = (
     # This contact and the Cx40 junction of l12b_gja5 both draw on the one
     # adjacent cytoplasmic potassium pool, which carried no allocation policy.
     # Add the one policy here, in the owner's file, at the usual two uses per T.
-    Access(pool=partner).named("neighbor_potassium_access"),
 )
 # No added contact. Equal initial amounts at the reference 2 U K.
 start: dict[Stock, Quantity] = {cx47: 0 * U, cx43: 0 * U, joined: 0 * U, partner: 2 * U}

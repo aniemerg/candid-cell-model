@@ -7,6 +7,7 @@ cells. Approximate mutual exclusion, omitting cell-cycle control and LSD1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_crbn import Assembly, cul4a, ddb1
 from runs.contributions.l09_spop import nuclear_slots, nuclear_donor, Tagging
 from runs.contributions.l09_erad import Delivery
@@ -60,3 +61,14 @@ start: dict[Stock, Quantity] = {
     reader: 0.5 * U, exposed: 0.5 * U, protected: 0 * U, receptor: 0.5 * U,
     active: 0 * U, tagged: 0 * U, busy: 0 * U, products: 0 * U,
 }
+
+
+# PHF20L1 (UniProt A8MW92) supplies the nucleus pool read by Protection.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PHF20L1", reader, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

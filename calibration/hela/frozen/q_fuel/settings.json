@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "target": "HeLa Fig 1C cell counts, 1E LDH at 48 h, 1F\u2013J serum-free medium measurements at 72 h. Medium exchange quantification is separate from the growth experiment. Hold Fig 3 readouts.",
+  "role": "Cross-study quantitative transfer. Study title, methods and captions known, including no apparent proliferation difference. No numerical responses used.",
+  "primary": "reference",
+  "null": "neutral",
+  "setup": "No q marks initially, supply 0 or 1 \u00b5M free q at the start and every 24 h, late q delivery, ATP-sensitive demand and extract GLS. 1 cm\u00b2 representative area, 0.2 mL/cm\u00b2, 3e4 or 7e4 initial cells/cm\u00b2. Assume 17.5 mM glucose and 0.5 mM pyruvate from generic DMEM/F12, with 2 mM added glutamine. No carbon renewal except as named. Seed and exchange schedule for LDH unknown, use counting culture at 48 h plus denser sensitivity. No acidification, glutamine decay in medium, serum carryover or death modeled.",
+  "score": "Compare count fold over start or ratios between conditions on displayed scale. LDH activity and medium analytes first compare no q / q at matched time points. Use \u00b5mol per million if normalized counts, show start, endpoint and mean divisors. Use concentration for an extracellular level, not the amount consumed, when labelled. Report absolute mismatches when units identifiable. All modeled ammonia assigned to medium as an upper bound, all unallocated glutamate counted as an export upper bound. Do not interpret those two as measured partition coefficients.",
+  "sensitivity": "0.1\u20130.4 mL/cm\u00b2 and 5.5\u201325 mM glucose, q-preparation, eight-codon and prior empirical dwell, growth density limit, PGK refinement and SF-reduced initiation derived from another study. Match like observables, no tuning.",
+  "prediction_sha256": "cfc0afcc379614578b75413154357d8a34946be4201ac1ab2a10639ae0e5ce28"
+}

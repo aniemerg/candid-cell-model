@@ -53,9 +53,8 @@ across an APC/C pulse. Implemented, not executed. Illustrative, not a
 prediction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l09_erad import Delivery
+from runs.contributions.l09_apc_e2_loss import s_states
 from runs.contributions.l09_fzr1 import active, charged_s, ube2s
-from runs.contributions.l09_turnover import Process, free
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -82,30 +81,12 @@ class Autoubiquitination(Component):
                  publish_extent=True)
 
 
-class TaggedDelivery(Delivery):
-    source = (
-        "Borrow the l09_erad encounter coefficient, 0.5/(U T). Assume the "
-        "tagged E2 needs no extraction step."
-    )
-
-
-class TaggedProcessing(Process):
-    source = (
-        "Borrow the l09_turnover completion rate, 0.75/T, and its reuse of "
-        "the slot. Peptides are counted in UBE2S equivalents."
-    )
-
-
 # Free UBE2S, its charged form and the ligase keep their declarations, starts
-# and policies in l09_fzr1; the slot pool keeps its own in l09_turnover.
-tagged, occupied, products = (cell.stock(cytosol, name, U) for name in (
-    "ub_ube2s", "proteasome_ube2s", "ube2s_peptide_equivalents"))
+# and policies in l09_fzr1. Feed the same one-Ub intermediate and
+# four-Ub processing route as the UBE2C-donor route in l09_apc_e2_loss.
+tagged = s_states[0]
 parts: tuple[Component, ...] = (
     Autoubiquitination(ligase=active, donor=charged_s, acceptor=ube2s,
                        tagged=tagged).named("l09b_ube2s_autoub"),
-    TaggedDelivery(extracted=tagged, available=free,
-                   occupied=occupied).named("l09b_deliver_ube2s"),
-    TaggedProcessing(bound=occupied, free=free,
-                     products=products).named("l09b_process_ube2s"),
 )
-start: dict[Stock, Quantity] = {tagged: 0 * U, occupied: 0 * U, products: 0 * U}
+start: dict[Stock, Quantity] = {}

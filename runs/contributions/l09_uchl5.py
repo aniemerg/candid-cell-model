@@ -8,6 +8,7 @@ and half-lives 103.22/103.174 h (PMIDs 35579278, 29449567) mix
 complexes and cannot set free abundance or lifetime in T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_base19 import adrm1
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_ube2v1 import chain, ubiquitin
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow 10 T free lifetime from AMSH."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, bound, trimer)}
+
+
+# UCHL5 (UniProt Q9Y5K5, GO:0004843) supplies the cytosol pool read by Uch37Recruitment.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UCHL5", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

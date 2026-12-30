@@ -1,0 +1,4 @@
+condition,mean_relative_lactate,SD_relative_lactate_approx
+vehicle,1.0,0.1
+oxamate_50mM,0.17,0.08
+GSK_75uM,0.26,0.02

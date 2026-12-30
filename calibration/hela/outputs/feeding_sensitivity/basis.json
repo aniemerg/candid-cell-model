@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.1038/s41388-019-0975-3 Fig 4A, 72 h HeLa vehicle count folds, 16 h feeding. All outcomes previously known. No fitting.",
+  "model": "Study is the original PI-linked study-specific cell. Net retains every shared parameter except the partial glucose limit on biosynthetic demand. Shared is the unchanged common cell.",
+  "wells": "Stain is the central 50000-cell inoculum with 10/6 mL medium. Alternatives change one assumption to 10 mL, 10000 or 200000 cells, glutamine 4 mM, or pyruvate 1 mM. They do not establish the true medium or plate type. The 1, 5 and 25 mM glucose arms share all assumptions.",
+  "metric": "MAE of log2 errors for absolute count folds, or 1 and 5 mM divided by 25 mM. The change subtracts each reference from the shared error on the same bar readings. A negative interval means improvement throughout \u00b10.2 fold graphical uncertainty. The denominator is varied jointly, including interior breakpoints. These envelopes do not measure biological variance."
+}

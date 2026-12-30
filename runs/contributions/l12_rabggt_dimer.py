@@ -78,6 +78,7 @@ resolved and replaced.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l05_ggtase import ggpp
 from runs.contributions.l09_turnover import Access
@@ -158,3 +159,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     alpha: 1 * U, beta: 0 * U, dimer: 0 * U, client: 0 * U, product: 0 * U,
 }
+
+
+# RABGGTA (UniProt Q92696, RHEA:21240) supplies the cytosol pool read by SubunitAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RABGGTA", alpha, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

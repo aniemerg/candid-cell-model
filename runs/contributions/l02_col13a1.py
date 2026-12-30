@@ -55,7 +55,7 @@ chain, folded, loaded, outbound, golgi, held, surface, lumen, remnant, released 
                   "surface", "luminal_ectodomain", "golgi_stub", "released")
 )
 parts: tuple[Component, ...] = (
-    GolgiFurinAccess(enzyme=furin),
+    # FURIN is shared at its l06_cdh1_cleavage declaration.
     TypeXIIITrimer(chain=chain, trimer=folded),
     Budding(cargo=folded, capacity=free, loaded=loaded, outbound=outbound,
             arrived=golgi).named("type_xiii_export"),

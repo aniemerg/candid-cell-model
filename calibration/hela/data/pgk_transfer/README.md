@@ -1,0 +1,13 @@
+# Jin et al. HeLa nutrient and density transfer
+
+[Jin et al. 2020](https://doi.org/10.1074/jbc.RA119.012312), [PMC7212654](https://pmc.ncbi.nlm.nih.gov/articles/PMC7212654/). The source images are the native PMC JPEGs for [Figure 11](https://cdn.ncbi.nlm.nih.gov/pmc/blobs/58db/7212654/ed0cfbd746ca/zbc9992023070011.jpg), [Figure 12](https://cdn.ncbi.nlm.nih.gov/pmc/blobs/58db/7212654/c7c5c5aa7190/zbc9992023070012.jpg) and [Figure 13](https://cdn.ncbi.nlm.nih.gov/pmc/blobs/58db/7212654/ff09527ffddd/zbc9992023070013.jpg). Their SHA-256 hashes are, respectively, `f892e4c7647c3d466416565e79455053be1006c4ad0cc54c8088ba3635a0440d`, `3a168b4e626ca6bb19232e4a30b67c73730ed7a990d3b28ed38f9dc1ca6c40f1` and `b1d8b556fa85be229f1307eb59c0e418245429cc3dd920335e40251863a68472`.
+
+## Relative rates
+
+`relative_rates.csv` transcribes glucose-consumption and lactate-generation bars from 11D, 12C and 13C. The paired conditions are negative-control transfection and siPGK1. Figure 11 labels glucose 2, 4, 6 and 8 mM. Figure 12 labels glutamine 0, 1 and 2 mM. Figure 13 labels approximately 12, 25, 45 and 55 × 10⁴ cells/well in 12-well plates. These are nominal density labels, not cells/mL. The paper reports means ± SD, n = 3. The relative-rate plots imply NC = 1 for each matched analyte and condition. The methods do not give the precise ratio calculation or propagation of SD.
+
+`digitize.py` reads the source JPEGs and uses manually located axis ticks, bar pairs and pixel intensity to find bar top and upper cap landmarks. It sets NC to 1 and uses the difference between matched bar tops for siPGK1. The source vertical scales are approximately 58, 75 and 57 pixels per relative unit for Figures 11, 12 and 13. The `pixel_halfwidth` column allows ±2 pixels for the image read, not a statistical confidence interval. Small caps cannot always be separated from bar borders. `sd_approx` is blank when the cap is unresolved. Even resolved SDs are approximate and source shading can affect cap detection. The data are not raw replicates.
+
+## Selected cumulative points
+
+`fig11_selected_points.csv` records a subset of visually separable markers at 8 mM glucose. The image coordinates are listed in `digitize.py`. The overlapping glucose endpoint is omitted. Figure 11B/C labels the cumulative quantities µmol/10⁶ cells, with time in hours. These are not rates until differentiated or fitted over time. Figure 12A/B instead labels µmol/mg protein. Figure 13A/B uses µmol/10⁶ cells. Conversion between these units requires protein per cell under the matched conditions. Marker position uncertainty of ±2 pixels is provided in the plotted units. The source line fits and individual error bars were not digitized.

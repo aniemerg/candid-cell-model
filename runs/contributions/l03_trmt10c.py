@@ -6,6 +6,7 @@ pulse with A9 modification before PUS1, not an obligatory order.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l04_pus1 import precursor
 from runs.contributions.l10_hsd17b10 import active as sdr5c1
@@ -79,3 +80,14 @@ parts: tuple[Component, ...] = (
 # Vary TRMT10C at fixed unit RNA input. Each SAH produced by this
 # route accounts for one new PUS1 substrate destined for KARS1.
 start: dict[Stock, Quantity] = {ile: 0 * U, paired: 0 * U, active: 1 * U, unmarked: 0 * U}
+
+
+# Human TRMT10C, UniProtKB 2026_04 Q7L0Y3. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# CPX-6155. ReaderAssembly consumes two free TRMT10C chains and one HSD17B10 tetramer. The
+# assembled reader supplies RNA modification.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRMT10C", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

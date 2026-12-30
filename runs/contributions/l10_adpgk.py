@@ -13,6 +13,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -84,3 +85,13 @@ start: dict[Stock, Quantity] = {
     adpgk: 1 * U, axer: 1 * U, glucose: 1 * U, g6p: 0 * U, loaded: 0 * U,
     adp_er: 1 * U, amp_er: 0 * U, atp_er: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=axer).named("bl_l10_adpgk_axer_access"),
+)
+
+parts = (*parts, *shared_draws(adpgk))

@@ -7,6 +7,7 @@ complexes in STUB1 and SH3BGRL, only the ternary in PFN1 alongside
 free, actin-bound, tagged, occupied and peptide units.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l01_xpo6 import free as profilin
 from runs.contributions.l02_dnaja2 import ligase, donor
 from runs.contributions.l09_btrc import PerRecognition
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.05 / T, source="Borrow STUB1 20 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# SH3BGRL (UniProt O75368, GO:0140517) supplies the cytosol pool read by InhibitorBinding.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SH3BGRL", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

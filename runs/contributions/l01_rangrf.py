@@ -59,3 +59,11 @@ parts: tuple[Component, ...] = (
               outbound=outbound, reserve=reserve),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (er, adapter, bound, loaded, outbound)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=adapter).named("bl_l01_rangrf_adapter_access"),
+)

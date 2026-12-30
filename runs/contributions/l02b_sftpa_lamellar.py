@@ -36,7 +36,7 @@ class CarrierUptake(Component):
     source = (
         "Assumed, not measured: uptake = clearance * carrier * cargo / "
         "(1 U + cargo), a saturating per-carrier clearance with a unit "
-        "cargo midpoint. clearance = 1 / (U * T) is an order-of-magnitude "
+        "cargo midpoint. clearance = 1 / T is an order-of-magnitude "
         "placeholder. It absorbs binding affinity, the endocytic step and "
         "the fusion of the carrier vesicle with the lamellar body as one "
         "rate, because the event is a BlackBoxEvent with no resolved "
@@ -50,7 +50,7 @@ class CarrierUptake(Component):
     carrier: Stock = reads_amount(U)
     cargo: Stock = reads_amount(U)
     lumen: Stock = reads_amount(U)
-    clearance = parameter(1 / (U * T), nonnegative=True)
+    clearance = parameter(1 / T, nonnegative=True)
     deliver = flow(source=cargo, target=lumen,
                    rate=clearance * carrier * cargo / (1 * U + cargo),
                    publish_total=True)

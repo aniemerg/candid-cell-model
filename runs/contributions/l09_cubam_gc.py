@@ -49,7 +49,6 @@ joint = cell.stock(cytosol, "lrp2_cubam_gc_calcidiol", U)
 coated = cell.stock(cytosol, "pit_lrp2_cubam_gc_calcidiol", U)
 lumen = cell.stock(lysosome, "lysosomal_gc_calcidiol", U)
 parts: tuple[Component, ...] = (
-    Access(pool=cub.surface).named("surface_cubam_access"),
     Access(pool=meg.surface).named("apical_lrp2_access"),
     Access(pool=loaded).named("cubam_gc_access"),
     Access(pool=joint).named("lrp2_cubam_gc_access"),

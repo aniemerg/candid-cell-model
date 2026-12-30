@@ -42,10 +42,24 @@ residual = MatrixGlutamateOxidation(
     enzyme=marked, amino=glutamate, keto=alpha_ketoglutarate, nitrogen=ammonium,
     oxidized=nad, reduced=nadh, adp=adp_m, basal=0.125 / (U * U * T),
 ).named("ampylated_glud1_oxidation")
+# Newly supplied SELENOO must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_selenoo
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as selenoo_location
+from runs.nuclear_inventory import cell as selenoo_inventory
+from runs.contributions.l09_turnover import Access as selenoo_access
+selenoo_unloaded = selenoo_inventory.stock(selenoo_location, "selenoo_unloaded", U)
+selenoo_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     route, residual,
-    synthesis(enzyme, 0 * U / T, source="Optional preassembled matrix cohort."),
-    degradation(enzyme, 0.05 / T, source="Assumed 20 T lifetime."),
+    synthesis(selenoo_unloaded, 0 * U / T, source="Optional preassembled matrix cohort."),
+    degradation(selenoo_unloaded, selenoo_retirement, source="Assumed 20 T lifetime."),
     degradation(marked, retirement, source="Retire GLUD1 with adduct at unmarked rate."),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, marked: 0 * U}
+start[selenoo_unloaded] = 0 * U
+parts = (*parts,
+    selenoo_access(pool=selenoo_unloaded).named("bl_selenoo_unloaded_access"),
+    selenoo_access(pool=enzyme).named("bl_selenoo_competent_access"),
+)

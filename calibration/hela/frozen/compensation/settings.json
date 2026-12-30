@@ -1,0 +1,15 @@
+{
+  "role": "HeLa ECAR controls. Only assay metadata, titles and qualitative context known. Independent numerical test after development with hANT and Wang. No absolute conversion from ECAR to glycolytic ATP.",
+  "sources": [
+    "https://doi.org/10.1074/jbc.M116.726752",
+    "https://doi.org/10.1186/s12885-025-14133-9"
+  ],
+  "primary": "coupled",
+  "baseline": "original",
+  "null": "ratio 1",
+  "measurement": "Ratio of peak after oligomycin to peak after glucose, subtract final pre-glucose blank from each. mOGT compare Fig 5C/5B NT-siRNA. Methoxy Fig 7A DMSO curve. Use method-defined blank correction and skip 2-DG phase. Show uncertainty and timing sensitivity. Three readings at thirds of each interval.",
+  "media": "Buffered 2 mM glutamine, no pyruvate, glucose-free 60 min then 25 mM glucose for 24 min for mOGT, 25 min then 10.07 mM for 28 min for Methoxy, then oligomycin for 24 min. Approximate sequential glucose dilution for the latter, hold other solutes. Glycogen initially fed. Full synthase block, residual oxygen as Hu Fig 5C.",
+  "mapping": "MCT net lactate plus pyruvate H+ equivalents. Per protein for mOGT and well for Methoxy. Sensitivities include CO2 hydration or ammonia neutralization, per-cell basis, uncorrected levels and alternate media. No explicit buffering or nonmitochondrial OCR. Reserve differences and ratios share underlying measurements.",
+  "predictions_sha256": "d390b778ced8b202d8b87340644e8ab7d2a2ad2fb4a9145bfca89c9184daf96c",
+  "metrics_sha256": "01281d0a89181e686aa8216104aa9919276622c41a7e4c9aaef864bdc5980cc0"
+}

@@ -1,0 +1,70 @@
+{
+  "midpoint_kDa": 64.17771857,
+  "midpoint_last_fraction": 44,
+  "pair_window_kDa": [
+    72.6088,
+    113.45124999999999
+  ],
+  "pair_window_fractions": [
+    40,
+    41,
+    42
+  ],
+  "pair_window_overlap": {
+    "interphase": 0.2794726488913424,
+    "mitosis": 0.31034377426171167
+  },
+  "interphase_forecast_error": {
+    "direct": {
+      "covered_genes": 2,
+      "mae": 0.04832947413023864
+    },
+    "fold": {
+      "covered_genes": 2,
+      "mae": 0.046531347030238646
+    }
+  },
+  "standards": [
+    {
+      "fraction": 15.25,
+      "standard_kDa": 1398,
+      "apparent_kDa": 1734.30530901924,
+      "apparent_over_standard": 1.2405617374958797
+    },
+    {
+      "fraction": 24,
+      "standard_kDa": 699,
+      "apparent_kDa": 636.935,
+      "apparent_over_standard": 0.9112088698140199
+    },
+    {
+      "fraction": 31,
+      "standard_kDa": 300,
+      "apparent_kDa": 285.806,
+      "apparent_over_standard": 0.9526866666666666
+    },
+    {
+      "fraction": 39.275,
+      "standard_kDa": 150,
+      "apparent_kDa": 110.82962392821594,
+      "apparent_over_standard": 0.7388641595214396
+    },
+    {
+      "fraction": 47.5,
+      "standard_kDa": 44,
+      "apparent_kDa": 43.22467142732261,
+      "apparent_over_standard": 0.9823788960755139
+    },
+    {
+      "fraction": 53.5,
+      "standard_kDa": 17,
+      "apparent_kDa": 21.747864308938475,
+      "apparent_over_standard": 1.2792861358199104
+    }
+  ],
+  "input_sha256": {
+    "table_s1": "99228ff574de786b61f1d1ccf9400f707eba2ac8ff12d73ac2dfcdeaaff7d5cc",
+    "table_s2": "34ebdbf27890d51ee4ee3a9245ea8d2276e9f5f59aef7032a9b6b41e341f76a4",
+    "forecast": "4a6714a5ba21fac9813be5f8ad7f74b1349d6735f13b2fba7f3a45926b2fa8ba"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.1093/nar/23.13.2488",
+  "fit": "Four conditional activity multipliers, one per 24 h occupancy, no confidence intervals. Use the day-2 medium exchange and dose in a, day-4 dose in b. Keep the late transport preparation fixed. Changing the fraction of catalytically available QTRT1 scales only the activity of assembled QTRT1:QTRT2. No synthesis, degradation or independent tRNA production is added.",
+  "alternatives": "Intact TGT and intact carrier. Intact TGT and complete loss of SLC35F2 activity while residual uptake remains. Completely inactive TGT. Fitting the fraction means these 24 h occupancies have no predictive weight.",
+  "limitations": "The 1% point in b at 7% has a \u00b12 percentage point reading range. Zero activity could be sufficient. This is effective activity during the post-dose observation, not evidence for a molecular regulatory step. Turning off all entry in a q-free culture would leave both readouts at zero, which conflicts with Fig. 1A."
+}

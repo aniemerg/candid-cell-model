@@ -5,7 +5,7 @@ balance. KHK consumption maintains inward driving force. With equal
 volumes and no sink the net request vanishes at equal amounts.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l10_khk import fructose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -26,8 +26,7 @@ class FructoseExchange(Component):
     inside: Stock = reads_amount(U)
     km = parameter(6 * U, within=(0.001, 1000))
     turnover = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(inside, capacity=ceiling * inside, grant=proportional)
+    # inside shares the allocation published by l10_khk.
     uptake = flow(
         source=outside, target=inside, rate=turnover * surface * outside / (km + outside + inside),
         publish_total=True,

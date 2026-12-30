@@ -14,7 +14,7 @@ Use the initial inward phase at fixed pH. No phosphate cotransport assumed.
 Omit later efflux and plasma binding. The bath holds accessible T4 only.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
 from runs.contributions.l01_dio3 import t4 as inside
 from runs.contributions.l01_has1 import uronate
 from runs.contributions.l02_uggt2 import udp
@@ -47,8 +47,7 @@ class Thyroxine(Component):
                   publish_total=True)
     # Match the HAS1 synthetic rate at unit inputs under a shared 1/T cap.
     activity = parameter(1 / (U * U * T), nonnegative=True)
-    ceiling = parameter(1 / T, nonnegative=True)
-    allocation = share(precursor, capacity=ceiling * precursor, grant=proportional)
+    # precursor shares the allocation published by l01_has1.
     # Complete the opposing MAR04880 limb. Mirror l02_slc35d1's
     # 1 U apparent GlcA scale, assuming independent face occupancy
     # in the dilute UMP limit and negligible competing ER sugars.
@@ -83,3 +82,11 @@ parts: tuple[Component, ...] = (route, *(
 start: dict[Stock, Quantity] = {
     surface: 1 * U, ugt: 1 * U, outside: 0 * U, product: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=surface).named("bl_l08_thyroxine_surface_access"),
+)

@@ -71,7 +71,7 @@ class ScaffoldRecruitment(Component):
         "cells). The direct p84-PDE3B contact is PubMed:16476736. "
         "Measured: the interaction and its direction. Assumed: 1:1 "
         "stoichiometry, no affinity is taken from either paper. "
-        "Borrowed: 1/(U T) capture and 2 T mean residence from the "
+        "Borrowed: 1/T saturated capture and 2 T mean residence from the "
         "house contact scale in l02_nrxn2.TransContact and "
         "l12_pdgfra.EffectorBinding, the same scales l06_pik3r6 used "
         "for its beta-gamma dock. Assumed: a 1 U half-saturating "
@@ -86,7 +86,7 @@ class ScaffoldRecruitment(Component):
     scaffold: Stock = reads_amount(U)
     scaffold_primed: Stock = reads_amount(U)
     parked: Stock = reads_amount(U)
-    capture = parameter(1 / (U * T), nonnegative=True)
+    capture = parameter(1 / T, nonnegative=True)
     platform_half = parameter(1 * U, within=(0.001, 1000))
     shedding = parameter(0.5 / T, nonnegative=True)
     _platforms = scaffold + scaffold_primed

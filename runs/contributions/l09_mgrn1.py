@@ -8,6 +8,7 @@ protein as a reusable regulator rather than a proteasome substrate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l09_reformation as lys
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_spop import Tagging
@@ -54,3 +55,14 @@ parts: tuple[Component, ...] = (
 # Add TSG101 to the VPS25 comparison. Committed plus delivered now traces
 # cumulative sequestration. Other E3s share donor access with MGRN1.
 start: dict[Stock, Quantity] = {active: 1 * U, client: 0 * U, tagged: 0 * U, delivered: 0 * U}
+
+
+# MGRN1 (UniProt O60291) supplies the cytosol pool read by Tagging.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MGRN1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

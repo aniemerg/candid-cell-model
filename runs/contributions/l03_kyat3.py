@@ -36,8 +36,22 @@ conjugate = cell.stock(matrix, "cysteine_s_conjugate", U)
 thiol = cell.stock(matrix, "kyat3_released_thiol", U)
 reaction = ConditionalBetaLyase(enzyme=active, substrate=conjugate, sulfur=thiol,
                                 carbon=pyruvate, nitrogen=ammonium)
-supply = synthesis(active, 0.05 * U / T, source="Assume import and PLP loading balance unit capacity.")
-loss = degradation(active, 0.05 / T, source="Borrow the illustrative AADAT 20 T lifetime.")
+# Newly supplied KYAT3 must acquire pyridoxal 5'-phosphate before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_kyat3
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as kyat3_location
+from runs.nuclear_inventory import cell as kyat3_inventory
+from runs.contributions.l09_turnover import Access as kyat3_access
+kyat3_unloaded = kyat3_inventory.stock(kyat3_location, "kyat3_unloaded", U)
+kyat3_retirement = 0.05 / T
+
+supply = synthesis(kyat3_unloaded, 0.05 * U / T, source="Assume import and PLP loading balance unit capacity.")
+loss = degradation(kyat3_unloaded, kyat3_retirement, source="Borrow the illustrative AADAT 20 T lifetime.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Reference condition excludes the hypothetical pulse and its products.
 start: dict[Stock, Quantity] = {active: 1 * U, conjugate: 0 * U, thiol: 0 * U}
+start[kyat3_unloaded] = 0 * U
+parts = (*parts,
+    kyat3_access(pool=kyat3_unloaded).named("bl_kyat3_unloaded_access"),
+    kyat3_access(pool=active).named("bl_kyat3_competent_access"),
+)

@@ -1,0 +1,10 @@
+{
+  "studies": [
+    "https://doi.org/10.1261/rna.075556.120",
+    "https://doi.org/10.1073/pnas.2425364122",
+    "https://doi.org/10.1093/nar/gkac1231"
+  ],
+  "design": "Cross two factors on the shared cell. Raise SLC35F2 q capacity by 75% without changing Q capacity or the separate q route. Transfer the earlier QNG1-deficient fit for Q phosphorylation and the corresponding q/Q return rates. Constant is neither, base_fast only the former, hung only the latter, specific both. See q_salvage for the matched 24 h comparison.",
+  "scope": "Development only. Examine failures across the early two-dose trajectories, 48 h gels, medium, cytosol, genotype contrasts and 24 h knockout. Keep all denominators. Exclude missing peaks. Use no summed score and no hidden removal. Counts use the assumed pulse inoculum and fitted common late-well inoculum.",
+  "units": "See q_exit/basis.json. Ratios are dimensionless. Fractions are 0 to 1. The absolute well amounts are pmol."
+}

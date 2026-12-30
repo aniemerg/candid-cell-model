@@ -11,6 +11,7 @@ returns GTPBP4 with its usual GTP cost. Remodeling costs one further
 GTP plus one ATP minimum, with other MDN1 partners permissive.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_ddx55 as d, l05_nmd3 as export
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -63,3 +64,34 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cargo, factor, occupied, motor, cleared)}
+
+
+# GNL2 (UniProt Q13823, GO:0005730) supplies the nucleus pool read by Gnl2Checkpoint.
+# PMID 21495629 supports importin-beta binding. Assume direct KPNB1 delivery of this cohort
+# and leave the weaker alpha interaction implicit. Entry needs the initially empty KPNB1
+# pool and nuclear Ran-GTP. Count each completed chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gnl2 = measured_lifetime("GNL2", factor)
+parts = life_gnl2.renew(parts)
+start.update(life_gnl2.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "GNL2", life_gnl2.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# MDN1 (UniProt Q9NU22, GO:0000027) supplies the nucleus pool read by Gnl2Checkpoint.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+life_mdn1 = measured_lifetime("MDN1", motor)
+parts = life_mdn1.renew(parts)
+start.update(life_mdn1.start)
+expression_birth_mdn1 = expression_sources.replace_supply(
+    parts, "MDN1", life_mdn1.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth_mdn1.parts
+start.update(expression_birth_mdn1.start)

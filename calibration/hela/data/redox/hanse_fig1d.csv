@@ -1,0 +1,7 @@
+metabolite,time_h,mean_M1_percent,sd_percentage_points,x_px,center_y_px
+malate,3,20.6,1.0,1356,1247.0
+malate,6,21.1,1.0,1554,1229.5
+malate,12,21.3,1.1,1950,1223.5
+lactate,3,14.0,1.0,1356,1453.0
+lactate,6,14.2,,1554,1447
+lactate,12,18.1,,1950,1323

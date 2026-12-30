@@ -67,12 +67,13 @@ Evidence, units and context (U is the model's unit amount, T its unit time):
     client from the owner's pool instead.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_fbxw8 import ligase
 from runs.contributions.l09_fem1a import Recognition, donor
 from runs.contributions.l11_tbc1d3 import scaffold
+from runs.contributions.l11_tbc1d3_loss import bound as complexed, tagged
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation
 
 
 class AcylCycle(Component):
@@ -92,16 +93,13 @@ class AcylCycle(Component):
 
 
 bare = cell.stock(cytosol, "depalmitoylated_tbc1d3", U)
-complexed = cell.stock(cytosol, "cul7_fbxw8_tbc1d3", U)
-tagged = cell.stock(cytosol, "ubiquitinated_tbc1d3", U)
 parts: tuple[Component, ...] = (
     AcylCycle(membrane=scaffold, bare=bare).named("l11_tbc1d3_acyl_cycle"),
     Recognition(free=ligase, client=bare, complexed=complexed, donor=donor,
                 tagged=tagged).named("l11_cul7_fbxw8_tbc1d3_capture"),
-    degradation(tagged, 0.5 / T,
-                source="Assumed 2 T dwell from ubiquitination to proteasomal clearance, through "
-                       "the shared turnover process. Only the tagged form carries this loss."),
 )
-# All three states start empty: everything here comes from the palmitoylated
-# pool owned by l11_tbc1d3, so the module is silent until that is supplied.
-start: dict[Stock, Quantity] = {bare: 0 * U, complexed: 0 * U, tagged: 0 * U}
+# The ligase complex, tagged product and proteasomal route belong to
+# l11_tbc1d3_loss. Only the depalmitoylated form is accessible here.
+start: dict[Stock, Quantity] = {bare: 0 * U}
+
+parts = (*parts, *shared_draws(bare))

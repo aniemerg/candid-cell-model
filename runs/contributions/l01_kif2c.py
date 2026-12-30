@@ -15,6 +15,7 @@ reset. The primary hepatocyte estimate of ~2010 total copies/cell
 (PMID 35579278) cannot calibrate the accessible mitotic fraction.
 """
 from cellmodel import Component, Quantity, Stock, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_fscn1 import FascinMark
 from runs.contributions.l01_kif18b import partner
 from runs.contributions.l09_klhl13 import chromosomal
@@ -36,3 +37,5 @@ parts: tuple[Component, ...] = (
     AuroraMotorMark(kinase=chromosomal, free=partner, marked=marked, atp=atp_c, adp=adp_c),
 )
 start: dict[Stock, Quantity] = {marked: 0 * U}
+
+parts = (*parts, *shared_draws(marked))

@@ -103,7 +103,7 @@ class ErmCorticalAnchoring(Component):
         "translocation. Direction and independence only; the work "
         "reports no affinity, no residence time and no occupancy, so "
         "none is taken. Assumed: one radixin per contact. Borrowed: "
-        "1/(U T) capture and 0.5/T release, the scales l12_radixin "
+        "1/T saturated capture and 0.5/T release, the scales l12_radixin "
         "already uses for NHERF1 on the same tether, so the exchanger "
         "and the scaffold bid for it on equal assumed terms and any "
         "difference comes from supply. Assumed: a 1 U half-saturating "
@@ -120,7 +120,7 @@ class ErmCorticalAnchoring(Component):
     exchanger_marked: Stock = reads_amount(U)
     open_tether: Stock = reads_amount(U)
     held: Stock = reads_amount(U)
-    capture = parameter(1 / (U * T), nonnegative=True)
+    capture = parameter(1 / T, nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     exchanger_half = parameter(1 * U, within=(0.001, 1000))
     _surface = exchanger + exchanger_marked

@@ -31,6 +31,7 @@ Optional neuronal cohort, empty by default.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l12_scribble import dlg4
 from runs.expression_inventory import cytosol
@@ -67,3 +68,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+
+parts = (*parts, *shared_draws(free))

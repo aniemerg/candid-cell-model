@@ -45,8 +45,21 @@ active = cell.stock(cytosol, "phosphorylated_ask1", U)
 inactive = cell.stock(cytosol, "dephosphorylated_ask1", U)
 route = AskReset(enzyme=enzyme, active=active, inactive=inactive, inhibitor=reduced,
                  atp=atp_c, adp=adp_c, pi=phosphate_c)
-supply = synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U.")
-loss = degradation(enzyme, 0.1 / T, source="Assumed 10 T lifetime longer than reset.")
+# Newly supplied DUSP12 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_dusp12
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as dusp12_location
+from runs.nuclear_inventory import cell as dusp12_inventory
+from runs.contributions.l09_turnover import Access as dusp12_access
+dusp12_unloaded = dusp12_inventory.stock(dusp12_location, "dusp12_unloaded", U)
+dusp12_retirement = 0.1 / T
+
+supply = synthesis(dusp12_unloaded, 0.1 * U / T, source="Assume balanced supply at 1 U.")
+loss = degradation(dusp12_unloaded, dusp12_retirement, source="Assumed 10 T lifetime longer than reset.")
 parts: tuple[Component, ...] = (route, supply, loss)
 # Seed active ASK1 explicitly. Each full cycle consumes one shared ATP.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, active: 0 * U, inactive: 0 * U}
+start[dusp12_unloaded] = 0 * U
+parts = (*parts,
+    dusp12_access(pool=dusp12_unloaded).named("bl_dusp12_unloaded_access"),
+)

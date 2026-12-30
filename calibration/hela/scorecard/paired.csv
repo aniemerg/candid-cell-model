@@ -1,0 +1,62 @@
+key,assay,endpoint,stage,n,statistic,unit,study_model,study_error,shared_error,shared_minus_study,study_bias,shared_bias,source
+q_joint,pulse,His and Asn in a finite bath,Development,36,MAE,fraction,finite,0.05498429248,0.09793558161,0.04295128914,0.01825436672,-0.04266713894,https://doi.org/10.1261/rna.075556.120
+q_joint4,pulse,All four tRNAs in a finite bath,Development,72,MAE,fraction,finite,0.04408314624,0.08526610454,0.0411829583,0.008074226982,-0.04929605002,https://doi.org/10.1261/rna.075556.120
+s3_clock_base_21,s3,Free q at 21% O₂ · corrected clock,Development,5,MAE,nM,late,905.5912647,869.778637,-35.8126277,-894.6348041,215.3579788,https://doi.org/10.1093/nar/23.13.2488
+s3_clock_bound_21,s3,Modified tRNA at 21% O₂ · corrected clock,Development,5,MAE,fraction,late,0.1939802796,0.2649558317,0.07097555209,0.1590768761,0.2649558317,https://doi.org/10.1093/nar/23.13.2488
+s3_clock_base_7,s3,Free q at 7% O₂ · corrected clock,Development,5,MAE,nM,late,966.1979014,860.3238547,-105.8740467,-965.0511703,145.4012018,https://doi.org/10.1093/nar/23.13.2488
+s3_clock_bound_7,s3,Modified tRNA at 7% O₂ · corrected clock,Development,5,MAE,fraction,late,0.3180266976,0.4209600735,0.1029333759,0.3151553075,0.4209600735,https://doi.org/10.1093/nar/23.13.2488
+asn_low,pulse,Asn after a 10 nM q pulse,Development,9,MAE,fraction,finite,0.06065770167,0.1403179755,0.07966027383,0.01797331702,-0.1214115613,https://doi.org/10.1261/rna.075556.120
+q_joint_s3,pulse,Unconjugated Q in the connected cell,Development,36,MAE,fraction,finite,0.05404629799,0.07285960638,0.01881330839,-0.01711926063,-0.05032816188,https://doi.org/10.1261/rna.075556.120
+stock_BJ17,expression,Chains per cell · BJ17 · connected cell,Conditional,35,MAE,log₂ copies,combined,0.8344082506,0.8344273897,1.913912755e-05,-0.1476254174,-0.147700841,https://doi.org/10.3390/ijms24032081
+stock_MO21,expression,Chains per cell · MO21 · connected cell,Conditional,28,MAE,log₂ copies,combined,1.3497653,1.349796962,3.16616021e-05,-0.4780501121,-0.4781141575,https://doi.org/10.3390/ijms24032081
+stock_TPM,expression,mRNA shares · connected cell,Conditional,36,MAE,log₂ TPM,combined,0.9879538481,0.9879560623,2.214181197e-06,0.3361456604,0.3361043013,https://www.encodeproject.org/experiments/ENCSR000CPR/
+stock_spots,expression,Imaging spot counts · connected cell,Conditional,6,MAE,log₂ copies,combined,0.8142160025,0.8141349237,-8.107883657e-05,0.174626558,0.1744724601,https://doi.org/10.1038/nmeth.2657
+stock_RNA,expression,Apparent RNA loss · connected cell,Conditional,24,MAE,log₂ rate,combined,0.4069468651,0.4155990432,0.00865217813,0.1409069149,0.07670124217,https://doi.org/10.1126/sciadv.adi7830
+stock_sixplex,expression,Apparent protein loss · connected cell,Conditional,14,MAE,log₂ rate,combined,0.5678552461,0.5679845498,0.0001293036819,-0.1597232296,-0.3500413091,https://pmc.ncbi.nlm.nih.gov/articles/PMC3650664/
+stock_mito,expression,Intrinsic loss in the mitochondrial fraction · connected cell,Conditional,9,MAE,log₂ rate,combined,1.084396465,1.084396465,0,1.0179239,1.0179239,https://doi.org/10.1016/j.cmet.2021.11.001
+stock_delivered,expression,Intrinsic loss of mitochondrial enzymes and carriers · connected cell,Conditional,7,MAE,log₂ rate,combined,0.8787459862,0.8787459862,0,0.7932812589,0.7932812589,https://doi.org/10.1016/j.cmet.2021.11.001
+atp_matrix,matrix,Matrix sensor after glucose withdrawal,Development,106,MAE,relative signal,local_HK,0.1735536682,0.2050338824,0.03148021417,-0.1242484364,-0.1947919221,https://doi.org/10.1016/j.celrep.2018.09.027
+pgk_transfer,pgk,PGK effects across media and density,Transfer,22,MAE,ratio,primary,0.04969161769,0.05002969637,0.0003380786796,-0.01648687844,-0.01116990627,https://doi.org/10.1074/jbc.RA119.012312
+pgk_transfer_abs,pgk,Concentrations converted to amount per cell,Transfer,12,MAE,µmol / 10⁶ cells,primary,1.954359188,2.060767463,0.1064082748,-1.954359188,-2.060767463,https://doi.org/10.1074/jbc.RA119.012312
+adaptive_acute,acute,Acute tradeoff from slower adaptation,Development,8,MAE,nmol ATP / mg,coupled,6.221335411,8.073843203,1.852507791,4.154612258,6.355817073,https://doi.org/10.1038/s41467-022-33079-1
+adaptive_day,day,ATP after one day and synthase inhibition,Development,5,MAE,relative ATP,coupled,0.1396683902,0.1344263543,-0.005242035928,-0.1271667624,-0.1305048051,https://doi.org/10.1098/rsob.150108
+density_wt,density,WT expansion over 72 h,Transfer,12,MAE,log₂ fold,density,0.1213885507,0.07591462185,-0.04547392886,0.1213885507,-0.07591462185,https://doi.org/10.1038/s42003-026-10272-2
+singh_ratio,feeding,Viable counts relative to 25 mM glucose,Transfer,2,MAE,log₂ fold,stain,0.6224414405,0.2016430776,-0.4207983629,0.6224414405,0.1247543187,https://doi.org/10.1038/s41388-019-0975-3
+singh_fold,feeding,Viable cell expansion at 72 h,Conditional,3,MAE,log₂ fold,stain,0.4572334754,0.2884713887,-0.1687620867,-0.3154355929,-0.2884713887,https://doi.org/10.1038/s41388-019-0975-3
+protein_oxygen,protein,Protein after 48 h at 1% oxygen,Transfer,23,MAE,log₂ ratio,full,0.2863809975,0.2805939124,-0.005787085113,0.232469423,0.2456581552,https://doi.org/10.1074/mcp.RA119.001401
+protein_both,protein,Proteins quantified in both lysates,Conditional,20,MAE,log₂ ratio,full,0.2404969011,0.2344905533,-0.006006347779,0.1784985904,0.1943144326,https://doi.org/10.1074/mcp.RA119.001401
+protein_swap1,protein,First SILAC label orientation,Conditional,21,MAE,log₂ ratio,full,0.306474561,0.3074843559,0.001009794882,0.2816206179,0.2947053709,https://doi.org/10.1074/mcp.RA119.001401
+protein_swap2,protein,Swapped SILAC labels,Conditional,22,MAE,log₂ ratio,full,0.2373268066,0.2316229203,-0.005703886313,0.1364879799,0.1521642469,https://doi.org/10.1074/mcp.RA119.001401
+protein_regulated,protein,Selected protein responses at 72 h,Conditional,10,MAE,log₂ ratio,full,0.2801132046,0.2915017215,0.01138851689,0.1645406953,0.1799753669,https://doi.org/10.1155/2015/678527
+oxygen_glucose,exchange,Glucose response at 1% versus 21% O₂,Development,1,Absolute error,rate ratio,full,0.5727974911,0.6741460744,0.1013485833,-0.5727974911,0.6741460744,https://doi.org/10.3390/ijms23020989
+oxygen_lactate,exchange,Lactate response at 1% versus 21% O₂,Development,1,Absolute error,rate ratio,full,0.714597761,0.05707794113,-0.6575198199,-0.714597761,-0.05707794113,https://doi.org/10.3390/ijms23020989
+oxygen_glutamine,exchange,Glutamine response at 1% versus 21% O₂,Development,1,Absolute error,rate ratio,full,0.4003589264,0.4853958821,0.08503695569,0.4003589264,0.4853958821,https://doi.org/10.3390/ijms23020989
+hypoxia_glucose,exchange,Glucose rate at 1% oxygen,Development,1,Absolute error,nmol / 10⁶ cells / min,full,1.928065442,3.9409487,2.012883258,-1.928065442,3.9409487,https://doi.org/10.3390/ijms23020989
+hypoxia_lactate,exchange,Lactate rate at 1% oxygen,Development,1,Absolute error,nmol / 10⁶ cells / min,full,5.085415088,0.1036035111,-4.981811577,-5.085415088,0.1036035111,https://doi.org/10.3390/ijms23020989
+pi_fit,stain,PI-positive events after 16 and 24 h,Development,4,MAE,fraction,stain,0.01170762614,0.01184199705,0.0001343709078,-0.001357011205,-0.0009305588738,https://doi.org/10.1074/jbc.M113.490581
+pi_transfer,stain,PI-positive events after 48 h,Transfer,2,MAE,fraction,stain,0.04746886494,0.05477809564,0.007309230698,-0.04746886494,-0.05477809564,https://doi.org/10.1038/s41467-024-48386-y
+pi_difference,stain,Excess staining under glucose limitation,Transfer,1,Absolute error,fraction,stain,0.08395999411,0.104812254,0.02085225986,-0.08395999411,-0.104812254,https://doi.org/10.1038/s41467-024-48386-y
+viable_counts,viable,Live concentrations after adding cell loss,Development,6,MAE,log₂ fold,stain,1.571156163,1.45225462,-0.1189015427,-0.5864159328,-0.5633835157,https://doi.org/10.3390/sci7030105
+hif_rna,rna,"Transient HIF signal · RNA, 6–24 h",Development,108,MAE,log₂ ratio,entry,0.2819570824,0.3284524808,0.04649539839,0.03519558332,-0.03321271218,https://doi.org/10.1080/15476286.2020.1804697
+hif_entry,rna,Glucose entry and phosphorylation · RNA,Development,9,MAE,log₂ ratio,entry,0.2072524371,0.7467978253,0.5395453883,0.2072524371,-0.5674367492,https://doi.org/10.1080/15476286.2020.1804697
+hif_remainder,rna,RNA outside the three selected genes,Development,99,MAE,log₂ ratio,entry,0.2887484138,0.2904210858,0.001672672033,0.01955405116,0.01535310938,https://doi.org/10.1080/15476286.2020.1804697
+hif_early,rna,RNA one hour after the oxygen switch,Development,36,MAE,log₂ ratio,entry,0.06230425049,0.07140861078,0.009104360291,0.02959599072,0.037560395,https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186370
+surface_asn,carrier,Asn at 10 nM · surface activity,Development,9,MAE,fraction,traffic,0.06285862894,0.1403179755,0.07745934655,-0.0262595878,-0.1214115613,https://doi.org/10.1261/rna.075556.120
+surface_pulse,carrier,Four tRNA families · surface activity,Development,72,MAE,fraction,traffic,0.04979678537,0.08526610454,0.03546931917,-0.0009088151622,-0.04929605002,https://doi.org/10.1261/rna.075556.120
+surface_gel,carrier,Apparent His and Asn modification at 48 h,Development,32,MAE,fraction,traffic,0.1646361254,0.1575993889,-0.007036736497,0.1554058565,0.1458107264,https://doi.org/10.1073/pnas.2425364122
+surface_medium,carrier,Medium analytes at 48 h,Development,13,MAE,pmol,traffic,44.54261761,39.94453922,-4.598078392,40.44134091,36.94293953,https://doi.org/10.1073/pnas.2425364122
+surface_cytosol,carrier,Cytosolic analytes at 48 h,Development,27,MAE,pmol,traffic,4.095773382,4.91548299,0.819709608,-1.452359047,0.1133326166,https://doi.org/10.1073/pnas.2425364122
+recovery_base_ratio,carrier,Queuine in medium · WT / KO,Development,3,MAE,ratio,traffic,0.4593389321,0.4501943453,-0.00914458682,0.4593389321,0.4501943453,https://doi.org/10.1073/pnas.2425364122
+recovery_base_cytosol,carrier,Queuine in cytosol · WT − KO,Development,3,MAE,pmol,traffic,2.758329221,1.047305296,-1.711023925,-2.119733667,-0.1920868276,https://doi.org/10.1073/pnas.2425364122
+recovery_nucleoside_ratio,carrier,Queuosine in medium · WT / KO,Development,5,MAE,ratio,traffic,0.05589755141,0.08198486117,0.02608730976,0.03997268551,0.02287070431,https://doi.org/10.1073/pnas.2425364122
+recovery_nucleoside_cytosol,carrier,Queuosine in cytosol · WT − KO,Development,4,MAE,pmol,traffic,8.186344906,15.94138059,7.755035679,8.186344906,15.94138059,https://doi.org/10.1073/pnas.2425364122
+salvage_nucleotide,salvage,Cytosolic Q-5′MP in QNG1 knockout,Development,1,MAE,pmol,hung,29.236986,199.7907506,170.5537646,-29.236986,-199.7907506,https://doi.org/10.1093/nar/gkac1231
+salvage_ko,salvage,QNG1 knockout · medium and cell extract,Development,3,MAE,pmol,hung,36.94416028,149.6719499,112.7277896,14.50344802,16.47811609,https://doi.org/10.1093/nar/gkac1231
+salvage_wt,salvage,Wild type · medium and cell extract,Development,3,MAE,pmol,hung,66.79941015,127.1186357,60.31922552,25.92803908,59.92945585,https://doi.org/10.1093/nar/gkac1231
+routes_gel_base,routes,His and Asn gels · q supplied,Development,16,MAE,fraction,specific,0.2145049188,0.2096787705,-0.004826148361,0.2046800231,0.1999974061,https://doi.org/10.1073/pnas.2425364122
+routes_gel_nucleoside,routes,His and Asn gels · Q supplied,Development,16,MAE,fraction,specific,0.1170946818,0.1055200072,-0.01157467458,0.1105868602,0.09162404679,https://doi.org/10.1073/pnas.2425364122
+routes_medium_base,routes,Medium analytes · q supplied,Development,5,MAE,pmol,specific,88.96649003,88.47781169,-0.4886783445,88.82529003,88.41821177,https://doi.org/10.1073/pnas.2425364122
+routes_medium_nucleoside,routes,Medium analytes · Q supplied,Development,8,MAE,pmol,specific,71.57405554,9.61124393,-61.96281161,-4.303539519,4.770894371,https://doi.org/10.1073/pnas.2425364122
+routes_cytosol_base,routes,Cell extracts · q supplied,Development,13,MAE,pmol,specific,0.3898160436,0.2960497929,-0.09376625072,-0.1439756712,-0.003407364669,https://doi.org/10.1073/pnas.2425364122
+routes_cytosol_nucleoside,routes,Cell extracts · Q supplied,Development,14,MAE,pmol,specific,6.430795697,9.204956674,2.774160977,3.860545179,0.2217340279,https://doi.org/10.1073/pnas.2425364122
+routes_pulse_base,routes,Four-family pulse · q supplied,Development,72,MAE,fraction,specific,0.04774634941,0.08526610454,0.03751975512,0.006464408268,-0.04929605002,https://doi.org/10.1261/rna.075556.120

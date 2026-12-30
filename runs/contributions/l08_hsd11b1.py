@@ -62,3 +62,10 @@ start: dict[Stock, Quantity] = {
     h6pd: 1 * U, hsd: 1 * U, gluconate: 0 * U, nadp: 0.25 * U,
     nadph: 0 * U, cortisone: 0 * U, cortisol: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_h6pd = measured_lifetime("H6PD", h6pd)
+parts = life_h6pd.renew(parts)
+start.update(life_h6pd.start)

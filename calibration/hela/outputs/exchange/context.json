@@ -1,0 +1,10 @@
+{
+  "source": "https://doi.org/10.3390/ijms23020989",
+  "primary": "assay",
+  "baseline": "original",
+  "role": "Fig 3d glutamine uptake already used for development. New links to Fig 3a and 3b untreated growth. Figures were available to the earlier 3d digitizer, so a partial within-study challenge. No new score for glutamine as independent evidence.",
+  "units": "nmol per million cells per minute, net consumption of glucose and glutamine, net formation of lactate. Ratio lactate/glucose is secondary. Positive sign by convention.",
+  "window": "Compare glucose and lactate separately for 21% O2 and 1% O2 control arms. Primary final day (48\u201372 h), cell-hours denominator. Show first, middle, three-day aggregate and endpoint-normalized rates. Inhibition or metformin not modeled.",
+  "inference": "With direct substrate/O2 limitation alone, neither glucose uptake nor lactate responds strongly to 1% oxygen. This experiment motivates an expression response. The apparent 1% O2 yield above two can reflect other carbon inputs including pyruvate, storage, assay scatter or denominator conventions. Preserve the native data.",
+  "caveats": "Liu 3D scale used upstream and shown for context. Its earlier chart resolution was estimated as \u00b10.10. Use that wider value if propagating uncertainty. The hypoxia response is not independent of the underlying levels. Daily observations are alternative assay mappings, not multiple experiments."
+}

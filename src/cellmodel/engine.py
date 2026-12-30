@@ -379,8 +379,6 @@ class Engine:
         )
         self.pooled = self._pooled()
         self._group_reads: dict[int, frozenset[str]] = {}
-        self._related: dict[str, frozenset[str]] = {}
-        """For a rate, itself, the stocks it draws on and everyone it is pooled with."""
         """What each group of pooled claimants reads, by the identity of its member set."""
         self.depends = {key: self._depends(key) for key in self.effects}
         self.event_sets = {e.key: tuple(a.fact for a in e.sets) for e in self.events}
@@ -994,7 +992,7 @@ class Engine:
         for c, found in limits.items():
             granted[c] = min(rate for _, rate in found)
             pools = sorted(stock for stock, _ in found)
-            if len(short.intersection(pools)) > 1:
+            if len(short.intersection(pools)) > 1 and not self.run.interpretation.independent_grants:
                 # Two owners each cut the same claimant. What one releases the other could
                 # grant to someone else, and no author says how the two are settled together.
                 involved = sorted({k for stock in pools for k in self.claimants[stock]})
@@ -1338,16 +1336,15 @@ class Engine:
             r for r in reads if snapshot is not None and r in self.recovered and r not in snapshot
         )
         # A finding about anyone this rate shares a stock with, or about the stock, explains it.
-        related = self._related.get(source)
-        if related is None:
-            # Worked out once for each rate: a run that loses many amounts asks again and again.
-            found = {source, *(stock for stock, drawn in self.draw.items() if source in drawn)}
-            if source in self.pooled:
-                found.update(self.pooled[source][0])
-            related = self._related[source] = frozenset(found)
-        asked = [f for f in branch.findings if related.intersection(f.where)]
-        if asked:
-            why, needs = f"{asked[0].question} {asked[0].because}", asked[0].needed
+        # Keep the group's (potentially very large) claimant set shared.
+        # Copying it for every lost rate would require quadratic storage.
+        related = self.pooled[source][0] if source in self.pooled else frozenset({source})
+        stocks = {k for k, per in self.effects[source] if per < 0 and k in self.draw
+                  and source in self.draw[k]}
+        asked = next((f for f in branch.findings
+                      if any(k in related or k in stocks for k in f.where)), None)
+        if asked is not None:
+            why, needs = f"{asked.question} {asked.because}", asked.needed
         elif missing:
             why = f"The rate of {source} reads {', '.join(missing)}. {branch.lost[missing[0]].reason}"
             needs = branch.lost[missing[0]].needs

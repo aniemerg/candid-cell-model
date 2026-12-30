@@ -1,0 +1,6 @@
+{
+  "role": "Retrospective time transfer in GSE186370 from 24 h to 1 h, same control libraries. Known time course design. 1 h samples excluded from size factors and model fitting to the 24 h ratios. Mean absolute log2 residual over the named genes, not biological replicates.",
+  "primary": "full",
+  "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186370",
+  "caution": "RNA is relative and composition-normalized, not absolute molecules per cell. A step in effective transcription is only one possible interpolation. No kinetics of oxygen sensing or HIF degradation were inferred."
+}

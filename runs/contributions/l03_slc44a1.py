@@ -52,3 +52,10 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow CTL2 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, etn: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_slc44a1 = measured_lifetime("SLC44A1", active)
+parts = life_slc44a1.renew(parts)
+start.update(life_slc44a1.start)

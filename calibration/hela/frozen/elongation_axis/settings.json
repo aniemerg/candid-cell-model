@@ -1,0 +1,6 @@
+{
+  "reason": "Source axis correction from 150 s to 300 s. Parameters unchanged. First 150 s primary and extension reported separately. Extraction agent saw plot.",
+  "original": "2cd0512139d60a5c486070ed1e9dccf392cc5d0c19fea8345200adcc1ad435fc",
+  "revised": "42dde54745d060b91a3262598bcc2d609ccc1af2b164f9e8a1ae1dd1bf0814bc",
+  "prediction_sha256": "c82219ff9be75c92fdd6887bd1ae1e53a78c89e028c6f7c0c38acc4f8e7fded7"
+}

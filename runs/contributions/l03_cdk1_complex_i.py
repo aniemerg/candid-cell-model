@@ -73,7 +73,7 @@ class ComplexIMarking(Component):
     source = (
         "PMID 24746669 gives the direction and the dependence on the "
         "kinase; it gives no site count or rate. Assumed: one lumped "
-        "transfer per complex at 1/(U U T) in kinase and enzyme, the "
+        "transfer per complex at 1/(U T) in kinase and enzyme, the "
         "encounter scale used for the other kinase steps in this cell, "
         "and one ATP per complex, a lower bound for a cluster of sites. "
         "Removal 0.25/T by an unidentified matrix phosphatase, whose "
@@ -86,7 +86,7 @@ class ComplexIMarking(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    transfer = parameter(1 / (U * U * T), nonnegative=True)
+    transfer = parameter(1 / (U * T), nonnegative=True)
     removal = parameter(0.25 / T, nonnegative=True)
     mark = cycle(rate=transfer * kinase * plain * atp / (1 * U + atp),
                  per_cycle=[move(1, plain, marked), move(1, atp, adp)], publish_extent=True)

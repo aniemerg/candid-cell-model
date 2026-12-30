@@ -7,6 +7,7 @@ the unphosphorylated cohort.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_gldc import oxidized
 from runs.contributions.l03_lipt2 import apo
 from runs.contributions.l05_sirt4 import inactive, pdc
@@ -42,3 +43,15 @@ parts: tuple[Component, ...] = (
 # one lipoyl group otherwise available to GLDC and returns apo GCSH
 # for LIPT2. Lipoyl-ADPR from SIRT4 remains a separate product.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# LIPT1 (UniProt Q9Y234, RHEA:16413) supplies the matrix pool read by LipoylTransfer.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "LIPT1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

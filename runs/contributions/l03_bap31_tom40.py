@@ -95,3 +95,10 @@ parts: tuple[Component, ...] = (
 # cohort and compare sealed complex I sets and other precursor import
 # with the bridge present and with its formation switched off.
 start: dict[Stock, Quantity] = {bridge: 0 * U, cargo: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ndufs4 = measured_lifetime("NDUFS4", cargo)
+parts = life_ndufs4.renew(parts)
+start.update(life_ndufs4.start)

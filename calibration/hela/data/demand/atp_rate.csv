@@ -1,0 +1,3 @@
+source,condition,glycoATP_pmol_min,mitoATP_pmol_min,glyco_SEM,mito_SEM,seeded_cells_per_well
+Lemos2023,WT,663,104,3,6,15000
+Lemos2023,PKM2_KO,541,131,22,9,15000

@@ -28,6 +28,7 @@ BOLA1 estimate in the packet. BOLA1 scale unknown, not zero.
 Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_niaufx import small
 from runs.contributions.l03_glrx5 import loss, single
 from runs.contributions.l09_turnover import Access
@@ -82,3 +83,5 @@ parts: tuple[Component, ...] = (
 # heterodimer holds one GLRX5 and one BOLA1. Clusters taken equal
 # bind minus unload extents and stay counted in holo.
 start: dict[Stock, Quantity] = {bola1: 0.25 * U, apo: 0 * U, holo: 0 * U}
+
+parts = (*parts, *shared_draws(apo, holo))

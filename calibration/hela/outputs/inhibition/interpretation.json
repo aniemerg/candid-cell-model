@@ -1,0 +1,6 @@
+{
+  "outcome": "Two 6 h lactate bar means, normalized to vehicle. n=3. The contrast between the two treatments was reported as nonsignificant. No forecast credit for vehicle.",
+  "diagnostic": "Interpolate between nominal predictions, setting both site classes to a common residual fraction. Values at one reported SD either side illustrate mapping uncertainty. These are model-equivalent outputs, not measurements of enzyme occupancy or a quantitative treatment calibration.",
+  "limitations": "Acute intracellular drug access and target selectivity, expression changes, substrate competition, medium volume, cell number and off-target effects are unresolved. No post-hoc intracellular dose is adopted.",
+  "source": "1823f6b5eba9d90596a792b43bf8bfbd46c5a22b660739b457ac0ed35cbd1cd9"
+}

@@ -9,6 +9,7 @@ The model assumes a compatible peptide size, without assigning a site.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_mpp_beta import leader as beta_leader
 from runs.contributions.l03_timm23_sort import leader, mpp
 from runs.expression_inventory import matrix
@@ -74,3 +75,14 @@ parts: tuple[Component, ...] = (
     degradation(active, loss, source="Hepatocyte lifetime proxy above."),
 )
 start: dict[Stock, Quantity] = {beta_bound: 0 * U, beta_fragments: 0 * U, active: 1 * U, bound: 0 * U, fragments: 0 * U}
+
+
+# PITRM1 (UniProt Q5JRX3, GO:0004222) supplies the matrix pool read by PresequenceClearance.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PITRM1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

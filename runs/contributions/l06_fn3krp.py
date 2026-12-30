@@ -7,7 +7,8 @@ from runs.contributions.l12_fn3k import damaged, marked
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class RibulosamineKinase(Component):
@@ -32,9 +33,19 @@ class RibulosamineKinase(Component):
 
 
 active = cell.stock(cytosol, "active_fn3krp", U)
+# FN3KRP (UniProt Q9HA64, RHEA:48432) supplies the cytosol pool read by RibulosamineKinase.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "FN3KRP", active, 0.05 * U / T,
+    source='Assume matched kinase supply in a nucleated cell.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     RibulosamineKinase(enzyme=active, substrate=damaged, product=marked, atp=atp_c, adp=adp_c),
-    synthesis(active, 0.05 * U / T, source="Assume matched kinase supply in a nucleated cell."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow FN3K 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

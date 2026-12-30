@@ -5,6 +5,7 @@ oxidized ER b5 and all acyl chains. Retain the one-shot b5 condition
 from l02_sc5d. SCD5 retains its separate effective NADH-linked route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l02_sc5d import reduced, oxidized
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l06_scd5 import stearoyl, oleoyl
@@ -60,3 +61,5 @@ parts: tuple[Component, ...] = (
     Access(pool=active).named("er_diiron_scd1_access"),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, dimer: 0 * U}
+
+parts = (*parts, *shared_draws(dimer))

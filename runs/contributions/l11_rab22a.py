@@ -6,6 +6,7 @@ surface recovery against Rab12 lysosomal delivery. Count one receptor
 and one apo ligand in each complex. Rab22A retains its nucleotide.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_tfr2 import returning1
 from runs.contributions.l01_rab15 import waiting
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -35,3 +36,5 @@ parts: tuple[Component, ...] = (
                  displaced=gdp, pi=phosphate_c, internal=returning1, ready=waiting),
 )
 start: dict[Stock, Quantity] = {inactive: 0 * U, active: 0 * U}
+
+parts = (*parts, *shared_draws(active))

@@ -54,3 +54,11 @@ supply = synthesis(carrier, 0 * U / T, source="Conditional apical pulse without 
 loss = degradation(carrier, 0.05 / T, source="Assume mean 20 T surface lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {carrier: 0 * U, urate_o: 0 * U, urate: 0 * U, orotate_o: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l11_urat1_carrier_access"),
+)

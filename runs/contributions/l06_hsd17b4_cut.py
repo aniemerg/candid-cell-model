@@ -3,7 +3,7 @@ intermediate and ACAA1 supply. Count one hydratase and one
 dehydrogenase equivalent per full-length chain, including the held
 substrate. After processing count each released domain separately.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions import l01_hsd17b4 as dbp
 from runs.contributions.l06_tysnd1 import MatrixProcessing, active
 from runs.contributions.l09_turnover import Access
@@ -33,9 +33,15 @@ class SeparatedActivities(Component):
     keto: Stock = reads_amount(U)
     nad: Stock = reads_amount(U)
     nadh: Stock = reads_amount(U)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HSD17B4 P51659, human apparent Km 13 uM for NAD, PMID 9089413.
+    # Assume 1000 micromolar per U for nad_plus. Retain the original low-substrate slope.
+    apparent_hsd17b4_nad = parameter(0.013 * U, within=(1e-8, 100000))
     hydrate = flow(source=enoyl, target=hydroxy,
                    rate=dbp.route.hydration * hydratase * enoyl, publish_total=True)
-    oxidize = cycle(rate=dbp.route.oxidation * dehydrogenase * hydroxy * nad,
+    oxidize = cycle(rate=(dbp.route.oxidation * dehydrogenase * hydroxy * nad)
+                 * apparent_hsd17b4_nad / (apparent_hsd17b4_nad + nad),
                     per_cycle=[move(1, hydroxy, keto), move(1, nad, nadh)], publish_extent=True)
 
 

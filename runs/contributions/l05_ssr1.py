@@ -59,3 +59,15 @@ parts: tuple[Component, ...] = (
     *(synthesis(s, 0 * U / T, source="Optional ER delivery.") for s in (alpha, delta)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*own.values(), pair, message, engaged)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ssr1 = measured_lifetime("SSR1", alpha)
+parts = life_ssr1.renew(parts)
+start.update(life_ssr1.start)
+
+
+life_ssr4 = measured_lifetime("SSR4", delta)
+parts = life_ssr4.renew(parts)
+start.update(life_ssr4.start)

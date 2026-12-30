@@ -6,6 +6,7 @@ Elimination releases phosphate without net ETF reduction.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_acads import enoyl
 from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.contributions.l10_respiration import phosphate
@@ -39,12 +40,37 @@ class HydroxyAcylEntry(Component):
 active = cell.stock(matrix, "active_acad10", U)
 substrate = cell.stock(matrix, "hydroxyhexanoyl_coa_4", U)
 intermediate = cell.stock(matrix, "phosphohexanoyl_coa_4", U)
+# Newly supplied ACAD10 must acquire FAD before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_acad10
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as acad10_location
+from runs.nuclear_inventory import cell as acad10_inventory
+from runs.contributions.l09_turnover import Access as acad10_access
+acad10_unloaded = acad10_inventory.stock(acad10_location, "acad10_unloaded", U)
+acad10_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     HydroxyAcylEntry(enzyme=active, substrate=substrate, intermediate=intermediate,
                      product=enoyl, atp=atp_m, adp=adp_m, pi=phosphate),
-    synthesis(active, 0.1 * U / T, source="Balance unit active import."),
-    degradation(active, 0.1 / T, source="Borrow ACADS mean lifetime of 10 T."),
+    synthesis(acad10_unloaded, 0.1 * U / T, source="Balance unit active import."),
+    degradation(acad10_unloaded, acad10_retirement, source="Borrow ACADS mean lifetime of 10 T."),
 )
 # Follow a 4-hydroxy pulse to ECHS1 and butyryl-CoA. ATP spent
 # equals residual intermediate plus cumulative C6 enoyl delivery.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, intermediate: 0 * U}
+
+
+# ACAD10 (UniProt Q6JQN1, RHEA:86871) supplies the matrix pool read by HydroxyAcylEntry.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACAD10", acad10_unloaded, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+start[acad10_unloaded] = 0 * U
+parts = (*parts,
+    acad10_access(pool=acad10_unloaded).named("bl_acad10_unloaded_access"),
+    acad10_access(pool=active).named("bl_acad10_competent_access"),
+)

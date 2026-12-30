@@ -50,4 +50,5 @@ parts: tuple[Component, ...] = (
     # This reduction and CYB5B in l03_cyb5b_nitrite both draw on nitrite.
     Access(pool=nitrite).named("cytosolic_nitrite_access"),
 )
-start: dict[Stock, Quantity] = {s: 0 * U for s in (ferrous, oxy, ferric, nitrite)}
+# The CYB5R3 experiment supplies a 0.5 U illustrative nitrite pulse.
+start: dict[Stock, Quantity] = {ferrous: 0 * U, oxy: 0 * U, ferric: 0 * U, nitrite: 0.5 * U}

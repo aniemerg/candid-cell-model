@@ -19,8 +19,8 @@ class PitRecharge(Component):
     source = (
         "Assume capture at half the pit release scale at unit opportunity, "
         "absorbing unknown NME1 abundance. While recruited, favor GDP over "
-        "bulk UDP and dADP. Match AK9 forward kinetics and allow proportional "
-        "access up to twice a GDP pool per T. Omit histidyl intermediate."
+        "bulk UDP and dADP. Match AK9 forward kinetics with GDP shared by the "
+        "common cyclase policy. Omit histidyl intermediate."
     )
     mobile: Stock = reads_amount(U)
     sites: Stock = reads_amount(U)
@@ -30,7 +30,6 @@ class PitRecharge(Component):
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
-    access = share(acceptor, capacity=ceiling * acceptor, grant=proportional)
     allocation = share(mobile, capacity=ceiling * mobile, grant=proportional)
     capture = parameter(0.15 / (U * T), nonnegative=True)
     release = parameter(0.3 / T, nonnegative=True)

@@ -25,10 +25,24 @@ class ArachidonateActivation(LongAcidActivation):
 
 
 active = cell.stock(cytosol, "active_acsl4", U)
+# Newly supplied ACSL4 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_acsl4
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as acsl4_location
+from runs.nuclear_inventory import cell as acsl4_inventory
+from runs.contributions.l09_turnover import Access as acsl4_access
+acsl4_unloaded = acsl4_inventory.stock(acsl4_location, "acsl4_unloaded", U)
+acsl4_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     ArachidonateActivation(enzyme=active, acid=acid, free=coa, acyl=acyl,
                            atp=atp_c, amp=amp, ppi=ppi),
-    synthesis(active, 0 * U/T, source="Optional active membrane ACSL4 delivery."),
-    degradation(active, 0.1/T, source="Borrow ACSL1 active lifetime of 10 T."),
+    synthesis(acsl4_unloaded, 0 * U/T, source="Optional active membrane ACSL4 delivery."),
+    degradation(acsl4_unloaded, acsl4_retirement, source="Borrow ACSL1 active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start[acsl4_unloaded] = 0 * U
+parts = (*parts,
+    acsl4_access(pool=acsl4_unloaded).named("bl_acsl4_unloaded_access"),
+    acsl4_access(pool=active).named("bl_acsl4_competent_access"),
+)

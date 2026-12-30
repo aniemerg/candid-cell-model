@@ -1,0 +1,17 @@
+source,condition,analyte,source_column_ordinal,value,unit
+xu2022,vehicle,ATP,1,14.85940177,mM
+xu2022,vehicle,ATP,2,11.65056,mM
+xu2022,vehicle,ATP,3,11.61987,mM
+xu2022,vehicle,ATP,4,9.220259,mM
+xu2022,vehicle,ADP,1,185.7308906,uM
+xu2022,vehicle,ADP,2,119.8607,uM
+xu2022,vehicle,ADP,3,123.6772,uM
+xu2022,vehicle,ADP,4,81.93586,uM
+xu2022,MTX_2uM_8h,ATP,1,6.987549,mM
+xu2022,MTX_2uM_8h,ATP,2,3.62648,mM
+xu2022,MTX_2uM_8h,ATP,3,3.436285,mM
+xu2022,MTX_2uM_8h,ATP,4,3.139431,mM
+xu2022,MTX_2uM_8h,ADP,1,103.3214,uM
+xu2022,MTX_2uM_8h,ADP,2,50.3442,uM
+xu2022,MTX_2uM_8h,ADP,3,31.52812,uM
+xu2022,MTX_2uM_8h,ADP,4,36.08167,uM

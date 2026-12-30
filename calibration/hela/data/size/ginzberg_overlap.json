@@ -1,0 +1,182 @@
+{
+  "support": {
+    "fig1_exp1": {
+      "rows": 721,
+      "min_age_h": 0.25,
+      "max_age_h": 42.0
+    },
+    "fig1_exp2": {
+      "rows": 869,
+      "min_age_h": 0.26666666666666666,
+      "max_age_h": 49.86666666666667
+    },
+    "fig1_exp3": {
+      "rows": 5537,
+      "min_age_h": 0.25,
+      "max_age_h": 25.0
+    },
+    "fig1_exp4": {
+      "rows": 2046,
+      "min_age_h": 0.25,
+      "max_age_h": 42.25
+    },
+    "fig2_t3": {
+      "rows": 5537,
+      "min_age_h": 0.25,
+      "max_age_h": 25.0
+    }
+  },
+  "pairs": {
+    "fig1_exp1__fig1_exp2": {
+      "n_a": 721,
+      "n_b": 869,
+      "shared_age_values": 5,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 2,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.6313646873417373,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 0,
+      "unscaled_age_size_matches_rel_0.001": 0,
+      "scaled_age_size_matches_rel_1e-08": 1,
+      "scaled_age_size_matches_rel_0.0001": 1,
+      "scaled_age_size_matches_rel_0.001": 1
+    },
+    "fig1_exp1__fig1_exp3": {
+      "n_a": 721,
+      "n_b": 5537,
+      "shared_age_values": 98,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 0,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.3585129667893897,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 1,
+      "unscaled_age_size_matches_rel_0.001": 1,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 10,
+      "scaled_age_size_matches_rel_0.001": 119
+    },
+    "fig1_exp1__fig1_exp4": {
+      "n_a": 721,
+      "n_b": 2046,
+      "shared_age_values": 112,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 0,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.3108809968338574,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 0,
+      "unscaled_age_size_matches_rel_0.001": 0,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 4,
+      "scaled_age_size_matches_rel_0.001": 42
+    },
+    "fig1_exp1__fig2_t3": {
+      "n_a": 721,
+      "n_b": 5537,
+      "shared_age_values": 98,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 0,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.3585129667893897,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 1,
+      "unscaled_age_size_matches_rel_0.001": 1,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 10,
+      "scaled_age_size_matches_rel_0.001": 119
+    },
+    "fig1_exp2__fig1_exp3": {
+      "n_a": 869,
+      "n_b": 5537,
+      "shared_age_values": 6,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 3,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.581440208751181,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 0,
+      "unscaled_age_size_matches_rel_0.001": 2,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 0,
+      "scaled_age_size_matches_rel_0.001": 4
+    },
+    "fig1_exp2__fig1_exp4": {
+      "n_a": 869,
+      "n_b": 2046,
+      "shared_age_values": 8,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 1,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.46683705058701275,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 0,
+      "unscaled_age_size_matches_rel_0.001": 0,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 0,
+      "scaled_age_size_matches_rel_0.001": 1
+    },
+    "fig1_exp2__fig2_t3": {
+      "n_a": 869,
+      "n_b": 5537,
+      "shared_age_values": 6,
+      "exact_age_size_matches": 0,
+      "exact_size_matches": 3,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.581440208751181,
+      "unscaled_age_size_matches_rel_1e-08": 0,
+      "unscaled_age_size_matches_rel_0.0001": 0,
+      "unscaled_age_size_matches_rel_0.001": 2,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 0,
+      "scaled_age_size_matches_rel_0.001": 4
+    },
+    "fig1_exp3__fig1_exp4": {
+      "n_a": 5537,
+      "n_b": 2046,
+      "shared_age_values": 100,
+      "exact_age_size_matches": 1,
+      "exact_size_matches": 10,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 0.8635319797763765,
+      "unscaled_age_size_matches_rel_1e-08": 1,
+      "unscaled_age_size_matches_rel_0.0001": 17,
+      "unscaled_age_size_matches_rel_0.001": 204,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 29,
+      "scaled_age_size_matches_rel_0.001": 264
+    },
+    "fig1_exp3__fig2_t3": {
+      "n_a": 5537,
+      "n_b": 5537,
+      "shared_age_values": 100,
+      "exact_age_size_matches": 5537,
+      "exact_size_matches": 5537,
+      "exact_same_row_order_matches": 5537,
+      "median_agewise_scale_b_to_a": 1.0,
+      "unscaled_age_size_matches_rel_1e-08": 5537,
+      "unscaled_age_size_matches_rel_0.0001": 5537,
+      "unscaled_age_size_matches_rel_0.001": 5537,
+      "scaled_age_size_matches_rel_1e-08": 5537,
+      "scaled_age_size_matches_rel_0.0001": 5537,
+      "scaled_age_size_matches_rel_0.001": 5537
+    },
+    "fig1_exp4__fig2_t3": {
+      "n_a": 2046,
+      "n_b": 5537,
+      "shared_age_values": 100,
+      "exact_age_size_matches": 1,
+      "exact_size_matches": 10,
+      "exact_same_row_order_matches": 0,
+      "median_agewise_scale_b_to_a": 1.158035306218846,
+      "unscaled_age_size_matches_rel_1e-08": 1,
+      "unscaled_age_size_matches_rel_0.0001": 17,
+      "unscaled_age_size_matches_rel_0.001": 204,
+      "scaled_age_size_matches_rel_1e-08": 0,
+      "scaled_age_size_matches_rel_0.0001": 30,
+      "scaled_age_size_matches_rel_0.001": 263
+    }
+  },
+  "note": "Age-hour and protein fluorescence equality are descriptive. Multiset matches do not prove cell identity. Scales use median ratios of within-age medians; near matches are one-to-one at equal ages. Different frame intervals can limit overlap. No source rows removed."
+}

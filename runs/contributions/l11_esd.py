@@ -5,6 +5,7 @@ adduct, thioester and formate. Both intermediates retain one GSH.
 Compare GSTO1 access and NADH formation with varying ESD supply.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l02_selenbp1 import carbon
 from runs.contributions.l05_lss import formate
 from runs.contributions.l06_cth import gsh
@@ -59,3 +60,35 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {adh5: 1 * U, esd: 1 * U, adduct: 0 * U, ester: 0 * U}
+
+
+# Human ADH5, UniProtKB 2026_04 P11766. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P11766, RHEA:19985, reviewed subunit annotation, PMID 9018047.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+adh5_assembly, expression_birth = assemble_supply(
+    parts, "ADH5", adh5, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.05 / T,
+    source="ADH5 precursor loss is illustrative. UniProtKB P11766 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# Human ESD, UniProtKB 2026_04 P10768. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB P10768, RHEA:14961, reviewed subunit annotation.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+esd_assembly, expression_birth_esd = assemble_supply(
+    parts, "ESD", esd, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="ESD precursor loss is illustrative. UniProtKB P10768 supports the assembly.",
+)
+parts = expression_birth_esd.parts
+start.update(expression_birth_esd.start)

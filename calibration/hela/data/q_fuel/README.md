@@ -1,0 +1,31 @@
+# HeLa queuine and fuel use
+
+Hayes et al. 2020, [Queuine Micronutrient Deficiency Promotes Warburg Metabolism and Reversal of the Mitochondrial ATP Synthase in Hela Cells](https://doi.org/10.3390/nu12030871), [PMC7146442](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146442/). Figure 1C and 1E–J are digitized below. Other panels and figures remain outside this extraction.
+
+## Culture and growth
+
+The source specifies ECACC 93021013 HeLa cells maintained in EMEM with 2 mM L-glutamine, 0.1 mg/mL penicillin-streptomycin and 10% FBS. Queuine-deficient cultures were grown in Lonza UltraCULTURE serum-free medium with 2 mM L-glutamine and 0.1 mg/mL penicillin-streptomycin for at least three passages. Queuine is added as free q in water. Serum-free and q-free are distinct conditions, and standard serum medium differs from the supplemented serum-free medium in more than q.
+
+Figure 1C is daily manual hemocytometer cell counting. Its caption refers to cells grown as described above. Figure 1B specifies 3 × 10⁴ cells/cm², 5 days and serum-free medium without added q or with 1 µM q every 24 h. Applying this schedule to 1C follows the caption's cross-reference. The area of an individual culture vessel and its total seeded cell count are not specified in this caption. Figure 1B uses alamarBLUE for viability, which is a metabolic signal and is not the manual count in 1C.
+
+## LDH and medium metabolites
+
+Figure 1E uses 48 h serum-free culture with no added q or 1 µM q. Total protein was extracted, and LDH activity was determined per mg protein. The assay follows NADH oxidation at 340 nm. The methods specify 20 µg protein in 200 mM Tris-HCl at pH 7.3, 6.6 mM NADH and 30 mM sodium pyruvate. Those are assay-substrate concentrations. They do not describe culture-medium pyruvate. The figure labels activity as ΔA/min/mg. The methods do not state the conversion from absorbance to molar activity. Protein-normalized lysate activity is not an intact-cell lactate flux.
+
+Figure 1F–J uses serum-free culture with no further addition or 1 µM q added daily. The metabolite method specifies 7 × 10⁴ cells/cm² in medium lacking sodium bicarbonate, no medium change for 72 h, followed by collection and filtration of medium for Nova Bioprofile 400 analysis. The analytes are glucose, lactate, glutamine, glutamate and ammonia. The caption reports mean ± SD for triplicate samples. It does not specify whether these are biological or technical replicates. The analyzer measures medium concentrations. A conversion to per-cell rates requires starting concentrations, medium volume and time-integrated viable cell number. The text does not supply a complete normalization formula.
+
+## Medium composition
+
+The [UltraCULTURE product sheet](https://vicbio.com/Uploads/ueditor/file/20221031/635f884884db4.pdf) describes a DMEM:F-12 base with recombinant human insulin, bovine transferrin and bovine serum proteins. It states that the product lacks L-glutamine. The study adds 2 mM L-glutamine and describes a bicarbonate-free medium for metabolite measurements. The product sheet does not specify glucose or pyruvate concentrations, and the study does not report initial concentrations of either in its assay medium. The authors also describe a custom glucose-deficient UltraCULTURE for a separate 10 mM galactose condition.
+
+For scale only, [Thermo Fisher's standard DMEM/F-12 formulation 11320](https://www.thermofisher.com/us/en/home/technical-resources/media-formulation.55.html) contains 17.51 mM glucose and 0.5 mM sodium pyruvate. This is a different product. These numbers are not measurements or verified concentrations for the study's UltraCULTURE lot or bicarbonate-free formulation. Avoid treating the generic formulation as a known experimental input.
+
+## Released Figure 1 measurements
+
+The native-resolution crops `source_C.png` and `source_E.png` through `source_J.png` come from the [published Figure 1 image](https://pmc-oa-opendata.s3.amazonaws.com/PMC7146442.1/nutrients-12-00871-g001.jpg). The original JPEG is 792 × 799 pixels and has SHA-256 `08c760382054cac82fc21d917d0c6dd1878a975931eec92ed4604d387c6b63de`. Crop boxes in original pixel coordinates are C (490, 0, 792, 225), E (385, 225, 583, 422), F (583, 225, 792, 422), G (385, 422, 583, 607), H (583, 422, 792, 607), I (385, 607, 583, 799), and J (583, 607, 792, 799). Only the released panels are stored here.
+
+`fig1c_counts.csv` reports daily hemocytometer counts in millions of cells/mL as plotted. The circles represent q supplemented and squares q deficient. The first two days overlap, so equal reported coordinates do not establish equal underlying measurements. The graph does not establish the volume used to resuspend counted cells or the culture area, so these values cannot be converted directly to total cell numbers. The caption describes daily counting in the culture schedule above. No SD has been inferred for the count markers.
+
+`fig1_bars.csv` contains E lysate LDH activity in ΔA/min/mg and F–J medium analytes in mM. F and H are labelled remaining glucose and glutamine. G, I and J are labelled produced lactate, glutamate and ammonia. The paper describes concentrations measured in filtered medium at 72 h. It does not specify the baseline subtraction used to label products as produced. These are accumulated medium signals, with no normalization to time-integrated cell numbers. The caption reports mean ± SD for triplicate samples and n ≥ 2. This does not identify the replicate hierarchy. E upper caps were distinguishable and give approximate SDs. Other caps are too close to the bar tops or unresolved at this resolution, so SD is blank. Blank does not mean zero.
+
+`digitize_fig1.py` regenerates the CSVs using Python 3, Pillow and NumPy. Marker centers and the E caps were manually read in crop coordinates. Bar tops are selected from dark horizontal pixel runs near manually located tops. Axis scales use the zero and upper labelled ticks. `pixel_halfwidth` expresses a ±2-native-pixel reading allowance in the plotted units. It is a digitization sensitivity estimate, not a statistical interval. JPEG compression, line width, overlapping symbols and axis calibration may add systematic error. Extra CSV decimals preserve the coordinate calculation and do not imply equivalent measurement precision.

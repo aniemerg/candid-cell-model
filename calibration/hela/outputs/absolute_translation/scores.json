@@ -1,0 +1,171 @@
+{
+  "status_counts": {
+    "matched_positive": 700,
+    "no_source_symbol": 228
+  },
+  "scores": [
+    {
+      "endpoint": "raw",
+      "support": "all_positive",
+      "scale": "model_580k",
+      "n": 700,
+      "log2_mae": 1.7749563522418053,
+      "log2_rmse": 2.4642788204158412,
+      "spearman": 0.8325580606141179,
+      "median_observed_over_predicted": 1.1410829770193718
+    },
+    {
+      "endpoint": "raw",
+      "support": "all_positive",
+      "scale": "borrowed_200k",
+      "n": 700,
+      "log2_mae": 2.407486546020627,
+      "log2_rmse": 3.169055052971255,
+      "spearman": 0.8325580606141179,
+      "median_observed_over_predicted": 3.309140633356178
+    },
+    {
+      "endpoint": "raw",
+      "support": "all_positive",
+      "scale": "borrowed_330k",
+      "n": 700,
+      "log2_mae": 1.986681573077591,
+      "log2_rmse": 2.754589132465074,
+      "spearman": 0.8325580606141179,
+      "median_observed_over_predicted": 2.0055397777916233
+    },
+    {
+      "endpoint": "raw",
+      "support": "all_positive",
+      "scale": "capture_69752",
+      "n": 700,
+      "log2_mae": 3.687597574635569,
+      "log2_rmse": 4.314471414893442,
+      "spearman": 0.8325580606141179,
+      "median_observed_over_predicted": 9.488303226735228
+    },
+    {
+      "endpoint": "raw",
+      "support": "both_above_background",
+      "scale": "model_580k",
+      "n": 659,
+      "log2_mae": 1.6763833744194334,
+      "log2_rmse": 2.356128685706171,
+      "spearman": 0.8307304937983271,
+      "median_observed_over_predicted": 1.0999480603769403
+    },
+    {
+      "endpoint": "raw",
+      "support": "both_above_background",
+      "scale": "borrowed_200k",
+      "n": 659,
+      "log2_mae": 2.296647672106561,
+      "log2_rmse": 3.0503471398944613,
+      "spearman": 0.8307304937983271,
+      "median_observed_over_predicted": 3.189849375093127
+    },
+    {
+      "endpoint": "raw",
+      "support": "both_above_background",
+      "scale": "borrowed_330k",
+      "n": 659,
+      "log2_mae": 1.8762301701483628,
+      "log2_rmse": 2.6365727711757523,
+      "spearman": 0.8307304937983271,
+      "median_observed_over_predicted": 1.9332420455109858
+    },
+    {
+      "endpoint": "raw",
+      "support": "both_above_background",
+      "scale": "capture_69752",
+      "n": 659,
+      "log2_mae": 3.5933634692752054,
+      "log2_rmse": 4.202584625408345,
+      "spearman": 0.8307304937983271,
+      "median_observed_over_predicted": 9.146259247313703
+    },
+    {
+      "endpoint": "corrected",
+      "support": "all_positive",
+      "scale": "model_580k",
+      "n": 700,
+      "log2_mae": 1.6511088684925146,
+      "log2_rmse": 2.3753156253612473,
+      "spearman": 0.8327892447593915,
+      "median_observed_over_predicted": 0.9334835000650793
+    },
+    {
+      "endpoint": "corrected",
+      "support": "all_positive",
+      "scale": "borrowed_200k",
+      "n": 700,
+      "log2_mae": 2.1085328005180197,
+      "log2_rmse": 2.772519644568246,
+      "spearman": 0.8327892447593915,
+      "median_observed_over_predicted": 2.70710215018873
+    },
+    {
+      "endpoint": "corrected",
+      "support": "all_positive",
+      "scale": "borrowed_330k",
+      "n": 700,
+      "log2_mae": 1.7635222660863281,
+      "log2_rmse": 2.477368431983101,
+      "spearman": 0.8327892447593915,
+      "median_observed_over_predicted": 1.6406679698113513
+    },
+    {
+      "endpoint": "corrected",
+      "support": "all_positive",
+      "scale": "capture_69752",
+      "n": 700,
+      "log2_mae": 3.2485502914149955,
+      "log2_rmse": 3.7886180823589517,
+      "spearman": 0.8327892447593915,
+      "median_observed_over_predicted": 7.762077503695178
+    },
+    {
+      "endpoint": "corrected",
+      "support": "both_above_background",
+      "scale": "model_580k",
+      "n": 659,
+      "log2_mae": 1.573843861916058,
+      "log2_rmse": 2.2297960594346757,
+      "spearman": 0.8305834868324778,
+      "median_observed_over_predicted": 0.955154602336692
+    },
+    {
+      "endpoint": "corrected",
+      "support": "both_above_background",
+      "scale": "borrowed_200k",
+      "n": 659,
+      "log2_mae": 2.082613270248665,
+      "log2_rmse": 2.7248039131959803,
+      "spearman": 0.8305834868324778,
+      "median_observed_over_predicted": 2.769948346776407
+    },
+    {
+      "endpoint": "corrected",
+      "support": "both_above_background",
+      "scale": "borrowed_330k",
+      "n": 659,
+      "log2_mae": 1.7093817108125389,
+      "log2_rmse": 2.3839524734830793,
+      "spearman": 0.8305834868324778,
+      "median_observed_over_predicted": 1.6787565738038832
+    },
+    {
+      "endpoint": "corrected",
+      "support": "both_above_background",
+      "scale": "capture_69752",
+      "n": 659,
+      "log2_mae": 3.278923753313936,
+      "log2_rmse": 3.807203665335698,
+      "spearman": 0.8305834868324778,
+      "median_observed_over_predicted": 7.942276484620964
+    }
+  ],
+  "comparison": "Uppercase unique exact symbols; equal gene weights; arithmetic mean of two replicate counts",
+  "primary": "raw / all_positive; corrected and above-background subsets are diagnostics",
+  "caution": "Observed spots/cell are predominantly cytoplasmic; detection, probe specificity and cell-cycle selection affect absolute comparison."
+}

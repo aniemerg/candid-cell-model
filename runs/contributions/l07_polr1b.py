@@ -16,6 +16,7 @@ No second transcription flux or loss of assembled proteins is added.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_sl1 import pol1_free
 from runs.nuclear_inventory import cell, nucleus
@@ -46,3 +47,19 @@ loss = pt.degradation(polr1b, 0.1 / T, source="Assume free lifetime 10 T, longer
 parts: tuple[Component, ...] = (
     assembly, supply, loss, RemodelerAccess(pool=polr1b).named("polr1b_access"),
 )
+
+
+# POLR1B (UniProt Q9H9Y6, RHEA:21248) supplies the nucleus pool read by PolICompletion.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_polr1b = measured_lifetime("POLR1B", polr1b)
+parts = life_polr1b.renew(parts)
+start.update(life_polr1b.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "POLR1B", life_polr1b.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

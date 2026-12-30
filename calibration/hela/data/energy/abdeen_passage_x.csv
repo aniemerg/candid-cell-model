@@ -1,0 +1,6 @@
+time_h_estimate,living_cells_per_mL_estimate,glucose_g_per_L_estimate,lactate_g_per_L_estimate
+0,220000.0,4.0,0.0
+24,430000.0,3.1,0.6
+48,790000.0,2.1,1.9
+72,1240000.0,1.5,2.7
+96,1160000.0,1.4,2.8

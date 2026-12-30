@@ -14,6 +14,7 @@ so the shared ribosome ceiling can limit both. All units are arbitrary.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l05_cap as cap, l10_exchange as energy, translation as tr
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -45,3 +46,19 @@ supply = synthesis(active, 0.1 * U / T, source="Assume balanced supply at 1 U ac
 loss = degradation(active, 0.1 / T, source="Assume 10 T mean lifetime, slower than cap exchange.")
 parts: tuple[Component, ...] = (supply, loss, recruitment)
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# Human P60842, PDB 8OZ0 and PMID 38287194. One free EIF4A1 is available for recruitment.
+# CPX-2666 and the alternate CPX-5635 require separate partners. Each occupied helicase is
+# withheld from free-chain turnover until release.
+# Select EIF4A1 in expression_sources.DETAILED for one translated chain per completion and a
+# mean 406/400 T wait from the reviewed human UniProtKB chain length. Baseline synthesis
+# otherwise stays in place. Assume one 1/T folding step. Start with the target mRNA amount.
+# Optional HEPATOCYTE weighting uses Human Protein Atlas hepatocyte RNA, ENSG00000161960 at
+# 0 nCPM. This relative input does not measure free factor abundance or its lifetime.
+expression_birth = delivery_sources.replace_supply(
+    parts, "EIF4A1", active, location="cytosol", route="fold",
+    resident=True, residues=406, ncpm=0.0, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

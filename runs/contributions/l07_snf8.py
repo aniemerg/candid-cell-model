@@ -7,6 +7,7 @@ At fixed DAG and dilute TRPC6 compare early ion entry and pump demand
 with or without initial free SNF8. Each increment comes from its own bath.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l08_trpc6 import opened, sodium_out, sodium_in, bath, calcium
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     Trpc6Gain(regulator=free, conducting=opened, na_out=sodium_out, ca_out=bath,
               na_in=sodium_in, ca_in=calcium),
 )
+
+
+# SNF8 (UniProt Q96H20, GO:0016247) supplies the cytosol pool read by CoreExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SNF8", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -1,0 +1,48 @@
+{
+  "study": "https://doi.org/10.1080/15476286.2020.1804697",
+  "series": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE141941",
+  "design": "One normoxia library and input RNA-seq after 6, 12, 24 h of 1% O2 in HeLa. Exclude m6A immunoprecipitates. Use relative FPKM against normoxia for every uniquely matched positive pair. No offsets. Record coverage. Unknown global RNA shifts.",
+  "condition": "DMEM and 10% FBS. Assume buffered 25 mM glucose, 2 mM Gln, no pyruvate. 0.2 mM scaled by nominal oxygen percentage over 21. Control simulated at 20% for each sample. A single control measurement supplies all denominators.",
+  "primary": "onset",
+  "reference": "step",
+  "tau_h": 0.7,
+  "alternatives": {
+    "oxygen": [
+      0.0,
+      0.0
+    ],
+    "step": [
+      1.0,
+      0.0
+    ],
+    "onset": [
+      1.0,
+      0.7
+    ],
+    "half": [
+      0.5,
+      0.0
+    ],
+    "half_onset": [
+      0.5,
+      0.7
+    ],
+    "fast": [
+      1.0,
+      0.6
+    ],
+    "slow": [
+      1.0,
+      0.9
+    ]
+  },
+  "readout": "Mean absolute log2 error at each time pooled over all matched genes, then equal weight to the three times. Show centered sensitivity, the pre-existing glycolysis panel, and zero log change. Each later readout reuses the same genes and control.",
+  "role": "Independent time course. Method and available time points known, assay values sequestered before committing these forecasts. GSE186370 1 h and 24 h now both development. The aim is to transfer RNA induction kinetics, not protein levels.",
+  "source_sha256": "b6b8c7c5d57aac75ec3ac68dc0f55b1610dad89517fe6c5b745d8bbca3a54800",
+  "training_sha256": "b9de87db2d11606b85524ca758e9c2764540c211c83c8df776e1f917d7afef15",
+  "prediction_sha256": "aea53c0b9ba138c603213b0470cf3f41fd15b2a5b8a4dbee16792600d4de5ea7",
+  "input_sha256": {
+    "1": "12a669cfaef7ec117e3765d770d0d547da2d1f5323df3c190a017dfe7dedeb16",
+    "24": "a826f91d09101cca971e7e4b36401870b66b9b13cc05c027f9e80dd6829cc9c3"
+  }
+}

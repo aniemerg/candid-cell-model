@@ -1,0 +1,12 @@
+{
+  "source_revision": "d0e2ebf0c440e81f777b069fd52af037e006ea3d",
+  "source_url": "https://github.com/SysBioChalmers/ecModels/blob/d0e2ebf0c440e81f777b069fd52af037e006ea3d/ecHumanGEM/scripts/getModelParameters.m",
+  "attribution": "SysBioChalmers/ecModels contributors; CC BY 4.0",
+  "sigma": {"value": 0.5, "unit": "dimensionless", "kind": "assumed average enzyme saturation; not measured HeLa activation"},
+  "protein_content": {"value": 0.505717472, "unit": "g protein/g dry weight", "kind": "source-reported average across NCI-60 lines"},
+  "growth": {"value": 0.020663429, "unit": "1/h", "kind": "source-reported average across NCI-60 lines"},
+  "carbon_uptake": {"value": 0.641339301, "unit": "mmol/g dry weight/h", "source_reaction": "HMR_9034", "kind": "source-reported average across NCI-60 lines"},
+  "organism": "homo sapiens",
+  "enzyme_compartment_in_source": "Cytosol; common bookkeeping compartment, not protein-specific localization evidence",
+  "usage": "Provenance only; these values are not applied by the extractor or a HeLa simulation."
+}

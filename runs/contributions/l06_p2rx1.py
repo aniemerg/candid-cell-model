@@ -7,7 +7,6 @@ states. The pump draws from cytosolic ATP. Only inward Na is resolved.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import sodium_in, sodium_out
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,5 +55,5 @@ pulse = P2X1Pulse(
 )
 # P2X1 here and P2RY2 in l10b_p2ry2_atp both spend this released
 # nucleotide, so the pool is split here, in its owner's file.
-parts: tuple[Component, ...] = (pulse, Access(pool=atp).named("outside_atp_access"))
+parts: tuple[Component, ...] = (pulse,)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (atp, subunit, closed, opened, inactive)}

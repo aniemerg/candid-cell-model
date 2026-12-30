@@ -5,6 +5,7 @@ transfer. The free FAD pool also serves SDHAF2-dependent loading.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_slc25a32 import inside
 from runs.contributions.l10_acp import free as acp_free
 from runs.contributions.l10_etf import oxidized
@@ -75,3 +76,5 @@ parts: tuple[Component, ...] = (
 # one regulator. Empty retains both ETF chains but cannot accept
 # reducing equivalents until reloaded.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, held, empty, paired)}
+
+parts = (*parts, *shared_draws(paired))

@@ -5,6 +5,7 @@ AMP enters the matrix AK3 pool. Buffer metal, water and protons.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_oxidation import nadh
 from runs.contributions.l03_rars2 import amp
 from runs.expression_inventory import matrix
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
 # At equal NADH supply compare Q reduction and AMP use. NAD(H) plus
 # NMNH conserves the nicotinamide moiety through this reaction.
 start: dict[Stock, Quantity] = {active: 1 * U, nmnh: 0 * U}
+
+
+# NUDT6 (UniProt P53370, RHEA:48868) supplies the matrix pool read by NADHBreakdown.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NUDT6", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -53,8 +53,15 @@ motor, partner, tip, active = (cell.stock(cytosol, name, U) for name in
 parts: tuple[Component, ...] = (
     AstralMotor(eb=eb1, motor=motor, partner=partner, tip=tip, active=active,
                 lattice=polymer, soluble=soluble, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    *(Access(pool=s).named("astral_access_" + s.key.replace(".", "_")) for s in (eb1, motor, partner, tip)),
+    *(Access(pool=s).named("astral_access_" + s.key.replace(".", "_")) for s in (motor, partner, tip)),
     *(synthesis(s, 0 * U / T, source="Optional mitotic pulse.") for s in (motor, partner)),
     *(degradation(s, 0.05 / T, source="Match KIF2A free lifetime.") for s in (motor, partner)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (motor, partner, tip, active)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_kif2c = measured_lifetime("KIF2C", partner)
+parts = life_kif2c.renew(parts)
+start.update(life_kif2c.start)

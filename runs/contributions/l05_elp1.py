@@ -10,6 +10,7 @@ Count twice each dimer for ELP1, one ELP3 in half loaded and two
 of each from scaffold through active enzyme and its retirement.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_elp2 import scaffold
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (elp1, elp3, dimer, half)}
+
+
+# ELP3 (UniProt Q9H9T3, RHEA:61020) supplies the cytosol pool read by Elp1Pair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ELP3", elp3, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

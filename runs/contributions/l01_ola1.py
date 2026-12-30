@@ -8,6 +8,7 @@ and ATP use by myosin. Each event preserves one nucleoside and
 returns one free phosphate. Water and protons are buffered.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
     NucleotidePartition(enzyme=active, atp=atp_c, adp=adp_c, gtp=gtp, gdp=gdp, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# OLA1 (UniProt Q9NTK5, GO:0045296) supplies the cytosol pool read by NucleotidePartition.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "OLA1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

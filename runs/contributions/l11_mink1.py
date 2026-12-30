@@ -38,9 +38,23 @@ class SmadExclusion(Component):
 
 active = cell.stock(cytosol, "active_mink1", U)
 blocked = cell.stock(cytosol, "smad2_pt324", U)
+# Newly supplied MINK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_mink1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as mink1_location
+from runs.nuclear_inventory import cell as mink1_inventory
+from runs.contributions.l09_turnover import Access as mink1_access
+mink1_unloaded = mink1_inventory.stock(mink1_location, "mink1_unloaded", U)
+mink1_retirement = 0.25 / T
+
 parts: tuple[Component, ...] = (
     SmadExclusion(kinase=active, substrate=smad2, blocked=blocked, atp=atp_c, adp=adp_c, pi=phosphate_c),
-    synthesis(active, 0 * U / T, source="Optional active MINK1 pulse."),
-    degradation(active, 0.25 / T, source="Assume 4 T mean activity as for TGFBR1."),
+    synthesis(mink1_unloaded, 0 * U / T, source="Optional active MINK1 pulse."),
+    degradation(mink1_unloaded, mink1_retirement, source="Assume 4 T mean activity as for TGFBR1."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, blocked: 0 * U}
+start[mink1_unloaded] = 0 * U
+parts = (*parts,
+    mink1_access(pool=mink1_unloaded).named("bl_mink1_unloaded_access"),
+    mink1_access(pool=active).named("bl_mink1_competent_access"),
+)

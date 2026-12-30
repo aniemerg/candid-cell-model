@@ -46,3 +46,10 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow GPAT3 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, dha: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_agpat3 = measured_lifetime("AGPAT3", active)
+parts = life_agpat3.renew(parts)
+start.update(life_agpat3.start)

@@ -14,7 +14,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_srd5a3 import cdp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CmpRemoval(Component):
@@ -52,7 +53,16 @@ salvage = SalvageKinase(enzyme=uck1, acceptor=cytidine, product=cytosolic_cmp,
                         donor=atp_c, spent=adp_c).named("uck1_cytidine")
 charge = SalvageKinase(enzyme=cmpk1, acceptor=cytosolic_cmp, product=cdp,
                        donor=atp_c, spent=adp_c).named("cmpk1_cmp")
-supply = synthesis(enzyme, 0.05 * U / T, source="Assume balanced unit nucleotidase.")
+# NT5C3A (UniProt Q9H0P0, RHEA:29367) supplies the cytosol pool read by CmpRemoval.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NT5C3A", enzyme, 0.05 * U / T,
+    source='Assume balanced unit nucleotidase.',
+    route="rapid", existing_message=False,
+)
 loss = degradation(enzyme, 0.05 / T, source="Borrow UCK1 illustrative 20 T lifetime.")
-parts: tuple[Component, ...] = (route, salvage, charge, supply, loss)
+parts: tuple[Component, ...] = (route, salvage, charge, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U, cytidine: 0 * U}
+start.update(expression_birth.start)

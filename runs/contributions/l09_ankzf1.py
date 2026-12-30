@@ -19,6 +19,7 @@ from runs.contributions.translation import free as ribosomes
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -129,11 +130,20 @@ restore = AlaEndRepair(
     angel2=repair.angel2, trnt1=repair.trnt1, cyclic=cyclic, hydroxyl=hydroxyl,
     pi=repair.phosphate_c, ctp=repair.ctp, atp=atp_c, ppi=repair.ppi, repaired=trna_ala,
 )
+# ANKZF1 (UniProt Q9H8Y5, GO:0004521) supplies the cytosol pool read by RqcCleavage.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ANKZF1", active, 0.1 * U / T,
+    source='Assume supply matching ANGEL2.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, restore, recovery,
     synthesis(usp5, 0.1 * U / T, source="Assume balanced supply at unit USP5."),
     degradation(usp5, 0.1 / T, source="Borrow MINDY2 synthetic lifetime."),
-    synthesis(active, 0.1 * U / T, source="Assume supply matching ANGEL2."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Assume ANGEL2-like 10 T mean lifetime."),
 )
 # Count cargo, docked and cleaved in both RQC and ribosome totals.
@@ -145,3 +155,4 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, cargo: 0 * U, docked: 0 * U, cleaved: 0 * U,
     cyclic: 0 * U, hydroxyl: 0 * U, escort: 0 * U,
 }
+start.update(expression_birth.start)

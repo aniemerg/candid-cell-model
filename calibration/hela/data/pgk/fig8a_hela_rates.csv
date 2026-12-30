@@ -1,0 +1,7 @@
+analyte,condition,relative_rate,sd_approx
+glucose_consumption,HeLa-NC,1.0,0.02
+glucose_consumption,HeLa-siPGK1,1.16,0.16
+lactate_generation,HeLa-NC,1.0,0.08
+lactate_generation,HeLa-siPGK1,1.05,0.03
+PGK_activity,HeLa-NC,1.0,0.02
+PGK_activity,HeLa-siPGK1,0.26,0.01

@@ -51,10 +51,19 @@ route = CholineRecovery(
     hydrolase=active, kinase=chka, substrate=gpc, choline=choline, glycerol=glycerol3p,
     product=phosphocholine, atp=atp_c, adp=adp_c,
 )
+# Newly supplied GPCPD1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_gpcpd1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as gpcpd1_location
+from runs.nuclear_inventory import cell as gpcpd1_inventory
+from runs.contributions.l09_turnover import Access as gpcpd1_access
+gpcpd1_unloaded = gpcpd1_inventory.stock(gpcpd1_location, "gpcpd1_unloaded", U)
+gpcpd1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume unit steady GPCPD1 abundance."),
-    degradation(active, 0.05 / T, source="Illustrative 20 T mean lifetime."),
+    synthesis(gpcpd1_unloaded, 0.05 * U / T, source="Assume unit steady GPCPD1 abundance."),
+    degradation(gpcpd1_unloaded, gpcpd1_retirement, source="Illustrative 20 T mean lifetime."),
     synthesis(chka, 0.05 * U / T, source="Assume unit steady CHKA site abundance."),
     degradation(chka, 0.05 / T, source="Use the same synthetic lifetime as GPCPD1."),
     # Owner policy for free CHKA, which l05_plin2_chka marks for the droplet beside its loss.
@@ -63,3 +72,8 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, chka: 1 * U, glycerol3p: 0 * U,
 }
+start[gpcpd1_unloaded] = 0 * U
+parts = (*parts,
+    gpcpd1_access(pool=gpcpd1_unloaded).named("bl_gpcpd1_unloaded_access"),
+    gpcpd1_access(pool=active).named("bl_gpcpd1_competent_access"),
+)

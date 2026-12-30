@@ -8,7 +8,6 @@ from cellmodel import Component, Quantity, Stock, U, cycle, move, reads_amount
 from runs.contributions import l06_c26 as ref
 from runs.contributions import l06_adipoyl as terminal
 from runs.contributions.l10_dha import acaa1, acetyl, acox1, processed, local, oxygen, peroxide, peroxisome
-from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -59,7 +58,6 @@ for length, ester, product in ((12, c12, c10), (10, c10, c8), (8, c8, None)):
             enzyme=acaa1, keto=keto, free=terminal.coa, c2=acetyl, shorter=product,
         ).named(label + "_thiolysis"),)
     parts += (
-        Access(pool=ester).named(label + "_ester_access"),
         DiacidOxidation(intact=acox1, mature=processed, ester=ester, enoyl=enoyl,
                         gas=oxygen, oxidant=peroxide).named(label + "_oxidation"),
         ref.StraightChainHydration(full=ref.dbp.active, hydratase=ref.hyd, dehydrogenase=ref.dh,

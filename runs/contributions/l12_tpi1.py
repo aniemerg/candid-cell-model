@@ -5,6 +5,7 @@ bias by a replaceable 20:1 amount ratio, not a cellular concentration
 measurement. Both sides retain all three carbons and one phosphate.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
 from runs.contributions.l10_fbp2 import gap, dhap
 from runs.expression_inventory import cytosol
@@ -35,7 +36,20 @@ class TrioseExchange(Component):
 
 enzyme = cell.stock(cytosol, "active_tpi1_dimer", U)
 exchange = TrioseExchange(enzyme=enzyme, ketone=dhap, aldehyde=gap)
-supply = synthesis(enzyme, 0.05 * U / T, source="Assume balanced active dimer delivery at 1 U.")
+# TPI1 forms a 2-chain enzyme. Mature TPI1 counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+tpi1_assembly = homomer(
+    "TPI1", cytosol, enzyme, ((1, 1, 2),),
+    particles=True, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P60174 (TPI1), RHEA:18585. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(tpi1_assembly.chain, 2 * (0.05 * U / T), source="Assume balanced active dimer delivery at 1 U.")
 loss = degradation(enzyme, 0.05 / T, source="Assume 20 T lifetime, slow against triose exchange.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+parts = (*parts, *tpi1_assembly.parts)
+start.update(tpi1_assembly.start)

@@ -9,6 +9,7 @@ cytosolic ammonium pool per pyruvate. Protonation is implicit.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_asct1 import serine
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.contributions.l12_upb1 import ammonium
@@ -41,3 +42,14 @@ supply = synthesis(sdsl, 0.02 * U / T, source="Assume steady replacement at 1 U 
 loss = degradation(sdsl, 0.02 / T, source="Assume 50 T lifetime, slow relative to serine exchange.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {sdsl: 1 * U}
+
+
+# SDSL (UniProt Q96GA7, RHEA:19169) supplies the cytosol pool read by SerineElimination.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SDSL", sdsl, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

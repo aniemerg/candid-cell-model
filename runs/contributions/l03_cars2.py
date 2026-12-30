@@ -4,6 +4,7 @@ cysteine allocation shared with NFS1 and iron-sulfur assembly.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l01_niaufx import cys
 from runs.contributions import l03_aars2 as previous
@@ -47,3 +48,15 @@ parts: tuple[Component, ...] = (
 # At fixed cysteine compare cluster loading. One sulfur per charged
 # carrier and per completed extension is unavailable to NFS1.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 1 * U, charged: 0 * U, product: 0 * U}
+
+
+# CARS2 (UniProt Q9HA77, RHEA:17773) supplies the matrix pool read by CysteineCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

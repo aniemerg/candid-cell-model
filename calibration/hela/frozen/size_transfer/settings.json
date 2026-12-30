@@ -1,0 +1,10 @@
+{
+  "revision": "extra_variation",
+  "extra_cv": 0.15508982694805618,
+  "source": "Ginzberg Fig 2 array 3. Liu dry-mass size and measured interdivision ages. Same balanced mass law. Remove cells whose observed interdivision interval has ended.",
+  "target": "Figure 1 HeLa, four source arrays. Match 2.5-hour open bins between 0 and 25 h. Calibrate intensity to mean of first bin in each experiment. No stage information used.",
+  "metrics": "Per experiment mean absolute relative error in relative mean and MAE of CV, bins 2\u201310. Also score bins with >=50 cells. Average experiments equally.",
+  "overlap": "Exclude any experiment with evidence of shared observations with Figure 2 t=3. Report suspect cases separately. Same paper, not an independent laboratory.",
+  "baseline": "Time-invariant growth ignoring selective retention, and earlier same-study age means.",
+  "prediction_sha256": "7c1cf1e4654f07e05bd094df0aef9af3b989c7bc27671c7f654d29e4c9e3bebd"
+}

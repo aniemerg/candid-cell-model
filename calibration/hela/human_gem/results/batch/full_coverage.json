@@ -1,0 +1,64 @@
+{
+  "source_sha256": "168b2aad3cdb25a2ecebf04989ae683b570dcbf817afe2f22bb94705a2e4745d",
+  "metabolites": 8349,
+  "reactions": 12677,
+  "nonzero_stoichiometry": 53961,
+  "genes": 2859,
+  "mapped_stock": 1952,
+  "with_gene_rules": 7512,
+  "exchange_reactions": 1652,
+  "internal_release_charge_residuals": 115,
+  "kinetic_panel": 261,
+  "kinetic_path_reactions": 223,
+  "host_records": 38,
+  "directional_activities": 35787,
+  "host_interface_columns": 51,
+  "open_direction_before_stocks": 10987,
+  "open_or_kinetic_before_stocks": 11023,
+  "threshold_gross_pmol": 1e-06,
+  "by_arm": {
+    "batch": {
+      "active": 646,
+      "cumulative_checks": {
+        "max_abs_inventory_error_pmol": 3.183231456205249e-12,
+        "max_abs_exchange_error_pmol": 3.410605131648481e-13,
+        "protein_error_pmol": -5.820766091346741e-11,
+        "membrane_error_pmol": 0.0,
+        "births": 28247.560693832962,
+        "glycan_transfer_pmol": 0.9648128434260632,
+        "max_abs_well_exchange_error_pmol": 1.1641532182693481e-10
+      },
+      "active_by_formula_status": {
+        "balanced explicit formula": 465,
+        "exchange": 100,
+        "generic or incomplete": 81,
+        "release formula residual": 0
+      },
+      "active_outside_kinetic_panel": 429,
+      "active_host_records": 36,
+      "active_in_whole_allocation": 485,
+      "active_subsystems": 44,
+      "by_task": {
+        "proteome": 111,
+        "membranes": 261,
+        "coenzymes": 139,
+        "albumin_in": 2,
+        "albumin_digest": 28
+      }
+    }
+  },
+  "support": {
+    "passes": 26,
+    "reactions": {
+      "active": 646,
+      "missing balance partner": 3840,
+      "other unused": 6493,
+      "restricted": 1654,
+      "unused kinetic route": 44
+    },
+    "scope": "Full allocation only. Ignore all stock and enzyme limits and allow all interfaces and structural products as sources or sinks. A missing partner explains a forced net zero. A surviving direction can still be infeasible."
+  },
+  "union_active": 646,
+  "union_active_outside_kinetic_panel": 429,
+  "interpretation": "Open denotes a permitted direction in the full allocation before medium, enzyme and mass constraints. The kinetic panel includes direct path reactions and host records. Active means cumulative gross throughput above threshold, counted once per release reaction including history before restart. Host respiratory ATP yield does not resolve individual ATP synthase turnovers."
+}

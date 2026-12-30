@@ -13,6 +13,7 @@ chain across pair, committed sets and assembled enzymes through their
 existing retirement. No second transcription or holoenzyme supply.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l05_polr1e as assembly, l07_pol3 as third
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (rpac1, rpac2, pair, first_missing, third_missing)}
+
+
+# POLR1C (UniProt O15160, GO:0003899) supplies the nucleus pool read by CorePair.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "POLR1C", rpac1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -1,0 +1,6 @@
+source,serum,treatment,stock_albumin_g_dL,stock_sd_g_dL,n,albumin_uM_at_10pct,albumin_sd_uM_at_10pct,source_url,notes
+Neuromics certificate,FBS005-D lot N25G51-D,dialyzed,1.8,,1,27.11,,https://www.neuromics.com/ittrium/reference/D8xf6dcx8x1/CoA.pdf#page=2,Protein electrophoresis
+Cheever et al.,39 FBS samples,ordinary,2.47,0.33,39,37.20,4.97,https://www.atlasbio.com/wp-content/uploads/2020/04/Cheever-et-al-Differentiating-FBS.pdf#page=3,Across-sample mean and SD
+Corning certificate,35-010 lot 27021001,ordinary,2,,1,30.12,,https://assets.fishersci.com/TFS-Assets/certificate/SEdSMjNhUTVhOWZzZ3dKMlZLNlNyQT09/COQ/COQ_15343681_27021001_208.pdf#page=1,Protein electrophoresis
+HyClone certificate,SH30070 lot AB10203387,ordinary,1.7,,1,25.60,,https://assets.fishersci.com/TFS-Assets/certificate/C/COA/COA_SH3007003_AB10203387_1.pdf#page=2,Biochemical assay
+MP Biomedicals,CELLect Gold product profile,heat-inactivated,3.16,,,47.59,,https://www.mpbio.com/latam/life-sciences/cell-biology/mammalian-cell-culture/media-supplements-0/cellect-fetal-bovine-serum-gold-heat-inactivated,Product profile source concentration 31.6 g/L

@@ -5,6 +5,7 @@ and GRAMD1B capture as recycling-endosome loading develops. Count
 one sterol per occupied carrier plus all three accessible pools.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l02_sc5d import cholesterol
 from runs.contributions.l03_osbpl2 import surface
 from runs.expression_inventory import cytosol
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume 10 T mean free lifetime with protection during transfer."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, loaded: 0 * U, recycling: 0 * U}
+
+
+# STARD4 (UniProt Q96DR4, RHEA:39747) supplies the cytosol pool read by PocketAccess.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "STARD4", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

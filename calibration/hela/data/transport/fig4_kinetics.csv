@@ -1,0 +1,4 @@
+figure,form,cell_context,condition,apparent_Km_nM,apparent_Vmax_pmol_per_min
+4A,Q,QNG1_KO,unblocked,174,0.87
+4B,q,QTRT1_KO,unblocked_both_routes,67.3,0.13
+4C,q,QTRT1_KO,YM155_blocked_SLC35F2,259,0.032

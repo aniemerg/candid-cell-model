@@ -50,7 +50,6 @@ enhanced = cell.stock(nucleus, "sumo1_znf131_esr1", U)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (znf, tagged, basal, enhanced)}
 parts: tuple[Component, ...] = (
     RemodelerAccess(pool=znf).named("znf131_access"),
-    RemodelerAccess(pool=esr1).named("active_esr1_access"),
     ZNF131Transfer(ligase=cbx4, precursor=znf, productive=tagged, loaded=charged, spent=free),
     BasalCapture(scaffold=esr1, partner=znf, assembled=basal),
     EnhancedCapture(receptor=esr1, partner=tagged, held=enhanced),

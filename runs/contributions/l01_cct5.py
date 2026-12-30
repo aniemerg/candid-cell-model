@@ -8,6 +8,7 @@ ADP-preloaded subunits, eight ADP equivalents per assembled slot, and
 leave nucleotide exchange and ATP hydrolysis on the existing clients.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l02_folding import cct
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -97,3 +98,58 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (five, early, core, eight, extended, tcp1, joined, three, six, missing_three, missing_six, ring)}
+
+
+# CCT5 (UniProt P48643, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CCT5", five, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# CCT3 (UniProt P49368, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_cct3 = measured_lifetime("CCT3", three)
+parts = life_cct3.renew(parts)
+start.update(life_cct3.start)
+expression_birth_cct3 = expression_sources.replace_supply(
+    parts, "CCT3", life_cct3.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth_cct3.parts
+start.update(expression_birth_cct3.start)
+
+
+# CCT6A (UniProt P40227, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+life_cct6a = measured_lifetime("CCT6A", six)
+parts = life_cct6a.renew(parts)
+start.update(life_cct6a.start)
+expression_birth_cct6a = expression_sources.replace_supply(
+    parts, "CCT6A", life_cct6a.arrival, route="folding", existing_message=True,
+)
+parts = expression_birth_cct6a.parts
+start.update(expression_birth_cct6a.start)
+
+
+# TCP1 (UniProt P17987, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+life_tcp1 = measured_lifetime("TCP1", tcp1)
+parts = life_tcp1.renew(parts)
+start.update(life_tcp1.start)
+expression_birth_tcp1 = expression_sources.replace_supply(
+    parts, "TCP1", life_tcp1.arrival, route="folding", existing_message=True,
+)
+parts = expression_birth_tcp1.parts
+start.update(expression_birth_tcp1.start)

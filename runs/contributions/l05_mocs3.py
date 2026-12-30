@@ -11,6 +11,7 @@ sulfur explicitly. Assume unit catalytic rates per T at unit substrate
 amounts and saturation by carriers for the first reaction."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -124,3 +125,14 @@ start: dict[Stock, Quantity] = {
     target: 1 * U,
     product: 0 * U,
 }
+
+
+# MOCS3 (UniProt O95396, RHEA:43616) supplies the cytosol pool read by SulfurAllocation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MOCS3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
