@@ -51,3 +51,20 @@ culture. Their PI fractions cannot directly separate division, death and
 clearance of dead cells in a population-count model. No outcome values were
 transcribed. Workbook label inspection and figure-label inspection were
 performed only to establish group identity and time support.
+
+## Released Ramírez-Peinado Fig. 1A/B readings
+
+`ramirez_peinado_2013_fig1ab.csv` records only the 0 mM 3-MA groups, at
+25 mM glucose or glucose withdrawal. Figure 1A is 16 h and 1B is 24 h.
+The original 693 × 1093 JPEG is
+https://cdn.ncbi.nlm.nih.gov/pmc/blobs/7b97/3798503/9b295e298e7d/zbc0471365110001.jpg .
+The x coordinates identify bar centers. We read the top of each black bar
+and upper SE cap using the separate y axes in each panel. Panel A has
+approximately 2.25 pixels per percentage point, panel B 2.04. The axis
+baseline is about y=198 in both. Fraction = (baseline − bar top) / pixels per
+percentage point / 100. The upper whisker gives the reported SEM, not the
+between-replicate SD. The 24 h glucose-present whisker is too small to
+resolve reliably and its SEM is left blank. The ±0.006 fraction reading
+uncertainty is approximate image/calibration error, independent of SEM.
+The chart is low resolution and values are approximate, not raw counts.
+All Levy numerical outcomes remain held.

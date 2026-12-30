@@ -1,0 +1,5 @@
+panel,time_h,glucose_mM,three_ma_mM,pi_positive_fraction,reported_sem_fraction_estimate,digitization_uncertainty_fraction,x_px,bar_top_y_px,upper_cap_y_px,baseline_y_px,pixels_per_percentage_point
+1A,16,25,0,0.058,0.016,0.006,106,185,181.5,198,2.25
+1A,16,0,0,0.316,0.098,0.006,229,127,105,198,2.25
+1B,24,25,0,0.049,,0.006,466,188,,198,2.04
+1B,24,0,0,0.456,0.098,0.006,590,105,84.5,198,2.04
