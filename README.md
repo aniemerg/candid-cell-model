@@ -12,6 +12,12 @@ Protein coverage counts each reviewed UniProt accession once. The blue band show
 
 Activity measures the share of Human-GEM reactions used in at least one [24-hour HeLa simulation](calibration/hela/human_gem/README.md#network-coverage). It depends on the conditions. [How the three measures are calculated](docs/cell.md#the-progress-count)
 
+## Five goals for the shared HeLa model
+
+![Genome and chromatin · 0 of 6,036 genes (0%). Transcriptional regulation · 6 of 6,036 genes (0.1%). Signal transduction · 5 of 15 routes (33.3%). Cell-cycle control · 0 of 6 steps (0%). Nuclear maintenance · 0 of 6 repair processes (0%).](docs/hela-progress.svg)
+
+The first two bars count genes whose transcription responds to local chromatin state or a specific regulator in the 16-hour HeLa run. The remaining bars track [the routes, steps and repair processes we aim to model](docs/hela-goals.md). A mechanism counts when it runs and another process uses its result.
+
 ## Run the combined HeLa cell
 
 After `uv sync`, run the following command from this checkout.
