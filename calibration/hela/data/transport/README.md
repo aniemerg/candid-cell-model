@@ -32,3 +32,33 @@ The scripts require Pillow and Poppler. The supplement SHA-256 used here is `dda
 `fig4_kinetics.csv` transcribes apparent parameters from the reciprocal plots. Q uptake in QNG1-KO cells uses intracellular Q plus Q5MP. q uptake in QTRT1-KO cells avoids exchange into tRNA. Panel B includes both q uptake routes. Panel C uses saturating YM155 to inhibit SLC35F2, leaving the unidentified route. The reported Km values are apparent dose scales and Vmax values are preparation-level pmol/min. The source does not supply a matched cell count for converting these rates to per-cell or cytosolic µM/h. The fitted combined Km in B is not an isolated SLC35F2 binding constant. The inhibited C fit must not be added to B as a second independent route. Transport capacity depends on membrane-localized transporter abundance, which these measurements do not establish.
 
 A replaceable early-pulse approximation can use a saturating q import law with the 67.3 nM apparent scale, and a separately sized Q import law with 174 nM. The same SLC35F2 stock can support both forms. An additional q route is supported by the inhibited experiment, with a 259 nM apparent scale, but its identity and abundance are unknown. Do not add its contribution twice. A fixed external concentration approximates a buffered reservoir and cannot explain the measured late medium depletion. A longer model needs extracellular amount, cell growth, and an explicitly assumed export or recycling process. The mechanism and regulation of q export remain unresolved.
+
+
+## S10, 48-hour nucleoside exposure
+
+The numerical S10 amounts and gel were extracted after the initial
+forecast at cc9ba5450 and a second forecast at 99741033e using Hung 4I.
+Qualitative statements about S10 were already known. This is an
+exploratory transfer between experiments with different cell preparations.
+
+Run `python3 -B extract_s10.py supplement.pdf output` with the same
+supplement. Fig S10 is on PDF page 13. The plotted headings identify
+WT as B and SLC35F2 knockout as C. Panel letters in the last sentence of
+the caption are inconsistent with the headings. The LC-MS method is
+the same as for S9. A separate calibration of the five log decades in
+each panel and the x-axis dose calibration use the 1199 × 1030 native
+image. Pixels with the expected marker color are averaged within ±2
+pixels. Markers within seven vertical pixels of another measured form
+are flagged. Three vertical pixels correspond to about 21% on the amount
+axis. Unmarked doses and analytes are unknown. No error model is inferred
+from the symbols or lines.
+
+WT Panel A has nine lanes in the same order as S9. The primary apparent
+fraction uses the integrated upper band divided by the two main bands,
+after subtracting local background. The range varies the same offsets
+and window sizes as S9. A faint extra stripe lies between the His bands.
+Its identity is unknown. The column stripe_as_G shows an alternative
+that assigns the entire stripe to unmodified molecules. Apparent plateau
+occupancy for His changes by about ten points under that assumption.
+The input PNG is a processed figure. Saturation and nonlinearity are
+additional uncertainties not covered by that range.
