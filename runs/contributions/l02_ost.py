@@ -13,6 +13,7 @@ from cellmodel import (
     reads_amount, share, spend,
 )
 from runs.contributions.l09_erad import presented
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -73,7 +74,11 @@ tag = TransferSite(ost=ost, donor=donor, chain=client, modified=modified,
 load = TransferSite(ost=ost, donor=donor, chain=other, modified=cargo,
                     carrier=carrier).named("ost_b_cargo")
 trim = Trimming(machinery=edem, client=modified, eligible=presented)
-parts: tuple[Component, ...] = (access, tag, load, trim)
+parts: tuple[Component, ...] = (
+    access, tag, load, trim,
+    # Free OST-B now moves into occupied complexes with competing clients.
+    Access(pool=ost).named("er_ost_b_free_access"),
+)
 start: dict[Stock, Quantity] = {
     ost: 1 * U, edem: 1 * U, donor: 0 * U, carrier: 0 * U,
     client: 0 * U, modified: 0 * U, other: 0 * U, cargo: 0 * U,

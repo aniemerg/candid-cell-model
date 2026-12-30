@@ -14,6 +14,7 @@ elongation bypass in l01_naa80 skips only that second expenditure.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_naa80 import coa, donor
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_actmap import precursor
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -37,6 +38,8 @@ class InitiatorAcetylation(Component):
 active = cell.stock(cytosol, "active_naa20_naa25_natb", U)
 nascent = cell.stock(cytosol, "actb_initiator_unmodified", U)
 parts: tuple[Component, ...] = (
+    # Ribosome capture competes with loss of the available complex.
+    Access(pool=active).named("nascent_natb_access"),
     InitiatorAcetylation(natb=active, chain=nascent, folded=precursor,
                          acetyl=donor, released=coa),
     synthesis(active, 0.05 * U / T, source="Assume 1 U steady assembled NAA20:NAA25 sets."),
