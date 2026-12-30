@@ -77,8 +77,8 @@ budget = ReductiveBudget(erp18=erp18, inactive=inactive, erdj5=erdj5, reduced=gs
                          dimers=dimers, monomers=monomers, clients=clients, eligible=presented)
 parts: tuple[Component, ...] = (
     budget,
-    *(synthesis(s, 0.1 * U / T, source="Assume reduced enzyme delivery, including upstream reductant.")
-      for s in (erp18, erdj5)),
+    # ERdj5 is DNAJC10. Its two processed cohorts arrive from bl_ost_dnajc10.
+    synthesis(erp18, 0.1 * U / T, source="Assume ERp18 delivery including upstream reductant."),
     *(degradation(s, 0.1 / T, source="Illustrative 10 T lifetime, longer than the pulse.")
       for s in (erp18, inactive, erdj5)),
 )
