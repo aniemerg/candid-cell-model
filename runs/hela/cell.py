@@ -20,7 +20,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from . import q_oxygen, survival as mortality, hif
+from . import q_oxygen, survival as mortality, hif, glucose_transport
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
@@ -168,6 +168,7 @@ class CellConfig:
     lower_path: lower.Parameters | None = None
     fuel: amino.Parameters | None = None
     growth_limit: regulation.Limit | None = None
+    glucose_carrier: glucose_transport.Carrier | None = None
     adaptation: stress.Parameters | None = None
     q_respiration: q_oxygen.Parameters | None = None
     survival: mortality.Parameters | None = None
@@ -497,6 +498,9 @@ class Cell:
         raw = en.channel_energy_fluxes(
             energy, self.energy, mM, glut, ldha, inputs.condition.oxygen_mM, request
         )
+        if self.config.glucose_carrier is not None:
+            inward, outward = self.config.glucose_carrier.flux(self.energy.base, energy, mM, glut)
+            raw = replace(raw, base=replace(raw.base, glucose_in=inward, glucose_out=outward))
         if response is not None:
             raw = stress.update(raw, response)
         # Scale the two *existing* rates, before updating any ATP or
@@ -876,6 +880,8 @@ class Cell:
             pyruvate_fmol=energy.pyruvate,
             respiratory_reserve_fmol=energy.reserve_oxygen_equivalent,
             glucose_in_fmol_h=3600.0 * (f.glucose_in - f.glucose_out),
+            glucose_inward_fmol_h=3600.0 * f.glucose_in,
+            glucose_outward_fmol_h=3600.0 * f.glucose_out,
             lactate_out_fmol_h=3600.0 * (bio.lactate_export if bio else f.lactate),
             oxygen_fmol_h=3600.0 * f.oxygen,
             net_glycolytic_atp_fmol_h=3600.0 * (bio.net_atp if bio else f.glycolytic_atp_net),

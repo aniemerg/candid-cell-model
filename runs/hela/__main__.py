@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival
+from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -102,6 +102,11 @@ def arguments(argv):
         "Early and late use separate preparation-specific estimates.",
     )
     p.add_argument("--volume-ml", type=positive, default=2.0, help="Extracellular volume in mL")
+    p.add_argument(
+        "--glucose-transport",
+        choices=tuple(glucose_transport.CASES),
+        help="Replace the net-entry approximation by reversible HeLa GLUT transport. Measured uses absolute activity, matched preserves net reference flux.",
+    )
     p.add_argument(
         "--glucose-mm", type=float, default=10.0, help="Glucose, mM. Level on return in withdrawal"
     )
@@ -314,6 +319,8 @@ def setup(a):
                 uptake_reference_mM=a.gln_calibration_mm or 2.0,
             ),
         )
+    if a.glucose_transport:
+        cfg = replace(cfg, glucose_carrier=glucose_transport.CASES[a.glucose_transport])
     if a.responsive:
         cfg = fuel.responsive(cfg)
         if a.feedback is not None:

@@ -1,0 +1,8 @@
+{
+  "development": "Singh vehicle 72 h after 16 h feeds. Preserve the 25 mM denominator, measured all arms. CCL-2 starts from the respective observed 24 h concentrations. No feeding assumed. Levy 48 h PI and Ramirez-Peinado 16\u201324 h PI use unchanged recovery, exposure and loss parameters.",
+  "reference": "Original effective uptake with reversible linear efflux, adapted glycolysis and PI-linked loss.",
+  "source": "https://doi.org/10.1111/febs.12864",
+  "measured": "Total HeLa GLUT capacity 23 nmol/min/mg, outside half response 7 mM, reverse 10 mM, 250 pg reference protein. Matched adjusts Vmax to preserve the original 10 mM net uptake at the fed intracellular glucose reference. Both propagate surface protein and ATP feedback. Other observed preparations and a \u00b11 SD activity range are sensitivities.",
+  "units": "Log2 residual on cell counts and expansion ratios, linear residual in PI-positive fraction.",
+  "scope": "Earlier measurements motivated this challenge. Do not infer a unique regulator of growth or assume identical carrier abundance in these studies."
+}
