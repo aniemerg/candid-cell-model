@@ -1,0 +1,22 @@
+{
+  "uniform": {
+    "n": 5987,
+    "centered_median_abs_log2": 1.3566579678085182
+  },
+  "rna": {
+    "n": 5987,
+    "centered_median_abs_log2": 1.0337596453647264
+  },
+  "protein": {
+    "n": 5987,
+    "centered_median_abs_log2": 1.4030101841587774
+  },
+  "rna_bounded": {
+    "n": 5987,
+    "centered_median_abs_log2": 1.1488075672987519
+  },
+  "hybrid": {
+    "n": 5987,
+    "centered_median_abs_log2": 1.1248441463882535
+  }
+}

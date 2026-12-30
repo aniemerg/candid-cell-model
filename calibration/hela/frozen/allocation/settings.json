@@ -1,0 +1,41 @@
+{
+  "beta": 0.6465787281817313,
+  "shrink_log_weight": 0.5,
+  "log_factor_limit": 1.3862943611198906,
+  "reference_aa_s": 6.0,
+  "min_aa_s": 3.0,
+  "max_aa_s": 12.0,
+  "spacing_aa": 10.0,
+  "assumed_active_fraction": 0.5,
+  "default_method": "hybrid",
+  "default_rule": "Hybrid only if family-held-out centered median absolute log2 improves by >=0.1 and wins >=4 of 5 folds. Otherwise uniform.",
+  "development": "Arango 2018 WT CDS footprint FPM, mean of two replicates. Unique transcript, CDS length within 5% of canonical, positive RNA and footprint.",
+  "model": "Fixed protein synthesis flux. Reference ribosomes = flux/h \u00d7 aa / (3600 \u00d7 6). Hybrid weights = reference \u00d7 (RNA/flux)^beta. Shrunk adds bounded gene-specific log footprint residuals. Project onto speed bounds at fixed total.",
+  "footprint_residual": "Median-centered log(observed / hybrid), clipped to \u00b1ln(4), multiplied by 0.5.",
+  "capacity": "10 aa spacing and 50% active templates are illustrative. Capacity violations are reported. Optional strict enforcement raises on infeasibility.",
+  "scoring": "Positive footprint shares on common unique support, normalized to sum 1. Zero footprints are nondetections. Family folds are HGNC named-family connected components, with ungrouped genes as singleton components.",
+  "holdout": "Park 2016 GSE79664 asynchronous RNA GSM2100594/595, ribosome GSM2100601/602. No synchronized samples. Release requires parent authorization.",
+  "source_sha256": {
+    "frozen/turnover/maintenance.csv.gz": "734da5ec1965635b572e640483a31838583fed1a7efd6aea2802e723d246a0c3",
+    "frozen/abundance/copies.csv.gz": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8",
+    "frozen/transcripts/stocks.csv.gz": "8cfea42e79cf0a08c7d65ba5f4f6d7e86762694105a90ae92f41bedee7e4a935",
+    "data/mrna/arango_wt_footprints.csv.gz": "80364886da9bd82669c64770ec6d19a86d7041b80882c2d34f2b110dd958787f",
+    "data/allocation/family_groups.csv.gz": "cedb03bc82d31a1cb2a15121634924f65f200c707c18e44678404b5d293bb9b7"
+  },
+  "coverage": {
+    "eligible_rows": 9702,
+    "excluded_rows": 759,
+    "footprint_status": {
+      "eligible": 5987,
+      "zero_footprint": 1694,
+      "absent": 880,
+      "no_rna_read": 524,
+      "ambiguous_transcript": 107,
+      "length_mismatch": 510
+    }
+  },
+  "frozen_sha256": {
+    "forecasts.csv.gz": "6a8e4f7935239ef662ae14552707327cad4866dfe844dd4ee0509e3b40721e37",
+    "excluded.csv.gz": "6f0957880cc829f7b834efa56bb7df4637700e327b0a4486698c04ae025768aa"
+  }
+}
