@@ -153,8 +153,9 @@ class LeaveWindow(Component):
     leave = flow(source=before, target=after, rate=hazard * before, publish_total=True)
 
 
-def _message(prefix: str, basal: Quantity, preexisting: bool, speed: Quantity,
-             product: Stock) -> tuple[MessageArrival, tr.MessageDecay, tr.Translation, dict]:
+def translated_product(prefix: str, basal: Quantity, preexisting: bool, speed: Quantity,
+                       product: Stock) -> tuple[MessageArrival, tr.MessageDecay, tr.Translation, dict]:
+    """Make one protein by competition for the common cytosolic ribosomes."""
     message = cell.stock(cytosol, prefix + "mrna", U)
     inactive = cell.stock(cytosol, prefix + "inactive_mrna", U)
     engaged = cell.stock(cytosol, prefix + "engaged_ribosomes", U)
@@ -190,7 +191,7 @@ def nascent_acetylation(gene: str, enzyme: Stock, *, baseline: Quantity, existin
     plain = cell.stock(cytosol, prefix + "unmodified", U)
     acetylated = cell.stock(cytosol, prefix + "acetylated", U)
     marked = cell.stock(cytosol, prefix + "modified_ribosomes", U)
-    entry, decay, trn, start = _message(prefix, baseline, existing, completion, plain)
+    entry, decay, trn, start = translated_product(prefix, baseline, existing, completion, plain)
     start.update({plain: 0 * U, acetylated: 0 * U, marked: 0 * U})
     engaged = trn.engaged
     parts = [entry, decay, trn]
@@ -232,7 +233,7 @@ def er_glycosylation(gene: str, *, cleavable: bool, baseline: Quantity, completi
     glycan = cell.stock(cytosol, prefix + "glc3", U)
     processed = cell.stock(cytosol, prefix + "glc2", U)
     plain = cell.stock(cytosol, prefix + "skipped", U)
-    entry, decay, trn, start = _message(gene.lower() + "_er_", baseline, True,
+    entry, decay, trn, start = translated_product(gene.lower() + "_er_", baseline, True,
                                         completion, arriving)
     start.update({s: 0 * U for s in (arriving, glycan, processed, plain)})
     parts = [entry, decay, trn]
