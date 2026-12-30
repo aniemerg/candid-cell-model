@@ -1,0 +1,5 @@
+{
+  "source": "https://doi.org/10.1098/rsob.150108",
+  "role": "Partly exposed, numerical forecast saved before vector extraction.",
+  "caveats": "3a count \u00d7 modeled protein per cell divided by initial biomass vs relative SRB signal. 3b fold reference assumed CTRL 0\u201324 h. No visible GLN 24\u201348 h bar is unresolved and omitted in MAE. Display MAE treats it as a plotted zero. 3d axis \u00b5M/\u00b5g, without extract volume a mass-specific concentration cannot be converted to amount per cell. Normalize to CTRL DMSO and separately to matched DMSO. Repeated doses have the same modeled effect. Activity sensitivity is not a drug fit. No replicated-mean inference based on digitization precision."
+}

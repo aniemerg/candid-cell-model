@@ -1,0 +1,17 @@
+panel,condition,treatment,start_h,end_h,mean,sem,unit,reading_error,note
+3a,CTRL,none,0,0,0.999,,protein content folds,0.02,SEM unresolved
+3a,CTRL,none,24,24,3.268,,protein content folds,0.02,SEM unresolved
+3a,CTRL,none,48,48,9.119,0.152,protein content folds,0.02,Only isolated visible SEM extracted
+3a,GLN,none,0,0,0.999,,protein content folds,0.02,SEM unresolved
+3a,GLN,none,24,24,1.761,,protein content folds,0.02,SEM unresolved
+3a,GLN,none,48,48,0.932,,protein content folds,0.02,SEM unresolved
+3b,CTRL,none,0,24,0.999,0.034,lactate change/protein folds,0.015,
+3b,GLN,none,0,24,0.208,0.013,lactate change/protein folds,0.015,
+3b,CTRL,none,24,48,0.793,0.022,lactate change/protein folds,0.015,
+3b,GLN,none,24,48,0,,lactate change/protein folds,0.015,"No visible bar above zero; clipped or zero, underlying sign and SEM unresolved"
+3d,CTRL,DMSO,,,3.802,0.262,uM/u g protein,0.05,
+3d,GLN,DMSO,,,2.82,0.076,uM/u g protein,0.05,
+3d,CTRL,oligomycin 1 uM,,,4.861,0.406,uM/u g protein,0.05,
+3d,GLN,oligomycin 1 uM,,,0.212,,uM/u g protein,0.05,SEM unresolved
+3d,CTRL,oligomycin 2.5 uM,,,3.04,0.262,uM/u g protein,0.05,
+3d,GLN,oligomycin 2.5 uM,,,0.161,0.009,uM/u g protein,0.05,
