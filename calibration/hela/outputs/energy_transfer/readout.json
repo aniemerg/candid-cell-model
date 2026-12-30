@@ -1,0 +1,6 @@
+{
+  "source": "a8735a36257b058d1ffca7f4c1e0c81712c577beceb4f09d4bd59526acfa7796",
+  "scale": "One baseline marker at 0.9 min for each compartment. First medium switch at 5 min. Score the six subsequent marked means before 65 min. The time series share a denominator. Normalized SD ignores baseline uncertainty.",
+  "limitations": "First post-switch points 3.1 and 4.8 min. A sub-minute rise is unresolved. Report sampled maxima and full model peaks separately. Timing to half the observed final decrease uses linear interpolation between sampled markers, with the baseline carried to zero. No crossing is left blank. Later 2-DG exposure is excluded.",
+  "units": "FRET/CFP divided by the first mean. Cell SD \u2260 uncertainty of three experiments."
+}
