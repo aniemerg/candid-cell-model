@@ -1,23 +1,52 @@
 """Compile the checked-in Human-GEM columns into unit-consistent path yields."""
 
-from functools import lru_cache
 import json
 import re
+from functools import lru_cache
 
 import numpy as np
 
 from . import routes
 from .units import AA, DATA
 
-AMINO_NAMES = dict(zip(AA, (
-    "alanine", "cysteine", "aspartate", "glutamate", "phenylalanine", "glycine",
-    "histidine", "isoleucine", "lysine", "leucine", "methionine", "asparagine",
-    "proline", "glutamine", "arginine", "serine", "threonine", "valine",
-    "tryptophan", "tyrosine",
-), strict=True))
+AMINO_NAMES = dict(
+    zip(
+        AA,
+        (
+            "alanine",
+            "cysteine",
+            "aspartate",
+            "glutamate",
+            "phenylalanine",
+            "glycine",
+            "histidine",
+            "isoleucine",
+            "lysine",
+            "leucine",
+            "methionine",
+            "asparagine",
+            "proline",
+            "glutamine",
+            "arginine",
+            "serine",
+            "threonine",
+            "valine",
+            "tryptophan",
+            "tyrosine",
+        ),
+        strict=True,
+    )
+)
 # Store extracellular cystine as molecules, not half-cystine. Q uptake
 # remains exclusively in the host's existing dynamic medium state.
-EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate", "GSH": "GSH", "NH3": "NH3"}
+EXTERNAL = {
+    **AMINO_NAMES,
+    "CySS": "cystine",
+    "Cho": "choline",
+    "FA": "palmitate",
+    "GSH": "GSH",
+    "NH3": "NH3",
+}
 BATH = tuple(k for k in EXTERNAL if k != "Q")
 EXT = {s: i for i, s in enumerate(BATH)}
 NAMES = tuple(routes.PATHS)
@@ -30,12 +59,24 @@ CHARGING = np.array([J["charge_" + k] for k in AA])
 REUSE = slice(J["reuseA"], J["reuseU"] + 1)
 # Structural A is charged at incorporation. The host retains the only
 # dynamic ATP/ADP/AMP pool. The other products have finite inventories.
-STORES = ("CTP", "GTP", "UTP", "dATP", "dCTP", "dGTP", "dTTP",
-          "choline", "phosphocholine", "CDP-choline", "GSH")
+STORES = (
+    "CTP",
+    "GTP",
+    "UTP",
+    "dATP",
+    "dCTP",
+    "dGTP",
+    "dTTP",
+    "choline",
+    "phosphocholine",
+    "CDP-choline",
+    "GSH",
+)
 NR = len(STORES)
 RNA_STORE, DNA_STORE = slice(0, 3), slice(3, 7)
-CTP, GTP, CHO, PCHO, CDP_CHO, GSH = (STORES.index(k) for k in (
-    "CTP", "GTP", "choline", "phosphocholine", "CDP-choline", "GSH"))
+CTP, GTP, CHO, PCHO, CDP_CHO, GSH = (
+    STORES.index(k) for k in ("CTP", "GTP", "choline", "phosphocholine", "CDP-choline", "GSH")
+)
 # Dry weight is an independent scenario, not mass of modeled proteins.
 # Ambion, Macromolecular Components of E. coli and HeLa Cells, HeLa
 # reference table (400 pg dry weight, 300 pg protein, 15 pg DNA):
@@ -61,8 +102,7 @@ def formula(molecule):
         raise ValueError(f"Missing or unsupported formula {raw}")
     for name, number in re.findall(r"([A-Z][a-z]?)(\d*)", raw):
         amount = int(number or 1)
-        carrier = ("[ACP]" in molecule["name"] or molecule["name"] == "HMA"
-                   or "tRNA" in molecule["name"])
+        carrier = "[ACP]" in molecule["name"] or molecule["name"] == "HMA" or "tRNA" in molecule["name"]
         if name == "R" and not carrier:
             result["C"] = result.get("C", 0) + 15 * amount
             result["H"] = result.get("H", 0) + 31 * amount
@@ -141,8 +181,8 @@ class Network:
         # opportunity cost. Other transport gradients stay in background.
         self.nnt = self.paths[self.id.index("MAR04271")]
         self.gradient = self.nnt / (8 / 3 + 1)
-        self.shuttle_use = np.maximum(0., -self.row("NADH[m]"))
-        self.extra_nadh = np.maximum(0., self.row("NADH[m]"))
+        self.shuttle_use = np.maximum(0.0, -self.row("NADH[m]"))
+        self.extra_nadh = np.maximum(0.0, self.row("NADH[m]"))
         if np.any(self.row("NADPH[m]")):
             raise ValueError("Unmatched matrix pyridine nucleotide")
         self.matrix_cost = self.row("ADP[m]") + self.gradient
@@ -155,9 +195,9 @@ class Network:
         # is the AK byproduct, the other is the RNA precursor with one
         # further activation due. Two equivalents in total, no free AMP.
         released_amp[J["reuseA"]] += 1
-        if not (np.all(released_amp[CHARGING] == 1.) and np.all(self.row("ATP[c]")[CHARGING] == -1.)):
+        if not (np.all(released_amp[CHARGING] == 1.0) and np.all(self.row("ATP[c]")[CHARGING] == -1.0)):
             raise ValueError("Unexpected aminoacylation energy")
-        released_amp[CHARGING] = 0.  # the one AMP already made by host translation
+        released_amp[CHARGING] = 0.0  # the one AMP already made by host translation
         self.amp_release = released_amp
         self.cyt_cost = self.row("ADP[c]") + 2 * released_amp
         self.cyt_cost[J["rA"]] += 2
@@ -173,40 +213,71 @@ class Network:
             raise ValueError("Amino-acid path lacks its stated product")
         # Every other nonzero is a deliberately open/coarse boundary.
         # This explicit list makes leftover intermediates an error.
-        ends = {"H+", "H2O", "Pi", "Na+", "ATP", "ADP", "AMP", "NADH", "NAD+",
-                "NADP+", "NADPH", "AKG", "NH3", "HCO3-", "CO2", "formate", "fumarate",
-                "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
-                "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
-                *STORES, "CMP", "GMP", "UMP", *EXTERNAL.values()}
+        ends = {
+            "H+",
+            "H2O",
+            "Pi",
+            "Na+",
+            "ATP",
+            "ADP",
+            "AMP",
+            "NADH",
+            "NAD+",
+            "NADP+",
+            "NADPH",
+            "AKG",
+            "NH3",
+            "HCO3-",
+            "CO2",
+            "formate",
+            "fumarate",
+            "THF",
+            "5,10-methylene-THF",
+            "ubiquinol",
+            "ubiquinone",
+            "glucose-6-phosphate",
+            "DHAP",
+            "3-phospho-D-glycerate",
+            "pyruvate",
+            "PC-LD pool",
+            "GTP",
+            "CTP",
+            "UTP",
+            *STORES,
+            "CMP",
+            "GMP",
+            "UMP",
+            *EXTERNAL.values(),
+        }
         # Joins between pathways must close for every assembled job.
         self.fa_balance = self.row("palmitate[c]")
         expected = np.zeros(len(NAMES))
-        expected[[J["FASN_FA"], J["FA_entry"], PC]] = [1., 1., -2.]
+        expected[[J["FASN_FA"], J["FA_entry"], PC]] = [1.0, 1.0, -2.0]
         if not np.array_equal(self.fa_balance, expected):
             raise ValueError("Unbalanced acyl-chain transfer")
         self.formyl = self.row("10-formyl-THF[c]")
         expected = np.zeros(len(NAMES))
-        expected[[J["rA"], J["rG"], J["dA"], J["dG"]]] = -2.
-        expected[[J["serine_C1"], J["formate_C1"]]] = 1.
+        expected[[J["rA"], J["rG"], J["dA"], J["dG"]]] = -2.0
+        expected[[J["serine_C1"], J["formate_C1"]]] = 1.0
         if not np.array_equal(self.formyl, expected):
             raise ValueError("Unbalanced formyl transfer")
         # Ribosomes use the charged form and return the same uncharged
         # tRNA immediately on this hour scale. No tRNA is consumed net.
         trna = {name[:-3] for name in self.keys if "tRNA" in name}
-        for charged in (False, True):
-            labels = [k for k in trna if k.startswith("tRNA") != charged]
-            by_family = sorted(labels, key=lambda k:k[-5:])
-            pair = np.array([self.row(k + "[c]") for k in by_family])
-            if pair.shape != (len(AA), len(NAMES)) or np.any(abs(pair).sum(axis=0)[CHARGING] != 1):
-                raise ValueError("Each synthetase must charge one tRNA")
-            if not charged:
-                before = by_family
-                used = pair
-            elif [k[-5:] for k in by_family] != [k[-5:] for k in before] or np.any(pair + used):
-                raise ValueError("tRNA family differs during charging")
+        plain = sorted(k for k in trna if k.startswith("tRNA("))
+        loaded = sorted((k for k in trna if k not in plain), key=lambda k: k[-5:])
+        if len(plain) != len(AA) or [k[-5:] for k in plain] != [k[-5:] for k in loaded]:
+            raise ValueError("One tRNA pair expected per amino acid")
+        used = np.array([self.row(k + "[c]") for k in plain])
+        made = np.array([self.row(k + "[c]") for k in loaded])
+        if np.any(used + made) or np.any(made.sum(axis=0)[CHARGING] != 1):
+            raise ValueError("tRNA family differs during charging")
         ends.update(trna)
-        unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i])
-                      and n[:-3] not in ends and n != "10-formyl-THF[c]"]
+        unexpected = [
+            n
+            for i, n in enumerate(self.keys)
+            if np.any(self.net[i]) and n[:-3] not in ends and n != "10-formyl-THF[c]"
+        ]
         if unexpected:
             raise ValueError(f"Unclosed path intermediates: {unexpected}")
 

@@ -3,37 +3,86 @@
 No culture equation reads an observation. Supply the initial recipe and
 pulse times only, then compare the resulting rates with published data.
 """
+
 import csv
-from dataclasses import asdict, replace
 import json
+from dataclasses import asdict, replace
 
 import numpy as np
 
-from runs.hela.cell import Condition, POS
+from runs.hela.cell import POS, Condition
 from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.culture import Culture, advance
 from runs.hela_gem.material import medium
 from runs.hela_gem.network import EXT
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, write_csv, write_json
-from runs.hela_gem.units import AA, DATA, L
 from runs.hela_gem.supply import HALF
+from runs.hela_gem.units import AA, DATA, L
 
 MET = AA.index("M")
 # Bruhat et al., JBC 1997 Fig 3A, doi:10.1074/jbc.272.28.17588.
 # Doses and pulse timing are inputs. Read observed incorporation after
 # all dose calculations. Complete medium/cell density were unspecified.
 DOSES_UM = (420, 140, 70, 35, 0)
-PULSE = (13., 16.)
-F12 = Condition(glucose_mM=17.50556, glutamine_mM=2.5, pyruvate_mM=.5)
+PULSE = (13.0, 16.0)
+F12 = Condition(glucose_mM=17.50556, glutamine_mM=2.5, pyruvate_mM=0.5)
 # Soma et al., doi:10.3390/metabo12090807 Figs 5–6. Untreated means
 # are approximate readings. No use of final cell counts as a boundary.
-SOMA_NAMES = ("Ala", "Arg", "Asn", "Asp", "Cystine as plotted", "Gln", "Glu",
-              "Gly", "His", "Ile", "Leu", "Lys", "Met", "Phe", "Pro", "Ser",
-              "Thr", "Trp", "Tyr", "Val", "Glucose", "Lactate")
-SOMA = dict(zip(SOMA_NAMES, ("A", "R", "N", "D", "CySS", "Q", "E", "G", "H", "I",
-                             "L", "K", "M", "F", "P", "S", "T", "W", "Y", "V",
-                             "Glucose", "Lactate"), strict=True))
+SOMA_NAMES = (
+    "Ala",
+    "Arg",
+    "Asn",
+    "Asp",
+    "Cystine as plotted",
+    "Gln",
+    "Glu",
+    "Gly",
+    "His",
+    "Ile",
+    "Leu",
+    "Lys",
+    "Met",
+    "Phe",
+    "Pro",
+    "Ser",
+    "Thr",
+    "Trp",
+    "Tyr",
+    "Val",
+    "Glucose",
+    "Lactate",
+)
+SOMA = dict(
+    zip(
+        SOMA_NAMES,
+        (
+            "A",
+            "R",
+            "N",
+            "D",
+            "CySS",
+            "Q",
+            "E",
+            "G",
+            "H",
+            "I",
+            "L",
+            "K",
+            "M",
+            "F",
+            "P",
+            "S",
+            "T",
+            "W",
+            "Y",
+            "V",
+            "Glucose",
+            "Lactate",
+        ),
+        strict=True,
+    )
+)
 
 
 def pulse(a, segment):
@@ -59,24 +108,31 @@ def pulse(a, segment):
     # (PMID 638147) supports exchange, but neither identifies HeLa rates
     # nor the carrier-specific attribution. No net energy from exchange.
     labeled, fraction = np.zeros(2), np.zeros(2)
-    exchanged = 0.
+    exchanged = 0.0
 
     def rates(sample):
         r = a.cell.rhs(sample.time_h, sample.state, sample.inputs, expose=True).allocation
         outside = r.boundary.medium_mm[EXT["M"]]
         spare = r.result.spare_lat * outside / (outside + HALF["LAT"])
-        amount = max(0., r.boundary.pools[MET])
-        swap = min(spare, .13 * 60 * amount)
-        return np.array([r.result.exchange[EXT["M"]], r.boundary.request.returned[MET],
-                         amount, swap, r.boundary.cells])
+        amount = max(0.0, r.boundary.pools[MET])
+        swap = min(spare, 0.13 * 60 * amount)
+        return np.array(
+            [
+                r.result.exchange[EXT["M"]],
+                r.boundary.request.returned[MET],
+                amount,
+                swap,
+                r.boundary.cells,
+            ]
+        )
 
     old = rates(rows[0])
     for left, right in zip(rows[:-1], rows[1:], strict=True):
         new = rates(right)
-        incoming, recovered, amount, swap, cells = .5 * (old + new)
+        incoming, recovered, amount, swap, cells = 0.5 * (old + new)
         old = new
         dt = right.time_h - left.time_h
-        exchanged += swap * dt * cells / 1000.
+        exchanged += swap * dt * cells / 1000.0
         # Analytic labeling within each minute, times the actual gross
         # incorporation integral. Paired rates q inward and q outward
         # appear as q*(1-f) in the label equation, zero in the stock.
@@ -91,10 +147,41 @@ def pulse(a, segment):
             average[active] = target + offset * (-np.expm1(-step) / step)
             fraction[active] = target + offset * np.exp(-step)
         labeled += average * (right.state - left.state)[a.y.made][MET]
-    return dict(met_pmol=met, live_cell_hours=residence, met_fmol_cell_h=1000 * met / residence,
-                pulse_weighted_pmol=labeled[0], end_relative_specific_activity=fraction[0],
-                swap_weighted_pmol=labeled[1], end_mixed_specific_activity=fraction[1],
-                matched_in_and_out_pmol=exchanged)
+    # Independent resource calculation over exactly the pulse, including
+    # entry stocks and extensive amounts at the actual living population.
+    # Neither the observed bar height nor the control enters this step.
+    y, dx = a.y, x1 - x0
+    live0, live1 = n * x0[POS["population"]] / 1000.0, n * x1[POS["population"]] / 1000.0
+    pending0 = x0[y.waiting][L] * live0
+    free0, free1 = a.free(x0)[L] * live0, a.free(x1)[L] * live1
+    uptake = a.net.external[EXT["L"]] @ dx[y.paths]
+    retired = dx[y.lost][L]
+    liberated = retired - dx[y.committed][L] + dx[y.cleared][L]
+    returned = a.policy.recycling * liberated
+    incorporated = dx[y.made][L]
+    leu = dict(
+        L_free_start_pmol=free0,
+        L_free_end_pmol=free1,
+        L_pending_start_pmol=pending0,
+        L_net_uptake_pmol=uptake,
+        L_retired_pmol=retired,
+        L_liberated_pmol=liberated,
+        L_recovered_pmol=returned,
+        L_incorporated_pmol=incorporated,
+        L_removed_free_pmol=dx[y.removed][L],
+        L_balance_error_pmol=free0 + uptake + returned - incorporated - dx[y.removed][L] - free1,
+    )
+    return dict(
+        **leu,
+        met_pmol=met,
+        live_cell_hours=residence,
+        met_fmol_cell_h=1000 * met / residence,
+        pulse_weighted_pmol=labeled[0],
+        end_relative_specific_activity=fraction[0],
+        swap_weighted_pmol=labeled[1],
+        end_mixed_specific_activity=fraction[1],
+        matched_in_and_out_pmol=exchanged,
+    )
 
 
 def leucine(out, *, policy, interval, rtol, report):
@@ -107,16 +194,24 @@ def leucine(out, *, policy, interval, rtol, report):
     write_csv(out / "bruhat_coarse.csv", (q for q in control if q["time_h"] in (0, *PULSE)))
     for dose in DOSES_UM:
         report(f"Bruhat {dose:g} µM leucine, 16 h")
-        c = Culture.start(a, condition=F12, bath=medium("f12", L=dose / 1000.))
-        segment = advance(a, c, PULSE[1], interval=interval, rtol=rtol,
-                          include=np.linspace(*PULSE, 181))
+        c = Culture.start(a, condition=F12, bath=medium("f12", L=dose / 1000.0))
+        segment = advance(
+            a, c, PULSE[1], interval=interval, rtol=rtol, include=np.linspace(*PULSE, 181)
+        )
         z, _, _ = measure(a, segment.samples[-1])
-        predictions.append(dict(
-            dose_uM=dose, **pulse(a, segment), live_16h=z["cells"],
-            leucine_16h_uM=1000 * z["leucine_mM"], translation_16h_aa_s=z["translation_aa_s"],
-            glucose_16h_mM=z["glucose_mM"], glutamine_16h_mM=z["glutamine_mM"],
-            lactate_16h_mM=z["medium_lactate_mM"], integrated_aa_pmol=z["incorporated_pmol"],
-        ))
+        predictions.append(
+            dict(
+                dose_uM=dose,
+                **pulse(a, segment),
+                live_16h=z["cells"],
+                leucine_16h_uM=1000 * z["leucine_mM"],
+                translation_16h_aa_s=z["translation_aa_s"],
+                glucose_16h_mM=z["glucose_mM"],
+                glutamine_16h_mM=z["glutamine_mM"],
+                lactate_16h_mM=z["medium_lactate_mM"],
+                integrated_aa_pmol=z["incorporated_pmol"],
+            )
+        )
     reference = predictions[0]
     source = json.loads((DATA / "holdout/bruhat1997_leucine_translation.json").read_text())
     obs = {z["leucine_um"]: z for z in source["observations"]}
@@ -124,31 +219,72 @@ def leucine(out, *, policy, interval, rtol, report):
         datum = obs[row["dose_uM"]]
         row.update(
             well_pct=100 * row["met_pmol"] / reference["met_pmol"],
-            coarse_pct=100.,
+            coarse_pct=100.0,
             per_live_pct=100 * row["met_fmol_cell_h"] / reference["met_fmol_cell_h"],
             tracer_pct=100 * row["pulse_weighted_pmol"] / reference["pulse_weighted_pmol"],
             exchange_pct=100 * row["swap_weighted_pmol"] / reference["swap_weighted_pmol"],
-            observed_pct=datum["value"], upper_cap_pp=datum["upper_errorbar_size"],
+            observed_pct=datum["value"],
+            upper_cap_pp=datum["upper_errorbar_size"],
         )
-        row.update(gem_error_pp=row["well_pct"] - datum["value"],
-                   coarse_error_pp=100. - datum["value"])
+        row.update(
+            gem_error_pp=row["well_pct"] - datum["value"], coarse_error_pp=100.0 - datum["value"]
+        )
+    # Diagnostic conditional on this simulated history, composition and
+    # tracer interpretation. This is not an upper bound on a different
+    # culture with changed survival, turnover, exposure or labeling.
+    budget = []
+    for r in predictions:
+        delivered = r["L_free_start_pmol"] + r["L_net_uptake_pmol"]
+        regular = delivered + r["L_liberated_pmol"]
+        extreme = delivered + r["L_pending_start_pmol"] + r["L_retired_pmol"]
+        contrast = r["L_incorporated_pmol"] / r["met_pmol"] * reference["met_pmol"] / 100
+        implied = contrast * r["observed_pct"]
+        budget.append(
+            dict(
+                dose_uM=r["dose_uM"],
+                **{k: v for k, v in r.items() if k.startswith("L_")},
+                predicted_pct=r["well_pct"],
+                observed_pct=r["observed_pct"],
+                L_implied_pmol=implied,
+                all_liberated_ceiling_pct=regular / contrast,
+                instant_processing_ceiling_pct=extreme / contrast,
+                excess_over_extreme_pmol=max(0.0, implied - extreme),
+            )
+        )
+    write_csv(out / "bruhat_budget.csv", budget)
     write_csv(out / "bruhat.csv", predictions)
 
     def scores(field, use_text=False):
-        errors = [r[field] - (60. if use_text and r["dose_uM"] == 0 else r["observed_pct"])
-                  for r in predictions[1:]]
-        return dict(mae_pp=np.mean(np.abs(errors)), bias_pp=np.mean(errors),
-                    rmse_pp=np.sqrt(np.mean(np.square(errors))))
+        errors = [
+            r[field] - (60.0 if use_text and r["dose_uM"] == 0 else r["observed_pct"])
+            for r in predictions[1:]
+        ]
+        return dict(
+            mae_pp=np.mean(np.abs(errors)),
+            bias_pp=np.mean(errors),
+            rmse_pp=np.sqrt(np.mean(np.square(errors))),
+        )
+
     summary = dict(
-        source=source["dataset_id"], interval_h=interval, rtol=rtol, policy=asdict(policy),
-        pulse_h=PULSE, assumptions=asdict(F12), cells=a.cell.well.initial_cells,
-        volume_ml=a.cell.well.medium_ml, n_contrasts=len(predictions)-1,
+        source=source["dataset_id"],
+        interval_h=interval,
+        rtol=rtol,
+        policy=asdict(policy),
+        pulse_h=PULSE,
+        assumptions=asdict(F12),
+        cells=a.cell.well.initial_cells,
+        volume_ml=a.cell.well.medium_ml,
+        n_contrasts=len(predictions) - 1,
         primary="Met incorporated over all living cells during pulse, % of 420 µM. No parameter fit.",
+        leucine_budget="Fixed realized history and Leu/Met mixture over hours 13–16. The first ceiling spends free Leu, observed model uptake and all modeled liberation. The second also clears all pending material immediately and recovers all newly retired Leu. Both ignore mortality losses and leave zero free stock.",
         comparator="Unchanged host. No leucine input, so exactly 100% at every dose.",
         descriptive="Four contrasts share a denominator. No precision weighting or inference.",
-        gem=scores("well_pct"), coarse=scores("coarse_pct"),
-        rounded_text_gem=scores("well_pct", True), rounded_text_coarse=scores("coarse_pct", True),
-        per_live_sensitivity=scores("per_live_pct"), net_only_sensitivity=scores("tracer_pct"),
+        gem=scores("well_pct"),
+        coarse=scores("coarse_pct"),
+        rounded_text_gem=scores("well_pct", True),
+        rounded_text_coarse=scores("coarse_pct", True),
+        per_live_sensitivity=scores("per_live_pct"),
+        net_only_sensitivity=scores("tracer_pct"),
         exchange_sensitivity=scores("exchange_pct"),
         caveat="Balanced exchange is an exploratory assay interpretation after the first score.",
     )
@@ -161,35 +297,42 @@ def exchange(out, *, policy, interval, rtol, report):
     with (DATA / "transport_data/soma2022_hela_exchange_endpoints.csv").open() as f:
         source = list(csv.DictReader(f))
     initial = {SOMA[r["species"]]: float(r["untreated_0h_uM_approx"]) / 1000 for r in source}
-    cond = Condition(glucose_mM=initial["Glucose"], glutamine_mM=initial["Q"],
-                     lactate_mM=initial["Lactate"])
+    cond = Condition(
+        glucose_mM=initial["Glucose"], glutamine_mM=initial["Q"], lactate_mM=initial["Lactate"]
+    )
     bath = medium(**{k: v for k, v in initial.items() if k in EXT})
     # Initial count from methods. The medium volume and repeated sampling
     # are unresolved, transfer the example volume and assume a closed batch.
-    a = Adapter(shared_cell(100000., 5 / 3), policy)
+    a = Adapter(shared_cell(100000.0, 5 / 3), policy)
     report("Soma untreated initial medium, 48 h")
     start = Culture.start(a, condition=cond, bath=bath)
-    seg = advance(a, start, 48., interval=interval, rtol=rtol)
+    seg = advance(a, start, 48.0, interval=interval, rtol=rtol)
     z, _, ledger = measure(a, seg.samples[-1])
-    coarse_end = coarse(a.cell, cond, [48.], rtol=rtol)[-1]
+    coarse_end = coarse(a.cell, cond, [48.0], rtol=rtol)[-1]
     keys = dict(Glucose="glucose_mM", Q="glutamine_mM", Lactate="medium_lactate_mM")
     predicted = {r["amino_acid"]: r["medium_mM"] for r in ledger}
     predicted.update({k: z[key] for k, key in keys.items()})
     # Development comparison. Try weaker human LAT counter-substrates
     # with one common heterodimer budget, and no fitted exchange rate.
     alt_policy = replace(policy, selection="spare_gln", additional_donors=True)
-    previous = Adapter(a.cell, replace(policy, asct_activity=0.))
+    previous = Adapter(a.cell, replace(policy, asct_activity=0.0))
     report("Soma untreated, prior boundary without net ASCT2 exchange")
-    prior = advance(previous, Culture.start(previous, condition=cond, bath=bath),
-                    48., interval=interval, rtol=rtol)
+    prior = advance(
+        previous, Culture.start(previous, condition=cond, bath=bath), 48.0, interval=interval, rtol=rtol
+    )
     earlier, _, ledger0 = measure(previous, prior.samples[-1])
     no_exchange = {r["amino_acid"]: r["medium_mM"] for r in ledger0}
     no_exchange.update({k: earlier[key] for k, key in keys.items()})
     bg = initial["Glucose"] - no_exchange["Glucose"]
     alternative = Adapter(a.cell, alt_policy)
     report("Soma untreated, alternative donors and glutamine-sparing selection")
-    seg2 = advance(alternative, Culture.start(alternative, condition=cond, bath=bath),
-                   48., interval=interval, rtol=rtol)
+    seg2 = advance(
+        alternative,
+        Culture.start(alternative, condition=cond, bath=bath),
+        48.0,
+        interval=interval,
+        rtol=rtol,
+    )
     z2, _, ledger2 = measure(alternative, seg2.samples[-1])
     other = {r["amino_acid"]: r["medium_mM"] for r in ledger2}
     other.update({k: z2[key] for k, key in keys.items()})
@@ -201,24 +344,45 @@ def exchange(out, *, policy, interval, rtol, report):
     rows = []
     for k, original in initial.items():
         expected, actual = original - observed[k], original - predicted[k]
-        row = dict(species=k, initial_mM=original, approximate_48h_mM=observed[k],
-                   conditional_48h_mM=predicted[k], observed_net_in_mM=expected,
-                   predicted_net_in_mM=actual, observed_mol_per_mol_glucose=expected / og,
-                   predicted_mol_per_mol_glucose=actual / pg, alternative_48h_mM=other[k],
-                   alternative_mol_per_mol_glucose=(original - other[k]) / ag,
-                   no_ASCT2_mol_per_mol_glucose=(original - no_exchange[k]) / bg)
+        row = dict(
+            species=k,
+            initial_mM=original,
+            approximate_48h_mM=observed[k],
+            conditional_48h_mM=predicted[k],
+            observed_net_in_mM=expected,
+            predicted_net_in_mM=actual,
+            observed_mol_per_mol_glucose=expected / og,
+            predicted_mol_per_mol_glucose=actual / pg,
+            alternative_48h_mM=other[k],
+            alternative_mol_per_mol_glucose=(original - other[k]) / ag,
+            no_ASCT2_mol_per_mol_glucose=(original - no_exchange[k]) / bg,
+        )
         if k in keys:
-            row.update(coarse_48h_mM=coarse_end[keys[k]],
-                       coarse_mol_per_mol_glucose=(original - coarse_end[keys[k]]) / cg)
+            row.update(
+                coarse_48h_mM=coarse_end[keys[k]],
+                coarse_mol_per_mol_glucose=(original - coarse_end[keys[k]]) / cg,
+            )
         rows.append(row)
     write_csv(out / "soma_exchange.csv", rows)
-    write_json(out / "soma_conditions.json", dict(
-        source="Soma et al. 2022 Figures 5B, 6. Approximate readings, development comparison.",
-        limitation="Unknown effective volume and sample replacement. Use signs and ratios.",
-        conditions=asdict(cond), bath_mM=dict(zip(EXT, bath, strict=True)), policy=asdict(policy),
-        cells=a.cell.well.initial_cells, volume_ml=a.cell.well.medium_ml,
-        no_ASCT2_cells_48h=earlier["cells"], alternative_policy=asdict(alt_policy), alternative_cells_48h=z2["cells"],
-        cells_48h=z["cells"], coarse_cells_48h=coarse_end["cells"], interval_h=interval, rtol=rtol))
+    write_json(
+        out / "soma_conditions.json",
+        dict(
+            source="Soma et al. 2022 Figures 5B, 6. Approximate readings, development comparison.",
+            limitation="Unknown effective volume and sample replacement. Use signs and ratios.",
+            conditions=asdict(cond),
+            bath_mM=dict(zip(EXT, bath, strict=True)),
+            policy=asdict(policy),
+            cells=a.cell.well.initial_cells,
+            volume_ml=a.cell.well.medium_ml,
+            no_ASCT2_cells_48h=earlier["cells"],
+            alternative_policy=asdict(alt_policy),
+            alternative_cells_48h=z2["cells"],
+            cells_48h=z["cells"],
+            coarse_cells_48h=coarse_end["cells"],
+            interval_h=interval,
+            rtol=rtol,
+        ),
+    )
 
 
 # Pawlowski & Vaughan, J Cell Biol 1972, Fig 1 and Methods,
@@ -229,11 +393,24 @@ def exchange(out, *, policy, interval, rtol, report):
 # The 4 mM chase at 200x and the 1/20 labeling condition imply 20 uM
 # Leu at labeling and 0.4 mM during normal growth. Use the former only
 # during the pulse in the main comparison. Serum additions unresolved.
-EAGLE = dict(R=.5971564, CySS=.09904154, H=.2, I=.39694658, L=.4,
-             K=.3989071, M=.10067114, F=.19393939, T=.40336135, W=.04901961,
-             Y=.23111111, V=.3931624, Cho=.007142857, FA=.10)
-LABEL_H = .5
-HARVEST = (0., 6., 12., 20.)
+EAGLE = dict(
+    R=0.5971564,
+    CySS=0.09904154,
+    H=0.2,
+    I=0.39694658,
+    L=0.4,
+    K=0.3989071,
+    M=0.10067114,
+    F=0.19393939,
+    T=0.40336135,
+    W=0.04901961,
+    Y=0.23111111,
+    V=0.3931624,
+    Cho=0.007142857,
+    FA=0.10,
+)
+LABEL_H = 0.5
+HARVEST = (0.0, 6.0, 12.0, 20.0)
 
 
 def valine(out, *, policy, interval, rtol, report):
@@ -246,16 +423,16 @@ def valine(out, *, policy, interval, rtol, report):
     independent gross Leu incorporation per live-cell hour. The specific
     activity of intracellular leucine was not measured here.
     """
-    cond = Condition(glucose_mM=5.5555553, glutamine_mM=2.)
-    a = Adapter(shared_cell(600000., 1.), policy)
-    base = dict.fromkeys(EXT, 0.)
+    cond = Condition(glucose_mM=5.5555553, glutamine_mM=2.0)
+    a = Adapter(shared_cell(600000.0, 1.0), policy)
+    base = dict.fromkeys(EXT, 0.0)
     base.update(EAGLE)
     opts = dict(interval=interval, rtol=rtol)
     rows = []
-    for name, val in (("complete", base["V"]), ("no_valine", 0.)):
+    for name, val in (("complete", base["V"]), ("no_valine", 0.0)):
         report(f"Pawlowski and Vaughan, {name}, four 30 min Leu pulses")
         bath = medium(**{**base, "V": val})
-        label = medium(**{**base, "L": .020, "V": val})
+        label = medium(**{**base, "L": 0.020, "V": val})
         bulk = Culture.start(a, condition=cond, bath=bath)
         for t in HARVEST:
             if t:
@@ -266,34 +443,53 @@ def valine(out, *, policy, interval, rtol, report):
             rate = 1000 * change[a.y.made][L] / (a.cell.well.initial_cells * change[POS["cell_hours"]])
             before = bulk.feed.bath(bulk.state, a.y, a.net, a.cell.well.medium_ml)
             r, check, _ = measure(a, pulse_run.samples[-1])
-            rows.append(dict(
-                condition=name, prelabel_h=t, pulse_h=LABEL_H,
-                live_at_pulse=bulk.state[POS["population"]] * a.cell.well.initial_cells,
-                leucine_before_mM=before[EXT["L"]], valine_before_mM=before[EXT["V"]],
-                glucose_before_mM=cond.glucose_mM - bulk.state[POS["glucose_net_pmol"]] / 1.e6,
-                leucine_end_mM=r["leucine_mM"], leucine_incorporated_pmol=change[a.y.made][L],
-                leucine_fmol_cell_h=rate, translation_end_aa_s=r["translation_aa_s"],
-                residue_error_pmol=check["residue_error_pmol"], min_precursor_fmol=check["min_precursor_fmol"],
-                min_medium_mM=check["min_medium_mM"], min_free_aa_fmol=check["min_free_aa_fmol"],
-                active_constraints=r["active_constraints"],
-            ))
-    control = {r["prelabel_h"]: r["leucine_fmol_cell_h"] for r in rows if r["condition"]=="complete"}
+            rows.append(
+                dict(
+                    condition=name,
+                    prelabel_h=t,
+                    pulse_h=LABEL_H,
+                    live_at_pulse=bulk.state[POS["population"]] * a.cell.well.initial_cells,
+                    leucine_before_mM=before[EXT["L"]],
+                    valine_before_mM=before[EXT["V"]],
+                    glucose_before_mM=cond.glucose_mM - bulk.state[POS["glucose_net_pmol"]] / 1.0e6,
+                    leucine_end_mM=r["leucine_mM"],
+                    leucine_incorporated_pmol=change[a.y.made][L],
+                    leucine_fmol_cell_h=rate,
+                    translation_end_aa_s=r["translation_aa_s"],
+                    residue_error_pmol=check["residue_error_pmol"],
+                    min_precursor_fmol=check["min_precursor_fmol"],
+                    min_medium_mM=check["min_medium_mM"],
+                    min_free_aa_fmol=check["min_free_aa_fmol"],
+                    active_constraints=r["active_constraints"],
+                )
+            )
+    control = {r["prelabel_h"]: r["leucine_fmol_cell_h"] for r in rows if r["condition"] == "complete"}
     # The text quantifies 6 h and approximates 20 h. Leave 12 h blank.
-    observed = {6.: 22., 20.: 18.}
+    observed = {6.0: 22.0, 20.0: 18.0}
     for r in rows:
         t = r["prelabel_h"]
-        r.update(pct_of_growing=100*r["leucine_fmol_cell_h"]/control[0.],
-                 pct_of_time_matched=100*r["leucine_fmol_cell_h"]/control[t],
-                 coarse_time_matched_pct=100.,
-                 paper_pct_of_growing=observed.get(t) if r["condition"]=="no_valine" else None)
+        r.update(
+            pct_of_growing=100 * r["leucine_fmol_cell_h"] / control[0.0],
+            pct_of_time_matched=100 * r["leucine_fmol_cell_h"] / control[t],
+            coarse_time_matched_pct=100.0,
+            paper_pct_of_growing=observed.get(t) if r["condition"] == "no_valine" else None,
+        )
     write_csv(out / "pawlowski_valine.csv", rows)
-    write_json(out / "pawlowski_conditions.json", dict(
-        source="Pawlowski & Vaughan 1972, Fig 1. https://doi.org/10.1083/jcb.52.2.409",
-        scope="Additional comparison after development. No parameter fit. No 50S subunit prediction.",
-        uncertainty="Recipe proxy, serum, suspension, gas transfer and pulse medium replacement.",
-        endpoint="Total productive leucine incorporation per live cell-hour, equal specific activity assumed.",
-        denominators="Growing aliquot at 0 h and a second, time-matched fed control. Coarse lacks V.",
-        inputs=asdict(cond), proxy_mM=base, pulse_leucine_mM=.020,
-        pulse_h=LABEL_H, initial_cells=a.cell.well.initial_cells,
-        volume_ml=a.cell.well.medium_ml, policy=asdict(policy), **opts,
-    ))
+    write_json(
+        out / "pawlowski_conditions.json",
+        dict(
+            source="Pawlowski & Vaughan 1972, Fig 1. https://doi.org/10.1083/jcb.52.2.409",
+            scope="Additional comparison after development. No parameter fit. No 50S subunit prediction.",
+            uncertainty="Recipe proxy, serum, suspension, gas transfer and pulse medium replacement.",
+            endpoint="Total productive leucine incorporation per live cell-hour, equal specific activity assumed.",
+            denominators="Growing aliquot at 0 h and a second, time-matched fed control. Coarse lacks V.",
+            inputs=asdict(cond),
+            proxy_mM=base,
+            pulse_leucine_mM=0.020,
+            pulse_h=LABEL_H,
+            initial_cells=a.cell.well.initial_cells,
+            volume_ml=a.cell.well.medium_ml,
+            policy=asdict(policy),
+            **opts,
+        ),
+    )

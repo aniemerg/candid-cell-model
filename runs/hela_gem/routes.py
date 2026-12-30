@@ -40,7 +40,7 @@ AMINO = {
     "ASNS_N": (3903,),
     # Recapture ammonia already released in the mitochondrial fuel
     # calculation. The same nitrogen cannot leave the cell as well.
-    "GLUL_Q": (-4874,3890),
+    "GLUL_Q": (-4874, 3890),
     # NNT converts one matrix NADH to the NADPH needed by P5CS.
     # PYCR1/2 uses the second NADH. This transfers the forward route
     # observed in human glioma (PMC13650111) as a HeLa scenario.
@@ -51,24 +51,48 @@ AMINO = {
 # Ordered ASCT2 exchange. Key is imported then exported. Retain
 # the two annotated transport directions and their explicit sodium.
 # The rate calculation cancels reciprocal traffic before charging it.
-ASCT = dict( AQ=5603, AS=5604, AN=5612, AT=5614,
-             QA=5618, QS=5619, QN=5627, QT=5629,
-             SA=5633, SQ=5634, SN=5642, ST=5644,
-             NA=5753, NQ=5754, NS=5755, NT=5764,
-             TA=5783, TQ=5784, TS=5785, TN=5793 )
+ASCT = dict(
+    AQ=5603,
+    AS=5604,
+    AN=5612,
+    AT=5614,
+    QA=5618,
+    QS=5619,
+    QN=5627,
+    QT=5629,
+    SA=5633,
+    SQ=5634,
+    SN=5642,
+    ST=5644,
+    NA=5753,
+    NQ=5754,
+    NS=5755,
+    NT=5764,
+    TA=5783,
+    TQ=5784,
+    TS=5785,
+    TN=5793,
+)
 PAIRS = {"ASCT_" + name: (step,) for name, step in ASCT.items()}
 
 # All 20 cytosolic aminoacyl-tRNA synthetases. Match actual substrates
 # and products. The label on MAR05145 mentions Ala but the species are
 # Phe, tRNA(phe) and phenylalanyl-tRNA(phe). MAR05144 is a distinct
 # formyl transfer and is not an aminoacylation.
-CHARGING = {f"charge_{k}": (i,) for k, i in zip(
-    "YARNDCQEGHILKMFPSTWV", (*range(5130,5144), *range(5145,5151)), strict=True)}
+CHARGING = {
+    f"charge_{k}": (i,)
+    for k, i in zip("YARNDCQEGHILKMFPSTWV", (*range(5130, 5144), *range(5145, 5151)), strict=True)
+}
 
 # Fast equilibrium in the host between cytosolic and matrix Gln/Glu.
 # These are measurements of existing boundary fluxes, never extra pathways.
-HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,),
-        "NH3_exit": (-4874,4873)}
+HOST = {
+    "SNAT_Q": (5308,),
+    "Q_efflux": (5078,),
+    "GLS": (5101, 3892),
+    "Asp_exit": (9737,),
+    "NH3_exit": (-4874, 4873),
+}
 
 # Oxidative PPP, PRPP, then de novo synthesis. Each purine is tied
 # to TWO formyl-THF inputs by the job matrix in material.py. Prefer the
@@ -109,9 +133,12 @@ FASN = (2150,) + (2151,) * 7 + tuple(i for i in range(2152, 2183) if i not in (2
 # mixture by a single acyl class at the two explicit joins in network.py.
 # CMP returns to CTP via CMPK1 and NME, not a new drain of cytidine.
 MEMBRANE = {
-    "FA_entry": (216,), "FASN_FA": ACETYL * 8 + MALONYL * 7 + FASN,
+    "FA_entry": (216,),
+    "FASN_FA": ACETYL * 8 + MALONYL * 7 + FASN,
     "PC": (217, 217, 479, 493, 589, 597, 625, -4024, -4028),
-    "Cho_entry": (-4954,), "PCho": (636,), "CDP_Cho": (638,),
+    "Cho_entry": (-4954,),
+    "PCho": (636,),
+    "CDP_Cho": (638,),
 }
 # Cytosolic glutathione. MAR02382 is an effective outward flux with
 # no carrier assignment. Its measured efflux is charged *once* against
@@ -121,9 +148,24 @@ GLUTATHIONE = {"GSH_make": (4324, 4326), "GSH_exit": (2382,)}
 # Reactivate recovered NMPs using the very same AK, CMPK, GUK and NME
 # budgets as de novo synthesis. For AMP the structural ADP is recharged
 # at one more ATP equivalent. See the accounting in network.py.
-SALVAGE = {"reuseA": (-4002,), "reuseC": (-4024, -4028),
-           "reuseG": (-4020, -4016), "reuseU": (-4008, -4006)}
-PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **GLUTATHIONE, **SALVAGE, **ONE_C, **PAIRS, **CHARGING, **HOST}
+SALVAGE = {
+    "reuseA": (-4002,),
+    "reuseC": (-4024, -4028),
+    "reuseG": (-4020, -4016),
+    "reuseU": (-4008, -4006),
+}
+PATHS = {
+    **AMINO,
+    **RNA,
+    **DNA,
+    **MEMBRANE,
+    **GLUTATHIONE,
+    **SALVAGE,
+    **ONE_C,
+    **PAIRS,
+    **CHARGING,
+    **HOST,
+}
 # One PPA1 pool hydrolyzes cytosolic PPi, including at aminoacylation.
 # The four equivalents charged by the host include activation to AMP.
 PPASE = 3977

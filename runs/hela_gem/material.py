@@ -1,4 +1,5 @@
 """Named, per-living-cell hourly boundary between expression and metabolism."""
+
 import csv
 from dataclasses import dataclass
 from functools import lru_cache
@@ -8,9 +9,28 @@ import numpy as np
 
 from .clearance import Processing
 from .kinetics import SCENARIOS
-from .network import (BATH, DRY_PG, J, NAMES, NA, PC, CHARGING, R, REUSE, STORES, NR,
-                      CTP, PCHO, CDP_CHO, CHO, GSH, RNA_STORE, DNA_STORE)
-from .units import AA, INDEX, DATA, MOLECULES_PER_FMOL as F
+from .network import (
+    BATH,
+    CDP_CHO,
+    CHARGING,
+    CHO,
+    CTP,
+    DNA_STORE,
+    DRY_PG,
+    GSH,
+    NA,
+    NAMES,
+    NR,
+    PC,
+    PCHO,
+    REUSE,
+    RNA_STORE,
+    STORES,
+    J,
+    R,
+)
+from .units import AA, DATA, INDEX
+from .units import MOLECULES_PER_FMOL as F
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
 # Ambion HeLa table linked in network.py. The mass anchors come from
@@ -20,7 +40,7 @@ DNA_PER_BIRTH = 15.0 / 0.310
 # GRCh38 human nuclear GC 40.9%, Piovesan et al., PMID 30813969.
 # Use complement symmetry. This transfers the base mixture, not ploidy,
 # of a normal reference to the modeled HeLa DNA requirement.
-DNA_MIX = np.array([.2955, .2045, .2045, .2955])  # A,C,G,T
+DNA_MIX = np.array([0.2955, 0.2045, 0.2045, 0.2955])  # A,C,G,T
 # ER and Golgi area from two HeLa cells, as summarized at
 # https://pmc.ncbi.nlm.nih.gov/articles/PMC10418177/ (Size and architecture).
 # 0.6 nm^2/lipid, two leaflets, 50% PC (assumed), 1.45x for other
@@ -34,7 +54,7 @@ ORGANELLE_PC = (9150 + 730) * 2e6 / 0.6 * 0.5 / F
 # Approximate one P per lipid and 250 pg protein per reference cell.
 # The apparent labeled headgroup loss (8.5 h half-time) also includes
 # dilution and remodeling. The net replacement rate remains uncertain.
-PC_PROTEIN = 135 * .555 * .250
+PC_PROTEIN = 135 * 0.555 * 0.250
 PC_GEOMETRY = ORGANELLE_PC * 1.45
 PC_LOSS_H = 0.005  # assumed net damage/replacement after lipid reuse, h^-1
 RNA_LOSS_H = 0.012  # assumed other RNA loss (tRNA, small and noncoding RNA)
@@ -46,13 +66,18 @@ PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, EXCHANGE = range(NA, NA + len(CLIENTS)
 JOBS = slice(NA, NA + len(CLIENTS))
 NX = JOBS.stop + NR
 SUPPLY = slice(JOBS.stop, NX)
-FEEDS = np.array([J[x] for x in ("rC", "rG", "rU", "dA", "dC", "dG", "dT",
-                                "Cho_entry", "PCho", "CDP_Cho", "GSH_make")])
+FEEDS = np.array(
+    [
+        J[x]
+        for x in ("rC", "rG", "rU", "dA", "dC", "dG", "dT", "Cho_entry", "PCho", "CDP_Cho", "GSH_make")
+    ]
+)
 
 
 @dataclass(frozen=True)
 class Policy:
     """All capacities and feedback time scales here are scenarios."""
+
     # Righetti et al., doi:10.1016/S0021-9258(18)61865-4, HeLa:
     # inferred Leu reuse 81% by ferritin labeling vs ~40% assuming
     # a single free pool. Neither measures a universal salvage fraction.
@@ -65,18 +90,18 @@ class Policy:
     rna_recycling: float = 0.5
     # Share of purine one-carbon donors imported as open formate.
     # At zero the measured/assumed serine pool pays this cost directly.
-    formate_share: float = 0.
+    formate_share: float = 0.0
     # Zhao et al., doi:10.1073/pnas.1521919112, Fig 1 and SI Table S1:
     # >=2/3 long-lived loss was proteasome-mediated in tested mammalian
     # systems. Borrow for HeLa cytosolic translation products. No change
     # to the host's turnover rates or addition of independent proteolysis.
     proteasome_fraction: float = 2 / 3
-    proteasome_activity: float = 1.
-    uba1_activity: float = 1.
+    proteasome_activity: float = 1.0
+    uba1_activity: float = 1.0
     lat_activity: float = 1.0
     lars_assay: str = "rapid"
-    lars_activity: float = 1.
-    synthetase_activity: float = 1.
+    lars_activity: float = 1.0
+    synthetase_activity: float = 1.0
     asct_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
@@ -85,8 +110,8 @@ class Policy:
     # even with exogenous FA (PMC3979921). This does not measure an
     # obligatory fraction. Use half the chains for expansion as an
     # illustrative allocation. Vary it from zero to one independently.
-    lipogenesis: float = .5
-    fasn_activity: float = 1.
+    lipogenesis: float = 0.5
+    fasn_activity: float = 1.0
     nnt_activity: float = 1.0
     # Lu et al. JCI 1996, doi:10.1172/JCI118571, vehicle/SAC HeLa.
     # Measured cell + medium total after a short efflux assay,
@@ -94,12 +119,12 @@ class Policy:
     # A one-hour 3% release approximates first-order efflux. Both the
     # buffer and sulfur pretreatment differ from this ongoing culture.
     gsh_fmol: float = 22.9
-    gsh_efflux_h: float = .03
-    gcl_activity: float = 1.
-    glul_activity: float = 1.
+    gsh_efflux_h: float = 0.03
+    gcl_activity: float = 1.0
+    glul_activity: float = 1.0
     pc_source: str = "cell"
     pc_loss_h: float = PC_LOSS_H
-    reserve_scale: float = 1.
+    reserve_scale: float = 1.0
     # Human-GEM lists more LAT counter-substrates than are established
     # in the modeled HeLa preparation. Turn them on only as a sensitivity.
     additional_donors: bool = False
@@ -127,9 +152,22 @@ class Policy:
         for k, v in vars(self).items():
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
-        if min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0 or max(
-            self.recycling, self.rna_recycling, self.formate_share, self.lipogenesis, self.proteasome_fraction, self.proteasome_activity, self.uba1_activity, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
-        ) > 1:
+        if (
+            min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0
+            or max(
+                self.recycling,
+                self.rna_recycling,
+                self.formate_share,
+                self.lipogenesis,
+                self.proteasome_fraction,
+                self.proteasome_activity,
+                self.uba1_activity,
+                self.reassign_cyt,
+                self.reassign_matrix,
+                self.reassign_glu,
+            )
+            > 1
+        ):
             raise ValueError("Check times, mass and fractions")
 
 
@@ -146,21 +184,43 @@ def medium(recipe="dmem", **overrides):
         # Set unlisted additions to absent in this defined-bath scenario.
         # Choline 4 mg/L chloride, typical low-glucose DMEM. Serum
         # unesterified lipid is unknown, supply 0.10 mM FA equivalents.
-        values = {row["proteinogen_code"] or "CySS":
-                  float(row["nominal_extracellular_dmem_uM"] or 0) / 1000
-                  for row in measurements()}
+        values = {
+            row["proteinogen_code"] or "CySS": float(row["nominal_extracellular_dmem_uM"] or 0) / 1000
+            for row in measurements()
+        }
         values.pop("Q")
         values.update(Cho=0.0286, FA=0.10)
     elif recipe == "f12":
         # Approximate comparator for unspecified Sigma DMEM/F12. Borrow
         # Gibco 11320 in mM, https://www.thermofisher.com/us/en/home/technical-resources/media-formulation.55.html
         # Study-specific leucine is supplied separately. FA as above.
-        values = dict(G=.25, A=.05, R=.699, N=.05, D=.05, C=.09977, CySS=.09997, E=.05,
-                      H=.1499, I=.4158, L=.45076, K=.49863, M=.1157, F=.21503, P=.15,
-                      S=.25, T=.44916, W=.04422, Y=.21375, V=.45171, Cho=.06414, FA=.10)
+        values = dict(
+            G=0.25,
+            A=0.05,
+            R=0.699,
+            N=0.05,
+            D=0.05,
+            C=0.09977,
+            CySS=0.09997,
+            E=0.05,
+            H=0.1499,
+            I=0.4158,
+            L=0.45076,
+            K=0.49863,
+            M=0.1157,
+            F=0.21503,
+            P=0.15,
+            S=0.25,
+            T=0.44916,
+            W=0.04422,
+            Y=0.21375,
+            V=0.45171,
+            Cho=0.06414,
+            FA=0.10,
+        )
     else:
         raise ValueError(recipe)
-    values["GSH"] = values["NH3"] = 0.
+    values["GSH"] = values["NH3"] = 0.0
     values.update(overrides)
     if set(values) != set(BATH) or not all(isfinite(v) and v >= 0 for v in values.values()):
         raise ValueError("Unknown nutrient or invalid concentration")
@@ -168,8 +228,11 @@ def medium(recipe="dmem", **overrides):
 
 
 def starting_pools(whole_pl, source):
-    levels = {r["proteinogen_code"]: float(r["hela_whole_cell_mean_uM"]) / 1000
-              for r in measurements() if r["hela_whole_cell_mean_uM"]}
+    levels = {
+        r["proteinogen_code"]: float(r["hela_whole_cell_mean_uM"]) / 1000
+        for r in measurements()
+        if r["hela_whole_cell_mean_uM"]
+    }
     # Reduced cysteine unquantified. Assume an amount equal to reduction of
     # the measured intracellular cystine (21 uM), no second cystine pool.
     levels["C"] = 2 * levels[""]
@@ -188,8 +251,11 @@ def choline_pools():
     # Guy & Murray, Cancer Res. 1982 Table 3, matched 2 h vehicle
     # control. See choline_data/README.md for amounts and uncertainty.
     with (DATA / "choline_data/hela_pools.csv").open() as f:
-        return {r["abbreviation"]: float(r["fmol_per_cell"]) for r in csv.DictReader(f)
-                if r["condition"] == "2 h vehicle control"}
+        return {
+            r["abbreviation"]: float(r["fmol_per_cell"])
+            for r in csv.DictReader(f)
+            if r["condition"] == "2 h vehicle control"
+        }
 
 
 def soluble_stores(whole_pl, size, policy):
@@ -198,8 +264,7 @@ def soluble_stores(whole_pl, size, policy):
     # concentrations. Micromolar times pL / 1000 gives fmol per cell.
     with (DATA / "nucleotide_data/rost2020_hela_s3_nucleotide_pools.csv").open() as f:
         rows = list(csv.DictReader(f))
-    nt = [np.mean([float(r[name + "_uM"]) for r in rows]) * whole_pl / 1000
-          for name in STORES[:7]]
+    nt = [np.mean([float(r[name + "_uM"]) for r in rows]) * whole_pl / 1000 for name in STORES[:7]]
     amount = choline_pools()
     soluble = np.array([*nt, *(amount[k] * size for k in ("Cho", "PCho", "CDP-Cho"))])
     return np.r_[soluble * policy.reserve_scale, policy.gsh_fmol * size]
@@ -226,24 +291,24 @@ class Production:
         flow = self.use @ x
         flow += self.restoration + (self.growth * x[BIRTH]) * self.target
         pc = self.paths[PC] @ x
-        flow[CDP_CHO] = max(0., flow[CDP_CHO] + pc)
+        flow[CDP_CHO] = max(0.0, flow[CDP_CHO] + pc)
         cct = min(flow[CDP_CHO], x[SUPPLY][CDP_CHO]) if prelimit else flow[CDP_CHO]
-        flow[PCHO] = max(0., flow[PCHO] + cct)
+        flow[PCHO] = max(0.0, flow[PCHO] + cct)
         flow[CHO] += min(flow[PCHO], x[SUPPLY][PCHO]) if prelimit else flow[PCHO]
         flow[CTP] += cct - pc
-        return np.maximum(flow, 0.)
+        return np.maximum(flow, 0.0)
 
 
 @dataclass(frozen=True)
 class Requests:
     # fmol of residues or incorporated nucleotides per living cell per h
     raw_aa: np.ndarray
-    aa: np.ndarray             # after existing ATP and Gln/Glu saturation
-    cyt_aa: np.ndarray         # cytosolic subset of aa for tRNA charging
-    retired: np.ndarray        # before recovery, never includes growth
+    aa: np.ndarray  # after existing ATP and Gln/Glu saturation
+    cyt_aa: np.ndarray  # cytosolic subset of aa for tRNA charging
+    retired: np.ndarray  # before recovery, never includes growth
     returned: np.ndarray
-    processing: float          # assigned proteasome ATP, fmol/cell/h
-    tagging: float             # E1 high-energy phosphate equivalents
+    processing: float  # assigned proteasome ATP, fmol/cell/h
+    tagging: float  # E1 high-energy phosphate equivalents
     new_pg_h: float
     loss_pg_h: float
     stock_pg: float
@@ -269,7 +334,7 @@ class Requests:
 
     @property
     def growth(self):
-        return max(0., (self.new_pg_h - self.loss_pg_h) / self.stock_pg)
+        return max(0.0, (self.new_pg_h - self.loss_pg_h) / self.stock_pg)
 
     def conversion(self, stocks, target, restore_h, gsh_exit):
         # Only the residual noncoding RNA uses an equal-base prior.
@@ -287,7 +352,7 @@ class Requests:
         b[:NA, :NA] = np.eye(NA)
         b[J["rA"]] = rna[0]
         b[CHARGING, PROTEIN] = self.cyt_aa
-        b[FEEDS, np.arange(SUPPLY.start, NX)] = 1.
+        b[FEEDS, np.arange(SUPPLY.start, NX)] = 1.0
         b[PC, BIRTH] = self.membrane
         b[PC, REPAIR] = self.repair
         restoration = (target - stocks) / restore_h
@@ -299,7 +364,7 @@ class Requests:
         initial[SUPPLY] = process.needs(initial, prelimit=False)
         wanted = b[R] @ initial
         share = np.divide(self.available_nmp, wanted, out=np.zeros(4), where=wanted > 0)
-        b[REUSE] = b[R] * np.minimum(share, 1.)[:, None]
+        b[REUSE] = b[R] * np.minimum(share, 1.0)[:, None]
         b[R] -= b[REUSE]
         # GART and ATIC require two formyl groups per de novo purine.
         formyl = 2 * (b[J["rA"]] + b[J["rG"]] + b[J["dA"]] + b[J["dG"]])
@@ -315,6 +380,7 @@ class Boundary:
     Arrays use AA, BATH and Enzymes.names. Flux is positive into the cell.
     No well-level or per-second conversion belongs in the network solver.
     """
+
     time_h: float
     interval_h: float
     cells: float
@@ -374,11 +440,27 @@ class Structure:
         self.other = RNA_TOTAL * self.size - self.rrna - program.messages.copies @ self.nt_per_message
         if self.other < 0:
             raise ValueError("Reference RNA mass insufficient for the selected ribosomes")
-        self.pc = {"protein": PC_PROTEIN, "geometry": PC_GEOMETRY,
-                   "cell": choline_pools()["PC"]}[policy.pc_source] * self.size
+        self.pc = {"protein": PC_PROTEIN, "geometry": PC_GEOMETRY, "cell": choline_pools()["PC"]}[
+            policy.pc_source
+        ] * self.size
 
-    def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
-                 other_rna, membrane, policy, message, decay, ups):
+    def requests(
+        self,
+        b,
+        composition,
+        protein,
+        mt,
+        speed,
+        growth,
+        transcribe,
+        availability,
+        other_rna,
+        membrane,
+        policy,
+        message,
+        decay,
+        ups,
+    ):
         cyt, matrix = composition.request(speed, growth)
         raw = cyt + matrix
         lost = composition.degradation(protein, mt)
@@ -390,22 +472,42 @@ class Structure:
         birth = production @ b.mass + availability * (b.mt.intrinsic + growth) * b.mt_mass
         retired = (protein * b.intrinsic) @ b.mass + mt * b.mt.intrinsic * b.mt_mass
         stock = protein @ b.mass + mt * b.mt_mass
-        potential = max(0., (birth - retired) / stock)
+        potential = max(0.0, (birth - retired) / stock)
         # Use actual upstream message recruitment, even when export is delayed.
         msg = (b.messages.birth_h * transcribe) @ self.mrna_bases
         rrna = self.rrna_bases * production[self.r]
         # Obtain the original template loss only. Intrinsic rRNA loss
         # follows the same particles. Death and growth never contribute.
-        msg_loss = b.messages.rates(message, 0., transcribe, decay).degradation_h
-        rna_loss = (msg_loss @ self.mrna_bases
-                    + self.rrna_bases * b.intrinsic[self.r] * max(0., protein[self.r])
-                    + RNA_LOSS_H * max(0., other_rna) / 4)
+        msg_loss = b.messages.rates(message, 0.0, transcribe, decay).degradation_h
+        rna_loss = (
+            msg_loss @ self.mrna_bases
+            + self.rrna_bases * b.intrinsic[self.r] * max(0.0, protein[self.r])
+            + RNA_LOSS_H * max(0.0, other_rna) / 4
+        )
         # Renewal is independent of population expansion. An unmet repair
         # leaves a deficit in the same cell, with a 2 h restoration time.
-        extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
-        repair = max(0., policy.pc_loss_h * membrane + 0.5 * (self.pc - membrane))
-        return Requests(raw, raw * availability, cyt * availability, lost, available * policy.recycling,
-                        ups.processing, ups.tagging, birth, retired, stock,
-                        msg, rrna, rna_loss, rna_loss * policy.rna_recycling, policy.formate_share,
-                        self.other * potential, extra, DNA_PER_BIRTH * potential,
-                        self.pc * potential, repair, ups)
+        extra = max(0.0, RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
+        repair = max(0.0, policy.pc_loss_h * membrane + 0.5 * (self.pc - membrane))
+        return Requests(
+            raw,
+            raw * availability,
+            cyt * availability,
+            lost,
+            available * policy.recycling,
+            ups.processing,
+            ups.tagging,
+            birth,
+            retired,
+            stock,
+            msg,
+            rrna,
+            rna_loss,
+            rna_loss * policy.rna_recycling,
+            policy.formate_share,
+            self.other * potential,
+            extra,
+            DNA_PER_BIRTH * potential,
+            self.pc * potential,
+            repair,
+            ups,
+        )

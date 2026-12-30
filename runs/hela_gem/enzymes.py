@@ -5,14 +5,15 @@ Program. An individually tracked chain uses its actual amount. A member
 of a bulk cohort follows that cohort's current multiplicative change.
 Activity scaling does not remove or create protein.
 """
-from dataclasses import dataclass
+
 import re
+from dataclasses import dataclass
 
 import numpy as np
 
 from . import routes
 from .kinetics import turnovers
-from .network import J, NAMES, network
+from .network import NAMES, J, network
 from .units import MOLECULES_PER_FMOL
 
 # Selected HeLa gene products within the upstream ORs. No extra credit for
@@ -21,16 +22,29 @@ from .units import MOLECULES_PER_FMOL
 GROUP = {
     **{abs(i): "PDC" for i in routes.PDC},
     **{i: "FASN" for i in routes.FASN},
-    4139: "MDH1", 4324: "GCL", 5145: "FARS",
+    4139: "MDH1",
+    4324: "GCL",
+    5145: "FARS",
     **{i: "LAT1" for i in routes.LAT.values()},
     **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
     **{i: "SLC1A5" for i in routes.ASCT.values()},
     **{abs(i): "LAT3" for i in routes.FACILITATED.values()},
-    5084: "LAT3", 4931: "xCT", 5068: "CAT", 5071: "CAT",
-    5328: "EAAT", 5330: "EAAT", 4926: "MPC", 4954: "CTL",
-    3839: "PHGDH", 3931: "TXNRD1", 3995: "TXNRD1", 3977: "PPA1",
-    4412: "ADSL", 4002: "AK1", 11398: "DUT",
+    5084: "LAT3",
+    4931: "xCT",
+    5068: "CAT",
+    5071: "CAT",
+    5328: "EAAT",
+    5330: "EAAT",
+    4926: "MPC",
+    4954: "CTL",
+    3839: "PHGDH",
+    3931: "TXNRD1",
+    3995: "TXNRD1",
+    3977: "PPA1",
+    4412: "ADSL",
+    4002: "AK1",
+    11398: "DUT",
     **{i: "RNR" for i in (4612, 4615, 4619, 4621)},
     **{i: "NME" for i in (4006, 4016, 4028, 4044, 4570, 4635, 4670, 4673)},
 }
@@ -42,12 +56,25 @@ GROUP = {
 # 48 E2 / 12 E3BP core can carry 48 E1 alpha2-beta2 and 12 E3 dimers.
 # The same complex serves the host oxidation and citrate export paths.
 PDC_SUBUNITS = {"PDHA1": 96, "PDHB": 96, "DLAT": 48, "PDHX": 12, "DLD": 24}
-PDC_RULE = {8746: ("PDHA1", "PDHB"), 20069: ("PDHA1", "PDHB", "DLAT"),
-            6412: ("PDHX", "DLAT"), 6409: ("DLD",)}
-COMPLEX = {"FARS": ("FARSA","FARSB"), "GCL": ("GCLC","GCLM"), "PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
+PDC_RULE = {
+    8746: ("PDHA1", "PDHB"),
+    20069: ("PDHA1", "PDHB", "DLAT"),
+    6412: ("PDHX", "DLAT"),
+    6409: ("DLD",),
+}
+COMPLEX = {
+    "FARS": ("FARSA", "FARSB"),
+    "GCL": ("GCLC", "GCLM"),
+    "PDC": tuple(PDC_SUBUNITS),
+    "MPC": ("MPC1", "MPC2"),
+    "RNR": ("RRM1", "RRM2", "RRM2B", "TXN"),
+}
 ALTERNATIVES = {
-    "LAT3": ("SLC43A1",), "CAT": ("SLC7A1",), "EAAT": ("SLC1A3",),
-    "SNAT": ("SLC38A1", "SLC38A2"), "CTL": ("SLC44A1", "SLC44A2"),
+    "LAT3": ("SLC43A1",),
+    "CAT": ("SLC7A1",),
+    "EAAT": ("SLC1A3",),
+    "SNAT": ("SLC38A1", "SLC38A2"),
+    "CTL": ("SLC44A1", "SLC44A2"),
     "NME": ("NME1", "NME2"),
 }
 # Successive catalytic domains on the same chain operate in series.
@@ -97,7 +124,7 @@ class Enzymes(Catalog):
         definitions = {}
         for i, rid in enumerate(gem.id):
             n = int(rid[3:])
-            if not np.any(gem.paths[i, :J["SNAT_Q"]]):
+            if not np.any(gem.paths[i, : J["SNAT_Q"]]):
                 continue  # host-owned GLS and nominal net Q transport
             rule = gem.reactions[rid]["symbols"]
             if not rule and n not in GROUP:
@@ -134,8 +161,9 @@ class Enzymes(Catalog):
             for a, g in enumerate(genes):
                 m = gene_of[g]
                 i = index[m.cohort]
-                rows[a, i] = (program.chains[i] if m.cohort in program.genes
-                              else m.copies * program.c.size_scale)
+                rows[a, i] = (
+                    program.chains[i] if m.cohort in program.genes else m.copies * program.c.size_scale
+                )
             # Shared SLC3A2 heavy chain is divided once below.
             if joint or name == "SNAT":
                 self.special[name] = (k, rows)
@@ -144,13 +172,20 @@ class Enzymes(Catalog):
             if name == "LARS1":
                 # Per competent polypeptide. Aminoacylation of tRNA,
                 # doi:10.1093/nar/gkq763, Table 2. See charging.py.
-                kcat = (.30 if lars_assay == "slow" else 2.69,)
+                kcat = (0.30 if lars_assay == "slow" else 2.69,)
             rates.append(np.array(kcat) @ rows)
             logic = "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
-            groups.append(Group(
-                name, genes, tuple(rows.sum(axis=1)), logic, kcat,
-                tuple(gem.id[i] for i in indices), missing,
-            ))
+            groups.append(
+                Group(
+                    name,
+                    genes,
+                    tuple(rows.sum(axis=1)),
+                    logic,
+                    kcat,
+                    tuple(gem.id[i] for i in indices),
+                    missing,
+                )
+            )
         super().__init__(groups)
         self.weights = np.array(coeff) * ACTIVE_FRACTION
         self.rate_weights = np.array(rates) * ACTIVE_FRACTION
@@ -191,7 +226,7 @@ class Enzymes(Catalog):
         ix, xct = self.special["xCT"]
         light, heavy = lat @ live * ACTIVE_FRACTION
         sites[ix] = min(heavy, xct[0] @ live * ACTIVE_FRACTION)
-        sites[il] = min(light, max(0., heavy - sites[ix]))
+        sites[il] = min(light, max(0.0, heavy - sites[ix]))
         for i in (il, ix):
             per_second[i] = sites[i] * self.groups[i].turnover_s[0]
         snat2 = self.special["SNAT"][1][1] @ live * ACTIVE_FRACTION

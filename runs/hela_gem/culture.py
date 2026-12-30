@@ -1,7 +1,8 @@
 """Segmented batch integration, immutable feeding history and live restarts."""
+
+import json
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
-import json
 from math import isfinite
 from pathlib import Path
 
@@ -9,18 +10,34 @@ import numpy as np
 
 from runs.hela.cell import Condition, Inputs, MediumHistory
 
-from .adapter import Adapter, Feed, LEDGER, shared_cell
+from .adapter import LEDGER, Adapter, Feed, shared_cell
 from .material import EXTRA, Policy, medium
 from .network import BATH, NAMES, STORES
 from .units import AA
 
 
 def fingerprint(a):
-    packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, STORES, LEDGER,
-              a.y.size, a.initial[a.y.waiting].tolist(), a.stock_target.tolist(), a.target.tolist(), a.structure.pc,
-              sha256(a.net.paths.tobytes()).hexdigest(),
-              a.net.meta["revision"], asdict(a.cell.config), a.message_fmol.tolist(),
-              a.structure.rrna_bases.tolist(), a.composition.mt.tolist())
+    packed = (
+        tuple(a.cell.program.names),
+        a.cell.size,
+        EXTRA,
+        AA,
+        NAMES,
+        BATH,
+        STORES,
+        LEDGER,
+        a.y.size,
+        a.initial[a.y.waiting].tolist(),
+        a.stock_target.tolist(),
+        a.target.tolist(),
+        a.structure.pc,
+        sha256(a.net.paths.tobytes()).hexdigest(),
+        a.net.meta["revision"],
+        asdict(a.cell.config),
+        a.message_fmol.tolist(),
+        a.structure.rrna_bases.tolist(),
+        a.composition.mt.tolist(),
+    )
     return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
 
 
@@ -32,9 +49,9 @@ class Culture:
     feed: Feed
 
     @classmethod
-    def start(cls, adapter, *, condition=Condition(glucose_mM=5.), bath=None):
+    def start(cls, adapter, *, condition=Condition(glucose_mM=5.0), bath=None):
         x = adapter.initial.copy()
-        return cls(0., x, condition, adapter.renew(x, medium() if bath is None else bath))
+        return cls(0.0, x, condition, adapter.renew(x, medium() if bath is None else bath))
 
     def renew(self, adapter, bath, condition=None):
         # A branch starts at exactly the preceding accepted state. Medium
@@ -45,10 +62,15 @@ class Culture:
     def save(self, path, adapter):
         """Small self-contained state file for the stock shared configuration."""
         data = dict(
-            time_h=float(self.time_h), state=self.state.tolist(), condition=asdict(self.condition),
-            history=asdict(self.feed.history), bath_mM=dict(zip(BATH, self.feed.concentration, strict=True)),
-            reference_pmol=dict(zip(NAMES, self.feed.reference, strict=True)), signature=fingerprint(adapter),
-            policy=asdict(adapter.policy), cells=adapter.cell.well.initial_cells,
+            time_h=float(self.time_h),
+            state=self.state.tolist(),
+            condition=asdict(self.condition),
+            history=asdict(self.feed.history),
+            bath_mM=dict(zip(BATH, self.feed.concentration, strict=True)),
+            reference_pmol=dict(zip(NAMES, self.feed.reference, strict=True)),
+            signature=fingerprint(adapter),
+            policy=asdict(adapter.policy),
+            cells=adapter.cell.well.initial_cells,
             volume_ml=adapter.cell.well.medium_ml,
         )
         Path(path).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
@@ -63,10 +85,14 @@ class Culture:
         x = np.asarray(v["state"], dtype=float)
         if x.shape != adapter.initial.shape or not np.isfinite(x).all():
             raise ValueError("Incompatible restart state")
-        cond = {k: tuple(map(tuple, a)) if isinstance(a, list) else a
-                for k, a in v["condition"].items()}
-        h = Feed(MediumHistory(**v["history"]), np.array([v["bath_mM"][k] for k in BATH]),
-                 np.array([v["reference_pmol"][k] for k in NAMES]))
+        cond = {
+            k: tuple(map(tuple, a)) if isinstance(a, list) else a for k, a in v["condition"].items()
+        }
+        h = Feed(
+            MediumHistory(**v["history"]),
+            np.array([v["bath_mM"][k] for k in BATH]),
+            np.array([v["reference_pmol"][k] for k in NAMES]),
+        )
         return adapter, cls(float(v["time_h"]), x, Condition(**cond), h)
 
 
@@ -85,18 +111,20 @@ class Segment:
     evaluations: int
 
 
-def advance(adapter, start, until, *, interval=2., sample_h=1., include=(), ranges=False,
-            rtol=2.e-6):
+def advance(
+    adapter, start, until, *, interval=2.0, sample_h=1.0, include=(), ranges=False, rtol=2.0e-6
+):
     """Integrate an uninterrupted batch. Observations never trigger LP updates."""
     if not all(isfinite(a) and a > 0 for a in (interval, sample_h, rtol, until - start.time_h)):
         raise ValueError("Use a positive duration, tolerance and interval")
     if any(t < start.time_h or t > until or not isfinite(t) for t in include):
         raise ValueError("Additional observation outside the requested interval")
-    grid = sorted({round(t, 12) for t in np.arange(start.time_h, until, sample_h)}
-                  | set(include) | {float(until)})
+    grid = sorted(
+        {round(t, 12) for t in np.arange(start.time_h, until, sample_h)} | set(include) | {float(until)}
+    )
     t, x = start.time_h, start.state
     samples, windows, evaluations = [], [], 0
-    while t < until - 1.e-12:
+    while t < until - 1.0e-12:
         stop = min(round(t + interval, 12), until)
         if stop <= t:
             raise ValueError("Update interval too short to represent in hours")

@@ -4,9 +4,9 @@ import csv
 
 import numpy as np
 
-from .network import J, EXT
-from .units import INDEX, DATA, Q
+from .network import EXT, J
 from .routes import ASCT
+from .units import DATA, INDEX, Q
 
 
 class ASCT2:
@@ -34,8 +34,10 @@ class ASCT2:
         # acid received by the cell must leave the corresponding medium.
         signs = np.eye(len(INDEX))
         wanted = signs[self.internal[self.imported]] - signs[self.internal[self.exported]]
-        if not (np.array_equal(wanted, network.aa[:, self.columns].T)
-                and np.array_equal(wanted[:, Q], network.q_in[self.columns])):
+        if not (
+            np.array_equal(wanted, network.aa[:, self.columns].T)
+            and np.array_equal(wanted[:, Q], network.q_in[self.columns])
+        ):
             raise ValueError("Invalid Human-GEM ASCT2 pair directions")
         for k in names:
             if k != "Q" and not np.array_equal(
@@ -48,11 +50,11 @@ class ASCT2:
         outside[self.glutamine] = d.gln_mm
         inside = free[self.internal] / d.whole_pl
         inside[self.glutamine] = free[Q] / d.amino_pl
-        face = np.maximum(0., outside) / self.kout
+        face = np.maximum(0.0, outside) / self.kout
         reverse = inside / self.kin
         # One site exposed to several competitors on each side. Independent
         # saturations bound total exchange by capacity. Retain only *net*
         # exchange per pair, so the same traffic is never billed twice.
         i, j = self.imported, self.exported
-        difference = face[i]*reverse[j] - face[j]*reverse[i]
-        return capacity * np.maximum(0., difference) / ((1+face.sum()) * (1+reverse.sum()))
+        difference = face[i] * reverse[j] - face[j] * reverse[i]
+        return capacity * np.maximum(0.0, difference) / ((1 + face.sum()) * (1 + reverse.sum()))

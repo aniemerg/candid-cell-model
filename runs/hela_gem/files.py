@@ -1,4 +1,5 @@
 """Deterministic, finite-machine-readable comparisons."""
+
 import csv
 import json
 from pathlib import Path
@@ -15,8 +16,9 @@ def write_csv(path, rows):
         w = csv.DictWriter(f, fieldnames=list(keys), lineterminator="\n")
         w.writeheader()
         for row in rows:
-            w.writerow({k: f"{v:.11g}" if isinstance(v, (float, np.floating)) else v
-                        for k, v in row.items()})
+            w.writerow(
+                {k: f"{v:.11g}" if isinstance(v, (float, np.floating)) else v for k, v in row.items()}
+            )
 
 
 def write_json(path, data):

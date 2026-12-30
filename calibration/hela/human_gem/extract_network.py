@@ -4,8 +4,8 @@ import argparse
 import hashlib
 import io
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 from urllib.request import urlopen
 
 from scipy.io import loadmat
@@ -35,13 +35,21 @@ def extract(source):
             i = mat.indices[p]
             key = model["mets"][i]
             stoich[key] = float(mat.data[p])
-            mets[key] = dict(name=model["metNames"][i], compartment=key[-1],
-                             formula=str(model["metFormulas"][i]), charge=float(model["metCharges"][i]))
+            mets[key] = dict(
+                name=model["metNames"][i],
+                compartment=key[-1],
+                formula=str(model["metFormulas"][i]),
+                charge=float(model["metCharges"][i]),
+            )
         rule = model["grRules"][j]
         rule = rule if isinstance(rule, str) else ""
         selected[rid] = dict(
-            name=model["rxnNames"][j], lb=float(model["lb"][j]), ub=float(model["ub"][j]),
-            gpr=rule, symbols=re.sub(r"ENSG\d+", lambda m: names[m[0]], rule), stoich=stoich,
+            name=model["rxnNames"][j],
+            lb=float(model["lb"][j]),
+            ub=float(model["ub"][j]),
+            gpr=rule,
+            symbols=re.sub(r"ENSG\d+", lambda m: names[m[0]], rule),
+            stoich=stoich,
         )
     if selected.keys() != ids:
         raise ValueError(ids - selected.keys())
@@ -49,9 +57,14 @@ def extract(source):
         attribution="Human-GEM contributors, Robinson et al. 2020, doi:10.1126/scisignal.aaz1482",
         license="CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
         changes="Subset of reactions and metabolites. Gene symbols expanded from geneShortNames.",
-        version=model["version"], revision=REVISION, sha256=DIGEST, source=URL,
-        original_shape=list(mat.shape), bound_units="mmol/g dry weight/h",
-        metabolites=mets, reactions=selected,
+        version=model["version"],
+        revision=REVISION,
+        sha256=DIGEST,
+        source=URL,
+        original_shape=list(mat.shape),
+        bound_units="mmol/g dry weight/h",
+        metabolites=mets,
+        reactions=selected,
     )
 
 

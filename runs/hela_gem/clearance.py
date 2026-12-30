@@ -23,8 +23,8 @@ CAP = tuple(f"PSMC{n}" for n in range(1, 7)) + tuple(
 )
 # Uba1-E2 transfer, human E1 with 11 human E2 paralogs. Mean of
 # saturation kcats from PMID 22069333. No second UBA6 enzyme assumed.
-TRANSFER_S = 4.
-UB_PER_CHAIN = 4.  # assumed marker chain, recycle ubiquitin
+TRANSFER_S = 4.0
+UB_PER_CHAIN = 4.0  # assumed marker chain, recycle ubiquitin
 # Fang et al., doi:10.7554/eLife.71911, Fig 3C-E, 5A. Purified human
 # proteasome, disordered cyclinB reporter. Apparent substrate Km in
 # nM. Use the turnover time of the 445 aa fusion to infer the overhead
@@ -32,7 +32,7 @@ UB_PER_CHAIN = 4.  # assumed marker chain, recycle ubiquitin
 # model of the mixed proteome. Folded proteins need not have this speed.
 KM_NM = 5.6
 AA_PER_S = 10.5
-OVERHEAD_S = 55. - 445. / AA_PER_S
+OVERHEAD_S = 55.0 - 445.0 / AA_PER_S
 AA_PER_ATP = 2.8
 
 
@@ -77,16 +77,19 @@ class Clearance:
         selected = (*CORE, *CAP, "UBA1")
         self.names = selected
         self.positions = [program.names.index(gene[k].cohort) for k in selected]
-        self.copies = np.array([
-            program.chains[i] if gene[k].cohort in program.genes
-            else gene[k].copies * program.c.size_scale
-            for k, i in zip(selected, self.positions, strict=True)
-        ])
+        self.copies = np.array(
+            [
+                program.chains[i]
+                if gene[k].cohort in program.genes
+                else gene[k].copies * program.c.size_scale
+                for k, i in zip(selected, self.positions, strict=True)
+            ]
+        )
 
     def commit(self, protein):
         # The host assigns one intrinsic rate to each cohort. Only
         # cytosolically translated products enter this processing step.
-        weights = np.maximum(0., protein) * self.chain_loss * self.policy.proteasome_fraction
+        weights = np.maximum(0.0, protein) * self.chain_loss * self.policy.proteasome_fraction
         return (weights * self.program.length) @ self.composition.lost, weights.sum()
 
     def initial(self, protein):
@@ -94,32 +97,44 @@ class Clearance:
         # of current commitments. This small additional pool lies outside
         # the active reference mass. Never add it again at a restart.
         residues, chains = self.commit(protein)
-        seconds = OVERHEAD_S + residues.sum() / (AA_PER_S * chains) if chains else 0.
-        return np.r_[residues, chains] * (seconds / 3600.)
+        seconds = OVERHEAD_S + residues.sum() / (AA_PER_S * chains) if chains else 0.0
+        return np.r_[residues, chains] * (seconds / 3600.0)
 
     def flux(self, protein, activity, waiting, cyt_atp, whole_pl):
-        amounts = np.maximum(protein * activity, 0.)[self.positions] * self.copies
-        cores = .5 * min(amounts[:len(CORE)])
-        caps = min(amounts[len(CORE):-1])
+        amounts = np.maximum(protein * activity, 0.0)[self.positions] * self.copies
+        cores = 0.5 * min(amounts[: len(CORE)])
+        caps = min(amounts[len(CORE) : -1])
         # Optimistic assembly ceiling. A second cap can process a second
         # substrate. Its utilization and the assembled fraction are unknown.
         ends = min(2 * cores, caps) * self.policy.proteasome_activity
-        uba1 = .5 * amounts[-1] * self.policy.uba1_activity
+        uba1 = 0.5 * amounts[-1] * self.policy.uba1_activity
         committed, chains = self.commit(protein)
-        pending, substrates = np.maximum(waiting[:-1], 0.), max(0., waiting[-1])
+        pending, substrates = np.maximum(waiting[:-1], 0.0), max(0.0, waiting[-1])
         # Total quasi-steady complex in fmol. The extractable pool may
         # contain more enzyme than free substrate. Use the smaller root,
         # evaluated without subtracting two nearly equal quantities.
         sites = ends / F
-        both = sites + substrates + KM_NM * whole_pl * 1.e-6
-        occupied = 2 * sites * substrates / (both + sqrt(max(0., both**2 - 4 * sites * substrates)))
+        both = sites + substrates + KM_NM * whole_pl * 1.0e-6
+        occupied = 2 * sites * substrates / (both + sqrt(max(0.0, both**2 - 4 * sites * substrates)))
         # Simple ATP availability floor relative to the 0.5 mM reporter
         # condition. It is not an estimated ATP Km. At zero ATP neither
         # activation nor ATP-driven translocation can proceed.
-        energy = min(1., max(0., cyt_atp) / (.5 * whole_pl))
-        mean = pending.sum() / substrates if substrates else 0.
+        energy = min(1.0, max(0.0, cyt_atp) / (0.5 * whole_pl))
+        mean = pending.sum() / substrates if substrates else 0.0
         seconds = OVERHEAD_S + mean / AA_PER_S
         processed = energy * 3600 * min(occupied / seconds, uba1 * TRANSFER_S / (F * UB_PER_CHAIN))
         cleared = pending * (processed / substrates) if substrates else np.zeros_like(pending)
-        return Processing(pending, substrates, committed, chains, cleared, processed,
-                          cores, caps, ends, occupied * F, uba1, energy)
+        return Processing(
+            pending,
+            substrates,
+            committed,
+            chains,
+            cleared,
+            processed,
+            cores,
+            caps,
+            ends,
+            occupied * F,
+            uba1,
+            energy,
+        )

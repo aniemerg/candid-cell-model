@@ -11,12 +11,22 @@ The two extreme bundles are sensitivity calculations, not confidence limits.
 # about 0.65 million LAT1 light chains at 20/s give a common capacity of
 # 39 fmol/cell/h. See transport_data/README.md for borrowed transport
 # scales, the HeLa net exchange data and distinct gross-tracer assays.
-ASSUMED_S = dict(LAT1=20., LAT3=30., xCT=40., CAT=110., SNAT=60., EAAT=50., CTL=50.,
-                 MPC=600., RPIA=50., ALDH18A1=20.,
-                 # Per assembled complex at 25 C (Sci Adv eadn4582).
-                 # MDH isoenzymes use the default assumed ceiling.
-                 PDC=600.)
-DEFAULT_S = 20.
+ASSUMED_S = dict(
+    LAT1=20.0,
+    LAT3=30.0,
+    xCT=40.0,
+    CAT=110.0,
+    SNAT=60.0,
+    EAAT=50.0,
+    CTL=50.0,
+    MPC=600.0,
+    RPIA=50.0,
+    ALDH18A1=20.0,
+    # Per assembled complex at 25 C (Sci Adv eadn4582).
+    # MDH isoenzymes use the default assumed ceiling.
+    PDC=600.0,
+)
+DEFAULT_S = 20.0
 SCENARIOS = ("mixed", "assay_low", "assay_high")
 
 
@@ -43,32 +53,36 @@ def turnovers(family, genes, scenario):
         # Recombinant human ACC1 and ACLY, saturating substrate
         # ceilings. Cheng et al. PMID 16854592, table of conversions
         # doi:10.1042/BSR20222496 and doi:10.1021/bi300611s.
-        "ACACA": (10.1, 10.1, 10.1), "ACLY": (2.4, 2.4, 2.4),
+        "ACACA": (10.1, 10.1, 10.1),
+        "ACLY": (2.4, 2.4, 2.4),
         # 440 nmol NADPH/min/mg across ~273 kDa human FASN chains
         # (PMC2442872 Table II). Each two reductions buys one extension.
         # The limiting repeated step MAR02151 is needed 7 times per C16.
         # Assembly into working dimers is included in the active fraction.
-        "FASN": (440 * .273 / 60 / 2,) * 3,
+        "FASN": (440 * 0.273 / 60 / 2,) * 3,
         # ASCT2 serine recovery in HEK293 (PMC8773628 Fig 6). Borrow
         # across the five supported substrates in transport_data/.
-        "SLC1A5": (75., 75., 75.),
-        "RRM1": (1.165, .98, 1.35), "RRM2": (2.665, 2.25, 3.08),
+        "SLC1A5": (75.0, 75.0, 75.0),
+        "RRM1": (1.165, 0.98, 1.35),
+        "RRM2": (2.665, 2.25, 3.08),
         "RRM2B": (2.665, 2.25, 3.08),
         # Full-length human alpha2 or alpha1, beta without or with
         # PKA. doi:10.1016/j.jmb.2006.08.084; 10.1371/journal.pone.0154702
-        "CHKA": (83.1, 18.6, 83.1), "CHKB": (30.10, 30.10, 48.25),
+        "CHKA": (83.1, 18.6, 83.1),
+        "CHKB": (30.10, 30.10, 48.25),
         # Glycerol-3-P or palmitoyl-CoA varied. Transfer only to GPAM.
         # Other GPATs retain their assumed rates. doi:10.1038/s41594-022-00884-7
-        "GPAM": (3., 3., 4.8),
+        "GPAM": (3.0, 3.0, 4.8),
         # Human G6PD and PGD. doi:10.3390/ijms161226124,
         # 10.1016/S0300-9084(75)80308-7, 10.3109/14756360903257900
-        "G6PD": (233., 233., 233.), "PGD": (17.7, 11.6, 17.7),
+        "G6PD": (233.0, 233.0, 233.0),
+        "PGD": (17.7, 11.6, 17.7),
         # Human ALT2, varying pyruvate or glutamate in alanine-forming
         # direction, doi:10.3892/ijmm_00000173. No measured matrix pools.
-        "GPT2": (86.7, 86.7, 155.),
+        "GPT2": (86.7, 86.7, 155.0),
         # ASNS, vary Asp or Gln (other substrate abundant). Human WT
         # enzyme, apparent PPi production. doi:10.1038/s41467-024-54912-9
-        "ASNS": (.83, .49, .83),
+        "ASNS": (0.83, 0.49, 0.83),
         # Strong dependence on quinone and assay membrane. Keep an
         # assumed effective envelope between Q10 and decylubiquinone
         # ceilings in the mixed case. doi:10.1080/15257770.2021.2023749
@@ -78,7 +92,7 @@ def turnovers(family, genes, scenario):
         # contexts. Neither describes the whole human complex in vivo.
         # Use the CPS-II transfer only in the conservative bundle.
         # doi:10.1093/nar/gkh789, 10.1016/j.str.2013.10.016
-        "CAD": (DEFAULT_S, .49, DEFAULT_S),
+        "CAD": (DEFAULT_S, 0.49, DEFAULT_S),
     }
     fallback = ASSUMED_S.get(family, DEFAULT_S)
     return tuple(rates[g][k] if g in rates else fallback for g in genes)

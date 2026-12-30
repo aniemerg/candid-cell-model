@@ -4,15 +4,16 @@ Start from the same 225 pg HeLa abundance panel and separate 25 pg complement as
 runs.hela.expression.cohorts. No second protein source, half-life or dilution law.
 The archived MANE counts identify representative proteins, not expressed isoforms.
 """
-from dataclasses import dataclass
-from functools import lru_cache
+
 import json
 import re
+from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
 from runs.hela.context import ID, INPUTS
-from runs.hela.expression import _read, BASE_GROWTH, RIBOSOME, MITO
+from runs.hela.expression import BASE_GROWTH, MITO, RIBOSOME, _read
 from runs.hela.metabolism import EXTENDED
 
 from .units import AA, DATA, MOLECULES_PER_FMOL
@@ -41,10 +42,13 @@ def members():
     }
     # Separate versioned reviewed human UniProt source for the 12
     # represented mitochondrial-genome products. No extra translation.
-    counts.update({
-        r["accession"]: np.array([int(r[a]) for a in AA])
-        for r in _read(DATA / "structural_data/mitochondrial_counts.csv") if r["A"]
-    })
+    counts.update(
+        {
+            r["accession"]: np.array([int(r[a]) for a in AA])
+            for r in _read(DATA / "structural_data/mitochondrial_counts.csv")
+            if r["A"]
+        }
+    )
     result = []
     for r in _read(INPUTS / "turnover/maintenance.csv.gz"):
         a, gene = r["accession"], r["gene"]
@@ -61,7 +65,18 @@ def members():
             name = "slow" if loss < 0.75 * typical else "fast" if loss > 1.5 * typical else "typical"
         if a in counts and counts[a].sum() != lengths[a]:
             raise ValueError(f"Residue length mismatch for {a}")
-        result.append(Member(a, gene, name, float(r["input_copies"]), lengths[a], loss, counts.get(a), r["source_status"]))
+        result.append(
+            Member(
+                a,
+                gene,
+                name,
+                float(r["input_copies"]),
+                lengths[a],
+                loss,
+                counts.get(a),
+                r["source_status"],
+            )
+        )
     return tuple(result)
 
 
@@ -148,7 +163,7 @@ def rna_counts():
         for r in _read(DATA / "residues/transcript_counts.csv")
     }
     mean = np.zeros(4)
-    utr, weight = 0., 0.
+    utr, weight = 0.0, 0.0
     for m in members():
         if m.accession in mapped:
             nt = mapped[m.accession]
@@ -167,9 +182,11 @@ def rna_counts():
         nt = mapped.get(m.accession, mean * (3 * (m.length + 1) + utr))
         w = m.copies * (BASE_GROWTH + m.loss_h)
         grouped.setdefault(m.cohort, np.zeros(4))[:] += nt * w
-        scale[m.cohort] = scale.get(m.cohort, 0.) + w
+        scale[m.cohort] = scale.get(m.cohort, 0.0) + w
     messages = {k: v / scale[k] for k, v in grouped.items()}
     messages["unassigned"] = mean * (3 * (472 + 1) + utr)
-    rrna = np.sum([[int(row[k]) for k in BASES]
-                   for row in _read(DATA / "structural_data/rrna_counts.csv")], axis=0)
+    rrna = np.sum(
+        [[int(row[k]) for k in BASES] for row in _read(DATA / "structural_data/rrna_counts.csv")],
+        axis=0,
+    )
     return messages, rrna
