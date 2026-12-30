@@ -3,7 +3,18 @@
 At equal nonzero glutamate and acetyl-CoA inputs, compare citrate synthase
 extent and EARS2 charging with and without NAGS activity. One acetyl unit
 leaves the shared donor per product, returning its CoA to pyruvate oxidation.
+
+Q8N159, PMIDs 12459178 and 23894642.
+Use the free L-arginine available to mitochondrial tRNA charging.
+Activation of NAGS does not transfer its nitrogen or consume it.
+The two substrates still limit N-acetylglutamate production.
+Assume a linear weight, 1 U midpoint and up to 2-fold
+activation over basal turnover. No subunit count follows from this
+response shape.
+Regulatory binding is rapid. Neglect sequestration of the signal.
+The original enzyme inventory and reaction balances are retained.
 """
+from runs.contributions.l03_rars2 import arginine as feedback_arginine
 from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
@@ -19,10 +30,11 @@ from runs.protein_turnover import degradation, synthesis
 
 class GlutamateAcetylation(Component):
     source = (
+        "Q8N159, PMIDs 12459178 and 23894642. Assume rapid regulatory occupancy. "
         "R03 Q8N159 536698 (IDA), 536707 (matrix), RHEA:24292. "
         "PMID 7126172: purified human liver enzyme apparent Km 4.4 mM "
         "acetyl-CoA and 8.1 mM glutamate. Use the dilute limit for both "
-        "substrates, with buffered protons and arginine, neglecting product "
+        "substrates, with buffered protons, neglecting product "
         "inhibition over a small pulse. No conversion from U to mM."
     )
     enzyme: Stock = reads_amount(U)
@@ -32,12 +44,18 @@ class GlutamateAcetylation(Component):
     product: Stock = reads_amount(U)
     # Set half the citrate synthase turnover at matched unit inputs.
     # Allow one pool per T to serve competing demands before scaling.
+    arginine: Stock = reads_amount(U)
+    signal_half = parameter(1 * U, within=(0.0001, 1000))
+    maximum_gain = parameter(2, within=(1, 100))
+    _signal = arginine / signal_half
+    _weight = _signal
+    _response = (1 + maximum_gain * _weight) / (1 + _weight)
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
     ceiling = parameter(1 / T, nonnegative=True)
     acetyl_access = share(donor, capacity=ceiling * donor, grant=proportional)
     glutamate_access = share(amino, capacity=ceiling * amino, grant=proportional)
     acetylate = cycle(
-        rate=activity * enzyme * donor * amino,
+        rate=activity * _response * enzyme * donor * amino,
         per_cycle=[spend(1, donor), spend(1, amino), form(1, released), form(1, product)],
         publish_extent=True,
     )
@@ -46,7 +64,12 @@ class GlutamateAcetylation(Component):
 active = cell.stock(matrix, "active_nags", U)
 nag = cell.stock(matrix, "n_acetylglutamate", U)
 transfer = GlutamateAcetylation(
-    enzyme=active, donor=acetyl_coa, amino=glutamate, released=coa, product=nag,
+    arginine=feedback_arginine,
+    enzyme=active,
+    donor=acetyl_coa,
+    amino=glutamate,
+    released=coa,
+    product=nag,
 )
 # NAGS forms a 2-chain enzyme. Mature NAGS counts assembled chain equivalents.
 # Route the old supply through unassembled chains. Initial mature amount

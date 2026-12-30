@@ -1,12 +1,24 @@
 """Human PFKP tetramers compete with PFKL for hexose and ATP.
 
 UniProtKB Q01813, RHEA:16109, Human-GEM 2.2.0 MAR04379. Model a pure
-platelet-type tetramer. Mixed PFK isoforms, allostery and proton balance
+platelet-type tetramer. Mixed PFK isoforms and proton balance
 are outside this approximation. Assume two successive reversible pairings
 and count one, two and four chains in each state. Only tetramers supply
 activity. FBP2 hydrolysis and ALDOA cleavage draw from the same product.
+
+Q01813, UniProt HAMAP rule MF_03184.
+The human entry assigns activation by a family rule. No human
+tetramer dose response is fitted. Use the free PFKFB product as
+signal, distinct from the 1,6-bisphosphate formed here. Assume a
+linear occupancy weight with midpoint 1 U. Divide the
+apparent sugar midpoint by up to 2. At saturating sugar
+the activation disappears. ATP and sugar remain obligatory.
+The extra ATP and adenylate effects of this isoform are unresolved.
+Regulatory binding is rapid. Neglect sequestration of the signal.
+The original enzyme inventory and reaction balances are retained.
 """
 
+from runs.contributions.l01_pfkfb4 import f26bp as feedback_activator
 from cellmodel import Component, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -19,6 +31,7 @@ from runs.protein_turnover import degradation, synthesis
 
 class PlateletPFK(Component):
     source = (
+        "Q01813, UniProt HAMAP rule MF_03184. Assume rapid regulatory occupancy. "
         "Assume one effective turnover per tetramer per T at saturation, "
         "independent half-occupancy at 1 U hexose and 0.5 U ATP (borrowed "
         "from l08_glycolysis), sufficient Mg and forward commitment."
@@ -28,11 +41,17 @@ class PlateletPFK(Component):
     bisphosphate: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
+    activator: Stock = reads_amount(U)
+    signal_half = parameter(1 * U, within=(0.0001, 1000))
+    maximum_gain = parameter(2, within=(1, 100))
+    _signal = activator / signal_half
+    _weight = _signal
+    _response = (1 + maximum_gain * _weight) / (1 + _weight)
     turnover = parameter(1 / T, nonnegative=True)
     sugar_half = parameter(1 * U, within=(0.001, 1000))
     atp_half = parameter(0.5 * U, within=(0.001, 1000))
     commit = cycle(
-        rate=turnover * enzyme * hexose / (hexose + sugar_half) * donor / (donor + atp_half),
+        rate=turnover * enzyme * hexose / (hexose + sugar_half / _response) * donor / (donor + atp_half),
         per_cycle=[move(1, hexose, bisphosphate), move(1, donor, spent)],
         publish_extent=True,
     )
@@ -51,8 +70,14 @@ parts = (
     Access(pool=active).named("bl_pfkp_tetramer_access"),
     Pair(unit=chain, pair=dimer).named("bl_pfkp_pair"),
     Pair(unit=dimer, pair=active).named("bl_pfkp_tetramerize"),
-    PlateletPFK(enzyme=active, hexose=f6p, bisphosphate=fbp, donor=atp_c,
-                spent=adp_c).named("bl_pfkp_commit"),
+    PlateletPFK(
+        activator=feedback_activator,
+        enzyme=active,
+        hexose=f6p,
+        bisphosphate=fbp,
+        donor=atp_c,
+        spent=adp_c,
+    ).named("bl_pfkp_commit"),
 )
 # One chain equivalent initially in active tetramers, no free reserve.
 start = {chain: 0 * U, dimer: 0 * U, active: 0.25 * U}
