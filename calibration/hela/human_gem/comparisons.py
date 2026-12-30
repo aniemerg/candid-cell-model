@@ -13,6 +13,7 @@ from runs.hela_gem.network import STORES, J
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import (
     coarse,
+    matched,
     record,
     stitched,
     summarize,
@@ -163,6 +164,17 @@ def series(a, parts, name):
     return rows
 
 
+def projection(out, *, policy, interval, rtol, report):
+    """Keep the same HeLa extensions and recipe with the full allocation off."""
+    return matched(
+        out / "projection",
+        policy=replace(policy, genome=False),
+        interval=interval,
+        rtol=rtol,
+        report=report,
+    )
+
+
 def uninterrupted(out, *, policy, interval, rtol, report):
     """The original unopened 24 h batch, distinct from the fed switches."""
     report("Uninterrupted 24 h batch and restart from hour 12")
@@ -303,9 +315,9 @@ def sensitivity(out, *, policy, interval, rtol, report):
                 abs(z[k] - ref[k]) for z, ref in zip(rows, reference, strict=True)
             )
         summaries.append(comparison)
-    write_json(out / "sensitivity_settings.json", cases)
-    write_csv(out / "sensitivity.csv", summaries)
-    write_csv(out / "sensitivity_timeseries.csv", histories)
+        write_json(out / "sensitivity_settings.json", cases)
+        write_csv(out / "sensitivity.csv", summaries)
+        write_csv(out / "sensitivity_timeseries.csv", histories)
 
 
 def challenges(out, *, policy, interval, rtol, report):
@@ -320,6 +332,7 @@ def challenges(out, *, policy, interval, rtol, report):
     cases = (
         ("fed", {}, {}, {}),
         ("no_leucine", {}, dict(L=0.0), {}),
+        ("no_leucine_ATG7_off", dict(atg7_activity=0.0), dict(L=0.0), {}),
         ("no_glutamine", {}, {}, dict(glutamine_mM=0.0)),
         ("no_glutamine_no_GLUL", dict(glul_activity=0.0), {}, dict(glutamine_mM=0.0)),
         ("low_oxygen", {}, {}, dict(oxygen_mM=0.01)),
@@ -348,6 +361,7 @@ def challenges(out, *, policy, interval, rtol, report):
         ("no_inositol", {}, dict(inositol=0.0), {}),
         ("UAP1_off", dict(enzyme_fractions="UAP1=0"), {}, {}),
         ("lower_ALG11", dict(enzyme_fractions="ALG11=0.5"), {}, {}),
+        ("DPM2_off", dict(enzyme_fractions="DPM2=0"), {}, {}),
     )
     inputs = {}
     records = []

@@ -475,7 +475,7 @@ def exchange(out, *, policy, interval, rtol, report):
 # https://doi.org/10.1083/jcb.52.2.409 . HeLa S3 suspension in Eagle's
 # medium + 5% calf serum. Approximate with suspension MEM, Gibco 11380
 # https://www.thermofisher.com/us/en/home/technical-resources/media-formulation.105.html
-# plus assumed 2 mM Gln and 0.1 mM available fatty-acid equivalents.
+# plus assumed 2 mM Gln. Scale the serum proxies from 10% to 5%.
 # The 4 mM chase at 200x and the 1/20 labeling condition imply 20 uM
 # Leu at labeling and 0.4 mM during normal growth. Use the former only
 # during the pulse in the main comparison. Serum additions unresolved.
@@ -493,7 +493,9 @@ EAGLE = dict(
     Y=0.23111111,
     V=0.3931624,
     Cho=0.007142857,
-    FA=0.10,
+    FA=0.05,
+    albumin=0.0186,
+    sterol=0.00375,
 )
 LABEL_H = 0.5
 HARVEST = (0.0, 6.0, 12.0, 20.0)

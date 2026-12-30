@@ -19,13 +19,21 @@ from runs.hela_gem.material import Policy
 from runs.hela_gem.report import matched
 
 from .assays import exchange, leucine, serum, valine
-from .comparisons import challenges, depletion, membranes, sensitivity, uninterrupted
+from .comparisons import (
+    challenges,
+    depletion,
+    membranes,
+    projection,
+    sensitivity,
+    uninterrupted,
+)
 from .genome_experiments import diagnostics, variability
 from .ledgers import ledgers
 from .recovery import recovery
 
 SECTIONS = dict(
     matched=matched,
+    projection=projection,
     batch=uninterrupted,
     dose=leucine,
     serum=serum,
