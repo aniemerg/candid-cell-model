@@ -1,0 +1,32 @@
+{
+  "source": "https://doi.org/10.3390/cells9102311",
+  "assay": "HeLa Rauter 2020 Fig 2a cytoplasm, Fig 2e mitochondria. 5 min 10 mM glucose, then 60 min no glucose. No exogenous alternative glucose or glutamine supplied. Initial replete stocks and 5 min endogenous respiratory reserve. Skip subsequent 2-DG addition (requires transport, phosphorylation, trapping).",
+  "comparison": "Pre-withdrawal R0 is an observed nuisance scale. Divide measured trace by mean before switch. Compare mean R/R0 after switch until just before 2-DG, averaging compartments equally. MAE, RMSE, signed residual, initial peak, late response, half-fall time if defined. Also compare flat R/R0=1. One series per compartment, no inference from serial points.",
+  "primary": "nominal",
+  "primary_optics": "heated",
+  "kd_mM_and_dynamic_range": {
+    "heated": [
+      3.3,
+      2.3
+    ],
+    "prior": [
+      0.66,
+      2.3
+    ],
+    "ambient": [
+      0.34670167018129733,
+      2.3
+    ],
+    "short": [
+      3.3,
+      1.5
+    ],
+    "large": [
+      3.3,
+      3.0
+    ]
+  },
+  "unknown": "Imaging temperature, in-cell Rmax/Rmin, MgATP fraction and intracellular history are unresolved. 37\u00b0C assumed for the principal optical transform. Other optical cases do not model a thermal effect on metabolism.",
+  "exposure": "Qualitative decrease, captions, sample counts and axes exposed. No curve heights used. ATP transport parameters informed by Depaoli.",
+  "prediction_sha256": "066e31b16e6c2d6012c52f379e80154d3c05072678e679336101894e6eafd144"
+}
