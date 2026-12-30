@@ -8,7 +8,6 @@ lumen UMP per export, no implicit regeneration from transferase UDP.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l03_dystroglycan import golgi_stock
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_glycogen import udp_glucose
 from runs.contributions.l12_lactose import gal
 from runs.expression_inventory import cytosol
@@ -50,9 +49,9 @@ counter = golgi_stock("ump")
 route = DonorExchange(enzyme=enzyme, carrier=carrier, glucose=udp_glucose, galactose=galactose,
                       lumen=gal, counter=counter, exported=ump)
 # The UDP-GalNAc leg in l08b_slc35a2_galnac displaces the same lumenal
-# UMP as the UDP-Gal arm above. That pool had no allocation policy, so
-# its one policy is added here, where it is declared.
-parts: tuple[Component, ...] = (route, Access(pool=counter).named("golgi_ump_access"), *(
+# UMP as the UDP-Gal arm above. DirectGolgiExchange in l01_slc35d4
+# already shares this counter-substrate.
+parts: tuple[Component, ...] = (route, *(
     part for protein in (enzyme, carrier) for part in (
         synthesis(protein, 0.05 * U / T, source="Balance an assumed unit active pool."),
         degradation(protein, 0.05 / T, source="Choose 20 T turnover, slow vs exchange."),

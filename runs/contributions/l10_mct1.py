@@ -13,7 +13,6 @@ from cellmodel import (
 )
 from cellmodel import proportional, share
 from runs.contributions.l06_ldh4 import lactate
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -57,9 +56,9 @@ reaction = ProtonLactateExchange(carrier=active, inside=lactate, outside=outside
 # Small bath lactate pulse and symmetric initial proton availability.
 # The bath lactate pool is drawn by this exchange, by the paired trips
 # of l08_mct1_pair and by sodium-coupled entry in l08b_smct1_cargoes.
-# One policy belongs with the declaration, so it is added here.
+# HCAR1 also binds bath lactate. Its BathAccess sets the common 3/T limit.
 parts: tuple[Component, ...] = (
-    reaction, Access(pool=outside).named("external_lactate_access"),
+    reaction,
     synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
