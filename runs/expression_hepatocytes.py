@@ -1,6 +1,6 @@
 """RNA weights for the optional hepatocyte scenario in expression_sources.
 
-Source: Human Protein Atlas, RNA single cell type, rna_single_cell_type.tsv,
+Human Protein Atlas, RNA single cell type, rna_single_cell_type.tsv,
 hepatocytes, nCPM. Source file last modified 2026-11-10. Each record gives the
 unambiguous Ensembl gene ID and reported normalized counts per million.
 Only a unique exact gene-symbol match is used. A reported zero is retained.
@@ -14,6 +14,8 @@ assembly partners remain with their existing owners.
 """
 
 HEPATOCYTE_RNA = {
+    'AACS': ('ENSG00000081760', 4.9),
+    'AARS1': ('ENSG00000090861', 61.9),
     'AASDHPPT': ('ENSG00000149313', 42.4),
     'ACOT1': ('ENSG00000184227', 2.4),
     'ACOT2': ('ENSG00000119673', 31.8),
@@ -135,6 +137,7 @@ HEPATOCYTE_RNA = {
     'HEMK1': ('ENSG00000114735', 18.6),
     'HMGN1': ('ENSG00000205581', 173.7),
     'HSPBP1': ('ENSG00000133265', 29.9),
+    'IMPA2': ('ENSG00000141401', 96.4),
     'INPP1': ('ENSG00000151689', 26.2),
     'IP6K3': ('ENSG00000161896', 15.3),
     'ISYNA1': ('ENSG00000105655', 0.8),
@@ -224,6 +227,7 @@ HEPATOCYTE_RNA = {
     'SEC23B': ('ENSG00000101310', 36.5),
     'SENP8': ('ENSG00000166192', 1.9),
     'SETD3': ('ENSG00000183576', 54.3),
+    'SH3BGRL': ('ENSG00000131171', 18.5),
     'SINHCAF': ('ENSG00000139146', 0.7),
     'SMG6': ('ENSG00000070366', 54.3),
     'SNRPF': ('ENSG00000139343', 407.5),
@@ -233,11 +237,13 @@ HEPATOCYTE_RNA = {
     'STARD4': ('ENSG00000164211', 26.3),
     'SURF6': ('ENSG00000148296', 0.4),
     'TAF1D': ('ENSG00000166012', 90.7),
+    'TARS1': ('ENSG00000113407', 88.0),
     'TBC1D17': ('ENSG00000104946', 22.9),
     'TBCE': (None, None),
     'TENT2': ('ENSG00000164329', 122.9),
     'THG1L': ('ENSG00000113272', 11.8),
     'TMA16': ('ENSG00000198498', 68.0),
+    'TMOD3': ('ENSG00000138594', 89.4),
     'TNRC6B': ('ENSG00000100354', 243.6),
     'TPGS1': ('ENSG00000141933', 42.3),
     'TPGS2': ('ENSG00000134779', 26.9),
@@ -254,14 +260,21 @@ HEPATOCYTE_RNA = {
     'UBE2E1': ('ENSG00000170142', 58.2),
     'UBE2E3': ('ENSG00000170035', 92.6),
     'UBE2R2': ('ENSG00000107341', 152.3),
+    'UBE3D': ('ENSG00000118420', 22.4),
     'UBLCP1': ('ENSG00000164332', 20.4),
     'UBXN7': ('ENSG00000163960', 24.1),
+    'UCHL5': ('ENSG00000116750', 33.7),
+    'UCK2': ('ENSG00000143179', 24.6),
     'UGP2': ('ENSG00000169764', 746.1),
     'UPP1': ('ENSG00000183696', 15.1),
     'UPP2': ('ENSG00000007001', 14.1),
+    'USP13': ('ENSG00000058056', 9.4),
     'USP28': ('ENSG00000048028', 15.7),
+    'USP3': ('ENSG00000140455', 76.0),
     'UTP11': ('ENSG00000183520', 43.0),
     'UTP15': ('ENSG00000164338', 9.3),
+    'VCPIP1': ('ENSG00000175073', 36.2),
+    'WDR45B': ('ENSG00000141580', 96.2),
     'ZBTB33': ('ENSG00000177485', 20.9),
     'ZCCHC4': ('ENSG00000168228', 7.2),
     'ZMYM2': ('ENSG00000121741', 131.4),

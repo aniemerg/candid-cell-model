@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions import l06_queuine as q, l11_lat2 as lat
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l10_exchange import atp_c
@@ -80,3 +81,14 @@ parts: tuple[Component, ...] = (charging, elongation, supply, loss)
 start: dict[Stock, Quantity] = {
     active: 1 * U, free: 0 * U, charged: 0 * U, waiting: 0 * U,
 }
+
+
+# AARS1 (UniProt P49588, RHEA:12540) supplies the cytosol pool read by AlaCharging.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AARS1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

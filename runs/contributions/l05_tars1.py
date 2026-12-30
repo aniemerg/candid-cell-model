@@ -20,7 +20,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class ThrCharging(ProlineCharging):
@@ -36,14 +37,24 @@ free = cell.stock(cytosol, "free_trna_thr", U)
 charged = cell.stock(cytosol, "charged_trna_thr", U)
 bound = cell.stock(cytosol, "eef1a1_gtp_thr_trna", U)
 waiting = cell.stock(cytosol, "threonine_waiting_80s", U)
+# TARS1 (UniProt P26639, RHEA:24624) supplies the cytosol pool read by ThrCharging.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "TARS1", active, 0.025 * U / T,
+    source='Assume 0.5 U steady active TARS1 sites.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     ThrCharging(ligase=active, free=thr, empty=free, charged=charged,
                 atp=atp_c, released=amp, phosphate=ppi),
     ThrDelivery(bound=bound, waiting=waiting, free=free, charged=charged,
                 loaded=loaded, inactive=inactive, ready=ready, phosphate=phosphate_c),
-    synthesis(active, 0.025 * U / T, source="Assume 0.5 U steady active TARS1 sites."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow EPRS1 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 0.5 * U, free: 1 * U, charged: 0 * U, bound: 0 * U, waiting: 0 * U,
 }
+start.update(expression_birth.start)

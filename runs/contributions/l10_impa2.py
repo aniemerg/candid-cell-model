@@ -5,6 +5,7 @@ IMPA2 alongside IMPA1. Retain one inositol ring and release one
 phosphate. Do not relabel BPNT1-derived 4-phosphate as 1-phosphate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_impa1 import inositol
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_isyna1 import mono
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow IMPA1 mean active lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# IMPA2 (UniProt O14732, RHEA:24056) supplies the cytosol pool read by ConditionalImpaTwo.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "IMPA2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -4,6 +4,7 @@ PI3P and one WIPI3 in both membrane states and a FIP200 dimer in
 the ternary state. Do not infer direct kinase or phosphatase activity.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_pi3p import pi3p
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_ulk import dimer
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free FIP200 10 T residence."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, docked, bound)}
+
+
+# WDR45B (UniProt Q5MNZ6, GO:0032266) supplies the cytosol pool read by WipiScaffold.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "WDR45B", free, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

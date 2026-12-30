@@ -35,6 +35,7 @@ mobilisation at equal ubiquitinated STX5 across VCPIP1. Implemented
 without execution. Illustrative, not a prediction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_ubxn2b import bound47, p47
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_uba6 import ubiquitin
@@ -95,3 +96,14 @@ parts: tuple[Component, ...] = (
 # Paired counts one VCP hexamer and one VCPIP1. VCP:p47 keeps the policy in
 # l02_p37_spi. Cycling STX5, free ubiquitin, p47 and the motor are only formed.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# VCPIP1 (UniProt Q96JH7) supplies the cytosol pool read by SyntaxinTrimming.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "VCPIP1", vcpip1, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

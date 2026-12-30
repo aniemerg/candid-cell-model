@@ -5,6 +5,7 @@ from NT5C3A. Each salvage extent retains one pyrimidine and spends one
 ATP or GTP. The competing UCK1 reactions keep their original dilute limits.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l06_st6galnac2 import cytosolic_cmp
 from runs.contributions.l09_turnover import Access
@@ -59,3 +60,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow UCK1 20 T illustrative lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# UCK2 (UniProt Q9BZX2, RHEA:16825) supplies the cytosol pool read by NucleosideSelection.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UCK2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
