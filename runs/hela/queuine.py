@@ -183,7 +183,8 @@ def solve_pulse(model, dose_nm, starts, hours, *, carrier=1., residual=1., rtol=
     return solution
 
 
-def solve_glyco(model, total, starts, capacity, hours, *, rtol=2e-7, method="LSODA"):
+def solve_glyco(model, total, starts, capacity, hours, *, rtol=2e-7, method="LSODA",
+                law="saturating", acceptor_k=K_ACCEPTOR):
     """Glycosylation is downstream of exchange in the buffered-donor projection.
 
     Integrate *glycosylated* Asp and Tyr conditional on the interpolated
@@ -196,11 +197,15 @@ def solve_glyco(model, total, starts, capacity, hours, *, rtol=2e-7, method="LSO
     if np.any(initial < -1e-10):
         raise ValueError("Initial Q intermediate cannot exceed total modified")
     renew = model.renewal
+    if law not in ("saturating", "linear"):
+        raise ValueError(law)
 
     def rhs(t, state):
         d, y = total.sol(t)[3:5] - state
-        return (capacity[0] * d / (K_ACCEPTOR[0] + d) - renew * state[0],
-                capacity[1] * y / (K_ACCEPTOR[1] + y) - renew * state[1])
+        if law == "linear":
+            return (capacity[0]*d - renew*state[0], capacity[1]*y - renew*state[1])
+        return (capacity[0] * d / (acceptor_k[0] + d) - renew * state[0],
+                capacity[1] * y / (acceptor_k[1] + y) - renew * state[1])
 
     sol = solve_ivp(rhs, (0., hours[-1]), np.maximum(initial, 0.), t_eval=hours,
                     method=method, rtol=rtol, atol=rtol*1.e-3)

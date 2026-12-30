@@ -1,0 +1,317 @@
+{
+  "donors_uM": [
+    5.0,
+    30.0
+  ],
+  "assumed_active_uM": [
+    0.0019174752698280346,
+    0.004077548821267806
+  ],
+  "note": "Capacities absorb stock, donor and catalysis. Only the saturating case is a finite enzyme law.",
+  "models": {
+    "equal": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          1.0458037215854776,
+          1.9209889500622785
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.25853658278533787,
+          0.3338472854637278
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 1.689341083688234e-07
+      }
+    },
+    "array_fixed": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9980799767234044,
+          1.4707664621975434
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          1.4795292698750253,
+          0.7137830863227892
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 7.306450055637181e-07
+      }
+    },
+    "protected_pair": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9473106257274745,
+          1.505438311962717
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.23546547495848275,
+          0.2539571138994046
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 1.6618664533396554e-07
+      }
+    },
+    "two_rates": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9198740422364371,
+          1.348054873029929
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.2262117066281018,
+          0.21913131937081118
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 4.6592449653992674e-07
+      }
+    },
+    "acid_signal": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          1.0370076716382064,
+          1.982614238366689
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.26620871220587955,
+          0.3490471788283091
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 3.489824772495709e-07
+      }
+    },
+    "array_two_rates": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9222329274334686,
+          1.3419141990165404
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.7426245110869227,
+          0.35886084776084626
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 4.911764435178156e-07
+      }
+    },
+    "array_ratio_two_rates": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9303443145966929,
+          1.3632567803933329
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.3955287339461831,
+          0.22437516017328876
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 4.319843532329948e-07
+      }
+    },
+    "sequence_ratio_two_rates": {
+      "none": {
+        "capacity": [
+          0.0,
+          0.0
+        ],
+        "unit": "uM/h"
+      },
+      "illustrative": {
+        "capacity": [
+          0.06756756756756757,
+          0.06818181818181818
+        ],
+        "unit": "uM/h"
+      },
+      "copies_only": {
+        "capacity": [
+          0.00012955913985324559,
+          0.0027801469235916856
+        ],
+        "unit": "uM/h"
+      },
+      "linear": {
+        "capacity": [
+          0.9197730217521244,
+          1.332343200242359
+        ],
+        "unit": "h^-1"
+      },
+      "saturating": {
+        "capacity": [
+          0.28147408110169814,
+          0.0986886015449173
+        ],
+        "unit": "uM/h",
+        "solver_delta_fraction": 3.069532714117251e-07
+      }
+    }
+  }
+}
