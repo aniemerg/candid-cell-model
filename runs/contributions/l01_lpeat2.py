@@ -5,7 +5,7 @@ LPCAT4 in older literature. Include the plasmalogen product in the
 l06_scd5 C18 chain balance. This ether lipid remains separate from the
 diacyl PE consumed in GPI processing.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_scd5 import oleoyl
 from runs.contributions.l01_naa80 import coa
 from runs.expression_inventory import cytosol
@@ -27,8 +27,7 @@ class AlkenylAcylation(Component):
     product: Stock = reads_amount(U)
     released: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(donor, capacity=ceiling * donor, grant=proportional)
+    # Oleoyl-CoA is already allocated by its owner in l06_scd5.
     transfer = cycle(
         rate=activity * enzyme * donor * acceptor,
         per_cycle=[spend(1, donor), spend(1, acceptor), form(1, product), form(1, released)],

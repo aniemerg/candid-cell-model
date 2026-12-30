@@ -5,7 +5,7 @@ Each molecule recovered for rephosphorylation initially diverts one
 SGPL1 substrate from phosphoethanolamine production and releases one Pi.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l06_sphk2 import phosphate, sphinganine
 from runs.contributions.l09_sphingosine import lipid, s1p
 from runs.contributions.l10_nak import phosphate_c
@@ -30,8 +30,7 @@ class BaseRecovery(Component):
     dha: Stock = reads_amount(U)
     sph: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(saturated, capacity=ceiling * saturated, grant=proportional)
+    # l12_sgpl1 already allocates the shared sphinganine phosphate pool.
     turnover = parameter(2 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
     recover_dha = cycle(
