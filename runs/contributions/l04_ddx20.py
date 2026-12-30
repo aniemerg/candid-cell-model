@@ -104,8 +104,13 @@ start: dict[Stock, Quantity] = {gemin5: 0.25 * U, presented: 0 * U, gemin4: 0.25
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx20 = measured_lifetime("DDX20", active)
+parts = life_ddx20.renew(parts)
+start.update(life_ddx20.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "DDX20", active, route="rapid", existing_message=True,
+    parts, "DDX20", life_ddx20.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
