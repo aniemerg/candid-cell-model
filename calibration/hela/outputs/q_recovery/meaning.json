@@ -1,0 +1,6 @@
+{
+  "study": "https://doi.org/10.1073/pnas.2425364122",
+  "comparison": "Only LC-MS markers of the same supplied molecule in wild type and SLC35F2-deficient HeLa. No missing peak is counted as zero. For intracellular analyte use the signed WT minus KO amount. The modeled null for Q in KO disagrees with low nonzero signals. No pseudocounts.",
+  "assumptions": "Same seeded cell count per genotype, finite 2 mL well, 48 h, shared cell parameters. Also examine a lower and higher seed. A common scale can cancel in a dose-matched medium ratio. The implied scale from each KO is diagnostic, not a correction to measured values. KO q uptake can continue through a separate route. The form-specific medium concentrations are not interchangeable.",
+  "scope": "All these outcomes were known. The unmatched tRNA store and any other products are not constrained by the ratio. The WT calculation is reused from q_surface at the central count. KO is computed independently once per initial count."
+}
