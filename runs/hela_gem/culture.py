@@ -1,7 +1,7 @@
 """Segmented batch integration, immutable feeding history and live restarts."""
 
 import json
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from math import isfinite
 from pathlib import Path
@@ -12,11 +12,13 @@ from runs.hela.cell import Condition, Inputs, MediumHistory
 
 from .adapter import LEDGER, Adapter, Feed, shared_cell
 from .material import EXTRA, Policy, medium
-from .network import BATH, NAMES, STORES
+from .network import BATH, NAMES, STORES, TASKS
 from .units import AA
 
 
 def fingerprint(a):
+    from .port import projection
+
     packed = (
         tuple(a.cell.program.names),
         a.cell.size,
@@ -37,6 +39,8 @@ def fingerprint(a):
         a.message_fmol.tolist(),
         a.structure.rrna_bases.tolist(),
         a.composition.mt.tolist(),
+        a.composition.sites.tolist(),
+        projection(a.solver),
     )
     return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
 
@@ -47,6 +51,10 @@ class Culture:
     state: np.ndarray
     condition: Condition
     feed: Feed
+    # Gross directional extents by isozyme and task, pmol/well. This
+    # passive ledger does not add 35k unknowns to an implicit ODE.
+    history: dict[int, np.ndarray] = field(default_factory=dict)
+    products: dict[str, float] = field(default_factory=dict)
 
     @classmethod
     def start(cls, adapter, *, condition=Condition(glucose_mM=5.0), bath=None):
@@ -57,7 +65,11 @@ class Culture:
         # A branch starts at exactly the preceding accepted state. Medium
         # is specified by signed exchange offsets, never a fresh cell.
         feed = adapter.renew(self.state, bath, previous=self.feed.history)
-        return replace(self, feed=feed, condition=self.condition if condition is None else condition)
+        return replace(
+            self,
+            feed=feed,
+            condition=self.condition if condition is None else condition,
+        )
 
     def save(self, path, adapter):
         """Small self-contained state file for the stock shared configuration."""
@@ -68,6 +80,8 @@ class Culture:
             history=asdict(self.feed.history),
             bath_mM=dict(zip(BATH, self.feed.concentration, strict=True)),
             reference_pmol=dict(zip(NAMES, self.feed.reference, strict=True)),
+            genome_pmol={str(k): v.tolist() for k, v in sorted(self.history.items())},
+            genome_products_pmol=self.products,
             signature=fingerprint(adapter),
             policy=asdict(adapter.policy),
             cells=adapter.cell.well.initial_cells,
@@ -93,7 +107,23 @@ class Culture:
             np.array([v["bath_mM"][k] for k in BATH]),
             np.array([v["reference_pmol"][k] for k in NAMES]),
         )
-        return adapter, cls(float(v["time_h"]), x, Condition(**cond), h)
+        history = {int(k): np.asarray(a, dtype=float) for k, a in v["genome_pmol"].items()}
+        for k, a in history.items():
+            if (
+                adapter.solver.genome is None
+                or k < 0
+                or k >= adapter.solver.genome.ncol
+                or a.shape != TASKS.shape
+                or not np.isfinite(a).all()
+            ):
+                raise ValueError("Incompatible genome ledger")
+        products = v["genome_products_pmol"]
+        if any(
+            adapter.solver.genome is None or k not in adapter.solver.genome.s.met or not isfinite(w)
+            for k, w in products.items()
+        ):
+            raise ValueError("Incompatible genome products")
+        return adapter, cls(float(v["time_h"]), x, Condition(**cond), h, history, products)
 
 
 @dataclass(frozen=True)
@@ -112,7 +142,15 @@ class Segment:
 
 
 def advance(
-    adapter, start, until, *, interval=2.0, sample_h=1.0, include=(), ranges=False, rtol=2.0e-6
+    adapter,
+    start,
+    until,
+    *,
+    interval=2.0,
+    sample_h=1.0,
+    include=(),
+    ranges=False,
+    rtol=2.0e-6,
 ):
     """Integrate an uninterrupted batch. Observations never trigger LP updates."""
     if not all(isfinite(a) and a > 0 for a in (interval, sample_h, rtol, until - start.time_h)):
@@ -120,9 +158,13 @@ def advance(
     if any(t < start.time_h or t > until or not isfinite(t) for t in include):
         raise ValueError("Additional observation outside the requested interval")
     grid = sorted(
-        {round(t, 12) for t in np.arange(start.time_h, until, sample_h)} | set(include) | {float(until)}
+        {round(t, 12) for t in np.arange(start.time_h, until, sample_h)}
+        | set(include)
+        | {float(until)}
     )
     t, x = start.time_h, start.state
+    history = start.history.copy()
+    products = start.products.copy()
     samples, windows, evaluations = [], [], 0
     while t < until - 1.0e-12:
         stop = min(round(t + interval, 12), until)
@@ -134,7 +176,21 @@ def advance(
             samples.append(windows[-1])
         times = sorted({v for v in grid if t < v <= stop} | {stop})
         states, count = adapter.advance(x, t, times, u, rtol=rtol)
+        # Integrate exactly the accepted extents. Failed trial steps,
+        # observation times and a change of medium have no ledger effects.
+        whole = u.resources.plan.genome
+        if whole is not None:
+            delta = (states[-1][adapter.y.paths] - x[adapter.y.paths])[TASKS]
+            for j, rates in whole.choices:
+                history[j] = history.get(j, 0.0) + rates * delta
+            for key, rates in whole.products.items():
+                products[key] = products.get(key, 0.0) + float(rates @ delta)
         evaluations += count
         samples.extend(Sample(h, z, u) for h, z in zip(times, states, strict=True) if h in grid)
         x, t = states[-1], stop
-    return Segment(replace(start, time_h=t, state=x), samples, windows, evaluations)
+    return Segment(
+        replace(start, time_h=t, state=x, history=history, products=products),
+        samples,
+        windows,
+        evaluations,
+    )

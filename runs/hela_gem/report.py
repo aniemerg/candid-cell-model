@@ -11,6 +11,7 @@ from runs.hela.cell import POS
 from .adapter import Adapter, shared_cell
 from .culture import Culture, advance
 from .files import write_csv, write_json
+from .genome_report import add_genome_window, whole_report
 from .material import Policy, medium
 from .network import BATH, EXT, NAMES
 from .observe import boundary_example, host_columns, measure
@@ -100,6 +101,7 @@ def segment_rows(a, segments, arm, *, detail=False):
                 instantaneous_protein_fraction=r.result.scale,
                 sustained_birth_fraction=plan.forecast[2],
             )
+            add_genome_window(z, plan.genome)
             if plan.ranges:
                 actual = a.solver.live_ranges(r.boundary, r.result)
                 for k, (lo, hi) in plan.ranges.items():
@@ -209,6 +211,7 @@ def record(out, adapter, arms, *, controls=None, detail=False, parameters=None):
     write_csv(out / "windows.csv", windows)
     write_csv(out / "feeds.csv", feeds)
     write_json(out / "summary.json", summary)
+    whole_report(out, adapter, arms)
     write_json(
         out / "parameters.json",
         dict(

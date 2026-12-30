@@ -8,6 +8,7 @@ from math import isfinite
 import numpy as np
 
 from .clearance import Processing
+from .genome_input import basal
 from .kinetics import SCENARIOS
 from .network import (
     BATH,
@@ -69,7 +70,19 @@ SUPPLY = slice(JOBS.stop, NX)
 FEEDS = np.array(
     [
         J[x]
-        for x in ("rC", "rG", "rU", "dA", "dC", "dG", "dT", "Cho_entry", "PCho", "CDP_Cho", "GSH_make")
+        for x in (
+            "rC",
+            "rG",
+            "rU",
+            "dA",
+            "dC",
+            "dG",
+            "dT",
+            "Cho_entry",
+            "PCho",
+            "CDP_Cho",
+            "GSH_make",
+        )
     ]
 )
 
@@ -78,6 +91,18 @@ FEEDS = np.array(
 class Policy:
     """All capacities and feedback time scales here are scenarios."""
 
+    genome: bool = True
+    ecmodel: bool = True
+    glycan_assay: bool = True
+    # Assumptions on missing active stock and kinetics, never new mass.
+    unassigned_enzymes: float = 0.05
+    unspecified_kcat: float = 20.0
+    # Detected sites only. Midpoint of an unresolved 0–1 occupancy
+    # interval. Report both limits separately, never a fit.
+    glycan_occupancy: float = 0.5
+    extra_glycans_per_aa: float = 0.0
+    membrane_complement: float = 1.0
+    coenzyme_scale: float = 1.0
     # Righetti et al., doi:10.1016/S0021-9258(18)61865-4, HeLa:
     # inferred Leu reuse 81% by ferritin labeling vs ~40% assuming
     # a single free pool. Neither measures a universal salvage fraction.
@@ -152,15 +177,27 @@ class Policy:
             raise ValueError("Unknown PC estimate")
         if self.kinetics not in SCENARIOS:
             raise ValueError("Unknown enzyme capacity scenario")
-        if self.selection not in ("economy", "spare_gln") or self.pool_source not in ("low", "s3"):
+        if self.selection not in ("economy", "spare_gln") or self.pool_source not in (
+            "low",
+            "s3",
+        ):
             raise ValueError("Unknown routing rule or starting pool source")
         for k, v in vars(self).items():
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if (
-            min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0
+            min(
+                self.buffer_h,
+                self.restore_h,
+                self.dry_pg,
+                self.reserve_scale,
+                self.unspecified_kcat,
+            )
+            <= 0
             or max(
                 self.recycling,
+                self.unassigned_enzymes,
+                self.glycan_occupancy,
                 self.rna_recycling,
                 self.formate_share,
                 self.nonoxidative_share,
@@ -191,7 +228,8 @@ def medium(recipe="dmem", **overrides):
         # Choline 4 mg/L chloride, typical low-glucose DMEM. Serum
         # unesterified lipid is unknown, supply 0.10 mM FA equivalents.
         values = {
-            row["proteinogen_code"] or "CySS": float(row["nominal_extracellular_dmem_uM"] or 0) / 1000
+            row["proteinogen_code"] or "CySS": float(row["nominal_extracellular_dmem_uM"] or 0)
+            / 1000
             for row in measurements()
         }
         values.pop("Q")
@@ -227,6 +265,7 @@ def medium(recipe="dmem", **overrides):
     else:
         raise ValueError(recipe)
     values["GSH"] = values["NH3"] = 0.0
+    values.update(basal(recipe))
     values.update(overrides)
     if set(values) != set(BATH) or not all(isfinite(v) and v >= 0 for v in values.values()):
         raise ValueError("Unknown nutrient or invalid concentration")
@@ -329,6 +368,7 @@ class Requests:
     membrane: float
     repair: float
     ups: Processing
+    glycan_sites: float
 
     @property
     def liberated(self):
@@ -432,6 +472,7 @@ class Boundary:
     # The host reserves the remaining O2. The ubiquinol made by DHODH
     # can use a small part of that budget via the adapter.
     oxygen_used: float
+    owner_scale: dict[str, float]
 
 
 class Structure:
@@ -445,12 +486,16 @@ class Structure:
         self.rrna_bases = program.particles * rrna / F
         self.rrna = self.rrna_bases.sum()
         self.size = program.c.size_scale
-        self.other = RNA_TOTAL * self.size - self.rrna - program.messages.copies @ self.nt_per_message
+        self.other = (
+            RNA_TOTAL * self.size - self.rrna - program.messages.copies @ self.nt_per_message
+        )
         if self.other < 0:
             raise ValueError("Reference RNA mass insufficient for the selected ribosomes")
-        self.pc = {"protein": PC_PROTEIN, "geometry": PC_GEOMETRY, "cell": choline_pools()["PC"]}[
-            policy.pc_source
-        ] * self.size
+        self.pc = {
+            "protein": PC_PROTEIN,
+            "geometry": PC_GEOMETRY,
+            "cell": choline_pools()["PC"],
+        }[policy.pc_source] * self.size
 
     def requests(
         self,
@@ -518,4 +563,5 @@ class Structure:
             self.pc * potential,
             repair,
             ups,
+            float(speed @ composition.sites) * availability,
         )

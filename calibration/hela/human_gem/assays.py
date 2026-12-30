@@ -13,6 +13,7 @@ import numpy as np
 from runs.hela.cell import POS, Condition
 from runs.hela_gem.adapter import Adapter, shared_cell
 from runs.hela_gem.culture import Culture, advance
+from runs.hela_gem.genome_input import SUPPLEMENTS
 from runs.hela_gem.material import medium
 from runs.hela_gem.network import EXT
 from runs.hela_gem.observe import measure
@@ -151,7 +152,10 @@ def pulse(a, segment):
     # entry stocks and extensive amounts at the actual living population.
     # Neither the observed bar height nor the control enters this step.
     y, dx = a.y, x1 - x0
-    live0, live1 = n * x0[POS["population"]] / 1000.0, n * x1[POS["population"]] / 1000.0
+    live0, live1 = (
+        n * x0[POS["population"]] / 1000.0,
+        n * x1[POS["population"]] / 1000.0,
+    )
     pending0 = x0[y.waiting][L] * live0
     free0, free1 = a.free(x0)[L] * live0, a.free(x1)[L] * live1
     uptake = a.net.external[EXT["L"]] @ dx[y.paths]
@@ -196,7 +200,12 @@ def leucine(out, *, policy, interval, rtol, report):
         report(f"Bruhat {dose:g} µM leucine, 16 h")
         c = Culture.start(a, condition=F12, bath=medium("f12", L=dose / 1000.0))
         segment = advance(
-            a, c, PULSE[1], interval=interval, rtol=rtol, include=np.linspace(*PULSE, 181)
+            a,
+            c,
+            PULSE[1],
+            interval=interval,
+            rtol=rtol,
+            include=np.linspace(*PULSE, 181),
         )
         z, _, _ = measure(a, segment.samples[-1])
         predictions.append(
@@ -227,7 +236,8 @@ def leucine(out, *, policy, interval, rtol, report):
             upper_cap_pp=datum["upper_errorbar_size"],
         )
         row.update(
-            gem_error_pp=row["well_pct"] - datum["value"], coarse_error_pp=100.0 - datum["value"]
+            gem_error_pp=row["well_pct"] - datum["value"],
+            coarse_error_pp=100.0 - datum["value"],
         )
     # Diagnostic conditional on this simulated history, composition and
     # tracer interpretation. This is not an upper bound on a different
@@ -298,7 +308,9 @@ def exchange(out, *, policy, interval, rtol, report):
         source = list(csv.DictReader(f))
     initial = {SOMA[r["species"]]: float(r["untreated_0h_uM_approx"]) / 1000 for r in source}
     cond = Condition(
-        glucose_mM=initial["Glucose"], glutamine_mM=initial["Q"], lactate_mM=initial["Lactate"]
+        glucose_mM=initial["Glucose"],
+        glutamine_mM=initial["Q"],
+        lactate_mM=initial["Lactate"],
     )
     bath = medium(**{k: v for k, v in initial.items() if k in EXT})
     # Initial count from methods. The medium volume and repeated sampling
@@ -318,7 +330,11 @@ def exchange(out, *, policy, interval, rtol, report):
     previous = Adapter(a.cell, replace(policy, asct_activity=0.0))
     report("Soma untreated, prior boundary without net ASCT2 exchange")
     prior = advance(
-        previous, Culture.start(previous, condition=cond, bath=bath), 48.0, interval=interval, rtol=rtol
+        previous,
+        Culture.start(previous, condition=cond, bath=bath),
+        48.0,
+        interval=interval,
+        rtol=rtol,
     )
     earlier, _, ledger0 = measure(previous, prior.samples[-1])
     no_exchange = {r["amino_acid"]: r["medium_mM"] for r in ledger0}
@@ -425,7 +441,7 @@ def valine(out, *, policy, interval, rtol, report):
     """
     cond = Condition(glucose_mM=5.5555553, glutamine_mM=2.0)
     a = Adapter(shared_cell(600000.0, 1.0), policy)
-    base = dict.fromkeys(EXT, 0.0)
+    base = dict.fromkeys((k for k in EXT if k not in SUPPLEMENTS), 0.0)
     base.update(EAGLE)
     opts = dict(interval=interval, rtol=rtol)
     rows = []
@@ -440,7 +456,9 @@ def valine(out, *, policy, interval, rtol, report):
             sample = bulk.renew(a, label)
             pulse_run = advance(a, sample, t + LABEL_H, **opts)
             change = pulse_run.end.state - bulk.state
-            rate = 1000 * change[a.y.made][L] / (a.cell.well.initial_cells * change[POS["cell_hours"]])
+            rate = (
+                1000 * change[a.y.made][L] / (a.cell.well.initial_cells * change[POS["cell_hours"]])
+            )
             before = bulk.feed.bath(bulk.state, a.y, a.net, a.cell.well.medium_ml)
             r, check, _ = measure(a, pulse_run.samples[-1])
             rows.append(
@@ -463,7 +481,9 @@ def valine(out, *, policy, interval, rtol, report):
                     active_constraints=r["active_constraints"],
                 )
             )
-    control = {r["prelabel_h"]: r["leucine_fmol_cell_h"] for r in rows if r["condition"] == "complete"}
+    control = {
+        r["prelabel_h"]: r["leucine_fmol_cell_h"] for r in rows if r["condition"] == "complete"
+    }
     # The text quantifies 6 h and approximates 20 h. Leave 12 h blank.
     observed = {6.0: 22.0, 20.0: 18.0}
     for r in rows:

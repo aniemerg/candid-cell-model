@@ -1,4 +1,4 @@
-"""Run the Human-GEM projection locally. No source downloads at runtime."""
+"""Run complete Human-GEM with the shared HeLa cell, entirely offline."""
 
 import os
 
@@ -33,36 +33,85 @@ def main():
     parser.add_argument("--rtol", type=float, default=2e-7)
     parser.add_argument("--cells", type=float)
     parser.add_argument("--volume-ml", type=float)
-    parser.add_argument("--recycling", type=float)
-    parser.add_argument("--proteasome-fraction", type=float, help="cytosolic loss routed to the 26S")
-    parser.add_argument("--proteasome-activity", type=float, help="fraction of maximal active 19S ends")
     parser.add_argument(
-        "--uba1-activity", type=float, help="fraction of assigned ubiquitin activation capacity"
+        "--projection-only",
+        dest="genome",
+        default=None,
+        action="store_false",
+        help="kinetic projection control without the full sparse allocation",
+    )
+    parser.add_argument(
+        "--no-ecmodel",
+        dest="ecmodel",
+        default=None,
+        action="store_false",
+        help="use the assumed kcat for additional enzyme rows",
+    )
+    parser.add_argument("--unassigned-enzymes", type=float)
+    parser.add_argument(
+        "--raw-glycan-kcat",
+        dest="glycan_assay",
+        action="store_false",
+        default=None,
+        help="retain the ecHumanGEM estimates for nucleotide sugars and mannose transfer",
+    )
+    parser.add_argument("--unspecified-kcat", type=float)
+    parser.add_argument("--glycan-occupancy", type=float)
+    parser.add_argument("--extra-glycans-per-aa", type=float)
+    parser.add_argument("--membrane-complement", type=float)
+    parser.add_argument("--coenzyme-scale", type=float)
+    parser.add_argument("--recycling", type=float)
+    parser.add_argument(
+        "--proteasome-fraction", type=float, help="cytosolic loss routed to the 26S"
+    )
+    parser.add_argument(
+        "--proteasome-activity", type=float, help="fraction of maximal active 19S ends"
+    )
+    parser.add_argument(
+        "--uba1-activity",
+        type=float,
+        help="fraction of assigned ubiquitin activation capacity",
     )
     parser.add_argument("--kinetics", choices=SCENARIOS)
     parser.add_argument("--rna-recycling", type=float)
     parser.add_argument("--formate-share", type=float)
     parser.add_argument("--nucleotide-activity", type=float, help="RPIA catalytic fraction")
     parser.add_argument(
-        "--nonoxidative-share", type=float, help="preferred nonoxidative ribose fraction"
+        "--nonoxidative-share",
+        type=float,
+        help="preferred nonoxidative ribose fraction",
     )
     parser.add_argument("--tkt-activity", type=float, help="TKT catalytic activity multiplier")
     parser.add_argument("--membrane-activity", type=float, help="choline kinase catalytic fraction")
     parser.add_argument(
-        "--lipogenesis", type=float, help="locally synthesized fraction of expansion acyl chains"
+        "--lipogenesis",
+        type=float,
+        help="locally synthesized fraction of expansion acyl chains",
     )
-    parser.add_argument("--fasn-activity", type=float, help="fatty acid synthase activity multiplier")
-    parser.add_argument("--gsh-fmol", type=float, help="initial glutathione per reference cell")
-    parser.add_argument("--gsh-efflux-h", type=float, help="fractional loss of glutathione per hour")
     parser.add_argument(
-        "--gcl-activity", type=float, help="glutamate cysteine ligase activity multiplier"
+        "--fasn-activity", type=float, help="fatty acid synthase activity multiplier"
     )
-    parser.add_argument("--glul-activity", type=float, help="glutamine synthetase activity multiplier")
-    parser.add_argument("--nnt-activity", type=float, help="matrix transhydrogenase catalytic fraction")
+    parser.add_argument("--gsh-fmol", type=float, help="initial glutathione per reference cell")
+    parser.add_argument(
+        "--gsh-efflux-h", type=float, help="fractional loss of glutathione per hour"
+    )
+    parser.add_argument(
+        "--gcl-activity",
+        type=float,
+        help="glutamate cysteine ligase activity multiplier",
+    )
+    parser.add_argument(
+        "--glul-activity", type=float, help="glutamine synthetase activity multiplier"
+    )
+    parser.add_argument(
+        "--nnt-activity", type=float, help="matrix transhydrogenase catalytic fraction"
+    )
     parser.add_argument("--pc-source", choices=("cell", "protein", "geometry"))
     parser.add_argument("--pc-loss-h", type=float, help="net phospholipid turnover per hour")
     parser.add_argument(
-        "--reserve-scale", type=float, help="starting soluble precursor stock multiplier"
+        "--reserve-scale",
+        type=float,
+        help="starting soluble precursor stock multiplier",
     )
     parser.add_argument(
         "--additional-donors",
@@ -81,7 +130,9 @@ def main():
     parser.add_argument("--no-ranges", action="store_true", help="skip optional flux variability")
     batch = parser.add_argument_group("batch only")
     batch.add_argument("--hours", type=float, help="duration in hours, default 24")
-    batch.add_argument("--restart", type=Path, help="accepted culture JSON, with its own policy/well")
+    batch.add_argument(
+        "--restart", type=Path, help="accepted culture JSON, with its own policy/well"
+    )
     batch.add_argument("--renew", action="store_true", help="replace medium at the restart")
     batch.add_argument("--glucose-mm", type=float)
     batch.add_argument("--oxygen-mm", type=float, help="externally held oxygen concentration")
@@ -97,6 +148,15 @@ def main():
     )
     v = parser.parse_args()
     fields = (
+        "genome",
+        "ecmodel",
+        "glycan_assay",
+        "unassigned_enzymes",
+        "unspecified_kcat",
+        "glycan_occupancy",
+        "extra_glycans_per_aa",
+        "membrane_complement",
+        "coenzyme_scale",
         "recycling",
         "selection",
         "lat_activity",
@@ -184,7 +244,9 @@ def main():
                 oxygen_mM=0.2 if v.oxygen_mm is None else v.oxygen_mm,
             )
             start = (
-                start.renew(a, bath, cond) if v.restart else Culture.start(a, condition=cond, bath=bath)
+                start.renew(a, bath, cond)
+                if v.restart
+                else Culture.start(a, condition=cond, bath=bath)
             )
         until = start.time_h + (24.0 if v.hours is None else v.hours)
         seg = advance(a, start, until, **options)
@@ -196,7 +258,11 @@ def main():
             controls=controls,
             detail=v.detail,
             parameters=dict(
-                protocol="batch", start_h=start.time_h, until_h=until, renewed=v.renew, **options
+                protocol="batch",
+                start_h=start.time_h,
+                until_h=until,
+                renewed=v.renew,
+                **options,
             ),
         )
     for arm, row in summary.items():

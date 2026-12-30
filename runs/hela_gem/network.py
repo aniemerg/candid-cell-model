@@ -7,6 +7,7 @@ from functools import lru_cache
 import numpy as np
 
 from . import routes
+from .genome_input import BATH_PORTS, CARBON, LOADS, PORTS, SUPPLEMENTS
 from .units import AA, DATA
 
 AMINO_NAMES = dict(
@@ -47,10 +48,12 @@ EXTERNAL = {
     "GSH": "GSH",
     "NH3": "NH3",
 }
-BATH = tuple(k for k in EXTERNAL if k != "Q")
+BATH = tuple(k for k in EXTERNAL if k != "Q") + SUPPLEMENTS
 EXT = {s: i for i, s in enumerate(BATH)}
 NAMES = tuple(routes.PATHS)
 J = {name: j for j, name in enumerate(NAMES)}
+TASKS = np.array([J["whole_" + k] for k in LOADS])
+TRANSFERS = np.array([J["whole_" + k] for k in PORTS])
 NA = len(routes.AMINO)
 R = slice(NA, NA + 4)
 D = slice(R.stop, R.stop + 4)
@@ -102,7 +105,9 @@ def formula(molecule):
         raise ValueError(f"Missing or unsupported formula {raw}")
     for name, number in re.findall(r"([A-Z][a-z]?)(\d*)", raw):
         amount = int(number or 1)
-        carrier = "[ACP]" in molecule["name"] or molecule["name"] == "HMA" or "tRNA" in molecule["name"]
+        carrier = (
+            "[ACP]" in molecule["name"] or molecule["name"] == "HMA" or "tRNA" in molecule["name"]
+        )
         if name == "R" and not carrier:
             result["C"] = result.get("C", 0) + 15 * amount
             result["H"] = result.get("H", 0) + 31 * amount
@@ -166,7 +171,10 @@ class Network:
             raise ValueError("Unexpected aminoacylation substrate")
         self.nonprotein = self.aa.copy()
         self.nonprotein[:, CHARGING] = 0
-        self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
+        self.external = np.zeros((len(BATH), len(NAMES)))
+        for a in BATH:
+            if a in EXTERNAL:
+                self.external[EXT[a]] = -self.row(EXTERNAL[a] + "[e]")
         self.q_in = -self.row("glutamine[e]")
         self.g6p = -self.row("glucose-6-phosphate[c]")
         self.f6p = -self.row("fructose-6-phosphate[c]")
@@ -209,7 +217,9 @@ class Network:
         # is the AK byproduct, the other is the RNA precursor with one
         # further activation due. Two equivalents in total, no free AMP.
         released_amp[J["reuseA"]] += 1
-        if not (np.all(released_amp[CHARGING] == 1.0) and np.all(self.row("ATP[c]")[CHARGING] == -1.0)):
+        if not (
+            np.all(released_amp[CHARGING] == 1.0) and np.all(self.row("ATP[c]")[CHARGING] == -1.0)
+        ):
             raise ValueError("Unexpected aminoacylation energy")
         released_amp[CHARGING] = 0.0  # the one AMP already made by host translation
         self.amp_release = released_amp
@@ -297,6 +307,33 @@ class Network:
         ]
         if unexpected:
             raise ValueError(f"Unclosed path intermediates: {unexpected}")
+
+        # The final interface columns contain *only projections*. The
+        # independent sparse genome matrix supplies their signed values.
+        # Keep the exact metabolic matrices intact for the two ledgers.
+        self.nadh, self.nadph = self.nadh.copy(), self.nadph.copy()
+        self.matrix_cost = self.matrix_cost.copy()
+        self.aux_o2 = np.zeros(len(NAMES))
+        self.aux_o2[J["whole_O2"]] = 1.0
+        self.nadph[J["whole_NADPH"]] = -1.0
+        self.nadh[J["whole_NADH"]] = -1.0
+        self.cyt_cost[J["whole_ATP"]] = 1.0
+        self.matrix_cost[J["whole_ATP_m"]] = 1.0
+        self.charge = self.cyt_cost + self.matrix_cost
+        for i, a in enumerate(AA):
+            self.nonprotein[i, J["whole_aa_" + a]] = 1.0
+        for a in BATH_PORTS:
+            self.external[EXT[a], J["whole_bath_" + a]] = 1.0
+        self.ribose_carbon = 6 * self.hexose + 3 * self.gap
+        for name, row in zip(
+            CARBON,
+            (self.g6p, self.f6p, self.dhap, self.gap, self.pg3, self.pyruvate),
+            strict=True,
+        ):
+            row[J["whole_" + name]] = 1.0
+        self.hexose = self.g6p + self.f6p
+        self.triose = self.dhap + self.gap
+        self.upstream = 2 * self.hexose + self.triose + self.pg3
 
     def row(self, name):
         return self.net[self.keys.index(name)]

@@ -168,7 +168,9 @@ def measure(adapter, sample):
         mt_incorporation_error_pmol=float(
             np.max(
                 np.abs(
-                    x[y.made] - paths[CHARGING] - (made - paths[CHARGING].sum()) * a.composition.mt[0]
+                    x[y.made]
+                    - paths[CHARGING]
+                    - (made - paths[CHARGING].sum()) * a.composition.mt[0]
                 )
             )
         ),
@@ -215,12 +217,13 @@ def measure(adapter, sample):
         glucose_oxygen_error_pmol=(
             z["glucose_oxygen_pmol"]
             - 2.5 * z["oxidized_pyruvate_pmol"]
-            - 0.5 * (b["shuttle_NADH_pmol"] - b["shuttle_to_path_pmol"] + a.solver.respiratory @ paths)
+            - 0.5
+            * (b["shuttle_NADH_pmol"] - b["shuttle_to_path_pmol"] + a.solver.respiratory @ paths)
         ),
         formyl_error_pmol=n.formyl @ paths,
         rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
         ribose_error_pmol=n.ribose @ paths,
-        ribose_carbon_error_pmol=(6 * n.hexose + 3 * n.gap - 5 * n.prps) @ paths - paths[J["ox_R5"]],
+        ribose_carbon_error_pmol=(n.ribose_carbon - 5 * n.prps) @ paths - paths[J["ox_R5"]],
         rrna_stock_error_pmol=(
             r0 * seed
             + b["rrna_pmol"]
@@ -319,8 +322,8 @@ def measure(adapter, sample):
         # In the unchanged host these counters record gross production
         # and signed amide use. Split them for extracellular comparisons.
         ammonia_mM=medium[EXT["NH3"]],
-        ammonia_made_pmol=z["ammonium_pmol"],
-        ammonia_released_pmol=paths[J["NH3_exit"]],
+        ammonia_made_pmol=z["ammonium_pmol"] - paths[J["whole_bath_NH3"]],
+        ammonia_released_pmol=paths[J["NH3_exit"]] - paths[J["whole_bath_NH3"]],
         glutamine_made_pmol=paths[J["GLUL_Q"]],
         glutamine_made_fmol_h=res.paths[J["GLUL_Q"]],
         amide_donated_pmol=z["amide_nitrogen_pmol"] + paths[J["GLUL_Q"]],
@@ -345,26 +348,28 @@ def measure(adapter, sample):
         pc_pmol=paths[PC],
         choline_mM=medium[EXT["Cho"]],
         fatty_acid_mM=medium[EXT["FA"]],
-        glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh - lipogenic,
+        glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh - lipogenic - n.aux_o2 @ paths,
+        whole_network_O2_pmol=n.aux_o2 @ paths,
+        whole_network_ATP_pmol=paths[J["whole_ATP"]] + paths[J["whole_ATP_m"]],
         DHODH_O2_pmol=dhodh,
         lipogenic_O2_pmol=lipogenic,
         gln_O2_pmol=z["gln_oxygen_pmol"],
         reserve_O2_pmol=z["reserve_oxygen_pmol"],
-        g6p_to_ribose_pmol=n.g6p @ paths,
-        f6p_to_ribose_pmol=n.f6p @ paths,
-        gap_to_ribose_pmol=n.gap @ paths,
+        g6p_to_ribose_pmol=paths[J["ox_R5"]],
+        f6p_to_ribose_pmol=2 * paths[J["nonox_R5"]],
+        gap_to_ribose_pmol=paths[J["nonox_R5"]],
         oxidative_R5P_pmol=paths[J["ox_R5"]],
         nonoxidative_R5P_pmol=3 * paths[J["nonox_R5"]],
         nucleotide_PRPP_pmol=n.prps @ paths,
         TKT_turnovers_pmol=2 * paths[J["nonox_R5"]],
         oxidative_PPP_NADPH_pmol=2 * paths[J["ox_R5"]],
         oxidative_PPP_CO2_pmol=paths[J["ox_R5"]],
-        dhap_to_pc_pmol=n.dhap @ paths,
-        pg3_to_serine_pmol=n.pg3 @ paths,
+        dhap_to_pc_pmol=paths[J["PC"]],
+        pg3_to_serine_pmol=paths[J["PHGDH_S"]],
         pyruvate_to_alanine_pmol=paths[J["ALT_A"]],
         pyruvate_to_FA_pmol=8 * paths[J["FASN_FA"]],
         FA_made_pmol=paths[J["FASN_FA"]],
-        FA_imported_pmol=paths[J["FA_entry"]],
+        FA_imported_pmol=paths[J["FA_entry"]] + paths[J["whole_bath_FA"]],
         FA_NADPH_pmol=14 * paths[J["FASN_FA"]],
         FA_ATP_pmol=15 * paths[J["FASN_FA"]],
         serine_to_purines_pmol=paths[J["serine_C1"]],
@@ -400,7 +405,7 @@ def measure(adapter, sample):
                 free_balance_error_pmol=aa_error[i],
             )
         )
-    for k in ("CySS", "Cho", "FA", "GSH", "NH3"):
+    for k in (name for name in EXT if name not in AA):
         residues.append(
             dict(
                 amino_acid=k,

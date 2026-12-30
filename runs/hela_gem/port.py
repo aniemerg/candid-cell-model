@@ -13,7 +13,7 @@ import numpy as np
 from .clearance import Processing
 from .enzymes import Catalog, Group
 from .material import CLIENTS, Boundary, Policy, Requests
-from .network import BATH, CHARGING, NAMES, STORES, J
+from .network import BATH, CHARGING, NAMES, STORES, TASKS, J
 from .supply import LIMITED, Supply
 from .units import AA, E, H, Q
 from .units import MOLECULES_PER_FMOL as F
@@ -28,6 +28,15 @@ def projection(solver):
     h = sha256(json.dumps(solver.net.meta, sort_keys=True).encode())
     h.update(json.dumps(NAMES).encode())
     h.update(solver.net.paths.astype("<f8").tobytes())
+    if solver.genome is not None:
+        g = solver.genome
+        for a in (g.eq, g.sites.cost):
+            for values in (a.indices, a.indptr, a.data):
+                h.update(values.tobytes())
+        h.update(g.sites.available.tobytes())
+        h.update(g.bound.tobytes())
+        h.update(g.price.tobytes())
+        h.update(json.dumps(g.sites.owner).encode())
     return h.hexdigest()
 
 
@@ -38,7 +47,7 @@ def configuration(solver):
         policy=asdict(solver.policy),
         groups=[asdict(k) for k in solver.enzyme.groups],
         groups_unit="chain copies and turnovers per active site per second (PDC per assembled core)",
-        schema=1,
+        schema=2,
         projection_sha256=projection(solver),
     )
 
@@ -48,7 +57,7 @@ def open_solver(configuration):
     groups = [Group(**r) for r in configuration["groups"]]
     solver = Supply(Catalog(groups), Policy(**configuration["policy"]))
     if (
-        configuration["schema"] != 1
+        configuration["schema"] != 2
         or configuration["network"] != solver.net.meta["revision"]
         or configuration["source_sha256"] != solver.net.meta["sha256"]
         or configuration["projection_sha256"] != projection(solver)
@@ -103,20 +112,23 @@ def budgets(solver, d, r):
     For a free solute, resources include concurrent formation. NADPH
     has no stored component. Rows with no current use remain identifiable.
     """
-    lin = solver.constraints(d)
+    lin = solver.constraints(d, r.genome)
     x = solver.decision(d, r)
     sources, sinks, initial = solver.draws(d, lin)
     used = np.r_[lin.cost @ x, sinks @ x]
     offered = np.r_[lin.limit, initial + sources @ x]
-    names = (*solver.names, *("free " + a for a in LIMITED))
+    names = (*lin.names, *("free " + a for a in LIMITED))
     if len(set(names)) != len(names):
         raise ValueError("Ambiguous resource name")
     gross = solver.enzyme.usage @ r.paths
+    if r.genome is not None:
+        gross += r.genome.shared @ r.paths[TASKS]
     # One rapidly cycling GTP pair per ribosomal elongation. This
     # capacity appears only here and in the NME row, not as a new charge.
     gross[solver.enzyme.i["NME"]] += 2 * r.made.sum()
     return {
         name: dict(
+            units="fmol site seconds/cell/h" if "[ENSG" in name else "fmol/cell/h",
             cost=float(use),
             available=float(cap),
             path_turnovers=float(gross[i]) if i < len(gross) else None,
@@ -136,6 +148,7 @@ def budget_rows(fixtures):
                 case=name,
                 time_h=sample["inputs"]["time_h"],
                 resource=k,
+                units=row["units"],
                 cost_fmol_h=row["cost"],
                 available_fmol_h=row["available"],
                 unused_fmol_h=row["available"] - row["cost"],
@@ -149,6 +162,10 @@ def budget_rows(fixtures):
 
 def fixture(solver, d, plan, r):
     n = solver.net
+    extra = r.genome.reactions(r.paths[TASKS]) if r.genome is not None else {}
+    signed = n.signed_reactions(r.paths)
+    for rid, flux in extra.items():
+        signed[rid] = signed.get(rid, 0.0) + flux
     inputs = asdict(d)
     inputs["pools"] = mapping(AA, d.pools)
     inputs["target"] = mapping(AA, d.target)
@@ -212,10 +229,12 @@ def fixture(solver, d, plan, r):
             requested_limits=r.requested_limits,
             asct_factor=r.exchange_factor,
             paths=mapping(NAMES, r.paths),
-            signed_reactions=n.signed_reactions(r.paths),
+            signed_reactions=signed,
+            whole_network_contribution=extra,
+            whole_network_O2=n.aux_o2 @ r.paths,
             amide=r.amide,
             gross_amide_donation=r.amide + r.paths[J["GLUL_Q"]],
-            ammonia_production=d.gls + d.deamination,
+            ammonia_production=d.gls + d.deamination - r.paths[J["whole_bath_NH3"]],
             glutamine_synthesis=r.paths[J["GLUL_Q"]],
             assigned_nonprotein_ATP=r.fuel_draw,
             residual_ATP=r.fixed_atp,

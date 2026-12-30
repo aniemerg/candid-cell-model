@@ -11,6 +11,8 @@ intermediates internal to a path are assumed to be at steady state.
 # LAT1 glutamine exchange in HeLa is supported by Nicklin et al.,
 # doi:10.1016/j.cell.2008.11.044. Alternatives are selected from the
 # reconstruction, not evidence that each is a large HeLa uptake route.
+from .genome_input import INTERFACE
+
 LAT = dict(M=5488, W=5489, F=5490, Y=5491, L=5493, V=5496, I=5499)
 # Additional signed alternatives in the reconstruction. Assigning net
 # alanine, asparagine or proline exchange to this carrier in HeLa is
@@ -176,6 +178,7 @@ PATHS = {
     **PENTOSE,
     **PAIRS,
     **CHARGING,
+    **INTERFACE,
     **HOST,
 }
 # One PPA1 pool hydrolyzes cytosolic PPi, including at aminoacylation.

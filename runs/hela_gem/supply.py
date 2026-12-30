@@ -14,6 +14,7 @@ from scipy.optimize import OptimizeWarning, linprog
 
 from .charging import Charging
 from .exchange import ASCT2
+from .genome import Genome, Quota
 from .material import (
     BIRTH,
     EXCHANGE,
@@ -44,6 +45,8 @@ from .network import (
     REUSE,
     RNA_STORE,
     STORES,
+    TASKS,
+    TRANSFERS,
     J,
     network,
 )
@@ -76,6 +79,7 @@ class Constraints:
     production: Production
     store_change: np.ndarray
     maximum: np.ndarray
+    names: tuple
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,7 @@ class Plan:
     forecast: np.ndarray  # interval-start feasibility diagnostic
     paths: np.ndarray
     ranges: dict
+    genome: Quota | None = None
 
 
 @dataclass(frozen=True)
@@ -112,6 +117,7 @@ class Result:
     gln_in: float
     amide: float
     glutamate_other: float
+    genome: Quota | None = None
 
 
 def solve(c, a, b, bounds):
@@ -119,7 +125,9 @@ def solve(c, a, b, bounds):
     # SciPy option. All other warnings and LP failures remain visible.
     with warnings.catch_warnings():
         warnings.filterwarnings(
-            "ignore", message="Unrecognized options detected: .*threads.*", category=OptimizeWarning
+            "ignore",
+            message="Unrecognized options detected: .*threads.*",
+            category=OptimizeWarning,
         )
         r = linprog(
             c,
@@ -204,6 +212,7 @@ class Supply:
     def __init__(self, enzymes, policy=Policy()):
         self.enzyme = e = enzymes
         self.policy = policy
+        self.genome = Genome(e, policy) if policy.genome else None
         # The host's fast Gln and Glu exchange and GLS can drain more
         # than a full pool per 15 min after Gln withdrawal. Do not count
         # that transient drain as an instantaneous absence of substrate.
@@ -211,6 +220,7 @@ class Supply:
         self.release_h = np.full(len(AA), policy.buffer_h)
         self.release_h[[Q, E]] = min(0.05, policy.buffer_h)
         self.net = n = network()
+        self.gross_paths = np.abs(n.paths)
         self.asct = ASCT2(n)
         self.charging = Charging(e, policy)
         self.carrier_columns, self.carriers, self.km = [], [], []
@@ -241,7 +251,7 @@ class Supply:
         self.snat2 = np.zeros(len(NAMES))
         self.snat2[[J["SNAT_H"], J["SNAT_F"]]] = 1.0
         self.dhodh = n.row("ubiquinol[m]").copy()
-        self.respiratory = self.dhodh + n.extra_nadh
+        self.respiratory = self.dhodh + n.extra_nadh + 2 * n.aux_o2
         # Each five electron pairs from PDH + citrate shuttling displace
         # one host pyruvate oxidation. Reuse the released enzyme slots
         # only on this same route. Leave small DHODH savings unassigned.
@@ -319,7 +329,8 @@ class Supply:
         # symmetric native bounds here. Limit gross directional throughput
         # by the smaller magnitude. The same machinery is shared across jobs.
         native = np.min(
-            np.where(n.paths < 0, -low[:, None], np.where(n.paths > 0, high[:, None], np.inf)), axis=1
+            np.where(n.paths < 0, -low[:, None], np.where(n.paths > 0, high[:, None], np.inf)),
+            axis=1,
         )
         self.group_bound = np.array(
             [min(native[n.id.index(rid)] for rid in g.reactions) for g in e.groups]
@@ -377,11 +388,19 @@ class Supply:
         b[J["nonox_R5"]] = (share / 3) * ribose
         b[J["ox_R5"]] = (1 - share) * ribose
 
-    def constraints(self, d: Boundary):
+    def constraints(self, d: Boundary, genome=None):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
         gsh_exit = max(0.0, d.stocks[GSH]) * p.gsh_efflux_h
         process, maximum = req.conversion(d.stocks, d.stock_target, p.restore_h, gsh_exit)
         b = process.paths
+        if genome is not None:
+            # The full LP routes a *unit*. Only actual protein, PC and
+            # births purchase those units. Shared budgets apply below.
+            b[TASKS[0], PROTEIN] = req.cyt_aa.sum()
+            b[TASKS[1], BIRTH] = req.membrane
+            b[TASKS[1], REPAIR] = req.repair
+            b[TASKS[2], BIRTH] = req.growth
+            b[TRANSFERS] = genome.transfer @ b[TASKS]
         # Supply two acyl chains per PC, even for repair. Renewal can
         # import both, expansion requires the selected local fraction.
         # A thinning extracellular FA bath forces additional synthesis.
@@ -490,6 +509,8 @@ class Supply:
             sat[k] = max(0.0, c[k] - inside) / (self.km[k] + c[k] + inside)
         self.charging.limit(caps, free, d)
         enzyme_cost = self.site_debit @ b
+        if genome is not None:
+            enzyme_cost += genome.shared @ b[TASKS]
         # Two elongation GTP turnovers per residue, regenerated through
         # NME at the expense of the two ALREADY charged host ATP-to-ADP
         # equivalents. No extra energy debit or GTP sink. An assumed
@@ -524,17 +545,18 @@ class Supply:
         # The host would otherwise oxidize this same reducing power.
         # Constrain gross demand by the consequent *decrease* in available
         # ATP. Only the adapter books this decrease in ATP production.
-        charge = (self.charge + 0.5 * d.atp_per_o2 * n.shuttle_use) @ b
+        charge = (self.charge + d.atp_per_o2 * (0.5 * n.shuttle_use + n.aux_o2)) @ b
         charge[PROTEIN] += 4 * req.aa.sum()
         budget = max(
-            0.0, d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt - d.basal_matrix - req.retirement_cost
+            0.0,
+            d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt - d.basal_matrix - req.retirement_cost,
         )
         # Charge proline production to the matrix explicitly.
         cost = np.vstack(
             (
                 enzyme_cost,
                 snat_row,
-                self.imports @ b,
+                np.maximum(0.0, self.imports @ b),
                 self.carbon @ b,
                 self.q_import @ b,
                 charge,
@@ -547,7 +569,8 @@ class Supply:
         # The host's pre-existing SNAT uptake has first claim on the
         # available medium Gln. Never use simultaneous export as a source.
         remaining_q = max(
-            0.0, d.gln_mm * d.volume_ml * 1.0e9 / (d.cells * p.buffer_h) - max(0.0, d.gln_transport)
+            0.0,
+            d.gln_mm * d.volume_ml * 1.0e9 / (d.cells * p.buffer_h) - max(0.0, d.gln_transport),
         )
         cap = np.concatenate(
             (
@@ -560,8 +583,27 @@ class Supply:
                 entry,
             )
         )
+        names = self.names
+        if genome is not None:
+            blocked = TASKS[genome.feasible == 0.0]
+            cost = np.vstack((cost, genome.extra @ b[TASKS], b[blocked]))
+            cap = np.r_[cap, genome.limits(d), np.zeros(len(blocked))]
+            names = (
+                *names,
+                *genome.names,
+                *("infeasible " + NAMES[k] for k in blocked),
+            )
         return Constraints(
-            b, cost, cap, change, base, self.price, process, n.stores @ b - process.use, maximum
+            b,
+            cost,
+            cap,
+            change,
+            base,
+            self.price,
+            process,
+            n.stores @ b - process.use,
+            maximum,
+            names,
         )
 
     def plan(self, d: Boundary, *, ranges=False):
@@ -570,6 +612,9 @@ class Supply:
         Prefer preserving growth if the maximum is degenerate.
         """
         lin = self.constraints(d)
+        genome = self.genome.solve(d, lin) if self.genome is not None else None
+        if genome is not None:
+            lin = self.constraints(d, genome)
         n = self.net
         stock = np.maximum(0.0, d.pools)
         # Frozen rates are an instantaneous estimate only, a poor predictor
@@ -577,7 +622,12 @@ class Supply:
         available = np.maximum(0.0, lin.base + accessible(stock) / d.interval_h)
         a = np.vstack((lin.cost, -lin.change, -lin.store_change, -n.nadph @ lin.B))
         b = np.concatenate(
-            (lin.limit, available, accessible(np.maximum(0.0, d.stocks)) / d.interval_h, [0.0])
+            (
+                lin.limit,
+                available,
+                accessible(np.maximum(0.0, d.stocks)) / d.interval_h,
+                [0.0],
+            )
         )
         bounds = [(0.0, None)] * NA + [(0.0, 1.0)] * (JOBS.stop - NA)
         bounds += [(0.0, v) for v in lin.maximum]
@@ -600,7 +650,8 @@ class Supply:
         # Slacks permit a depleting bath. Once refill and clients are fixed,
         # minimize the stated routing objective.
         refill = np.r_[
-            lin.base + (stock - d.target) / self.policy.restore_h, -lin.production.restoration
+            lin.base + (stock - d.target) / self.policy.restore_h,
+            -lin.production.restoration,
         ]
         deficit = -np.vstack((lin.change, lin.store_change))
         deficit[:, BIRTH] += d.request.growth * np.r_[stock, d.stock_target]
@@ -610,9 +661,12 @@ class Supply:
         # The large, fast host Q/E pools already have feedback. Never
         # displace useful production merely to avoid an initial Q/E change.
         prices[[Q, E]] = 0.01
-        plan = solve(np.r_[lin.priority, prices], expanded, rhs, bounds + [(0.0, None)] * len(refill))[
-            :NX
-        ]
+        plan = solve(
+            np.r_[lin.priority, prices],
+            expanded,
+            rhs,
+            bounds + [(0.0, None)] * len(refill),
+        )[:NX]
         shares = np.zeros(NA)
         for aa, cols in self.by_product.items():
             made = plan[cols] * n.yield_aa[cols]
@@ -625,7 +679,7 @@ class Supply:
                 if ok:
                     shares[min(ok, key=lambda j: lin.priority[j])] = 1.0
         fva = self.variability(lin, a, b, plan) if ranges else {}
-        return Plan(shares, plan[JOBS], lin.B @ plan, fva)
+        return Plan(shares, plan[JOBS], lin.B @ plan, fva, genome)
 
     def variability(self, lin, a, b, x):
         """Ranges at fixed service and gross AA arrivals. No stock cycling."""
@@ -659,7 +713,7 @@ class Supply:
         This is a separate conditional range from freezing all host inputs
         for the whole planning horizon. It contains the actual point.
         """
-        lin = self.constraints(d)
+        lin = self.constraints(d, r.genome)
         sources, sinks, initial = self.draws(d, lin)
         a = np.vstack((lin.cost, sinks - sources))
         b = np.concatenate((lin.limit, initial))
@@ -685,7 +739,7 @@ class Supply:
     def allocate(self, d: Boundary, plan: Plan):
         """Continuous material balance on the selected routes, without LP side effects."""
         n, p, req = self.net, self.policy, d.request
-        lin = self.constraints(d)
+        lin = self.constraints(d, plan.genome)
         x = np.ones(NX)
         x[SUPPLY] = lin.maximum
         # Net formation and restocking use the current living cell. A
@@ -784,12 +838,19 @@ class Supply:
         flux[J["NH3_exit"]] = max(0.0, d.gls + d.deamination - flux[J["GLUL_Q"]])
         # Expose binding limits separately from attempted intermediate cuts.
         margin = lin.limit - lin.cost @ x
-        labels = tuple(self.names[i] for i in sorted(limits) if margin[i] < 1.0e-7) + tuple(
+        labels = tuple(lin.names[i] for i in sorted(limits) if margin[i] < 1.0e-7) + tuple(
             "free " + LIMITED[i] for i in sorted(bound) if avail[i] - take[i] < 1.0e-7
         )
-        if np.any(np.abs(n.paths @ flux) > self.native + 1.0e-7):
+        gross = self.gross_paths @ flux
+        if plan.genome is not None:
+            quota = plan.genome
+            joint = quota.bounded @ flux[TASKS]
+            joint[: len(gross)] += gross
+            if np.any(joint > quota.limits_native + 1.0e-7):
+                raise ValueError("Combined gross throughput exceeds a Human-GEM bound")
+        elif np.any(gross > self.native + 1.0e-7):
             raise ValueError("Host or unassigned flux exceeds a signed Human-GEM bound")
-        cuts = tuple(self.names[i] for i in sorted(limits)) + tuple(
+        cuts = tuple(lin.names[i] for i in sorted(limits)) + tuple(
             "free " + LIMITED[i] for i in sorted(bound)
         )
         diverted = n.shuttle_use @ flux
@@ -814,8 +875,9 @@ class Supply:
             float(self.charge @ flux),
             d.basal_cyt + d.basal_matrix,
             diverted,
-            0.5 * diverted * d.atp_per_o2,
+            (0.5 * diverted + n.aux_o2 @ flux) * d.atp_per_o2,
             q_in,
             amide,
             glu_other,
+            plan.genome,
         )

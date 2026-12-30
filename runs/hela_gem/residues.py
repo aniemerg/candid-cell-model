@@ -62,7 +62,9 @@ def members():
         elif re.fullmatch(r"RP[LS](?:P)?\d+[A-Z]?", gene):
             name = RIBOSOME
         else:
-            name = "slow" if loss < 0.75 * typical else "fast" if loss > 1.5 * typical else "typical"
+            name = (
+                "slow" if loss < 0.75 * typical else "fast" if loss > 1.5 * typical else "typical"
+            )
         if a in counts and counts[a].sum() != lengths[a]:
             raise ValueError(f"Residue length mismatch for {a}")
         result.append(
@@ -131,6 +133,24 @@ class Composition:
         # matched mitochondrial compositions and their own turnover weights.
         self.mt = ratios[MITO]
         self.budget = program.length * program.budget_h / MOLECULES_PER_FMOL
+        # Turiák et al. 2019, doi:10.1038/s41598-019-51428-x, S2.
+        # In each cohort allocate present synthesis over the same
+        # accession weights used for amino-acid composition. The 67
+        # observed Asn sites give candidates, not fractional occupancies.
+        sites = {
+            r["accession"]: int(r["sites"]) for r in _read(DATA / "genome_data/glycans/sites.csv")
+        }
+        detected = np.zeros_like(self.budget)
+        assigned = np.zeros_like(self.budget)
+        for m in members():
+            if m.cohort != MITO:
+                i = program.names.index(m.cohort)
+                weight = m.copies * (BASE_GROWTH + m.loss_h)
+                detected[i] += weight * sites.get(m.accession, 0)
+                assigned[i] += weight * m.length
+        self.sites = self.budget * np.divide(
+            detected, assigned, out=np.zeros_like(detected), where=assigned > 0.0
+        )
         self.turnover = program.length * program.chains * program.intrinsic / MOLECULES_PER_FMOL
         self.mt_count = program.mt_residues / MOLECULES_PER_FMOL
         self.mt_loss = program.mt.intrinsic

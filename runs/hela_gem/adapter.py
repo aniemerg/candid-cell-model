@@ -112,7 +112,9 @@ class Feed:
     reference: np.ndarray
 
     def bath(self, state, layout, net, ml):
-        return self.concentration - net.external @ (state[layout.paths] - self.reference) / (1e6 * ml)
+        return self.concentration - net.external @ (state[layout.paths] - self.reference) / (
+            1e6 * ml
+        )
 
 
 @dataclass(frozen=True)
@@ -465,6 +467,16 @@ class Adapter:
             oxygen_used=H * f.oxygen,
             shuttle_nadh=H * m.shuttle,
             atp_per_o2=f.mitochondrial_atp / f.oxygen if f.oxygen > 0.0 else 0.0,
+            owner_scale={
+                **dict(
+                    zip(
+                        b.names,
+                        (np.maximum(0.0, phase[2] * inputs.activity) * b.c.size_scale).tolist(),
+                        strict=True,
+                    )
+                ),
+                "mitochondrial_translation": float(max(0.0, mt) * b.c.size_scale),
+            },
         )
 
     def prepare(self, t, x, interval, condition, feed, *, ranges=False):
