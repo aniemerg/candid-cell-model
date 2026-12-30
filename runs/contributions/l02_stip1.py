@@ -63,3 +63,10 @@ parts: tuple[Component, ...] = (
 # Compare cortisol capture and CDK4 release at fixed DNAJC7. Count
 # two HSP90AA1 per scaffold and loaded, two HSPA8 and ADP per loaded.
 start: dict[Stock, Quantity] = {hop: 0 * U, scaffold: 0 * U, loaded: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_stip1 = measured_lifetime("STIP1", hop)
+parts = life_stip1.renew(parts)
+start.update(life_stip1.start)

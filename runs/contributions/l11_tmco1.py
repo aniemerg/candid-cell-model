@@ -47,3 +47,10 @@ supply = synthesis(free, 0 * U / T, source="Optional load-sensitive pool.")
 loss = degradation(free, 0.02 / T, source="Borrow SERCA2b 50 T mean residence for free chains.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {free: 0 * U, pore: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_tmco1 = measured_lifetime("TMCO1", free)
+parts = life_tmco1.renew(parts)
+start.update(life_tmco1.start)

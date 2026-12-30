@@ -49,3 +49,10 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.05 / T, source="Assume 20 T lifetime over multiple cap exchanges."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_twf1 = measured_lifetime("TWF1", factor)
+parts = life_twf1.renew(parts)
+start.update(life_twf1.start)

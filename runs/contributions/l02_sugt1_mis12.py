@@ -130,3 +130,10 @@ parts: tuple[Component, ...] = (
 # Tagged, proteasome and peptide equivalents keep one DSN1 and one
 # ubiquitin package. Occupied slots count in proteasome capacity.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_sugt1 = measured_lifetime("SUGT1", sgt1)
+parts = life_sugt1.renew(parts)
+start.update(life_sugt1.start)
