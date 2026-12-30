@@ -139,6 +139,10 @@ class Parameters:
     # h^-1 for correction of over-accumulation is not specified. Instead
     # use smooth inhibitory feedback with unit basal multiplier.
     hk_product_ratio: float = 2.0
+    # One = original FBP feedback. Zero removes this assumed response.
+    pfk_product_feedback: float = 1.0
+    # 0 original, 1 uses the effective PFK-P shape described below.
+    pfkp_response: float = 0.0
     lower_saturation: float = 3.0
     # Relative pyruvate mobility is uncertain. Borrow binding constants
     # only. Assign 0.35 of the lactate turnover per occupied carrier.
@@ -165,10 +169,52 @@ class Parameters:
                     self.redox_buffer,
                 )
             )
-            or max(self.surface_fraction, self.ldh_site_fraction) > 1.0
+            or max(self.surface_fraction, self.ldh_site_fraction, self.pfkp_response) > 1.0
             or min(self.shuttle_capacity, self.lower_saturation) <= 1.0
         ):
             raise ValueError("Check fractions, saturations and required concentrations")
+
+
+def effector(adp, amp):
+    """Relative PFK-P activation by adenylates, concentrations in mM.
+
+    Recombinant human enzyme, TEA pH 7.4, 10 mM MgCl2, 25 C incubation.
+    DOI 10.1042/BCJ20200656 Table 3. F6P specificity increased by 129%
+    with 0.6 mM ADP and 162% with 1.2 mM AMP in separate assays.
+    Use a common saturating form through those two single-agent ratios.
+    The common site and high-dose plateaus are hypotheses.
+    """
+    d, a = adp / 0.6, amp / 1.2
+    return 1.0 + (2 * 1.29 * d + 2 * 1.62 * a) / (1.0 + d + a)
+
+
+def pfkp(v, atp, adp, amp, reference, vc):
+    """Shape from recombinant PFK-P, amplitude from the fed carbon budget.
+
+    Table 2, same source. ATP and F6P K0.5 in mM, Hill coefficients
+    from separate titrations. Apply the measured cooperativity to
+    hexose phosphate at the *effective fed* half-saturation. Imposing
+    the 1.333 mM F6P half-point in the absence of cellular effectors
+    on a whole-cell feed pool would imply enormous unobserved reserve.
+    High ATP inhibition, fructose 2,6-bisphosphate and citrate are not
+    separately identifiable here. Effective reference absorbs isoforms.
+    """
+    t = max(0.0, atp) / vc
+
+    def saturation(a):
+        return a**0.76 / (0.2756**0.76 + a**0.76)
+
+    activation = effector(adp / vc, amp / vc) / effector(
+        reference.cyt_adp / vc, reference.cyt_amp / vc
+    )
+    return (
+        2.0
+        * v**2.18
+        / (1.0 + v**2.18)
+        * saturation(t)
+        / saturation(reference.cyt_atp / vc)
+        * activation
+    )
 
 
 def ldh_rate(pyr, lac, h, oxidized, k, tetramer_sites, constants):
@@ -406,8 +452,17 @@ class Model:
         vc = params.cell_pl * (1.0 - params.matrix_volume_fraction)
         a_atp = en._bounded_activity(atp, params.atp_half_mM * vc, self.base.initial.cyt_atp)
         a_adp = en._bounded_activity(adp, params.adp_half_mM * vc, self.base.initial.cyt_adp)
+        feedback = p.pfk_product_feedback
+        drive = 2.0 * v / (1.0 + v) * a_atp
+        if p.pfkp_response:
+            alternative = pfkp(v, atp, adp, max(0.0, e.cyt_amp), self.base.initial, vc)
+            drive += p.pfkp_response * (alternative - drive)
         pfk = (
-            self.pfk_ref * relative[I["PFKP"]] * 2.0 * v / (1.0 + v) * a_atp * 2.0 / (1.0 + primed)
+            self.pfk_ref
+            * relative[I["PFKP"]]
+            * drive
+            * (1.0 + feedback)
+            / (1.0 + feedback * primed)
         )
         # A defined adjustment to measured store, no infinite reservoir.
         # PYGL activation follows reduced free intracellular glucose.

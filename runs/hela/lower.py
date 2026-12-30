@@ -194,3 +194,27 @@ class Model:
 def derivative(stock, f, growth):
     """Additional states in fmol/cell, derivatives per hour."""
     return 3600.0 * np.array((f.gap - f.pgk, f.pgk - f.pk)) - growth * stock
+
+
+def storage_response(cfg, *, effectors=False):
+    """Use a finite PGK pool with upstream intermediate storage.
+
+    Retrospective Jin et al. 2020, doi:10.1074/jbc.RA119.012312.
+    At 8 mM glucose Table 1 siPGK1/NC, removing the previously assumed
+    FBP feedback and using 1/10 of HeLa lysate PGK activity gave a lower
+    pool-ratio error without an additional penalty for net flux. This
+    fraction is not measured. Using the recombinant Kms instead shifts the
+    estimate substantially. AMP/ADP regulation is a separate sensitivity,
+    since it made little difference to this particular comparison.
+    """
+    from dataclasses import replace
+
+    if cfg.metabolism is None:
+        raise ValueError("Upstream storage requires glycolysis")
+    return replace(
+        cfg,
+        metabolism=replace(
+            cfg.metabolism, pfk_product_feedback=0.0, pfkp_response=float(effectors)
+        ),
+        lower_path=replace(cfg.lower_path or Parameters(), pgk_fraction=0.10),
+    )

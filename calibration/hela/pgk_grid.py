@@ -55,10 +55,10 @@ def series(name, cfg):
     return c, data
 
 
-def grid(dest=DEST):
+def grid(dest=DEST, alternatives=scenarios):
     fit, skipped, allpoints = [], [], []
     obs = observed()
-    for name, base, cfg in scenarios():
+    for name, base, cfg in alternatives():
         try:
             cell, data = series(name, cfg)
         except (RuntimeError, ValueError) as e:
@@ -112,7 +112,7 @@ def grid(dest=DEST):
             role="Jin Table 1 and Fig 8A development after release. 8 mM glucose at 6 h. "
             "Explore one PGK1-effective fraction. Report inferred GAPDH as fraction of lysate. "
             "Changing this fraction also re-solves reference BPG and GAPDH drive.",
-            grid=list(FRACTIONS),
+            grid=list(FRACTIONS) if alternatives is scenarios else "see pfk_response.py",
             failed=skipped,
             relative_pair="Exploratory average of two absolute log2 errors. One for Fig 8A glucose "
             "and lactate relative rates, one for Table 1 FBP, GAP and DHAP ratios. Never an independent score.",

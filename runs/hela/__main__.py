@@ -150,6 +150,16 @@ def arguments(argv):
         type=positive,
         help="Slow growth as cell number approaches this multiple of the inoculum",
     )
+    p.add_argument(
+        "--storage-response",
+        action="store_true",
+        help="Revised PGK capacity and upstream storage (implies --lower)",
+    )
+    p.add_argument(
+        "--pfk-effectors",
+        action="store_true",
+        help="Apply the human PFKP substrate and nucleotide response",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -233,6 +243,10 @@ def setup(a):
         cfg = replace(cfg, growth_limit=crowding.Limit(carrying_ratio=a.carrying_ratio))
     if a.lower:
         cfg = replace(cfg, lower_path=lower.Parameters())
+    if a.storage_response:
+        cfg = lower.storage_response(cfg, effectors=a.pfk_effectors)
+    elif a.pfk_effectors:
+        cfg = replace(cfg, metabolism=replace(cfg.metabolism, pfkp_response=1.0))
     if pulse:
         cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
     if a.q_export is not None:
