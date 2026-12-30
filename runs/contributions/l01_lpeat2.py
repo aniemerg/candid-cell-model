@@ -43,3 +43,11 @@ supply = synthesis(active, 0.02 * U / T, source="Assume unit steady supply of ac
 loss = degradation(active, 0.02 / T, source="Borrow illustrative 50 T DEGS2 lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, lyso: 0 * U, product: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=lyso).named("bl_l01_lpeat2_lyso_access"),
+)
