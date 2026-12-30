@@ -1,15 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 64" width="720" height="64" role="img" aria-label="8,117 of 20,414 human proteins, 40%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 192" width="740" height="192" role="img" aria-label="Protein coverage 8,557 of 20,414 (41.9%). Human-GEM contains 12,677 reactions. Other human networks span roughly 13,000–23,000 entries. The HeLa simulations used 662 of 12,677 (5.2%).">
   <style>
-    text { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328 }
-    .rest { fill: #d7dce1 }
-    .done { fill: #1f883d }
-    @media (prefers-color-scheme: dark) { text { fill: #e6edf3 } .rest { fill: #3a424c } .done { fill: #3fb950 } }
+    text { font: 600 16px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328 }
+    .track { fill: #e4e8ed }
+    .protein { fill: #1f883d }
+    .network { fill: #0969da }
+    .active { fill: #8250df }
+    .band { fill: #d2e8ff }
+    .note { font-size: 13px; fill: #053c7c }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3 }
+      .track { fill: #30363d }
+      .protein { fill: #3fb950 }
+      .network { fill: #58a6ff }
+      .active { fill: #bc8cff }
+      .band { fill: #153a60 }
+      .note { fill: #c6e5ff }
+    }
   </style>
-  <text x="0" y="18">8,117 of 20,414 human proteins have a place in the model</text>
-  <text x="720" y="18" text-anchor="end">40%</text>
-  <clipPath id="round"><rect y="32" width="720" height="22" rx="11"/></clipPath>
-  <g clip-path="url(#round)">
-    <rect class="rest" y="32" width="720" height="22"/>
-    <rect class="done" y="32" width="286" height="22"/>
+  <g transform="translate(0 0)">
+    <text y="17">Human proteins represented</text>
+    <text x="740" y="17" text-anchor="end">8,557 of 20,414   ·   41.9%</text>
+    <rect class="track" y="28" width="740" height="20" rx="6"/>
+    <rect class="protein" y="28" width="310" height="20" rx="6"/>
+  </g>
+  <g transform="translate(0 70)">
+    <text y="17">Human-GEM network size</text>
+    <text x="740" y="17" text-anchor="end">12,677 reactions</text>
+    <rect class="track" y="28" width="740" height="20" rx="6"/>
+    <rect class="network" y="28" width="408" height="20" rx="6"/>
+  </g>
+  <rect class="band" x="418" y="98" width="322" height="20" rx="6"/>
+  <text class="note" x="579" y="113" text-anchor="middle">Published models ≈13k–23k</text>
+  <g transform="translate(0 140)">
+    <text y="17">Active reactions in the HeLa simulations</text>
+    <text x="740" y="17" text-anchor="end">662 of 12,677   ·   5.2%</text>
+    <rect class="track" y="28" width="740" height="20" rx="6"/>
+    <rect class="active" y="28" width="39" height="20" rx="6"/>
   </g>
 </svg>

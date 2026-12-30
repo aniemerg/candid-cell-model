@@ -47,14 +47,33 @@ These are complete on their own. They use the same components as the full cell.
 
 ## The whole cell
 
-`uv run python -m runs.shared_cell` assembles every contribution and runs the result. **It does not work at present**, because some proteins are defined by more than one file. An earlier state of the model did assemble, and completed one step of 0.01 T with some rates undefined. The whole cell has never been run for longer than that. While the project is accumulating biology, this is [expected](../AGENTS.md).
+The [saved catalogue run](../calibration/hela/unified/inventory/donor_run.json) advanced 11,207 contribution files for 0.12 T in illustrative units. The [unified HeLa run](../calibration/hela/unified/README.md) and the [Human-GEM supply study](../calibration/hela/human_gem/README.md) use physical time in separate configurations.
 
 ## The progress count
 
-A protein counts when a stock is named for its gene and the same file gives the gene symbol in capitals or the UniProt accession. The total is the reviewed human proteins in UniProtKB, about one for each protein-coding gene. Recompute it with:
+### Human proteins represented
+
+The denominator is the [20,414 reviewed human entries in UniProtKB 2026_04](../data/human_proteins.tsv), roughly one per protein-coding gene. Isoforms and modifications do not increase this count. We take the union of two sets of accessions.
+
+- A contribution counts a protein when a stock is named for its gene and the file also mentions the capitalized gene symbol or accession. This heuristic can miss aliases or mistake a reused symbol for a protein. The tracked amount count is the number of distinct starting stock keys in these files.
+- [Human-GEM mappings](../calibration/hela/human_gem/genome_data/genes/README.md) associate 1,952 genes with HeLa protein amounts, including one symbol-based proxy. Many amounts change with a shared protein group. The other 907 genes share an assumed budget and add no accessions through this mapping.
+
+The merged checkpoint has 8,117 contribution accessions and 1,952 mapped accessions, with 1,512 in both sets. That gives 8,557 distinct proteins. Representation alone says little about activity or predictive accuracy.
+
+### Metabolic network size
+
+The blue bar counts [Human-GEM v2.2.0 reaction IDs](../calibration/hela/human_gem/results/matched/full_reactions.csv) once each, including transport and exchange. The pale band spans the rounded sizes of two published human reconstructions. [Human1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7331181/) reported 13,417 reaction entries. [EHMN 2026](https://www.mdpi.com/2218-1989/16/4/236) reported 22,642. Compartment-specific steps, lipid variants and exchange conventions affect those totals.
+
+The band gives an order of magnitude for a human metabolic network. Its endpoints are examples, so we cannot infer the percentage of all human chemistry captured or the number of reactions missing in HeLa.
+
+### Activity in the saved simulations
+
+The denominator is all 12,677 Human-GEM reaction IDs in the [matched study](../calibration/hela/human_gem/results/matched/full_coverage.json). An ID counts once if total gross throughput exceeded 0.000001 pmol in at least one 24-hour arm with leucine supplied, withdrawn or restored. The union contains 662 IDs. A zero can reflect the medium, a model constraint or an alternative route. This percentage describes simulation activity under those conditions.
+
+### Refresh the graphic
+
+The generator reads the contribution files, mapped stocks and saved activity summary. It does not rerun the experiments.
 
 ```bash
 uv run python scripts/protein_progress.py --write
 ```
-
-It measures coverage only. A protein counts the same whether its file has a detailed mechanism or a single assumed rate. The count misses proteins held under the name of a complex, a family or an alias. It can also include a protein whose symbol means something else in that file. It leaves out modified forms, isoforms, RNA, lipids and metabolites, although the model holds many of these.
