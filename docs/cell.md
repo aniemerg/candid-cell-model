@@ -2,6 +2,8 @@
 
 [Back to the README](../README.md)
 
+[Follow a protein from its message to a shared reaction](protein-supply.md)
+
 ## How it is organised
 
 The model is one cell with a shared inventory. A **stock** is an amount of something in one compartment, such as `lysosome.active_glb1`. A **component** is a rule that reads some stocks and changes others. Two mechanisms affect each other when they use the same stock.
