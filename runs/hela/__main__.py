@@ -186,6 +186,11 @@ def arguments(argv):
         action="store_true",
         help="Apply the human PFKP substrate and nucleotide response",
     )
+    p.add_argument(
+        "--gln-calibration-mm",
+        type=positive,
+        help="Reference bath mM for net glutamine uptake. Historical 2, Wako stock 4.",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -219,6 +224,7 @@ def arguments(argv):
         or a.glutamine_mm is not None
         or a.feedback is not None
         or a.gls_capacity is not None
+        or a.gln_calibration_mm is not None
     )
     if a.list_targets:
         print("Extra targets with --fuel:", " ".join(fuel.NEW))
@@ -269,7 +275,10 @@ def setup(a):
         cfg = replace(
             cfg,
             fuel=fuel.Parameters(
-                capacity=a.gls_capacity or "extract", finite=a.batch, feedback=a.feedback or 0.0
+                capacity=a.gls_capacity or "extract",
+                finite=a.batch,
+                feedback=a.feedback or 0.0,
+                uptake_reference_mM=a.gln_calibration_mm or 2.0,
             ),
         )
     if a.responsive:

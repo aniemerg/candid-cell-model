@@ -72,6 +72,12 @@ class Parameters:
     maintenance: float = 0.25
     # Sensitivity to product inhibition using an assay IC50, not a Ki.
     product_inhibition: bool = False
+    # The original scenario assigned Liu net consumption to the 2 mM
+    # Street medium. Wako 041-29775 used by Liu contains 584 mg/L or
+    # ~4 mM glutamine. Set this separately from the simulated bath.
+    # Nominal formulation, ignoring serum dilution, degradation and change
+    # during the sampling interval. See data/exchange/README.md.
+    uptake_reference_mM: float = 2.0
 
     def __post_init__(self):
         if self.capacity not in ("extract", "gac", "kga", "high"):
@@ -85,7 +91,7 @@ class Parameters:
         if (
             max(self.full_fraction, self.oxygen_preference, self.maintenance, self.effective_gls)
             > 1
-            or self.accumulation_limit <= GLN / 2
+            or self.accumulation_limit * self.uptake_reference_mM <= GLN
         ):
             raise ValueError("Invalid fraction or insufficient assumed accumulation ratio")
 
@@ -177,7 +183,7 @@ class Model:
         self.transport = (
             p.uptake_scale
             * UPTAKE
-            / net_transport(2.0, GLN, p.accumulation_limit, self.ref[self.t])
+            / net_transport(p.uptake_reference_mM, GLN, p.accumulation_limit, self.ref[self.t])
         )
         self.vol_m = energy.parameters.cell_pl * energy.parameters.matrix_volume_fraction
         self.vol_c = program.c.cytosol_pl
