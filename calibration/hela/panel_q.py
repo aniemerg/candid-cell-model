@@ -301,3 +301,55 @@ def add(book):
                     arm="all",
                     endpoint=endpoint,
                 )
+
+    g = book.group(
+        Q, "Langgut · Fig. 2", url, "q_rescue/metrics", "q_activity q_rescue q_rescue_release"
+    )
+    for key, description, endpoint, protocol in (
+        ("s3_tpa", "TPA-induced change in modified tRNA", "TPA", "caption"),
+        ("s3_stimuli", "All four changes from q alone", "delta", "caption"),
+        ("s3_occupancy", "Modified tRNA in all five arms", "occupancy", "caption"),
+        ("s3_methods", "TPA contrast under Methods timing", "TPA", "methods"),
+    ):
+        g.pair(
+            key,
+            description,
+            TRANSFER if key == "s3_tpa" else LIMIT,
+            "fraction",
+            "model",
+            "unchanged",
+            "fresh",
+            "Fig. 1 supplied active fractions. The TPA direction was known. All stimuli get the same fresh-medium activity. "
+            "The caption gives 150 nM for 8 h. Methods give 300 nM for 24 h. The discrepancy changes the prediction substantially.",
+            endpoint=endpoint,
+            protocol=protocol,
+            rival="complete",
+            labels=("No restoration", "Fresh activity", "Full activity"),
+        )
+    g = book.group(
+        Q, "Langgut · Fig. 1", url, "q_rescue/activity_metrics", "q_activity q_rescue_release"
+    )
+    for key, title, endpoint, unit in (
+        ("s3_gate_free", "Free q after delayed addition at 7% O₂", "q_whole_nM", "nM"),
+        (
+            "s3_gate_bound",
+            "tRNA modification after delayed addition at 7% O₂",
+            "Q_fraction",
+            "fraction",
+        ),
+    ):
+        g.pair(
+            key,
+            title,
+            DEVELOPMENT,
+            unit,
+            "scenario",
+            "intact",
+            "low_activity",
+            "Fit only the 24 h modified fraction. Reduced TGT activity misses the high free-q pool. Removing SLC35F2 still allows residual transport and tRNA exchange.",
+            endpoint=endpoint,
+            oxygen=7,
+            arm="b",
+            rival="carrier_off",
+            labels=("Unregulated", "Activity fit", "Carrier off"),
+        )

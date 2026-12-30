@@ -1,0 +1,6 @@
+condition,oxygen_pct,caption_q_nM,caption_exposure_h,estimate_percent,sem_percent,digitization_halfwidth_pp,pixel_center_x,pixel_bar_top_y,pixel_sem_cap_y
+q,7,150,8,5,5,2,586.5,366.75,353.75
+PDGF,7,150,8,6,2,2,603.5,363.5,359.25
+EGF,7,150,8,30,6,2,619.5,302.75,287.75
+both,7,150,8,47,7,2,636.5,258.75,241.25
+TPA,7,150,8,55,3,2,653.5,238.75,230.0
