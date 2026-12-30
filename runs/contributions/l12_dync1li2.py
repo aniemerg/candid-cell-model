@@ -24,6 +24,7 @@ contact with pericentrin, is not modeled. A nucleotide on LIC2 is not
 tracked, unlike the GDP of l12_dync1li1.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dynactin import dynein
 from runs.contributions.l12_dync1h1 import MotorAssembly, heavy, partners
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
 # 55.9 h, and 86.7 and 89.4 h) are whole-cell totals, mostly assembled.
 # As in l12_dync1h1 they set no free subunit amount in U or rate in T.
 start: dict[Stock, Quantity] = {lic2: 0 * U, half2: 0 * U}
+
+
+# DYNC1LI2 (UniProt O43237, GO:0045504) supplies the cytosol pool read by LicTwoAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DYNC1LI2", lic2, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

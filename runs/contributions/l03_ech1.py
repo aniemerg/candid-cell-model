@@ -6,6 +6,7 @@ Assume that a distal 8Z bond on C14 is retained. The existing
 linoleate and n6_auxiliary routes supply the 3E,5Z,8Z ester.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions import l03_acads as ref
 from runs.contributions.l03_cis8_split import keto
@@ -38,6 +39,16 @@ hydroxy = cell.stock(matrix, "hydroxy_3s_cis_8_c14_coa", U)
 # hepatocyte half-life (250.323 and 249.525 h) at 10 min/T
 # as a proxy. The matrix share of total ECH1 is unknown.
 loss = 0.693147 / (249.924 * 6 * T)
+# ECH1 forms a 6-chain enzyme. Mature ECH1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ech1_assembly = homomer(
+    "ECH1", matrix, active, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q13011 (ECH1), RHEA:45240, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     EchOneShift(enzyme=active, direct=shifted, shifted=triene),
     Access(pool=triene).named("ech1_c14_access"),
@@ -47,7 +58,7 @@ parts: tuple[Component, ...] = (
     Access(pool=two).named("eci1_c14_cis8_access"),
     LongHydroxyTransfer(enzyme=sites, enoyl=two, hydroxy=hydroxy, keto=keto,
                         nad=ref.nad, nadh=ref.nadh).named("hadha_c14_cis8"),
-    synthesis(active, loss * (1 * U), source="Balance normalized active matrix sites."),
+    synthesis(ech1_assembly.chain, loss * (1 * U), source="Balance normalized active matrix sites."),
     degradation(active, loss, source="Hepatocyte proxy for ECH1 loss."),
 )
 # At fixed linoleate, compare ECH1 availability. Each completion
@@ -56,3 +67,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, triene: 0 * U, three: 0 * U, two: 0 * U, hydroxy: 0 * U,
 }
+parts = (*parts, *ech1_assembly.parts)
+start.update(ech1_assembly.start)

@@ -25,6 +25,8 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_fbp2 import f6p
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs import expression_sources
+from runs.oligomerization import homomer
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -47,6 +49,11 @@ class HexosamineSupply(Component):
     feedback: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GNPNAT1 Q96EK6, human apparent Km 26 uM for acetyl-coenzyme A, PMID 18601654.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_gnpnat1_acyl = parameter(0.26 * U, within=(1e-8, 100000))
     aminate = cycle(
         rate=turnover * amidase * fructose / (0.08 * U + fructose)
         * gln / (1.1 * U + gln) * (0.057 * U / (0.057 * U + feedback)),
@@ -60,7 +67,8 @@ class HexosamineSupply(Component):
         publish_extent=True,
     )
     acetylate = cycle(
-        rate=transfer * transferase * acyl * amino,
+        rate=(transfer * transferase * acyl * amino)
+                 * apparent_gnpnat1_acyl / (apparent_gnpnat1_acyl + acyl),
         per_cycle=[move(1, acyl, coa), move(1, amino, product)],
         publish_extent=True,
     )
@@ -74,9 +82,24 @@ reaction = HexosamineSupply(
     amidase=gfpt1, transferase=gnpnat1, fructose=f6p, gln=glutamine, glu=glutamate,
     amino=glcn6, acyl=acetyl, coa=coa, product=phosphate, feedback=donor,
 )
+# Human GFPT2, UniProtKB O94808, RHEA:13237.
+# PMID 33303629 reports a recombinant human GFAT2 tetramer in solution.
+# Keep the original delivery route and mature start. Count one competent
+# site per assembled chain. Assembly order and all rate scales are assumed.
+gfpt2_assembly = homomer(
+    "GFPT2", cytosol, gfpt2, ((1, 1, 2), (2, 2, 4)), particles=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="PMID 33303629 reports a recombinant human GFAT2 tetramer in solution. Precursor turnover is assumed.",
+)
+expression_birth = expression_sources.supply(
+    "GFPT2", gfpt2_assembly.chain, 0 * U / T,
+    source='Optional GFPT2 pulse for isoform comparison.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=glcn6).named("glcn6p_access"),
-    synthesis(gfpt2, 0 * U / T, source="Optional GFPT2 pulse for isoform comparison."),
+    *expression_birth.parts,
     degradation(gfpt2, 0.1 / T, source="Assume the same lifetime as GFPT1."),
     *(p for e in (gfpt1, gnpnat1) for p in (
         synthesis(e, 0.1 * U / T, source="Assume 1 U active supply as for PGM3."),
@@ -84,3 +107,6 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {gfpt1: 1 * U, gfpt2: 0 * U, gnpnat1: 1 * U}
+start.update(expression_birth.start)
+parts = (*parts, *gfpt2_assembly.parts)
+start.update(gfpt2_assembly.start)

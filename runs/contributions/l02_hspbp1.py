@@ -7,6 +7,7 @@ Compare export and VCP occupancy at fixed STUB1 and DNAJA inputs.
 Count one HSPA8 and CFTR per exchange state, ADP already released.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_dnaja2 import waiting, client, hspa8, atp_c, adp_c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow free BAG2 lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, protected: 0 * U}
+
+
+# HSPBP1 (UniProt Q9NZL4, GO:0140313) supplies the cytosol pool read by ProtectedExchange.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "HSPBP1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

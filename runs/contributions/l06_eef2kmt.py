@@ -4,6 +4,7 @@ as competent translocases. Count eEF2 across both free and occupied pairs.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions import l06_eef2 as e, l06_queuine as q, translation as tr
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
@@ -45,3 +46,14 @@ loss = degradation(active, 0.05 / T, source="Assume enzyme lifetime 20 T.")
 retire = degradation(modified, 0.05 / T, source="Match free unmarked eEF2 loss.")
 parts: tuple[Component, ...] = (transfer, step, supply, loss, retire)
 start: dict[Stock, Quantity] = {active: 0 * U, modified: 0 * U, bound: 0 * U}
+
+
+# EEF2KMT (UniProt Q96G04, RHEA:54192) supplies the cytosol pool read by FactorMethylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EEF2KMT", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

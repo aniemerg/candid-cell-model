@@ -72,3 +72,11 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assume 20 T residence of mature sites."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, local: 0 * U, matrix_utp: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=matrix_utp).named("bl_l08_pync1_matrix_utp_access"),
+)

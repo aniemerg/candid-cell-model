@@ -49,3 +49,10 @@ loss = degradation(active, 0.05 / T, source="Assume 20 T mean lifetime, five pul
 parts: tuple[Component, ...] = (route, supply, loss)
 # One synthetic NAD equivalent per reference acyl pulse.
 start: dict[Stock, Quantity] = {active: 1 * U, hydroxy: 0 * U, keto: 0 * U, nad: 1 * U, nadh: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_hsd17b4 = measured_lifetime("HSD17B4", active)
+parts = life_hsd17b4.renew(parts)
+start.update(life_hsd17b4.start)

@@ -12,6 +12,7 @@ Both enzymes together can cut a given committed RNA only once.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l04_dcp2 import Decapping, body, cap
 from runs.contributions.l04_smg1 import committed
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -31,3 +32,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional cytosolic NUDT17 pulse."),
     pt.degradation(active, 0.1 / T, source="Borrow DCP2 illustrative 10 T lifetime."),
 )
+
+
+# NUDT17 (UniProt P0C025, RHEA:67484) supplies the cytosol pool read by Nudt17Decapping.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NUDT17", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -34,3 +34,10 @@ parts: tuple[Component, ...] = (
     degradation(alpha, 0.05 / T, source="Borrow 20 T unpaired alpha11 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_itga1 = measured_lifetime("ITGA1", alpha)
+parts = life_itga1.renew(parts)
+start.update(life_itga1.start)

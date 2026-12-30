@@ -6,6 +6,7 @@ eL18 loading with fixed imported uL3. Bound uL3 counts once until
 transfer, after which GRWD1 returns without consuming another chain.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_rpl3 import imported, remainder, bare, reaction
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free RPL3 illustrative 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
+
+
+# GRWD1 (UniProt Q9BQ67, GO:0003682) supplies the nucleus pool read by GrwdHandoff.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GRWD1", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

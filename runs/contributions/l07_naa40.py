@@ -12,6 +12,7 @@ is then unresolved, with no inferred effect on K20 methylation. Count
 one new K20 position per deposited chain, independent of acetylation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l01_naa80 import coa, donor
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_prdm2 import k20
@@ -53,3 +54,21 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.05 / T, source="Borrow NAA80 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, modified: 0 * U}
+
+
+# Human NAA40 (UniProtKB Q86UY6, GO:0005829 cytosol, IDA) supplies H4Arrival.
+# NAA40 occurs in cytoplasm and nucleus. Consider its cytoplasmic N-terminal acetyltransferase
+# activity on newly made histone H4 before deposition. PMID 21935442 and 25732826.
+# Supply one acetyltransferase site. Histone H4 and acetyl-CoA are consumed by the original
+# route. Assume one cytosolic maturation delay before use.
+# Human Protein Atlas hepatocytes, ENSG00000110583, 7.7 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 237/400 T from the UniProt chain length. Select NAA40 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "NAA40", enzyme, location="cytosol", route="fold",
+    resident=True, residues=237, ncpm=7.7, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

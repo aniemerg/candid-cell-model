@@ -7,6 +7,8 @@ Water, protons and retained PLP and FAD are implicit.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l07_shmt2 import glycine, thf, methylene
@@ -78,3 +80,31 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, amt: 1 * U, dld: 1 * U, oxidized: 1 * U, loaded: 0 * U, dithiol: 0 * U,
 }
+
+
+# AMT (UniProt P48728, RHEA:16945) supplies the matrix pool read by GlycineCleavage.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AMT", amt, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# Human GLDC, UniProtKB 2026_04 P23378. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB P23378, RHEA:24304, inferred by similarity.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+gldc_assembly, expression_birth_gldc = assemble_supply(
+    parts, "GLDC", active, matrix, ((1, 1, 2),),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=1 / U, loss=0.025 / T,
+    source="GLDC precursor loss is illustrative. UniProtKB P23378 supports the assembly.",
+)
+parts = expression_birth_gldc.parts
+start.update(expression_birth_gldc.start)

@@ -17,6 +17,7 @@ ratio for this Sin3A paralog relative to the synthetic NuRD rate.
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs import protein_turnover as pt
 from runs.contributions.l07_auts2 import Auts2Recruitment
+from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
 
@@ -45,6 +46,7 @@ start: dict[Stock, Quantity] = {complex_free: 1 * U, eligible: 0 * U, bound: 0 *
 docking = Sin3aRetention(available=complex_free, complex_site=eligible, recruited=bound)
 eraser = Sin3aErasure(active=bound, marked=acetylated, vacant=unmarked)
 parts: tuple[Component, ...] = (
+    Access(pool=complex_free).named("sin3a_fam60a_access"),
     docking, eraser,
     pt.synthesis(complex_free, 0.05 * U / T, source="Assume nuclear assembly offsets basal loss."),
     pt.degradation(complex_free, 0.05 / T, source="Assume free lifetime 20 T. Bound sets protected."),

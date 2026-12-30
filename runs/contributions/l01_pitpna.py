@@ -58,6 +58,6 @@ transport = LipidPocket(free=free, donor_pi=er_pi, donor_pc=er_pc, bound_pi=boun
 # MTTP in l11_mttp and now apoB-100 lipidation in l08b_mttp_apob100 -- and
 # had no policy at all, so it is split here too, with its declaration.
 parts: tuple[Component, ...] = (transport, Access(pool=er_pi).named("er_pi_access"),
-                                Access(pool=er_pc).named("er_pc_access"))
+                                Access(pool=er_pc, ceiling=3 / T).named("er_pc_access"))
 # Assume a stable half-unit carrier cohort during redistribution.
 start: dict[Stock, Quantity] = {free: 0.5 * U, bound_pi: 0 * U, bound_pc: 0 * U, er_pi: 0 * U, er_pc: 0 * U}

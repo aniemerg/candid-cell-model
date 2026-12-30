@@ -6,7 +6,7 @@ stays occupied from recruitment through delivery, independent of catalysis.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l05_ggtase import ggpp, ppi
 from runs.contributions.l08_mcc import gdp
@@ -36,8 +36,7 @@ class EscortDelivery(Component):
     binding = parameter(1 / (U * T), nonnegative=True)
     transfer = parameter(0.5 / (U * U * T), nonnegative=True)
     docking = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(donor, capacity=ceiling * donor, grant=proportional)
+    # donor shares the allocation published by l05_ggtase.
     capture = cycle(
         rate=binding * client * escort,
         per_cycle=[spend(1, client), spend(1, escort), form(1, held)],

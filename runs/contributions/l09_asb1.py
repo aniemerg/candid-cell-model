@@ -7,6 +7,7 @@ Track one precursor through held, tagged, busy and retired or
 intermediate, bridge and contact states. Matrix indexes IMS here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_gfer import oxidized, reduced
 from runs.contributions.l03_mib import bridge
 from runs.contributions.l09_erad import Delivery
@@ -69,3 +70,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Borrow SOCS7 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*states, intermediate)}
+
+
+# ASB1 (UniProt Q9Y576, GO:0061630) supplies the cytosol pool read by ElonginExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ASB1", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

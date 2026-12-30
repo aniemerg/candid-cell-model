@@ -33,6 +33,7 @@ and its midpoint are assumed. This decay is new in this cell and sets
 the lifetime of the subunit pool, which previously had none. Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mrps10 import small
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -76,3 +77,14 @@ parts: tuple[Component, ...] = (
 # MRPS34 and compare matrix translation products against the rate of new
 # subunit assembly from MRPS10 and MRPS33.
 start: dict[Stock, Quantity] = {factor: 1 * U}
+
+
+# MRPS34 (UniProt P82930, GO:0003735) supplies the matrix pool read by SubunitStability.
+# Combine matrix entry and maturation into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MRPS34", factor, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

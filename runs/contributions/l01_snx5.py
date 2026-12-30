@@ -39,3 +39,11 @@ parts: tuple[Component, ...] = (
                     pi=route.phosphate_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (five, unit, carrier, traveling)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=five).named("bl_l01_snx5_five_access"),
+)

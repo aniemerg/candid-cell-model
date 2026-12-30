@@ -7,6 +7,7 @@ l11_ubap1 cargo transfer to ESCRT-II. Count one of each input
 through committed trio, tetramer and bound complexes.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_vps28 import a
 from runs.contributions.l12_tgfb1i1 import InhibitorBinding
@@ -35,3 +36,14 @@ parts: tuple[Component, ...] = (
       for s in (vps37a, ubap1)),
 )
 start: dict[Stock, Quantity] = {vps37a: 0 * U, ubap1: 0 * U}
+
+
+# UBAP1 (UniProt Q9NZ09, GO:0043130) supplies the cytosol pool read by Vps37Selection.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBAP1", ubap1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

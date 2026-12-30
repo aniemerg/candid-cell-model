@@ -90,3 +90,10 @@ for catalyst in (core, *bridged.values()):
             "erase_" + catalyst.key.replace(".", "_")
         ),
     )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gatad2a = measured_lifetime("GATAD2A", gatad2a)
+parts = life_gatad2a.renew(parts)
+start.update(life_gatad2a.start)

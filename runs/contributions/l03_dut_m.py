@@ -39,3 +39,11 @@ parts: tuple[Component, ...] = (
 # PPi and a dUMP competing for NT5M. Subsequent NT5M and PPA2
 # hydrolysis together return three free phosphates per deoxyuridine.
 start: dict[Stock, Quantity] = {active: 0.1 * U, dutp: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=dutp).named("bl_l03_dut_m_dutp_access"),
+)

@@ -16,6 +16,7 @@ available to the Pol II loading step.
 
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac, protein_turnover as pt
+from runs import expression_sources
 from runs.acetylation import Deacetylation
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_mbd3 import NuRDTargeting, TargetedClosure, sites
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
         "chd3_erase_" + label
     ) for state, label in ((assembled, "assembled"), (localized, "localized"))),
 )
+
+
+# CHD3 (UniProt Q12873, RHEA:13065) supplies the nucleus pool read by ChdMotorBinding.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CHD3", motor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

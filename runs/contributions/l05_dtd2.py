@@ -8,6 +8,7 @@ one AMP and one PPi per attempted loading, and no nucleotide recovery
 on hydrolysis. Follow TARS1 recharging and delivery to waiting 80S.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l05_tars1 import free
@@ -16,7 +17,8 @@ from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l11_lat2 import alanine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AlanineProofreading(Component):
@@ -50,7 +52,25 @@ active = cell.stock(cytosol, "active_dtd2", U)
 error = cell.stock(cytosol, "l_ala_trna_thr", U)
 reaction = AlanineProofreading(ligase=aars, editor=active, carrier=free, amino=alanine,
                                error=error, atp=atp_c, amp=amp, ppi=ppi)
-supply = synthesis(active, 0.025 * U / T, source="Match 0.5 U TARS1 site supply.")
+# DTD2 forms a 2-chain enzyme. Mature DTD2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+dtd2_assembly = homomer(
+    "DTD2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q96FN9 (DTD2), RHEA:13953, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free DTD2 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "DTD2", dtd2_assembly.chain, 0.025 * U / T,
+    source='Match 0.5 U TARS1 site supply.',
+    route="rapid", existing_message=True,
+)
 loss = degradation(active, 0.05 / T, source="Borrow TARS1 lifetime of 20 T.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+parts: tuple[Component, ...] = (reaction, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 0.5 * U, error: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *dtd2_assembly.parts)
+start.update(dtd2_assembly.start)

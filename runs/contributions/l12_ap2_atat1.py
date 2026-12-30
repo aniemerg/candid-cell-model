@@ -37,7 +37,13 @@ class PitAcetylation(Component):
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     rate = parameter(2 / (U * U * T), nonnegative=True)
-    mark = cycle(rate=rate * catalyst * bare * donor, publish_extent=True,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ATAT1 Q5SQI0, human apparent Km 2.2 uM for acetyl-CoA, PMID 21068373, 23071314.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_atat1_donor = parameter(0.022 * U, within=(1e-8, 100000))
+    mark = cycle(rate=(rate * catalyst * bare * donor)
+                 * apparent_atat1_donor / (apparent_atat1_donor + donor), publish_extent=True,
                  per_cycle=[move(1, bare, acetylated), move(1, donor, spent)])
 
 

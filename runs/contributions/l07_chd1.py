@@ -14,6 +14,7 @@ transient exclusion of other contacts until release. No SAM spent.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_kmt2a import me1, me2
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(reader, 0 * U / T, source="Conditional nuclear CHD1 pulse."),
     pt.degradation(reader, 0.05 / T, source="Borrow CHD2 illustrative 20 T free lifetime."),
 )
+
+
+# CHD1 (UniProt O14646, RHEA:13065) supplies the nucleus pool read by Chd1Recognition.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CHD1", reader, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

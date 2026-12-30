@@ -121,6 +121,15 @@ held = cell.stock(matrix, "clpxp_bound_alas1", U)
 route = HepaticALA(enzyme=active, intermediate=intermediate, donor=ala.succinyl, amino=ala.glycine, free=ala.coa,
                    gas=ala.co2, made=ala.made, heme=product, protease=lon,
                    atp=atp_m, adp=adp_m, pi=phosphate, ring=clpx, barrel=clpp, held=held)
+# Newly supplied LONP1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_lonp1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as lonp1_location
+from runs.nuclear_inventory import cell as lonp1_inventory
+from runs.contributions.l09_turnover import Access as lonp1_access
+lonp1_unloaded = lonp1_inventory.stock(lonp1_location, "lonp1_unloaded", U)
+lonp1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     route,
     Access(pool=active).named("free_alas1_access"), Access(pool=clpp).named("clpp_access"),
@@ -133,10 +142,14 @@ parts: tuple[Component, ...] = (
     degradation(heptamer, clpp_loss, source="Hepatocyte CLPP half-life proxy above."),
     degradation(clpp, clpp_loss, source="Hepatocyte CLPP half-life proxy above."),
     synthesis(active, 0.1 * U / T, source="Basal supply only. Inducible increment in l03_alas1_promoter."),
-    synthesis(lon, 0.05 * U / T, source="Assume unit assembled matrix protease."),
-    degradation(lon, 0.05 / T, source="Assume 20 T mean lifetime."),
+    synthesis(lonp1_unloaded, 0.05 * U / T, source="Assume unit assembled matrix protease."),
+    degradation(lonp1_unloaded, lonp1_retirement, source="Assume 20 T mean lifetime."),
 )
 # At fixed substrate supply vary PPIX. Each extra ALAS1 retirement
 # removes one site. Both ALAS isoforms supply two ALA per PBG.
 start: dict[Stock, Quantity] = {intermediate: 0 * U, active: 1 * U, lon: 1 * U, clpp: 1 * U, held: 0 * U,
                                 heptamer: 1 * U}
+start[lonp1_unloaded] = 0 * U
+parts = (*parts,
+    lonp1_access(pool=lonp1_unloaded).named("bl_lonp1_unloaded_access"),
+)

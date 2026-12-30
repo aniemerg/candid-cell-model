@@ -3,6 +3,7 @@ Count one effective NPM1 unit in mixed contacts, two in self contacts.
 Only mobile NPM1 participates in rapid shuttling in this limiting case.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_nmd3 import npm1
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -42,3 +43,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Match free NPM1 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, mixed, paired)}
+
+
+# SURF6 (UniProt O75683, GO:0140693) supplies the nucleus pool read by NucleolarContacts.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SURF6", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

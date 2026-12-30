@@ -14,6 +14,7 @@ Each handoff releases GDP and phosphate. No separate cleavage assigned.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_processome import pre
 from runs.contributions.l07_sl1 import pre_rrna
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -63,3 +64,19 @@ supply = synthesis(active, 0 * U / T, source="Optional nucleolar arrival alongsi
 loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime before assembly.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, rcl1, loaded, incomplete, waiting)}
+
+
+# BMS1 (UniProt Q14692, RHEA:19669) supplies the nucleus pool read by RclRecruitment.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_bms1 = measured_lifetime("BMS1", active)
+parts = life_bms1.renew(parts)
+start.update(life_bms1.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "BMS1", life_bms1.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

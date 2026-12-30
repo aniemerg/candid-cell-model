@@ -8,6 +8,7 @@ transcriptional effects. Resolve binding only. Do not assign a global
 change to initiation. Include both complexes in the Pol II inventory.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.accessibility import free
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.nuclear_inventory import cell, nucleus
@@ -61,3 +62,19 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, taf: 0 * U, me1: 0 * U, basal: 0 * U, enriched: 0 * U,
 }
+
+
+# SETD7 (UniProt Q8WTS6, RHEA:60264) supplies the nucleus pool read by Taf10Recruitment.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_setd7 = measured_lifetime("SETD7", active)
+parts = life_setd7.renew(parts)
+start.update(life_setd7.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "SETD7", life_setd7.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

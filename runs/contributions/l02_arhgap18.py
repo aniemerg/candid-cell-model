@@ -81,3 +81,10 @@ parts: tuple[Component, ...] = (
 # Provide GEF and membrane RhoA with free ACTB. Compare growth and phosphate
 # release with varied GAP. Include signal in both RhoA and prenyl totals.
 start: dict[Stock, Quantity] = {signal: 0 * U, gef: 0 * U, gap: 1 * U, dimers: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_arhgap18 = measured_lifetime("ARHGAP18", gap)
+parts = life_arhgap18.renew(parts)
+start.update(life_arhgap18.start)

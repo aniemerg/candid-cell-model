@@ -5,6 +5,7 @@ Hydrolysis returns one GDP-bearing Rab and releases one phosphate.
 Count one filament unit per newly singly engaged fascin.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.destinations import filament
 from runs.contributions.l01_fscn1 import free, single
 from runs.contributions.l10_nak import phosphate_c
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     degradation(gef, 0.1 / T, source="Borrow DENND1A 10 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {gef: 0 * U, cortical: 0 * U}
+
+
+# DENND1C (UniProt Q8IV53, GO:0005085) supplies the cytosol pool read by CorticalRab35.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DENND1C", gef, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

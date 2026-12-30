@@ -6,6 +6,7 @@ and ubiquitin remain outside this inventory.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.nuclear_inventory import cell, h2a, h2aub, marked, nucleus, unmarked
 from runs.protein_turnover import degradation, synthesis
 
@@ -116,3 +117,19 @@ reader = CDYL2(methyl=marked, free=cdyl2_free, recruited=cdyl2_bound)
 prc1 = PRC1(methyl=marked, available=h2a, modified=h2aub)
 prdub = PRDUB(modified=h2aub, available=h2a)
 parts: tuple[Component, ...] = (kdm6a_supply, kdm6a_loss, eraser, reader, prc1, prdub)
+
+
+# O15550. Resolve supply through the existing expression switch. The
+# representative UniProt chain and current Select coding lengths differ.
+# Keep effective message entry here, with no isoform-specific Pol II time.
+# Hold the existing 4 T free lifetime fixed. Binding protects until release.
+expression_birth = expression_sources.replace_supply(
+    parts, "KDM6A", kdm6a, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+if expression_birth.entry is not None:
+    # Keep the existing synthesis-pause handle on the selected route.
+    # With explicit RNA, stopping the drive leaves already made messages
+    # and engaged ribosomes available to complete their work.
+    kdm6a_supply = expression_birth.entry

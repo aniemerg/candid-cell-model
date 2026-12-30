@@ -6,6 +6,7 @@ Free + occupied across clients + ready + impaired is conserved.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l09_spop import nuclear_slots
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Assume a 10 T lifetime matching idle release."),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, ready: 0 * U, impaired: 0 * U}
+
+
+# UBLCP1 (UniProt Q8WVY7, RHEA:20629) supplies the nucleus pool read by NuclearReassembly.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBLCP1", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

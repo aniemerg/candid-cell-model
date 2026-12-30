@@ -7,6 +7,7 @@ No stoichiometric NADPH charge for maintaining the active iron state.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_impa1 import inositol
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_maoa import oxygen
@@ -55,3 +56,14 @@ parts: tuple[Component, ...] = (route, Access(pool=inositol).named("myo_inositol
 # Add inositol and NADPH. Free acid plus reduction extent counts rings
 # cleaved. Downstream gulonate oxidation uses the separate NAD pool.
 start: dict[Stock, Quantity] = {miox: 1 * U, akr: 1 * U, acid: 0 * U}
+
+
+# AKR1A1 (UniProt P14550, RHEA:15937) supplies the cytosol pool read by InositolOxidation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AKR1A1", akr, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

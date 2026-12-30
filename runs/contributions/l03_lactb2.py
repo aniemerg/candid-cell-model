@@ -28,6 +28,7 @@ MT-CO1 message starts empty in l03_trmt61b, so the default cell is
 unchanged. Implemented, not executed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_trmt61b import co1
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -71,3 +72,14 @@ parts: tuple[Component, ...] = (
 # Illustrative: supply the message and compare new COX1, paired MITRAC
 # and m1A1472 marking with LACTB2 at zero, one and two units.
 start: dict[Stock, Quantity] = {active: 1 * U, fragments: 0 * U}
+
+
+# LACTB2 (UniProt Q53H82, GO:0004521) supplies the matrix pool read by MessageCleavage.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "LACTB2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

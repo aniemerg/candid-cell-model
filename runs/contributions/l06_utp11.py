@@ -8,7 +8,8 @@ from runs.contributions.l05_fsaf1 import captured
 from runs.contributions.l05_mpp10 import partial
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Utp11Entry(Component):
@@ -29,11 +30,22 @@ class Utp11Entry(Component):
 free = cell.stock(nucleus, "free_utp11", U)
 cluster = cell.stock(nucleus, "pre_cluster_lacking_utp11", U)
 rrp36 = cell.stock(nucleus, "precursor_before_utp11_mpp10_rrp36", U)
+# UTP11 (UniProt Q9Y3A2, GO:0032040) supplies the nucleus pool read by Utp11Entry.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "UTP11", free, 0 * U / T,
+    source='Optional UTP11 nuclear arrival.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Utp11Entry(protein=free, precursor=cluster, complete=captured).named("utp11_cluster"),
     Utp11Entry(protein=free, precursor=rrp36, complete=partial).named("utp11_rrp36"),
     Access(pool=free).named("utp11_access"),
-    synthesis(free, 0 * U / T, source="Optional UTP11 nuclear arrival."),
+    *expression_birth.parts,
     degradation(free, 0.05 / T, source="Borrow FSAF1 free lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, cluster: 0 * U, rrp36: 0 * U}
+start.update(expression_birth.start)

@@ -15,9 +15,10 @@ existing PRC2 and CREBBP allocation includes the new unmarked-site demand.
 
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
-    reads_amount, share, spend,
+    reads_amount, spend,
 )
 from runs import protein_turnover as pt
+from runs.contributions.l09_turnover import Access
 from runs.acetylation import Acetylation
 from runs.nuclear_inventory import acetylated, cell, nucleus, unmarked
 
@@ -29,8 +30,6 @@ class Auts2Recruitment(Component):
     recruited: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(available, capacity=ceiling * available, grant=proportional)
     bind = cycle(
         rate=association * available * complex_site,
         per_cycle=[spend(1, available), spend(1, complex_site), form(1, recruited)],
@@ -57,6 +56,8 @@ recruitment = Auts2Recruitment(available=p300, complex_site=auts2, recruited=bou
 writer = Auts2Acetylation(catalyst=bound, available=unmarked, product=acetylated)
 parts: tuple[Component, ...] = (
     recruitment, writer,
+    # All RORA coactivation clients use this same free p300 pool.
+    Access(pool=p300).named("ep300_free_access"),
     pt.synthesis(p300, 0.05 * U / T, source="Assume replacement balances basal loss."),
     pt.degradation(p300, 0.05 / T, source="Assume 20 T free p300 lifetime."),
 )

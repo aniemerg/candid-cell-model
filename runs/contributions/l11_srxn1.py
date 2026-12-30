@@ -6,6 +6,7 @@ pool used by TXNRD1. The first transfer alone consumes ATP. No new
 hyperoxidation during this recovery pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions.l05_catalase import prdx1
 from runs.contributions.l05_txnrd1 import reduced, oxidized
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -60,3 +61,14 @@ parts: tuple[Component, ...] = (
       for protein in (active, sulfinic, sulfenic)),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, sulfinic: 0 * U, sulfenic: 0 * U}
+
+
+# SRXN1 (UniProt Q9BYN0, RHEA:17545) supplies the cytosol pool read by SulfinicRepair.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SRXN1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

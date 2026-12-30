@@ -15,6 +15,7 @@ EID2 loss applies only after dissociation. No additional phosphorylation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_smad7_pai import dual
@@ -41,5 +42,16 @@ parts: tuple[Component, ...] = (
     pt.degradation(eid, 0.1 / T, source="Assume 10 T lifetime while free."),
     SmadExchange(outside=dual, inside=local).named("eid2_smadexchange"),
     EidCapture(reader=eid, free=local, bound=held),
-    *(RemodelerAccess(pool=s).named(f"eid2_access_{i}") for i, s in enumerate((eid, local, dual))),
+    *(RemodelerAccess(pool=s).named(f"eid2_access_{i}") for i, s in enumerate((eid, local))),
 )
+
+
+# EID2 (UniProt Q8N6I1, GO:0046332) supplies the nucleus pool read by EidCapture.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EID2", eid, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

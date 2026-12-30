@@ -99,3 +99,10 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {bhb: 0 * U, carrier: 0 * U, enzyme: 0 * U, local: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ldhb = measured_lifetime("LDHB", enzyme)
+parts = life_ldhb.renew(parts)
+start.update(life_ldhb.start)

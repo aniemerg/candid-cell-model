@@ -64,3 +64,10 @@ parts: tuple[Component, ...] = (
 # Vary myotrophin at matched CRACD and CapZIP and compare capped ends
 # with the free dimers left to each partner.
 start: dict[Stock, Quantity] = {mtpn: 0 * U, held_two: 0 * U, held_one: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_mtpn = measured_lifetime("MTPN", mtpn)
+parts = life_mtpn.renew(parts)
+start.update(life_mtpn.start)

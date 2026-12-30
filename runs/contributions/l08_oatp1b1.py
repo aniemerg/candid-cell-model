@@ -395,3 +395,14 @@ start: dict[Stock, Quantity] = {
     tdca_in: 0 * U, tdca: 0 * U, tdca_out: 0 * U,
     **{s: 0 * U for s in (surface, sinusoid, tudca, bile, bsep, gly_in, gudca, gly_out, gca_in, gca, gca_out)},
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=gcdca).named("bl_l08_oatp1b1_gcdca_access"),
+    SharedDemand(pool=gudca).named("bl_l08_oatp1b1_gudca_access"),
+    SharedDemand(pool=tdca).named("bl_l08_oatp1b1_tdca_access"),
+    SharedDemand(pool=tudca).named("bl_l08_oatp1b1_tudca_access"),
+)

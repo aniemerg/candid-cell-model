@@ -25,7 +25,8 @@ from cellmodel import (
 )
 from runs.contributions import l04_u2af as af, l10_exchange as energy
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 @function(units_of="joint")
@@ -66,7 +67,21 @@ actb = remodeling("actb_u2_remodel", af.actb_loading, actb_a)
 aldh2 = remodeling("aldh2_u2_remodel", af.aldh2_loading, aldh2_a)
 # Assume slow turnover relative to 1/T commitment release and balance
 # effective nuclear supply at the arbitrary initial active pool of 1 U.
-supply = synthesis(ddx46, 0.1 * U / T, source="Pool DDX46 synthesis, import and maturation.")
-loss = degradation(ddx46, 0.1 / T, source="Illustrative first-order DDX46 retirement.")
-parts: tuple[Component, ...] = (supply, loss, actb, aldh2)
+# DDX46 (UniProt Q7L014, RHEA:13065) supplies the nucleus pool read by Remodeling.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ddx46 = measured_lifetime("DDX46", ddx46)
+expression_birth = expression_sources.supply(
+    "DDX46", life_ddx46.arrival, life_ddx46.input(0.1 * U / T, 0.1 / T),
+    source='Pool DDX46 synthesis, import and maturation.',
+    route="nuclear", existing_message=True,
+)
+loss = life_ddx46.retire(0.1 / T, source="Illustrative first-order DDX46 retirement.")
+parts: tuple[Component, ...] = (*expression_birth.parts, loss, actb, aldh2)
 start: dict[Stock, Quantity] = {ddx46: 1 * U, actb_a: 0 * U, aldh2_a: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *life_ddx46.acquisition)
+start.update(life_ddx46.start)

@@ -21,6 +21,7 @@ from runs.contributions.l06_pat1 import ProlineCharging, ligase
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -63,9 +64,18 @@ class ValineCharging(ProlineCharging):
 
 charging = ValineCharging(ligase=vars1, free=valine, empty=product, charged=charged,
                           atp=atp_c, released=amp, phosphate=ppi)
+# DUS2 (UniProt Q9NX74, RHEA:53336) supplies the cytosol pool read by ValineReduction.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DUS2", dus2, 0.005 * U / T,
+    source='Assume balanced supply at one tenth the EPRS1 pool.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     editing, charging,
-    synthesis(dus2, 0.005 * U / T, source="Assume balanced supply at one tenth the EPRS1 pool."),
+    *expression_birth.parts,
     degradation(dus2, 0.1 / T, source="Assume 10 T active lifetime."),
     synthesis(vars1, 0.025 * U / T, source="Borrow EPRS1 arrival at 0.5 U."),
     degradation(vars1, 0.05 / T, source="Borrow EPRS1 mean lifetime of 20 T."),
@@ -73,3 +83,4 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     dus2: 0.05 * U, vars1: 0.5 * U, valine: 0 * U, substrate: 0 * U, product: 0 * U, charged: 0 * U,
 }
+start.update(expression_birth.start)

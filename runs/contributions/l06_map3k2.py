@@ -42,9 +42,18 @@ class Mekk2Relay(Component):
 
 kinase, pair, triple = (cell.stock(cytosol, name, U) for name in
                         ("active_map3k2", "mekk2_mkk7", "mekk2_mkk7_jnk"))
+# Newly supplied MAP3K2 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_map3k2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as map3k2_location
+from runs.nuclear_inventory import cell as map3k2_inventory
+from runs.contributions.l09_turnover import Access as map3k2_access
+map3k2_unloaded = map3k2_inventory.stock(map3k2_location, "map3k2_unloaded", U)
+map3k2_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
-    synthesis(kinase, 0 * U/T, source="Conditional activated MEKK2 arrival."),
-    degradation(kinase, 0.1/T, source="Assume free lifetime 10 T as for MLK3."),
+    synthesis(map3k2_unloaded, 0 * U/T, source="Conditional activated MEKK2 arrival."),
+    degradation(map3k2_unloaded, map3k2_retirement, source="Assume free lifetime 10 T as for MLK3."),
     Access(pool=kinase).named("mekk2_access"),
     Access(pool=pair).named("mekk2_mkk7_access"),
     Access(pool=triple).named("mekk2_mkk7_jnk_access"),
@@ -53,3 +62,7 @@ parts: tuple[Component, ...] = (
                activated=active, atp=atp_c, adp=adp_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (kinase, pair, triple)}
+start[map3k2_unloaded] = 0 * U
+parts = (*parts,
+    map3k2_access(pool=map3k2_unloaded).named("bl_map3k2_unloaded_access"),
+)

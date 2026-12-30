@@ -27,7 +27,8 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TemplateAccess(Component):
@@ -91,6 +92,18 @@ licensed = cell.stock(cytosol, "cdc25c_eif4e_eif4g1", U)
 scanning = cell.stock(cytosol, "cdc25c_scanning", U)
 engaged = cell.stock(cytosol, "cdc25c_ribosomes", U)
 product = cell.stock(cytosol, "cdc25c_new", U)
+# DHX29 (UniProt Q7Z478, RHEA:13065) supplies the cytosol pool read by StructuredLeader.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dhx29 = measured_lifetime("DHX29", active)
+expression_birth = expression_sources.supply(
+    "DHX29", life_dhx29.arrival, life_dhx29.input(0.1 * U / T, 0.1 / T),
+    source='Assume steady 1 U DHX29.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     TemplateAccess(pool=message).named("cdc25c_available"),
     TemplateAccess(pool=factor).named("cdc25c_eif4e_access"),
@@ -102,11 +115,14 @@ parts: tuple[Component, ...] = (
                      atp=atp_c, adp=adp_c, pi=phosphate_c),
     tr.MessageDecay(message=message, inactive=inactive).named("cdc25c_decay"),
     Completion(engaged=engaged, free=tr.free, product=product).named("cdc25c_completion"),
-    synthesis(active, 0.1 * U / T, source="Assume steady 1 U DHX29."),
-    degradation(active, 0.1 / T, source="Borrow eIF5 mean lifetime of 10 T."),
+    *expression_birth.parts,
+    life_dhx29.retire(0.1 / T, source="Borrow eIF5 mean lifetime of 10 T."),
     degradation(product, 0.1 / T, source="Assume 10 T turnover before activation."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, message: 0 * U, inactive: 0 * U, scanning: 0 * U,
     capped: 0 * U, licensed: 0 * U, engaged: 0 * U, product: 0 * U,
 }
+start.update(expression_birth.start)
+parts = (*parts, *life_dhx29.acquisition)
+start.update(life_dhx29.start)

@@ -13,6 +13,7 @@ scaffold whether free or carrying SIRT1. Initial preformed scaffold
 is distinct from this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_enosc import scaffold
 from runs.contributions.l07_stk38 import suv39h1
 from runs.contributions.l09_turnover import Access
@@ -38,3 +39,19 @@ parts: tuple[Component, ...] = (
     NmlRecruitment(nml=free, writer=suv39h1, pair=scaffold),
 )
 start: dict[Stock, Quantity] = {free: 0 * U}
+
+
+# RRP8 (UniProt O43159, GO:0005677) supplies the nucleus pool read by NmlRecruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rrp8 = measured_lifetime("RRP8", free)
+parts = life_rrp8.renew(parts)
+start.update(life_rrp8.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "RRP8", life_rrp8.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

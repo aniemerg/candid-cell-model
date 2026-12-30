@@ -5,6 +5,7 @@ protein mass to active sites in U. No exit of free stearate assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_stearoyl import c18
 from runs.contributions.l09_turnover import Access
@@ -23,3 +24,14 @@ parts: tuple[Component, ...] = (
 # Vary ACOT2 at matched C18. Each C18 diverted from VLCAD leaves
 # its entire chain in acid and returns one CoA for DLAT transfer.
 start: dict[Stock, Quantity] = {active: 0 * U, acid: 0 * U}
+
+
+# ACOT2 (UniProt P49753, RHEA:16645) supplies the matrix pool read by LongChainCompetition.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACOT2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

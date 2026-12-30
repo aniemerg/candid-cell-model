@@ -6,7 +6,7 @@ in GSH, oxoproline, free glutamate, vesicle cargo and gamma-glutamylcysteine.
 Cys-Gly retains the original cysteine and glycine, awaiting separate salvage.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l06_cth import gsh
 from runs.contributions.l08_vglut1 import glutamate
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -33,8 +33,7 @@ class GlutamylReturn(Component):
     atp: Stock = reads_amount(U)
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    allocation = share(reduced, capacity=ceiling * reduced, grant=proportional)
+    # reduced shares the allocation published by l06_cth.
     cleavage = parameter(0.5 / (U * T), nonnegative=True)
     recovery = parameter(2 / (U * U * T), nonnegative=True)
     split = cycle(

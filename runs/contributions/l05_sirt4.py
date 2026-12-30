@@ -63,10 +63,19 @@ reaction = MatrixSirtuin(
     pdc=pdc,
     nad=nad,
 )
+# Newly supplied SIRT4 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_sirt4
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as sirt4_location
+from runs.nuclear_inventory import cell as sirt4_inventory
+from runs.contributions.l09_turnover import Access as sirt4_access
+sirt4_unloaded = sirt4_inventory.stock(sirt4_location, "sirt4_unloaded", U)
+sirt4_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (reaction, *(
     process for enzyme in (enzyme,) for process in (
-        synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
-        degradation(enzyme, 0.1 / T, source="Assume slow loss with 10 T mean lifetime."),
+        synthesis(sirt4_unloaded, 0.1 * U / T, source="Assume balanced supply at 1 U active enzyme."),
+        degradation(sirt4_unloaded, sirt4_retirement, source="Assume slow loss with 10 T mean lifetime."),
     )
 ))
 start: dict[Stock, Quantity] = {
@@ -77,3 +86,8 @@ start: dict[Stock, Quantity] = {
     acceptor: 0 * U,
     modified: 0 * U,
 }
+start[sirt4_unloaded] = 0 * U
+parts = (*parts,
+    sirt4_access(pool=sirt4_unloaded).named("bl_sirt4_unloaded_access"),
+    sirt4_access(pool=enzyme).named("bl_sirt4_competent_access"),
+)

@@ -5,6 +5,7 @@ recruitment. Supply free GBF1 and follow COPI capture versus GTP loss.
 Count ternary in ARF1 totals, and both bound forms in GBF1 and RAB1B.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l11_arf1 import active, inactive
 from runs.expression_inventory import cytosol
@@ -58,3 +59,14 @@ supply = synthesis(free, 0 * U / T, source="Optional initial GBF1 pulse only.")
 loss = degradation(free, 0.1 / T, source="Assume free lifetime 10 T as for CYTH2.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {rab: 1 * U, free: 0 * U, ready: 0 * U, ternary: 0 * U}
+
+
+# GBF1 (UniProt Q92538) supplies the cytosol pool read by GolgiExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GBF1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

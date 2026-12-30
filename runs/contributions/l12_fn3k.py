@@ -46,3 +46,11 @@ loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime like NAXD.")
 parts: tuple[Component, ...] = (repair, supply, loss)
 # No added damaged cohort by default.
 start: dict[Stock, Quantity] = {active: 1 * U, damaged: 0 * U, marked: 0 * U, restored: 0 * U, fragment: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l12_fn3k_active_access"),
+)

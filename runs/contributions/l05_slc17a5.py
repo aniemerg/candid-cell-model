@@ -7,6 +7,7 @@ Neu5Ac only for a breakdown pulse. CMAS uses the EC 2.7.7.43 balance
 assumed 1 U/T transfer at unit partners. It also sees NANS-derived sugar."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l08_zinc import lysosome
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -70,3 +71,20 @@ start: dict[Stock, Quantity] = {
     lumen: 0 * U,
     cmas: 1 * U,
 }
+
+
+# Human CMAS, UniProtKB 2026_04 Q8NFW8. Combine folding and nuclear delivery into one
+# effective transit.
+# UniProtKB Q8NFW8, RHEA:80843, inferred by similarity.
+# The reported organization contains 2 groups of 2 chains.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+cmas_assembly, expression_birth = assemble_supply(
+    parts, "CMAS", cmas, nucleus, ((1, 1, 2), (2, 2, 4)),
+    route="nuclear", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="CMAS precursor loss is illustrative. UniProtKB Q8NFW8 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

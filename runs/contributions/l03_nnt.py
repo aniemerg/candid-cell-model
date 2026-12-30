@@ -4,6 +4,7 @@ The opposite direction replenishes NADH and drive. Matrix protons
 are buffered as in l10_respiration. Count sites in assembled NNT.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_p5cs import nadp, nadph
@@ -45,11 +46,23 @@ class Transhydrogenase(Component):
 
 active = cell.stock(matrix, "active_nnt_sites", U)
 route = Transhydrogenase(enzyme=active, nad=nad, nadh=nadh, nadp=nadp, nadph=nadph, drive=gradient)
+# NNT forms a 2-chain enzyme. Mature NNT counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nnt_assembly = homomer(
+    "NNT", matrix, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q13423 (NNT), RHEA:47992, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Maintain one U active inner membrane sites."),
+    synthesis(nnt_assembly.chain, 0.05 * U / T, source="Maintain one U active inner membrane sites."),
     degradation(active, 0.05 / T, source="Borrow SLC25A51 lifetime of 20 T."),
 )
 # Vary drive at fixed nucleotide totals. Net forward transfer increases
 # NADPH for P5CS at the expense of NADH available to complex I.
 start: dict[Stock, Quantity] = {active: 1 * U}
+parts = (*parts, *nnt_assembly.parts)
+start.update(nnt_assembly.start)

@@ -9,6 +9,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from cellmodel import move
+from runs import expression_sources
 from runs.contributions.l06_chkb import ethanolamine, phosphoethanolamine
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
@@ -42,3 +43,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+
+
+# ETNK1 (UniProt Q9HBU6, RHEA:13069) supplies the cytosol pool read by EthanolamineKinase.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ETNK1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

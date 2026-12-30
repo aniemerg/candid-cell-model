@@ -10,6 +10,7 @@ one nitrogen enters ammonium per elimination. No receptor response
 assumed from intracellular D-serine.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
 from runs.contributions.l06_asct1 import serine
 from runs.contributions.l09_turnover import Access
@@ -53,9 +54,22 @@ d_serine = cell.stock(cytosol, "d_serine", U)
 reaction = SerineRacemase(
     enzyme=active, left=serine, right=d_serine, keto=pyruvate, nitrogen=ammonium,
 )
+# SRR forms a 2-chain enzyme. Mature SRR counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+srr_assembly = homomer(
+    "SRR", cytosol, active, ((1, 1, 2),),
+    particles=True, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9GZT4 (SRR), RHEA:10980. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=d_serine).named("d_serine_access"),
-    synthesis(active, 0 * U / T, source="Optional pulse of preassembled holoenzyme."),
+    synthesis(srr_assembly.chain, 2 * (0 * U / T), source="Optional pulse of preassembled holoenzyme."),
     degradation(active, 0.1 / T, source="Assume 10 T lifetime, ten turnover periods."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, d_serine: 0 * U}
+parts = (*parts, *srr_assembly.parts)
+start.update(srr_assembly.start)

@@ -17,6 +17,7 @@ read this machinery elsewhere: NFU1 and LIAS, NDUFS7 and NDUFS8,
 aconitase through FDX2, and the early reduction route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mettl17 import factor
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -128,3 +129,36 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, machinery: 1 * U, iron: 4 * U, cys: 4 * U, ala: 0 * U, small: 0 * U, apo: 0 * U,
     isca1: 0.3684 * U, isca2: 0.3684 * U, iba57: 0.3684 * U,
 }
+
+
+# IBA57 (UniProt Q5T440, GO:1990229) supplies the matrix pool read by MaturationComplex.
+# Combine matrix entry and maturation into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "IBA57", iba57, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# ISCA1 (UniProt Q9BUE6, GO:0051537) supplies the matrix pool read by MaturationComplex.
+# Combine matrix entry and maturation into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_isca1 = expression_sources.replace_supply(
+    parts, "ISCA1", isca1, route="matrix", existing_message=True,
+)
+parts = expression_birth_isca1.parts
+start.update(expression_birth_isca1.start)
+
+
+# ISCA2 (UniProt Q86U28, GO:0005506) supplies the matrix pool read by MaturationComplex.
+# Combine matrix entry and maturation into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_isca2 = expression_sources.replace_supply(
+    parts, "ISCA2", isca2, route="matrix", existing_message=True,
+)
+parts = expression_birth_isca2.parts
+start.update(expression_birth_isca2.start)

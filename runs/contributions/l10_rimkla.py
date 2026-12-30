@@ -18,7 +18,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_aspa import naa
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NeuralLigation(Component):
@@ -52,11 +53,36 @@ class NeuralLigation(Component):
 
 active = cell.stock(cytosol, "active_rimkla", U)
 inside = cell.stock(cytosol, "naag", U)
+# Newly supplied RIMKLA must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_rimkla
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as rimkla_location
+from runs.nuclear_inventory import cell as rimkla_inventory
+from runs.contributions.l09_turnover import Access as rimkla_access
+rimkla_unloaded = rimkla_inventory.stock(rimkla_location, "rimkla_unloaded", U)
+rimkla_retirement = 0.1 / T
+
+# RIMKLA (UniProt Q8IXN7, RHEA:40035) supplies the cytosol pool read by NeuralLigation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "RIMKLA", rimkla_unloaded, 0 * U / T,
+    source='Optional neuronal RIMKLA cohort.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     NeuralLigation(enzyme=active, acetylated=naa, amino=glutamate, atp=atp_c, adp=adp_c,
                    pi=phosphate_c, internal=inside, external=peptide, signal=calcium),
     Access(pool=naa).named("cytosolic_naa_access"),
-    synthesis(active, 0 * U / T, source="Optional neuronal RIMKLA cohort."),
-    degradation(active, 0.1 / T, source="Borrow ASPA mean lifetime 10 T."),
+    *expression_birth.parts,
+    degradation(rimkla_unloaded, rimkla_retirement, source="Borrow ASPA mean lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, inside: 0 * U}
+start.update(expression_birth.start)
+start[rimkla_unloaded] = 0 * U
+parts = (*parts,
+    rimkla_access(pool=rimkla_unloaded).named("bl_rimkla_unloaded_access"),
+    rimkla_access(pool=active).named("bl_rimkla_competent_access"),
+)

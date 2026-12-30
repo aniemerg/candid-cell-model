@@ -12,6 +12,7 @@ and occupied forms through presentation and direct NDC80 loading.
 Only the chaperoned form retains NPM1. Keep T stable over this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_nmd3 import npm1
 from runs.contributions.l05_rps9 import Rps9Protection
 from runs.contributions.l07_cenph import tw
@@ -41,3 +42,14 @@ parts: tuple[Component, ...] = (
     degradation(w, 0.1 / T, source="Assume 10 T free lifetime, half the TW dwell."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# CENPW (UniProt Q5EE01, GO:0000775) supplies the nucleus pool read by TwPair.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CENPW", w, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -32,12 +32,18 @@ class TriphosphateDeamination(Component):
     maximum = parameter(1 / T, nonnegative=True)
     half = parameter(2 * U)
     turnover = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DUT P33316, human apparent Km 2.5 uM for dUTP, PMID 8631816.
+    # Assume 10 micromolar per U for dutp. Retain the original low-substrate slope.
+    apparent_dut_intermediate = parameter(0.25 * U, within=(1e-8, 100000))
     deaminate = cycle(
         rate=maximum * enzyme * substrate / (half + substrate),
         per_cycle=[move(1, substrate, intermediate), form(1, ammonium)], publish_extent=True,
     )
     hydrolyze = cycle(
-        rate=turnover * hydrolase * intermediate,
+        rate=(turnover * hydrolase * intermediate)
+                 * apparent_dut_intermediate / (apparent_dut_intermediate + intermediate),
         per_cycle=[move(1, intermediate, product), form(1, diphosphate)], publish_extent=True,
     )
 
@@ -57,3 +63,10 @@ parts: tuple[Component, ...] = (
     degradation(dut, 0.1 / T, source="Assume the same 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, dut: 1 * U, dutp: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dut = measured_lifetime("DUT", dut)
+parts = life_dut.renew(parts)
+start.update(life_dut.start)

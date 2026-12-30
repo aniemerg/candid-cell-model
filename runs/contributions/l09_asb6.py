@@ -5,6 +5,7 @@ two chains for each free or cargo-associated cluster in downstream
 branches and one per monomer, held, tagged, busy or retired unit.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_sqstm1 import receptor
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_socs2 import ElonginExchange, pair, core, Recognition, donor
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Borrow SOCS7 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# ASB6 (UniProt Q9NWX5, GO:0016567) supplies the cytosol pool read by ElonginExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ASB6", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

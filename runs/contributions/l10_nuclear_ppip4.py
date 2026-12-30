@@ -39,7 +39,6 @@ class PentakisphosphateBranch(Component):
 product = cell.stock(nucleus, "one_five_bisdiphosphoinositol_trisphosphate", U)
 parts: tuple[Component, ...] = (
     Access(pool=ip5).named("ippk_pentakisphosphate_access"),
-    Access(pool=substrate).named("dipp1_ppip4_access"),
     PentakisphosphateBranch(kinase=five, precursor=ip5, intermediate=substrate,
                             product=product, atp=atp_c, adp=adp_c),
 )

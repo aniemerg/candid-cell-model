@@ -11,6 +11,7 @@ joins l10_etf, separate from cytosolic MBOAT4 and acyl carrier protein.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_etf import octanoyl
@@ -46,10 +47,36 @@ active = cell.stock(matrix, "active_acsm4", U)
 octanoate = cell.stock(matrix, "octanoate", U)
 reaction = OctanoateActivation(active=active, acid=octanoate, acceptor=coa, atp=atp_m,
                                 product=octanoyl, amp=amp, ppi=ppi)
+# Newly supplied ACSM4 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_acsm4
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as acsm4_location
+from runs.nuclear_inventory import cell as acsm4_inventory
+from runs.contributions.l09_turnover import Access as acsm4_access
+acsm4_unloaded = acsm4_inventory.stock(acsm4_location, "acsm4_unloaded", U)
+acsm4_retirement = 0.1 / T
+
 # No extra octanoate before a defined pulse.
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(acsm4_unloaded, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(acsm4_unloaded, acsm4_retirement, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, octanoate: 0 * U}
+
+
+# ACSM4 (UniProt P0C7M7, RHEA:48340) supplies the matrix pool read by OctanoateActivation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSM4", acsm4_unloaded, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+start[acsm4_unloaded] = 0 * U
+parts = (*parts,
+    acsm4_access(pool=acsm4_unloaded).named("bl_acsm4_unloaded_access"),
+    acsm4_access(pool=active).named("bl_acsm4_competent_access"),
+)

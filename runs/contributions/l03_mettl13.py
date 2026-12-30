@@ -11,7 +11,8 @@ from runs.contributions.l09_abtb1 import client
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LysineMaturation(Component):
@@ -48,11 +49,21 @@ bare = cell.stock(cytosol, "new_eef1a1_k55", U)
 mono = cell.stock(cytosol, "new_eef1a1_k55me1", U)
 route = LysineMaturation(enzyme=active, bare=bare, mono=mono, available=client,
                          donor=sam, released=sah)
+# METTL13 (UniProt Q8N6R0, RHEA:51736) supplies the cytosol pool read by LysineMaturation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "METTL13", active, 0.05 * U / T,
+    source='Balance unit active enzyme supply.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=bare).named("k55_first_access"), Access(pool=mono).named("k55_second_access"),
-    synthesis(active, 0.05 * U / T, source="Balance unit active enzyme supply."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Assume 20 T lifetime over a short maturation pulse."),
 )
 # Compare SAM remaining for CAMKMT at matched bare input. SAH
 # produced = mono + cumulative partial + twice cumulative second.
 start: dict[Stock, Quantity] = {active: 1 * U, bare: 0 * U, mono: 0 * U}
+start.update(expression_birth.start)

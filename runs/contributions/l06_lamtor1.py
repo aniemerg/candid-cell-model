@@ -5,6 +5,7 @@ C14 and one representative C16 chain through assembly. Ligating
 C14 costs ATP to AMP and PPi. Each acyl transfer recovers one CoA.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_stearate import LongAcidActivation, ligase, coa, atp_c, amp, ppi
 from runs.contributions.l08_lamtor3 import lamtor1
 from runs.contributions.l09_turnover import Access
@@ -63,3 +64,14 @@ parts: tuple[Component, ...] = (
     degradation(nmt, 0.1 / T, source="Assume 10 T activity lifetime as for Ragulator."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# NMT1 (UniProt P30419, RHEA:15521) supplies the cytosol pool read by AnchorMaturation.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NMT1", nmt, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

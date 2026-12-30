@@ -70,7 +70,7 @@ class CytosolicPeroxideReduction(Component):
     oxidized: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
-    competition = share(reduced, capacity=limit * reduced, grant=proportional)
+    # reduced shares the allocation published by l05_txnrd1.
     access = share(peroxide, capacity=limit * peroxide, grant=proportional)
     remove = cycle(
         rate=activity * enzyme * reduced * peroxide,
@@ -106,3 +106,10 @@ start: dict[Stock, Quantity] = {
     acyl: 0 * U, enoyl: 0 * U, oxygen: 1 * U, peroxide: 0 * U, cytosolic: 0 * U,
     acox1: 1 * U, tetramer: 1 * U, prdx1: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_acox1 = measured_lifetime("ACOX1", acox1)
+parts = life_acox1.renew(parts)
+start.update(life_acox1.start)

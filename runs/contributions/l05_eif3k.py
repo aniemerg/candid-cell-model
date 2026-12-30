@@ -9,6 +9,7 @@ c, remainder and i input. Count one k through d/k/l, c recruitment,
 assembled eIF3 and scanning. Follow CDC25C starts.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_eif3c as core
 from runs.contributions.l04_rpp40 import SubunitAccess
 from runs.expression_inventory import cytosol
@@ -45,3 +46,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (k, l, d, pair)}
+
+
+# EIF3K (UniProt Q9UBQ5, GO:0003743) supplies the cytosol pool read by Eif3Pair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EIF3K", k, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -8,7 +8,7 @@ Assume water buffered, phosphate released to cytosol and no acyl selectivity.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l05_bdkrb2 import pip2
 from runs.contributions.l05_orp6 import pm_pi4p
@@ -28,8 +28,7 @@ class MembraneHydrolysis(Component):
     mono: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     activity = parameter(0.5 / (U * T), nonnegative=True)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(bis, capacity=limit * bis, grant=proportional)
+    # bis shares the allocation published by l05_bdkrb2.
     hydrolyze = cycle(
         rate=activity * enzyme * bis,
         per_cycle=[spend(1, bis), form(1, mono), form(1, pi)],

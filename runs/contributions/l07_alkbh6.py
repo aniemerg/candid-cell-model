@@ -21,7 +21,8 @@ from runs.contributions.l04_dcps import m7gmp
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CapSalvage(Component):
@@ -44,8 +45,17 @@ class CapSalvage(Component):
 
 enzyme = cell.stock(cytosol, "active_alkbh6", U)
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+# ALKBH6 (UniProt Q3KRA9, RHEA:86547) supplies the cytosol pool read by CapSalvage.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ALKBH6", enzyme, 0.1 * U / T,
+    source='Assume replacement at 1 U cytosolic enzyme.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
-    synthesis(enzyme, 0.1 * U / T, source="Assume replacement at 1 U cytosolic enzyme."),
+    *expression_birth.parts,
     degradation(enzyme, 0.1 / T, source="Borrow DcpS 10 T lifetime."),
     # Three unit demands on the cap product: NT5C3B (l04_nt5c3b),
     # the salvage below and NT5C3A (l05_nt5c3a_cap). The default is two.
@@ -53,3 +63,4 @@ parts: tuple[Component, ...] = (
     CapSalvage(enzyme=enzyme, cap=m7gmp, recovered=gmp, acceptor=keto,
                inhibitor=succinate, oxygen=oxygen, co2=gas, released=released),
 )
+start.update(expression_birth.start)

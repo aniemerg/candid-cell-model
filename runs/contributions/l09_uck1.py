@@ -10,6 +10,7 @@ a transcription-rate change from the UTP amount alone.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l02_glycan import udp
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
 )
 # Optional salvage pulse. CMPK1 can already reuse UMP from other sources.
 start: dict[Stock, Quantity] = {uck1: 1 * U, cmpk1: 1 * U, uridine: 0 * U}
+
+
+# CMPK1 (UniProt P30085, RHEA:11600) supplies the cytosol pool read by SalvageKinase.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CMPK1", cmpk1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -8,6 +8,7 @@ giving no net conversion at equal amounts in the absence of competition.
 Use a half-pool per T at unit amounts and a combined 2/T exit ceiling.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -46,7 +47,17 @@ class TyrosineTransfer(Component):
 tat = cell.stock(cytosol, "active_tat", U)
 hpp = cell.stock(cytosol, "hydroxyphenylpyruvate", U)
 transfer = TyrosineTransfer(enzyme=tat, tyr=l_tyr, keto=keto, glutamate=glutamate, hpp=hpp)
-supply = synthesis(tat, 0.1 * U / T, source="Assume steady supply at 1 U PLP-loaded TAT.")
+# TAT forms a 2-chain enzyme. Mature TAT counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+tat_assembly = homomer(
+    "TAT", cytosol, tat, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P17735 (TAT), RHEA:15093. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(tat_assembly.chain, 0.1 * U / T, source="Assume steady supply at 1 U PLP-loaded TAT.")
 loss = degradation(tat, 0.1 / T, source="Assume slow loss over a 10 T lifetime.")
 parts: tuple[Component, ...] = (
     transfer, supply, loss,
@@ -56,3 +67,5 @@ parts: tuple[Component, ...] = (
 )
 # Follow newly formed keto product.
 start: dict[Stock, Quantity] = {tat: 1 * U, hpp: 0 * U}
+parts = (*parts, *tat_assembly.parts)
+start.update(tat_assembly.start)

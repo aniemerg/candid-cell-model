@@ -7,6 +7,7 @@ and MTCL1 crosslinker unit. The bridge additionally masks two
 lattice dimers, both restored as polymer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_clasp2 import free as clasp
 from runs.contributions.l02_akap9 import docked, polymer
 from runs.contributions.l09_turnover import Access
@@ -54,3 +55,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Assumed unbound lifetime five bridge residences."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# MTCL1 (UniProt Q9Y4B5, GO:0008017) supplies the cytosol pool read by GolgiBundle.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "MTCL1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

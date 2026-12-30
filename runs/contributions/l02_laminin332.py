@@ -65,3 +65,11 @@ parts: tuple[Component, ...] = (assembly, transport, delivery, binding)
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (beta, gamma, pair, trimer, loaded, outbound, golgi, secreted, anchored)
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=gamma).named("bl_l02_laminin332_gamma_access"),
+)

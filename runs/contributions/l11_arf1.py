@@ -43,5 +43,5 @@ loss = degradation(gap, 0.1 / T, source="Assume 10 T lifetime, five times the sw
 # (l09_ap1_vamp4, l09_ap4_app), p24 carrier return (l11_p24) and the
 # coatomer-dependent ARFGAP3 of l08_arfgap3. Declare the one allocation
 # policy here, in the owner, as l11_copii does for coat capacity.
-parts: tuple[Component, ...] = (switch, supply, loss, Access(pool=active).named("golgi_arf1_gtp_access"))
+parts: tuple[Component, ...] = (switch, supply, loss, Access(pool=active, ceiling=1 / T).named("golgi_arf1_gtp_access"))
 start: dict[Stock, Quantity] = {gap: 1 * U, active: 1 * U, inactive: 0 * U}

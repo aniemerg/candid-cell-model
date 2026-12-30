@@ -91,3 +91,10 @@ start: dict[Stock, Quantity] = {
     second_c: 0 * U,
     extended: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_elac2 = measured_lifetime("ELAC2", elac2)
+parts = life_elac2.renew(parts)
+start.update(life_elac2.start)

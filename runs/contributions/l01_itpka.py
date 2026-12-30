@@ -2,7 +2,7 @@
 active neuronal ITPKA at matched PLC input. Each IP3 converted adds one
 IP4 and transfers one ATP phosphate. Retain the kinase, buffer protons.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_bdkrb2 import ip3
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l12_itpkb import ip4
@@ -29,8 +29,7 @@ class CorticalItpka(Component):
     turnover = parameter(1 / T, nonnegative=True)
     km = parameter(1.1 * U, within=(0.001, 1000))
     half = parameter(1 * U, within=(0.001, 1000))
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(substrate, capacity=ceiling * substrate, grant=proportional)
+    # substrate shares the allocation published by l05_bdkrb2.
     charge = cycle(
         rate=turnover * enzyme * substrate / (km + substrate) * atp / (half + atp),
         per_cycle=[move(1, substrate, product), move(1, atp, adp)], publish_extent=True,

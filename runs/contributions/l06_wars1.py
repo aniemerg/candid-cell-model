@@ -7,7 +7,9 @@ advance, conserve charged + ternary + empty tRNA and include released AMP in the
 adenylate balance. No Trp dependence assigned to untracked peptides.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_queuine as q, l10_exchange as energy
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.expression_inventory import cytosol
@@ -44,7 +46,17 @@ trp = cell.stock(cytosol, "tryptophan", U)
 empty = cell.stock(cytosol, "empty_trna_trp", U)
 charged = cell.stock(cytosol, "charged_trna_trp", U)
 waiting = cell.stock(cytosol, "trp_waiting_ribosomes", U)
-supply = synthesis(enzyme, 0.025 * U / T, source="Lump WARS1 production and cofactor loading.")
+# WARS1 forms a 2-chain enzyme. Mature WARS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+wars1_assembly = homomer(
+    "WARS1", cytosol, enzyme, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P23381 (WARS1), RHEA:24080, PMID 28369220. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(wars1_assembly.chain, 0.025 * U / T, source="Lump WARS1 production and cofactor loading.")
 loss = degradation(enzyme, 0.05 / T, source="Illustrative slow loss balanced initially.")
 ligase = TrpCharging(enzyme=enzyme, trp=trp, empty=empty, charged=charged,
                      atp=energy.atp_c, amp=amp, ppi=ppi)
@@ -55,3 +67,13 @@ start: dict[Stock, Quantity] = {
     enzyme: 0.5 * U, trp: 0 * U, empty: 1 * U, charged: 0 * U,
     waiting: 0 * U,
 }
+
+
+# WARS1 delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "WARS1", wars1_assembly.chain, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *wars1_assembly.parts)
+start.update(wars1_assembly.start)

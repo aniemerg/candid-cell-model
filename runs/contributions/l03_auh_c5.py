@@ -21,7 +21,13 @@ class ShortHydration(Component):
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     activity = parameter(0.01 / (U * T), nonnegative=True)
-    hydrate = flow(source=substrate, target=product, rate=activity * enzyme * substrate,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # AUH Q13825, human apparent Km 347 uM for 3-methylcrotonyl-CoA, PMID 16640564.
+    # Assume 10 micromolar per U for 3_methylcrotonyl_coa. Retain the original low-substrate slope.
+    apparent_auh_substrate = parameter(34.7 * U, within=(1e-8, 100000))
+    hydrate = flow(source=substrate, target=product, rate=(activity * enzyme * substrate)
+                 * apparent_auh_substrate / (apparent_auh_substrate + substrate),
                    publish_total=True)
 
 

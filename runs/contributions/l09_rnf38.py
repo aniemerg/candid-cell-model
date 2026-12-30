@@ -5,6 +5,7 @@ without inferring degradation or a change in transcriptional potency.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_jup import p53
 from runs.contributions.l09_btrc import PerRecognition
 from runs.contributions.l09_spop import nuclear_donor
@@ -35,3 +36,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume free 10 T lifetime, occupied ligase protected."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U, modified: 0 * U}
+
+
+# RNF38 (UniProt Q9H0F5, GO:0061630) supplies the nucleus pool read by P53Recognition.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RNF38", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

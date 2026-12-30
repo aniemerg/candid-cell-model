@@ -17,6 +17,7 @@ holds an intact motor complex. No promoter-specific repression inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.acetylation import Deacetylation
 from runs.contributions.l07_chd4_nurd import assembled
 from runs.contributions.l07_hmgn3 import NucleosomeContact
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
         pt.degradation(s, 0.05 / T, source="Borrow CDK2AP1 20 T free lifetime."),
     )),
 )
+
+
+# ZMYND8 (UniProt Q9ULU4) supplies the nucleus pool read by ZmyndContact.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZMYND8", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

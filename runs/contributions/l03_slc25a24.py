@@ -82,3 +82,11 @@ parts: tuple[Component, ...] = (
 # raises matrix adenylate inventory by one, delivering magnesium to
 # the PDPR pathway while withholding one Pi from ATP synthesis.
 start: dict[Stock, Quantity] = {active: 1 * U, apc2: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=apc2).named("bl_l03_slc25a24_apc2_access"),
+)

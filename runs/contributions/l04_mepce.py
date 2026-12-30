@@ -20,7 +20,8 @@ from runs.contributions.l07_cdk9 import active_t2b
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SevenSkAssembly(Component):
@@ -93,13 +94,23 @@ occupied = cell.stock(nucleus, "mepce_7sk_sequestered_cdk9_t2b", U)
 route = SevenSkAssembly(two=two, dimers=dimers, scaffold=scaffold,
                         larp7=larp7, capped=capped, enzyme=active, precursor=precursor, donor=sam, spent=sah,
                         core=core, kinase=active_t2b, occupied=occupied)
+# MEPCE (UniProt Q7L2J0, RHEA:58780) supplies the nucleus pool read by SevenSkAssembly.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "MEPCE", active, 0.1 * U / T,
+    source='Effective nuclear supply of active free MePCE.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
     Access(pool=core).named("hexim_core_access"),
-    synthesis(active, 0.1 * U / T, source="Effective nuclear supply of active free MePCE."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow RNMT 10 T turnover for unbound enzyme."),
 )
 start: dict[Stock, Quantity] = {larp7: 1 * U, capped: 0 * U, active: 1 * U, precursor: 0 * U, core: 0 * U, occupied: 0 * U}
 
 
 start.update({two: 0 * U, dimers: 1 * U, scaffold: 0 * U})
+start.update(expression_birth.start)

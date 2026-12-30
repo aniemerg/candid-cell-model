@@ -13,6 +13,7 @@ one service slot. Count one precharged donor package per tagged client,
 with chain recycling outside this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_spop import Tagging
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
     Process(bound=busy, free=free, products=products).named("process_prr5l"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# RFFL (UniProt Q8WZ73) supplies the cytosol pool read by RfflTransfer.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RFFL", rffl, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

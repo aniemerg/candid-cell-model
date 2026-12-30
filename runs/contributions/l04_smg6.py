@@ -31,7 +31,8 @@ from cellmodel import (
 from runs.contributions import l04_dcp2 as decay, l04_smg1 as nmd, l10_smg7 as branch
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NMDIncision(Component):
@@ -82,9 +83,19 @@ incision = NMDIncision(
     enzyme=active, substrate=branch.bound, docked=docked, dimer=branch.dimer, reader=nmd.upf1,
     upstream=upstream, downstream=decay.smg6_body,
 )
+# SMG6 (UniProt Q86US8, GO:0004521) supplies the cytosol pool read by NMDIncision.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "SMG6", active, 0.1 * U / T,
+    source='Effective cytosolic SMG6 supply.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     incision,
-    synthesis(active, 0.1 * U / T, source="Effective cytosolic SMG6 supply."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow POP2 replacement scale."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, upstream: 0 * U, docked: 0 * U}
+start.update(expression_birth.start)

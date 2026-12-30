@@ -8,7 +8,7 @@ does not establish equilibrium. Nuclear and matrix coenzymes stay separate.
 
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
-    reads_amount, share, spend,
+    reads_amount, spend,
 )
 from runs.contributions.l10_pyruvate import pyruvate
 from runs.expression_inventory import cytosol
@@ -32,8 +32,7 @@ class LDH4Exchange(Component):
     lactate: Stock = reads_amount(U)
     nad: Stock = reads_amount(U)
     nadh: Stock = reads_amount(U)
-    ceiling = parameter(3 / T, nonnegative=True)
-    sharing = share(pyr, capacity=ceiling * pyr, grant=proportional)
+    # pyr shares the allocation published by l10_pyruvate.
     activity = parameter(0.5 / (U * U * T), nonnegative=True)
     reduce = cycle(
         rate=activity * enzyme * pyr * nadh,

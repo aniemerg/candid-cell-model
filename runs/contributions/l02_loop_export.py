@@ -54,3 +54,10 @@ parts: tuple[Component, ...] = (
 # four mannoses per completed Man5 and two more after MAN2A passage.
 # MGAT1.primed now feeds both bisection and the medial enzymes.
 start: dict[Stock, Quantity] = {loaded: 0 * U, outbound: 0 * U, nine: 0 * U, eight: 0 * U, active: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_man1a1 = measured_lifetime("MAN1A1", active)
+parts = life_man1a1.renew(parts)
+start.update(life_man1a1.start)

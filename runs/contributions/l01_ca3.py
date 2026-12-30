@@ -7,7 +7,8 @@ from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l11_aqp6 import bicarbonate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class MuscleHydration(Component):
@@ -31,9 +32,20 @@ class MuscleHydration(Component):
 
 
 active = cell.stock(cytosol, "active_ca3", U)
+# CA3 (UniProt P07451, RHEA:10748) supplies the cytosol pool read by MuscleHydration.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "CA3", active, 0 * U / T,
+    source='Optional muscle-enriched CA3 cohort only.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     MuscleHydration(enzyme=active, carbon=gas, base=bicarbonate),
-    synthesis(active, 0 * U / T, source="Optional muscle-enriched CA3 cohort only."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CA2 active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

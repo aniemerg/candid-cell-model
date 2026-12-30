@@ -12,7 +12,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l09_ube2m import free, loaded
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Ubc12Editing(Component):
@@ -39,11 +40,21 @@ active = cell.stock(cytosol, "active_senp8", U)
 blocked = cell.stock(cytosol, "isopeptide_nedd8_ube2m", U)
 mature = cell.stock(cytosol, "mature_free_nedd8", U)
 route = Ubc12Editing(thioester=loaded, conjugate=blocked, enzyme=active, recovered=free, modifier=mature)
+# SENP8 (UniProt Q96LD8, GO:0019784) supplies the cytosol pool read by Ubc12Editing.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "SENP8", active, 0.1 * U / T,
+    source='Assume unit SENP8 abundance at steady state.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.1 * U / T, source="Assume unit SENP8 abundance at steady state."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow UBE2M illustrative lifetime."),
 )
 # Compare KEAP1 renewal at matched preactivated donor. Include blocked
 # in E2 totals and blocked plus mature in NEDD8 totals.
 start: dict[Stock, Quantity] = {active: 1 * U, blocked: 0 * U, mature: 0 * U}
+start.update(expression_birth.start)

@@ -61,3 +61,10 @@ parts: tuple[Component, ...] = (
 # Vary substrate with a fixed positive short-pulse exocytosis capacity
 # to compare FATP1 capture. No exocytic release in the reference case.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, head: 0 * U, capacity: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_naaa = measured_lifetime("NAAA", active)
+parts = life_naaa.renew(parts)
+start.update(life_naaa.start)

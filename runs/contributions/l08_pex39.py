@@ -10,6 +10,7 @@ stabilized complex retains one each of PEX39, PEX7 and pro-PHYH.
 Only the free PEX7-PHYH binary undergoes rapid cargo escape.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_phyh import loaded, competent
 from runs.contributions.l08_pts2 import pex5l
 from runs.contributions.l09_turnover import Access
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume five free binding intervals per lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+
+
+# PEX39 (UniProt Q5I0X4, GO:0005053) supplies the cytosol pool read by PexProtection.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PEX39", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

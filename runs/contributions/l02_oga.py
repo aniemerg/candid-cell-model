@@ -7,6 +7,7 @@ one free sugar to NAGK per hydrolyzed site, leaving UDP to the existing
 nucleotide recharge route. Water buffered. Site count is conserved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_glycan import donor, udp
 from runs.contributions.l09_hexb import sugar
 from runs.expression_inventory import cytosol
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {ogt: 1 * U, oga: 1 * U, site: 0 * U, marked: 0 * U}
+
+
+# OGA (UniProt O60502, RHEA:48876) supplies the cytosol pool read by CytosolicGlcNAc.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "OGA", oga, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

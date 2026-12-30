@@ -22,6 +22,7 @@ l03_l2hg_exchange lets the matrix product of l03_mdh2_side reach it.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions import l03_bbox1 as carbon, l07_kdm4a as k36
 from runs.contributions.l02_kdm3a import me1, me2
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -95,3 +96,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(enzyme, 0 * U / T, source="Optional active KDM4B arrival."),
     pt.degradation(enzyme, 0.25 / T, source="Borrow KDM4A 4 T effective lifetime."),
 )
+
+
+# KDM4B (UniProt O94953, RHEA:60200) supplies the nucleus pool read by DualDemethylase.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "KDM4B", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

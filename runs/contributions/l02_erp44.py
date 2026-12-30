@@ -44,3 +44,10 @@ parts: tuple[Component, ...] = (
 # Compare SERCA ATP use at matched IP3 and varying ERp44. Each
 # blocked state removes four subunits from gating and no calcium.
 start: dict[Stock, Quantity] = {free: 1 * U, blocked: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_erp44 = measured_lifetime("ERP44", free)
+parts = life_erp44.renew(parts)
+start.update(life_erp44.start)

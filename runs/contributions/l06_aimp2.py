@@ -4,6 +4,7 @@ Scaffold, occupied and phosphorylated states each retain one AIMP2 and
 one partner set. Only the latter two hold a KARS1 dimer.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_kars_mitf import scaffold
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -39,3 +40,19 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow KARS1 free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, partners: 0 * U}
+
+
+# AIMP2 (UniProt Q13155) supplies the cytosol pool read by ScaffoldSupply.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_aimp2 = measured_lifetime("AIMP2", free)
+parts = life_aimp2.renew(parts)
+start.update(life_aimp2.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "AIMP2", life_aimp2.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -63,3 +63,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     msra: 1 * U, damaged: 0 * U, repaired: 0 * U, bound: 0 * U, products: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_msra = measured_lifetime("MSRA", msra)
+parts = life_msra.renew(parts)
+start.update(life_msra.start)

@@ -55,3 +55,15 @@ supply = synthesis(enzyme, 0 * U / T, source="Optional outward PLPP2 pulse.")
 loss = degradation(enzyme, 0.05 / T, source="Borrow PLPP3 20 T surface lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {enzyme: 0 * U, pa: 0 * U, outer: 0 * U, mono: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=enzyme).named("bl_l11_plpp2_enzyme_access"),
+)
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=pa).named("bl_l11_plpp2_pa_access"),
+)

@@ -48,3 +48,10 @@ parts: tuple[Component, ...] = (route,) + tuple(
 start: dict[Stock, Quantity] = {
     hacd: 1 * U, tecr: 1 * U, hydroxy: 0 * U, enoyl: 0 * U, product: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_tecr = measured_lifetime("TECR", tecr)
+parts = life_tecr.renew(parts)
+start.update(life_tecr.start)

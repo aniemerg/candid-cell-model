@@ -33,7 +33,7 @@ class LipidSignal(Component):
     release = parameter(0.5 / T, nonnegative=True)
     exchange = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    lipids = share(ligand, capacity=ceiling * ligand, grant=proportional)
+    # The PLPP3 owner allocates extracellular S1P to binding and hydrolysis.
     complexes = share(ready, capacity=ceiling * ready, grant=proportional)
     engage = cycle(rate=binding * vacant * ligand,
                    per_cycle=[spend(1, vacant), spend(1, ligand), form(1, bound)])

@@ -7,6 +7,7 @@ support both ECI1 geometries with preference for cis-3.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.bridge_supply import assemble_supply
 from runs.contributions import l03_acads as ref
 from runs.contributions.l03_c10 import enoyl as target
 from runs.contributions.l03_long_chain import LongHydroxyTransfer, LongSplit, sites, lcad, LcadEntry
@@ -63,3 +64,19 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, c12: 0 * U, enoyl: 0 * U, hydroxy: 0 * U, keto: 0 * U,
     c10: 0 * U, diene: 0 * U, three: 0 * U,
 }
+
+
+# Human DECR1, UniProtKB 2026_04 Q16698. Use shared matrix delivery for a reviewed human
+# transit-peptide annotation. TOM, TIM23-PAM and MPP passage are assumed.
+# UniProtKB Q16698, RHEA:45912, reviewed subunit annotation, PMID 15531764.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+decr1_assembly, expression_birth = assemble_supply(
+    parts, "DECR1", active, matrix, ((1, 1, 2), (2, 2, 4)),
+    route="matrix", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="DECR1 precursor loss is illustrative. UniProtKB Q16698 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

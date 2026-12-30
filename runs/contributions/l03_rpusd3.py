@@ -15,6 +15,7 @@ from runs.contributions.l03_mrps10 import small, material
 from runs.contributions.l06_mterf4 import mature_large
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -56,11 +57,21 @@ co1 = CoxIsomerization(support=trub2, writer=writer, bare=one, other=three, read
                        lsu=mature_large, material=material, protein=mt.protein).named("psi_co1")
 co3 = CoxIsomerization(support=trub2, writer=writer, bare=three, other=one, ready=mt.co3[0], ssu=small,
                        lsu=mature_large, material=material, protein=mt.protein4).named("psi_co3")
+# RPUSD3 (UniProt Q6P087, RHEA:56644) supplies the matrix pool read by CoxIsomerization.
+# Import the chain before a separate matrix maturation step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "RPUSD3", writer, 0.05 * U / T,
+    source='Balance 1 U granule-competent activity.',
+    route="matrix_folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     co1, co3,
     synthesis(trub2, 0.05 * U / T, source="Balance 1 U active TRUB2."),
     degradation(trub2, 0.05 / T, source="Assume same 20 T lifetime as RPUSD3."),
-    synthesis(writer, 0.05 * U / T, source="Balance 1 U granule-competent activity."),
+    *expression_birth.parts,
     degradation(writer, 0.05 / T, source="Borrow FASTKD2 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {writer: 1 * U, trub2: 1 * U, one: 0 * U, three: 0 * U}
+start.update(expression_birth.start)

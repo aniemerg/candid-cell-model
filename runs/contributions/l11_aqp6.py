@@ -45,8 +45,16 @@ class Hydration(Component):
     activity = parameter(1 / (U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
     access = share(cyt, capacity=ceiling * cyt, grant=proportional)
-    hydrate = flow(source=cyt, target=bicarbonate, rate=activity * enzyme * cyt, publish_total=True)
-    reverse = flow(source=bicarbonate, target=cyt, rate=0.1 * activity * enzyme * bicarbonate)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # Apply identical attenuation to the two directions of a reversible step.
+    # CA2 P00918, human apparent Km 9.3 mM for CO(2), PMID 4994926, 7761440.
+    # Assume 1000 micromolar per U for co2. Retain the original low-substrate slope.
+    apparent_ca2_cyt = parameter(9.3 * U, within=(1e-8, 100000))
+    hydrate = flow(source=cyt, target=bicarbonate, rate=(activity * enzyme * cyt)
+                 * apparent_ca2_cyt / (apparent_ca2_cyt + cyt), publish_total=True)
+    reverse = flow(source=bicarbonate, target=cyt, rate=(0.1 * activity * enzyme * bicarbonate)
+                 * apparent_ca2_cyt / (apparent_ca2_cyt + cyt))
 
 
 channel = cell.stock(cytosol, "vesicular_aqp6", U)

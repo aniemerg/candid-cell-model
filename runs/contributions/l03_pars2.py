@@ -5,6 +5,7 @@ tracer and recycle the free proline carrier.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l03_aars2 as model
 from runs.contributions.l03_nars2 import product as acceptor
 from runs.contributions.l03_pycr2 import proline
@@ -42,3 +43,15 @@ parts: tuple[Component, ...] = (
 # At equal P5C supply compare Q reduction through PRODH. Each
 # charged tRNA or extended chain removes one proline from recycling.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 1 * U, charged: 0 * U, product: 0 * U}
+
+
+# PARS2 (UniProt Q7L3T8, RHEA:14305) supplies the matrix pool read by ProlineCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

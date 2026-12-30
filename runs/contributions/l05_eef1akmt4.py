@@ -12,6 +12,7 @@ decoding. Count K36 marks by state and both exit extents. Up to
 six SAM give six SAH on a chain completing both methylation series.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_eef1a1 import loaded
 from runs.contributions.l05_eef1akmt3 import bare as k165
 from runs.contributions.l06_wars1 import charged
@@ -53,3 +54,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow EEF1AKMT3 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, *states)}
+
+
+# EEF1AKMT4 (UniProt P0DPD7, RHEA:51736) supplies the cytosol pool read by K36Transfer.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EEF1AKMT4", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

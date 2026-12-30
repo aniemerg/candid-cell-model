@@ -58,13 +58,26 @@ pole = cell.stock(cytosol, "pole_cfap100", U)
 recruited = cell.stock(cytosol, "pole_cfap100_ttll13", U)
 tri = cell.stock(cytosol, "alpha_tubulin_branch_triglu", U)
 tetra = cell.stock(cytosol, "alpha_tubulin_branch_tetraglu", U)
+# Newly supplied TTLL13 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ttll13
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ttll13_location
+from runs.nuclear_inventory import cell as ttll13_inventory
+from runs.contributions.l09_turnover import Access as ttll13_access
+ttll13_unloaded = ttll13_inventory.stock(ttll13_location, "ttll13_unloaded", U)
+ttll13_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     Access(pool=active).named("ttll13_access"),
     PoleRecruitment(first=pole, second=active, pair=recruited),
     *(LongTailStep(enzyme=active, localized=recruited, tail=a, longer=b, glu=glutamate, atp=atp_c, adp=adp_c,
                    pi=phosphate_c).named(f"ttll13_glu_{i}")
       for i, (a, b) in enumerate(((extended, tri), (tri, tetra), (tetra, junctions)), 3)),
-    synthesis(active, 0 * U / T, source="Optional spindle-associated elongase cohort."),
-    degradation(active, 0.05 / T, source="Borrow TTLL6 lifetime."),
+    synthesis(ttll13_unloaded, 0 * U / T, source="Optional spindle-associated elongase cohort."),
+    degradation(ttll13_unloaded, ttll13_retirement, source="Borrow TTLL6 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, tri, tetra, pole, recruited)}
+start[ttll13_unloaded] = 0 * U
+parts = (*parts,
+    ttll13_access(pool=ttll13_unloaded).named("bl_ttll13_unloaded_access"),
+)

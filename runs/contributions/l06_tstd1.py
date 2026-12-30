@@ -4,6 +4,7 @@ sulfite and one carried first by enzyme then by GSH. Keep both products
 separate from matrix ETHE1. Reverse flux unresolved at high products.
 """
 from cellmodel import Component, Quantity, Stock, U, T, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_cth import gsh
 from runs.contributions.l08_sat1 import thio
 from runs.contributions.l09_turnover import Access
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow SAT1 20 T lifetime for unoccupied enzyme."),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, loaded: 0 * U, sulfite: 0 * U, gssh: 0 * U}
+
+
+# TSTD1 (UniProt Q8NFU3, RHEA:55976) supplies the cytosol pool read by ThioTransfer.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TSTD1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

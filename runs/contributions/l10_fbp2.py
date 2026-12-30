@@ -37,15 +37,25 @@ class HexosePartition(Component):
     fold = parameter(0.65 / 0.06 - 1, nonnegative=True)
     ceiling = parameter(1 / T, nonnegative=True)
     allocation = share(substrate, capacity=ceiling * substrate, grant=proportional)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # FBP2 O00757, human apparent Km 1.3 uM for fructose 1,6-bisphosphate, PMID 16213487, 17350621.
+    # Assume 1000 micromolar per U for fructose_1_6_bisphosphate. Retain the original low-substrate slope.
+    apparent_fbp2_substrate = parameter(0.0013 * U, within=(1e-8, 100000))
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ALDOA P04075, human apparent Km 52 uM for fructose 1,6-bisphosphate, PMID 14766013.
+    # Assume 1000 micromolar per U for fructose_1_6_bisphosphate. Retain the original low-substrate slope.
+    apparent_aldoa_substrate = parameter(0.052 * U, within=(1e-8, 100000))
     hydrolyze = cycle(
-        rate=hydrolysis * phosphatase * substrate / (
-            1 + inhibitor / ((0.1 * U) * (1 + fold * aldolase / (aldolase + 1 * U)))
-        ),
+        rate=(hydrolysis * phosphatase * substrate / (1 + inhibitor / (0.1 * U * (1 + fold * aldolase / (aldolase + 1 * U)))))
+                 * apparent_fbp2_substrate / (apparent_fbp2_substrate + substrate),
         per_cycle=[spend(1, substrate), form(1, hexose), form(1, phosphate)],
         publish_extent=True,
     )
     split = cycle(
-        rate=cleavage * aldolase * substrate,
+        rate=(cleavage * aldolase * substrate)
+                 * apparent_aldoa_substrate / (apparent_aldoa_substrate + substrate),
         per_cycle=[spend(1, substrate), form(1, aldehyde), form(1, ketone)],
         publish_extent=True,
     )
@@ -70,3 +80,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     fbp: 1 * U, f6p: 0 * U, gap: 0 * U, dhap: 0 * U, fbp2: 1 * U, aldoa: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_aldoa = measured_lifetime("ALDOA", aldoa)
+parts = life_aldoa.renew(parts)
+start.update(life_aldoa.start)

@@ -33,7 +33,7 @@ class GPIFirstMannose(Component):
     acylation = parameter(1 / (U * U * T), nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    lipid_access = share(lipid, capacity=ceiling * lipid, grant=proportional)
+    # l03_bbox1 allocates the palmitoyl-CoA shared with the carnitine shuttle.
     acceptor_access = share(precursor, capacity=ceiling * precursor, grant=proportional)
     mannose_access = share(dpm, capacity=ceiling * dpm, grant=proportional)
     acylate = cycle(

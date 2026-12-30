@@ -8,7 +8,7 @@ the inner membrane. Use the accessible cytosolic pools, excluding
 matrix NADPH. The returned alcohol can bind RBP1 or enter AWAT2.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l08_hsd17b13 import retinal
 from runs.contributions.l11_rbp1 import retinol
@@ -31,8 +31,7 @@ class InnerMembraneReduction(Component):
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(substrate, capacity=ceiling * substrate, grant=proportional)
+    # substrate shares the allocation published by l08_hsd17b13.
     reduce = cycle(
         rate=turnover * enzyme * substrate / (0.32 * U + substrate) * donor / (0.15 * U + donor),
         per_cycle=[move(1, substrate, product), move(1, donor, spent)], publish_extent=True,
@@ -47,3 +46,11 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow RDH14 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_rdh13_active_access"),
+)

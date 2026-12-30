@@ -8,6 +8,7 @@ The intrinsic flux ratio excludes capacity constraints from other users.
 A high malate pulse alone need not make this a net OAA source.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_slc25a1 import malate_m as malate
@@ -31,7 +32,7 @@ class MatrixMalateExchange(Component):
     reverse = parameter(0.5 / (U * U * T), nonnegative=True)
     equilibrium = parameter(0.000029, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    malate_access = share(malate, capacity=ceiling * malate, grant=proportional)
+    # malate shares the allocation published by l03_slc25a1.
     access = share(reduced, capacity=ceiling * reduced, grant=proportional)
     oxidize = cycle(rate=equilibrium * reverse * enzyme * malate * oxidized,
                     per_cycle=[spend(1, malate), spend(1, oxidized), form(1, oaa), form(1, reduced)],
@@ -50,8 +51,20 @@ exchange = MatrixMalateExchange(enzyme=active, malate=malate, oaa=oxaloacetate,
 # UniProt P40926 calls MDH2 a homodimer; dimer closure is not resolved
 # here, so one U is one working dimer as before.
 retirement = 0.693147 / (104.9555 * 6 * T)
-supply = synthesis(active, retirement * (1 * U), source="Assume balanced delivery of active matrix MDH2.")
+# MDH2 forms a 2-chain enzyme. Mature MDH2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+mdh2_assembly = homomer(
+    "MDH2", matrix, active, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P40926 (MDH2), RHEA:21432. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(mdh2_assembly.chain, retirement * (1 * U), source="Assume balanced delivery of active matrix MDH2.")
 loss = degradation(active, retirement, source="Measured hepatocyte half-life, PMID 29449567 row 2600.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
 # Matrix malate arrives by SLC25A1 exchange or OAA reduction.
 start: dict[Stock, Quantity] = {active: 1 * U}
+parts = (*parts, *mdh2_assembly.parts)
+start.update(mdh2_assembly.start)

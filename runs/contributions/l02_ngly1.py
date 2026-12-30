@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
     proportional, reads_amount, share,
 )
+from runs import expression_sources
 from runs.contributions.l02_ost import Trimming, edem, modified
 from runs.contributions.l09_erad import active as hrd1, extracted
 from runs.contributions.l09_fem1a import donor
@@ -71,3 +72,14 @@ parts: tuple[Component, ...] = (
 # Add held to motor totals. Tagged through unfolded retain one glycan.
 # Amine plus free GN2 equals deglycosylation extent before downstream use.
 start: dict[Stock, Quantity] = {active: 1 * U, **{s: 0 * U for s in states}}
+
+
+# NGLY1 (UniProt Q96IV0, GO:0000224) supplies the cytosol pool read by PeptideGlycanRelease.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NGLY1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

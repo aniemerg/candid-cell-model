@@ -5,6 +5,7 @@ pair and per newly assembled ready trimer.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l06_eif2s3 import alpha_gamma
 from runs.contributions.l10_cyclase import gtp
 from runs.contributions.l10_exchange import atp_c
@@ -71,3 +72,27 @@ parts: tuple[Component, ...] = (assembly,
     )
 ))
 start: dict[Stock, Quantity] = {chaperone: 0.0105 * U, captured: 0 * U, alpha: 0 * U, gamma: 0 * U, loaded: 0 * U}
+
+
+# CDC123 (UniProt O75794, GO:0000287) supplies the cytosol pool read by
+# TranslationFactorPair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CDC123", chaperone, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# EIF2S1 (UniProt P05198, GO:0003743) supplies the cytosol pool read by
+# TranslationFactorPair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_eif2s1 = expression_sources.replace_supply(
+    parts, "EIF2S1", alpha, route="rapid", existing_message=True,
+)
+parts = expression_birth_eif2s1.parts
+start.update(expression_birth_eif2s1.start)

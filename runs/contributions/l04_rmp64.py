@@ -10,6 +10,7 @@ available for RNase P. Include every downstream MRP state in RMP64
 totals. Only unpaired RMP64 is subject to retirement.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l04_rmp24 as next_step
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -29,3 +30,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free RMP24 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 1 * U, scaffold: 0 * U}
+
+
+# RMP64 (UniProt Q6NW34, GO:0000172) supplies the nucleus pool read by Rmp64Loading.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RMP64", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

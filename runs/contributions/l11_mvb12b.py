@@ -5,6 +5,7 @@ cargo handoff. Count one of each chain in each completed ESCRT-I.
 No direct assignment of a particular receptor to this variant.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_mvb12a import MvbAssembly, client
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_vps37c import free_b, vps28, Vps28Commitment
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# MVB12B (UniProt Q9H7P6, GO:0000813) supplies the cytosol pool read by PartnerCapture.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "MVB12B", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

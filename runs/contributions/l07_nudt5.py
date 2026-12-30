@@ -48,3 +48,11 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional mature NUDT5 dimer supply."),
     pt.degradation(active, 0.1 / T, source="Borrow ADPRM 10 T effective lifetime."),
 )
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l07_nudt5_active_access"),
+)

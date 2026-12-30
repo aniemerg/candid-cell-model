@@ -49,3 +49,10 @@ supply = synthesis(
 loss = degradation(a8, 0.1 / T, source="Assume free mature subunit lifetime 10 T.")
 parts: tuple[Component, ...] = (assembly, supply, loss)
 start: dict[Stock, Quantity] = {a8: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ndufa8 = measured_lifetime("NDUFA8", a8)
+parts = life_ndufa8.renew(parts)
+start.update(life_ndufa8.start)

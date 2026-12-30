@@ -2,13 +2,15 @@
 delivery to PGM2 at equal UCK1. Account for one uracil and one pentose
 per forward event, with exact reversal and no net phosphate creation.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l01_pnp import ribose
 from runs.contributions.l09_uck1 import uridine
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class UridineExchange(Component):
@@ -45,9 +47,28 @@ class UridineExchange(Component):
 
 active = cell.stock(cytosol, "active_upp2", U)
 uracil = cell.stock(cytosol, "uracil", U)
+# UPP2 forms a 2-chain enzyme. Mature UPP2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+upp2_assembly = homomer(
+    "UPP2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O95045 (UPP2), RHEA:24388. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free UPP2 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "UPP2", upp2_assembly.chain, 0 * U / T,
+    source='Optional kidney-enriched active UPP2 pulse.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     UridineExchange(enzyme=active, substrate=uridine, phosphate=phosphate_c, base=uracil, sugar=ribose),
-    synthesis(active, 0 * U / T, source="Optional kidney-enriched active UPP2 pulse."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow PNP 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, uracil: 0 * U}
+start.update(expression_birth.start)
+parts = (*parts, *upp2_assembly.parts)
+start.update(upp2_assembly.start)

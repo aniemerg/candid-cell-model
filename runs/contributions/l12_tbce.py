@@ -11,6 +11,7 @@ clamp retains C. Completion returns D:ARL2-GDP and one alpha-GTP,
 beta-GDP dimer for l01_tbcd exchange with two released phosphates.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l01_tbca as a, l01_tbcb as b
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -75,3 +76,14 @@ parts: tuple[Component, ...] = (
     degradation(e, 0.05 / T, source="Borrow pooled folding cofactor mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# TBCE (UniProt Q15813, GO:0051087) supplies the cytosol pool read by CofactorClamp.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TBCE", e, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

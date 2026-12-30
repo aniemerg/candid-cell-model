@@ -4,7 +4,9 @@ Count the CoA-bearing pulse across precursor, tiglyl and hydrated product.
 Each oxidation generates two ETF semiquinones in the existing convention.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_etf import oxidized, radical
 from runs.contributions.l10_hsd17b10 import echs1
 from runs.contributions.l09_turnover import Access
@@ -32,12 +34,18 @@ class BranchedOxidation(Component):
     product: Stock = reads_amount(U)
     oxidation = parameter(0.2 / (U * U * T), nonnegative=True)
     hydration = parameter(1 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ECHS1 P30084, human apparent Km 57.87 uM for tiglyl-CoA, PMID 26251176.
+    # Assume 10 micromolar per U for tiglyl_coa. Retain the original low-substrate slope.
+    apparent_echs1_tiglyl = parameter(5.787 * U, within=(1e-8, 100000))
     oxidize = cycle(
         rate=oxidation * enzyme * substrate * acceptor,
         per_cycle=[move(1, substrate, tiglyl), move(2, acceptor, reduced)], publish_extent=True,
     )
     hydrate = flow(
-        source=tiglyl, target=product, rate=hydration * hydratase * tiglyl, publish_total=True,
+        source=tiglyl, target=product, rate=(hydration * hydratase * tiglyl)
+                 * apparent_echs1_tiglyl / (apparent_echs1_tiglyl + tiglyl), publish_total=True,
     )
 
 
@@ -53,7 +61,17 @@ reaction = BranchedOxidation(
 # and 458.183 h (Mathieson et al., PMID 29449567, row 47, gene-level).
 # Mean on a 10 min per T clock, replacing an assumed 20 T lifetime.
 rate = 0.693147 / (397.3315 * 6 * T)
-supply = synthesis(active, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
+# ACADSB forms a 4-chain enzyme. Mature ACADSB counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+acadsb_assembly = homomer(
+    "ACADSB", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P45954 (ACADSB), RHEA:47196. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(acadsb_assembly.chain, rate * (1 * U), source="Effective FAD loading and matrix import at 1 U.")
 loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 29449567 row 47.")
 parts: tuple[Component, ...] = (
     reaction, supply, loss,
@@ -62,3 +80,13 @@ parts: tuple[Component, ...] = (
     Access(pool=precursor).named("l03b_methylbutyryl_coa_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}
+
+
+# ACADSB delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACADSB", acadsb_assembly.chain, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *acadsb_assembly.parts)
+start.update(acadsb_assembly.start)

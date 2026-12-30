@@ -2,7 +2,7 @@
 At matched generic KPNA1 cargo compare nuclear arrival with and without
 LRRC59. Each held FGF1 sequesters one of each importin until Ran release.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l08_kpna1 import alpha, target, nuclear, ran_gtp, complexed
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
@@ -25,8 +25,6 @@ class FgfImport(Component):
     delivered: Stock = reads_amount(U)
     inside: Stock = reads_amount(U)
     returning: Stock = reads_amount(U)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(adapter, capacity=limit * adapter, grant=proportional)
     binding = parameter(1 / (U * U * T), nonnegative=True)
     release = parameter(1 / (U * T), nonnegative=True)
     load = cycle(rate=binding * adapter * beta * cargo * receptor / (1 * U + receptor),

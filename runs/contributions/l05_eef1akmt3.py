@@ -12,6 +12,7 @@ no change in delivery per mark. Count methyl equivalents in each
 state and its exit extent. Each transfer exchanges one SAM for SAH.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l06_trp_ternary import ternary
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_mettl22 import KinMethylation, KinDelivery
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow EEF1AKMT2 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, *states)}
+
+
+# EEF1AKMT3 (UniProt Q96AZ1, RHEA:54192) supplies the cytosol pool read by K165Transfer.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EEF1AKMT3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

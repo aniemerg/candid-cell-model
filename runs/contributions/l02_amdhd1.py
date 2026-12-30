@@ -7,6 +7,7 @@ producing formiminoglutamate. Borrow the chemical distinction only.
 Assume excess water. No further fate assigned to the side product.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions.l01_ftcd import figlu
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
 # Pulse substrate and compare methenyl-THF at matched serine input across
 # hydrolysis rates. Remaining + diverted + open_ring.total counts the pulse.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, diverted: 0 * U}
+
+
+# AMDHD1 (UniProt Q96NU7, RHEA:23660) supplies the cytosol pool read by RingOpening.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AMDHD1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

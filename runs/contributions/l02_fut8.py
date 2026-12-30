@@ -66,3 +66,11 @@ start: dict[Stock, Quantity] = {
     carrier: 1 * U, fut8: 1 * U, counter: 1 * U, lumen: 0 * U,
     gdp: 0 * U, g0: 0 * U, g0f: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=gdp).named("bl_l02_fut8_gdp_access"),
+)

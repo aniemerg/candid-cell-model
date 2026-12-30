@@ -6,6 +6,7 @@ for C4 only. Assume Mg and potassium permissive. Q08AH1 reports
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l03_acsm3 as ref
 from runs.contributions.l03_acsm6 import acid as butyrate, butyryl
 from runs.contributions.l03_acot9_c6 import acid as hexanoate, shortened
@@ -42,3 +43,15 @@ parts: tuple[Component, ...] = (
 # Every closed ACOT9 loop consumes ATP to AMP and PPi without net
 # carbon loss. PPi minus AMP release counts occupied intermediates.
 start: dict[Stock, Quantity] = {active: 0 * U, c4: 0 * U, c6: 0 * U}
+
+
+# ACSM1 (UniProt Q08AH1, RHEA:48340) supplies the matrix pool read by ACSM1Activation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSM1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

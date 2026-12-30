@@ -13,6 +13,7 @@ like other illustrative tRNA processing. Assume slower enzyme renewal.
 No charging, substrate replacement or downstream selenium transfer here.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l10_exchange as energy
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
     degradation(pstk, 0.1 / T, source="Assumed 10 T mean lifetime of PSTK."),
 )
 start: dict[Stock, Quantity] = {pstk: 1 * U, seryl: 0.05 * U, phosphoseryl: 0 * U}
+
+
+# PSTK (UniProt Q8IV42, RHEA:25037) supplies the cytosol pool read by SecPhosphorylation.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PSTK", pstk, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

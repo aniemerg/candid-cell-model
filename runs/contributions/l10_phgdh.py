@@ -204,3 +204,15 @@ start: dict[Stock, Quantity] = {
     **{enzyme: 1 * U for enzyme in enzymes}, unprimed: 0 * U, pg2: 0 * U, php: 0 * U, phosphoserine: 0 * U,
     eno2: 0 * U, hybrid: 0 * U, homo: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_phgdh = measured_lifetime("PHGDH", phgdh)
+parts = life_phgdh.renew(parts)
+start.update(life_phgdh.start)
+
+
+life_psat1 = measured_lifetime("PSAT1", psat1)
+parts = life_psat1.renew(parts)
+start.update(life_psat1.start)

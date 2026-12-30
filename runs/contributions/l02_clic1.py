@@ -10,7 +10,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l06_cth import gsh
 from runs.contributions.l06_gsr import gssg
 from runs.contributions.l11_svct1 import inside
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -39,11 +38,10 @@ active = cell.stock(cytosol, "soluble_active_clic1", U)
 # The cytosolic dehydroascorbate declared here is reduced by CLIC1
 # below, by GSTO2 and the glutaredoxin route, moved into the ER by
 # GLUT10, and carried back out by the GLUT1 leg of l09_glut1_dha and
-# the GLUT3 leg of l08b_glut3_dha. It had no allocation policy; its
-# one policy belongs here, with the declaration.
+# the GLUT3 leg of l08b_glut3_dha. VitaminRecovery in l12_gsto2
+# provides the shared allocation for all these clients.
 dha = cell.stock(cytosol, "dehydroascorbate", U)
 parts: tuple[Component, ...] = (
-    Access(pool=dha).named("cytosolic_dehydroascorbate_access"),
     SolubleClic1(enzyme=active, oxidized=dha, reduced=inside, thiol=gsh, disulfide=gssg),
     synthesis(active, 0.025 * U / T, source="Match cytosolic GSR illustrative supply."),
     degradation(active, 0.1 / T, source="Borrow GSR mean 10 T lifetime."),

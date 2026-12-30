@@ -68,3 +68,11 @@ start: dict[Stock, Quantity] = {
     carrier: 1 * U, enzyme: 1 * U, donor: 0 * U, cytosolic_donor: 0 * U,
     cytosolic_cmp: 0 * U, mono: 0 * U, di: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l06_st6galnac2_carrier_access"),
+)

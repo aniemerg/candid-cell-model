@@ -8,6 +8,7 @@ RRP9 varies. Borrow the SNORD52 encounter of 1/(U T) and release
 of 0.25/T for both steps. No measured affinity implied.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_snu13 import SnuGuideChoice, snu
 from runs.contributions.l06_nol11 import precursor
 from runs.contributions.l09_turnover import Access
@@ -32,3 +33,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free NOP56 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (rna, primed, free)}
+
+
+# RRP9 (UniProt O43818, GO:0006364) supplies the nucleus pool read by U3Recruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RRP9", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

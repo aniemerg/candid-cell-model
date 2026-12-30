@@ -19,7 +19,8 @@ from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GalactoseRotation(Component):
@@ -61,6 +62,15 @@ fresh_a = cell.stock(cytosol, "fresh_alpha_glucose", U)
 fresh_b = cell.stock(cytosol, "fresh_beta_glucose", U)
 reaction = GalactoseRotation(enzyme=galm, alpha=galactose, beta=beta,
                              fresh_a=fresh_a, fresh_b=fresh_b, bulk=glucose)
+# GALM (UniProt Q96C23, RHEA:28675) supplies the cytosol pool read by GalactoseRotation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GALM", galm, 0.05 * U / T,
+    source='Match illustrative GALK1 unit site supply.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
     # Three unit demands on the alpha-accessible pool: GALK1 (l03_galt),
@@ -69,7 +79,8 @@ parts: tuple[Component, ...] = (
     Access(pool=galactose, ceiling=3 / T).named("alpha_galactose_access"),
     Access(pool=fresh_a).named("fresh_glucose_a_access"),
     Access(pool=fresh_b).named("fresh_glucose_b_access"),
-    synthesis(galm, 0.05 * U / T, source="Match illustrative GALK1 unit site supply."),
+    *expression_birth.parts,
     degradation(galm, 0.05 / T, source="Borrow GALK1 active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {galm: 1 * U, beta: 0 * U, fresh_a: 0 * U, fresh_b: 0 * U}
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ checkpoint pool, where available BUBR1:BUB3 can recapture it.
 Leave APC-bound coactivator and displaced CDC20 separate.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l08_mad2l1 import pair as recovered
 from runs.contributions.l09_anapc15 import pair as tagged
 from runs.contributions.l09_uchl3 import Deconjugation
@@ -32,3 +33,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T CDC20-APC lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, released: 0 * U}
+
+
+# USP44 (UniProt Q9H0E7) supplies the cytosol pool read by Cdc20Rescue.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP44", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

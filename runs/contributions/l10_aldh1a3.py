@@ -5,6 +5,7 @@ from RARB2 sites across ALDH1A3 inputs. One retinal becomes one acid
 and one NAD+ becomes NADH. Release returns promoter-bound receptor
 and one intact phosphocomplex. Existing basal exchange remains.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l04_rxra import bound
 from runs.contributions.l06_ldh4 import nad, nadh
@@ -49,9 +50,21 @@ active = cell.stock(cytosol, "active_aldh1a3", U)
 acid = cell.stock(cytosol, "all_trans_retinoate", U)
 reaction = RetinoateResponse(enzyme=active, aldehyde=retinal, acid=acid, nad=nad, nadh=nadh,
                              closed=occupied, site=bound, smrt=hdac3_p)
+# ALDH1A3 forms a 4-chain enzyme. Mature ALDH1A3 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh1a3_assembly = homomer(
+    "ALDH1A3", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P47895 (ALDH1A3), RHEA:42080. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=occupied).named("rar_smrt_access"),
-    synthesis(active, 0 * U / T, source="Optional retinal-oxidizing cohort."),
+    synthesis(aldh1a3_assembly.chain, 0 * U / T, source="Optional retinal-oxidizing cohort."),
     degradation(active, 0.05 / T, source="Assume 20 T mean lifetime as for NSDHL."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, acid: 0 * U}
+parts = (*parts, *aldh1a3_assembly.parts)
+start.update(aldh1a3_assembly.start)

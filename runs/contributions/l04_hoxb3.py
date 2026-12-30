@@ -55,3 +55,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {s: 0 * U for s in (
     mafb, egr2, pair, site, bound, nuclear, loaded, protein, message, inactive, engaged,
 )}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=mafb).named("bl_l04_hoxb3_mafb_access"),
+)

@@ -4,6 +4,7 @@ toward spare 60S and once toward loaded plus recycled small subunits.
 Only explicitly supplied termination complexes enter this route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_abce1 as rescue, l05_processome as ss
 from runs.contributions.l06_erf3 import post, both
 from runs.expression_inventory import cytosol
@@ -100,3 +101,14 @@ parts: tuple[Component, ...] = (
     degradation(eif2d, 0.05 / T, source="Borrow ABCE1 free lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (denr, mcts1, pair, loaded, message, trna, eif2d, bound)}
+
+
+# EIF2D (UniProt P41214, GO:0003743) supplies the cytosol pool read by LigatinRecycling.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EIF2D", eif2d, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

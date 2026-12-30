@@ -6,6 +6,7 @@ ubiquitination. Arginylated clients retain one donor arginine each.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_arg1 import charged, free
 from runs.contributions.l12_upb1 import ammonium
 from runs.expression_inventory import cytosol
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (route, *(
 start: dict[Stock, Quantity] = {
     ntaq1: 1 * U, ate1: 1 * U, client: 0 * U, acidic: 0 * U, modified: 0 * U,
 }
+
+
+# ATE1 (UniProt O95260, RHEA:10208) supplies the cytosol pool read by TerminalProcessing.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATE1", ate1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -49,3 +49,10 @@ parts: tuple[Component, ...] = (
 )
 # Add 1 U ketoacyl pulse alongside shared NADPH. Acyl-CoA total conserved.
 start: dict[Stock, Quantity] = {hsd: 1 * U, hacd2: 1 * U, keto: 0 * U, hydroxy: 0 * U, enoyl: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_hsd17b12 = measured_lifetime("HSD17B12", hsd)
+parts = life_hsd17b12.renew(parts)
+start.update(life_hsd17b12.start)

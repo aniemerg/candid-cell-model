@@ -33,3 +33,11 @@ parts: tuple[Component, ...] = (
     LuminalPhytate(enzyme=minpp1, phytate=ip6, product=ip5, phosphate=pi),
 )
 start: dict[Stock, Quantity] = {ip6: 0 * U, ip5: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ip6).named("bl_l10_minpp1_ip6_access"),
+)

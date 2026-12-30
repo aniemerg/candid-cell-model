@@ -7,6 +7,7 @@ via l10_aldob_return and reversible tagatose 1-P cleavage here. ALDOA coexpressi
 illustrative. l10_fbp2 supplies the shared bisphosphate allocation.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -67,10 +68,22 @@ glyceraldehyde = cell.stock(cytosol, "glyceraldehyde", U)
 tag1p = cell.stock(cytosol, "d_tagatose_1_phosphate", U)
 reaction = AldolaseB(active=active, mono=f1p, epimer=tag1p, bis=fbp, ketone=dhap,
                      aldehyde=glyceraldehyde, phosphorylated=gap)
+# ALDOB forms a 4-chain enzyme. Mature ALDOB counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldob_assembly = homomer(
+    "ALDOB", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P05062 (ALDOB), RHEA:14729. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 # Start without a fructose pulse or its aldehyde product.
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    synthesis(aldob_assembly.chain, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, f1p: 0 * U, tag1p: 0 * U, glyceraldehyde: 0 * U}
+parts = (*parts, *aldob_assembly.parts)
+start.update(aldob_assembly.start)

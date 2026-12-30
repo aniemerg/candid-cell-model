@@ -18,7 +18,8 @@ from runs.contributions import l05_tex10 as rix, l05_rpl31, l06_rpl27a, l06_gtpb
 from runs.contributions.l04_prmt5 import SmTransfer
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class A4220Transfer(SmTransfer):
@@ -49,9 +50,19 @@ marked = cell.stock(nucleus, "processed_28s_m6a4220", U)
 transfer = A4220Transfer(enzyme=active, donor=sam, spent=sah, substrate=rix.processed, product=marked)
 assembly = MarkedAssembly(plain=rix.processed, marked=marked, el31=l05_rpl31.imported,
                           ul15=l06_rpl27a.nuclear, particle=l06_gtpbp4.particle)
+# ZCCHC4 (UniProt Q9H5U6, RHEA:58724) supplies the nucleus pool read by A4220Transfer.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ZCCHC4", active, 0.1 * U / T,
+    source='Effective supply to nuclear processing sites.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     transfer, assembly,
-    synthesis(active, 0.1 * U / T, source="Effective supply to nuclear processing sites."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow NOL9 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, marked: 0 * U}
+start.update(expression_birth.start)

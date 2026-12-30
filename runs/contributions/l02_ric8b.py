@@ -6,6 +6,7 @@ dopamine-responsive ADCY5. At matched translation vary one message
 and compare available chaperone, guanine use and cAMP production.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l01_adcy5 as olf, l12_adrb2 as gs, translation as tr
 from runs.contributions.l02_ric8a import GqMaturation, gtp, phosphate_c
 from runs.contributions.l09_turnover import Access
@@ -42,3 +43,14 @@ for name, ready in (("gnas", gs.resting), ("gnal", olf.resting)):
         degradation(chain, 0.5 / T, source="Borrow unprotected GNAQ 2 T lifetime."),
     )
     start.update({s: 0 * U for s in states})
+
+
+# RIC8B (UniProt Q9NVN3, GO:0001965) supplies the cytosol pool read by RicEightBMaturation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RIC8B", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

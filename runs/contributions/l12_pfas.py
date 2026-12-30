@@ -8,6 +8,7 @@ GART domain capacities. No new GART supply.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_shmt1 import gart
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l06_mthfs import fgar
@@ -60,3 +61,14 @@ loss = degradation(pfas, 0.05 / T, source="Assume 20 T lifetime, slow against ri
 parts: tuple[Component, ...] = (formation, supply, loss)
 # Newly produced intermediates only. Supply formyl folate through l06_mthfs.
 start: dict[Stock, Quantity] = {pfas: 1 * U, fgam: 0 * U, air: 0 * U}
+
+
+# PFAS (UniProt O15067, RHEA:17129) supplies the cytosol pool read by RingFormation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PFAS", pfas, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -5,6 +5,7 @@ Count the complex with active Rab6A, GTP and RABGAP1. Intrinsic
 hydrolysis remains on the free cohort in l07_rab6a.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l11_ric1 import mobile
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow EPI64 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
+
+
+# RABGAP1 (UniProt Q9Y3P9, GO:0005096) supplies the cytosol pool read by RabSixBinding.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RABGAP1", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

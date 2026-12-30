@@ -13,6 +13,7 @@ RAP74 partition into free, pair, committed and other shared sinks
 competes with FCP1 contact. Numerical scales are illustrative.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l04_mediator_pic import scaffold
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l07_tfiif import TfiifCompletion, gtf2f1
@@ -39,3 +40,19 @@ parts: tuple[Component, ...] = (
     synthesis(rap30, 0 * U / T, source="Optional nuclear RAP30 supply."),
     degradation(rap30, 0.1 / T, source="Assume 10 T free lifetime as for TFIIB."),
 )
+
+
+# GTF2F2 (UniProt P13984, GO:0016251) supplies the nucleus pool read by CapPartner.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gtf2f2 = measured_lifetime("GTF2F2", rap30)
+parts = life_gtf2f2.renew(parts)
+start.update(life_gtf2f2.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "GTF2F2", life_gtf2f2.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

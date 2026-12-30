@@ -9,6 +9,7 @@ outside this pulse. Supply the preformed thioester, with water buffered.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -46,3 +47,15 @@ loss = degradation(active, rate, source="Measured hepatocyte half-life, PMID 294
 parts: tuple[Component, ...] = (hydrolase, supply, loss)
 # Synthetic ester pulse equal to the initial free matrix CoA pool.
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 1 * U, hib: 0 * U}
+
+
+# HIBCH (UniProt Q6NVY1, RHEA:20888) supplies the matrix pool read by HIBCHHydrolysis.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "HIBCH", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

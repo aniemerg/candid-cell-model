@@ -7,6 +7,7 @@ replete. Leave PEP transport unresolved.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mto1 import gtp, gdp
 from runs.contributions.l03_pdk4 import oxaloacetate
 from runs.contributions.l10_idh3 import co2
@@ -53,3 +54,15 @@ parts: tuple[Component, ...] = (
 # At fixed PC supply vary GTP. Net PEP formation diverts one C4
 # from citrate synthase to C3 plus CO2 and converts one GTP to GDP.
 start: dict[Stock, Quantity] = {active: 1 * U, pep: 0 * U}
+
+
+# PCK2 (UniProt Q16822, RHEA:10388) supplies the matrix pool read by MatrixPCK.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PCK2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

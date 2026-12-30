@@ -9,6 +9,7 @@ and post-A1 separation with limiting versus excess RPP38. Count each
 incorporated subunit through P3 loading, RPP40 and RMP24 exchange.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_rpp40 import SubunitAccess
 from runs.contributions.l06_pop7 import first, second
 from runs.nuclear_inventory import cell, nucleus
@@ -36,3 +37,14 @@ parts: tuple[Component, ...] = (
     degradation(protein, 0.1 / T, source="Borrow RPP40 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (protein, p, mrp)}
+
+
+# RPP38 (UniProt P78345, GO:0004526) supplies the nucleus pool read by Rpp38Recruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RPP38", protein, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -4,7 +4,8 @@ Hydrolysis splits two nitrogens between aspartate and ammonium. CAD combines
 one aspartate and one bicarbonate carbon with glutamine amide nitrogen.
 Stop at dihydroorotate. Water and proton exchange remain implicit.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l08_vglut1 import glutamate
 from runs.contributions.l08_slc12a9 import released
@@ -53,9 +54,8 @@ class PyrimidineEntry(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    carbon_access = share(carbon, capacity=ceiling * carbon, grant=proportional)
-    nitrogen_access = share(gln, capacity=ceiling * gln, grant=proportional)
+    # carbon shares the allocation published by l11_aqp6.
+    # gln shares the allocation published by l05_snat1.
     activity = parameter(0.5 / (U * U * U * U * T), nonnegative=True)
     synthesize = cycle(
         rate=activity * enzyme * asp * carbon * gln * atp,
@@ -80,3 +80,14 @@ parts: tuple[Component, ...] = (
     degradation(cad, 0.05 / T, source="Assume 20 T lifetime of CAD."),
 )
 start: dict[Stock, Quantity] = {aspg: 1 * U, cad: 1 * U, asn: 0 * U, asp: 0 * U, dho: 0 * U}
+
+
+# CAD (UniProt P27708, RHEA:18633) supplies the cytosol pool read by PyrimidineEntry.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CAD", cad, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

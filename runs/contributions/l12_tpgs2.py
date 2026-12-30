@@ -8,6 +8,7 @@ and glutamate use with variable TPGS2. Each committed complex
 leaves with all eight components on existing TTLL1 turnover.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_ttll1 import enzyme
 from runs.expression_inventory import cytosol
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.05 / T, source="Borrow active TTLL1 mean lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# TPGS2 (UniProt Q68CL5, GO:0030674) supplies the cytosol pool read by GlutamylaseAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TPGS2", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -23,6 +23,7 @@ chain in excess of its partner decays instead of persisting, and
 less of it remains for later pairing and TUBG1 loading.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l02_nrxn2 import TransContact
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_tubg1 import pair
@@ -53,3 +54,25 @@ parts: tuple[Component, ...] = (
     )) for s in (two, three)),
 )
 start: dict[Stock, Quantity] = {two: 0 * U, three: 0 * U}
+
+
+# TUBGCP2 (UniProt Q9BSJ2, GO:0043015) supplies the cytosol pool read by SmallComplexBase.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TUBGCP2", two, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# TUBGCP3 (UniProt Q96CW5, GO:0043015) supplies the cytosol pool read by SmallComplexBase.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_tubgcp3 = expression_sources.replace_supply(
+    parts, "TUBGCP3", three, route="folding", existing_message=True,
+)
+parts = expression_birth_tubgcp3.parts
+start.update(expression_birth_tubgcp3.start)

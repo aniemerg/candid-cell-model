@@ -9,6 +9,7 @@ is illustrative and is not an established difference between enzymes.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_adprm import adpr
 from runs.contributions.l07_sin3b import acetate
 from runs.contributions.l07_sirt1 import acetyl_adpr
@@ -43,3 +44,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow MACROD2 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# OARD1 (UniProt Q9Y530, RHEA:57060) supplies the nucleus pool read by
+# NuclearAcetateRelease.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "OARD1", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

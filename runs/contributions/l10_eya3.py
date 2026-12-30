@@ -12,6 +12,7 @@ No DNA damage or cell fate model.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l07_bwich import baz1b
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
@@ -67,3 +68,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, marked: 0 * U, vacant: 0 * U, bound: 0 * U}
+
+
+# EYA3 (UniProt Q99504, RHEA:10684) supplies the nucleus pool read by HistoneTyrosineCycle.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "EYA3", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

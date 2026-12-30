@@ -7,6 +7,7 @@ Count MTR4 once in each free, tethered or docked adaptor plus free
 helicase. Existing free-complex loss retires the constituent proteins.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_next as short, l04_paxt as long
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -42,3 +43,14 @@ parts: tuple[Component, ...] = (
       )),
 )
 start: dict[Stock, Quantity] = {mtr4: 0.5 * U, zfc3h1: 0.2 * U, pair: 0.2 * U}
+
+
+# ZFC3H1 (UniProt O60293, GO:1990477) supplies the nucleus pool read by Mtr4Assembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZFC3H1", zfc3h1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

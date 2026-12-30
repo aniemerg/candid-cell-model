@@ -6,6 +6,7 @@ can both supply active JNK and draw ATP away from linker modification.
 The basal JNK source and active JNK loss stay with l01_marcksl1.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_marcksl1 import jnk
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -50,8 +51,20 @@ primed = cell.stock(cytosol, "thr_primed_jnk", U)
 cascade = NeuronalKinases(
     lzk=lzk, resting=resting, active=active, primed=primed, product=jnk, atp=atp_c, adp=adp_c,
 )
-supply = synthesis(lzk, 0.1 * U / T, source="Assume delivery balances active LZK retirement.")
+# MAP3K13 forms a 2-chain enzyme. Mature MAP3K13 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+map3k13_assembly = homomer(
+    "MAP3K13", cytosol, lzk, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O43283 (MAP3K13), RHEA:17989. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(map3k13_assembly.chain, 0.1 * U / T, source="Assume delivery balances active LZK retirement.")
 loss = degradation(lzk, 0.1 / T, source="Borrow shared JNK 10 T mean lifetime.")
 retire = degradation(active, 0.1 / T, source="Assume MKK4 is stable before activation then like JNK.")
 parts: tuple[Component, ...] = (cascade, supply, loss, retire)
 start: dict[Stock, Quantity] = {lzk: 1 * U, resting: 0 * U, active: 0 * U, primed: 0 * U}
+parts = (*parts, *map3k13_assembly.parts)
+start.update(map3k13_assembly.start)

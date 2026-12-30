@@ -9,7 +9,6 @@ Use the reaction order only. Assume rapid oxygen equilibration as in
 PLOD3, a retained FAD cofactor and no peroxide clearance in this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l02_erp18 import gsh, gssg
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -47,8 +46,7 @@ route = LuminalOxidation(active=active, reduced=reduced, oxidized=oxidized, oxyg
                          peroxide=peroxide, gsh=gsh, gssg=gssg)
 parts: tuple[Component, ...] = (
     route,
-    # QSOX1 in l09_qsox1_pdi oxidizes the same reduced sites as ERO1B here.
-    Access(pool=reduced).named("er_reduced_pdia1_access"),
+    # Both PDI forms share access with folding and QSOX1 via l02_p4hb.
     synthesis(active, 0 * U / T, source="Optional ERO1B-positive context."),
     degradation(active, 0.1 / T, source="Borrow illustrative ERp18 lifetime."),
     synthesis(reduced, 0.1 * U / T, source="Assume entry of reduced sites at steady unit total."),

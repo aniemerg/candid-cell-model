@@ -45,6 +45,7 @@ so the phosphate count closes.
 Implemented and parse-checked only. Not exercised in a run.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l05_impa1 import donor as cdp_dag
@@ -91,10 +92,20 @@ class CdpDagSynthesis(Component):
 # pool l05_impa1 and the pyrophosphate l05_dtd1. Nothing draws on a pool
 # declared here, so it needs no policy.
 enzyme = cell.stock(cytosol, "active_cds1", U)
+# CDS1 forms a 2-chain enzyme. Mature CDS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+cds1_assembly = homomer(
+    "CDS1", cytosol, enzyme, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q92903 (CDS1), RHEA:16229, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     CdpDagSynthesis(enzyme=enzyme, lipid=pa, nucleotide=ctp, product=cdp_dag, released=ppi,
                     ).named("l05b_cds1_cdp_dag_synthesis"),
-    synthesis(enzyme, 0.05 * U / T, source=(
+    synthesis(cds1_assembly.chain, 0.05 * U / T, source=(
         "Unknown, not zero: no CDS1 abundance was supplied. A synthetic "
         "supply balancing the 1 U reference against the loss below, as "
         "the other ER enzymes in this cell are held. It absorbs "
@@ -111,3 +122,5 @@ parts: tuple[Component, ...] = (
 # follows the phosphatidate branch point and the CTP pool instead of an
 # initial condition.
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+parts = (*parts, *cds1_assembly.parts)
+start.update(cds1_assembly.start)

@@ -55,3 +55,11 @@ supply = synthesis(active, 0.1 * U / T, source="Assume steady ER insertion at un
 loss = degradation(active, 0.1 / T, source="Borrow HSD17B12 10 T mean lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, chain: 0 * U, keto: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l11_elovl4_active_access"),
+)

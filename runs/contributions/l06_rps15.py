@@ -38,3 +38,10 @@ parts: tuple[Component, ...] = (
     degradation(protein, 0.1 / T, source="Borrow 10 T RPS15A lifetime, no hours mapping."),
 )
 start: dict[Stock, Quantity] = {protein: 0 * U, competent: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rps15 = measured_lifetime("RPS15", protein)
+parts = life_rps15.renew(parts)
+start.update(life_rps15.start)

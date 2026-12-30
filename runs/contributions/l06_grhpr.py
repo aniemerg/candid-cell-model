@@ -56,3 +56,10 @@ parts: tuple[Component, ...] = (
 )
 # Supply substrate explicitly. No competing glyoxylate in the tracked cohort.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, product: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_grhpr = measured_lifetime("GRHPR", active)
+parts = life_grhpr.renew(parts)
+start.update(life_grhpr.start)

@@ -5,6 +5,7 @@ regulation and fumarate to cytosolic FH. Net cycle spends one GTP
 and one aspartate per fumarate and ammonium. Buffer Mg and protons.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -45,9 +46,21 @@ class MuscleSynthetase(Component):
 active = cell.stock(cytosol, "active_adss1_sites", U)
 reaction = MuscleSynthetase(enzyme=active, purine=imp, amino=asp, donor=gtp, spent=gdp,
                             pi=phosphate_c, product=intermediate, inhibitor=fbp)
+# ADSS1 forms a 2-chain enzyme. Mature ADSS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+adss1_assembly = homomer(
+    "ADSS1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q8N142 (ADSS1), RHEA:15753. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0 * U / T, source="Optional active pulse without replenishment."),
+    synthesis(adss1_assembly.chain, 0 * U / T, source="Optional active pulse without replenishment."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, }
+parts = (*parts, *adss1_assembly.parts)
+start.update(adss1_assembly.start)

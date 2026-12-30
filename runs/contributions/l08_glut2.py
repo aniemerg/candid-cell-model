@@ -115,3 +115,11 @@ parts: tuple[Component, ...] = (
 # The bath pools start empty: no interstitial sugar in the reference
 # scenario, not an unknown amount.
 start: dict[Stock, Quantity] = {carrier: 0 * U, bath: 0 * U, interstitial_fructose: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l08_glut2_carrier_access"),
+)

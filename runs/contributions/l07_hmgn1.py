@@ -15,6 +15,7 @@ l05_brpf3 after consolidation of the TFTC and PCAF site pools.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions import l07_hmgn3 as h
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
@@ -35,3 +36,14 @@ parts: tuple[Component, ...] = (
     HmgnTransfer(occupied=bound, enzyme=h.l07_pcaf.pcaf, donor=h.l07_saga.acetyl_coa,
                  acceptor=h.l07_tftc.k14_free, product=h.l07_tftc.k14_ac, coa=h.l07_saga.coa),
 )
+
+
+# HMGN1 (UniProt P05114, GO:0003682) supplies the nucleus pool read by NucleosomeContact.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "HMGN1", chain, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

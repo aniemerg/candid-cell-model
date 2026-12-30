@@ -48,10 +48,24 @@ reaction = Dihydrouridine(
     enzyme=active, initial=initial, single=single, mature=tyr.free,
     donor=redox.nadph, spent=redox.nadp,
 )
+# Newly supplied DUS1L must acquire FMN before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_dus1l
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as dus1l_location
+from runs.nuclear_inventory import cell as dus1l_inventory
+from runs.contributions.l09_turnover import Access as dus1l_access
+dus1l_unloaded = dus1l_inventory.stock(dus1l_location, "dus1l_unloaded", U)
+dus1l_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.025 * U / T, source="Assume steady active DUS1L supply."),
-    degradation(active, 0.1 / T, source="Assume 10 T lifetime like DTD1."),
+    synthesis(dus1l_unloaded, 0.025 * U / T, source="Assume steady active DUS1L supply."),
+    degradation(dus1l_unloaded, dus1l_retirement, source="Assume 10 T lifetime like DTD1."),
 )
 # Optional nascent pulse, preserving the original supplied D-Tyr cohort.
 start: dict[Stock, Quantity] = {active: 0.25 * U, initial: 0 * U, single: 0 * U}
+start[dus1l_unloaded] = 0 * U
+parts = (*parts,
+    dus1l_access(pool=dus1l_unloaded).named("bl_dus1l_unloaded_access"),
+    dus1l_access(pool=active).named("bl_dus1l_competent_access"),
+)

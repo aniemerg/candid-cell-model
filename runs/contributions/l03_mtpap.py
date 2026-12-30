@@ -6,6 +6,7 @@ complete. Count admission to the existing long-tail template cohort
 only, without claiming short RNA cannot be translated biologically.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l03_trmt61b import co3
@@ -38,12 +39,25 @@ class TailExtension(Component):
 active = cell.stock(matrix, "active_mtpap_dimer", U)
 short = cell.stock(matrix, "short_tail_mt_co3", U)
 extension = TailExtension(enzyme=active, short=short, long=co3[0], atp=atp_m, ppi=ppi).named("mtpap_tailextension")
+# MTPAP forms a 2-chain enzyme. Mature MTPAP counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+mtpap_assembly = homomer(
+    "MTPAP", matrix, active, ((1, 1, 2),),
+    particles=True, association=0.5 / (U * T),
+    dissociation=0.025 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9NVV4 (MTPAP), RHEA:11332. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     extension,
-    synthesis(active, 0.05 * U / T, source="Assume balanced import and dimer assembly."),
+    synthesis(mtpap_assembly.chain, 2 * (0.05 * U / T), source="Assume balanced import and dimer assembly."),
     degradation(active, 0.05 / T, source="Borrow TRMT61B mean life of 20 T."),
 )
 # At 0.01 U short RNA compare with inactive polymerase. The 0.35 U
 # maximal ATP debit also limits competing users. Count all four CO3
 # methylation states plus short RNA for transcript conservation.
 start: dict[Stock, Quantity] = {active: 1 * U, short: 0 * U}
+parts = (*parts, *mtpap_assembly.parts)
+start.update(mtpap_assembly.start)

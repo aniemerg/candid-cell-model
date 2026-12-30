@@ -65,12 +65,41 @@ second_inactive = both.with_parameters(
 )
 
 
-def _combined() -> Run:
+def exchanging_partners() -> Run:
+    """Let free SUZ12, RBBP7, EPOP and EED re-enter the shared PRC2 sets."""
+    from runs.contributions.bl_prc2_partners import mixing
+    return donor_limited().with_parameters(
+        {mixing.speed: 1 / T}, label="PRC2 with reversible partner sets",
+    )
+
+
+def donor_limited() -> Run:
+    """Use separate SAM-dependent mono-, di- and trimethyl transfers for both PRC2 variants.
+
+    Use mark_2320.third.extent and mark_2329.third.extent for terminal
+    writes in this case. Free KDM6A uses separate oxidative steps.
+    """
+    return _combined(resolve_prc2=True).solved_by(left_edge(0.01 * T))
+
+
+def _combined(*, resolve_prc2: bool = False) -> Run:
     """Wire every active component to one cell. A missing initial value is an error."""
     modules = (methylation, acetylation, accessibility, *contributions.installed())
     parts = [part for module in modules for part in module.parts]
     check_owners(parts)
-    combined = compose(cell, *core, *parts)
+    active_core = core
+    if resolve_prc2:
+        from runs.prc2_transfers import writers
+        from runs.kdm6a_oxidation import oxidation
+        parts = [oxidation if part is methylation.eraser else part for part in parts]
+        from runs.contributions import bl_h2a_write_7544 as ligase
+        parts = [p for p in parts if p is not methylation.prc1 and p is not ligase.buffered]
+        parts.append(ligase.explicit)
+        from runs.contributions import bl_h2a_erase_414 as hydrolase
+        parts = [p for p in parts if p is not methylation.prdub and p is not hydrolase.access]
+        parts.append(hydrolase.explicit)
+        active_core = (assembly1, assembly2, *writers(), partners, sites)
+    combined = compose(cell, *active_core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
     if len(keys) != len(set(keys)):
         raise ValueError("Duplicate stock declaration")

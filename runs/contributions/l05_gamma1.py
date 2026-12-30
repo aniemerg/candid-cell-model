@@ -58,3 +58,11 @@ start: dict[Stock, Quantity] = {
     latent: 0 * U,
     active: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=latent).named("bl_l05_gamma1_latent_access"),
+)

@@ -52,3 +52,12 @@ route = KeapImport(adapter=adapter, cargo=cargo, pair=pair, beta=target, loaded=
 parts: tuple[Component, ...] = (route,)
 # Pair and loaded both count toward adapter and KEAP1 dimer inventories.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (adapter, cargo, pair, loaded, inside, delivered)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=adapter).named("bl_l08_kpna6_adapter_access"),
+    SharedDemand(pool=cargo).named("bl_l08_kpna6_cargo_access"),
+)

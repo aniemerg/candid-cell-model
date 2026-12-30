@@ -10,6 +10,7 @@ the existing ALKBH1 formylcytidine modification.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l04_alkbh1 import mars2, met, charged
 from runs.contributions.l02_mthfd2l import formyl
 from runs.contributions.l09_dmgdh import thf
@@ -96,3 +97,15 @@ parts: tuple[Component, ...] = (
 # At fixed f5C cohort compare MTHFD2L input and elongation. Sum
 # bare + loaded + bound_bare + first for the added RNA. Each fMet releases one THF.
 start: dict[Stock, Quantity] = {bound_bare: 0 * U, bound_native: 0 * U, bare: 0 * U, loaded: 0 * U, active: 1 * U, first: 0 * U, second: 0 * U}
+
+
+# MTFMT (UniProt Q96DP5, RHEA:24380) supplies the matrix pool read by MetInitiation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MTFMT", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

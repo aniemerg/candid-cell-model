@@ -70,3 +70,11 @@ parts: tuple[Component, ...] = (
     degradation(ligase, 0.1/T, source="Retire assembled sets as in CRBN."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=receptor).named("bl_l02_tet2_ub_receptor_access"),
+)

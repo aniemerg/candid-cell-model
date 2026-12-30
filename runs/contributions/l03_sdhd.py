@@ -8,7 +8,6 @@ from runs.contributions import translation as tr
 from runs.contributions.l03_fech import product
 from runs.contributions.l03_sdhb import anchor
 from runs.contributions.l03_tom_transit import TomTransit, free
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 
@@ -39,7 +38,6 @@ parts: tuple[Component, ...] = (
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=precursor).named("translate_sdhd"),
     TomTransit(pore=free, cargo=precursor, engaged=outer, delivered=d).named("sdhd_passage"),
     SuccinateAnchor(c=c, d=d, heme=product, assembled=anchor),
-    Access(pool=product).named("matrix_heme_b_access"),
 )
 # Replace one preformed anchor with free C and D. Vary FECH supply
 # and compare fumarate formation with COX10 heme O output. Each

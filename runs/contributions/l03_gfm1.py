@@ -17,6 +17,7 @@ unchanged. Implemented, not executed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_gfm2 import post
 from runs.contributions.l03_mto1 import gdp
 from runs.contributions.l09_turnover import Access
@@ -135,3 +136,15 @@ start: dict[Stock, Quantity] = {
     recognized: 0 * U, departed: 0 * U,
     shifted: 0 * U, bound: 0 * U, active: 1 * U, release: 1 * U, before: 0 * U, after: 0 * U, previous: 0 * U, chain: 0 * U,
 }
+
+
+# GFM1 (UniProt Q96RP9, RHEA:19669) supplies the matrix pool read by LastTranslocation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GFM1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

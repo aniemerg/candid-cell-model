@@ -10,7 +10,8 @@ from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class DelayedAccommodation(Component):
@@ -50,10 +51,22 @@ class DelayedAccommodation(Component):
 active = cell.stock(cytosol, "active_gtpbp1", U)
 loaded = cell.stock(cytosol, "gtpbp1_gtp_trp_trna", U)
 held = cell.stock(cytosol, "gtpbp1_gdp_trp_80s", U)
+# GTPBP1 (UniProt O00178, RHEA:19669) supplies the cytosol pool read by
+# DelayedAccommodation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "GTPBP1", active, 0 * U / T,
+    source='Conditional active factor pulse only.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     DelayedAccommodation(enzyme=active, charged=charged, loaded=loaded, waiting=waiting,
                          held=held, next_site=engaged, empty=empty, gtp=gtp, gdp=gdp, pi=phosphate_c),
-    synthesis(active, 0 * U / T, source="Conditional active factor pulse only."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow WARS1 20 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, loaded: 0 * U, held: 0 * U}
+start.update(expression_birth.start)

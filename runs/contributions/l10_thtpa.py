@@ -77,13 +77,27 @@ class ThtpHydrolysis(Component):
 
 thtpa = cell.stock(cytosol, "active_thtpa", U)
 thtp = cell.stock(cytosol, "thiamine_triphosphate", U)
+# Newly supplied THTPA must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_thtpa
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as thtpa_location
+from runs.nuclear_inventory import cell as thtpa_inventory
+from runs.contributions.l09_turnover import Access as thtpa_access
+thtpa_unloaded = thtpa_inventory.stock(thtpa_location, "thtpa_unloaded", U)
+thtpa_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     # The TDP formed goes to l06_tpk1's cytosolic pool and the phosphate to
     # l10_nak's; this file declares neither and adds no policy to either.
     ThtpHydrolysis(enzyme=thtpa, thtp=thtp, tdp=tpp_c, phosphate=phosphate_c)
     .named("l10_thtpa_hydrolysis"),
     synthesis(thtp, 0.1 * U / T, source="Assumed effective ThTP supply; no owner for its formation."),
-    synthesis(thtpa, 0.05 * U / T, source="Borrow l06_tpk1 delivery at 1 U active protein."),
-    degradation(thtpa, 0.05 / T, source="Borrow l06_tpk1 loss rate for TPK1 and SLC25A19."),
+    synthesis(thtpa_unloaded, 0.05 * U / T, source="Borrow l06_tpk1 delivery at 1 U active protein."),
+    degradation(thtpa_unloaded, thtpa_retirement, source="Borrow l06_tpk1 loss rate for TPK1 and SLC25A19."),
 )
 start: dict[Stock, Quantity] = {thtpa: 1 * U, thtp: 0.1 * U}
+start[thtpa_unloaded] = 0 * U
+parts = (*parts,
+    thtpa_access(pool=thtpa_unloaded).named("bl_thtpa_unloaded_access"),
+    thtpa_access(pool=thtpa).named("bl_thtpa_competent_access"),
+)

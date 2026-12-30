@@ -5,6 +5,7 @@ mg to mitochondrial turnover per enzyme site.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l03_acsm3 as reference
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_acsm4 import octanoate
@@ -40,3 +41,15 @@ parts: tuple[Component, ...] = (
 # Vary CoA at fixed C8. Bound acyl-AMP counts toward both substrate
 # and adenylate inventory until AMP and octanoyl-CoA are released.
 start: dict[Stock, Quantity] = {active: 1 * U, held: 0 * U}
+
+
+# ACSF2 (UniProt Q96CM8, RHEA:48340) supplies the matrix pool read by OctanoylAdenylation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSF2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

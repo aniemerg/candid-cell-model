@@ -4,6 +4,7 @@ cytosolic H3.3 pulse competing for newly synthesized H4C1 before
 replication-coupled deposition. Leave MCM2 recruitment unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import delivery_sources
 from runs.contributions.l02_lamp2a import hspa8
 from runs.contributions.l07_daxx import variant
 from runs.contributions.l07_naa40 import modified, protein
@@ -62,3 +63,23 @@ parts: tuple[Component, ...] = (
 # At matched H4 translation vary H3.3. Compare K20 delivery and HIRA
 # recruitment. Each pair and held unit counts one H4, one H3.3 and one helper.
 start: dict[Stock, Quantity] = {helper: 1 * U, h3: 0 * U, pair: 0 * U, held: 0 * U}
+
+
+# Human DNAJC9 (UniProtKB Q8WXX5, GO:0005737 cytoplasm, IDA, PMID 17182002) supplies
+# HistonePairFolding.
+# DNAJC9 is found in both cytoplasm and nucleus. It connects H3-H4 handling to HSP70
+# chaperones. Focus on soluble DNAJC9 available to newly made histones before nuclear entry.
+# PMID 17182002 and 33857403.
+# Supply one co-chaperone. HSPA8 and H3-H4 remain separate requirements. Assume one cytosolic
+# maturation delay before use.
+# Human Protein Atlas hepatocytes, ENSG00000213551, 15.3 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 260/400 T from the UniProt chain length. Select DNAJC9 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DNAJC9", helper, location="cytosol", route="fold",
+    resident=True, residues=260, ncpm=15.3, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

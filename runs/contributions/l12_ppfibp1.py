@@ -8,6 +8,7 @@ including tethered and REEP2-held tracks. Mature sites retain both
 liprins across track exchange. Actual cluster sizes unknown.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l08_kank1 import open_site
 from runs.contributions.l09_turnover import Access
@@ -52,3 +53,19 @@ parts: tuple[Component, ...] = (
     degradation(beta, 0.05 / T, source="Assume 20 T lifetime. Liver hours do not fix cortical rates."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# PPFIBP1 (UniProt Q86W92, GO:0045296) supplies the cytosol pool read by CorticalPair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ppfibp1 = measured_lifetime("PPFIBP1", beta)
+parts = life_ppfibp1.renew(parts)
+start.update(life_ppfibp1.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "PPFIBP1", life_ppfibp1.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -13,6 +13,7 @@ of ribosome assembly failure or methylation-dependent stabilization.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l09_turnover import Access, Capture, Process, free
 from runs.expression_inventory import cytosol
@@ -72,3 +73,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U, **{
     s: 0 * U for s in (substrate, bound, mono, product, busy, peptides)
 }}
+
+
+# PRMT3 (UniProt O60678, RHEA:48096) supplies the cytosol pool read by S2Methylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PRMT3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

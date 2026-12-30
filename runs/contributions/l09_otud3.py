@@ -5,6 +5,7 @@ No direct action on cyclin conjugates inferred. Count two Ub
 per free or held dimer and one OTUD3 per occupied complex.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_stambpl1 import K63Recovery
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_uba6 import ubiquitin
@@ -38,3 +39,14 @@ for linkage, chain in dimers.items():
         Access(pool=bound).named(f"otud3_{linkage}_access"),
     )
     start.update({chain: 0 * U, bound: 0 * U})
+
+
+# OTUD3 (UniProt Q5T2D3, GO:0004843) supplies the cytosol pool read by OtuDimerCleavage.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "OTUD3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

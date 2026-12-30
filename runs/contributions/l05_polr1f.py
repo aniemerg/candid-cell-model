@@ -9,6 +9,7 @@ and follow competing Pol III assembly, RRN3 occupancy and 47S.
 Count each recruited stalk in all later sets through retirement.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l06_rpac import first_missing
 from runs.contributions.l07_polr1b import PolICompletion
 from runs.contributions.l09_turnover import Access
@@ -29,3 +30,14 @@ parts: tuple[Component, ...] = (
     degradation(stalk, 0.1 / T, source="Match 10 T free RPA2 lifetime."),
 )
 start: dict[Stock, Quantity] = {stalk: 0 * U, partial: 0 * U}
+
+
+# POLR1F (UniProt Q3B726, GO:0005736) supplies the nucleus pool read by StalkLoading.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "POLR1F", stalk, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

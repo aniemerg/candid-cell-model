@@ -13,7 +13,9 @@ Both routes return phosphate to the shared cytosol. Ignore the separate
 epoxide hydrolase reaction, buffer water and assume permissive metal.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_gpat3 import lpa
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -60,7 +62,17 @@ mono = cell.stock(cytosol, "er_1_oleoylglycerol", U)
 hydrolysis = LipidPhosphatase(
     active=active, lpa=lpa, substrate=substrate, mono=mono, diol=diol, phosphate=phosphate_c,
 )
-supply = synthesis(active, 0.01 * U / T, source="Assume steady delivery balancing 0.2 U.")
+# EPHX2 forms a 2-chain enzyme. Mature EPHX2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ephx2_assembly = homomer(
+    "EPHX2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P34913 (EPHX2), RHEA:19037. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(ephx2_assembly.chain, 0.01 * U / T, source="Assume steady delivery balancing 0.2 U.")
 loss = degradation(active, 0.05 / T, source="Borrow illustrative GPAT3 lifetime of 20 T.")
 # LIPE in l01_lipe and the transacylase in l10_pnpla2_transacylase both spend
 # this monoacylglycerol, so its one allocation policy lives here with the owner.
@@ -70,3 +82,13 @@ parts: tuple[Component, ...] = (
     Access(pool=mono).named("l10_er_oleoylglycerol_access"),
 )
 start: dict[Stock, Quantity] = {active: 0.2 * U, substrate: 0 * U, diol: 0 * U, mono: 0 * U}
+
+
+# EPHX2 delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "EPHX2", ephx2_assembly.chain, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *ephx2_assembly.parts)
+start.update(ephx2_assembly.start)

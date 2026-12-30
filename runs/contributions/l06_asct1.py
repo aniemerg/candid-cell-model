@@ -64,3 +64,11 @@ loss = degradation(active, 0.05 / T, source="Synthetic 20 T surface lifetime, sl
 parts: tuple[Component, ...] = (exchange, supply, loss)
 # Empty serine pulse in the reference run, synthetic transporter abundance.
 start: dict[Stock, Quantity] = {active: 1 * U, serine: 0 * U, outside: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l06_asct1_active_access"),
+)

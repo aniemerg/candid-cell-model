@@ -18,6 +18,7 @@ one more SAM and creates one MTA. Include waiting particles in the
 small subunit balance before l05_processome.mature sees the product.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, move, parameter, proportional, reads_amount, reads_flow, share, spend
+from runs import expression_sources
 from runs.contributions import l05_emg1 as writer, l05_processome as ssu
 from runs.contributions.l04_dtwd2 import mta
 from runs.contributions.l07_kmt2a import sam
@@ -79,3 +80,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow EMG1 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {parn: 1 * U, trimmed: 0 * U, removed: 0 * U, waiting: 0 * U, active: 1 * U}
+
+
+# TSR3 (UniProt Q9UJK0, RHEA:63296) supplies the cytosol pool read by Late40S.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TSR3", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

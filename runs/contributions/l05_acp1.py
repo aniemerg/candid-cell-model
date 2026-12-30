@@ -8,6 +8,7 @@ Use the LAR allocation for competition with receptor uptake and
 follow active receptor available for GLUT12 recruitment."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (reaction, *(
 start: dict[Stock, Quantity] = {
     active: 0 * U,
 }
+
+
+# ACP1 (UniProt P24666, RHEA:10684) supplies the cytosol pool read by SolubleInsrReset.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACP1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

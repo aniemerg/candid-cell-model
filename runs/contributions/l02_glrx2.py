@@ -19,6 +19,7 @@ from cellmodel import (
     Component, Flow, Quantity, Stock, T, U, control, cycle, flow, form, parameter,
     reads_amount, reads_flow, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_afg3l2 import active as protease
 from runs.contributions.l06_cth import gsh
 from runs.expression_inventory import matrix
@@ -97,3 +98,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     carrier: 1 * U, enzyme: 1 * U, reduced: 0 * U, oxidized: 0 * U, damaged: 0 * U, repaired: 0 * U,
 }
+
+
+# GLRX2 (UniProt Q9NS18) supplies the matrix pool read by MatrixRepair.
+# Import the chain before a separate matrix maturation step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GLRX2", enzyme, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

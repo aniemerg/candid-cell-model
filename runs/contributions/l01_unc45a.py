@@ -58,3 +58,10 @@ parts: tuple[Component, ...] = (
     degradation(helper, 0.1 / T, source="Borrow motor 10 T lifetime, no hepatocyte hour mapping."),
 )
 start: dict[Stock, Quantity] = {helper: 0 * U, client: 0 * U, bound: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_unc45a = measured_lifetime("UNC45A", helper)
+parts = life_unc45a.renew(parts)
+start.update(life_unc45a.start)

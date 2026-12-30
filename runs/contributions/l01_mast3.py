@@ -53,10 +53,24 @@ active, bare, bound, first, second = (
         "active_mast3", "arpp16", "pka_arpp16", "arpp16_ps46", "arpp16_ps88",
     )
 )
+# Newly supplied MAST3 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_mast3
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as mast3_location
+from runs.nuclear_inventory import cell as mast3_inventory
+from runs.contributions.l09_turnover import Access as mast3_access
+mast3_unloaded = mast3_inventory.stock(mast3_location, "mast3_unloaded", U)
+mast3_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     ArppPartition(mast=active, pka=pka, substrate=bare, bound=bound,
                   s46=first, s88=second, atp=atp_c, adp=adp_c),
-    synthesis(active, 0 * U / T, source="Optional neuronal active MAST3 cohort."),
-    degradation(active, 0.05 / T, source="Borrow PKA 20 T lifetime."),
+    synthesis(mast3_unloaded, 0 * U / T, source="Optional neuronal active MAST3 cohort."),
+    degradation(mast3_unloaded, mast3_retirement, source="Borrow PKA 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, bare, bound, first, second)}
+start[mast3_unloaded] = 0 * U
+parts = (*parts,
+    mast3_access(pool=mast3_unloaded).named("bl_mast3_unloaded_access"),
+    mast3_access(pool=active).named("bl_mast3_competent_access"),
+)

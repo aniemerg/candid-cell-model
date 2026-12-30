@@ -14,7 +14,8 @@ from runs.contributions.l03_pdk4 import cs, oxaloacetate, acetyl_coa, citrate, c
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CitrateMarking(Component):
@@ -56,15 +57,27 @@ route = CitrateMarking(writer=active, bare=cs, mono=mono, di=di, tri=tri, donor=
 # 95.078 h in nondividing primary hepatocytes, assuming equal loss
 # across methylation states. Use the CPT2 local mapping of 10 min/T.
 loss = 0.693147 / (95.1215 * 6 * T)
+# CSKMT (UniProt A8MUP2, RHEA:55544) supplies the matrix pool read by CitrateMarking.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Allow one further maturation
+# delay after cleavage. Assume one available site per mature chain, with any partners
+# permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "CSKMT", active, 0.05 * U / T,
+    source='Assume unit imported activity.',
+    route="matrix_folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     # CS supply moved to the cytosolic precursor of l03_cs_import, which
     # delivers unmarked enzyme here through TOM, TIM23 and MPP.
     *(degradation(site, loss, source="Use total hepatocyte CS half-life for each K395 state.")
       for site in (cs, mono, di, tri)),
     *(Access(pool=site).named(f"cs_k395_me{i}_access") for i, site in enumerate((cs, mono, di))),
-    route, synthesis(active, 0.05 * U / T, source="Assume unit imported activity."),
+    route, *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow PDK4 mean lifetime."),
 )
 # Sum all four CS states with replacement and losses. Count 1/2/3
 # methyl groups on retained and retired mono/di/tri sites for SAM use.
 start: dict[Stock, Quantity] = {active: 1 * U, mono: 0 * U, di: 0 * U, tri: 0 * U}
+start.update(expression_birth.start)

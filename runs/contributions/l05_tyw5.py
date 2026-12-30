@@ -5,6 +5,7 @@ Borrow BBOX1's illustrative 0.5 U/T at unit inputs, now requiring
 explicit oxygen as well as shared cytosolic 2-oxoglutarate."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -52,3 +53,19 @@ start: dict[Stock, Quantity] = {
     active: 1 * U,
     intermediate: 0 * U,
 }
+
+
+# Human TYW5, UniProtKB 2026_04 A2RUC4. Delay cytosolic competence by one effective folding
+# step.
+# UniProtKB A2RUC4, RHEA:37899, reviewed subunit annotation, PMID 20972222.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+tyw5_assembly, expression_birth = assemble_supply(
+    parts, "TYW5", active, cytosol, ((1, 1, 2),),
+    route="folding", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="TYW5 precursor loss is illustrative. UniProtKB A2RUC4 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

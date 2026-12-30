@@ -56,3 +56,11 @@ parts: tuple[Component, ...] = (
 # At fixed COASY supply vary precursor and compare PDC substrate
 # availability. Each CoA gained in matrix removes one ADP from that face.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (precursor, held, engaged, active)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_slc25a42_active_access"),
+)

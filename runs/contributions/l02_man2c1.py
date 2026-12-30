@@ -13,6 +13,7 @@ Human HK1 P19367 accepts free D-mannose. Supply cytosolic Man6P
 for MPI and phosphomannomutase, never GDP-mannose directly.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_engase import gn1
 from runs.contributions.l10_agl import f6p, g6p, hk1
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -74,3 +75,15 @@ parts: tuple[Component, ...] = (
 # cumulative HK1 mannose trapping equals two + 2 one from pure three.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
 start[active] = 1 * U
+
+
+# MAN2C1 (UniProt Q9NTJ4, GO:0004559) supplies the cytosol pool read by
+# CytosolicMannoseRelease.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MAN2C1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

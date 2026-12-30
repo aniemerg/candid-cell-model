@@ -7,6 +7,7 @@ At matched scaffold supply vary ZC3H13 for methylated template output
 and nuclear SAH production. Count either constituent free and in WMM.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_wmm import wmm
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
     degradation(scaffold, 0.1 / T, source="Borrow WMM lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {scaffold: 0.5 * U, factor: 0.4 * U}
+
+
+# ZC3H13 (UniProt Q5T200, GO:0016607) supplies the nucleus pool read by WriterCompletion.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZC3H13", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

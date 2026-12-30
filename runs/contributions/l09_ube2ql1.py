@@ -8,6 +8,7 @@ require an extension package before entry to the same proteasome cohort.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l09_fbxw7 as cyclin, l09_ube2a as rad, l09_spop as nuclear
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
 )
 # Count primed with licensed, tagged, occupied and processed cyclin.
 start: dict[Stock, Quantity] = {free: 0.25 * U, charged: 0 * U, primed: 0 * U}
+
+
+# UBE2QL1 (UniProt A1L167, GO:0061631) supplies the nucleus pool read by CyclinPriming.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBE2QL1", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

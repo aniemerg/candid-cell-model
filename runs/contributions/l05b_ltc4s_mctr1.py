@@ -44,6 +44,7 @@ module's enzyme stock is the one it should reuse.
 Implemented and parse-checked only. Not exercised in a run.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l05b_gstm4_mctr1 import MaresinConjugation, product as mctr1
 from runs.contributions.l06_cth import gsh
@@ -73,10 +74,21 @@ class TrimericConjugation(MaresinConjugation):
 # l10_alox12_maresin with its policy, and the reduced glutathione
 # l06_cth. Nothing draws on a pool declared here, so it needs no policy.
 enzyme = cell.stock(cytosol, "active_ltc4s_trimer", U)
+# LTC4S forms a 3-chain enzyme. Mature LTC4S counts particles.
+# Scale the nominal particle supply by its number of chains.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ltc4s_assembly = homomer(
+    "LTC4S", cytosol, enzyme, ((1, 1, 2), (1, 2, 3)),
+    particles=True, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q16873 (LTC4S), RHEA:17617, PMID 17632546, 17632548. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     TrimericConjugation(enzyme=enzyme, substrate=epoxide, thiol=gsh, conjugate=mctr1,
                         ).named("l05b_ltc4s_mctr1_conjugation"),
-    synthesis(enzyme, 0.05 * U / T, source=(
+    synthesis(ltc4s_assembly.chain, 3 * (0.05 * U / T), source=(
         "Unknown, not zero: no LTC4S abundance was supplied for this cell "
         "type. A synthetic supply balancing 1 U trimer against the loss "
         "below, matched to the GSTM4 dimer reference so neither enzyme is "
@@ -94,3 +106,5 @@ parts: tuple[Component, ...] = (
 # carries, and removing both returns the epoxide to maresin 2 and the
 # opened isomers.
 start: dict[Stock, Quantity] = {enzyme: 1 * U}
+parts = (*parts, *ltc4s_assembly.parts)
+start.update(ltc4s_assembly.start)

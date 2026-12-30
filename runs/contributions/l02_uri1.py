@@ -10,6 +10,7 @@ maturation versus ACTB capture. Count one URI1 and PDRG1 in partial,
 one of each from remaining through all PAQosome-bound states.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l02_r2tp_paq import remaining
 from runs.contributions.l09_asdurf import Complementation
 from runs.contributions.l09_turnover import Access
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# UXT (UniProt Q9UBK9) supplies the cytosol pool read by UriSubunitLoading.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UXT", uxt, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

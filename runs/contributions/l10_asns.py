@@ -8,6 +8,7 @@ ASNS competes with CAD and DARS1 for Asp and supplies NARS1 and ASPG.
 ATP gives AMP plus PPi. Track both nitrogen atoms on Asn and one on Glu.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -50,9 +51,21 @@ reaction = AsparagineSynthesis(
     enzyme=active, acceptor=asp, donor=glutamine, product=asn, residue=glutamate,
     atp=atp_c, amp=amp, ppi=ppi,
 )
+# ASNS forms a 2-chain enzyme. Mature ASNS counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+asns_assembly = homomer(
+    "ASNS", cytosol, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P08243 (ASNS), RHEA:12228. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    synthesis(asns_assembly.chain, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+parts = (*parts, *asns_assembly.parts)
+start.update(asns_assembly.start)

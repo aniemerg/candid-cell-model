@@ -5,6 +5,7 @@ without assuming a measured human rate or chain preference.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_acad8 import isobutyryl
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_rars2 import amp, ppi
@@ -60,3 +61,15 @@ parts: tuple[Component, ...] = (
 # Compare ACAD8 supply with and without CoA at equal acid input.
 # Diphosphate released minus AMP released equals bound adenylate.
 start: dict[Stock, Quantity] = {active: 1 * U, acid: 0 * U, held: 0 * U}
+
+
+# ACSM3 (UniProt Q53FZ2, RHEA:48340) supplies the matrix pool read by BranchedActivation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSM3", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

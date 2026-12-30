@@ -43,10 +43,23 @@ class CapInhibitorRecovery(Component):
 
 active = cell.stock(cytosol, "active_ppm1g", U)
 reaction = CapInhibitorRecovery(enzyme=active, hyper=released, primed=primed, bare=free, pi=phosphate_c)
+# Newly supplied PPM1G must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ppm1g
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ppm1g_location
+from runs.nuclear_inventory import cell as ppm1g_inventory
+from runs.contributions.l09_turnover import Access as ppm1g_access
+ppm1g_unloaded = ppm1g_inventory.stock(ppm1g_location, "ppm1g_unloaded", U)
+ppm1g_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=primed).named("primed_4ebp1_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(ppm1g_unloaded, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(ppm1g_unloaded, ppm1g_retirement, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start[ppm1g_unloaded] = 0 * U
+parts = (*parts,
+    ppm1g_access(pool=ppm1g_unloaded).named("bl_ppm1g_unloaded_access"),
+)

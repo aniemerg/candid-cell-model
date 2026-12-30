@@ -9,6 +9,7 @@ capture and completion, rapid nucleotide exchange and buffered
 water. Compare waiting GPN1/GPN3 clients at equal B and I input."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -71,3 +72,14 @@ start: dict[Stock, Quantity] = {
     loaded: 0 * U,
     others: 0 * U,
 }
+
+
+# GPN2 (UniProt Q9H9Y4, RHEA:19669) supplies the cytosol pool read by RpbTwelveDelivery.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GPN2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

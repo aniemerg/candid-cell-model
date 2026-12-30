@@ -35,6 +35,7 @@ machinery unit. Hepatocyte SPG11, 7.59e3 copies (PMID 35579278 EV2
 Tab3 row 8205), is not mapped to U. Implemented without execution.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_ap5b1_spg11 import spg
 from runs.expression_inventory import cytosol
@@ -69,3 +70,14 @@ parts: tuple[Component, ...] = (
                     paired=spg).named("l09_spg11_zfyve26_pairing"),
 )
 start: dict[Stock, Quantity] = {spatacsin: 0 * U, spastizin: 0 * U}
+
+
+# ZFYVE26 (UniProt Q68DK2) supplies the cytosol pool read by SolenoidPairing.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZFYVE26", spastizin, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

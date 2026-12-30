@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l02_dolichol import dol_p
 from runs.contributions.l10_cyclase import gdp
 from runs.contributions.l12_pigb import donor
@@ -40,8 +41,14 @@ class MannosePartition(Component):
     sensitivity = parameter(1 / U, nonnegative=True)
     dehydration = parameter(1 / (U * T), nonnegative=True)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # GMDS O60547, human apparent Km 80 uM for GDP-mannose, PMID 9525924.
+    # Assume 100 micromolar per U for gdp_mannose. Retain the original low-substrate slope.
+    apparent_gmds_sugar = parameter(0.8 * U, within=(1e-8, 100000))
     dehydrate = cycle(
-        rate=dehydration * gmds * sugar / (1 + sensitivity * inhibitor),
+        rate=(dehydration * gmds * sugar / (1 + sensitivity * inhibitor))
+                 * apparent_gmds_sugar / (apparent_gmds_sugar + sugar),
         per_cycle=[spend(1, sugar), form(1, keto)], publish_extent=True,
     )
     reload = cycle(
@@ -70,3 +77,19 @@ parts: tuple[Component, ...] = (partition,) + tuple(
 start: dict[Stock, Quantity] = {
     mannose: 0 * U, keto: 0 * U, fucose: 0 * U, gmds: 1 * U, dpm: 1 * U,
 }
+
+
+# Human GMDS, UniProtKB 2026_04 O60547. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB O60547, RHEA:23820, PDB 1T2A biological assembly 1 assigned by the authors.
+# Count 4 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+gmds_assembly, expression_birth = assemble_supply(
+    parts, "GMDS", gmds, cytosol, ((1, 1, 2), (2, 2, 4)),
+    route="rapid", existing_message=True, shared=False,
+    association=0.5 / (U * T), dissociation=0.025 / T,
+    occupancy=0 / U, loss=0.01 / T,
+    source="GMDS precursor loss is illustrative. PDB 1T2A supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

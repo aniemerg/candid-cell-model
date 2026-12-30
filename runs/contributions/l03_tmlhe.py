@@ -7,7 +7,9 @@ No conversion to mature carnitine is implied. Compare TML pulses against
 the same isocitrate input, counting one succinate per precursor made.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l10_idh3 import alpha_ketoglutarate, co2
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -46,10 +48,30 @@ hydroxylase = TrimethyllysineHydroxylation(
     enzyme=active, tml=tml, oxygen=oxygen, ketoacid=alpha_ketoglutarate,
     precursor=precursor, succinate=succinate, gas=co2,
 )
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced import and metal loading at 1 U.")
+# TMLHE forms a 2-chain enzyme. Mature TMLHE counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+tmlhe_assembly = homomer(
+    "TMLHE", matrix, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q9NVH6 (TMLHE), RHEA:14181, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(tmlhe_assembly.chain, 0.05 * U / T, source="Assume balanced import and metal loading at 1 U.")
 loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime, slow compared to conversion.")
 parts: tuple[Component, ...] = (hydroxylase, supply, loss)
 # Omit added TML by default. Oxygen provides one turnover equivalent.
 start: dict[Stock, Quantity] = {
     active: 1 * U, tml: 0 * U, oxygen: 1 * U, precursor: 0 * U, succinate: 0 * U,
 }
+
+
+# TMLHE delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "TMLHE", tmlhe_assembly.chain, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *tmlhe_assembly.parts)
+start.update(tmlhe_assembly.start)

@@ -7,7 +7,8 @@ from runs.contributions.l02_glycan import udp
 from runs.contributions.l03_gale import galactose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TyrQueuosineGalactosylation(Component):
@@ -33,10 +34,21 @@ class TyrQueuosineGalactosylation(Component):
 active = cell.stock(cytosol, "active_qtgal", U)
 acceptor = cell.stock(cytosol, "trna_tyr_q34", U)
 marked = cell.stock(cytosol, "trna_tyr_galq34", U)
+# QTGAL (UniProt Q67FW5, RHEA:78231) supplies the cytosol pool read by
+# TyrQueuosineGalactosylation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "QTGAL", active, 0.005 * U / T,
+    source='Assume delivery balancing 0.1 U as for TGT.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     TyrQueuosineGalactosylation(enzyme=active, acceptor=acceptor, glycosylated=marked,
                                 donor=galactose, spent=udp),
-    synthesis(active, 0.005 * U / T, source="Assume delivery balancing 0.1 U as for TGT."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Illustrative 20 T residence."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U, acceptor: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

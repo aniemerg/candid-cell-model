@@ -76,8 +76,14 @@ class ThymidylateKinase(Component):
     inhibitor: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     half_inhibition = parameter(7.5 * U, within=(0.001, 1000))
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # DTYMK P23919, human apparent Km 5 uM for dTMP, PMID 12614151.
+    # Assume 10 micromolar per U for dtmp. Retain the original low-substrate slope.
+    apparent_dtymk_substrate = parameter(0.5 * U, within=(1e-8, 100000))
     transfer = cycle(
-        rate=activity * enzyme * substrate * atp / (1 + inhibitor / half_inhibition),
+        rate=(activity * enzyme * substrate * atp / (1 + inhibitor / half_inhibition))
+                 * apparent_dtymk_substrate / (apparent_dtymk_substrate + substrate),
         per_cycle=[spend(1, substrate), spend(1, atp), form(1, product), form(1, adp)],
         publish_extent=True,
     )

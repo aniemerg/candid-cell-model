@@ -41,7 +41,7 @@ class RetinolHandoff(Component):
     handoff = parameter(1 / (U * U * T), nonnegative=True)
     inhibition = parameter(2 / U, nonnegative=True)
     ceiling = parameter(3 / T, nonnegative=True)
-    access = share(pc, capacity=ceiling * pc, grant=proportional)
+    # pc shares the allocation published by l01_pitpna.
     free_access = share(free, capacity=ceiling * free, grant=proportional)
     bound_access = share(bound, capacity=ceiling * bound, grant=proportional)
     # Ester is drawn by RPE65 and by chylomicron export in l11_cm_retinyl.

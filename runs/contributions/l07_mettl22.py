@@ -15,6 +15,7 @@ plus those delivered, and equals SAH production on this route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l04_early_activation import kin17
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -62,3 +63,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional METTL22 nuclear pulse."),
     pt.degradation(active, 0.05 / T, source="Borrow 20 T effective KMT2A lifetime."),
 )
+
+
+# METTL22 (UniProt Q9BUU2, RHEA:54192) supplies the nucleus pool read by KinMethylation.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "METTL22", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

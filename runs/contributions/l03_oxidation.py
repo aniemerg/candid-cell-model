@@ -42,7 +42,7 @@ parts: tuple[Component, ...] = (
     # and pyruvate dehydrogenase routes, ME2, BDH1 and SIRT4 among them,
     # and now by the MP31 capture of l12_mldhr. It had no allocation
     # policy; its owner carries the one policy for it.
-    Access(pool=nad).named("matrix_nad_plus_access"),
+    Access(pool=nad, ceiling=1 / T).named("matrix_nad_plus_access"),
 )
 # Synthetic pulse with fewer oxidized equivalents than aldehydes. Count
 # products formed in this cohort only, excluding background products.

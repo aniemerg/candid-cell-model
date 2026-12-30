@@ -46,3 +46,11 @@ parts: tuple[Component, ...] = (
 )
 # Supply the selected S-substrate to initiate turnover.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, product: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l12_hao2_active_access"),
+)

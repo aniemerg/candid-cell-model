@@ -29,8 +29,14 @@ class AcetylHydrolase(Component):
     adp: Stock = reads_amount(U)
     scale = parameter(1 * U, within=(0.001, 1000))
     activity = parameter(0.3 / (U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # ACOT12 Q8WYK0, human apparent Km 150 uM for acetyl-CoA, PMID 16951743.
+    # Assume 100 micromolar per U for acetyl_coa. Retain the original low-substrate slope.
+    apparent_acot12_acetyl = parameter(1.5 * U, within=(1e-8, 100000))
     hydrolysis = cycle(
-        rate=activity * enzyme * acetyl * (scale + 2 * atp) / (scale + atp + adp),
+        rate=(activity * enzyme * acetyl * (scale + 2 * atp) / (scale + atp + adp))
+                 * apparent_acot12_acetyl / (apparent_acot12_acetyl + acetyl),
         per_cycle=[move(1, acetyl, free), form(1, acetate)], publish_extent=True,
     )
 

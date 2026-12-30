@@ -5,6 +5,7 @@ Retain FAD with SARDH. No cytosolic GNMT transport assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l03_aadat import glycine
 from runs.contributions.l09_dmgdh import DimethylglycineOxidation, sarcosine, thf, methylene
 from runs.contributions.l10_etf import oxidized, radical
@@ -34,3 +35,15 @@ parts: tuple[Component, ...] = (
 # Two THF-coupled demethylations per DMG yield two C1 units
 # for MTHFD2L and four ETF radicals. Glycine can enter ALAS1.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# SARDH (UniProt Q9UL12, RHEA:19793) supplies the matrix pool read by SarcosineOxidation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "SARDH", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

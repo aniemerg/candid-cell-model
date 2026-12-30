@@ -40,6 +40,7 @@ sending AMP to the adenylate pool l05_dtd1 owns and ribose 5-phosphate
 to PRPS1 and PRPS2, and lowering UDP-glucose hydrolysis further while
 it lasts. Implemented and parsed only, not exercised.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l05_adprm import adpr, r5p
@@ -48,7 +49,8 @@ from runs.contributions.l05_ppp1r3e import g1p
 from runs.contributions.l10_glycogen import udp_glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NudixPartition(Component):
@@ -81,9 +83,25 @@ class NudixPartition(Component):
 
 active = cell.stock(cytosol, "active_nudt14", U)
 route = NudixPartition(enzyme=active, udpg=udp_glucose, adpr=adpr, g1p=g1p, r5p=r5p, ump=ump, amp=amp)
+# NUDT14 forms a 2-chain enzyme. Mature NUDT14 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nudt14_assembly = homomer(
+    "NUDT14", cytosol, active, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O95848 (NUDT14), RHEA:29555, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free NUDT14 chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "NUDT14", nudt14_assembly.chain, 0.025 * U / T,
+    source='Assume steady 0.25 U like ADPRM.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.025 * U / T, source="Assume steady 0.25 U like ADPRM."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Assume 10 T residence across donor pulses."),
 )
 # Compare GYS1 and PGM1 extent across NUDT14 supply at matched UDPG
@@ -92,3 +110,6 @@ parts: tuple[Component, ...] = (
 # pentose phosphate and one nucleotide monophosphate return per event,
 # retaining both phosphate groups and the catalyst.
 start: dict[Stock, Quantity] = {active: 0.25 * U}
+start.update(expression_birth.start)
+parts = (*parts, *nudt14_assembly.parts)
+start.update(nudt14_assembly.start)

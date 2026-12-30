@@ -70,3 +70,10 @@ parts: tuple[Component, ...] = (
 )
 # Equal active fractions with a free reserve, all amounts synthetic.
 start: dict[Stock, Quantity] = {partners: 1 * U, precursor: 1 * U, a7: 0.5 * U, core: 0.5 * U, stable: 0.5 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ndufa7 = measured_lifetime("NDUFA7", a7)
+parts = life_ndufa7.renew(parts)
+start.update(life_ndufa7.start)

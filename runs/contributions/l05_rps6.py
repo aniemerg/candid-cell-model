@@ -12,6 +12,7 @@ Vary free RPS6 with matched pre-rRNA, follow RPS23 uptake and mature
 and waiting particles in RNA and processome balances.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l05_rps23 as next_step
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -42,3 +43,19 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume 10 T orphan lifetime. No transfer of hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (sets, waiting, free)}
+
+
+# RPS6 (UniProt P62753, GO:0003735) supplies the nucleus pool read by EarlyBodyAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rps6 = measured_lifetime("RPS6", free)
+parts = life_rps6.renew(parts)
+start.update(life_rps6.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "RPS6", life_rps6.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

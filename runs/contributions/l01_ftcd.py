@@ -3,7 +3,9 @@
 Count the intermediate and methenyl product alongside THF and methylene-THF.
 Each pulse carbon skeleton also reaches the common glutamate inventory.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_shmt1 import thf
 from runs.contributions.l08_slc12a9 import released
 from runs.contributions.l08_vglut1 import glutamate
@@ -52,7 +54,27 @@ route = HistidineFolateTransfer(
     enzyme=active, figlu=figlu, acceptor=thf, glutamate=glutamate,
     intermediate=intermediate, product=methenyl, ammonium=released,
 )
-supply = synthesis(active, 0.05 * U / T, source="Assume assembly maintains a unit site pool.")
+# FTCD forms a 8-chain enzyme. Mature FTCD counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ftcd_assembly = homomer(
+    "FTCD", cytosol, active, ((1, 1, 2), (2, 2, 4), (4, 4, 8)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB O95954 (FTCD), RHEA:15097, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(ftcd_assembly.chain, 0.05 * U / T, source="Assume assembly maintains a unit site pool.")
 loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime, five pulse lengths.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, figlu: 0 * U, intermediate: 0 * U, methenyl: 0 * U}
+
+
+# FTCD delivery ends at free chains. Assembly controls catalytic competence.
+expression_birth = expression_sources.replace_supply(
+    parts, "FTCD", ftcd_assembly.chain, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+parts = (*parts, *ftcd_assembly.parts)
+start.update(ftcd_assembly.start)

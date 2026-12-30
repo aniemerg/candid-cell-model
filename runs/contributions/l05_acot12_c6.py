@@ -26,3 +26,11 @@ parts: tuple[Component, ...] = (
                       atp=atp_c, adp=adp_c, activity=0.03 / (U * T)),
 )
 start: dict[Stock, Quantity] = {ester: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ester).named("bl_l05_acot12_c6_ester_access"),
+)

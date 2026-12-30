@@ -6,6 +6,7 @@ specificity as unresolved in humans. When enabled, one turn after PANK4
 releases Pi and spends ATP to restore phosphopantetheine.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -18,7 +19,8 @@ from runs.contributions.l10_pank3 import product, pank3
 from runs.contributions.l10_pank4 import pantetheine, substrate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class PantetheineRecovery(Component):
@@ -52,9 +54,28 @@ active = cell.stock(cytosol, "active_ppcdc", U)
 reaction = PantetheineRecovery(decarboxylase=active, amino=product, intermediate=substrate,
                                co2=gas, kinase=pank3, thiol=pantetheine, vitamin=pantothenate,
                                inhibitor=donor, atp=atp_c, adp=adp_c)
+# PPCDC forms a 3-chain enzyme. Mature PPCDC counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ppcdc_assembly = homomer(
+    "PPCDC", cytosol, active, ((1, 1, 2), (1, 2, 3)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q96CD2 (PPCDC), RHEA:16793. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free PPCDC chains for the assembly route.
+expression_birth = expression_sources.supply(
+    "PPCDC", ppcdc_assembly.chain, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start.update(expression_birth.start)
+parts = (*parts, *ppcdc_assembly.parts)
+start.update(ppcdc_assembly.start)

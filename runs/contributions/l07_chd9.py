@@ -15,6 +15,7 @@ Include held sites with promoter totals and with the enzyme cohort.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_sl1 import sl1_ready
@@ -61,3 +62,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(enzyme, 0 * U / T, source="Optional nucleolar CHD9 delivery."),
     pt.degradation(enzyme, 0.05 / T, source="Borrow BAZ1B 20 T free lifetime."),
 )
+
+
+# CHD9 (UniProt Q3L8U1, RHEA:13065) supplies the nucleus pool read by Chd9Exposure.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CHD9", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

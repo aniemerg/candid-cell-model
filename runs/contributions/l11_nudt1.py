@@ -58,8 +58,17 @@ reaction = OxidizedPurines(
     enzyme=enzyme, ribo=ribo, deoxy=deoxy, diphosphate=diphosphate,
     monophosphate=monophosphate, pi=phosphate_c, ppi=ppi,
 )
-supply = synthesis(enzyme, 0.1 * U / T, source="Balanced enzyme supply at 1 U.")
-loss = degradation(enzyme, 0.1 / T, source="Assumed lifetime ten deoxy turnover times.")
+# Newly supplied NUDT1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_nudt1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as nudt1_location
+from runs.nuclear_inventory import cell as nudt1_inventory
+from runs.contributions.l09_turnover import Access as nudt1_access
+nudt1_unloaded = nudt1_inventory.stock(nudt1_location, "nudt1_unloaded", U)
+nudt1_retirement = 0.1 / T
+
+supply = synthesis(nudt1_unloaded, 0.1 * U / T, source="Balanced enzyme supply at 1 U.")
+loss = degradation(nudt1_unloaded, nudt1_retirement, source="Assumed lifetime ten deoxy turnover times.")
 # The deoxy branch here and the misincorporation in l05b_oxo_dgtp_source
 # both draw on 8-oxo-dGTP, so that pool needs one policy, kept with its
 # declaration.
@@ -73,3 +82,8 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     enzyme: 1 * U, ribo: 0 * U, deoxy: 0 * U, diphosphate: 0 * U, monophosphate: 0 * U,
 }
+start[nudt1_unloaded] = 0 * U
+parts = (*parts,
+    nudt1_access(pool=nudt1_unloaded).named("bl_nudt1_unloaded_access"),
+    nudt1_access(pool=enzyme).named("bl_nudt1_competent_access"),
+)

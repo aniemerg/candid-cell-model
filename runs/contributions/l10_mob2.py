@@ -5,6 +5,7 @@ the complex. End before activation, leaving the separate competent
 pool in l12_stk38l unchanged.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import delivery_sources
 from runs.contributions.l12_ankrd28 import marked
 from runs.contributions.l12_pdgfra import EffectorBinding
 from runs.contributions.l09_turnover import Access
@@ -36,3 +37,22 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# Human MOB2 (UniProtKB Q70IA6, GO:0005829 cytosol, IDA) supplies NdrAdaptor.
+# Human MOB2 binds STK38 and STK38L. Consider the cytosolic adaptor available before
+# association with an NDR kinase. Binding alone does not establish activation. UniProtKB
+# Q70IA6, GO:0005829.
+# Supply the unbound adaptor before competition for NDR2. Assume one cytosolic maturation
+# delay before use.
+# Human Protein Atlas hepatocytes, ENSG00000182208, 10.3 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 237/400 T from the UniProt chain length. Select MOB2 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "MOB2", mob2, location="cytosol", route="fold",
+    resident=True, residues=237, ncpm=10.3, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

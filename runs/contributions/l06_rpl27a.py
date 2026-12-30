@@ -81,3 +81,10 @@ start: dict[Stock, Quantity] = {
     el19: 0.5 * U, waiting: 0 * U,
     message: 0 * U, engaged: 0 * U, protein: 0 * U, nuclear: 0 * U, particle: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rpl19 = measured_lifetime("RPL19", el19)
+parts = life_rpl19.renew(parts)
+start.update(life_rpl19.start)

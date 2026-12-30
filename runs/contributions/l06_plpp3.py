@@ -48,9 +48,8 @@ supply = synthesis(active, 0.05 * U / T, source="Assume effective surface delive
 loss = degradation(active, 0.05 / T, source="Borrow model ASCT1 surface lifetime.")
 parts: tuple[Component, ...] = (
     salvage, supply, loss,
-    # PLPP3 salvage here and the PLPP2 outer reaction in l06b_plpp2_s1p now
-    # both draw this pool, which SPNS2 export (l08_spns2) fills. It carried
-    # no ceiling, so the owner adds the one.
+    # SPNS2 fills this pool. Receptor binding and all outer phosphatases
+    # draw from the same amount until S1P dissociates or is hydrolyzed.
     Access(pool=outside_s1p).named("l06_plpp3_outside_s1p_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, outside_s1p: 0 * U, outside_base: 0 * U, phosphate: 0 * U}

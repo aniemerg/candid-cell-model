@@ -5,6 +5,7 @@ PNO1 and NOB1 in free sets, late and locked until return at cut.
 Reuse the existing allocation and rapid exchange convention.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l05_riok1 import sets
 from runs.contributions.l09_turnover import Access
@@ -35,3 +36,33 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {pno1: 0 * U, nob1: 0 * U}
+
+
+# NOB1 (UniProt Q9ULX3, GO:0004521) supplies the nucleus pool read by LateMaturationPair.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_nob1 = measured_lifetime("NOB1", nob1)
+parts = life_nob1.renew(parts)
+start.update(life_nob1.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "NOB1", life_nob1.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# PNO1 (UniProt Q9NRX1, GO:0032040) supplies the nucleus pool read by LateMaturationPair.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+life_pno1 = measured_lifetime("PNO1", pno1)
+parts = life_pno1.renew(parts)
+start.update(life_pno1.start)
+expression_birth_pno1 = expression_sources.replace_supply(
+    parts, "PNO1", life_pno1.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth_pno1.parts
+start.update(expression_birth_pno1.start)

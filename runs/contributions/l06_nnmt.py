@@ -7,6 +7,7 @@ turn produces one SAH and removes one methyl equivalent from this budget.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import l07_kmt2a as donor, l07_sirt1
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -33,9 +34,15 @@ class NicotinamideMethylation(Component):
     access = share(released, capacity=ceiling * released, grant=proportional)
     transit = parameter(1 / T, nonnegative=True)
     activity = parameter(0.25 / (U * U * T), nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # NNMT P40261, human apparent Km 0.43 mM for nicotinamide, PMID 21823666.
+    # Assume 100 micromolar per U for nicotinamide. Retain the original low-substrate slope.
+    apparent_nnmt_nam = parameter(4.3 * U, within=(1e-8, 100000))
     transfer = flow(source=released, target=nam, rate=transit * released, publish_total=True)
     methylate = cycle(
-        rate=activity * active * nam * sam,
+        rate=(activity * active * nam * sam)
+                 * apparent_nnmt_nam / (apparent_nnmt_nam + nam),
         per_cycle=[spend(1, nam), spend(1, sam), form(1, product), form(1, sah)],
         publish_extent=True,
     )
@@ -53,3 +60,15 @@ loss = degradation(active, 0.05 / T, source="Borrow synthetic KMT2A turnover tim
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Empty cohort before release. No reference to endogenous nicotinamide levels.
 start: dict[Stock, Quantity] = {active: 1 * U, nicotinamide: 0 * U, methylated: 0 * U}
+
+
+# NNMT (UniProt P40261, RHEA:23884) supplies the cytosol pool read by
+# NicotinamideMethylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NNMT", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

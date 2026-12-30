@@ -16,7 +16,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move,
 from runs.contributions.l06_aars1 import free
 from runs.contributions.l12_upb1 import ammonium
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AlanineEditing(Component):
@@ -51,7 +52,16 @@ bound = cell.stock(nucleus, "adat1_bound_trna_ala", U)
 edited = cell.stock(nucleus, "ala_trna_i37", U)
 reaction = AlanineEditing(enzyme=active, incoming=incoming, bound=bound,
                           edited=edited, nitrogen=ammonium, trna=free)
-supply = synthesis(active, 0.1 * U / T, source="Assume steady import at 1 U free ADAT1.")
+# ADAT1 (UniProt Q9BUB4, RHEA:50968) supplies the nucleus pool read by AlanineEditing.
+# Fold the cytosolic chain before nuclear entry. Assume one available site per mature chain,
+# with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ADAT1", active, 0.1 * U / T,
+    source='Assume steady import at 1 U free ADAT1.',
+    route="nuclear_folding", existing_message=True,
+)
 loss = degradation(active, 0.1 / T, source="Borrow free PUS7 lifetime of 10 T.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+parts: tuple[Component, ...] = (reaction, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, incoming: 0 * U, bound: 0 * U, edited: 0 * U}
+start.update(expression_birth.start)

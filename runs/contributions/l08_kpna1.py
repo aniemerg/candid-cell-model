@@ -60,3 +60,11 @@ parts: tuple[Component, ...] = (
 # Stable carrier cohort. Count bound in both carrier and cargo totals,
 # complexed in KPNB1 and Ran totals. No extra cargo supplied by default.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (alpha, cargo, bound, arrived, nuclear, complexed)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=cargo).named("bl_l08_kpna1_cargo_access"),
+)

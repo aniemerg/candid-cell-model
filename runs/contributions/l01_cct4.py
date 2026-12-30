@@ -4,6 +4,7 @@ place of the matched CCT2/4/7 input. Each core contributes one CCT4 to
 the existing ring pathway, one per eventual client slot.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l01_cct5 import five, core
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -58,3 +59,19 @@ parts: tuple[Component, ...] = (
     degradation(four, 0.05 / T, source="Borrow free CCT5 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (two, four, seven, left, right)}
+
+
+# CCT4 (UniProt P50991, RHEA:13065) supplies the cytosol pool read by EarlyPair.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_cct4 = measured_lifetime("CCT4", four)
+parts = life_cct4.renew(parts)
+start.update(life_cct4.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "CCT4", life_cct4.arrival, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

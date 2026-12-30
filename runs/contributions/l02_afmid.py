@@ -7,6 +7,7 @@ kynurenate production with rapid cyclization. Restrict the acceptor to
 Water and protons implicit. Assume stable PLP loading of incoming KYAT1.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.bridge_supply import assemble_supply
 from runs.contributions.l03_bbox1 import keto
 from runs.contributions.l05_lss import formate
 from runs.contributions.l08_vglut1 import glutamate
@@ -63,3 +64,19 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     afmid: 1 * U, kyat1: 1 * U, precursor: 0 * U, kyn: 0 * U, acid: 0 * U,
 }
+
+
+# Human AFMID, UniProtKB 2026_04 Q63HM1. Release one free cytosolic chain per translation
+# completion.
+# UniProtKB Q63HM1, RHEA:13009, inferred from a protein family rule.
+# Count 2 mature chain equivalents per completed particle. The original mature start is
+# preassembled. Steps, rates and the relative yield are assumed.
+afmid_assembly, expression_birth = assemble_supply(
+    parts, "AFMID", afmid, cytosol, ((1, 1, 2),),
+    route="rapid", existing_message=True, shared=False,
+    association=1 / (U * T), dissociation=0.05 / T,
+    occupancy=0 / U, loss=0.025 / T,
+    source="AFMID precursor loss is illustrative. UniProtKB Q63HM1 supports the assembly.",
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

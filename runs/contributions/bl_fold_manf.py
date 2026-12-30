@@ -1,0 +1,22 @@
+"""Disulfide transfer to human MANF (P55145).
+
+Reviewed UniProtKB 2026_04, post-cleavage chain.
+Of 4 unambiguous intrachain annotations, 4 have publication
+evidence, 0 use similarity and 0 use annotation rules.
+PMID 19258449.
+Include 4 with publication evidence and 0 inferred steps.
+Use the bimolecular limit with assumed rates and common PDIA1.
+These states count exchanged equivalents, without specifying bond order.
+
+HPA hepatocytes ENSG00000145050, 179.4 nCPM. Use length 182 for the assumed translation delay.
+"""
+
+from cellmodel import T, U
+from runs.er_oxidation import oxidation
+
+folding = oxidation(
+    "MANF", (1 / (U * T), 1 / (U * T), 1 / (U * T), 1 / (U * T)), 0 / T, 0 / T,
+    baseline=179.4 * U / 1_000_000, completion=(400 / 182) / T,
+)
+parts = folding.parts
+start = folding.start

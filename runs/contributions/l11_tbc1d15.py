@@ -5,6 +5,7 @@ GAP supply. Accelerated return to GDP limits PDZD8-mediated lipid exchange
 and RILP-dependent inward traffic. Neither contact partner consumes Rab.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l08_mcc import gdp, gtp
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -48,3 +49,14 @@ loss = degradation(free, 0.1 / T, source="Borrow MCC lifetime of 10 T for free G
 # Owner policy: detachment here and the LC3 bridge (l06_tbc1d15_lc3) both take docked GAP.
 parts: tuple[Component, ...] = (route, supply, loss, Access(pool=local).named("mitochondrial_fis1_tbc1d15_access"))
 start: dict[Stock, Quantity] = {site: 0 * U, free: 0.5 * U, local: 0 * U}
+
+
+# TBC1D15 (UniProt Q8TC07, GO:0005096) supplies the cytosol pool read by ContactReset.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "TBC1D15", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

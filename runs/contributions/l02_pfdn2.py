@@ -9,6 +9,7 @@ asserted. doi:10.1371/journal.pgen.1009183 motivates protection of
 incorporated subunits. Use ACTB and tubulin as existing clients.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_paq import shared
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -47,3 +48,25 @@ parts: tuple[Component, ...] = (
 # delivery to CCT and PAQ supply across PFDN6 inputs. Each set and
 # each downstream assembled unit counts one of each after free loss.
 start: dict[Stock, Quantity] = {two: 0 * U, six: 0 * U}
+
+
+# PFDN2 (UniProt Q9UHV9, GO:0001540) supplies the cytosol pool read by SharedSubunitSupply.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PFDN2", two, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# PFDN6 (UniProt O15212, GO:0001540) supplies the cytosol pool read by SharedSubunitSupply.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_pfdn6 = expression_sources.replace_supply(
+    parts, "PFDN6", six, route="rapid", existing_message=True,
+)
+parts = expression_birth_pfdn6.parts
+start.update(expression_birth_pfdn6.start)

@@ -33,9 +33,16 @@ class CholineTransfer(Component):
     partition = share(diacyl, capacity=ceiling * diacyl, grant=proportional)
     ordinary = parameter(1 / (U * U * T), nonnegative=True)
     alternative = parameter(1 / (U * U * T), nonnegative=True)
-    synthesize = cycle(rate=ordinary * enzyme * donor * diacyl,
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # CEPT1 Q9Y6K0, human apparent Km 37 uM for CDP-choline, PMID 10191259, 12216837.
+    # Assume 100 micromolar per U for cdp_choline. Retain the original low-substrate slope.
+    apparent_cept1_donor = parameter(0.37 * U, within=(1e-8, 100000))
+    synthesize = cycle(rate=(ordinary * enzyme * donor * diacyl)
+                 * apparent_cept1_donor / (apparent_cept1_donor + donor),
                        per_cycle=[move(1, donor, released), move(1, diacyl, pc)], publish_extent=True)
-    convert = cycle(rate=alternative * enzyme * donor * ether,
+    convert = cycle(rate=(alternative * enzyme * donor * ether)
+                 * apparent_cept1_donor / (apparent_cept1_donor + donor),
                     per_cycle=[move(1, donor, released), move(1, ether, plasmenyl)], publish_extent=True)
 
 

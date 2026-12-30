@@ -6,6 +6,7 @@ on the l09_fzr1 cohort. No independent degradation route.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_fzr1 import cyclin, charged_c, ube2c, chain
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow free UBE2C lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+
+
+# UBE3D (UniProt Q7Z6J8, GO:0030332) supplies the cytosol pool read by CyclinInitiation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBE3D", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

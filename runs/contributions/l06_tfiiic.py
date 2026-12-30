@@ -13,6 +13,7 @@ after pooling. For type 1 assume complete TFIIIB recruitment before
 l05_rpl5 transcription. Follow 5S delivery to RPL5 at fixed Pol III.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l07_bdp1 as b, l05_rpl5 as five
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -59,3 +60,25 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (c1, c2, others, active, arg, arg_bound, rrna, rrna_bound)}
+
+
+# GTF3C1 (UniProt Q12789, GO:0000995) supplies the nucleus pool read by Bridge.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GTF3C1", c1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# GTF3C2 (UniProt Q8WUA4, GO:0000995) supplies the nucleus pool read by Bridge.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_gtf3c2 = expression_sources.replace_supply(
+    parts, "GTF3C2", c2, route="nuclear", existing_message=True,
+)
+parts = expression_birth_gtf3c2.parts
+start.update(expression_birth_gtf3c2.start)

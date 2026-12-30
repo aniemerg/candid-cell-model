@@ -106,13 +106,26 @@ active, cut, first, second = (
 held = cell.stock(matrix, "trmt10c_sdr5c1_trnt1", U)
 completion = MatrixEndCompletion(enzyme=active, platform=held, initial=cut, first=first, second=second,
                                  mature=trna, ctp=ctp_m, atp=atp_m, ppi=ppi)
+# Newly supplied TRNT1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_trnt1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as trnt1_location
+from runs.nuclear_inventory import cell as trnt1_inventory
+from runs.contributions.l09_turnover import Access as trnt1_access
+trnt1_unloaded = trnt1_inventory.stock(trnt1_location, "trnt1_unloaded", U)
+trnt1_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     completion, MatrixCtpAccess(ctp=ctp_m),
     CcaPlatformAssembly(reader=paired, transferase=active, held=held).named("l03_cca_platform_assembly"),
     Access(pool=active).named("free_matrix_trnt1_access"),
-    synthesis(active, 0.05 * U / T, source="Assume effective delivery balances 1 U matrix TRNT1."),
-    degradation(active, 0.05 / T, source="Borrow TRMT61B mean life of 20 T."),
+    synthesis(trnt1_unloaded, 0.05 * U / T, source="Assume effective delivery balances 1 U matrix TRNT1."),
+    degradation(trnt1_unloaded, trnt1_retirement, source="Borrow TRMT61B mean life of 20 T."),
 )
 # Free plus held TRNT1 is the matrix total. Vary TRMT10C and compare
 # CCA ends, PPi and CTP left for POLRMT with leader and trailer release.
 start: dict[Stock, Quantity] = {active: 1 * U, held: 0 * U, cut: 0 * U, first: 0 * U, second: 0 * U}
+start[trnt1_unloaded] = 0 * U
+parts = (*parts,
+    trnt1_access(pool=trnt1_unloaded).named("bl_trnt1_unloaded_access"),
+)

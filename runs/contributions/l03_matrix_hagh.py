@@ -28,8 +28,13 @@ class MatrixGlyoxalase(Component):
     acid: Stock = reads_amount(U)
     entry = parameter(0.1 / T, nonnegative=True)
     turnover = parameter(2 / T, nonnegative=True)
+    # Conditional kinetic update. These terms supersede the dilute or
+    # illustrative midpoint assumptions for the named substrates only.
+    # HAGH Q16775, human apparent Km 187 uM for S-D-lactoylglutathione, PMID 8550579.
+    # Assume 1000 micromolar per U for s_d_lactoylglutathione. Replace the assumed midpoint and retain the limiting rate.
+    apparent_hagh_inside = parameter(0.187 * U, within=(1e-8, 100000))
     uptake = flow(source=outside, target=inside, rate=entry * outside, publish_total=True)
-    recover = cycle(rate=turnover * enzyme * inside / (1 * U + inside),
+    recover = cycle(rate=turnover * enzyme * inside / (apparent_hagh_inside + inside),
                     per_cycle=[spend(1, inside), form(1, gsh), form(1, acid)], publish_extent=True)
 
 

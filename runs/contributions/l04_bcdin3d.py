@@ -13,6 +13,7 @@ this pulse. Rapid SAM exchange connects cytosol to the shared donor pool.
 At four U donor and 0.25 U active enzyme assume 1/T nominal labeling.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_fbll1 as labels, l06_queuine as q, l07_kmt2a as pool
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -47,3 +48,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T lifetime, like other tRNA modifiers."),
 )
 start: dict[Stock, Quantity] = {active: 0.25 * U, marked: 0 * U}
+
+
+# BCDIN3D (UniProt Q7Z5W3, RHEA:58656) supplies the cytosol pool read by
+# PhosphateMethylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "BCDIN3D", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

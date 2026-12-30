@@ -15,6 +15,7 @@ the dimethyl state and one per molecule still monomethylated. Each
 delivery extent accounts for one of the supplied SF3B2 units.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_smn import smn
 from runs.contributions.l04_sf3b1 import delivered
 from runs.contributions.l04_prmt5 import SmTransfer
@@ -60,3 +61,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow PRMT5 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, plain: 0 * U, mono: 0 * U, di: 0 * U, held: 0 * U}
+
+
+# PRMT9 (UniProt Q6P2P2, RHEA:48108) supplies the cytosol pool read by Sap145Transfer.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PRMT9", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

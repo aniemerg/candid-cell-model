@@ -46,3 +46,10 @@ parts: tuple[Component, ...] = (
 # Vary BAG2 at low ATP. Compare lattice recovery and Hikeshi capture.
 # Bound retains HSPA8 and coat but has already returned one ADP.
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_bag2 = measured_lifetime("BAG2", active)
+parts = life_bag2.renew(parts)
+start.update(life_bag2.start)

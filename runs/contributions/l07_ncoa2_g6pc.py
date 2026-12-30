@@ -38,6 +38,7 @@ output = RoraOutput(productive=ac.productive, actb=tx.actb_available,
 parts: tuple[Component, ...] = (
     CptSite(free=rora, vacant=site, bound=primed, opened=ac.opened, closed=ac.closed).named("g6pc1_rora"),
     CptPartner(available=src2[0], complex_site=primed, recruited=bound).named("g6pc1_src2"),
+    RemodelerAccess(pool=src2[0]).named("g6pc1_src2_access"),
     RemodelerAccess(pool=primed).named("g6pc1_rora_access"),
     output,
     basal.G6pcSupply(supply=output.transcribe, free=basal.vacant, occupied=basal.held,

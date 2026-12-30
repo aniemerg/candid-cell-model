@@ -8,6 +8,7 @@ Only the first reduction pulse is tracked. Downstream oxidation is open.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l12_bola2 import holo
 from runs.expression_inventory import cytosol
@@ -54,7 +55,32 @@ transfer = NDOR1Reduction(
     enzyme=active, donor=nadph, spent=nadp, ciapin=holo, reduced=reduced,
     b5=b5, b5_reduced=b5_reduced,
 )
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced expression at 1 U active NDOR1.")
-loss = degradation(active, 0.05 / T, source="Borrow synthetic FDXR turnover.")
+# Newly supplied NDOR1 must acquire FAD before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ndor1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ndor1_location
+from runs.nuclear_inventory import cell as ndor1_inventory
+from runs.contributions.l09_turnover import Access as ndor1_access
+ndor1_unloaded = ndor1_inventory.stock(ndor1_location, "ndor1_unloaded", U)
+ndor1_retirement = 0.05 / T
+
+supply = synthesis(ndor1_unloaded, 0.05 * U / T, source="Assume balanced expression at 1 U active NDOR1.")
+loss = degradation(ndor1_unloaded, ndor1_retirement, source="Borrow synthetic FDXR turnover.")
 parts: tuple[Component, ...] = (transfer, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, reduced: 0 * U, b5: 0 * U, b5_reduced: 0 * U}
+
+
+# NDOR1 (UniProt Q9UHB4, RHEA:67716) supplies the cytosol pool read by NDOR1Reduction.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NDOR1", ndor1_unloaded, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+start[ndor1_unloaded] = 0 * U
+parts = (*parts,
+    ndor1_access(pool=ndor1_unloaded).named("bl_ndor1_unloaded_access"),
+    ndor1_access(pool=active).named("bl_ndor1_competent_access"),
+)

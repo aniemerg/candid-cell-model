@@ -11,7 +11,8 @@ from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l10_mtr import active as holo
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class MtrRecovery(Component):
@@ -42,10 +43,34 @@ class MtrRecovery(Component):
 
 active = cell.stock(cytosol, "active_mtrr", U)
 inactive = cell.stock(cytosol, "cob_ii_alamin_mtr", U)
+# Newly supplied MTRR must acquire FAD before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_mtrr
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as mtrr_location
+from runs.nuclear_inventory import cell as mtrr_inventory
+from runs.contributions.l09_turnover import Access as mtrr_access
+mtrr_unloaded = mtrr_inventory.stock(mtrr_location, "mtrr_unloaded", U)
+mtrr_retirement = 0.05 / T
+
+# MTRR (UniProt Q9UBK8, RHEA:23908) supplies the cytosol pool read by MtrRecovery.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "MTRR", mtrr_unloaded, 0.05 * U / T,
+    source='Assume unit idle MTRR with both flavins.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     MtrRecovery(enzyme=active, inactive=inactive, active=holo, reductant=nadph,
                 oxidized=nadp, donor=sam, spent=sah),
-    synthesis(active, 0.05 * U / T, source="Assume unit idle MTRR with both flavins."),
-    degradation(active, 0.05 / T, source="Borrow 20 T MTR lifetime."),
+    *expression_birth.parts,
+    degradation(mtrr_unloaded, mtrr_retirement, source="Borrow 20 T MTR lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, inactive: 0 * U}
+start.update(expression_birth.start)
+start[mtrr_unloaded] = 0 * U
+parts = (*parts,
+    mtrr_access(pool=mtrr_unloaded).named("bl_mtrr_unloaded_access"),
+    mtrr_access(pool=active).named("bl_mtrr_competent_access"),
+)

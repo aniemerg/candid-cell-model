@@ -52,7 +52,8 @@ from runs.contributions.l05_dph1_dph2 import modified as acp_factor
 from runs.contributions.l07_kmt2a import sah, sam
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class QuadrupleMethylation(Component):
@@ -80,13 +81,23 @@ class QuadrupleMethylation(Component):
 
 enzyme = cell.stock(cytosol, "active_dph5", U)
 product = cell.stock(cytosol, "diphthine_methyl_ester_eef2", U)
+# DPH5 (UniProt Q9H2P9, RHEA:42652) supplies the cytosol pool read by QuadrupleMethylation.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DPH5", enzyme, 0.1 * U / T,
+    source='Assume balanced supply at 1 U, as for DPH6 in l05_dph6.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     QuadrupleMethylation(enzyme=enzyme, donor=sam, spent=sah, substrate=acp_factor,
                          product=product).named("l05_dph5_four_methylations"),
     # The ACP factor is now drawn by this one step only, so it needs no
     # policy; SAM keeps the one of l07_kmt2a, and SAH and the ester are
     # only formed here.
-    synthesis(enzyme, 0.1 * U / T, source="Assume balanced supply at 1 U, as for DPH6 in l05_dph6."),
+    *expression_birth.parts,
     degradation(enzyme, 0.1 / T, source="Borrow the 10 T mean lifetime used for DPH6."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, product: 0 * U}
+start.update(expression_birth.start)

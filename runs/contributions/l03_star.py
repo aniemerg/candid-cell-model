@@ -83,3 +83,10 @@ start: dict[Stock, Quantity] = {
     star: 0 * U, inside: 0 * U, message: 0 * U, engaged: 0 * U,
     enzyme: 0 * U, fdx1: 1 * U, fragment: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_fdx1 = measured_lifetime("FDX1", fdx1)
+parts = life_fdx1.renew(parts)
+start.update(life_fdx1.start)

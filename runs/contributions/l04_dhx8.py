@@ -16,7 +16,8 @@ over. Compare 0.1 and 1 U ATP at fixed P input for ILS supply.
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, parameter, proportional, reads_amount, reads_flow, share, spend
 from runs.contributions import l10_exchange as energy, l10_nak as ions, l12_dhx38 as prior
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SecondStepCapture(Component):
@@ -76,13 +77,22 @@ active = cell.stock(nucleus, "active_dhx8", U)
 held = cell.stock(nucleus, "major_p_slu7_dhx8", U)
 released = cell.stock(nucleus, "released_major_junctions", U)
 ils = cell.stock(nucleus, "major_ils_opportunities", U)
+# DHX8 (UniProt Q14562, RHEA:13065) supplies the nucleus pool read by JunctionRelease.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DHX8", active, 0.1 * U / T,
+    source='Assume DHX38-like nuclear delivery.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     SecondStepCapture(direct=prior.processing.ligate, competent=prior.second,
                       factor=slu7, product=prior.ligated),
     JunctionRelease(enzyme=active, factor=slu7, held=held, ligated=prior.ligated, junction=released, lariat=ils,
                     atp=energy.atp_c, adp=energy.adp_c, phosphate=ions.phosphate_c),
-    synthesis(active, 0.1 * U / T, source="Assume DHX38-like nuclear delivery."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow 10 T DHX38 lifetime."),
 )
 start: dict[Stock, Quantity] = {held: 0 * U, slu7: 1 * U, active: 1 * U, released: 0 * U, ils: 0 * U}
-
+start.update(expression_birth.start)

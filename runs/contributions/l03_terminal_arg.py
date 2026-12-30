@@ -9,6 +9,7 @@ describes retention through hydrolysis, an alternative left out here.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l03_gfm1 import before
 from runs.contributions.l03_mto1 import gdp
 from runs.contributions.l03_rars2 import loaded
@@ -107,3 +108,24 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     ternary: 0 * U, docked: 0 * U, waiting: 0 * U, accommodated: 0 * U, tsfm: 1 * U, spent: 0 * U, pair: 0 * U, ready: 0 * U,
 }
+
+
+# Human TSFM (UniProtKB P43897, GO:0005759 mitochondrial matrix, ISS) supplies FactorExchange.
+# Human mitochondrial elongation factor Ts participates in nucleotide exchange on TUFM.
+# Consider the free matrix factor before binding TUFM. Matrix placement is inferred from
+# conserved function. Reactome R-HSA-5419269, PMID 27677415.
+# Supply one free exchange factor. TUFM engagement and GDP release remain separate. Add one
+# matrix maturation delay after entry.
+# Reviewed UniProtKB transit-peptide annotation supports a precursor. Assume shared TOM,
+# TIM23-PAM and MPP processing following Reactome R-HSA-1299478.
+# Human Protein Atlas hepatocytes, ENSG00000123297, 2 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 325/400 T from the UniProt chain length. Select TSFM in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "TSFM", tsfm, location="matrix", route="entry_mature",
+    resident=True, residues=325, ncpm=2.0, precursor=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

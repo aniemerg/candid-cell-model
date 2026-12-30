@@ -9,6 +9,7 @@ without assigning a numerical effect to termination of other messages.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_bbox1 import gas, keto, succinate
 from runs.contributions.l10_maoa import oxygen
 from runs.expression_inventory import cytosol
@@ -63,3 +64,15 @@ parts: tuple[Component, ...] = (reaction, supply, loss,
     SharedDraw(pool=modified).named("cytosol_hydroxylated_erf1_shared_draw"))
 # Initially unmodified pulse with demand for one quarter of the starting 2-oxoglutarate.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 0.25 * U, modified: 0 * U}
+
+
+# JMJD4 (UniProt Q9H9V9, RHEA:57156) supplies the cytosol pool read by
+# ReleaseFactorHydroxylation.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "JMJD4", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

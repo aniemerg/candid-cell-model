@@ -11,6 +11,7 @@ order-one transitions per T at unit availability on the RNA maturation
 timescale. No measured intracellular abundances or seconds implied.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, share, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l04_prespliceosome as prespliceosome
 from runs.nuclear_inventory import cell, nucleus
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -167,3 +168,22 @@ start: dict[Stock, Quantity] = {
     carried: 0 * U, pair: 0 * U, tri: 0 * U, pre_b: 0 * U,
 }
 
+
+# Human SNRNP200 (UniProtKB O75643, GO:0005634 nucleus, IDA, PMID 22720776) supplies
+# ParticleReturn.
+# Human SNRNP200 (Brr2) is the spliceosomal RNA helicase involved in U4 release. Consider one
+# competent remodeling capacity per chain in the presence of a suitable spliceosome. The free
+# protein cannot stand in for an entire particle. PMID 22720776, 23045696 and 35241646.
+# Supply one competent helicase capacity per chain. U4 release still depends on the underlying
+# spliceosomal particle. Combine entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000144028, 53.7 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 2136/400 T from the UniProt chain length. Select SNRNP200
+# in expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "SNRNP200", helicase, location="nucleus", route="entry",
+    resident=True, residues=2136, ncpm=53.7, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

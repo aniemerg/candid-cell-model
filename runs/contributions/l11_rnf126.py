@@ -6,6 +6,7 @@ sampled, held, tagged, busy and products. Each tagged unit costs one
 cytosolic donor package whose ultimate recovery lies outside this pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l11_bag6 import sgta, scaffold
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_erad import Delivery
@@ -66,3 +67,14 @@ start: dict[Stock, Quantity] = {
     ligase: 1 * U, misplaced: 0 * U, sampled: 0 * U, held: 0 * U,
     tagged: 0 * U, busy: 0 * U, products: 0 * U,
 }
+
+
+# RNF126 (UniProt Q9BV68) supplies the cytosol pool read by MislocalizedCapture.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "RNF126", ligase, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

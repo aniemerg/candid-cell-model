@@ -81,3 +81,10 @@ parts: tuple[Component, ...] = (
     degradation(hinderin, 0.1 / T, source="Assume 10 T free lifetime. Held form protected."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_smc1a = measured_lifetime("SMC1A", smc1a)
+parts = life_smc1a.renew(parts)
+start.update(life_smc1a.start)

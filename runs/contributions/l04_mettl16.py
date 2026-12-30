@@ -16,6 +16,7 @@ second source. One donor consumed per mark, protons implicit.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions import l04_thumpd2 as later, l07_kmt2a as donor
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assumed mean 10 T interval, matching THUMPD2 renewal."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, early: 0.1 * U}
+
+
+# METTL16 (UniProt Q86W50, RHEA:52808) supplies the nucleus pool read by EarlyU6.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "METTL16", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -4,6 +4,7 @@ UTP15-first branch and leave particles waiting for WDR43. Both orders
 require one of each before WDR75. Count one HEATR1 per set thereafter.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l05_utp15 as u, l06_wdr75 as w
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -47,3 +48,19 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free UTP15 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, partial, primed)}
+
+
+# HEATR1 (UniProt Q9H583, GO:0032040) supplies the nucleus pool read by HeatrAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_heatr1 = measured_lifetime("HEATR1", free)
+parts = life_heatr1.renew(parts)
+start.update(life_heatr1.start)
+expression_birth = expression_sources.replace_supply(
+    parts, "HEATR1", life_heatr1.arrival, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
