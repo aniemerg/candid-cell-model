@@ -1,0 +1,14 @@
+{
+  "source": "https://doi.org/10.1111/febs.12864",
+  "prior": "Methods, carrier activity in Table 1, glucose residual after 12 h, qualitative trend and approximate magnitudes (2.5-fold flux, ~80% glycogen drop) already known. Same study. No HeLa Table 4 entries transcribed for model design. Measurement extractor exposed to the table. This is retrospective.",
+  "question": "Can a concentration-dependent carrier explain metabolic memory after transfer to a common assay bath?",
+  "primary": "matched",
+  "reference": "utilization",
+  "sensitivity": [
+    "measured",
+    "conditioned"
+  ],
+  "preparation": "90% confluent HeLa. Low request for new cell material, unchanged protein replacement. Retain live cells without imposing staining-dependent loss. 24 h at 25, 5 or 2.5 mM initial glucose with 12 h medium renewal. 2 mM Gln assumed. Effective cell concentration inferred from 15 mM remaining of 25 mM at 12 h. After transfer to buffer use 4.5 mg cellular protein/mL (3\u20136 reported), no external glutamine. 10 min preincubation then 5 mM or no added glucose, readings after 5 and 10 min.",
+  "endpoint": "Absolute errors in HeLa glycogen (nmol glucose equivalents/mg protein) and lactate formation separately with or without glucose (nmol/min/mg protein). Uptake, intracellular stock and net release remain distinct. Exclude 2DG, which the model does not represent. Also report signs and the 2.5 versus 25 mM preconditioning contrast at 5 mM assay glucose. Residual glucose at 5 and 2.5 mM is an additional known target. Never score the 25 mM anchor.",
+  "sha256": "5edfbd5b6f884bb66cd3d2561c5a26e4765f5c8cb42aa9b0e3b45d27165982e9"
+}
