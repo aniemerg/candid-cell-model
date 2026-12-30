@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 64" width="720" height="64" role="img" aria-label="7,063 of 20,414 human proteins, 35%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 64" width="720" height="64" role="img" aria-label="8,117 of 20,414 human proteins, 40%">
   <style>
     text { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328 }
     .rest { fill: #d7dce1 }
     .done { fill: #1f883d }
     @media (prefers-color-scheme: dark) { text { fill: #e6edf3 } .rest { fill: #3a424c } .done { fill: #3fb950 } }
   </style>
-  <text x="0" y="18">7,063 of 20,414 human proteins have a place in the model</text>
-  <text x="720" y="18" text-anchor="end">35%</text>
+  <text x="0" y="18">8,117 of 20,414 human proteins have a place in the model</text>
+  <text x="720" y="18" text-anchor="end">40%</text>
   <clipPath id="round"><rect y="32" width="720" height="22" rx="11"/></clipPath>
   <g clip-path="url(#round)">
     <rect class="rest" y="32" width="720" height="22"/>
-    <rect class="done" y="32" width="249" height="22"/>
+    <rect class="done" y="32" width="286" height="22"/>
   </g>
 </svg>

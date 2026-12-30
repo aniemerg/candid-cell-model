@@ -2,6 +2,14 @@
 
 An open attempt to put a whole human cell into one runnable model.
 
+<!-- progress -->
+![8,117 of 20,414 human proteins have a place in the model](docs/progress.svg)
+
+**11,207** contribution files · **51,528** tracked amounts
+<!-- /progress -->
+
+The bar counts proteins with their own tracked amounts in the contribution files. It measures coverage across the catalogue. [How coverage is counted](docs/cell.md#the-progress-count)
+
 ## Run the combined HeLa cell
 
 After `uv sync`, run the following command from this checkout.
@@ -18,19 +26,9 @@ The [Human-GEM study](calibration/hela/human_gem/README.md) includes the full me
 
 The unified pulse and the Human-GEM study are separate configurations. The saved trajectories come from their respective pre-merge runs.
 
-## Earlier project coverage
-
-<!-- progress -->
-![7,063 of 20,414 human proteins have a place in the model](docs/progress.svg)
-
-**9,550** contribution files · **33,060** tracked amounts
-<!-- /progress -->
-
-The bar counts the human proteins that have an amount of their own in the model. It measures coverage, not accuracy, and a finished cell would need far more than a full bar. [How it is counted](docs/cell.md#the-progress-count).
-
 ## Run the HeLa experiments
 
-This branch includes a [reduced HeLa model](runs/hela/README.md), [calibration results](calibration/hela/README.md) and an [offline scorecard](calibration/hela/scorecard/index.html). Open the local HTML file to compare measured and simulated values, inspect residuals or export individual series. The experiments use selected SC03 stocks in physical time. The catalogue figures below describe the wider project.
+This branch includes a [reduced HeLa model](runs/hela/README.md), [calibration results](calibration/hela/README.md) and an [offline scorecard](calibration/hela/scorecard/index.html). Open the local HTML file to compare measured and simulated values, inspect residuals or export individual series. The experiments use selected SC03 stocks in physical time. The catalogue figures above describe the wider project.
 
 ## What is in the model
 
@@ -40,7 +38,7 @@ The contributions cover metabolism, transcription and RNA processing, translatio
 
 ## Where it stands
 
-The project is **accumulating biology**. The earlier coverage graphic counts declared proteins. The [current inventory](calibration/hela/unified/README.md) distinguishes assembly, rate evaluation and activity.
+The project is **accumulating biology**. The [current inventory](calibration/hela/unified/README.md) distinguishes assembly, rate evaluation and activity.
 
 - **Both scenarios run.** The full catalogue advances in illustrative units. The HeLa model integrates the compatible, physically mapped mechanisms in hours.
 - **Many rates are assumed.** HeLa trajectories are conditional simulations. Several observations remain unexplained.
