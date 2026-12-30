@@ -22,17 +22,14 @@ from scipy.integrate import solve_ivp
 
 from . import salvage as s
 from . import energetics as en
+from . import metabolism as met
+from .metabolism import GENES, NAMES, I, N
 from .context import Context
 from .decoding import RATE_RATIO
 from .expression import (
     Program,
     ExpressionConfig,
     ExpressionFlux,
-    N,
-    NAMES,
-    GENES,
-    I,
-    R,
     phenotype,
     polysomal_fraction,
 )
@@ -69,7 +66,8 @@ AFTER = (
     "ATP_permissive_hours",
 )
 POS = {name: Q.stop + i for i, name in enumerate(AFTER)}
-SIZE = Q.stop + len(AFTER)
+BIO = slice(Q.stop + len(AFTER), Q.stop + len(AFTER) + len(met.STATE))
+SIZE = BIO.stop
 
 # In the HeLa projection the measured effective catalytic assembly rate
 # of a single LDHA tetramer is not known. Adopt the structural rule from
@@ -93,6 +91,8 @@ class Condition:
 
     glucose_mM: float = 10.0
     oxygen_mM: float = 0.2
+    lactate_mM: float = 0.0
+    pyruvate_mM: float = 0.0
     initiation: float = 1.0
     template_activity: float = 1.0
     transcription: tuple[tuple[str, float], ...] = ()
@@ -103,7 +103,14 @@ class Condition:
         if (
             not all(
                 math.isfinite(x) and x >= 0.0
-                for x in (self.glucose_mM, self.oxygen_mM, self.initiation, self.template_activity)
+                for x in (
+                    self.glucose_mM,
+                    self.lactate_mM,
+                    self.pyruvate_mM,
+                    self.oxygen_mM,
+                    self.initiation,
+                    self.template_activity,
+                )
             )
             or self.template_activity > 2.0
         ):
@@ -127,7 +134,13 @@ class CellConfig:
     # failure on S10. A short-pulse alternative uses s.Salvage().
     kinetics: s.Salvage = field(default_factory=lambda: s.Salvage(q_export_h=1.8))
     translation: ExpressionConfig = field(default_factory=ExpressionConfig)
-    energy: en.EnergyParameters = field(default_factory=en.EnergyParameters)
+    # Choe HeLa whole-cell extraction, 25 mM glucose. High glucose
+    # reference for the revised projected cell. See metabolism.Parameters.
+    energy: en.EnergyParameters = field(
+        default_factory=lambda: en.EnergyParameters(pyruvate_reference_mM=0.06574382)
+    )
+    metabolism: met.Parameters | None = field(default_factory=met.Parameters)
+    finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
     finite_glucose: bool = False
@@ -154,6 +167,7 @@ class Rates:
     ribosomes: np.ndarray
     assembled: tuple[float, float, float, float]
     fractions: np.ndarray
+    metabolism: met.Flux | None
 
 
 def _snapshot(state):
@@ -177,7 +191,12 @@ class Cell:
         self.config = config
         self.well = w = config.well
         self.context = c = w.c
-        self.program = b = Program(c, config.translation)
+        self.program = b = Program(
+            c,
+            config.translation,
+            extra=met.EXTRA,
+            active_overrides=(("MDH1", max(config.translation.active_fraction, met.MDH1_MIN)),),
+        )
         self.profile = load_profile()
         self.pools = np.array(self.profile.pulse.pools)
         self.sugar = s.Chemistry(w, config.kinetics, self.profile)
@@ -194,6 +213,17 @@ class Cell:
         self.frac_glc = reference.glut1_reference / y.copies("SLC2A1")
         self.frac_a4 = 4.0 * reference.ldha_reference / y.copies("LDHA")
         self.a4_eligible = self.frac_a4 * (1 + y.loss("LDHA") / LDHA_MATURATION_H)
+        self.met = None
+        if config.metabolism is not None:
+            model = self.energy.base
+            state = replace(
+                model.initial,
+                phosphorylated_glucose=config.metabolism.fbp_mM * model.parameters.cell_pl,
+            )
+            self.energy = replace(self.energy, base=replace(model, initial=state))
+            self.met = met.Model(
+                config.metabolism, self.energy, b, self.a4_eligible, reference.ldha_reference
+            )
         self.k_surface = np.array([y.intrinsic(g) for g in ("SLC35F2", "SLC2A1")])
         self.f_surface = np.array([self.frac_q, self.frac_glc])
         self.delivery = (
@@ -229,7 +259,7 @@ class Cell:
                     array[I[gene]] *= v
         if self.knockout:
             transcription[I[self.knockout]] = 0.0
-        if condition.template_activity * self.config.translation.active_fraction > 1.0:
+        if condition.template_activity * self.program.active.max() > 1.0:
             raise ValueError("Activated template fraction exceeds 100%")
         return Inputs(
             condition, transcription, loading, activity, dict(condition.activity).get("kinase", 1.0)
@@ -249,6 +279,8 @@ class Cell:
         z[POS["surface_glut1_u"]] = self.context.amount("SLC2A1", self.frac_glc)
         z[POS["ldha_a4_u"]] = self.context.amount("LDHA", self.frac_a4) / 4.0
         z[POS["population"]] = 1.0
+        if self.met is not None:
+            z[BIO] = self.met.initial()
         return z
 
     def assembly(self, totals, assembled, growth):
@@ -327,6 +359,28 @@ class Cell:
             glycolysis=raw.base.glycolysis * gly,
         )
         ef = en.ChannelEnergyFluxes(f, raw.matrix_hk_atp * hk)
+        revised = None
+        if self.met is not None:
+            bl = inputs.condition.lactate_mM
+            bp = inputs.condition.pyruvate_mM
+            if self.config.finite_organic_acids:
+                denom = 1.0e6 * self.well.medium_ml
+                bl = max(0.0, bl + x[POS["lactate_out_pmol"]] / denom)
+                bp = max(0.0, bp + x[BIO][met.J["pyruvate_out_pmol"]] / denom)
+            revised = self.met.rates(
+                x[BIO],
+                energy,
+                raw,
+                np.maximum(0.0, protein),
+                inputs.activity,
+                max(0.0, assembled[3]) * c.copies_per_u,
+                hk,
+                inputs.condition.oxygen_mM,
+                bl,
+                bp,
+            )
+            ef = revised.channel
+            f = ef.base
         availability = f.residues_s / request if request > 0.0 else 0.0
         expr = b.flux(
             phase,
@@ -355,8 +409,17 @@ class Cell:
                 b.occupied * busy,
                 tuple(assembled),
                 fractions,
+                revised,
             )
-        de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
+        if revised is None:
+            de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
+            dbio = np.zeros(len(met.STATE))
+            exported = f.lactate
+            net_atp = f.glycolytic_atp_net
+        else:
+            de, dbio = met.derivative(energy, x[BIO], revised, growth, cells)
+            exported = revised.lactate_export
+            net_atp = revised.net_atp
         # One ATP per phosphorylated Q, credited as ADP exactly once.
         de[0] -= kinase_cost
         de[1] += kinase_cost
@@ -379,17 +442,18 @@ class Cell:
         out[ENERGY] = de
         out[Q] = dz
         factor = 3.6 * cells  # fmol/cell/s to pmol/well/h
-        out[Q.stop :] = (
+        out[BIO] = dbio
+        out[Q.stop : BIO.start] = (
             *du,
             growth * pop,
             new_ready,
             (f.glucose_in - f.glucose_out) * factor,
-            f.lactate * factor,
+            exported * factor,
             f.pyruvate_biosynthesis * factor,
             f.oxygen_from_glucose * factor,
             f.oxygen_from_reserve * factor,
-            growth * _carbon(energy) * cells / 1000.0,
-            3600.0 * f.glycolytic_atp_net,
+            growth * (_carbon(energy) + met.carbon(x[BIO])) * cells / 1000.0,
+            3600.0 * net_atp,
             3600.0 * f.mitochondrial_atp,
             3600.0 * 4 * f.residues_s / en.MOLECULES_PER_FMOL,
             3600.0 * (f.other_cyt_atp_to_adp + f.matrix_atp_to_adp),
@@ -426,6 +490,57 @@ class Cell:
             - a["glucose_oxygen_pmol"] / 3.0
             - (cells * _carbon(energy) - self.well.initial_cells * _carbon(t0)) / 1000.0
         )
+        bio = roles.metabolism
+        extra = {}
+        if bio is not None:
+            z0 = self.start[BIO]
+            m = x[BIO]
+            extra = dict(zip(met.STATE, m, strict=True))
+            # The old lump spent three O2 per pyruvate. Resolve pyruvate
+            # oxidation and redox shuttling separately, then include both
+            # additional medium exchanges and the new stores.
+            carbon += (
+                a["glucose_oxygen_pmol"] / 3.0
+                - extra["oxidized_pyruvate_pmol"]
+                - extra["pyruvate_out_pmol"]
+                - (cells * met.carbon(m) - self.well.initial_cells * met.carbon(z0)) / 1000.0
+            )
+            g_balance = (
+                z0[1]
+                + extra["glycogen_deposited_fmol"]
+                - extra["glycogen_released_fmol"]
+                - extra["glycogen_diluted_fmol"]
+                - m[1]
+            )
+            h_balance = (
+                z0[3]
+                + extra["formed_nadh_fmol"]
+                - extra["ldh_net_fmol"]
+                - extra["shuttled_nadh_fmol"]
+                - extra["diluted_nadh_fmol"]
+                - m[3]
+            )
+            extra.update(
+                glycogen_pg=m[1] * met.RESIDUE_PG,
+                nad_uM=bio.nad,
+                nadh_uM=bio.nadh,
+                redox_ratio=bio.nadh / bio.nad if bio.nad > 0.0 else None,
+                medium_lactate_mM=bio.external_lactate,
+                medium_pyruvate_mM=bio.external_pyruvate,
+                glycolysis_fmol_h=3600.0 * f.glycolysis,
+                ldha_net_fmol_h=3600.0 * bio.ldha,
+                ldhb_net_fmol_h=3600.0 * bio.ldhb,
+                shuttle_nadh_fmol_h=3600.0 * bio.shuttle,
+                pyruvate_out_fmol_h=3600.0 * bio.pyruvate_export,
+                oxidized_pyruvate_fmol_h=3600.0 * bio.pyruvate_oxidation,
+                HK_fmol_h=3600.0 * f.glucose_phosphorylation,
+                PFK_fmol_h=3600.0 * bio.pfk,
+                glycogen_form_fmol_h=3600.0 * bio.store,
+                glycogen_use_fmol_h=3600.0 * bio.release,
+                glycogen_error_fmol=g_balance,
+                nadh_error_fmol=h_balance,
+                min_metabolites_fmol=min(*m[:4], self.met.total_nad - m[3]),
+            )
         charge = (
             a["glycolytic_atp_fmol"]
             + a["oxidative_atp_fmol"]
@@ -486,9 +601,9 @@ class Cell:
             pyruvate_fmol=energy.pyruvate,
             respiratory_reserve_fmol=energy.reserve_oxygen_equivalent,
             glucose_in_fmol_h=3600.0 * (f.glucose_in - f.glucose_out),
-            lactate_out_fmol_h=3600.0 * f.lactate,
+            lactate_out_fmol_h=3600.0 * (bio.lactate_export if bio else f.lactate),
             oxygen_fmol_h=3600.0 * f.oxygen,
-            net_glycolytic_atp_fmol_h=3600.0 * f.glycolytic_atp_net,
+            net_glycolytic_atp_fmol_h=3600.0 * (bio.net_atp if bio else f.glycolytic_atp_net),
             oxidative_atp_fmol_h=3600.0 * f.mitochondrial_atp,
             matrix_sensor=sensors[0],
             glucose_sensor=sensors[1],
@@ -514,6 +629,7 @@ class Cell:
             min_expression_scale=min(np.min(phase), mt),
             **a,
             **amount,
+            **extra,
         )
         for i, gene in enumerate(GENES):
             results[gene + "_mrna"] = self.program.templates[i] * phase[0, i]

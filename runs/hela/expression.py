@@ -26,6 +26,7 @@ Conventions and evidence
   See calibration/hela/data/{codon_use,decoding} and the conditional
   validation on the 15-day rescue. No absolute elongation assay is claimed.
 """
+
 import csv
 from dataclasses import dataclass
 from functools import lru_cache
@@ -42,12 +43,12 @@ from .ribosomes import DA_PER_PG
 from .transcripts import template_stock
 from .turnover import GROWTH_H_INV
 
-DATA = INPUTS.parent/"data"
+DATA = INPUTS.parent / "data"
 GENES = tuple(ID)
 RIBOSOME = "ribosomal_proteins"
 OTHER = ("slow", "typical", "fast", "unassigned")
 NAMES = GENES + (RIBOSOME, *OTHER)
-I = {name:i for i,name in enumerate(NAMES)}
+I = {name: i for i, name in enumerate(NAMES)}
 N = len(NAMES)
 R = I[RIBOSOME]
 # Cytosolic and mitochondrial translation are kept separate.
@@ -57,15 +58,21 @@ BASE_GROWTH = float(GROWTH_H_INV)
 
 
 def _read(path):
-    with (gzip.open if path.suffix==".gz" else open)(path,"rt",newline="") as stream:
+    with (gzip.open if path.suffix == ".gz" else open)(path, "rt", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 @lru_cache(maxsize=1)
 def reference_ribosomes():
-    rows=_read(DATA/"translation/hela_paired_mass_ribosomes.csv")
-    return float(np.median([250.*float(r["rRNA_28S_copies_per_cell"])/
-                            float(r["protein_pg_per_cell"]) for r in rows]))
+    rows = _read(DATA / "translation/hela_paired_mass_ribosomes.csv")
+    return float(
+        np.median(
+            [
+                250.0 * float(r["rRNA_28S_copies_per_cell"]) / float(r["protein_pg_per_cell"])
+                for r in rows
+            ]
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -82,94 +89,139 @@ class Cohort:
 
     @property
     def length(self):
-        return self.residues/self.chains
+        return self.residues / self.chains
 
     @property
     def intrinsic(self):
         # Residue-weighted loss retains exact translation demand per group.
-        return self.lost_residues_h/self.residues
+        return self.lost_residues_h / self.residues
 
 
-@lru_cache(maxsize=1)
-def cohorts():
-    stocks = {r["accession"]:r for r in _read(INPUTS/"abundance/copies.csv.gz")}
-    losses = _read(INPUTS/"turnover/maintenance.csv.gz")
-    codons = {r["accession"]:r for r in _read(DATA/"codon_use/counts.csv.gz")
-              if r["mapping"]=="refseq_exact" and r["canonical_identity"]=="yes"}
-    typical = json.loads((INPUTS/"turnover/settings.json").read_text())["prior"]["typical"]
-    marginal = {r["codon"]:float(r["fraction_matched"])
-                for r in _read(DATA/"codon_use/fractions.csv")
-                if r["mapping_set"]=="canonical_identity"}
+@lru_cache(maxsize=4)
+def cohorts(extra=()):
+    stocks = {r["accession"]: r for r in _read(INPUTS / "abundance/copies.csv.gz")}
+    losses = _read(INPUTS / "turnover/maintenance.csv.gz")
+    codons = {
+        r["accession"]: r
+        for r in _read(DATA / "codon_use/counts.csv.gz")
+        if r["mapping"] == "refseq_exact" and r["canonical_identity"] == "yes"
+    }
+    typical = json.loads((INPUTS / "turnover/settings.json").read_text())["prior"]["typical"]
+    marginal = {
+        r["codon"]: float(r["fraction_matched"])
+        for r in _read(DATA / "codon_use/fractions.csv")
+        if r["mapping_set"] == "canonical_identity"
+    }
     fallback = np.array([marginal[c] for c in CODES])
-    grouped = {name:[] for name in (*NAMES,MITO)}
-    gene_of = {acc:g for g,acc in ID.items()}
+    # Extra explicit cohorts are removed from the bulk groups at source.
+    # Leave the original partition reproducible for the locked experiments.
+    explicit = {**ID, **dict(extra)}
+    if len(set(explicit.values())) != len(explicit) or len(explicit) != len(ID) + len(extra):
+        raise ValueError("One explicit cohort per protein accession")
+    grouped = {name: [] for name in (*explicit, RIBOSOME, *OTHER, MITO)}
+    gene_of = {acc: g for g, acc in explicit.items()}
     for row in losses:
         accession, gene = row["accession"], row["gene"]
-        copies=float(row["input_copies"])
-        intrinsic=float(row["intrinsic_h_inv"])
-        chain=stocks[accession]
-        length=float(chain["aa"])
-        amount=length*copies
-        mass=copies*float(chain["mass_Da"])/DA_PER_PG
+        copies = float(row["input_copies"])
+        intrinsic = float(row["intrinsic_h_inv"])
+        chain = stocks[accession]
+        length = float(chain["aa"])
+        amount = length * copies
+        mass = copies * float(chain["mass_Da"]) / DA_PER_PG
         if accession in gene_of:
-            name=gene_of[accession]
+            name = gene_of[accession]
         elif gene.startswith("MT-"):
-            name=MITO
-        elif re.fullmatch(r"RP[LS](?:P)?\d+[A-Z]?",gene):
+            name = MITO
+        elif re.fullmatch(r"RP[LS](?:P)?\d+[A-Z]?", gene):
             # Unique canonical names only. Paralog groups do not define
             # an exact stoichiometric set of complete particles.
-            name=RIBOSOME
+            name = RIBOSOME
         else:
-            name="slow" if intrinsic<.75*typical else "fast" if intrinsic>1.5*typical else "typical"
-        match=codons.get(accession)
-        ratios=fallback if match is None else np.array([int(match[c]) for c in CODES])/length
-        grouped[name].append((copies,amount,mass,amount*intrinsic,match is not None,ratios))
+            name = (
+                "slow"
+                if intrinsic < 0.75 * typical
+                else "fast"
+                if intrinsic > 1.5 * typical
+                else "typical"
+            )
+        match = codons.get(accession)
+        ratios = fallback if match is None else np.array([int(match[c]) for c in CODES]) / length
+        grouped[name].append((copies, amount, mass, amount * intrinsic, match is not None, ratios))
     # As in ribosomes.synthesis. The 25 pg complement is not a second
     # correction to the 225 pg assigned chains.
-    unassigned=25.*DA_PER_PG/110.
-    grouped["unassigned"].append((unassigned/472.,unassigned,25.,unassigned*typical,False,fallback))
-    answer={}
-    for name,items in grouped.items():
-        number,aa,pg,loss,matched,ratios=zip(*items,strict=True)
-        flux=np.asarray(aa)*BASE_GROWTH+loss
-        weighted=np.average(ratios,axis=0,weights=flux)
-        answer[name]=Cohort(name,math.fsum(number),math.fsum(aa),math.fsum(pg),math.fsum(loss),
-                            tuple(map(float,weighted)),len(items) if name!="unassigned" else 0,
-                            sum(matched),float(np.average(matched,weights=flux)))
+    unassigned = 25.0 * DA_PER_PG / 110.0
+    grouped["unassigned"].append(
+        (unassigned / 472.0, unassigned, 25.0, unassigned * typical, False, fallback)
+    )
+    answer = {}
+    for name, items in grouped.items():
+        number, aa, pg, loss, matched, ratios = zip(*items, strict=True)
+        flux = np.asarray(aa) * BASE_GROWTH + loss
+        weighted = np.average(ratios, axis=0, weights=flux)
+        answer[name] = Cohort(
+            name,
+            math.fsum(number),
+            math.fsum(aa),
+            math.fsum(pg),
+            math.fsum(loss),
+            tuple(map(float, weighted)),
+            len(items) if name != "unassigned" else 0,
+            sum(matched),
+            float(np.average(matched, weights=flux)),
+        )
     return answer
 
 
 @dataclass(frozen=True)
 class ExpressionConfig:
-    total_mrna: float = 580000.
-    active_fraction: float = .5
-    speed_aa_s: float = 6.
-    spacing_aa: float = 10.
-    ribosome_scale: float = 1.
+    total_mrna: float = 580000.0
+    active_fraction: float = 0.5
+    speed_aa_s: float = 6.0
+    spacing_aa: float = 10.0
+    ribosome_scale: float = 1.0
     decoding: str = "sensitive"
 
     def __post_init__(self):
-        if (not all(math.isfinite(v) and v>0 for v in (self.total_mrna,self.active_fraction,
-                    self.speed_aa_s,self.spacing_aa,self.ribosome_scale))
-                or self.active_fraction>1):
+        if (
+            not all(
+                math.isfinite(v) and v > 0
+                for v in (
+                    self.total_mrna,
+                    self.active_fraction,
+                    self.speed_aa_s,
+                    self.spacing_aa,
+                    self.ribosome_scale,
+                )
+            )
+            or self.active_fraction > 1
+        ):
             raise ValueError("Require positive translation parameters and a fraction <= 1")
-        if self.decoding not in ("neutral","historical","sensitive","eight","empirical"):
+        if self.decoding not in ("neutral", "historical", "sensitive", "eight", "empirical"):
             raise ValueError("Unknown decoding response")
 
 
 @lru_cache(maxsize=1)
 def phenotype():
-    general=json.loads((INPUTS/"decoding/settings.json").read_text())
-    shift=json.loads((INPUTS/"dwell/settings.json").read_text())
+    general = json.loads((INPUTS / "decoding/settings.json").read_text())
+    shift = json.loads((INPUTS / "dwell/settings.json").read_text())
     # Conditional empirical alternative. Use chronic SF versus SFq only.
-    rows = _read(DATA/"decoding/primary.csv")
-    log_change = {r["codon"]: .5*math.log2(
-        float(r["SF_rep1"])*float(r["SF_rep2"])/(float(r["SFq_rep1"])*float(r["SFq_rep2"])))
-        for r in rows}
-    center=np.mean([v for c,v in log_change.items() if c not in TARGETS])
-    return (np.array([general["fractions"]["SFq"][g] for g in PAIRS]),
-            shift["estimated_HN_share"],shift["estimated_all_share"],
-            np.exp2([log_change[c]-center for c in CODES]))
+    rows = _read(DATA / "decoding/primary.csv")
+    log_change = {
+        r["codon"]: 0.5
+        * math.log2(
+            float(r["SF_rep1"])
+            * float(r["SF_rep2"])
+            / (float(r["SFq_rep1"]) * float(r["SFq_rep2"]))
+        )
+        for r in rows
+    }
+    center = np.mean([v for c, v in log_change.items() if c not in TARGETS])
+    return (
+        np.array([general["fractions"]["SFq"][g] for g in PAIRS]),
+        shift["estimated_HN_share"],
+        shift["estimated_all_share"],
+        np.exp2([log_change[c] - center for c in CODES]),
+    )
 
 
 def relative_dwell(fraction, law):
@@ -179,20 +231,20 @@ def relative_dwell(fraction, law):
     contrast only by interpolation in the empirical sensitivity.
     """
     ref, hn, all_share, measured = phenotype()
-    f=np.clip(fraction,0.,1.)
-    if law=="neutral":
+    f = np.clip(fraction, 0.0, 1.0)
+    if law == "neutral":
         return np.ones(8)
-    if law=="empirical":
-        return 1.+(measured-1.)*np.repeat(1.-np.minimum(f/ref,1.),2)
-    if law=="eight":
-        s=np.full(4,all_share)
-    elif law in ("sensitive","historical"):
-        s=np.array([hn,hn,0.,0.]) if law=="sensitive" else np.array([1.,1.,0.,0.])
+    if law == "empirical":
+        return 1.0 + (measured - 1.0) * np.repeat(1.0 - np.minimum(f / ref, 1.0), 2)
+    if law == "eight":
+        s = np.full(4, all_share)
+    elif law in ("sensitive", "historical"):
+        s = np.array([hn, hn, 0.0, 0.0]) if law == "sensitive" else np.array([1.0, 1.0, 0.0, 0.0])
     else:
         raise ValueError(law)
-    dwell = 1.-s+s/(1.+(RATE_RATIO-1.)*f)
-    reference = 1.-s+s/(1.+(RATE_RATIO-1.)*ref)
-    return np.repeat(dwell/reference,2)
+    dwell = 1.0 - s + s / (1.0 + (RATE_RATIO - 1.0) * f)
+    reference = 1.0 - s + s / (1.0 + (RATE_RATIO - 1.0) * ref)
+    return np.repeat(dwell / reference, 2)
 
 
 @dataclass(frozen=True)
@@ -225,61 +277,78 @@ class Program:
     stocks without instantaneously resetting completed protein to target.
     """
 
-    def __init__(self,c=Context(),config=ExpressionConfig()):
-        self.c,self.config=c,config
-        v=cohorts()
-        self.length=np.array([v[g].length for g in NAMES])
-        self.intrinsic=np.array([v[g].intrinsic for g in NAMES])
-        self.chains=np.array([v[g].chains for g in NAMES])*c.size_scale
-        self.mass=np.array([v[g].mass_pg for g in NAMES])*c.size_scale
-        self.codons=np.array([v[g].codons for g in NAMES])
-        self.mt=v[MITO]
-        self.mt_mass=self.mt.mass_pg*c.size_scale
-        self.mt_residues=self.mt.residues*c.size_scale
-        self.reference_birth=self.intrinsic+BASE_GROWTH
-        self.budget_h=self.chains*self.reference_birth
-        self.velocity=config.speed_aa_s*3600./self.length
-        self.occupied=self.budget_h/self.velocity
-        self.particles=reference_ribosomes()*config.ribosome_scale*c.size_scale
-        self.free=self.particles-self.occupied.sum()
-        self.templates=np.empty(N)
-        self.rna_loss=np.empty(N)
-        for i,g in enumerate(GENES):
-            r=template_stock(g,total_mrna=config.total_mrna*c.size_scale)
+    def __init__(self, c=Context(), config=ExpressionConfig(), *, extra=(), active_overrides=()):
+        self.c, self.config = c, config
+        genes = GENES + tuple(g for g, _ in extra)
+        names = genes + (RIBOSOME, *OTHER)
+        self.genes, self.names = genes, names
+        self.r = names.index(RIBOSOME)
+        v = cohorts(extra)
+        self.length = np.array([v[g].length for g in names])
+        self.intrinsic = np.array([v[g].intrinsic for g in names])
+        self.chains = np.array([v[g].chains for g in names]) * c.size_scale
+        self.mass = np.array([v[g].mass_pg for g in names]) * c.size_scale
+        self.codons = np.array([v[g].codons for g in names])
+        self.mt = v[MITO]
+        self.mt_mass = self.mt.mass_pg * c.size_scale
+        self.mt_residues = self.mt.residues * c.size_scale
+        self.reference_birth = self.intrinsic + BASE_GROWTH
+        self.budget_h = self.chains * self.reference_birth
+        self.velocity = config.speed_aa_s * 3600.0 / self.length
+        self.occupied = self.budget_h / self.velocity
+        self.particles = reference_ribosomes() * config.ribosome_scale * c.size_scale
+        self.free = self.particles - self.occupied.sum()
+        self.templates = np.empty(len(names))
+        self.rna_loss = np.empty(len(names))
+        for i, g in enumerate(genes):
+            r = template_stock(g, total_mrna=config.total_mrna * c.size_scale)
             if r is None:
                 raise ValueError(f"Missing transcript for {g}")
-            self.templates[i]=r["total_templates"]
-            self.rna_loss[i]=r["loss_h_inv"]
-        rest=slice(len(GENES),None)
-        remaining=config.total_mrna*c.size_scale-self.templates[:len(GENES)].sum()
-        self.templates[rest]=remaining*self.budget_h[rest]/self.budget_h[rest].sum()
-        fallback=json.loads((INPUTS/"transcripts/settings.json").read_text())
-        self.rna_loss[rest]=max(0.,fallback["median_fallback_h_inv"]-BASE_GROWTH)
-        self.capacity=self.templates*config.active_fraction*self.length/config.spacing_aa
-        if self.free<=0 or np.any(self.capacity<=self.occupied):
+            self.templates[i] = r["total_templates"]
+            self.rna_loss[i] = r["loss_h_inv"]
+        rest = slice(len(genes), None)
+        remaining = config.total_mrna * c.size_scale - self.templates[: len(genes)].sum()
+        self.templates[rest] = remaining * self.budget_h[rest] / self.budget_h[rest].sum()
+        fallback = json.loads((INPUTS / "transcripts/settings.json").read_text())
+        self.rna_loss[rest] = max(0.0, fallback["median_fallback_h_inv"] - BASE_GROWTH)
+        eligible = dict(active_overrides)
+        self.active = np.array([eligible.get(g, config.active_fraction) for g in names])
+        if (
+            not np.all(np.isfinite(self.active))
+            or (self.active <= 0.0).any()
+            or (self.active > 1.0).any()
+            or set(eligible) - set(genes)
+        ):
+            raise ValueError("Use a valid active fraction per expressed template cohort")
+        self.capacity = self.templates * self.active * self.length / config.spacing_aa
+        if self.free <= 0 or np.any(self.capacity <= self.occupied):
             # This is a genuine incompatibility for balanced calibration. Use
             # an acute intervention in the live cell to reduce an existing pool.
-            limiting=[g for g,b in zip(NAMES,self.capacity<=self.occupied,strict=True) if b]
-            raise ValueError(f"Reference synthesis exceeds translation capacity, spare ribosomes "
-                             f"{self.free:.1f}, limited by templates {limiting}")
-        self.vacant=self.capacity-self.occupied
-        self.load=self.velocity+BASE_GROWTH+self.intrinsic[R]
+            limiting = [g for g, b in zip(names, self.capacity <= self.occupied, strict=True) if b]
+            raise ValueError(
+                f"Reference synthesis exceeds translation capacity, spare ribosomes "
+                f"{self.free:.1f}, limited by templates {limiting}"
+            )
+        self.vacant = self.capacity - self.occupied
+        self.load = self.velocity + BASE_GROWTH + self.intrinsic[self.r]
         # Growth program is a request. Matter and energy determine realization.
-        self.aim=(self.intrinsic+c.growth)/self.reference_birth
-        self.initial=np.ones((3,N))
+        self.aim = (self.intrinsic + c.growth) / self.reference_birth
+        self.initial = np.ones((3, len(names)))
 
-    def capacity_now(self,protein,engaged):
-        particles=self.particles*max(0.,protein[R])
-        return particles,particles-self.occupied@engaged
+    def capacity_now(self, protein, engaged):
+        particles = self.particles * max(0.0, protein[self.r])
+        return particles, particles - self.occupied @ engaged
 
-    def demand(self,engaged,fractions):
+    def demand(self, engaged, fractions):
         """Return unconstrained per-template completion and the total ATP client."""
-        rel=relative_dwell(fractions,self.config.decoding)
-        rate=np.maximum(0.,engaged)/(1.+self.codons@(rel-1.))
-        mt=self.mt_residues*(self.mt.intrinsic+self.c.growth)/3600.
-        return rate,mt+(self.length*self.budget_h)@rate/3600.
+        rel = relative_dwell(fractions, self.config.decoding)
+        rate = np.maximum(0.0, engaged) / (1.0 + self.codons @ (rel - 1.0))
+        mt = self.mt_residues * (self.mt.intrinsic + self.c.growth) / 3600.0
+        return rate, mt + (self.length * self.budget_h) @ rate / 3600.0
 
-    def flux(self,state,mito,speed,availability,transcription,initiation,*,active_scale=1.):
+    def flux(
+        self, state, mito, speed, availability, transcription, initiation, *, active_scale=1.0
+    ):
         """One completion releases one ribosome and makes one chain.
 
         Loss of one ribosomal protein cohort removes the same relative
@@ -288,33 +357,52 @@ class Program:
         Mitochondrial chains have a separate effective translator. Both
         translators draw from the same ATP-equivalent budget.
         """
-        message,engaged,protein=state
-        mt_loss=self.mt.intrinsic
-        mt_input=availability*(mt_loss+self.c.growth)
-        produced=speed*availability*self.reference_birth
-        degraded=protein*self.intrinsic
-        birth=produced@self.mass+mt_input*self.mt_mass
-        death=degraded@self.mass+mito*mt_loss*self.mt_mass
-        stock=protein@self.mass+mito*self.mt_mass
-        specific=(birth-death)/stock
-        growth=max(0.,specific)
-        dprotein=produced-degraded-growth*protein
-        dmito=mt_input-(mt_loss+growth)*mito
-        dm=(self.rna_loss+self.c.growth)*transcription-(self.rna_loss+growth)*message
-        total,free=self.capacity_now(protein,engaged)
-        space=self.capacity*message*active_scale
-        vacant=np.maximum(space-self.occupied*engaged,0.)
-        starts=(self.load*self.aim*initiation*max(0.,free)/self.free*vacant/self.vacant)
+        message, engaged, protein = state
+        mt_loss = self.mt.intrinsic
+        mt_input = availability * (mt_loss + self.c.growth)
+        produced = speed * availability * self.reference_birth
+        degraded = protein * self.intrinsic
+        birth = produced @ self.mass + mt_input * self.mt_mass
+        death = degraded @ self.mass + mito * mt_loss * self.mt_mass
+        stock = protein @ self.mass + mito * self.mt_mass
+        specific = (birth - death) / stock
+        growth = max(0.0, specific)
+        dprotein = produced - degraded - growth * protein
+        dmito = mt_input - (mt_loss + growth) * mito
+        dm = (self.rna_loss + self.c.growth) * transcription - (self.rna_loss + growth) * message
+        total, free = self.capacity_now(protein, engaged)
+        space = self.capacity * message * active_scale
+        vacant = np.maximum(space - self.occupied * engaged, 0.0)
+        starts = (
+            self.load * self.aim * initiation * max(0.0, free) / self.free * vacant / self.vacant
+        )
         # Only turnover and dilution of particles interrupt a committed cohort.
-        de=starts-speed*availability*self.velocity-(growth+self.intrinsic[R])*engaged
-        demand=((produced*self.chains)@self.length+mt_input*self.mt_residues)/3600.
-        return ExpressionFlux(dm,de,dprotein,dmito,starts*self.occupied,produced*self.chains,
-                              demand,growth,specific,birth,death,stock,free,total,
-                              float((self.occupied*engaged).sum()/space.sum()) if space.sum()>0 else 0.)
+        de = (
+            starts
+            - speed * availability * self.velocity
+            - (growth + self.intrinsic[self.r]) * engaged
+        )
+        demand = ((produced * self.chains) @ self.length + mt_input * self.mt_residues) / 3600.0
+        return ExpressionFlux(
+            dm,
+            de,
+            dprotein,
+            dmito,
+            starts * self.occupied,
+            produced * self.chains,
+            demand,
+            growth,
+            specific,
+            birth,
+            death,
+            stock,
+            free,
+            total,
+            float((self.occupied * engaged).sum() / space.sum()) if space.sum() > 0 else 0.0,
+        )
 
 
-
-def polysomal_fraction(program, message, engaged, protein, active_scale=1., law="sites"):
+def polysomal_fraction(program, message, engaged, protein, active_scale=1.0, law="sites"):
     """Predicted fraction of ribosomes carried by messages with >=2 particles.
 
     Count particles rather than messages. Under independent occupancy, the
@@ -324,17 +412,17 @@ def polysomal_fraction(program, message, engaged, protein, active_scale=1., law=
     sucrose gradient. A free pair of subunits has the same combined weight
     here as one engaged particle. Both assumptions affect the level.
     """
-    total,_=program.capacity_now(protein,engaged)
-    n=np.maximum(0.,program.occupied*engaged)
-    active=program.templates*program.config.active_fraction*active_scale*message
-    if total<=0 or np.any((active<=0)&(n>1e-7)):
+    total, _ = program.capacity_now(protein, engaged)
+    n = np.maximum(0.0, program.occupied * engaged)
+    active = program.templates * program.active * active_scale * message
+    if total <= 0 or np.any((active <= 0) & (n > 1e-7)):
         raise ValueError("No defined occupancy without particles and templates")
-    mean=np.divide(n,active,out=np.zeros_like(n),where=active>0)
-    if law=="sites":
-        sites=np.maximum(1.,program.length/program.config.spacing_aa)
-        solo=np.maximum(0.,1.-mean/sites)**(sites-1.)
-    elif law=="poisson":
-        solo=np.exp(-mean)
+    mean = np.divide(n, active, out=np.zeros_like(n), where=active > 0)
+    if law == "sites":
+        sites = np.maximum(1.0, program.length / program.config.spacing_aa)
+        solo = np.maximum(0.0, 1.0 - mean / sites) ** (sites - 1.0)
+    elif law == "poisson":
+        solo = np.exp(-mean)
     else:
         raise ValueError(law)
-    return float(n@(1.-solo)/total)
+    return float(n @ (1.0 - solo) / total)

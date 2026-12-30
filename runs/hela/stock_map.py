@@ -11,6 +11,20 @@ from cellmodel import U
 from runs.contributions import (
     l03_ctlh_pkm as m2,
     l03_ldha as ld,
+    l06_ldh4 as mixed_ldh,
+    l03_mct4 as mct4,
+    l10_mct1 as mct1,
+    l10_acly as acly,
+    l03_mdh2 as mdh2,
+    l10_got1 as got1,
+    l03_got2 as got2,
+    l03_slc25a11 as ogc,
+    l03_slc25a12 as agc1,
+    l03_slc25a13 as agc2,
+    l10_fbp2 as sugar,
+    l10_glycogen as glycogen,
+    l10_pygl as pygl,
+    l10_gapdh as gap,
     l03_rars2 as matrix,
     l05_dtd1 as cyt,
     l06_qng1 as ng,
@@ -22,8 +36,8 @@ from runs.contributions import (
 from runs.nuclear_inventory import cell as inventory
 from runs.expression_inventory import cytosol
 from . import native as n
-from .cell import POS, _snapshot
-from .expression import I
+from .cell import POS, BIO, _snapshot
+from .metabolism import I, complexes
 
 q = n.q
 
@@ -32,6 +46,7 @@ q = n.q
 nucleoside = inventory.stock(cytosol, "queuosine", U)
 hk2 = inventory.stock(cytosol, "active_hk2", U)
 pfkp = inventory.stock(cytosol, "pfkp_subunits", U)
+ldhb4 = inventory.stock(cytosol, "active_ldh_b4", U)
 # HeLa, isoform-resolved AQUA peptides, Table 1
 # https://pmc.ncbi.nlm.nih.gov/articles/PMC3248187/ . The measured split
 # constrains expression. Assign one competent site per isoform chain
@@ -88,6 +103,42 @@ def amounts(cell, state):
         ld.chains: cell.a4_eligible * totals[I["LDHA"]] - 4 * a4,
         ld.active: a4,
     }
+    if cell.met is not None:
+        v = state[BIO]
+        params = cell.met.p
+        # Whole-cell extracts (Choe et al. Data S1) approximate the split
+        # of the rapidly interconverting upstream hexose phosphate pool.
+        g6_share = 0.0814857 / (0.0814857 + 0.0715606)
+        _, mixed, b4 = complexes(totals[I["LDHA"]], totals[I["LDHB"]], a4, cell.a4_eligible)
+        _, _, carrier1, carrier4 = cell.met.mct(0.0, 0.0, 0.0, 0.0, totals * scale)
+        cellular.update(
+            {
+                hk.g6p: g6_share * v[0] * fmol,
+                sugar.f6p: (1.0 - g6_share) * v[0] * fmol,
+                sugar.fbp: energy.phosphorylated_glucose * fmol,
+                glycogen.glycogen: v[1] * fmol,
+                glycogen.complex_gys1: min(totals[I["GYS1"]], totals[I["GYG1"]]),
+                pygl.active: totals[I["PYGL"]],
+                mixed_ldh.active: mixed,
+                ldhb4: b4,
+                ld.lactate: v[2] * fmol,
+                ld.nadh: v[3] * fmol / params.redox_buffer,
+                ld.nad: (cell.met.total_nad - v[3]) * fmol / params.redox_buffer,
+                gap.gapdh: totals[I["GAPDH"]],
+                gap.pgk1: totals[I["PGK1"]],
+                mct1.active: carrier1 / scale,
+                mct4.active: carrier4 / scale,
+                mct4.message: template[I["SLC16A3"]] * b.templates[I["SLC16A3"]] / scale,
+                mct4.engaged: busy[I["SLC16A3"]] * b.occupied[I["SLC16A3"]] / scale,
+                acly.mdh1: totals[I["MDH1"]],
+                mdh2.active: totals[I["MDH2"]],
+                got1.active: totals[I["GOT1"]],
+                got2.active: totals[I["GOT2"]],
+                ogc.active: totals[I["SLC25A11"]],
+                agc1.active: totals[I["SLC25A12"]],
+                agc2.active: totals[I["SLC25A13"]],
+            }
+        )
     for i in range(4):
         cellular[n.G[i]] = cell.pools[i] - z[5 + i] - (z[7 + i] if i >= 2 else 0.0)
         cellular[n.MOD[i]] = z[5 + i] - (z[9 + i] if i >= 2 else 0.0)

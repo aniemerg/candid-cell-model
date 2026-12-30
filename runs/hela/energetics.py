@@ -197,6 +197,17 @@ def make_energy_model(parameters=EnergyParameters(), carbon=TwoStateParameters()
                        cyt_demand, matrix_demand)
 
 
+def oxygen_capacity(state, model, oxygen_mM):
+    """ADP- and oxygen-dependent acceptor capacity before fuel limitation."""
+    p=model.parameters
+    _,vm=_volumes(p)
+    return (p.oxygen_fmol_s
+            * _positive_fraction(max(0.,state.matrix_adp)/vm,p.matrix_adp_half_mM)
+            / _positive_fraction(model.initial.matrix_adp/vm,p.matrix_adp_half_mM)
+            * _positive_fraction(oxygen_mM,p.oxygen_half_mM)
+            / _positive_fraction(p.oxygen_reference_mM,p.oxygen_half_mM))
+
+
 def energy_fluxes(state, model, glucose_mM, surface_glut1_copies,
                   active_ldha_tetramers, oxygen_mM=None, residues_s=None):
     """Evaluate rates using current stocks and externally supplied active chains.
@@ -221,7 +232,6 @@ def energy_fluxes(state, model, glucose_mM, surface_glut1_copies,
     t_ref = model.initial.cyt_atp / vc
     d_ref = model.initial.cyt_adp / vc
     tm_ref = model.initial.matrix_atp / vm
-    dm_ref = model.initial.matrix_adp / vm
     cf = two_state_flux(glucose_mM, model.history, surface_glut1_copies,
                         active_ldha_tetramers, parameters=c)
     # The carbon law is a net uptake law at the reference. Its gross influx
@@ -240,11 +250,7 @@ def energy_fluxes(state, model, glucose_mM, surface_glut1_copies,
     lactate = min(model.lactate_rate_per_pyruvate * pyr * ldha_scale,
                   c.lactate_capacity * ldha_scale / 3600)
     bio = model.biosynthesis_rate_per_pyruvate * pyr
-    oxygen_wanted = (p.oxygen_fmol_s
-                     * _positive_fraction(dm_m, p.matrix_adp_half_mM)
-                     / _positive_fraction(dm_ref, p.matrix_adp_half_mM)
-                     * _positive_fraction(oxygen_mM, p.oxygen_half_mM)
-                     / _positive_fraction(p.oxygen_reference_mM, p.oxygen_half_mM))
+    oxygen_wanted = oxygen_capacity(state, model, oxygen_mM)
     o_glc = min(oxygen_wanted, 3 * model.oxidation_rate_per_pyruvate * pyr)
     fuel_ref = model.initial.reserve_oxygen_equivalent
     fuel_activity = _positive_fraction(fuel, .1 * fuel_ref)

@@ -1,0 +1,4 @@
+source,figure,cell_line,compound,bath_mM,exposure_h,graph_mean_IU_per_L,graph_error_halfwidth_IU_per_L,mean_relative_to_vehicle
+Al-Salam_2021,5A,HeLa,vehicle,0,24,3360,118,1.000
+Al-Salam_2021,5A,HeLa,sodium_oxamate,40,24,2630,77,0.783
+Al-Salam_2021,5A,HeLa,sodium_oxamate,60,24,2450,62,0.729

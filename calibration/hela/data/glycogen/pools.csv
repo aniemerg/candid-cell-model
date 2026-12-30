@@ -1,0 +1,12 @@
+source,condition,analyte,mean_mM,reported_sd_mM
+Xie_2016_Table2,HeLa_RPMI_2h,glucose,3.00,0.05
+Xie_2016_Table2,HeLa_RPMI_2h,G6P,0.18,0.01
+Xie_2016_Table2,HeLa_RPMI_2h,F6P,0.16,0.01
+Xie_2016_Table2,HeLa_RPMI_2h,FBP,0.46,0.03
+Xie_2016_Table2,HeLa_RPMI_2h,PEP,0.16,0.02
+Xie_2016_Table2,HeLa_RPMI_2h,pyruvate,0.21,0.02
+Xie_2016_Table2,HeLa_RPMI_2h,lactate,6.30,0.52
+Choe_2025_DataS1,HeLa_DMEM_25mM_glucose,G6P,0.0814857,
+Choe_2025_DataS1,HeLa_DMEM_25mM_glucose,F6P,0.0715606,
+Choe_2025_DataS1,HeLa_DMEM_25mM_glucose,FBP,1.14071,
+Choe_2025_DataS1,HeLa_DMEM_25mM_glucose,PEP,0.00849181,
