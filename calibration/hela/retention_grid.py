@@ -10,6 +10,7 @@ from itertools import product
 import json
 
 from runs.hela import salvage as s
+from runs.hela.profile import scaled_profile
 from .measures import FROZEN, OUT, digest, write, write_json
 from .qdata import DOSES, TIMES, LABELS, assays
 
@@ -72,12 +73,7 @@ class Scenario:
         *hypothesis*. 1.75 × 15.89 = 27.80 h^-1 is below the Tyr reference
         29.52 h^-1. Glycosylation and q-uptake are effective parameters.
         """
-        p = s.reference()
-        u = self.receptor_scale
-        chem = replace(
-            p.pulse, pools=tuple(u * x for x in p.pulse.pools), kcat_h=p.pulse.kcat_h * u
-        )
-        return replace(p, pulse=chem, glyco_h=tuple(u * x for x in p.glyco_h))
+        return scaled_profile(self.receptor_scale, s.reference())
 
 
 def possibilities():

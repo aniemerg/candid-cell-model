@@ -33,7 +33,7 @@ from .expression import (
     phenotype,
     polysomal_fraction,
 )
-from .profile import load_profile
+from .profile import scaled_profile
 
 # Each component has its own native physical units. Conversion occurs
 # only at these interfaces. No glucose reaction is applied a second time.
@@ -137,6 +137,7 @@ class CellConfig:
     # Explicit return to medium, S9 q development scenario. See the
     # failure on S10. A short-pulse alternative uses s.Salvage().
     kinetics: s.Salvage = field(default_factory=lambda: s.Salvage(q_export_h=1.8))
+    trna_scale: float = 1.0
     translation: ExpressionConfig = field(default_factory=ExpressionConfig)
     # Choe HeLa whole-cell extraction, 25 mM glucose. High glucose
     # reference for the revised projected cell. See metabolism.Parameters.
@@ -202,7 +203,7 @@ class Cell:
             extra=met.EXTRA,
             active_overrides=(("MDH1", max(config.translation.active_fraction, met.MDH1_MIN)),),
         )
-        self.profile = load_profile()
+        self.profile = scaled_profile(config.trna_scale)
         self.pools = np.array(self.profile.pulse.pools)
         self.sugar = s.Chemistry(w, config.kinetics, self.profile)
         self.energy = en.make_channel_energy_model(

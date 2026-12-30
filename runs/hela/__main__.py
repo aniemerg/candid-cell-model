@@ -10,6 +10,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, POS, s
 from .profile import load_profile
+from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
 
@@ -57,7 +58,13 @@ def arguments(argv):
     p.add_argument("--q-nm", type=float, help="Extracellular free queuine at time zero, nM")
     p.add_argument("--Q-nm", type=float, help="Extracellular queuosine nucleoside at time zero, nM")
     p.add_argument("--genotype", choices=("WT", "QNG1_KO", "QTRT1_KO", "SLC35F2_KO"), default="WT")
-    p.add_argument("--cells", type=positive, default=250000.0, help="Starting cells per well")
+    p.add_argument("--cells", type=positive, help="Starting cells per well, overrides preparation")
+    p.add_argument(
+        "--preparation",
+        choices=tuple(PREPARATIONS),
+        help="q and Q delivery assumptions. Default pulse for the Zhang experiment and reference otherwise. "
+        "Early and late use separate preparation-specific estimates.",
+    )
     p.add_argument("--volume-ml", type=positive, default=2.0, help="Extracellular volume in mL")
     p.add_argument(
         "--glucose-mm", type=float, default=10.0, help="Glucose, mM. Level on return in withdrawal"
@@ -157,17 +164,19 @@ def setup(a):
     )
     q = a.q_nm if a.q_nm is not None else (0.0 if a.scenario in ("salvage", "withdrawal") else 10.0)
     Q = a.Q_nm if a.Q_nm is not None else (250.0 if a.scenario == "salvage" else 0.0)
+    preparation = PREPARATIONS[a.preparation or ("pulse" if pulse else "reference")]
     well = s.Exposure(
         base_nm=q,
         nucleoside_nm=Q,
         genotype=a.genotype,
-        initial_cells=a.cells,
+        initial_cells=a.cells or preparation.initial_cells,
         medium_ml=a.volume_ml,
         c=s.Context(size_scale=a.protein_pg / 250.0, cytosol_pl=a.cytosol_pl),
     )
     cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
+    cfg = preparation.configure(cfg, cells=a.cells)
     if pulse:
-        cfg = replace(cfg, start_fractions=load_profile().starts[int(q)], kinetics=s.Salvage())
+        cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
     if a.q_export is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, q_export_h=a.q_export))
     if a.glycogen_pg is not None:
@@ -268,6 +277,7 @@ def main(argv=None):
             d / "scenario.json",
             dict(
                 experiment=a.scenario,
+                preparation=a.preparation or ("pulse" if a.scenario == "pulse" else "reference"),
                 parameters=asdict(cell.config),
                 intervals=[
                     dict(
