@@ -21,10 +21,13 @@ to the model is a transfer across contexts and possibly molecular states.
 PROFILES = {
     'ACOX1': (False, 'Q15067', 'mid_rate', 5575, (53.573, 56.111)),
     'ACOX2': (False, 'Q99424', 'mid_time', 6688, (349.502, 464.677)),
+    'ACSF3': (False, 'Q4G176', 'mid_time', 72, (203.607, 155.929)),
     'ACY1': (False, 'Q03154', 'mid_rate', 5579, (206.442, 217.713)),
     'ADNP': (False, 'Q9H2P0', 'one', 1230, (0.042270311,)),
+    'AFAP1': (False, 'Q8N556', 'one', 1011, (0.056691751,)),
     'AGL': (False, 'P35573', 'mid_rate', 129, (319.734, 339.121)),
     'AGPAT3': (False, 'Q9NRZ7', 'mid_rate', 135, (108.306, 99.359)),
+    'AIMP2': (False, 'Q13155', 'one', 738, (0.001502445,)),
     'ALDH3A2': (False, 'P51648', 'mid_time', 183, (124.447, 119.666)),
     'ALDOC': (False, 'P09972', 'one', 348, (1.56798e-05,)),
     'ALG5': (False, 'Q9Y673', 'mid_time', 196, (153.166, 232.221)),

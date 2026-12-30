@@ -53,8 +53,13 @@ start: dict[Stock, Quantity] = {active: 1 * U, malonate: 0 * U}
 # Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
 # once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_acsf3 = measured_lifetime("ACSF3", active)
+parts = life_acsf3.renew(parts)
+start.update(life_acsf3.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "ACSF3", active, route="matrix", existing_message=True,
+    parts, "ACSF3", life_acsf3.arrival, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
