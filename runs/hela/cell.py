@@ -20,7 +20,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from . import q_oxygen
+from . import q_oxygen, survival as mortality
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
@@ -76,6 +76,7 @@ SIZE = LOWER.stop
 MORE = slice(SIZE, SIZE + 3 * len(amino.NEW))
 FUEL = slice(MORE.stop, MORE.stop + len(amino.STATE))
 ADAPTED = FUEL.stop
+MORTALITY = slice(ADAPTED + 1, ADAPTED + 1 + len(mortality.NAMES))
 
 # In the HeLa projection the measured effective catalytic assembly rate
 # of a single LDHA tetramer is not known. Adopt the structural rule from
@@ -160,6 +161,7 @@ class CellConfig:
     growth_limit: regulation.Limit | None = None
     adaptation: stress.Parameters | None = None
     q_respiration: q_oxygen.Parameters | None = None
+    survival: mortality.Parameters | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -248,6 +250,10 @@ class Cell:
                     "The adaptation scenario requires explicit energy and glutamine supply"
                 )
             self.size += 1
+        if config.survival is not None:
+            if config.adaptation is None or config.metabolism is None:
+                raise ValueError("Viable-count scenarios require nutrient adaptation and fuel")
+            self.size = MORTALITY.stop
         self.program = b = Program(
             c,
             config.translation,
@@ -618,6 +624,21 @@ class Cell:
             pop,
             availability,
         )
+        if self.config.survival is not None:
+            # Birth still dilutes intracellular stocks at gross growth.
+            loss = self.config.survival
+            out[POS["population"]] -= pop * loss.hazard(x[ADAPTED])
+            out[MORTALITY] = loss.derivative(
+                x[MORTALITY],
+                x[ADAPTED],
+                growth,
+                pop,
+                cells,
+                expr.mass_pg,
+                sum(z[2:9]) * scale,
+                _carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum(),
+                x[FUEL],
+            )
         return out
 
     def observe(self, t, x, inputs):
@@ -756,6 +777,19 @@ class Cell:
         protein = (
             self.net_protein0 + a["new_protein_pg"] - a["lost_protein_pg"] - expr.mass_pg * pop
         )
+        if self.config.survival is not None:
+            extra.update(
+                self.config.survival.observe(
+                    x[MORTALITY], x[ADAPTED], pop, expr.growth, self.well.initial_cells
+                )
+            )
+            amount["well_error_pmol"] += extra["removed_q_pmol"]
+            protein -= extra["removed_protein_pg_per_seed"]
+            carbon -= extra["removed_carbon_pmol"]
+            q, g = extra["removed_gln_pmol"], extra["removed_glu_pmol"]
+            extra["glutamine_error_pmol"] -= q
+            extra["gln_carbon_error_pmol"] -= 5 * (q + g)
+            extra["nitrogen_error_pmol"] -= 2 * q + g
         qidx = [I["QTRT1"], I["QTRT2"]]
         total_qtrt = self.protein_u[qidx] * phase[2, qidx] * self.context.accessible_tgt
         qtrt_free = total_qtrt - a["tgt_u"]

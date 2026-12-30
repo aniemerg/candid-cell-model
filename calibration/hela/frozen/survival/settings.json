@@ -1,0 +1,13 @@
+{
+  "sources": [
+    "https://doi.org/10.1074/jbc.M113.490581",
+    "https://doi.org/10.1038/s41467-024-48386-y"
+  ],
+  "role": "Initial conditional PI forecast. Release Ram\u00edrez-Peinado Fig 1A/B vehicle 16 and 24 h first. Keep Levy 48 h HeLa vehicle out of any subsequent fit. Source metadata known, no numerical PI outcome used. M2 count trajectory already development.",
+  "primary": "late_loss",
+  "baseline": "no_loss",
+  "design": "Gross birth follows synthesis, separate viable loss proportional to squared nutrient response. Maximum log(440/53.6)/24 per hour from a different late count drop. No background death. Removed material is excluded from further catabolism. PI-positive events equal accumulated losses still recovered. No clearance except where specified. PI negative events are the live model cells. All cells exchange with a finite 1 mL bath. Medium changes not simulated.",
+  "assumptions": "100000 cells/mL, no free q in dialyzed serum, 2 mM glutamine and no pyruvate. 25 mM glucose control vs 0 mM Ram\u00edrez-Peinado or 1 mM Levy. The latter fed medium is approximate. Density, FBS, pyruvate, initial stores and collection are uncertain.",
+  "score": "Mean absolute error of PI-positive fraction at observed times. Also report treatment difference, predicted viable cells and sensitivity to density and clearance. Do not use viable counts, cytotoxicity assay proxies or the initial inoculum as the denominator.",
+  "prediction_sha256": "f9a55315fb7be6723b737e4f0c833da0fc6611df6e1834f71b104d341479b775"
+}
