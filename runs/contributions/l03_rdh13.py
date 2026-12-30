@@ -46,3 +46,11 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow RDH14 mean lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_rdh13_active_access"),
+)

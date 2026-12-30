@@ -82,3 +82,11 @@ parts: tuple[Component, ...] = (route, *(
 start: dict[Stock, Quantity] = {
     surface: 1 * U, ugt: 1 * U, outside: 0 * U, product: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=surface).named("bl_l08_thyroxine_surface_access"),
+)

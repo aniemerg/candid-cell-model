@@ -105,3 +105,11 @@ parts: tuple[Component, ...] = (route, supply, loss)
 # At fixed cytosolic arginine compare ARG1 use and leucine-dependent
 # translation. Total cationic amino acid loss equals sodium gain.
 start: dict[Stock, Quantity] = {carrier: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l08_ylat2_carrier_access"),
+)

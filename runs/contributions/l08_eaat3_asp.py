@@ -74,3 +74,7 @@ parts = (*parts,
     SharedDemand(pool=d_out).named("bl_l08_eaat3_asp_d_out_access"),
     SharedDemand(pool=outside).named("bl_l08_eaat3_asp_outside_access"),
 )
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=d_in).named("bl_l08_eaat3_asp_d_in_access"),
+)

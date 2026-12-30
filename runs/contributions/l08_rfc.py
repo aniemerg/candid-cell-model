@@ -117,3 +117,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     p: 0 * U for p in (active, outside, methyl_out, acid_out, tmp_out)
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=tmp_out).named("bl_l08_rfc_tmp_out_access"),
+)

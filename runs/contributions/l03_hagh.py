@@ -83,3 +83,11 @@ glo1_assembly, expression_birth = assemble_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=hagh).named("bl_l03_hagh_hagh_access"),
+)

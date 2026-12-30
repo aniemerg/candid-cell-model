@@ -54,3 +54,11 @@ parts: tuple[Component, ...] = (
 # At fixed GOT2 input compare DARS2 and DARS1 access with carrier
 # activity on and off. Transport preserves each amino acid across faces.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l03_slc25a12_active_access"),
+)

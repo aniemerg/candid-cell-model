@@ -51,3 +51,11 @@ parts: tuple[Component, ...] = (
                    gas=oxygen, peroxide=cytosolic),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l06_rnls_active_access"),
+)
