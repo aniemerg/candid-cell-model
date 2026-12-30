@@ -8,6 +8,7 @@ Supply only a cognate Thr-limited 80S cohort diverted from existing
 capacity. Each advance returns a free tRNA and accounts for one
 threonine in the chain before eEF2 translocation.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l05_yrdc import thr
 from runs.contributions.l06_pat1 import ProlineCharging
@@ -37,12 +38,19 @@ free = cell.stock(cytosol, "free_trna_thr", U)
 charged = cell.stock(cytosol, "charged_trna_thr", U)
 bound = cell.stock(cytosol, "eef1a1_gtp_thr_trna", U)
 waiting = cell.stock(cytosol, "threonine_waiting_80s", U)
-# TARS1 (UniProt P26639, RHEA:24624) supplies the cytosol pool read by ThrCharging.
-# Delay cytosolic competence by one effective folding step. Direct one chain to the free
-# pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# TARS1 forms a 2-chain enzyme. Mature TARS1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+tars1_assembly = homomer(
+    "TARS1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P26639 (TARS1), RHEA:24624. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free TARS1 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "TARS1", active, 0.025 * U / T,
+    "TARS1", tars1_assembly.chain, 0.025 * U / T,
     source='Assume 0.5 U steady active TARS1 sites.',
     route="folding", existing_message=True,
 )
@@ -58,3 +66,5 @@ start: dict[Stock, Quantity] = {
     active: 0.5 * U, free: 1 * U, charged: 0 * U, bound: 0 * U, waiting: 0 * U,
 }
 start.update(expression_birth.start)
+parts = (*parts, *tars1_assembly.parts)
+start.update(tars1_assembly.start)

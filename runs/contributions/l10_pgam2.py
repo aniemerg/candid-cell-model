@@ -3,6 +3,7 @@ with PGAM1 supply suppressed and PGAM2 sites preloaded. Accumulating
 PEP can limit redistribution. Retain one phosphate and a three-carbon
 skeleton in either direction. Hold mutase priming state fixed.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_gapdh import pg3
@@ -35,9 +36,21 @@ class MuscleMutase(Component):
 
 active = cell.stock(cytosol, "active_pgam2_sites", U)
 route = MuscleMutase(sites=active, three=pg3, two=pg2, inhibitor=pep)
+# PGAM2 forms a 2-chain enzyme. Mature PGAM2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+pgam2_assembly = homomer(
+    "PGAM2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P15259 (PGAM2), RHEA:15901, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=pg2).named("pgam2_eno1_access"),
-    synthesis(active, 0 * U / T, source="Optional pulse of competent muscle dimer sites."),
+    synthesis(pgam2_assembly.chain, 0 * U / T, source="Optional pulse of competent muscle dimer sites."),
     degradation(active, 0.05 / T, source="Borrow illustrative CKM lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+parts = (*parts, *pgam2_assembly.parts)
+start.update(pgam2_assembly.start)

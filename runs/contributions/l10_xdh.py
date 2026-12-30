@@ -7,6 +7,7 @@ per hypoxanthine reaching urate and one per incoming xanthine. Compare
 LDH and PRDX5 inputs at fixed total sites as oxidase fraction varies.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -60,11 +61,23 @@ class PurineOxidation(Component):
 active = cell.stock(cytosol, "active_xdh", U)
 reaction = PurineOxidation(enzyme=active, hypo=base, xan=xanthine, product=urate,
                           oxidized=nad, reduced=nadh, gas=oxygen, peroxide=cytosolic)
+# XDH forms a 2-chain enzyme. Mature XDH counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+xdh_assembly = homomer(
+    "XDH", cytosol, active, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P47989 (XDH), RHEA:16669, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=base).named("hypoxanthine_access"),
     Access(pool=xanthine).named("cytosolic_xanthine_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    synthesis(xdh_assembly.chain, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+parts = (*parts, *xdh_assembly.parts)
+start.update(xdh_assembly.start)

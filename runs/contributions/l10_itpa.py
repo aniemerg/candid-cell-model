@@ -11,6 +11,7 @@ production after adding a dITP pulse. Each dITP yields dIMP and PPi.
 NT5C releases Pi which PNP can use to separate base and deoxyribose.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -82,12 +83,19 @@ ditp = cell.stock(cytosol, "ditp", U)
 dimp = cell.stock(cytosol, "dimp", U)
 reaction = InosineTriphosphatase(enzyme=active, substrate=itp, product=imp, released=ppi,
                                 deoxy=ditp, mono=dimp)
-# ITPA (UniProt Q9BY32, RHEA:29399) supplies the cytosol pool read by InosineTriphosphatase.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# ITPA forms a 2-chain enzyme. Mature ITPA counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+itpa_assembly = homomer(
+    "ITPA", cytosol, active, ((1, 1, 2),),
+    particles=False, association=0.5 / (U * T),
+    dissociation=0.05 / T, occupancy=2 / U, loss=0.025 / T,
+    source=("UniProtKB Q9BY32 (ITPA), RHEA:29399. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free ITPA chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "ITPA", active, 0.1 * U / T,
+    "ITPA", itpa_assembly.chain, 0.1 * U / T,
     source='Assume balanced maturation at 1 U active enzyme.',
     route="rapid", existing_message=True,
 )
@@ -100,3 +108,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, itp: 0 * U, ditp: 0 * U, dimp: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *itpa_assembly.parts)
+start.update(itpa_assembly.start)

@@ -4,6 +4,7 @@ Compare UMP delivery to CMPK1 at fixed uridine and rising cytidine
 from NT5C3A. Each salvage extent retains one pyrimidine and spends one
 ATP or GTP. The competing UCK1 reactions keep their original dilute limits.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
 from runs.contributions.l02_dolichol import ump
@@ -54,20 +55,29 @@ class NucleosideSelection(Component):
 active = cell.stock(cytosol, "active_uck2_sites", U)
 reaction = NucleosideSelection(enzyme=active, u=uridine, c=cytidine, ump=ump,
                                cmp=cytosolic_cmp, atp=atp_c, adp=adp_c, gtp=gtp, gdp=gdp)
+# UCK2 forms a 4-chain enzyme. Mature UCK2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+uck2_assembly = homomer(
+    "UCK2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q9BZX2 (UCK2), RHEA:16825. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=cytidine).named("cytosolic_cytidine_access"),
-    synthesis(active, 0 * U / T, source="Optional UCK2 cohort at matched UCK1 supply."),
+    synthesis(uck2_assembly.chain, 0 * U / T, source="Optional UCK2 cohort at matched UCK1 supply."),
     degradation(active, 0.05 / T, source="Borrow UCK1 20 T illustrative lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 
 
-# UCK2 (UniProt Q9BZX2, RHEA:16825) supplies the cytosol pool read by NucleosideSelection.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 4 copies. Only the assembled pool supplies activity.
-# The existing zero supply becomes an empty message cohort.
+# UCK2 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "UCK2", active, route="rapid", existing_message=True,
+    parts, "UCK2", uck2_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *uck2_assembly.parts)
+start.update(uck2_assembly.start)

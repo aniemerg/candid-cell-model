@@ -2,6 +2,7 @@
 pulse versus a ribose 1-P pulse. PGM2 competes for the reverse donor.
 Each direction conserves pyrimidine, pentose and phosphorus separately.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_pnp import ribose
 from runs.contributions.l01_upp2 import uracil
@@ -59,13 +60,19 @@ class OrderedUridineExchange(Component):
 active = cell.stock(cytosol, "active_upp1", U)
 route = OrderedUridineExchange(enzyme=active, substrate=uridine, pi=phosphate_c,
                                 base=uracil, sugar=ribose, deoxy=durd, deoxy_p=deoxyribose)
-# UPP1 (UniProt Q16831, RHEA:24388) supplies the cytosol pool read by
-# OrderedUridineExchange.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# UPP1 forms a 2-chain enzyme. Mature UPP1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+upp1_assembly = homomer(
+    "UPP1", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q16831 (UPP1), RHEA:24388. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free UPP1 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "UPP1", active, 0.05 * U / T,
+    "UPP1", upp1_assembly.chain, 0.05 * U / T,
     source='Assume balanced supply at 1 U.',
     route="rapid", existing_message=True,
 )
@@ -77,3 +84,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
 start.update(expression_birth.start)
+parts = (*parts, *upp1_assembly.parts)
+start.update(upp1_assembly.start)

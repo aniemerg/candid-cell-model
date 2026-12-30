@@ -3,6 +3,7 @@ SEPSECS access at fixed ATP and varying SEPHS2. Count one selenium
 equivalent delivered per turn. ATP's three phosphates end in AMP,
 soluble Pi and selenophosphate. Water and protons buffered.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l05_eefsec import donor
@@ -37,9 +38,21 @@ active = cell.stock(cytosol, "active_sephs2", U)
 available = cell.stock(cytosol, "endogenous_reduced_selenium", U)
 route = SeleniumActivation(enzyme=active, available=available, activated=donor,
                            atp=atp_c, amp=amp, pi=phosphate_c)
+# SEPHS2 forms a 2-chain enzyme. Mature SEPHS2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+sephs2_assembly = homomer(
+    "SEPHS2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB Q99611 (SEPHS2), RHEA:18737, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Preexisting enzyme only. Omit its own Sec-dependent renewal."),
+    synthesis(sephs2_assembly.chain, 0 * U / T, source="Preexisting enzyme only. Omit its own Sec-dependent renewal."),
     degradation(active, 0.05 / T, source="Assume 20 T persistence over finite donor pulse."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, available: 0 * U}
+parts = (*parts, *sephs2_assembly.parts)
+start.update(sephs2_assembly.start)

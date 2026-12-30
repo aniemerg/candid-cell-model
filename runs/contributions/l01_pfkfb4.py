@@ -4,6 +4,7 @@ Keep fructose 2,6-bisphosphate distinct from l10_fbp2's 1,6 isomer.
 One complete excursion restores the hexose and converts ATP to ADP and
 Pi. This changes substrate access without implementing PFKL allostery.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l10_fbp2 import f6p
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -42,7 +43,19 @@ class RegulatoryBisphosphate(Component):
 active = cell.stock(cytosol, "active_pfkfb4", U)
 f26bp = cell.stock(cytosol, "fructose_2_6_bisphosphate", U)
 route = RegulatoryBisphosphate(active=active, sugar=f6p, regulator=f26bp, atp=atp_c, adp=adp_c, pi=phosphate_c)
-supply = synthesis(active, 0.05 * U / T, source="Effective supply supporting one active unit.")
+# PFKFB4 forms a 2-chain enzyme. Mature PFKFB4 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+pfkfb4_assembly = homomer(
+    "PFKFB4", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q16877 (PFKFB4), RHEA:17289, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+supply = synthesis(pfkfb4_assembly.chain, 0.05 * U / T, source="Effective supply supporting one active unit.")
 loss = degradation(active, 0.05 / T, source="Assume slow retirement over a 20 T lifetime.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, f26bp: 0 * U}
+parts = (*parts, *pfkfb4_assembly.parts)
+start.update(pfkfb4_assembly.start)
