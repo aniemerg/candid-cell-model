@@ -1,0 +1,8 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "primary": "reference",
+  "condition": "Fig 1C under serum-free growth, 1E under lysate assay conditions, 1F\u2013J under separate bicarbonate-free serum-free culture. q minus / q plus.",
+  "role": "First quantitative transfer. Development after the observed mismatch. First two days overlap in the published count plot. Day 1 conditions the shape. Absolute counts assume resuspension in a volume equal to the culture volume. This is unconfirmed. Alternative count ratio cancels a shared multiplier.",
+  "assay": "Positive differences indicate a larger quantity without q. Compare LDH as a ratio only. Omit ratios whose predicted denominator is smaller than the half-width of a graphical read. Keep the measured and predicted absolute levels. Blank uncertainty is unknown. The intervals are coordinate sensitivity, not confidence bounds. Neither glutamate nor ammonia ceilings are measurements of the fractions excreted.",
+  "exclusions": "Buffered F\u2013H would read the imposed levels. The daily-medium sensitivity only applies to counts. LDH in the denser setting is a sensitivity on the same point."
+}
