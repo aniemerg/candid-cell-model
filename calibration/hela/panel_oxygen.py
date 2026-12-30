@@ -241,3 +241,70 @@ def add(book):
             panel="all",
             hours=t,
         )
+
+    # Model revision after the Wang response was known. All panels in
+    # this block are development, even if an earlier comparator was frozen.
+    for table, key, endpoint, author, url, subset in (
+        (
+            "wang_groups",
+            "hif_rna",
+            "Transient HIF signal · RNA, 6–24 h",
+            "Wang · RNA-seq",
+            wang,
+            {"panel": "all"},
+        ),
+        (
+            "wang_entry",
+            "hif_entry",
+            "Glucose entry and phosphorylation · RNA",
+            "Wang · RNA-seq",
+            wang,
+            {"panel": "entry", "hours": 0},
+        ),
+        (
+            "wang_entry",
+            "hif_remainder",
+            "RNA outside the three selected genes",
+            "Wang · RNA-seq",
+            wang,
+            {"panel": "others", "hours": 0},
+        ),
+        (
+            "early_metrics",
+            "hif_early",
+            "RNA one hour after the oxygen switch",
+            "HeLa · GSE186370",
+            GEO,
+            {"subset": "all"},
+        ),
+        (
+            "48h_metrics",
+            "hif_lysate",
+            "Protein in whole-cell lysates at 48 h",
+            "Chachami · lysate",
+            CHACHAMI,
+            {"subset": "all"},
+        ),
+        (
+            "72h_metrics",
+            "hif_selected",
+            "Selected regulated proteins at 72 h",
+            "Bousquet · S1",
+            BOUSQUET,
+            {"subset": "all"},
+        ),
+    ):
+        g = book.group(OXYGEN, author, url, "hif/" + table, "hif_response")
+        g.pair(
+            key,
+            endpoint,
+            DEVELOPMENT,
+            "log₂ ratio",
+            "scenario",
+            "full",
+            "entry",
+            "The Bagnall HIF–PHD reporter model supplies a pulse. The three entry genes were chosen after seeing the Wang residuals. The broader pulse applies to all induced glycolysis genes. Earlier protein and RNA readouts are reused.",
+            rival="hif",
+            labels=("Immediate", "Pulse at entry", "Broader pulse"),
+            **subset,
+        )

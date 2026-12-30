@@ -20,7 +20,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from . import q_oxygen, survival as mortality
+from . import q_oxygen, survival as mortality, hif
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
@@ -114,6 +114,7 @@ class Condition:
     # from unity. The clock runs from culture time zero and survives feeds.
     induction: tuple[tuple[str, float], ...] = ()
     induction_h: float = 0.0
+    hif_driver: bool = False
 
     def __post_init__(self):
         if (
@@ -132,7 +133,8 @@ class Condition:
                 )
             )
             or self.template_activity > 2.0
-            or (self.induction and self.induction_h == 0.0)
+            or (self.induction and self.induction_h == 0.0 and not self.hif_driver)
+            or (self.hif_driver and any(v < 1.0 for _, v in self.induction))
         ):
             raise ValueError("Use nonnegative conditions and feasible fractions")
         for controls, valid in (
@@ -465,7 +467,10 @@ class Cell:
             response = stress.respond(self.config.adaptation, x[ADAPTED], energy, self.energy.base)
         rna_supply = inputs.write_rna
         if inputs.induced_delta is not None:
-            induction = -math.expm1(-t / inputs.condition.induction_h)
+            tau = inputs.condition.induction_h
+            induction = (
+                hif.state(t, tau)[2] if inputs.condition.hif_driver else -math.expm1(-t / tau)
+            )
             rna_supply = rna_supply + induction * inputs.induced_delta
         requested, transcribe, initiate = regulation.regulate(
             b,

@@ -16,6 +16,7 @@ from math import exp, expm1, isfinite
 
 from .context import INPUTS
 
+UPPER = ("SLC2A1", "HK1", "HK2")
 GLYCOLYSIS = (
     "SLC2A1",
     "HK1",
@@ -86,3 +87,27 @@ def response(cell, condition, *, targets=None, key="fold", power=1.0, invert=Tru
     if tau:
         return replace(condition, induction=tuple(factors.items()), induction_h=tau)
     return replace(condition, transcription=tuple(factors.items()))
+
+
+def feedback(cell, condition, *, targets=GLYCOLYSIS, delay_h=0.0):
+    """Use a transferred reporter waveform for the induced glycolytic panel.
+
+    This hypothesis does not establish direct HIF binding. Retain the
+    original step for decreases and genes outside the panel. Effective
+    synthesis is nonnegative and uses the same mRNA owner as the step.
+    """
+    from . import hif
+
+    if condition.induction:
+        raise ValueError("Use one induction clock per condition")
+    dynamic = {}
+    other = []
+    for gene, r in panel().items():
+        f = float(r["fold"])
+        if gene not in targets or f <= 1.0:
+            other.append(gene)
+            continue
+        k = cell.program.messages.birth_per_reference_h[cell.indices[gene]]
+        dynamic[gene] = 1.0 + (f - 1.0) / hif.extent(float(k), delay_h)
+    fixed = response(cell, condition, targets=other)
+    return replace(fixed, induction=tuple(dynamic.items()), induction_h=delay_h, hif_driver=True)
