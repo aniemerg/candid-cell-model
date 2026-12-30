@@ -16,6 +16,7 @@ loss. One shared donor per K14 write returns one CoA. No new H3.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions import l05_brpf3 as h, l07_kat6a
 from runs.contributions.l02_meaf6 import TipAssembly, meaf6
 from runs.contributions.l07_k18 import K18Writing
@@ -49,3 +50,25 @@ parts: tuple[Component, ...] = (
     BrpfTransfer(enzyme=active, acceptor=h.h3, marked=h.h3ac, donor=h.acetyl_coa,
                  coa=h.coa, activity=0.125 / (U * U * T)),
 )
+
+
+# KAT7 (UniProt O95251, RHEA:21992) supplies the nucleus pool read by BrpfCapture.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "KAT7", kat7, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# ING5 (UniProt Q8WYH8) supplies the nucleus pool read by BrpfCapture.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_ing5 = expression_sources.replace_supply(
+    parts, "ING5", ing5, route="nuclear", existing_message=True,
+)
+parts = expression_birth_ing5.parts
+start.update(expression_birth_ing5.start)

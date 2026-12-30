@@ -8,6 +8,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_pdk4 import acetyl_coa, coa
 from runs.expression_inventory import matrix
@@ -51,3 +52,15 @@ loss = degradation(active, 0.05 / T, source="Borrow the illustrative EARS2 lifet
 parts: tuple[Component, ...] = (transfer, supply, loss)
 # Synthetic unit enzyme cohort and no prior pulse product.
 start: dict[Stock, Quantity] = {active: 1 * U, nag: 0 * U}
+
+
+# NAGS (UniProt Q8N159, RHEA:24292) supplies the matrix pool read by GlutamateAcetylation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NAGS", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

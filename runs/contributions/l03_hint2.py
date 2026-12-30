@@ -7,6 +7,7 @@ turnover/T remain assumptions. Count active sites of assembled HINT2.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_rars2 import amp
 from runs.contributions.l07_hint1 import Phosphoramidase
@@ -30,3 +31,15 @@ parts: tuple[Component, ...] = (
 # Increase HINT2 at fixed substrate and compare AK3 and CPS1
 # substrate supply. One AMP and one ammonium per hydrolysis.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U}
+
+
+# HINT2 (UniProt Q9BX68, RHEA:67916) supplies the matrix pool read by Phosphoramidase.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "HINT2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

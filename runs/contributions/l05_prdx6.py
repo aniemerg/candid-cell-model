@@ -10,6 +10,7 @@ Each completed cycle removes one H2O2, oxidizes two GSH to one GSSG
 and restores PRDX6. Count one glutathione in each mixed disulfide.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_catalase import cytosolic
 from runs.contributions.l06_gsr import gsh, gssg
 from runs.contributions.l09_turnover import Access
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
                   "(PMID 29449567) lack hours/T or redox resolution.") for s in (active, gst)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# GSTP1 (UniProt P09211, RHEA:16437) supplies the cytosol pool read by PeroxideCycle.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GSTP1", gst, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

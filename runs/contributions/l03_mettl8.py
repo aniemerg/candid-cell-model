@@ -6,6 +6,7 @@ Resolve Thr, leaving the Ser(UCN) target outside this pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_ears2 import extended
 from runs.contributions.l03_mrps10 import small
 from runs.contributions.l03_rars2 import amp, ppi
@@ -114,3 +115,14 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, activated: 0 * U, tars: 1 * U, sam: 1 * U, sah: 0 * U, bare: 1 * U, modified: 0 * U,
     first: 0 * U, second: 0 * U, thr: 0 * U, product: 0 * U,
 }
+
+
+# METTL8 (UniProt Q9H825, RHEA:50956) supplies the matrix pool read by ThrMethylation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "METTL8", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

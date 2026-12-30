@@ -11,6 +11,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l10_cyclase import gtp
 from runs.contributions.l10_fbp2 import f6p
@@ -67,3 +68,14 @@ parts: tuple[Component, ...] = (route,) + tuple(
 )
 # Net F6P diversion equals change in both mannose phosphates plus charge extent.
 start: dict[Stock, Quantity] = {six: 0 * U, one: 0 * U, mpi: 1 * U, pmm: 1 * U, activator: 1 * U}
+
+
+# MPI (UniProt P34949, RHEA:12356) supplies the cytosol pool read by MannoseEntry.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MPI", mpi, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

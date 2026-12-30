@@ -9,6 +9,7 @@ active fraction nor U calibration. Borrow gephyrin loading scale
 1/T at unit partners for both steps."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis, degradation
@@ -67,3 +68,14 @@ start: dict[Stock, Quantity] = {
     sulfurated: 0 * U,
     apo: 0 * U,
 }
+
+
+# MOCOS (UniProt Q96EN8, RHEA:42636) supplies the cytosol pool read by SulfurDelivery.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "MOCOS", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

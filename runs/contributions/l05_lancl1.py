@@ -9,6 +9,7 @@ peroxidases over a short pulse. Assume dilute 1/T capture at unit
 GSH and enzyme, with slow retirement of competent LANCL1."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -48,3 +49,14 @@ start: dict[Stock, Quantity] = {
     damaged: 0 * U,
     capped: 0 * U,
 }
+
+
+# LANCL1 (UniProt O43813, RHEA:16437) supplies the cytosol pool read by DamageCapping.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "LANCL1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

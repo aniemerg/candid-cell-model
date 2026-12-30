@@ -5,6 +5,7 @@ Use the existing K48 substrate as a proxy. Direct editing of the
 MDM2-bound cohort and chain length are modeling choices.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_ift74 import polymer
 from runs.contributions.l09_cdh1_tag import stages, bound
 from runs.contributions.l09_turnover import Access
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
 # Compare endosomal entry across motor pulses. Count local and mobile
 # USP47 together and three Ub per rescued complex in the free pool.
 start: dict[Stock, Quantity] = {motor: 0 * U, mobile: 0 * U, local: 0 * U}
+
+
+# KIFC3 (UniProt Q9BVG8, GO:0003777) supplies the cytosol pool read by JunctionDelivery.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "KIFC3", motor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

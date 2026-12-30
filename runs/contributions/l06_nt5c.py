@@ -6,6 +6,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter,
     proportional, reads_amount, share,
 )
+from runs import expression_sources
 from runs.contributions.l01_mthfr import dump
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -43,3 +44,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U, durd: 0 * U}
+
+
+# NT5C (UniProt Q8TCD5, RHEA:11080) supplies the cytosol pool read by
+# CytosolicDumpHydrolysis.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NT5C", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

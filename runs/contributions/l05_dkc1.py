@@ -11,6 +11,7 @@ PMID 35579278 EV2 Tab3 primary hepatocyte estimates (200k DKC1 and
 the free ratio. Use equal unit availability for a matched baseline.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_naf1 import core
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -49,3 +50,25 @@ parts: tuple[Component, ...] = (
       )),
 )
 start: dict[Stock, Quantity] = {dkc1: 1 * U, nop10: 1 * U, nhp2: 1 * U, pair: 0.11 * U}
+
+
+# NHP2 (UniProt Q9NX24, GO:0003730) supplies the nucleus pool read by CoreAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NHP2", nhp2, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# NOP10 (UniProt Q9NPE3, GO:0005697) supplies the nucleus pool read by CoreAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_nop10 = expression_sources.replace_supply(
+    parts, "NOP10", nop10, route="nuclear", existing_message=True,
+)
+parts = expression_birth_nop10.parts
+start.update(expression_birth_nop10.start)

@@ -3,6 +3,7 @@ Count each ternary complex in the appropriate tRNA and loaded factor
 balances. This pulse stops at ternary binding for the Ile cohort.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_eef1a1 import loaded
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_pat1 import ProlineCharging
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 0.5 * U, ile: 0 * U, free: 1 * U, charged: 0 * U, bound: 0 * U,
 }
+
+
+# IARS1 (UniProt P41252, RHEA:11060) supplies the cytosol pool read by IleCharging.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "IARS1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

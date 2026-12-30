@@ -5,6 +5,7 @@ pulse its change is TGT release plus forward extent minus reverse extent
 before any other salvage. Ribose 1-phosphate retains the consumed Pi.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_queuine import guanine
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -47,3 +48,14 @@ supply = synthesis(active, 0.05 * U / T, source="Steady assembly of a reference 
 loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime as for FTCD.")
 parts: tuple[Component, ...] = (exchange, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, guanosine: 0 * U, ribose: 0 * U}
+
+
+# PNP (UniProt P00491, RHEA:27646) supplies the cytosol pool read by GuanosineExchange.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 3 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PNP", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ Regulatory sampling does not spend a second GlcNAc6P. Assume a forward
 pulse, rapid anomer exchange and buffered water.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_amdhd2 import glcn6
 from runs.contributions.l09_hexb import phosphate as glcnac6
 from runs.contributions.l10_fbp2 import f6p
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow AMDHD2 10 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# GNPDA1 (UniProt P46926, RHEA:12172) supplies the cytosol pool read by AminoSugarReturn.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GNPDA1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

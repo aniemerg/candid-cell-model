@@ -10,6 +10,7 @@ It constrains opposing rate requests before shared allocation caps.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_pdk4 import oxaloacetate
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
@@ -52,3 +53,15 @@ parts: tuple[Component, ...] = (exchange, supply, loss)
 # Track new aspartate from a glutamate pulse. Net make_asp minus make_glu
 # withdraws one oxaloacetate per aspartate from citrate synthase supply.
 start: dict[Stock, Quantity] = {active: 1 * U, aspartate: 0 * U}
+
+
+# GOT2 (UniProt P00505, RHEA:21824) supplies the matrix pool read by
+# MatrixAspartateTransfer.
+# Combine matrix entry and maturation into one effective transit. Direct one chain to the
+# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GOT2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

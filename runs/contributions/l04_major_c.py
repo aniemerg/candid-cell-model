@@ -22,6 +22,7 @@ limiting PPIL1 for legacy branching versus DHX38 reservation. Count
 one PPIL1 per complete particle in addition to free protein.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, reads_amount, reads_flow, spend
+from runs import expression_sources
 from runs.contributions import l04_priming as upstream, l12_dhx38 as downstream
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -92,3 +93,13 @@ parts += (
     degradation(ppil1, 0.1 / T, source="Borrow 10 T free lifetime of AQR."),
 )
 
+
+# PPIL1 (UniProt Q9Y3C6, GO:0003755) supplies the nucleus pool read by MajorCAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PPIL1", ppil1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -8,6 +8,7 @@ to input. Total charged RNA counts leucine consumption and AMP release.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l03_m1g9 import IleCharging
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l03_trmt61b import marked, trna
@@ -39,3 +40,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow IARS2 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, amino: 0 * U, first: 0 * U, second: 0 * U}
+
+
+# LARS2 (UniProt Q15031, RHEA:11688) supplies the matrix pool read by LeuCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "LARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

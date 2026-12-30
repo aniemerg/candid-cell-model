@@ -5,6 +5,7 @@ before C32 methylation and charging, an assumed processing order.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_mettl8 import thr, bare
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l09_turnover import Access
@@ -74,3 +75,15 @@ parts: tuple[Component, ...] = (
 # Donor remaining plus A37 transfer counts bicarbonate used. Each addition
 # costs one Thr before the next Thr is available for aminoacylation.
 start: dict[Stock, Quantity] = {yrdc: 0.25 * U, active: 0.25 * U, donor: 0 * U, early: 0 * U}
+
+
+# OSGEPL1 (UniProt Q9H4B0, RHEA:37059) supplies the matrix pool read by CarbamoylTransfer.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "OSGEPL1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

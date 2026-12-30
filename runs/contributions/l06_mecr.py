@@ -7,6 +7,7 @@ lipoate transfer, with no mixing into the ETF octanoyl-CoA pool.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_cbr4 import hydroxy
 from runs.contributions.l03_p5cs import nadph, nadp
 from runs.contributions.l09_turnover import Access
@@ -58,3 +59,15 @@ parts: tuple[Component, ...] = (
     )
 ))
 start: dict[Stock, Quantity] = {htd2: 1 * U, mecr: 1 * U, enoyl: 0 * U, octanoyl: 0 * U}
+
+
+# HTD2 (UniProt P86397, RHEA:13097) supplies the matrix pool read by EnoylReduction.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "HTD2", htd2, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

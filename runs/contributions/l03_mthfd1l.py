@@ -6,6 +6,7 @@ folate upstream. Omit polyglutamate dependence and buffer H+ and Mg.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_mthfd2l import formyl
 from runs.contributions.l03_pdf import carbon
 from runs.contributions.l09_dmgdh import thf
@@ -55,3 +56,14 @@ parts: tuple[Component, ...] = (
 # Net release regenerates one THF for SHMT2 per ATP and competes
 # with MTFMT for formyl groups. Follow PDF export less formate return.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# MTHFD1L (UniProt Q6UB35, RHEA:20221) supplies the matrix pool read by MatrixFormylLigase.
+# Combine matrix entry and maturation into one effective transit. Direct one chain to the
+# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "MTHFD1L", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

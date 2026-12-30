@@ -8,6 +8,7 @@ Only the first reduction pulse is tracked. Downstream oxidation is open.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l12_bola2 import holo
 from runs.expression_inventory import cytosol
@@ -58,3 +59,14 @@ supply = synthesis(active, 0.05 * U / T, source="Assume balanced expression at 1
 loss = degradation(active, 0.05 / T, source="Borrow synthetic FDXR turnover.")
 parts: tuple[Component, ...] = (transfer, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, reduced: 0 * U, b5: 0 * U, b5_reduced: 0 * U}
+
+
+# NDOR1 (UniProt Q9UHB4, RHEA:67716) supplies the cytosol pool read by NDOR1Reduction.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NDOR1", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

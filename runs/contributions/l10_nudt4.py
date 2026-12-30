@@ -7,6 +7,7 @@ Buffer metal ions, water and protons.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_nudt3 import product as ip5
@@ -69,6 +70,18 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic fully pyrophosphorylated cohort initially at the assumed half-saturation.
 start: dict[Stock, Quantity] = {nudt4: 1 * U, ip6k1: 1 * U, ip7: 0.1 * U, ip6: 0 * U}
+
+
+# NUDT4 (UniProt Q9NZJ9, RHEA:22384) supplies the cytosol pool read by
+# InositolPyrophosphateCycle.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_nudt4 = expression_sources.replace_supply(
+    parts, "NUDT4", nudt4, route="rapid", existing_message=True,
+)
+parts = expression_birth_nudt4.parts
+start.update(expression_birth_nudt4.start)
 
 
 from runs.contributions.l09_turnover import Access as SharedDemand

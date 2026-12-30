@@ -5,6 +5,7 @@ Keep cytosolic pyrophosphatases separate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_pdpr import mg
 from runs.contributions.l03_rars2 import ppi
 from runs.contributions.l10_respiration import phosphate
@@ -45,3 +46,16 @@ parts: tuple[Component, ...] = (
 # Compare ATP synthase with equal YARS2 supply at limiting Pi.
 # Two times PPi plus Pi is conserved by PPA2 alone.
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# PPA2 (UniProt Q9H2U2, RHEA:24576) supplies the matrix pool read by
+# PyrophosphateHydrolysis.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PPA2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

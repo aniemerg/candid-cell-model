@@ -5,6 +5,7 @@ available for UAP1. No direct substitution for mature UDP-GlcNAc.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l06_acy1 import acetate
 from runs.contributions.l09_hexb import phosphate
 from runs.expression_inventory import cytosol
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
       for e in (amdhd2, pgm3)),
 )
 start: dict[Stock, Quantity] = {amdhd2: 1 * U, pgm3: 1 * U, glcnac1: 0 * U, glcn6: 0 * U}
+
+
+# PGM3 (UniProt O95394, RHEA:23804) supplies the cytosol pool read by HexosaminePartition.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "PGM3", pgm3, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

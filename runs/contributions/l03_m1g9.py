@@ -7,6 +7,7 @@ charging on both forms and counting only the first loading pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_trmt10c import PurineNine, paired, unmarked, ile as bare
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_rars2 import amp, ppi
@@ -101,3 +102,15 @@ start: dict[Stock, Quantity] = {
     early_complex: 0 * U, late_complex: 0 * U,
     iars2: 1 * U, amino: 0 * U, marked: 0 * U, first: 0 * U, second: 0 * U,
 }
+
+
+# IARS2 (UniProt Q9NSE4, RHEA:11060) supplies the matrix pool read by IleCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "IARS2", iars2, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -81,6 +81,17 @@ start: dict[Stock, Quantity] = {
 }
 
 
+# METTL2A (UniProt Q96IZ6, RHEA:50960) supplies the cytosol pool read by ArginineWriter.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "METTL2A", catalytic, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
 # DALRD3 (UniProt Q5D0E6, GO:0004812) supplies the cytosol pool read by ArginineWriter.
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.

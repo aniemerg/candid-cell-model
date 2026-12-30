@@ -5,6 +5,7 @@ GPT2 transfers the nitrogen of matrix alanine from cluster assembly to that
 skeleton and supplies C3 pyruvate to the existing oxidation route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l01_niaufx import ala
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l03_pdk4 import substrate as pyruvate
@@ -72,3 +73,14 @@ parts: tuple[Component, ...] = (
     degradation(gpt2, 0.05 / T, source="Assume 20 T lifetime for active GPT2."),
 )
 start: dict[Stock, Quantity] = {nit2: 1 * U, gpt2: 1 * U, kgm: 0 * U, ammonium: 0 * U}
+
+
+# GPT2 (UniProt Q8TD30, RHEA:19453) supplies the matrix pool read by MatrixAlanineTransfer.
+# Import the chain before a separate matrix maturation step. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GPT2", gpt2, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

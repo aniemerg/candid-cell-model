@@ -7,6 +7,7 @@ with l12_nampt. GMP reaches GUK1 and competes for GMPR1, without
 assuming that every salvaged base becomes GTP for translation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l06_queuine import guanine
 from runs.contributions.l12_nampt import prpp
 from runs.contributions.l03_pde1a import gmp
@@ -41,3 +42,14 @@ supply = synthesis(active, 0.05 * U / T, source="Effective supply balances loss 
 loss = degradation(active, 0.05 / T, source="Borrow 20 T lifetime from GUK1.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# HPRT1 (UniProt P00492, RHEA:17973) supplies the cytosol pool read by GuanineSalvage.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "HPRT1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

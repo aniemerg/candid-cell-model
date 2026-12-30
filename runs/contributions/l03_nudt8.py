@@ -6,6 +6,7 @@ Preserve acetyl thioester on its phosphopantetheine fragment.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa, acetyl_coa
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
 # Vary NUDT8 at equal CoA input. Compare PDC and citrate synthase.
 # Each diphosphate cleavage gives one PAP and one pantetheine fragment.
 start: dict[Stock, Quantity] = {active: 1 * U, pant: 0 * U, acetyl: 0 * U, pap: 0 * U}
+
+
+# NUDT8 (UniProt Q8WV74, RHEA:50044) supplies the matrix pool read by CoADiphosphatase.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NUDT8", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

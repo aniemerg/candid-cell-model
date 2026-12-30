@@ -7,6 +7,7 @@ turn produces one SAH and removes one methyl equivalent from this budget.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import l07_kmt2a as donor, l07_sirt1
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -53,3 +54,15 @@ loss = degradation(active, 0.05 / T, source="Borrow synthetic KMT2A turnover tim
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Empty cohort before release. No reference to endogenous nicotinamide levels.
 start: dict[Stock, Quantity] = {active: 1 * U, nicotinamide: 0 * U, methylated: 0 * U}
+
+
+# NNMT (UniProt P40261, RHEA:23884) supplies the cytosol pool read by
+# NicotinamideMethylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NNMT", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

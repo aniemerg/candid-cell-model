@@ -12,6 +12,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs import expression_sources
 from runs.contributions.l10_complex_i import partners, precursor
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
 )
 # Equal initial availability and processing occupancy, separate from bound copies.
 start: dict[Stock, Quantity] = {free: 1 * U, busy: 1 * U}
+
+
+# NDUFAB1 (UniProt O14561) supplies the matrix pool read by CarrierAllocation.
+# Import the chain before a separate matrix maturation step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NDUFAB1", free, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

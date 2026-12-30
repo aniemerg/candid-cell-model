@@ -6,6 +6,7 @@ reverse productive translocation after E-site departure.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_gfm1 import before, gtp, gdp, phosphate
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (
 # Replace part of before with blocked. The initial blocked cohort
 # equals blocked plus held plus resets. GFM1 pays separately on retry.
 start: dict[Stock, Quantity] = {active: 1 * U, blocked: 0 * U, held: 0 * U}
+
+
+# GUF1 (UniProt Q8N442, RHEA:19669) supplies the matrix pool read by Retry.
+# Import the chain before a separate matrix maturation step. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GUF1", active, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

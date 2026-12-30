@@ -3,6 +3,7 @@ MPP10 module. Count retained RNA in the intermediate and all later
 U3 sets. Completed complexes enter the common MTR4 pathway.
 """
 from cellmodel import Component, Quantity, Stock, U, T, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_utpa import captured
 from runs.contributions.l07_sl1 import pre_rrna
 from runs.contributions.l09_turnover import Access
@@ -52,3 +53,25 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (mpp10, imp3, imp4, trimer, partial, waiting)}
+
+
+# IMP4 (UniProt Q96G21, GO:0042134) supplies the nucleus pool read by Mpp10Module.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "IMP4", imp4, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# MPHOSPH10 (UniProt O00566, GO:0032040) supplies the nucleus pool read by Mpp10Module.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_mphosph10 = expression_sources.replace_supply(
+    parts, "MPHOSPH10", mpp10, route="nuclear", existing_message=True,
+)
+parts = expression_birth_mphosph10.parts
+start.update(expression_birth_mphosph10.start)

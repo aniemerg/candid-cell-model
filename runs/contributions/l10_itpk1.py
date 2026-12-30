@@ -11,6 +11,7 @@ protons and negligible reverse phosphate transfer in this pulse.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_ippk import active as ippk
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nudt4 import ip6
@@ -69,3 +70,15 @@ parts: tuple[Component, ...] = (
 )
 # Small synthetic precursor cohort for downstream IP6K2.
 start: dict[Stock, Quantity] = {itpk1: 1 * U, four: 0.1 * U, five: 0 * U}
+
+
+# ITPK1 (UniProt Q13572, RHEA:12452) supplies the cytosol pool read by
+# InositolPhosphorylation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ITPK1", itpk1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

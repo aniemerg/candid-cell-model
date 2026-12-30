@@ -43,12 +43,13 @@ HEPATOCYTE = frozenset()  # Optional HPA-based expression, one or more listed ge
 MATRIX_PRESEQUENCES = frozenset({
     'AARS2', 'ACAA2', 'ACADSB', 'ACSF2', 'ACSF3', 'ACSM1', 'ACSM3', 'ACSM4', 'ACSM6', 'ACSS3',
     'ALDH1B1', 'ALDH6A1', 'AMT', 'ARG2', 'AUH', 'CARS2', 'CLYBL', 'CSKMT', 'DGUOK', 'ECI1',
-    'FAHD2A', 'FAHD2B', 'FASTKD1', 'GFM1', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3', 'MTRF1', 'NADK2',
-    'PPTC7', 'PRORP', 'SDHAF4',
+    'FAHD2A', 'FAHD2B', 'FASTKD1', 'GFM1', 'HIBCH', 'HINT2', 'HTD2', 'IARS2', 'LARS2', 'LIPT1',
+    'LIPT2', 'MCAT', 'MRM1', 'MRM3', 'MTFMT', 'MTIF3', 'MTRF1', 'NADK2', 'NAGS', 'OSGEPL1',
+    'PARS2', 'PCK2', 'PPA2', 'PPM1K', 'PPTC7', 'PRORP', 'SDHAF4',
 })
 # Selected human cargo-receptor pairs only. These shared carriers start
 # empty. A chain awaits available carrier and nuclear Ran-GTP for delivery.
-NUCLEAR_CARRIERS = {}
+NUCLEAR_CARRIERS = {'GNL2': 'KPNB1'}
 
 
 class MessageArrival(Component):

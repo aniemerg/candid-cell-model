@@ -8,6 +8,7 @@ phosphate units per remaining Ap3A in those balances.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import amp
 from runs.contributions.l10_exchange import adp_c
 from runs.expression_inventory import cytosol
@@ -42,3 +43,15 @@ loss = degradation(active, 0.05 / T, source="Assume 20 T lifetime relative to 1 
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Synthetic 0.05 U substrate pulse supplies at most 0.1 U adenylates.
 start: dict[Stock, Quantity] = {active: 1 * U, ap3a: 0.05 * U}
+
+
+# FHIT (UniProt P49789, RHEA:13893) supplies the cytosol pool read by
+# DinucleotideHydrolysis.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FHIT", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

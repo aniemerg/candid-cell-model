@@ -8,6 +8,7 @@ over the pulse and no direct interaction with translated templates.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_matrix_decay import enzyme
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -81,3 +82,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     factor: 1 * U, folded: 0 * U, captured: 0 * U, opened: 0 * U, processing: 0 * U, digested: 0 * U,
 }
+
+
+# GRSF1 (UniProt Q12849, GO:0000962) supplies the matrix pool read by QuadruplexRemoval.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GRSF1", factor, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

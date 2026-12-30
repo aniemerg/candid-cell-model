@@ -17,6 +17,7 @@ from cellmodel import (
     Component, Flow, Quantity, Stock, T, U, control, cycle, form, function,
     parameter, reads_amount, reads_flow, spend,
 )
+from runs import expression_sources
 from runs.contributions.l07_mis18 import renewal
 from runs.contributions.l07_camkmt import CamMethyl
 from runs.contributions.l07_kmt2a import sam, sah
@@ -118,3 +119,14 @@ parts: tuple[Component, ...] = (
     synthesis(ntmt1, 0.05 * U / T, source="Assume 1 U reference NTMT1."),
     degradation(ntmt1, 0.05 / T, source="Borrow CAMKMT 20 T turnover scale."),
 )
+
+
+# NTMT1 (UniProt Q9BV86, RHEA:54712) supplies the nucleus pool read by CenpbMethyl.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "NTMT1", ntmt1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

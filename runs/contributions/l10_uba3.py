@@ -15,6 +15,7 @@ conjugates including losses for the NEDD8 balance.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l08_glut1 import downhill
 from runs.contributions.l09_senp8 import mature
@@ -77,3 +78,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, nae1: 0 * U, uba3: 0 * U}
+
+
+# NAE1 (UniProt Q13564, GO:0019781) supplies the cytosol pool read by E1Assembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NAE1", nae1, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

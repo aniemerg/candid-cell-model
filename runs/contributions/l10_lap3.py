@@ -8,6 +8,7 @@ existing OPLAH, GCL and GSS steps. No additional ATP for this cut.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l06_cth import cysteine
 from runs.contributions.l06_oplah import dipeptide
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, pair: 0 * U}
+
+
+# LAP3 (UniProt P28838, RHEA:60444) supplies the cytosol pool read by DipeptideRecovery.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 6 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "LAP3", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -13,6 +13,7 @@ in free, paired, pentamer and loss, allowing for the independent
 basal delivery of intact Ragulator already in l11_arl5b.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_arl5b import gef
 from runs.expression_inventory import cytosol
@@ -56,3 +57,36 @@ parts: tuple[Component, ...] = (
     *(degradation(p, 0.1 / T, source="Borrow intact Ragulator lifetime.") for p in subunits),
 )
 start: dict[Stock, Quantity] = {p: 0 * U for p in (*subunits, pair, anchor, distal)}
+
+
+# LAMTOR2 (UniProt Q9Y2Q5, GO:0005085) supplies the cytosol pool read by RagulatorAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "LAMTOR2", p14, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# LAMTOR3 (UniProt Q9UHA4, GO:0005085) supplies the cytosol pool read by RagulatorAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_lamtor3 = expression_sources.replace_supply(
+    parts, "LAMTOR3", mp1, route="rapid", existing_message=True,
+)
+parts = expression_birth_lamtor3.parts
+start.update(expression_birth_lamtor3.start)
+
+
+# LAMTOR4 (UniProt Q0VGL1, GO:0005085) supplies the cytosol pool read by RagulatorAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_lamtor4 = expression_sources.replace_supply(
+    parts, "LAMTOR4", lamtor4, route="rapid", existing_message=True,
+)
+parts = expression_birth_lamtor4.parts
+start.update(expression_birth_lamtor4.start)
