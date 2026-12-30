@@ -42,8 +42,17 @@ repair = AlternativeHydrolysis(active=active, substrate=pap, other=ip2, product=
                                phosphate=phosphate_c).named("bpnt1_pap")
 recycle = AlternativeHydrolysis(active=active, substrate=ip2, other=pap, product=ip,
                                 phosphate=phosphate_c).named("bpnt1_ip2")
-supply = synthesis(active, 0.1 * U / T, source="Synthetic supply balances unit active stock.")
-loss = degradation(active, 0.1 / T, source="Assume 10 T lifetime, slow against turnover.")
+# Newly supplied BPNT1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_bpnt1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as bpnt1_location
+from runs.nuclear_inventory import cell as bpnt1_inventory
+from runs.contributions.l09_turnover import Access as bpnt1_access
+bpnt1_unloaded = bpnt1_inventory.stock(bpnt1_location, "bpnt1_unloaded", U)
+bpnt1_retirement = 0.1 / T
+
+supply = synthesis(bpnt1_unloaded, 0.1 * U / T, source="Synthetic supply balances unit active stock.")
+loss = degradation(bpnt1_unloaded, bpnt1_retirement, source="Assume 10 T lifetime, slow against turnover.")
 class SharedDraw(Component):
     source = (
         "Default added so competing draws on one pool have a published split: "
@@ -66,4 +75,8 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 # The same finite stock now serves multiple demands.
 parts = (*parts,
     SharedDemand(pool=active).named("bl_l12_bpnt1_active_access"),
+)
+start[bpnt1_unloaded] = 0 * U
+parts = (*parts,
+    bpnt1_access(pool=bpnt1_unloaded).named("bl_bpnt1_unloaded_access"),
 )
