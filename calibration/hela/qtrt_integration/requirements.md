@@ -46,3 +46,19 @@ The favorable reading moves every start up and every end down by 0.0005 fraction
 Using the [existing HeLa pool scenarios](../qdata.py#L47) for this arithmetic alone leaves the direct capacity short at both the 10 nM and 1 µM Asn jumps in all six scenarios. The all-paired result at 10 nM holds with the shared, absolute array and absolute sequencing scenarios. The equal and two ratio-only scenarios allow enough capacity by this criterion. Those three scenarios use just 2 U total across the four species. No simulated stock was reset. [All six sensitivities](results/pool_sensitivity.csv)
 
 The effective $K_r/w_i$, pool composition, active fraction and treatment of population averages all matter. The curves provide strong reasons to check these assumptions and measurement variability before drawing a biological conclusion about maturation. This diagnostic never changes uptake, catalytic speed or starting chains.
+
+## Could changing the common enzyme or queuine history alone suffice?
+
+His and Asn have full access in this profile. Each follows $x_i'=w_i(1-x_i)z-\delta x_i$ with the **same** nonnegative driver $z(t)$. Temporarily let the driver be arbitrarily large and change with time. Write $g=e^{-D}$, $Z=\int_a^b z\,dt$, $x=x_i(a)$ and $y=x_i(b)$. Placing all renewal last gives the least retained product. Placing it first gives the most. This follows by swapping two elementary steps, since renewal multiplies by a factor in $[0,1]$ and exchange moves toward one. Thus
+
+$$
+g[1-(1-x)e^{-w_i Z}]\ \le y \le\ 1-(1-gx)e^{-w_i Z}.
+$$
+
+If $y<gx$, renewal alone cannot explain the decline. Otherwise the allowed $w_i Z$ runs from $L_i=\max(0,\log[(1-gx)/(1-y)])$ to $U_i=\log[(1-x)/(1-y/g)]$ for $y<g$, with no upper limit for $y\ge g$. For positive exposures a necessary interval for the His/Asn weight ratio is then $[L_H/U_A,U_H/L_A]$. [Calculation](compatibility.py) · [Each interval](results/relative_exposure.csv) · [Combined limits](results/selectivity.csv)
+
+Even granting each endpoint independent ±0.0005 freedom, the 10 nM readings from 0.5–1 h require a ratio at most **4.53** and those from 1.5–2 h require at least **28.93**. Allowing each loss integral to range independently from zero to twice its modeled value leaves the two ranges disjoint (at most 4.66 and at least 27.63). The cell uses 13.12. The model's own 18 simulated intervals admit its ratio even with no endpoint freedom.
+
+For the measured curves, three of 18 adjacent intervals decline too fast at the modeled loss and seven more exclude the model ratio. Across just the 12 intervals with both species increasing, a single constant ratio needs **at least 2.29 percentage points** of uniform endpoint freedom, or 1.98 points with relaxed renewal. These are optimistic lower bounds from bisection. Each interval can pick its own ordering and reuse the same observation at different values. Compatibility would still leave joint attainment open.
+
+Thus even unlimited variation of common supply cannot explain the central readings under full access, fixed preferences and a single deterministic trajectory. Experimental variability, population averaging and substrate-specific access are unresolved. The [displayed Asn gels](gels/) support the direction of the two main jumps but cannot establish their exact magnitudes.

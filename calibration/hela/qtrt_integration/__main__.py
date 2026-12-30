@@ -7,7 +7,7 @@ from subprocess import run
 import tempfile
 
 from ..measures import read, write
-from . import experiments, windows
+from . import compatibility, experiments, windows
 from .duration import durations
 from .budgets import budgets
 from .clocks import clocks
@@ -49,6 +49,15 @@ COLUMNS = {
     "clock_transfer": (
         ("variant", "gene"),
         ("mrna_arrival50_min", "delivery50_min", "tgt50_h", "tgt50_h_change", "intact_Asn4_change"),
+    ),
+    "selectivity": (
+        ("source", "dose_nM", "mask", "renewal"),
+        (
+            "min_allowance_any_fixed_ratio",
+            "min_allowance_model_ratio",
+            "lower_bound",
+            "upper_bound",
+        ),
     ),
     "controls": (
         ("variant", "decoding", "arm"),
@@ -213,6 +222,9 @@ def main():
             jobs = [executor.submit(SECTIONS[name], *args) for name, *args in tasks]
             for job in jobs:
                 job.result()
+    if {"budgets", "observed"}.issubset(chosen):
+        for root in [out] if a.quick else [out, out / "tight"]:
+            compatibility.derive(root, root)
     if not a.quick:
         compare(out)
     if a.plot_python:

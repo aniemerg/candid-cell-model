@@ -34,6 +34,12 @@ For the separate 24 h calibration, add `--q-conversion hung` to the salvage exam
 
 The first two examples give the common-cell Zhang pulse and 5 mM Singh feeding conditions. The third is a new application of the shared candidate to nucleoside salvage. See the [original frozen forecast](../../calibration/hela/frozen/nucleoside/hung.csv) for the separate quantitative QNG1 challenge. Without `--shared` the CLI keeps earlier, smaller reference scenarios available. A preparation alone changes the q/Q assumptions and default cell count. It does not enable the rest of the shared model.
 
+## Optional QTRT timing
+
+Both subunits are assembly-ready at chain completion by default. To run the [Boundless comparison](../../calibration/hela/qtrt_integration/README.md), add `--qtrt-delivery boundless` to the shared pulse. This delays QTRT1 with a configurable first-order folding rate (`--qtrt-folding-h 6`, per hour). QTRT2 still arrives directly. Use `--qtrt-start empty` to start with all existing chains mature.
+
+Independently, `--qtrt-rna span` or `--qtrt-rna processed` replaces the two direct message arrivals. The latter includes processing and export. The defaults are 1.5 kb/min and 6/h for each non-elongation step. These are timing hypotheses. The [source map](../../calibration/hela/qtrt_integration/sources.md) describes the assumptions.
+
 ## Which quantities interact?
 
 - **One finite well.** Free queuine (q) and queuosine (Q) compete for surface SLC35F2. A separate estimated residual route admits q. The KO retains that route. An effective kinase consumes ATP to form Q-5′MP. QNG1 then releases q and ribose 5-phosphate. Free q bypasses QNG1. Compare [Burtnyak et al. Fig. 4](https://doi.org/10.1073/pnas.2425364122) and [Hung et al. Figs. 2 and 4](https://doi.org/10.1093/nar/gkac1231). The kinase identity and its absolute activity in these cells are unknown.

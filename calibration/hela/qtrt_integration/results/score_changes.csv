@@ -1,0 +1,79 @@
+reference,variant,key,mae_change,reading_min,reading_max,reading_method
+direct,fold,q_joint,2.976420882e-05,2.976420882e-05,2.976420882e-05,independent geometric intervals
+direct,fold,q_joint4,5.218969199e-05,5.218969199e-05,5.218969199e-05,independent geometric intervals
+direct,fold,q_joint_s3,3.583133231e-06,3.583133231e-06,3.583133231e-06,independent geometric intervals
+direct,fold,asn_low,0.0001320587005,0.0001320587005,0.0001320587005,independent geometric intervals
+direct,fold,singh_fold,1.565747125e-09,-6.599218394e-11,1.565747143e-09,common three-bar reading envelope
+direct,fold,singh_ratio,-3.001854668e-10,-1.745028705e-09,-3.001854321e-10,common three-bar reading envelope
+direct,empty,q_joint,1.771133386e-05,1.771133386e-05,1.771133386e-05,independent geometric intervals
+direct,empty,q_joint4,1.90967113e-05,1.90967113e-05,1.90967113e-05,independent geometric intervals
+direct,empty,q_joint_s3,-1.01744636e-06,-1.01744636e-06,-1.01744636e-06,independent geometric intervals
+direct,empty,asn_low,5.629179244e-05,5.629179244e-05,5.629179244e-05,independent geometric intervals
+direct,empty,singh_fold,6.446546891e-09,-5.660703795e-09,6.446546907e-09,common three-bar reading envelope
+direct,empty,singh_ratio,-8.061461415e-09,-1.095860239e-08,-8.061461498e-09,common three-bar reading envelope
+direct,span,q_joint,-2.581574127e-08,-2.581574127e-08,-2.581574127e-08,independent geometric intervals
+direct,span,q_joint4,-1.662882816e-09,-1.662882816e-09,-1.662882816e-09,independent geometric intervals
+direct,span,q_joint_s3,2.744922253e-08,2.744922253e-08,2.744922253e-08,independent geometric intervals
+direct,span,asn_low,-8.169634329e-08,-8.169634329e-08,-8.169634329e-08,independent geometric intervals
+direct,span,singh_fold,2.704787554e-09,2.704787505e-09,4.362645578e-09,common three-bar reading envelope
+direct,span,singh_ratio,1.043985464e-08,-1.574483974e-08,1.043985459e-08,common three-bar reading envelope
+direct,rna,q_joint,9.614252874e-09,9.614252874e-09,9.614252874e-09,independent geometric intervals
+direct,rna,q_joint4,9.70651838e-09,9.70651838e-09,9.70651838e-09,independent geometric intervals
+direct,rna,q_joint_s3,2.365848988e-08,2.365848988e-08,2.365848988e-08,independent geometric intervals
+direct,rna,asn_low,-7.557424174e-09,-7.557424174e-09,-7.557424174e-09,independent geometric intervals
+direct,rna,singh_fold,1.993245922e-08,-9.527906825e-09,1.993245924e-08,common three-bar reading envelope
+direct,rna,singh_ratio,3.792706448e-09,-8.415238847e-08,3.792706399e-09,common three-bar reading envelope
+direct,both,q_joint,2.98112021e-05,2.98112021e-05,2.98112021e-05,independent geometric intervals
+fold,both,q_joint,4.699327978e-08,4.699327978e-08,4.699327978e-08,independent geometric intervals
+rna,both,q_joint,2.980158785e-05,2.980158785e-05,2.980158785e-05,independent geometric intervals
+direct,both,q_joint4,5.222046563e-05,5.222046563e-05,5.222046563e-05,independent geometric intervals
+fold,both,q_joint4,3.0773644e-08,3.0773644e-08,3.0773644e-08,independent geometric intervals
+rna,both,q_joint4,5.221075911e-05,5.221075911e-05,5.221075911e-05,independent geometric intervals
+direct,both,q_joint_s3,3.57964124e-06,3.57964124e-06,3.57964124e-06,independent geometric intervals
+fold,both,q_joint_s3,-3.491991546e-09,-3.491991546e-09,-3.491991545e-09,independent geometric intervals
+rna,both,q_joint_s3,3.55598275e-06,3.55598275e-06,3.55598275e-06,independent geometric intervals
+direct,both,asn_low,0.000132135367,0.000132135367,0.000132135367,independent geometric intervals
+fold,both,asn_low,7.666656349e-08,7.666656349e-08,7.666656349e-08,independent geometric intervals
+rna,both,asn_low,0.0001321429245,0.0001321429245,0.0001321429245,independent geometric intervals
+direct,both,singh_fold,1.452320916e-08,-3.041204483e-09,1.452320925e-08,common three-bar reading envelope
+fold,both,singh_fold,1.295746203e-08,-2.975212299e-09,1.295746216e-08,common three-bar reading envelope
+rna,both,singh_fold,-5.409250066e-09,-5.409250048e-09,6.486702397e-09,common three-bar reading envelope
+direct,both,singh_ratio,1.343418626e-08,-7.57727926e-08,1.343418626e-08,common three-bar reading envelope
+fold,both,singh_ratio,1.373437173e-08,-7.402776397e-08,1.373437175e-08,common three-bar reading envelope
+rna,both,singh_ratio,9.641479816e-09,8.379595851e-09,9.641479892e-09,common three-bar reading envelope
+direct,span_reference,q_joint,-6.419908964e-07,-6.419908964e-07,-6.419908964e-07,independent geometric intervals
+span,span_reference,q_joint,-6.161751551e-07,-6.161751551e-07,-6.161751551e-07,independent geometric intervals
+direct,span_reference,q_joint4,-5.989710522e-07,-5.989710522e-07,-5.989710522e-07,independent geometric intervals
+span,span_reference,q_joint4,-5.973081694e-07,-5.973081694e-07,-5.973081694e-07,independent geometric intervals
+direct,span_reference,q_joint_s3,1.023652509e-08,1.02365251e-08,1.02365251e-08,independent geometric intervals
+span,span_reference,q_joint_s3,-1.721269743e-08,-1.721269743e-08,-1.721269743e-08,independent geometric intervals
+direct,span_reference,asn_low,-1.817462287e-06,-1.817462287e-06,-1.817462287e-06,independent geometric intervals
+span,span_reference,asn_low,-1.735765943e-06,-1.735765943e-06,-1.735765943e-06,independent geometric intervals
+direct,span_reference,singh_fold,1.457965971e-08,-2.44471679e-09,1.45796597e-08,common three-bar reading envelope
+span,span_reference,singh_fold,1.187487216e-08,-6.80736234e-09,1.18748722e-08,common three-bar reading envelope
+direct,span_reference,singh_ratio,-5.338361669e-09,-1.685562984e-08,-5.338361642e-09,common three-bar reading envelope
+span,span_reference,singh_ratio,-1.577821631e-08,-1.577821634e-08,-1.110789891e-09,common three-bar reading envelope
+direct,rna_reference,q_joint,-2.292527581e-06,-2.292527581e-06,-2.292527581e-06,independent geometric intervals
+rna,rna_reference,q_joint,-2.302141834e-06,-2.302141834e-06,-2.302141834e-06,independent geometric intervals
+direct,rna_reference,q_joint4,-2.212433572e-06,-2.212433572e-06,-2.212433572e-06,independent geometric intervals
+rna,rna_reference,q_joint4,-2.222140091e-06,-2.222140091e-06,-2.222140091e-06,independent geometric intervals
+direct,rna_reference,q_joint_s3,-8.539853266e-08,-8.539853265e-08,-8.539853265e-08,independent geometric intervals
+rna,rna_reference,q_joint_s3,-1.090570225e-07,-1.090570225e-07,-1.090570225e-07,independent geometric intervals
+direct,rna_reference,asn_low,-6.356085825e-06,-6.356085825e-06,-6.356085825e-06,independent geometric intervals
+rna,rna_reference,asn_low,-6.3485284e-06,-6.3485284e-06,-6.3485284e-06,independent geometric intervals
+direct,rna_reference,singh_fold,6.461688797e-08,4.199926906e-09,6.461688806e-08,common three-bar reading envelope
+rna,rna_reference,singh_fold,4.468442874e-08,1.372783365e-08,4.468442882e-08,common three-bar reading envelope
+direct,rna_reference,singh_ratio,-2.737423337e-09,-6.981339074e-08,-2.73742326e-09,common three-bar reading envelope
+rna,rna_reference,singh_ratio,-6.530129784e-09,-6.530129715e-09,1.433899777e-08,common three-bar reading envelope
+direct,both_reference,q_joint,2.756746772e-05,2.756746772e-05,2.756746772e-05,independent geometric intervals
+both,both_reference,q_joint,-2.243734378e-06,-2.243734378e-06,-2.243734378e-06,independent geometric intervals
+direct,both_reference,q_joint4,5.005205734e-05,5.005205734e-05,5.005205734e-05,independent geometric intervals
+both,both_reference,q_joint4,-2.168408295e-06,-2.168408295e-06,-2.168408295e-06,independent geometric intervals
+direct,both_reference,q_joint_s3,3.461192901e-06,3.461192901e-06,3.461192901e-06,independent geometric intervals
+both,both_reference,q_joint_s3,-1.184483386e-07,-1.184483386e-07,-1.184483386e-07,independent geometric intervals
+direct,both_reference,asn_low,0.0001259576706,0.0001259576706,0.0001259576706,independent geometric intervals
+both,both_reference,asn_low,-6.17769644e-06,-6.17769644e-06,-6.17769644e-06,independent geometric intervals
+direct,both_reference,singh_fold,5.857921939e-08,9.979175875e-09,5.857921942e-08,common three-bar reading envelope
+both,both_reference,singh_fold,4.405601024e-08,1.302038036e-08,4.405601017e-08,common three-bar reading envelope
+direct,both_reference,singh_ratio,5.814674922e-09,-6.040656178e-08,5.814674964e-09,common three-bar reading envelope
+both,both_reference,singh_ratio,-7.619511341e-09,-7.619511438e-09,1.536623082e-08,common three-bar reading envelope
