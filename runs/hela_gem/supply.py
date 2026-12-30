@@ -502,14 +502,18 @@ class Supply:
         initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / self.release_h),
                         accessible(np.maximum(0., d.stocks)) / STORE_H, 0.]
         bound = set()
-        for _ in range(48):
+        # When Q is limiting, less Asn synthesis also means less Glu
+        # returned. The two deductions can alternate for many iterations.
+        # Keep small extents on the same absolute tolerance as restocking
+        # (1e-9 fmol per hour is <0.001 molecule per hour).
+        for _ in range(256):
             x[BIRTH] = min(x[BIRTH], birth_fraction(req, x[PROTEIN]))
             # Reduce upstream inventory requests if the actual consumers
             # were limited. Soluble pools can still recover toward target.
             np.minimum(x[SUPPLY], lin.production.needs(x), out=x[SUPPLY])
             avail = initial + sources @ x
             take = sinks @ x
-            if np.max(take - avail) > 1.e-10:
+            if np.max(take - avail) > 1.e-9:
                 bound.update(constrain(x, sinks, avail))
                 continue
             # Reconcile actual synthesis and catalytic use. Return unsent
