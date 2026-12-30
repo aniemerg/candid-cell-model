@@ -74,3 +74,8 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_entpd5 = measured_lifetime("ENTPD5", hydrolase)
 parts = life_entpd5.renew(parts)
 start.update(life_entpd5.start)
+
+
+life_uggt2 = measured_lifetime("UGGT2", enzyme)
+parts = life_uggt2.renew(parts)
+start.update(life_uggt2.start)

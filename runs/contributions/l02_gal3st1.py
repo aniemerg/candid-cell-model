@@ -73,3 +73,10 @@ start: dict[Stock, Quantity] = {
     paps: 1 * U, pap: 0 * U, gal3st1: 1 * U, tpst2: 1 * U, galcer: 0 * U, sulfatide: 0 * U,
     er: 0 * U, loaded: 0 * U, outbound: 0 * U, cargo: 0 * U, modified: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_tpst2 = measured_lifetime("TPST2", tpst2)
+parts = life_tpst2.renew(parts)
+start.update(life_tpst2.start)

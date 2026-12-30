@@ -41,3 +41,10 @@ supply = synthesis(free, 0 * U / T, source="Explicit extra nuclear U1A pulse onl
 loss = degradation(free, 0.04 / T, source="Assume free lifetime 25 T as in the SMN pulse.")
 parts: tuple[Component, ...] = (finishing, supply, loss)
 start: dict[Stock, Quantity] = {free: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_snrpa = measured_lifetime("SNRPA", free)
+parts = life_snrpa.renew(parts)
+start.update(life_snrpa.start)

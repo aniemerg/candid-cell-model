@@ -41,3 +41,10 @@ loss = degradation(active, 0.1 / T, source="Borrow the 10 T effective UBA6 lifet
 parts: tuple[Component, ...] = (hydrolase, supply, loss)
 # An optional adduct pulse feeds free ubiquitin, loaded UBA6 and charged USE1.
 start: dict[Stock, Quantity] = {active: 1 * U, adduct: 0 * U, peptide: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_uchl3 = measured_lifetime("UCHL3", active)
+parts = life_uchl3.renew(parts)
+start.update(life_uchl3.start)
