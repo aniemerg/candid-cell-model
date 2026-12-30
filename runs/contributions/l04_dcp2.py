@@ -16,6 +16,7 @@ All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs import expression_sources
+from runs.clearance_inventory import cap, dcp2, xrn1
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
 from runs.contributions import l05_dtd1 as products
 from runs.expression_inventory import cytosol
@@ -75,10 +76,7 @@ class Exonuclease(Component):
     clear_are = flow(source=are, target=are_done, rate=_common * are, publish_total=True)
 
 
-dcp2 = cell.stock(cytosol, "active_dcp2", U)
-xrn1 = cell.stock(cytosol, "active_xrn1", U)
 body = cell.stock(cytosol, "nmd_decapped_body", U)
-cap = cell.stock(cytosol, "m7gdp", U)
 cleared = cell.stock(cytosol, "nmd_cleared_bodies", U)
 fragments = cell.stock(cytosol, "endov_cleared_downstream", U)
 # Also receives the 5'-phosphate pieces of guide-directed AGO2 cuts (l04_risc_slicing).
