@@ -2,6 +2,28 @@
   "network": "142eb12c093b8c713967de3b3699e7a6d9196f13",
   "source_sha256": "168b2aad3cdb25a2ecebf04989ae683b570dcbf817afe2f22bb94705a2e4745d",
   "policy": {
+    "genome": true,
+    "ecmodel": true,
+    "glycan_assay": true,
+    "release_glycan_rules": false,
+    "dpm_pair": 0.1,
+    "allow_charge_residuals": false,
+    "lipid_profile": "hela",
+    "enzyme_fractions": "",
+    "unassigned_enzymes": 0.05,
+    "unspecified_kcat": 20.0,
+    "glycan_occupancy": 0.5,
+    "extra_glycans_per_aa": 0.0,
+    "membrane_complement": 1.0,
+    "coenzyme_scale": 1.0,
+    "fluid_pl_h": 0.0199,
+    "albumin_capture": 0.5,
+    "albumin_half_h": 1.0,
+    "lysosomal_protons_s": 100000.0,
+    "induced_loss_h": 0.0031499999999999996,
+    "induction_half_h": 0.25,
+    "atg7_activity": 1.0,
+    "bulk_atp_per_bond": 1.0,
     "recycling": 0.8,
     "rna_recycling": 0.5,
     "formate_share": 0.0,
@@ -15,6 +37,8 @@
     "asct_activity": 1.0,
     "carrier_activity": 1.0,
     "nucleotide_activity": 1.0,
+    "nonoxidative_share": 0.6,
+    "tkt_activity": 1.0,
     "membrane_activity": 1.0,
     "lipogenesis": 0.5,
     "fasn_activity": 1.0,
@@ -27,6 +51,7 @@
     "pc_loss_h": 0.005,
     "reserve_scale": 1.0,
     "additional_donors": false,
+    "parallel_carriers": true,
     "selection": "economy",
     "kinetics": "mixed",
     "dry_pg": 400.0,
@@ -968,6 +993,24 @@
       "unquantified": []
     },
     {
+      "family": "TKT",
+      "genes": [
+        "TKT"
+      ],
+      "copies": [
+        6048412.597
+      ],
+      "kind": "or",
+      "turnover_s": [
+        6.3
+      ],
+      "reactions": [
+        "MAR04404",
+        "MAR04501"
+      ],
+      "unquantified": []
+    },
+    {
       "family": "PPAT",
       "genes": [
         "PPAT"
@@ -1016,6 +1059,40 @@
       ],
       "reactions": [
         "MAR04474"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "RPE",
+      "genes": [
+        "RPE"
+      ],
+      "copies": [
+        191288.4684
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04477"
+      ],
+      "unquantified": []
+    },
+    {
+      "family": "TALDO1",
+      "genes": [
+        "TALDO1"
+      ],
+      "copies": [
+        2953084.583
+      ],
+      "kind": "or",
+      "turnover_s": [
+        20.0
+      ],
+      "reactions": [
+        "MAR04565"
       ],
       "unquantified": []
     },
@@ -1850,6 +1927,6 @@
     }
   ],
   "groups_unit": "chain copies and turnovers per active site per second (PDC per assembled core)",
-  "schema": 1,
-  "projection_sha256": "3e893f39c881a4e83ae3803a52fe1f766ed5956909cb983c157284a0ff21bcfd"
+  "schema": 2,
+  "projection_sha256": "603bdd6bd79bc71f3968b338a17326b7382648ffab032626345b1d4588b11f8f"
 }

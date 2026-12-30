@@ -70,25 +70,32 @@ def curves(file, group=None, renewals=None):
 
 
 def build(directory):
+    """The matched study is sufficient. Add other protocols as they finish."""
     matched = directory / "matched"
     feeds = {
         (r["arm"], float(r["time_h"])): 1000 * float(r["L_mM"])
         for r in rows(matched / "feeds.csv")
         if float(r["time_h"]) > 0
     }
-    settings = json.loads((directory / "sensitivity_settings.json").read_text())
-    repeated = {(case, t): v for case in settings for t, v in [(8, 0), (16, 800)]}
-    interventions = json.loads((directory / "interventions.json").read_text())
-    score = json.loads((directory / "bruhat_score.json").read_text())
-    return dict(
+    data = dict(
         fields=FIELDS,
         matched=curves(matched / "trajectory.csv", "arm", feeds) | curves(matched / "coarse.csv"),
-        finite=curves(directory / "finite_bath.csv", "case")
-        | curves(directory / "finite_bath_coarse.csv"),
-        challenges=curves(directory / "interventions.csv", "case"),
-        changes=interventions["changes"],
-        sensitivity=curves(directory / "sensitivity_timeseries.csv", "case", repeated),
-        settings={
+    )
+    if (directory / "projection/trajectory.csv").is_file():
+        data["projection"] = curves(directory / "projection/trajectory.csv", "arm", feeds)
+    if (directory / "finite_bath_coarse.csv").is_file():
+        data["finite"] = curves(directory / "finite_bath.csv", "case") | curves(
+            directory / "finite_bath_coarse.csv"
+        )
+    if (directory / "interventions.json").is_file():
+        interventions = json.loads((directory / "interventions.json").read_text())
+        data["challenges"] = curves(directory / "interventions.csv", "case")
+        data["changes"] = interventions["changes"]
+    if (directory / "sensitivity_timeseries.csv").is_file():
+        settings = json.loads((directory / "sensitivity_settings.json").read_text())
+        repeated = {(case, t): v for case in settings for t, v in [(8, 0), (16, 800)]}
+        data["sensitivity"] = curves(directory / "sensitivity_timeseries.csv", "case", repeated)
+        data["settings"] = {
             case: {
                 k: v
                 for k, v in (
@@ -97,16 +104,18 @@ def build(directory):
                 if v != settings["base"]["policy"].get(k, settings["base"].get(k))
             }
             for case, row in settings.items()
-        },
-        dose=[
+        }
+    if (directory / "bruhat_score.json").is_file():
+        score = json.loads((directory / "bruhat_score.json").read_text())
+        data["dose"] = [
             [
                 float(r[k])
                 for k in ("dose_uM", "observed_pct", "well_pct", "per_live_pct", "coarse_pct")
             ]
             for r in rows(directory / "bruhat.csv")
-        ],
-        errors=[score[k]["mae_pp"] for k in ("gem", "coarse")],
-    )
+        ]
+        data["errors"] = [score[k]["mae_pp"] for k in ("gem", "coarse")]
+    return data
 
 
 def main():

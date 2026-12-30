@@ -79,7 +79,8 @@ footer{border-top:1px solid #b2c3c0;padding-top:13px;font-size:12px;color:var(--
 <div id="stats" aria-live="polite"></div>
 <p class="note" id="caption"></p>
 </div>
-<section class="split">
+<section id="experiment">
+<div class="split">
 <div>
 <span class="eyebrow">Separate experiment &nbsp; / &nbsp; Bruhat et al.</span>
 <h2>How much synthesis remains?</h2>
@@ -90,8 +91,9 @@ footer{border-top:1px solid #b2c3c0;padding-top:13px;font-size:12px;color:var(--
 <thead><tr><th>Leucine<br>µM</th><th>Figure<br>reading</th><th>Model<br>per well</th><th>Model<br>per cell-hour</th><th>Coarse<br>per well</th></tr></thead>
 <tbody id="dose"></tbody>
 </table>
-</section>
+</div>
 <p class="note">The four comparisons share a denominator. The figure heights are approximate. Intracellular isotope labeling, serum carryover and normalization remain uncertain. The paper describes about 60% of control at zero leucine in the text. <a href="https://doi.org/10.1074/jbc.272.28.17588">Figure 3A and methods</a>.</p>
+</section>
 <footer>All curves join stored samples of the same coupled simulation within each protocol. The coarse HeLa model lacks a leucine input. Well totals accumulate across feeds. An empty readout means the quantity or time point is absent. The numerical data and assumptions accompany this file.</footer>
 </main>
 <script>
@@ -101,6 +103,7 @@ const el = id => document.getElementById(id);
 const colors = ["#235e99","#bf4c18","#007769","#6e717b"];
 const modes = {
  matched:["Leucine switch","50,000 cells in 1.667 mL. All arms start at 800 µM leucine. At 8 h, two arms switch to zero. At 16 h, one depleted arm receives 800 µM again. Every arm gets fresh medium at both times.",[8,16],["Remove","Restore"]],
+ projection:["Model comparison","Compare one feeding history across models. The full model uses all 12,677 reactions. The smaller model retains the same host, charging and 223 selected reactions. It omits the full allocation for serum protein, additional membrane lipids, glycosylation, coenzymes and alternative routes.",[8,16],["Feed","Feed"]],
  finite:["Finite bath","50,000 cells in 50 µL, with 25 mM glucose and 4 mM glutamine. The two baths start at 800 and 20 µM leucine. The cells consume a finite stock. Both receive fresh 800 µM medium at 12 h.",[12],["Refill both"]],
  challenges:["Other constraints","All comparisons start from the same 8 h fed cell. Change the indicated inputs for 8 h, then restore the reference medium and capacities at 16 h. Total amounts include the shared first 8 h.",[16],["Restore"]],
  sensitivity:["Sensitivity","Change one model setting or combination from hour zero. Remove leucine at 8 h and restore it at 16 h in both curves. The reference uses two-hour route updates.",[8,16],["Remove","Restore"]]
@@ -116,11 +119,15 @@ function setMode(k){
  el("description").textContent=modes[k][1];
  const select=el("contrast");
  select.replaceChildren();
- const compare = k==="challenges" || k==="sensitivity";
+ const compare = k==="challenges" || k==="sensitivity" || k==="projection";
  el("contrastBox").hidden=!compare;
- if (compare){
+ if (k==="projection"){
+  for (const [id,name] of Object.entries({fed:"Fed throughout",withdrawn:"Withdrawn at 8 h",refed:"Withdrawn at 8 h, refed at 16 h"}))option(select,id,name);
+  select.value="refed";
+ } else if (compare){
   for(const name of Object.keys(study[k])) if(name!==which[k][0]) option(select,name,label(name));
-  select.value=k==="challenges"?"no_glutamine":"half_interval";
+  const preferred=k==="challenges"?"no_glutamine":"half_interval";
+  if(study[k][preferred])select.value=preferred;
  }
  focus=k==="finite"?12:k==="challenges"?16:24;
  draw();
@@ -148,9 +155,11 @@ function draw(){
  const choice=el("contrast").value;
  el("changes").textContent=changeNote(choice);
  el("units").textContent=units;
- const selected=choice ? [...which[mode],choice] : which[mode];
+ const comparing=mode==="projection";
+ const selected=comparing?["Full Human-GEM","Kinetic panel","coarse"]:choice ? [...which[mode],choice] : which[mode];
+ const data=comparing?{"Full Human-GEM":study.matched[choice],"Kinetic panel":study.projection[choice],coarse:study.matched.coarse}:study[mode];
  groups=selected.map((name,i)=>({
-   name, label:label(name), points:study[mode][name][key], color:colors[name==="coarse"?3:i],
+   name, label:label(name), points:data[name][key], color:colors[name==="coarse"?3:i],
    style:name==="coarse"?3:i
  })).filter(g=>g.points);
  const series=groups.flatMap(g=>g.points);
@@ -180,7 +189,7 @@ function draw(){
   html+='<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+value+'</text>';
  }
  const events=modes[mode][2], times=mode==="challenges"||mode==="finite"?[first,events[0]]:events;
- html+='<rect x="'+mapX(times[0])+'" width="'+(mapX(times[1])-mapX(times[0]))+'" y="'+top+'" height="'+(bottom-top)+'" fill="#fbf0e5"/>';
+ if(!comparing || choice!=="fed")html+='<rect x="'+mapX(times[0])+'" width="'+(mapX(comparing&&choice==="withdrawn"?24:times[1])-mapX(times[0]))+'" y="'+top+'" height="'+(bottom-top)+'" fill="#fbf0e5"/>';
  for(let i=0;i<=Math.round((hi-lo)/step);i++){
   const value=lo+i*step;
   line(left,mapY(value),right,mapY(value),'stroke="#dce3e1"');
@@ -199,9 +208,9 @@ function draw(){
  let ix=stamps.indexOf(focus);
  if(ix<0)ix=stamps.findIndex(t=>t>=focus);
  show(ix<0?stamps.length-1:ix);
- const comparison=mode==="matched"||mode==="finite";
+ const comparison=mode==="matched"||mode==="finite"||comparing;
  const msg=comparison && !groups.some(g=>g.name==="coarse")?" The coarse cell does not track this quantity.":"";
- el("caption").textContent="Shading marks the changed supply or the initial finite bath. At renewal, the readout uses the sample just before the change."+msg;
+ el("caption").textContent=(comparing?"Shading marks leucine withdrawal. A zero for a process omitted from the panel means it was disabled.":"Shading marks the changed supply or the initial finite bath.")+" At renewal, the readout uses the sample just before the change."+msg;
 }
 function show(ix){
  const t=stamps[ix], x=positions[ix], digits=study.fields[el("metric").value][3];
@@ -230,6 +239,7 @@ function show(ix){
  el("mark").innerHTML=html;
 }
 for(const [value,d] of Object.entries(modes)){
+ if(!study[value])continue;
  const b=document.createElement("button");
  b.value=value;b.textContent=d[0];b.onclick=()=>setMode(value);
  el("tabs").append(b);
@@ -245,7 +255,8 @@ function seek(e){
 }
 el("chart").onpointermove=seek;
 el("chart").onpointerdown=seek;
-for(const row of study.dose){
+el("experiment").hidden=!study.dose;
+for(const row of study.dose||[]){
  const tr=document.createElement("tr");
  row.forEach((v,i)=>{
   const td=document.createElement(i?"td":"th");
@@ -254,7 +265,7 @@ for(const row of study.dose){
  });
  el("dose").append(tr);
 }
-el("score").textContent="Mean absolute error across the four lower doses was "+study.errors[0].toFixed(2)+" percentage points for the per-well model and "+study.errors[1].toFixed(2)+" for the coarse cell. Complete withdrawal accounts for most of the remaining error.";
+if(study.errors)el("score").textContent="Mean absolute error across the four lower doses was "+study.errors[0].toFixed(2)+" percentage points for the per-well model and "+study.errors[1].toFixed(2)+" for the coarse cell.";
 setMode("matched");
 window.addEventListener("resize",draw);
 </script>

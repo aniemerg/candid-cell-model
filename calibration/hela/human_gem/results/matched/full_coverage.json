@@ -1,0 +1,122 @@
+{
+  "source_sha256": "168b2aad3cdb25a2ecebf04989ae683b570dcbf817afe2f22bb94705a2e4745d",
+  "metabolites": 8349,
+  "reactions": 12677,
+  "nonzero_stoichiometry": 53961,
+  "genes": 2859,
+  "mapped_stock": 1952,
+  "with_gene_rules": 7512,
+  "exchange_reactions": 1652,
+  "internal_release_charge_residuals": 115,
+  "kinetic_panel": 261,
+  "kinetic_path_reactions": 223,
+  "host_records": 38,
+  "directional_activities": 35787,
+  "host_interface_columns": 51,
+  "open_direction_before_stocks": 10987,
+  "open_or_kinetic_before_stocks": 11023,
+  "threshold_gross_pmol": 1e-06,
+  "by_arm": {
+    "fed": {
+      "active": 647,
+      "cumulative_checks": {
+        "max_abs_inventory_error_pmol": 9.094947017729282e-12,
+        "max_abs_exchange_error_pmol": 2.8421709430404007e-13,
+        "protein_error_pmol": 2.1827872842550278e-10,
+        "membrane_error_pmol": 0.0,
+        "births": 27379.33077240235,
+        "glycan_transfer_pmol": 0.954096953924966,
+        "max_abs_well_exchange_error_pmol": 1.1641532182693481e-10
+      },
+      "active_by_formula_status": {
+        "balanced explicit formula": 466,
+        "exchange": 100,
+        "generic or incomplete": 81,
+        "release formula residual": 0
+      },
+      "active_outside_kinetic_panel": 429,
+      "active_host_records": 36,
+      "active_in_whole_allocation": 485,
+      "active_subsystems": 44,
+      "by_task": {
+        "proteome": 111,
+        "membranes": 261,
+        "coenzymes": 139,
+        "albumin_in": 2,
+        "albumin_digest": 28
+      }
+    },
+    "withdrawn": {
+      "active": 659,
+      "cumulative_checks": {
+        "max_abs_inventory_error_pmol": 1.5916157281026244e-12,
+        "max_abs_exchange_error_pmol": 3.694822225952521e-13,
+        "protein_error_pmol": -1.1641532182693481e-10,
+        "membrane_error_pmol": 0.0,
+        "births": 8376.317528420988,
+        "glycan_transfer_pmol": 0.5162864697531501,
+        "max_abs_well_exchange_error_pmol": 1.4551915228366852e-10
+      },
+      "active_by_formula_status": {
+        "balanced explicit formula": 478,
+        "exchange": 100,
+        "generic or incomplete": 81,
+        "release formula residual": 0
+      },
+      "active_outside_kinetic_panel": 438,
+      "active_host_records": 36,
+      "active_in_whole_allocation": 494,
+      "active_subsystems": 44,
+      "by_task": {
+        "proteome": 111,
+        "membranes": 271,
+        "coenzymes": 139,
+        "albumin_in": 2,
+        "albumin_digest": 28
+      }
+    },
+    "refed": {
+      "active": 657,
+      "cumulative_checks": {
+        "max_abs_inventory_error_pmol": 6.366462912410498e-12,
+        "max_abs_exchange_error_pmol": 1.9895196601282805e-13,
+        "protein_error_pmol": -1.6007106751203537e-10,
+        "membrane_error_pmol": 0.0,
+        "births": 17652.415623370853,
+        "glycan_transfer_pmol": 0.7180817907156922,
+        "max_abs_well_exchange_error_pmol": 5.820766091346741e-11
+      },
+      "active_by_formula_status": {
+        "balanced explicit formula": 476,
+        "exchange": 100,
+        "generic or incomplete": 81,
+        "release formula residual": 0
+      },
+      "active_outside_kinetic_panel": 436,
+      "active_host_records": 36,
+      "active_in_whole_allocation": 492,
+      "active_subsystems": 44,
+      "by_task": {
+        "proteome": 111,
+        "membranes": 267,
+        "coenzymes": 142,
+        "albumin_in": 2,
+        "albumin_digest": 28
+      }
+    }
+  },
+  "support": {
+    "passes": 26,
+    "reactions": {
+      "active": 662,
+      "missing balance partner": 3840,
+      "other unused": 6482,
+      "restricted": 1654,
+      "unused kinetic route": 39
+    },
+    "scope": "Full allocation only. Ignore all stock and enzyme limits and allow all interfaces and structural products as sources or sinks. A missing partner explains a forced net zero. A surviving direction can still be infeasible."
+  },
+  "union_active": 662,
+  "union_active_outside_kinetic_panel": 440,
+  "interpretation": "Open denotes a permitted direction in the full allocation before medium, enzyme and mass constraints. The kinetic panel includes direct path reactions and host records. Active means cumulative gross throughput above threshold, counted once per release reaction including history before restart. Host respiratory ATP yield does not resolve individual ATP synthase turnovers."
+}

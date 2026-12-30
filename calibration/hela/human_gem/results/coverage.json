@@ -4,17 +4,17 @@
     12677
   ],
   "selected_shape": [
-    247,
-    219
+    252,
+    223
   ],
   "active_above_1e6th_pmol": {
-    "fed": 173,
-    "withdrawn": 174,
-    "refed": 175
+    "fed": 182,
+    "withdrawn": 185,
+    "refed": 185
   },
-  "union_active": 175,
-  "selected_paths": 122,
-  "groups": 89,
+  "union_active": 186,
+  "selected_paths": 124,
+  "groups": 92,
   "elements": [
     "C",
     "H",
@@ -31,5 +31,5 @@
   "max_absolute_path_imbalance": 0.0,
   "sign": "Reaction flux follows source direction. Endpoint flux is formation minus depletion.",
   "precision": "Unrounded in memory. Reconstructed well totals here use serialized path amounts.",
-  "scope": "Selected reactions including host boundaries, before sinks and polymerization."
+  "scope": "Kinetic panel alone, including host boundaries, before sinks and polymerization. Full combined extents are in matched/full_reactions.csv and matched/full_coverage.json."
 }
