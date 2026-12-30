@@ -92,6 +92,12 @@ def _combined(*, resolve_prc2: bool = False) -> Run:
         from runs.prc2_transfers import writers
         from runs.kdm6a_oxidation import oxidation
         parts = [oxidation if part is methylation.eraser else part for part in parts]
+        from runs.contributions import bl_h2a_write_7544 as ligase
+        parts = [p for p in parts if p is not methylation.prc1 and p is not ligase.buffered]
+        parts.append(ligase.explicit)
+        from runs.contributions import bl_h2a_erase_414 as hydrolase
+        parts = [p for p in parts if p is not methylation.prdub and p is not hydrolase.access]
+        parts.append(hydrolase.explicit)
         active_core = (assembly1, assembly2, *writers(), partners, sites)
     combined = compose(cell, *active_core, *parts)
     keys = [f.key for part in combined.contributions for f in part.facts]
