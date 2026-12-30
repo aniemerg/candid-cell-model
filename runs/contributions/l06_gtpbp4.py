@@ -109,3 +109,10 @@ supply = synthesis(active, 0.025 * U / T, source="Assume balanced input at 0.25 
 loss = degradation(active, 0.1 / T, source="Borrow the illustrative nuclear ERI1 lifetime.")
 parts: tuple[Component, ...] = (assembly, recycling, supply, loss, arrival, retire)
 start: dict[Stock, Quantity] = {el28: 0.25 * U, incomplete: 0 * U, particle: 0 * U, active: 0.25 * U, bound: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gtpbp4 = measured_lifetime("GTPBP4", active)
+parts = life_gtpbp4.renew(parts)
+start.update(life_gtpbp4.start)

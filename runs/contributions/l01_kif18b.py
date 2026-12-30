@@ -58,3 +58,10 @@ parts: tuple[Component, ...] = (
     *(degradation(s, 0.05 / T, source="Match KIF2A free lifetime.") for s in (motor, partner)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (motor, partner, tip, active)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_kif2c = measured_lifetime("KIF2C", partner)
+parts = life_kif2c.renew(parts)
+start.update(life_kif2c.start)

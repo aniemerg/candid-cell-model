@@ -80,3 +80,10 @@ parts: tuple[Component, ...] = (
     Access(pool=pair).named("l04_ipo8_ago2_mir26_access"),
 )
 start: dict[Stock, Quantity] = {ipo8: 1 * U, pair: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ipo8 = measured_lifetime("IPO8", ipo8)
+parts = life_ipo8.renew(parts)
+start.update(life_ipo8.start)
