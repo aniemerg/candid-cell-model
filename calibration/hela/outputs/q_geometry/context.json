@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "role": "Post-release decomposition only",
+  "request_h": 0.020691012637679834,
+  "doubling_h": 33.499915770080484,
+  "apparent_volume_mL_cm2": 0.47488420397826997,
+  "glucose_fitted_volume_mL_cm2": 0.8977081559167405,
+  "fit": "OLS of log count relative to day 1 through the origin across both arms, conditional volume from day 1 and nominal inoculum. No absolute seeding equivalence established. A single apparent volume fits remaining glucose only in the q+ arm. Other values use that same volume without rescaling.",
+  "meaning": "A volume here can absorb failure of the model's cell-specific use, density or resuspension. It does not identify the real medium volume. No bicarbonate, pH, substrate loss in sterile medium, viability or death response. LDH multiplier is an assay-conditioned sensitivity. The extracellular concentration contrast is distinct from the flux contrast.",
+  "cases": "initial reproduces the reference. Slower and geometry change one factor each, both combines them. Response changes demand plus the Gln reference. Oxygen_only changes q-linked coupling, oxygen also changes capacity. LDH transfers lysate activity. Scaled fits the single apparent volume."
+}
