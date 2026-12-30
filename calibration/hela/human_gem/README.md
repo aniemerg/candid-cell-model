@@ -51,6 +51,10 @@ Start 50,000 live cells in 5/3 mL with 5 mM glucose, 2 mM glutamine, 0.8 mM free
 
 Amounts are cumulative per well across all feeds. A dash indicates that the host lacks an equivalent measurement. Immediately after withdrawal, leucine uptake falls from 4.30 to 0 fmol per live cell per hour while the same 1.491 fmol free pool supports translation. Within 30 min that pool falls to 0.214 fmol and translation to 6.70 million residues per second. Recovered protein supports continued synthesis, with leucyl-tRNA synthetase constrained at low free leucine. After eight hours of refeeding the per-cell rate returns to 99.0% of fed, but live counts reach 87.0% and cumulative incorporation reaches 75.3%. The [summary](results/matched/summary.json) contains endpoints and residuals.
 
+### Consumption in a finite bath
+
+The [finite-medium comparison](results/finite_bath.csv) starts 50,000 cells in 50 µL at 25 mM glucose and 4 mM glutamine. Cellular uptake reduces free leucine from 20 to 0.407 µM in 12 h, accounting for 979.67 pmol of the initial 1,000 pmol. At hour 12, translation was 5.77 million residues per cell per second in that well and 15.56 million in the 800 µM control. Both wells received complete medium at 12 h. After a further eight hours the initially limited well had 61,429 cells and the control had 71,426. This is a simulation of resource use without imposing zero concentration.
+
 ### What the larger model changes
 
 Under the same three feed histories, the [projection-only calculation](results/projection/summary.json) retains host metabolism, amino acid uptake and charging, turnover, nucleotide supply and the selected membrane pathways. It lacks the additional full-network allocation. In continuous feeding it produced 120.59 nmol residues and 73,507 living cells. The full calculation produced 1.7% fewer residues over the day and ended with 1.7% fewer cells. At hour 24 the instantaneous rate per cell was 0.9% higher. Both models respond to leucine. Recovering the large response under the smaller model identifies the role of the depletion and charging equations shared by both.
