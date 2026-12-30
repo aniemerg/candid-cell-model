@@ -1,0 +1,9 @@
+culture,enzyme,mean,SD,n,unit
+HeLa_S3,GLS_total,5,1,3,nmol/min/mg_cell_protein
+HeLa_S3,GLUD_total,25,6,3,nmol/min/mg_cell_protein
+HeLa_S3,ALT_total,7,2,3,nmol/min/mg_cell_protein
+HeLa_S3,AST_total,206,10,3,nmol/min/mg_cell_protein
+HeLa_S3_low_glutamine,GLS_total,14,3,3,nmol/min/mg_cell_protein
+HeLa_S3_low_glutamine,GLUD_total,42,2,3,nmol/min/mg_cell_protein
+HeLa_S3_low_glutamine,ALT_total,31,4,3,nmol/min/mg_cell_protein
+HeLa_S3_low_glutamine,AST_total,133,10,3,nmol/min/mg_cell_protein
