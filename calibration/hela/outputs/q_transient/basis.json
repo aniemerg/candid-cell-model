@@ -1,0 +1,7 @@
+{
+  "source": "https://doi.org/10.1093/nar/23.13.2488",
+  "scope": "Fig 1, fresh arm a. 300 nM free q with medium renewal at 48 h of q-free growth. No aged-medium endpoints used here. Both oxygen results had already been viewed. This is a retrospective comparison.",
+  "fit": "Except for intact, solve one late TGT fraction per model on 21% O2 24 h Q occupancy. Omit this point from all occupancy errors. The first hour was informed by the residual and a local two-parameter inversion at 21% 1 h (~0.54 available TGT, ~6.43\u00d7 carrier). Use 0.5 and 1.75/0.3 as rounded hypotheses. The 2 h peak and slower occupancy motivated separate event times. Do not count these decisions as out-of-sample predictions. Apply unchanged to the 7% curve.",
+  "alternatives": "Compare no pulse, both activities, each alone, simultaneous 1 h and 2 h switches, 0.4 and 0.6 early TGT and original intact. No extra medium renewal or dose. The carrier gain multiplies SLC35F2-dependent entry only.",
+  "precision": "Readout ranges move markers independently by stated digitization limits. These are not experimental confidence intervals. Whole-cell extract concentration and family-weighted occupancy are assumptions. Alternative conventions in profiles."
+}
