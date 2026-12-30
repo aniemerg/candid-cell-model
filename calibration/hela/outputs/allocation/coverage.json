@@ -1,0 +1,6 @@
+{
+  "covered_translation_residue_fraction": 0.8971721168468644,
+  "covered_genes": 9702,
+  "all_protein_rows": 10473,
+  "note": "Only uniquely mapped cytosolic-translation genes with transcript estimates are allocated. The denominator includes all protein maintenance rows with known lengths. Unrepresented flux remains with the protein owner."
+}
