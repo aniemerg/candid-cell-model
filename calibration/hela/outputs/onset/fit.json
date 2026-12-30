@@ -1,0 +1,25 @@
+{
+  "selected": {
+    "tau_h": 0.7,
+    "subset": "all",
+    "n": 36,
+    "mae": 0.035674033314363994,
+    "rmse": 0.050390953896380514,
+    "clipped": 0
+  },
+  "step": {
+    "tau_h": 0,
+    "subset": "all",
+    "n": 36,
+    "mae": 0.07279088106045704,
+    "rmse": 0.10490342050247595,
+    "clipped": 0
+  },
+  "omitted_mae": 0.041307387934201745,
+  "omitted_range_h": [
+    0.6,
+    0.9
+  ],
+  "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186370",
+  "interpretation": "Fit a single effective induction constant by mean absolute log2 error on 1 h transcription with each 24 h anchor fixed. Analytic inversion uses fixed growth dilution and first-order decay. Check the full dynamics separately. Small gene omissions share the same RNA samples. This time does not identify gas equilibration, sensing or HIF kinetics separately."
+}

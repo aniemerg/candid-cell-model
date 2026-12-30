@@ -110,6 +110,10 @@ class Condition:
     transcription: tuple[tuple[str, float], ...] = ()
     loading: tuple[tuple[str, float], ...] = ()
     activity: tuple[tuple[str, float], ...] = ()
+    # Final transcription multipliers reached by an exponential induction
+    # from unity. The clock runs from culture time zero and survives feeds.
+    induction: tuple[tuple[str, float], ...] = ()
+    induction_h: float = 0.0
 
     def __post_init__(self):
         if (
@@ -124,13 +128,16 @@ class Condition:
                     self.initiation,
                     self.transcription_scale,
                     self.template_activity,
+                    self.induction_h,
                 )
             )
             or self.template_activity > 2.0
+            or (self.induction and self.induction_h == 0.0)
         ):
             raise ValueError("Use nonnegative conditions and feasible fractions")
         for controls, valid in (
             (self.transcription, (*NAMES, *amino.NEW)),
+            (self.induction, (*NAMES, *amino.NEW)),
             (self.decay, (*NAMES, *amino.NEW)),
             (self.loading, (*NAMES, *amino.NEW)),
             (self.activity, (*GENES, *amino.NEW, "kinase")),
@@ -189,6 +196,7 @@ class Inputs:
     load: np.ndarray
     activity: np.ndarray
     kinase: float
+    induced_delta: np.ndarray | None = None
     history: MediumHistory = MediumHistory()
 
 
@@ -347,6 +355,14 @@ class Cell:
             transcription[I[self.knockout]] = 0.0
         if condition.template_activity * self.program.active.max() > 1.0:
             raise ValueError("Activated template fraction exceeds 100%")
+        induced = None
+        if condition.induction:
+            induced = np.zeros(n)
+            for gene, target in condition.induction:
+                if gene not in self.indices:
+                    raise ValueError(f"{gene} requires glutamine metabolism (--fuel)")
+                j = self.indices[gene]
+                induced[j] = transcription[j] * (target - 1.0)
         return Inputs(
             condition,
             transcription,
@@ -354,6 +370,7 @@ class Cell:
             loading,
             activity,
             dict(condition.activity).get("kinase", 1.0),
+            induced,
         )
 
     def initial(self):
@@ -446,11 +463,15 @@ class Cell:
         response = None
         if self.config.adaptation is not None:
             response = stress.respond(self.config.adaptation, x[ADAPTED], energy, self.energy.base)
+        rna_supply = inputs.write_rna
+        if inputs.induced_delta is not None:
+            induction = -math.expm1(-t / inputs.condition.induction_h)
+            rna_supply = rna_supply + induction * inputs.induced_delta
         requested, transcribe, initiate = regulation.regulate(
             b,
             self.config.growth_limit,
             pop,
-            inputs.write_rna,
+            rna_supply,
             inputs.load,
             1.0 if response is None else response.growth_fraction,
         )

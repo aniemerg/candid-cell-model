@@ -124,7 +124,7 @@ def arguments(argv):
     )
     p.add_argument(
         "--hypoxia",
-        choices=("full", "glycolysis", "half"),
+        choices=("full", "glycolysis", "half", "onset"),
         help="1%% O2 switch with GSE186370 RNA-driven synthesis. Implies --fuel.",
     )
     p.add_argument("--lactate-mm", type=float, default=0.0, help="Extracellular lactate, mM")
@@ -393,6 +393,7 @@ def setup(a):
             cond,
             targets=hypoxia.GLYCOLYSIS if a.hypoxia == "glycolysis" else None,
             power=0.5 if a.hypoxia == "half" else 1.0,
+            tau=hypoxia.ONSET_H if a.hypoxia == "onset" else 0.0,
         )
     return cell, cond, np.r_[times[times < duration - 1.0e-12], duration]
 

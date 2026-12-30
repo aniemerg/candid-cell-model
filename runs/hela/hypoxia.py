@@ -12,7 +12,7 @@ not establish an oxygen dose-response curve or HIF dependence of each gene.
 import csv
 from dataclasses import replace
 from functools import lru_cache
-from math import exp
+from math import exp, expm1, isfinite
 
 from .context import INPUTS
 
@@ -30,6 +30,10 @@ GLYCOLYSIS = (
     "SLC16A3",
     "BSG",
 )
+# GSE186370, 1 h and 24 h control siRNA in calibration/hela/onset.py.
+# An empirical shared response time (h). Gas delivery and cell signaling
+# are not identifiable separately. The instantaneous step remains available.
+ONSET_H = 0.70
 BATH = 0.2 / 21.0  # mM, linear scaling from nominal 21% culture, not an intracellular measurement
 
 
@@ -40,7 +44,23 @@ def panel():
         return {r["gene"]: r for r in csv.DictReader(f) if r["eligible"] == "1"}
 
 
-def response(cell, condition, *, targets=None, key="fold", power=1.0, invert=True):
+def extent(k, t, tau=0.0):
+    """Fraction of eventual mRNA change after first-order induction and loss.
+
+    dm/dt = k (1 + (b - 1)(1 - exp(-t/tau)) - m), m(0) = 1.
+    At zero tau this is the original step. k includes growth dilution.
+    """
+    if not all(isfinite(v) for v in (k, t, tau)) or k <= 0 or t < 0 or tau < 0:
+        raise ValueError("Use a positive loss rate and nonnegative elapsed and response times")
+    if not tau:
+        return -expm1(-k * t)
+    a = 1.0 / tau
+    if abs(k - a) < 1e-8 * max(k, a):
+        return 1.0 - (1.0 + k * t) * exp(-k * t)
+    return 1.0 - (a * exp(-k * t) - k * exp(-a * t)) / (a - k)
+
+
+def response(cell, condition, *, targets=None, key="fold", power=1.0, invert=True, tau=0.0):
     """Scale transcription of individual genes once at the oxygen switch.
 
     For unit baseline and first-order loss k (including growth), m(t) =
@@ -50,15 +70,19 @@ def response(cell, condition, *, targets=None, key="fold", power=1.0, invert=Tru
     """
     if not 0 <= power <= 1 or key not in ("fold", "minimum", "maximum"):
         raise ValueError("Choose a measured fold and a retained log response from 0 to 1")
-    factors = dict(condition.transcription)
+    if tau and condition.induction:
+        raise ValueError("Use one induction clock per condition")
+    factors = {} if tau else dict(condition.transcription)
     for gene, r in panel().items():
         if targets is not None and gene not in targets:
             continue
         if gene not in cell.indices:
             raise ValueError("The full low-oxygen program requires the extended protein stocks")
         k = cell.program.messages.birth_per_reference_h[cell.indices[gene]]
-        memory = exp(-24.0 * k) if invert else 0.0
+        memory = 1.0 - extent(k, 24.0, tau) if invert else 0.0
         ratio = float(r[key]) ** power
         factor = max(0.0, (ratio - memory) / (1.0 - memory))
         factors[gene] = factor * factors.get(gene, 1.0)
+    if tau:
+        return replace(condition, induction=tuple(factors.items()), induction_h=tau)
     return replace(condition, transcription=tuple(factors.items()))
