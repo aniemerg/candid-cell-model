@@ -28,6 +28,24 @@ class Limit:
         ):
             raise ValueError("Specify a positive carrying ratio and basal fraction between 0 and 1")
 
+    @classmethod
+    def from_net(cls, rate_h, reference_h, loss=None, *, carrying_ratio=None):
+        """Infer a gross request from a fed *net* log count slope.
+
+        Exponential live counts obey d log(N)/dt = birth - loss. Restore
+        only the baseline loss when mapping an observed net rate onto
+        protein synthesis. A challenge-specific additional hazard is not
+        compensated. A count series of uncertain viability, or a different
+        culture's PI loss, makes this a sensitivity assumption disjoint
+        from any initial-state or nutrient correction.
+        """
+        if not (math.isfinite(rate_h) and math.isfinite(reference_h) and reference_h > 0.0):
+            raise ValueError("Specify a finite net rate and positive reference growth")
+        gross = rate_h + (loss.basal_h if loss is not None else 0.0)
+        if not 0.0 <= gross <= reference_h:
+            raise ValueError("Net growth and basal loss imply a rate outside the reference range")
+        return cls(carrying_ratio=carrying_ratio, basal_fraction=gross / reference_h)
+
     def requested(self, population, growth):
         room = (
             1.0 if self.carrying_ratio is None else max(0.0, 1.0 - population / self.carrying_ratio)

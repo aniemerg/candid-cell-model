@@ -1,0 +1,10 @@
+{
+  "source": "https://doi.org/10.1038/s42003-026-10272-2",
+  "loss_source": "https://doi.org/10.1074/jbc.M113.490581",
+  "fed_net_per_h": 0.022751205,
+  "basal_loss_per_h": 0.0035199284885363844,
+  "fed_gross_per_h": 0.026271133488536384,
+  "unconstrained_reference_per_h": 0.028096764513982377,
+  "interpretation": "If the 72 h image count measures the net increase of live cells, the gross production request should include replacement for the assumed basal hazard. Compensate for that hazard once. Retain nutrient-dependent arrest and all additional loss. The two source studies differ in cell preparation. This is a conditional mapping. The original growth limit remains available as a cap unrelated to net counts.",
+  "scenarios": "Net uses the net-derived gross request. Free uses the reference synthesis program. Utilization retains the earlier HK response only. Growth, partial and full additionally limit the growth request by available glucose carrier occupancy. These diagnostics are retrospective. No change to the earlier staining simulations, which used no fitted count cap."
+}

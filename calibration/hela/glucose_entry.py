@@ -13,6 +13,7 @@ from statistics import mean, stdev
 import sys
 
 from runs.hela.cell import Cell
+from runs.hela.crowding import Limit
 from runs.hela.glucose_transport import CASES, SUPPORT
 from runs.hela.survival import calibrated
 from . import singh, singh_release, survival, survival_revision, glucose_counts
@@ -26,6 +27,16 @@ STUDIES = ("feeding", "counts", "levy", "ramirez")
 
 
 def change(cfg, tag):
+    if tag.startswith(("net_", "free_")):
+        schedule, tag = tag.split("_", 1)
+        if cfg.growth_limit is not None:
+            rate = glucose_counts.standards()[0]
+            cfg = replace(
+                cfg,
+                growth_limit=Limit.from_net(rate, cfg.well.c.growth, cfg.survival)
+                if schedule == "net"
+                else None,
+            )
     if tag == "utilization":
         return cfg
     if tag in SUPPORT:

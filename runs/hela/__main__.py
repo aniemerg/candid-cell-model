@@ -73,6 +73,11 @@ def arguments(argv):
         help="Exploratory Hayes q-dependent oxygen coupling. Implies --adaptive.",
     )
     p.add_argument(
+        "--net-growth-h",
+        type=float,
+        help="Fed log live-count slope per hour. Add only the assumed basal loss to request gross synthesis.",
+    )
+    p.add_argument(
         "--growth-fraction",
         type=float,
         default=1.0,
@@ -276,6 +281,8 @@ def arguments(argv):
         return None
     if a.stocks and not a.output:
         p.error("--stocks requires --output")
+    if a.net_growth_h is not None and a.growth_fraction != 1.0:
+        p.error("Specify either net growth or gross growth fraction")
     if not 0.0 <= a.growth_fraction <= 1.0:
         p.error("Growth fraction should lie between zero and one")
     if a.block_synthase_at_h and "ATP5F1A" in dict(a.activity):
@@ -343,7 +350,14 @@ def setup(a):
         )
     if a.survival:
         cfg = replace(cfg, survival=survival.calibrated(a.survival))
-    if a.carrying_ratio is not None or a.growth_fraction != 1.0:
+    if a.net_growth_h is not None:
+        cfg = replace(
+            cfg,
+            growth_limit=crowding.Limit.from_net(
+                a.net_growth_h, cfg.well.c.growth, cfg.survival, carrying_ratio=a.carrying_ratio
+            ),
+        )
+    elif a.carrying_ratio is not None or a.growth_fraction != 1.0:
         cfg = replace(
             cfg,
             growth_limit=crowding.Limit(
