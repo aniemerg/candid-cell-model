@@ -1,0 +1,5 @@
+# Growing-cell input columns
+
+The published [archive](https://zenodo.org/records/19733975) has the expected checksum. Its run calibration and report header confirm 70 fractions per replicate, mass in Da and a tab-separated primary quantitative table with a stripped peptide field and per-run q-value. No target rows have been accessed. Use `R.FileName` to match `run_id`, selecting `condition_id=ccl2` in the calibration. Retain single-accession groups in `PG.ProteinAccessions` for Q9BXR0 or Q9H974, using sole base accession as in the isotope comparison. Match `EG.StrippedSequence` for peptide identity and `EG.PrecursorId` for precursor identity. Replace both by opaque local labels in saved data.
+
+Apply the [original raw-signal rule](asynchronous.md) to `FG.Quantity`. Because the table also reports `EG.Qvalue`, add the detected share for per-run q ≤ 0.01 among the same selected peptides as a sensitivity to lower-confidence observations. Require two independent peptide identities for a supported profile. Do not carry a value into an undetected fraction. A q-value filter applied after an initial signal-based selection is descriptive only, and supplies no new score.
