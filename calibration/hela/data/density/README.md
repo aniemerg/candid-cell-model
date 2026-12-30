@@ -7,8 +7,9 @@ provides numerical figure source data in Supplementary Data 2 at
 https://static-content.springer.com/esm/art%3A10.1038%2Fs42003-026-10272-2/MediaObjects/42003_2026_10272_MOESM4_ESM.xlsx
 The workbook is accessible. The Fig. 6 sheet contains a HeLa untreated
 series (Fig. 6b) and a WT/KO growth curve (Fig. 6c). Its time axes span
-0–72 h in 6 h steps. Fig. 6b untreated was released after the forecast was frozen. Fig. 6c
-WT/KO and the 3D chamber outcomes remain withheld.
+0–72 h in 6 h steps. Fig. 6b untreated and subsequently Fig. 6c WT were released after
+their respective forecasts were frozen. Fig. 6c KO and the 3D chamber
+outcomes remain withheld.
 
 Fig. 6b uses untreated HeLa. The method describes 12-well
 plates, quadruplicate samples, IncuCyte SX5 live-cell imaging and the
@@ -20,9 +21,10 @@ cannot be recovered from these data.
 Acquisition is described at 2 h intervals for 72 h after transfection;
 the figure's time axis is sampled more coarsely. The untreated group is
 preferable to either transfected group for this comparison. Fig. 6c has
-WT and knockout labels and an Object count (%) axis. The article does
-not separately specify its measurement protocol. Its numeric outcomes
-remain withheld. General culture methods give DMEM with 10% FBS or EMEM
+WT and knockout labels and an Object count (%) axis. The WT columns
+are released separately in `hela_wt.csv.gz`. The article does not separately
+specify the measurement protocol for the WT/KO growth curve. Its count
+axis is normalized to 100 at time zero in each WT column. General culture methods give DMEM with 10% FBS or EMEM
 with 10% heat-inactivated FBS, 37 °C and 5% CO₂. The text does not assign
 one of these media explicitly to HeLa in the general statement.
 
@@ -31,8 +33,8 @@ columns. Compare N(t)/N(0) with exp(k t), using the model's growth k in
 h⁻¹. Report 0–48 h and 0–72 h log slopes and residuals, keeping wells
 separate. A short post-seeding or imaging lag and object-count segmentation
 can affect apparent growth. The figure columns alone do not establish
-biological independence. Fig. 6c is a possible WT secondary only after
-the measured quantity is confirmed. Do not use the transfected or KO
+biological independence. Fig. 6c WT is a secondary series from the same study. Its biological
+independence from Fig. 6b is unknown. Do not use the transfected or KO
 conditions to infer untreated growth. No cell mass or protein synthesis
 was measured by these counts. Population growth and individual cell
 growth coincide only under balanced division with negligible death and
@@ -74,3 +76,7 @@ already-exposed values are development context. They are not a matched
 The released file `hela_untreated.csv.gz` contains time_h,
 source_column and object_count_percent. The four source columns are kept
 separate. Source workbook SHA-256 is in `release.json`.
+
+The WT file has the same columns, with Excel source columns BW:BZ.
+The source checksum and selection are recorded in `release_wt.json`.
+Reproduce with `python extract_mypop.py --release /path/to/workbook.xlsx --series wt`.

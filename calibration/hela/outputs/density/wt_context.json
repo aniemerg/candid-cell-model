@@ -1,0 +1,8 @@
+{
+  "source": "https://doi.org/10.1038/s42003-026-10272-2",
+  "role": "Fig 6c WT transfer after Fig 6b untreated. Not an independent laboratory.",
+  "reference": "unrestricted",
+  "revision": "density",
+  "alternative": "constant_72",
+  "limits": "Assume the same initial occupancy and nutrient conditions. Object counts are normalized percentages. Initial numbers, segmentation, correlations among source columns and comparability of plating are uncertain. This comparison cannot identify contact inhibition or distinguish growth from changing survival or detectability."
+}
