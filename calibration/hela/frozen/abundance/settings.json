@@ -1,0 +1,44 @@
+{
+  "development": [
+    "NA11",
+    "WI12",
+    "KU14",
+    "HE15",
+    "IT16"
+  ],
+  "transfer": [
+    "BJ17",
+    "MO21"
+  ],
+  "quantities": "chains per cell",
+  "selected": "mass_median",
+  "criterion": "minimum equal-study mean of median absolute centered log2 errors among mass-budgeted models",
+  "development_mean_abs_log2_quantiles": {
+    "50": 1.1660910860188074,
+    "80": 2.1918654416887255,
+    "90": 2.9557900450150507
+  },
+  "min_studies": 2,
+  "detected": 10473,
+  "detected_twice": 9019,
+  "mapped_once": 1009,
+  "mapped_and_detected_twice": 933,
+  "detected_mass_pg": {
+    "NA11": 95.31063911505586,
+    "WI12": 520.1736289713743,
+    "KU14": 187.21243044310754,
+    "HE15": 186.25988320454192,
+    "IT16": 495.91965337227157
+  },
+  "total_pg": 250.0,
+  "assigned_fraction": 0.9,
+  "used_pg": 225.0,
+  "mapped_pg": 27.489496433455365,
+  "sha256_development": "88d78b444f0469c472b90d212228a999221ee8fe53180f9f0a6963b4ae7fce87",
+  "sha256_forecast": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8",
+  "source_sha256": {
+    "runs/hela/abundance.py": "628078a5f4c00f81ac5306de24b265f4654fac3ca82314c12267823b68285c4e",
+    "calibration/hela/tools/stock_index.py": "3caa721933efa8adb5211c48a7cefd98d60484b66c5826cc7dac3c0111a77469",
+    "data/human_proteins.tsv": "645544ae87c8e77ddc39c31667f0fed6a66bb509160d099c8d6d668d80d9097f"
+  }
+}
