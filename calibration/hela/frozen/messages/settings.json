@@ -1,0 +1,19 @@
+{
+  "target": "Wu et al. GSE126520 HeLa actinomycin D, 0\u20136 h",
+  "eligible": "Unique positive uncapped Arango WT symbol intersecting positive Nagaraj stocks",
+  "n": 10921,
+  "times_h": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "prediction": "log2 fold change relative to a median-rate transcript, -(k_i-k_median)*t/ln(2)",
+  "baseline": "Median-rate transcript, zero relative log2 fold change",
+  "source_growth_h_inv": 0.028096764513982377,
+  "primary": "Within-time median-centered log2 fold change on matched genes; no absolute RNA inference",
+  "exclusions": "Missing or nonpositive target values; nonunique IDs; no target data inspected"
+}
