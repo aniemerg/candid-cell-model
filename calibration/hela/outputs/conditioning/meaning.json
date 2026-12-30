@@ -1,0 +1,7 @@
+{
+  "study": "https://doi.org/10.1111/febs.12864",
+  "comparisons": "The three histories arrive at the same 5 mM assay. Lactate formation at 5 and zero, glycogen before preincubation and leftover medium glucose are separate outcomes. The 2.5/25 ratio recapitulates the 5 mM series and gives no extra independent data. The high-glucose medium residual sets cell density.",
+  "note": "The plus-glucose row is treated as net lactate production in that assay. Acid extraction of the whole suspension motivates LDH extent rather than extracellular export. No subtraction of the no-glucose arm. A negative simulated value would mean net lactate use.",
+  "store": "Simple bound in nmol/mg protein on mean quantities. At most two lactates per glucosyl residue. An apparent deficit need not identify any particular alternative source. Different preparations, preincubation and turnover limit the comparison. The corner shifts of one SD on each mean are descriptive only. They are not a sampling interval or an uncertainty model.",
+  "status": "All retrospective. See the prior-exposure correction in data/fuel."
+}

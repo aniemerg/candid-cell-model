@@ -1,0 +1,4 @@
+initial_mM,store_nmol_mg,flux_nmol_min_mg,lactate_over_10min,max_from_initial_glycogen,difference,one_sd_low_difference,one_sd_high_difference
+25,72,7,70,144,-74,-184,36
+5,22,7,70,44,26,-8,60
+2.5,14,4,40,28,12,-6,30
