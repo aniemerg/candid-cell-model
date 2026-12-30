@@ -7,6 +7,7 @@ synthesis is calibrated to the same stock at the model reference growth.
 The absolute transcript scale and accessible fractions remain assumptions.
 See calibration/hela/data/messages for evidence and limitations.
 """
+
 from dataclasses import dataclass
 import math
 
@@ -42,8 +43,12 @@ class MessageProgram:
         self._vacant = np.array(program.vacant, dtype=float, copy=True)
         self._load = np.array(program.load * program.aim, dtype=float, copy=True)
         self._free = float(program.free)
-        if (np.any(self.copies <= 0) or np.any(self.loss < 0)
-                or np.any(self._vacant <= 0) or self._free <= 0):
+        if (
+            np.any(self.copies <= 0)
+            or np.any(self.loss < 0)
+            or np.any(self._vacant <= 0)
+            or self._free <= 0
+        ):
             raise ValueError("Positive reference stocks and free capacity required")
         # Per reference copy per hour, not per current copy. A promoter
         # source does not multiply the current RNA stock.
@@ -82,15 +87,19 @@ class MessageProgram:
         """
         if not math.isfinite(growth) or growth < 0:
             raise ValueError("Growth must be finite and nonnegative")
-        current = self.copies * np.maximum(np.asarray(message, dtype=float), 0.0)
-        synthesis = self.birth_h * self._factor(transcription)
-        degradation = self.loss * self._factor(decay) * current
-        dilution = growth * current
-        return MessageFlux(synthesis, degradation, dilution,
-                           (synthesis - degradation - dilution) / self.copies)
+        return self.rates(message, growth, self._factor(transcription), self._factor(decay))
 
-    def initiation(self, message, engaged, free_ribosomes, initiation=1.0,
-                   active_scale=1.0):
+    def rates(self, message, growth, transcription, decay):
+        """As flux, with controls prevalidated for the joint integrator."""
+        current = self.copies * np.maximum(message, 0.0)
+        synthesis = self.birth_h * transcription
+        degradation = self.loss * decay * current
+        dilution = growth * current
+        return MessageFlux(
+            synthesis, degradation, dilution, (synthesis - degradation - dilution) / self.copies
+        )
+
+    def initiation(self, message, engaged, free_ribosomes, initiation=1.0, active_scale=1.0):
         """Normalized ribosome starts per hour for the existing translator.
 
         engaged is the fraction of reference engaged particles. Multiply the
@@ -98,13 +107,20 @@ class MessageProgram:
         completion, runoff and the single shared free-ribosome pool.
         """
         self.counts(message, active_scale)  # validate accessible fractions
-        space = self._capacity * np.maximum(message, 0.0) * self._factor(active_scale)
-        vacant = np.maximum(space - self._occupied * np.maximum(engaged, 0.0), 0.0)
-        return (self._load * self._factor(initiation)
-                * max(0.0, free_ribosomes) / self._free * vacant / self._vacant)
+        return self.loading(
+            message, engaged, free_ribosomes, self._factor(initiation), active_scale
+        )[0]
 
-    def step_response(self, hours, growth, transcription=1.0, decay=1.0,
-                      initial=1.0):
+    def loading(self, message, engaged, free_ribosomes, initiation, active_scale):
+        """Return starts and available physical slots for validated controls."""
+        space = self._capacity * np.maximum(message, 0.0) * active_scale
+        vacant = np.maximum(space - self._occupied * np.maximum(engaged, 0.0), 0.0)
+        starts = (
+            self._load * initiation * max(0.0, free_ribosomes) / self._free * vacant / self._vacant
+        )
+        return starts, space
+
+    def step_response(self, hours, growth, transcription=1.0, decay=1.0, initial=1.0):
         """Analytic constant-control RNA response, normalized to reference."""
         if not math.isfinite(hours) or hours < 0 or not math.isfinite(growth) or growth < 0:
             raise ValueError("Time and growth must be finite and nonnegative")

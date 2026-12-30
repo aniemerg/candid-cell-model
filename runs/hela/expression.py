@@ -41,6 +41,7 @@ from .context import Context, ID, INPUTS
 from .decoding import PAIRS, TARGETS, RATE_RATIO
 from .ribosomes import DA_PER_PG
 from .transcripts import template_stock
+from .messages import MessageProgram
 from .turnover import GROWTH_H_INV
 
 DATA = INPUTS.parent / "data"
@@ -333,6 +334,7 @@ class Program:
         self.load = self.velocity + BASE_GROWTH + self.intrinsic[self.r]
         # Growth program is a request. Matter and energy determine realization.
         self.aim = (self.intrinsic + c.growth) / self.reference_birth
+        self.messages = MessageProgram(self)
         self.initial = np.ones((3, len(names)))
 
     def capacity_now(self, protein, engaged):
@@ -347,7 +349,16 @@ class Program:
         return rate, mt + (self.length * self.budget_h) @ rate / 3600.0
 
     def flux(
-        self, state, mito, speed, availability, transcription, initiation, *, active_scale=1.0
+        self,
+        state,
+        mito,
+        speed,
+        availability,
+        transcription,
+        initiation,
+        *,
+        active_scale=1.0,
+        decay=1.0,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -369,13 +380,9 @@ class Program:
         growth = max(0.0, specific)
         dprotein = produced - degraded - growth * protein
         dmito = mt_input - (mt_loss + growth) * mito
-        dm = (self.rna_loss + self.c.growth) * transcription - (self.rna_loss + growth) * message
+        dm = self.messages.rates(message, growth, transcription, decay).dmessage
         total, free = self.capacity_now(protein, engaged)
-        space = self.capacity * message * active_scale
-        vacant = np.maximum(space - self.occupied * engaged, 0.0)
-        starts = (
-            self.load * self.aim * initiation * max(0.0, free) / self.free * vacant / self.vacant
-        )
+        starts, space = self.messages.loading(message, engaged, free, initiation, active_scale)
         # Only turnover and dilution of particles interrupt a committed cohort.
         de = (
             starts

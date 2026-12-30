@@ -94,6 +94,8 @@ class Condition:
     lactate_mM: float = 0.0
     pyruvate_mM: float = 0.0
     initiation: float = 1.0
+    transcription_scale: float = 1.0
+    decay: tuple[tuple[str, float], ...] = ()
     template_activity: float = 1.0
     transcription: tuple[tuple[str, float], ...] = ()
     loading: tuple[tuple[str, float], ...] = ()
@@ -109,6 +111,7 @@ class Condition:
                     self.pyruvate_mM,
                     self.oxygen_mM,
                     self.initiation,
+                    self.transcription_scale,
                     self.template_activity,
                 )
             )
@@ -117,6 +120,7 @@ class Condition:
             raise ValueError("Use nonnegative conditions and feasible fractions")
         for controls, valid in (
             (self.transcription, NAMES),
+            (self.decay, NAMES),
             (self.loading, NAMES),
             (self.activity, (*GENES, "kinase")),
         ):
@@ -151,6 +155,7 @@ class CellConfig:
 class Inputs:
     condition: Condition
     write_rna: np.ndarray
+    decay: np.ndarray
     load: np.ndarray
     activity: np.ndarray
     kinase: float
@@ -246,11 +251,13 @@ class Cell:
         self.hn_share = phenotype()[1]
 
     def controls(self, condition=Condition()):
-        transcription = np.ones(N)
+        transcription = np.full(N, condition.transcription_scale, dtype=float)
+        decay = np.ones(N)
         loading = np.full(N, condition.initiation, dtype=float)
         activity = np.ones(N)
         for array, sequence in (
             (transcription, condition.transcription),
+            (decay, condition.decay),
             (loading, condition.loading),
             (activity, condition.activity),
         ):
@@ -262,7 +269,12 @@ class Cell:
         if condition.template_activity * self.program.active.max() > 1.0:
             raise ValueError("Activated template fraction exceeds 100%")
         return Inputs(
-            condition, transcription, loading, activity, dict(condition.activity).get("kinase", 1.0)
+            condition,
+            transcription,
+            decay,
+            loading,
+            activity,
+            dict(condition.activity).get("kinase", 1.0),
         )
 
     def initial(self):
@@ -390,6 +402,7 @@ class Cell:
             inputs.write_rna,
             inputs.load,
             active_scale=inputs.condition.template_activity,
+            decay=inputs.decay,
         )
         growth = expr.growth
         tc = max(0.0, energy.cyt_atp)
@@ -571,8 +584,17 @@ class Cell:
             polysomes = polysomal_fraction(self.program, *phase, active)
         else:
             polysomes = None
+        messages = self.program.messages
+        rna = messages.rates(phase[0], expr.growth, inputs.write_rna, inputs.decay)
+        _, accessible = messages.counts(phase[0], inputs.condition.template_activity)
         results = dict(
             time_h=t,
+            mRNA_copies=phase[0] @ messages.copies,
+            mRNA_accessible=accessible.sum(),
+            mRNA_synthesis_h=rna.synthesis_h.sum(),
+            mRNA_degradation_h=rna.degradation_h.sum(),
+            mRNA_dilution_h=rna.dilution_h.sum(),
+            mRNA_change_h=expr.template @ messages.copies,
             cells=cells,
             glucose_mM=roles.glucose_mM,
             growth_h=expr.growth,
@@ -633,6 +655,8 @@ class Cell:
         )
         for i, gene in enumerate(GENES):
             results[gene + "_mrna"] = self.program.templates[i] * phase[0, i]
+            results[gene + "_mrna_synthesis_h"] = rna.synthesis_h[i]
+            results[gene + "_mrna_degradation_h"] = rna.degradation_h[i]
             results[gene + "_ribosomes"] = roles.ribosomes[i]
             results[gene + "_chains"] = self.program.chains[i] * phase[2, i]
             results[gene + "_chains_h"] = expr.complete_h[i]

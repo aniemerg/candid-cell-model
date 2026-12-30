@@ -87,6 +87,20 @@ def arguments(argv):
     p.add_argument(
         "--transcription", type=scale, action="append", default=[], metavar="GENE=FACTOR"
     )
+    p.add_argument(
+        "--decay",
+        type=scale,
+        action="append",
+        default=[],
+        metavar="GENE=FACTOR",
+        help="Scale the intrinsic degradation of an mRNA cohort",
+    )
+    p.add_argument(
+        "--transcription-scale",
+        type=float,
+        default=1.0,
+        help="Relative production of all modeled cytosolic mRNAs",
+    )
     p.add_argument("--initiation", type=float, default=1.0, help="Relative global initiation rate")
     p.add_argument(
         "--elongation", type=positive, help="Reference elongation speed, amino acids per second"
@@ -118,7 +132,7 @@ def arguments(argv):
     a = p.parse_args(argv)
     if a.list_targets:
         print("Enzyme activity:", " ".join((*GENES, "kinase")))
-        print("Transcription and loading:", " ".join(NAMES))
+        print("Transcription, mRNA decay and loading:", " ".join(NAMES))
         return None
     if a.stocks and not a.output:
         p.error("--stocks requires --output")
@@ -173,6 +187,8 @@ def setup(a):
         pyruvate_mM=a.pyruvate_mm,
         activity=tuple(a.activity),
         transcription=tuple(a.transcription),
+        decay=tuple(a.decay),
+        transcription_scale=a.transcription_scale,
         initiation=a.initiation,
         loading=tuple(a.loading),
     )
