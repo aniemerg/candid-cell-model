@@ -1,0 +1,120 @@
+"""Map the existing protein owner to synthesis and loss of the 20 free amino acids.
+
+Start from the same 225 pg HeLa abundance panel and separate 25 pg complement as
+runs.hela.expression.cohorts. No second protein source, half-life or dilution law.
+The archived MANE counts identify representative proteins, not expressed isoforms.
+"""
+from dataclasses import dataclass
+from functools import lru_cache
+import json
+import re
+
+import numpy as np
+
+from runs.hela.context import ID, INPUTS
+from runs.hela.expression import _read, BASE_GROWTH, RIBOSOME, MITO
+from runs.hela.energetics import MOLECULES_PER_FMOL
+from runs.hela.metabolism import EXTENDED
+
+DATA = INPUTS.parent / "human_gem"
+AA = "ACDEFGHIKLMNPQRSTVWY"
+INDEX = {a: i for i, a in enumerate(AA)}
+Q, E, L = (INDEX[k] for k in "QEL")
+
+
+@dataclass(frozen=True)
+class Member:
+    accession: str
+    gene: str
+    cohort: str
+    copies: float
+    length: int
+    loss_h: float
+    counts: np.ndarray | None
+
+
+@lru_cache(maxsize=1)
+def members():
+    lengths = {r["accession"]: int(r["aa"]) for r in _read(INPUTS / "abundance/copies.csv.gz")}
+    typical = json.loads((INPUTS / "turnover/settings.json").read_text())["prior"]["typical"]
+    owner = {a: g for g, a in {**ID, **dict(EXTENDED)}.items()}
+    counts = {
+        r["accession"]: np.array([int(r[a]) for a in AA])
+        for r in _read(DATA / "residues/residue_counts.csv")
+    }
+    result = []
+    for r in _read(INPUTS / "turnover/maintenance.csv.gz"):
+        a, gene = r["accession"], r["gene"]
+        loss = float(r["intrinsic_h_inv"])
+        # Mirror the pinned HeLa partition. A different host should pass its
+        # own accession-to-cohort map. We reconcile lengths per cohort below.
+        if a in owner:
+            name = owner[a]
+        elif gene.startswith("MT-"):
+            name = MITO
+        elif re.fullmatch(r"RP[LS](?:P)?\d+[A-Z]?", gene):
+            name = RIBOSOME
+        else:
+            name = "slow" if loss < 0.75 * typical else "fast" if loss > 1.5 * typical else "typical"
+        if a in counts and counts[a].sum() != lengths[a]:
+            raise ValueError(f"Residue length mismatch for {a}")
+        result.append(Member(a, gene, name, float(r["input_copies"]), lengths[a], loss, counts.get(a)))
+    return tuple(result)
+
+
+@lru_cache(maxsize=1)
+def fractions():
+    # Synthesis and intrinsic loss have distinct compositions even when
+    # represented by one protein state. Unmatched accessions and unassigned
+    # chains borrow the corresponding matched, flux-weighted mixture.
+    total = {}
+    known = {}
+    events = {}
+    for m in members():
+        weights = m.copies * np.array([BASE_GROWTH + m.loss_h, m.loss_h])
+        name = m.cohort
+        total.setdefault(name, np.zeros(2))[:] += weights * m.length
+        if m.counts is not None:
+            known.setdefault(name, np.zeros((2, len(AA))))[:] += np.outer(weights, m.counts)
+        events[name] = events.get(name, 0.0) + m.copies
+    counts = sum(known.values())
+    prior = counts / counts.sum(axis=1, keepdims=True)
+    ratios = {"unassigned": prior}
+    coverage = {}
+    for name, gross in total.items():
+        mapped = known.get(name, np.zeros_like(prior))
+        mapped_amount = mapped.sum(axis=1)
+        coverage[name] = mapped_amount / gross
+        ratios[name] = (mapped + (gross - mapped_amount)[:, None] * prior) / gross[:, None]
+    lengths = {n: (v[0] - v[1]) / BASE_GROWTH / events[n] for n, v in total.items()}
+    return ratios, coverage, lengths
+
+
+class Composition:
+    """Fixed within-cohort mixtures applied to time-varying chain fluxes."""
+
+    def __init__(self, program):
+        ratios, self.coverage, lengths = fractions()
+        for n, length in zip(program.names, program.length, strict=True):
+            if n != "unassigned" and not np.isclose(lengths[n], length, rtol=1e-10):
+                raise ValueError(f"Host cohort differs for {n}")
+        self.new = np.stack([ratios[n][0] for n in program.names])
+        self.lost = np.stack([ratios[n][1] for n in program.names])
+        # No mitochondrial mapping in the selected MANE panel. Borrow the
+        # matched cytosolic mixes, while retaining the host's own MT rates.
+        self.mt = ratios[MITO]
+        self.budget = program.length * program.budget_h / MOLECULES_PER_FMOL
+        self.turnover = program.length * program.chains * program.intrinsic / MOLECULES_PER_FMOL
+        self.mt_count = program.mt_residues / MOLECULES_PER_FMOL
+        self.mt_loss = program.mt.intrinsic
+
+    def request(self, speed, requested_growth):
+        """Gross incorporation requested by both translators, fmol/cell/h."""
+        mt = self.mt_count * (self.mt_loss + requested_growth)
+        return (speed * self.budget) @ self.new + mt * self.mt[0]
+
+    def degradation(self, protein, mito):
+        """Only chains actually retired, before the chosen recovery fraction."""
+        return (np.maximum(protein, 0) * self.turnover) @ self.lost + (
+            max(0.0, mito) * self.mt_count * self.mt_loss
+        ) * self.mt[1]
