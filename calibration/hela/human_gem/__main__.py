@@ -30,6 +30,7 @@ from .comparisons import (
 from .genome_experiments import diagnostics, variability
 from .ledgers import ledgers
 from .recovery import recovery
+from .rerouting import rerouting
 
 SECTIONS = dict(
     matched=matched,
@@ -47,6 +48,7 @@ SECTIONS = dict(
     ledgers=ledgers,
     diagnostics=diagnostics,
     variability=variability,
+    rerouting=rerouting,
 )
 
 

@@ -1,7 +1,7 @@
 """Conditional ranges and alternate supply calculations at a common HeLa state."""
 
 import json
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 from scipy import sparse as sp
@@ -46,7 +46,43 @@ def rates(solver, d):
     return solver.allocate(d, plan)
 
 
-def alternatives(solver, d, actual):
+@dataclass(frozen=True)
+class Envelope:
+    """Alternate steady-state solutions under one realized workload."""
+
+    base: np.ndarray
+    selected: np.ndarray
+    price: np.ndarray
+    eq: sp.csc_matrix
+    rhs: np.ndarray
+    ine: sp.csc_matrix
+    caps: np.ndarray
+    upper: np.ndarray
+    optimum: np.ndarray
+
+    def flux(self, objective):
+        scale = 100.0
+        z = minimize(
+            objective, self.eq, self.rhs * scale, self.ine, self.caps * scale, self.upper * scale
+        )
+        if not z.success:
+            raise RuntimeError(f"Alternative route failed: {z.message}")
+        return z.x / scale
+
+    def check(self, v):
+        errors = {
+            "max_balance_residual": float(np.max(abs(self.eq @ v - self.rhs))),
+            "max_budget_excess": float(max(0.0, np.max(self.ine @ v - self.caps))),
+            "max_bound_excess": float(max(0.0, np.max(v - self.upper), -np.min(v))),
+        }
+        if max(errors.values()) > 1.0e-6:
+            raise ArithmeticError(
+                f"Alternative exceeds a fixed service or resource bound: {errors}"
+            )
+        return errors
+
+
+def envelope(solver, d, actual):
     """Full LP ranges with realized chemical services and cytosolic bridges fixed.
 
     This cross-check uses the complete directional and complex variables.
@@ -93,7 +129,15 @@ def alternatives(solver, d, actual):
     penalty = 1.01 * nominal + 1.0e-8
     ine = sp.vstack((ine, sp.csr_matrix(price[None, :])), format="csc")
     caps = np.r_[caps, penalty]
-    selected = e.incidence @ v
+    return Envelope(base, v, price, eq, rhs, ine, caps, upper, optimum.x / scale)
+
+
+def alternatives(solver, d, actual):
+    g = solver.genome
+    s, e = g.s, g.sites
+    bound = envelope(solver, d, actual)
+    base = bound.base
+    selected = e.incidence @ bound.selected
     rows = []
     fixed = solver.net.signed_reactions(base)
     for j, _, row in panel_exchanges(s, solver.net):
@@ -103,10 +147,9 @@ def alternatives(solver, d, actual):
         objective = e.incidence[j].toarray().ravel()
         values = []
         for sign in (1.0, -1.0):
-            r = minimize(sign * objective, eq, rhs * scale, ine, caps * scale, upper * scale)
-            if not r.success:
-                raise RuntimeError(f"{rid} variability failed: {r.message}")
-            values.append(objective @ r.x / scale)
+            v = bound.flux(sign * objective)
+            bound.check(v)
+            values.append(objective @ v)
         low, high = values
         if selected[j] < low - 1.0e-6 or selected[j] > high + 1.0e-6:
             raise ArithmeticError(f"{rid} selected point outside its feasible range")
@@ -125,11 +168,11 @@ def alternatives(solver, d, actual):
             )
         )
     return rows, dict(
-        selected_price=nominal,
-        minimum_joint_price=optimum.fun / scale,
-        permitted_price=penalty,
+        selected_price=bound.price @ bound.selected,
+        minimum_joint_price=bound.price @ bound.optimum,
+        permitted_price=bound.caps[-1],
         columns=g.ncol,
-        fixed_balances=eq.shape[0],
+        fixed_balances=bound.eq.shape[0],
     )
 
 
