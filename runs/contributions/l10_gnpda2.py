@@ -5,6 +5,7 @@ conserve hexose phosphate and one nitrogen. Assume rapid anomer
 exchange and buffered water.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_amdhd2 import glcn6
 from runs.contributions.l10_fbp2 import f6p
 from runs.contributions.l12_upb1 import ammonium
@@ -45,3 +46,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow GNPDA1 illustrative lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# GNPDA2 (UniProt Q8TDQ7, RHEA:12172) supplies the cytosol pool read by HexosamineExchange.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 6 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GNPDA2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ assembly. No claim of inhibition of all catalytic sites. Count
 one PI31 here versus two on the alternate l09_pi31 route.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_pi31 import inhibitor, core
 from runs.contributions.l09_skp1 import adaptor
 from runs.contributions.l09_turnover import Access
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Borrow free PI31 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, pair, mixed, held)}
+
+
+# FBXO7 (UniProt Q9Y3I1, GO:0043130) supplies the cytosol pool read by MixedOccupancy.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "FBXO7", factor, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

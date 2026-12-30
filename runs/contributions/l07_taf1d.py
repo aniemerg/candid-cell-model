@@ -16,6 +16,7 @@ retention. No extra promoter, Pol I or independent SL1 supply.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l04_sl1_return import RestoreAcetyl, writer
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_taf1a import rest, Sl1Contact
@@ -36,3 +37,14 @@ parts: tuple[Component, ...] = (
     RemodelerAccess(pool=factor).named("taf1d_access"),
     RemodelerAccess(pool=rest).named("sl1_taf1bcd_access"),
 )
+
+
+# TAF1D (UniProt Q9H5J8, GO:0005668) supplies the nucleus pool read by Sl1Contact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TAF1D", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

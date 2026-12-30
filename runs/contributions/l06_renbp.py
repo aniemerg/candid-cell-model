@@ -5,6 +5,7 @@ RENBP. Sum of both free sugars is unchanged by either direction.
 ATP is an effector here. The existing kinases pay for phosphorylation.
 """
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_npl import mannac
 from runs.contributions.l09_hexb import sugar
 from runs.contributions.l09_turnover import Access
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T NAGK lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# RENBP (UniProt P51606, RHEA:19033) supplies the cytosol pool read by FreeSugarExchange.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RENBP", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

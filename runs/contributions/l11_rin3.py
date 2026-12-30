@@ -4,6 +4,7 @@ loaded unit. Sum free and bound GTP and GDP. One phosphate returns
 per Rab reset. Keep CD-MPR distinct from the CI-MPR return route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l09_nagpa import exposed, monoester
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
@@ -63,3 +64,14 @@ parts: tuple[Component, ...] = (
     degradation(gef, 0.1 / T, source="Borrow RIC1 10 T GEF lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (gef, inactive, active, receptor, loaded, arrived)}
+
+
+# RIN3 (UniProt Q8TB24, GO:0031267) supplies the cytosol pool read by MprExport.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RIN3", gef, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

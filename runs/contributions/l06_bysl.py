@@ -4,6 +4,7 @@ Count each bound particle in the RIOK2 and small-subunit inventories.
 Only the existing downstream machinery completes small-subunit release.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l06_riok2 as rio
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow free RIOK2 lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, held, exported, returning)}
+
+
+# BYSL (UniProt Q13895, GO:0005730) supplies the nucleus pool read by BystinTransit.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "BYSL", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

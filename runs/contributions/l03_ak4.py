@@ -6,6 +6,7 @@ initial forward rates at low ADP. No inference about ANT binding.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_mto1 import gdp
 from runs.contributions.l03_rars2 import amp
 from runs.contributions.l10_exchange import atp_m, adp_m
@@ -58,3 +59,14 @@ parts: tuple[Component, ...] = (
 # for ATP synthesis, GTP also supplies MTO1. ATP + ADP + AMP and
 # GTP + GDP are independently conserved by both routes.
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# AK4 (UniProt P27144, RHEA:24036) supplies the matrix pool read by MatrixAK4.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "AK4", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

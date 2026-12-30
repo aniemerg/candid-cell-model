@@ -5,6 +5,7 @@ active cohort independent of cytosolic ARG1 or hepatic CPS1.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_cps1 import ornithine
 from runs.contributions.l03_rars2 import arginine
 from runs.expression_inventory import matrix
@@ -39,3 +40,15 @@ parts: tuple[Component, ...] = (
 # At fixed import vary ARG2. Each C6N4 diverted from charging
 # releases a C5N2 for OAT or export and a C1N2 retained as urea.
 start: dict[Stock, Quantity] = {active: 0 * U, urea: 0 * U}
+
+
+# ARG2 (UniProt P78540, RHEA:20569) supplies the matrix pool read by MatrixArginase.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 3 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ARG2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

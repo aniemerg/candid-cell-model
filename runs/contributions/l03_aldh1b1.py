@@ -5,6 +5,7 @@ the separate generic aldehyde pulse assigned to ALDH2.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_etnppl import aldehyde, acetate, nad, nadh
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -42,3 +43,16 @@ parts: tuple[Component, ...] = (
 # At equal ALDH2 and ETNPPL supply vary ALDH1B1. Each route gives
 # one NADH and one C2 acetate available to matrix ACSS1.
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# ALDH1B1 (UniProt P30837, RHEA:16185) supplies the matrix pool read by
+# AcetaldehydeClearance.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ALDH1B1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -10,6 +10,7 @@ one loaded AGO2 and one TNRC6B in each new occupied unit. Release
 both factors on escape or shortening. Engaged 80S finish normally.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l05_notch_mir200c as target
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -31,3 +32,14 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Assume 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, held: 0 * U}
+
+
+# TNRC6B (UniProt Q9UPQ9, GO:0000932) supplies the cytosol pool read by AlternateEffector.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TNRC6B", factor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

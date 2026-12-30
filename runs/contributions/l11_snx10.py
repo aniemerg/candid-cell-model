@@ -4,6 +4,7 @@ pump and one SNX10 in the centrosomal site. Rab8A stays GDP-loaded
 during delivery, prior to exchange by Rabin8.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_ahi1 import remote, resting
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_rave import assembled
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow Rabin8 10 T residence for free nexin."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, site: 0 * U}
+
+
+# SNX10 (UniProt Q9Y5X0, GO:0051117) supplies the cytosol pool read by CentrosomalPump.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SNX10", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

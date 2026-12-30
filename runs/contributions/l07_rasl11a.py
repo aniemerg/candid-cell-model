@@ -14,6 +14,7 @@ exchange. Free + engaged + productive Pol I is unchanged by this route.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_sl1 import pic, productive, sl1_ready
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional nucleolar RasL11a pulse."),
     pt.degradation(active, 0.1 / T, source="Assume 10 T mean lifetime for accessible factor."),
 )
+
+
+# RASL11A (UniProt Q6T310, RHEA:19669) supplies the nucleus pool read by RasL11a.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RASL11A", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

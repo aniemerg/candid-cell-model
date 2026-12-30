@@ -4,6 +4,7 @@ both forms. Each SAH corresponds to one persistent mark, not one charge.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import l04_dars1 as d
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import cytosol
@@ -56,3 +57,14 @@ supply = synthesis(active, 0 * U / T, source="Optional active cytosolic enzyme p
 loss = degradation(active, 0.05 / T, source="Borrow DARS1 lifetime 20 T.")
 parts: tuple[Component, ...] = (route, delivery, supply, loss)
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U, charged: 0 * U}
+
+
+# TRDMT1 (UniProt O14717, RHEA:42956) supplies the cytosol pool read by AspCarrierEditing.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TRDMT1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

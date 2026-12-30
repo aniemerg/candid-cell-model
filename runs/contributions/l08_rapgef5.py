@@ -10,6 +10,7 @@ A retained GTP displaces one GDP, hydrolysis releases one Pi.
 Track total Rap1A across both states. No Ran consumed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_ank3 import beta, client
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
@@ -52,3 +53,14 @@ parts: tuple[Component, ...] = (
     degradation(gef, 0.1 / T, source="Borrow 10 T GEF lifetime from BLOC-3."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (gef, resting, active)}
+
+
+# RAPGEF5 (UniProt Q92565, GO:0005085) supplies the nucleus pool read by NuclearRap.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RAPGEF5", gef, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

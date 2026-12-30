@@ -4,6 +4,7 @@ to the same kinase cohort. One phosphate returns for every competent
 unit inactivated. Include retirement of both forms in PAK1 balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l01_bmp_pak import pak
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -40,3 +41,14 @@ parts: tuple[Component, ...] = (
     degradation(resting, 0.1 / T, source="Assume unchanged retirement after inactivation."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, resting: 0 * U}
+
+
+# PPM1F (UniProt P49593, RHEA:20629) supplies the cytosol pool read by PakInactivation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PPM1F", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

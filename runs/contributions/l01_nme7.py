@@ -6,6 +6,7 @@ BRSK1 route and replaces their capture flux. Only alpha/beta dimers
 enter polymer. No separate gamma-tubulin kinase reaction presumed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_brsk1 import localized, capture
 from runs.contributions.l06_ift74 import soluble, polymer
 from runs.expression_inventory import cytosol
@@ -50,3 +51,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow the BRSK1 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+
+
+# NME7 (UniProt Q9Y5B8, RHEA:17989) supplies the cytosol pool read by RingActivation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NME7", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

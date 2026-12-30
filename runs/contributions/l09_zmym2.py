@@ -7,6 +7,7 @@ phosphorylation at matched MYBL2. Count held with free and
 CCNB2-associated MYBL2 and in the ZMYM2 total.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l07_lin54 import ChrAssembly, myb
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -31,3 +32,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Assume free lifetime five contact times."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+
+
+# ZMYM2 (UniProt Q9UBW7, GO:0031624) supplies the nucleus pool read by MybPartition.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZMYM2", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

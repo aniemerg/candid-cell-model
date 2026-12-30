@@ -5,12 +5,20 @@ shared cell imports its contributions. Use a fresh construction for a new
 selection. Only the chosen birth route enters parts. The existing loss,
 protein starts, sharing rules and catalytic reactions stay with their owners.
 
-Genes with no background supply always have the explicit machinery. Their
-message, engaged ribosomes and newly translated intermediates start empty.
+Genes with no background supply always have the explicit machinery. By
+default their message, engaged ribosomes and intermediates start empty.
 A finite input can use the contribution's expression_birth.message in
 Run.changing or expression_birth.entry.rate in Run.with_parameters. A second
 gene in the same module has expression_birth_<gene> in lowercase. The
 entry rate is mature message arrival in U/T.
+
+For a hepatocyte RNA scenario, add symbols to HEPATOCYTE before construction.
+Use HEPATOCYTE = frozenset(HEPATOCYTE_RNA) to select all listed genes. This
+selection takes precedence over DETAILED, replacing nominal message targets
+only for the selected genes. A pre-existing message starts at the target.
+A new-message cohort starts empty and approaches the same target through
+arrival and decay. Missing and undetected inputs both give zero RNA in this
+scenario, with the distinction preserved in expression_hepatocytes.
 
 Choose a few positive sources at a time. The old effective supplies did
 not compete for the small tracked ribosome pool. Turning them all into
@@ -20,20 +28,25 @@ from dataclasses import dataclass
 
 from cellmodel import Component, Quantity, Stock, T, U, external, flow, parameter, reads_amount
 from runs.contributions import translation as tr
+from runs.expression_hepatocytes import HEPATOCYTE_RNA
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import synthesis
 
 
 DETAILED = frozenset({"GMPS"})  # Selected positive sources. Conditional cohorts need no entry here.
+HEPATOCYTE = frozenset()  # Optional HPA-based expression, one or more listed genes.
 # Human UniProtKB 2026_04 transit-peptide annotation and mitochondrial location
 # support precursor processing. TOM, TIM23-PAM and MPP use for each cargo are
 # assumptions based on the general matrix route R-HSA-1299478. The existing
 # matrix_delivery owns the ATP, channel, HSPA9, MPP and leader accounting.
 MATRIX_PRESEQUENCES = frozenset({
-    'ACSM1', 'ACSM6', 'CSKMT', 'FAHD2A', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3', 'MTRF1', 'NADK2',
-    'PPTC7', 'PRORP',
+    'ACSM1', 'ACSM6', 'ALDH1B1', 'ARG2', 'CSKMT', 'FAHD2A', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3',
+    'MTRF1', 'NADK2', 'PPTC7', 'PRORP', 'SDHAF4',
 })
+# Selected human cargo-receptor pairs only. These shared carriers start
+# empty. A chain awaits available carrier and nuclear Ran-GTP for delivery.
+NUCLEAR_CARRIERS = {}
 
 
 class MessageArrival(Component):
@@ -70,10 +83,52 @@ class Birth:
     translation: tr.Translation | None = None
 
 
+def receptor_delivery(receptor: str, key: str, cargo: Stock, product: Stock):
+    """Reserve one shared receptor through reversible capture and nuclear entry."""
+    from runs.contributions.l05_xpot import ran_gtp
+    from runs.contributions.l06_rpl18a import DirectRibosomalImport
+    from runs.contributions.l09_turnover import Access
+
+    class CargoImport(DirectRibosomalImport):
+        source = (
+            "Borrow the RPL18A encounter, release and Ran-dependent transit "
+            "scales. Use one shared receptor per accessible chain, including "
+            "any adaptor dependence in its effective encounter rate."
+        )
+
+    loaded = cell.stock(cytosol, key + receptor.lower() + "_bound", U)
+    start = {loaded: 0 * U}
+    parts: list[Component] = [Access(pool=loaded).named(key + "release_access")]
+    if receptor == "KPNB1":
+        from runs.contributions.l06_parp16 import target as carrier
+        from runs.contributions.l08_kpna1 import complexed as returning
+
+        # Use the shared KPNB1-Ran endpoint. Receptor recycling lies beyond
+        # that same boundary for RPL18A and the other KPNB1 cargoes.
+    elif receptor == "TNPO3":
+        from runs.contributions.l04_rbm20_import import carrier
+        from runs.contributions.l05_ipo9 import Ipo9Return, x
+        from runs.nuclear_inventory import nucleus
+
+        # UniProt Q9BWF3 describes loss of RBM4 binding upon Ran-GTP
+        # contact. Borrow IPO9 recycling after release. Return one receptor,
+        # Ran-GDP and phosphate per hydrolysis without duplicating this
+        # carrier's existing free stock or allocation policy.
+        returning = cell.stock(nucleus, "tnpo3_ran_gtp", U)
+        start[returning] = 0 * U
+        parts.append(Ipo9Return(returning=returning, carrier=carrier, gap=x.gap,
+                                gdp=x.ran_gdp, pi=x.phosphate_c).named(key + "carrier_return"))
+    else:
+        raise ValueError("Unsupported nuclear receptor")
+    parts.append(CargoImport(cargo=cargo, carrier=carrier, bound=loaded, ran=ran_gtp,
+                             returning=returning, delivered=product).named(key + "entry_cargo"))
+    return tuple(parts), start
+
+
 def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: str,
            existing_message: bool) -> Birth:
     """Resolve a single chain equivalent at a time. Keep the reference supply for comparison."""
-    if nominal.value and gene not in DETAILED:
+    if nominal.value and gene not in DETAILED and gene not in HEPATOCYTE:
         return Birth((synthesis(protein, nominal, source=source),), {})
 
     key = gene.lower() + "_expression_"
@@ -85,9 +140,16 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
     # Match the 0.25/T shortening hazard of tr.MessageDecay at that pool.
     # No pre-engaged ribosomes are added. Completion and any transit lag
     # remain visible even when the initial message is already present.
-    entry = MessageArrival(message=message, rate=0.25 * nominal).named(key + "entry")
+    target = nominal * T
+    if gene in HEPATOCYTE:
+        # Human Protein Atlas hepatocyte RNA, nCPM. Assume 1 U of message
+        # per million nCPM. Keep the whole-transcriptome denominator even
+        # for a subset. The illustrative 0.25/T loss sets replacement.
+        _, ncpm = HEPATOCYTE_RNA[gene]
+        target = (0 if ncpm is None else ncpm) * U / 1_000_000
+    entry = MessageArrival(message=message, rate=0.25 * target / T).named(key + "entry")
     decay = tr.MessageDecay(message=message, inactive=inactive).named(key + "decay")
-    start = {message: nominal * T if existing_message else 0 * U,
+    start = {message: target if existing_message else 0 * U,
              inactive: 0 * U, engaged: 0 * U}
     steps: list[Component] = []
     product = protein
@@ -95,7 +157,8 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
         product = cell.stock(cytosol, key + "new_chain", U)
         start[product] = 0 * U
         last = product
-        if route in ("matrix", "matrix_folding") and gene in MATRIX_PRESEQUENCES:
+        presequence = route in ("matrix", "matrix_folding") and gene in MATRIX_PRESEQUENCES
+        if presequence:
             from runs.contributions.l03_tfam_import import matrix_delivery
 
             # Return a processed chain once per passage. Reserve a separate
@@ -119,7 +182,11 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
                 key + ("import" if to_matrix else "fold")
             ))
             last = middle
-        if route not in ("matrix", "matrix_folding") or gene not in MATRIX_PRESEQUENCES:
+        if route in ("nuclear", "nuclear_folding") and gene in NUCLEAR_CARRIERS:
+            transport, transit = receptor_delivery(NUCLEAR_CARRIERS[gene], key, last, protein)
+            steps.extend(transport)
+            start.update(transit)
+        elif not presequence:
             final = {"matrix": "matrix_delivery", "nuclear": "nuclear_delivery",
                      "folding": "fold", "matrix_folding": "mature",
                      "nuclear_folding": "nuclear_entry"}[route]
@@ -143,7 +210,7 @@ def replace_supply(parts: tuple[Component, ...], gene: str, protein: Stock, *,
 
     original, = (p for p in parts if isinstance(p, Synthesis) and p.protein.key == protein.key)
     nominal = original.rate.value
-    if nominal.value and gene not in DETAILED:
+    if nominal.value and gene not in DETAILED and gene not in HEPATOCYTE:
         return Birth(tuple(parts), {})
     birth = supply(gene, protein, nominal, source=original.source, route=route,
                    existing_message=existing_message)

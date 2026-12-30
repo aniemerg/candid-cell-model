@@ -3,6 +3,7 @@ while varying METTL2B. Count the adaptor in both free writers and
 RNA-bound complexes. Leave unmodified bypass to l05_dalrd3.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l05_dalrd3 as a
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Match unassembled METTL2A lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, writer, bound)}
+
+
+# METTL2B (UniProt Q6P1Q9, RHEA:50960) supplies the cytosol pool read by SecondArgWriter.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "METTL2B", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

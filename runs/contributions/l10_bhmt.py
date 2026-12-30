@@ -6,6 +6,7 @@ allows the initial matrix dimethylglycine tracer to leave as well.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_betaine import betaine
 from runs.contributions.l04_elp3 import met
 from runs.contributions.l06_cbs import homocysteine
@@ -57,3 +58,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow BHMT2 free lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, donor: 0 * U, product: 0 * U}
+
+
+# BHMT (UniProt Q93088, RHEA:22336) supplies the cytosol pool read by BetaineCycle.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "BHMT", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

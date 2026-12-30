@@ -14,7 +14,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l04_ddx55 as ddx, l05_nmd3 as export
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Tma16Alignment(Component):
@@ -42,12 +43,23 @@ class Tma16Alignment(Component):
 
 free = cell.stock(nucleus, "free_tma16", U)
 held = cell.stock(nucleus, "tma16_gtpbp4_nmd3_state_a", U)
+# TMA16 (UniProt Q96EY4, GO:0030674) supplies the nucleus pool read by Tma16Alignment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "TMA16", free, 0 * U / T,
+    source='Optional nuclear TMA16 delivery.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Tma16Alignment(free=free, particle=ddx.ready, adapter=ddx.adapter, held=held,
                    gtpase=ddx.late.active, loaded=export.loaded, gtp=ddx.donor.gtp,
                    gdp=ddx.donor.gdp, pi=ddx.ions.phosphate_c),
     Access(pool=free).named("tma16_access"),
-    synthesis(free, 0 * U / T, source="Optional nuclear TMA16 delivery."),
+    *expression_birth.parts,
     degradation(free, 0.1 / T, source="Match DDX55 free lifetime."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+start.update(expression_birth.start)

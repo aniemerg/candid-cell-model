@@ -15,6 +15,7 @@ double trimethylation costs six SAM and yields six SAH.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_eef1akmt2 import bare as k318
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_mettl22 import KinDelivery, KinMethylation
@@ -45,3 +46,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional EEF1AKMT1 pulse."),
     pt.degradation(active, 0.05 / T, source="Borrow EEF1AKMT2 20 T effective lifetime."),
 )
+
+
+# EEF1AKMT1 (UniProt Q8WVE0, RHEA:54192) supplies the cytosol pool read by K79Transfer.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EEF1AKMT1", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

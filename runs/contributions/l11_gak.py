@@ -11,6 +11,7 @@ Count the bound intermediate once in ATP, GAK, HSPA8, EPN3,
 phosphoinositide and clathrin balances. Follow lattice supply to AP1B.
 """
 from cellmodel import Component, Quantity, Stock, T, U, parameter, proportional, reads_amount, share
+from runs import expression_sources
 from runs.contributions.l02_lamp2a import hspa8
 from runs.contributions.l08_ap1b import lattice
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -37,3 +38,14 @@ supply = synthesis(active, 0 * U / T, source="Conditional nonneuronal pulse.")
 loss = degradation(active, 0.05 / T, source="Borrow free DNAJC6 lifetime. Hepatocyte hours unmapped.")
 parts: tuple[Component, ...] = (GakAccess(enzyme=active), route, supply, loss)
 start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
+
+
+# GAK (UniProt O14976, RHEA:17989) supplies the cytosol pool read by AuxilinRecruitment.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GAK", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

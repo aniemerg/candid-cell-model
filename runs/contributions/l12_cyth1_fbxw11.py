@@ -9,6 +9,7 @@ proteasome-bound and processed states alongside all free and
 membrane states. Return shared proteasomes on processing.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l01_cyth1 import free as client
 from runs.contributions.l09_fbxo17 import core, ScfAssembly, Tagging, donor, Delivery, Process, free
 from runs.contributions.l09_turnover import Access
@@ -32,3 +33,14 @@ parts: tuple[Component, ...] = (
     Process(bound=bound, free=free, products=products).named("process_cyth1"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# FBXW11 (UniProt Q9UKB1) supplies the cytosol pool read by ScfAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "FBXW11", receptor, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

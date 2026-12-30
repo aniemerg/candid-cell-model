@@ -13,6 +13,7 @@ in the CTNND1 balance alongside free, junctional and released forms.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
+from runs import expression_sources
 from runs.contributions.l01_p120 import p120
 from runs.contributions.l04_zeb2 import PairedFootprint, vacant
 from runs.contributions.l07_esbaf45 import BAF45Binding
@@ -41,3 +42,14 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Borrow ZEB1 free 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {factor: 0 * U, held: 0 * U, bound: 0 * U}
+
+
+# ZBTB33 (UniProt Q86T24, GO:0008327) supplies the nucleus pool read by KaisoBinding.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ZBTB33", factor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

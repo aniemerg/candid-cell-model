@@ -15,6 +15,7 @@ stable marks until pulse end and one additional ATP per effective
 attachment turnover. Each reset returns one KNL1 and MIS12:NDC80 site.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l01_gravin import free, atp_c, adp_c
 from runs.contributions.l01_knl import attached, sites, knl
 from runs.contributions.l09_turnover import Access
@@ -64,3 +65,14 @@ parts: tuple[Component, ...] = (
     degradation(mobile, 0.1 / T, source="Assume 10 T free lifetime as for PLK1."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# KIF2B (UniProt Q8N4N8, GO:0003777) supplies the cytosol pool read by MotorLicensing.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "KIF2B", mobile, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -3,6 +3,7 @@ surface PIP2 and vitamin arrival. Count loaded and docked in both
 carrier and tocopherol totals, plus docked in the PIP2 balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_plcd1 import pip2
@@ -54,3 +55,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.05 / T, source="Borrow E-Syt1 free lipid carrier lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in stocks}
+
+
+# TTPA (UniProt P49638, GO:0120013) supplies the cytosol pool read by LoadVitamin.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TTPA", free, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

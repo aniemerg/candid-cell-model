@@ -17,6 +17,7 @@ intact loss. No second supply or catalytic flux for assembled KAT5.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l02_meaf6 import TipAssembly, remodel_set
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_npbaf import actl6a
@@ -42,3 +43,14 @@ parts: tuple[Component, ...] = (
     TipAssembly(subunit=loaded, partners=partners, channel=remodel_set).named("ep400_motor_join"),
     *(RemodelerAccess(pool=s).named(f"ep400_access_{i}") for i, s in enumerate((ep400, docked, single, loaded))),
 )
+
+
+# EP400 (UniProt Q96L91, GO:0003682) supplies the nucleus pool read by Ep400Contact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "EP400", ep400, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

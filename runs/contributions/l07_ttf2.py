@@ -14,6 +14,7 @@ No full-length transcript. ATP debit equals ADP and Pi release.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import accessibility as ac, protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
@@ -51,3 +52,14 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional active TTF2 nuclear import."),
     pt.degradation(active, 0.1 / T, source="Borrow Integrator 10 T mean lifetime."),
 )
+
+
+# TTF2 (UniProt Q9UNY4, RHEA:13065) supplies the nucleus pool read by EarlyPolRelease.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TTF2", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -26,6 +26,7 @@ and short dextrins are not separate stocks. Implemented without
 execution.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l10_glycogen import glycogen
 from runs.expression_inventory import cytosol
@@ -57,3 +58,14 @@ parts: tuple[Component, ...] = (
 )
 # Glycogen residues + G1P + free glucose + G6P counts glucosyl units.
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# GANC (UniProt Q8TET4, GO:0004558) supplies the cytosol pool read by NeutralGlucosidase.
+# Delay cytosolic competence by one effective folding step. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "GANC", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

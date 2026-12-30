@@ -3,6 +3,7 @@ Each template can return from retention. Count the protein in precursor,
 matrix and complex II pools. Each mature relay receives three clusters.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import translation as tr
 from runs.contributions.l01_niaufx import small
 from runs.contributions.l03_sdhb import sdhb
@@ -63,3 +64,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     s: 0 * U for s in (message, sites, retained, engaged, precursor, apo, factor, complement)
 }
+
+
+# SDHAF1 (UniProt A6NFY7, GO:0034553) supplies the matrix pool read by RelayMaturation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SDHAF1", factor, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

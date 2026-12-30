@@ -5,6 +5,7 @@ during an OPTN pulse. Count both complexes in OPTN and GTP-Rab8A
 totals. Only ternary retains the GAP. Existing Rabin8 restores Rab8A.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l01_rab15 import waiting
 from runs.contributions.l01_tfr2 import tfrc, apo
 from runs.contributions.l08_rabin8 import active, resting
@@ -65,3 +66,14 @@ parts: tuple[Component, ...] = (
     degradation(gap, 0.1 / T, source="Borrow EPI64 free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {gap: 0 * U, pair: 0 * U, ternary: 0 * U}
+
+
+# TBC1D17 (UniProt Q9HA65) supplies the cytosol pool read by RecyclingTubule.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "TBC1D17", gap, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

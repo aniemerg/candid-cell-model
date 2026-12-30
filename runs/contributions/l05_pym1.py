@@ -12,6 +12,7 @@ recruitment and reader reuse. Include both PYM-bound dimers in reader
 and PYM1 balances. Reader return includes implicit nuclear recycling.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_ejc as ejc
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow free eEF2 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, actb, aldh2)}
+
+
+# PYM1 (UniProt Q9BRP8, GO:0043022) supplies the cytosol pool read by PymDisassembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PYM1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

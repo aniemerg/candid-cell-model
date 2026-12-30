@@ -11,6 +11,7 @@ supplies. Count one RNA and one processome per waiting particle,
 and one retained eS17 per eS17 load extent through 40S release.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l05_rps6 as body
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -28,3 +29,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow orphan eS6 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (sets, waiting, free)}
+
+
+# RPS17 (UniProt P08708, GO:0003735) supplies the nucleus pool read by EarlyBodyAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RPS17", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

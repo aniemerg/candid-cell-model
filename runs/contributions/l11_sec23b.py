@@ -4,6 +4,7 @@ ERGIC PE tracer. Uncoating returns the coat and moves one PE to the
 accessible phagophore pool. Keep one phosphate on recycled SEC23B.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_pi3p import surface
 from runs.contributions.l09_phagophore import lipid
 from runs.contributions.l09_turnover import Access
@@ -66,3 +67,14 @@ parts: tuple[Component, ...] = (
     degradation(subunit, 0.1 / T, source="Effective FBXW5-dependent loss at SAR1A lifetime scale, marked protected."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# SEC23B (UniProt Q15437, GO:0005096) supplies the cytosol pool read by StarvationCoat.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SEC23B", subunit, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

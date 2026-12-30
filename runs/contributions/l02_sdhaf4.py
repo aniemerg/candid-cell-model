@@ -5,6 +5,7 @@ Track an auxiliary SDHAF4 pulse alongside the pre-existing direct
 assembly route. No catalysis assigned before membrane association.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_sdhb import sdha, sdhb, anchor, active
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -53,3 +54,15 @@ parts: tuple[Component, ...] = (
 # Delay anchor delivery and vary SDHAF4. Compare Q reduction on
 # arrival. Held, core and active retain one FAD each until retirement.
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U, core: 0 * U}
+
+
+# SDHAF4 (UniProt Q5VUM1, GO:0044183) supplies the matrix pool read by SuccinateCoreHandoff.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SDHAF4", free, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ rapid nucleocytosolic mixing of dimers for shared JOSD2 access.
 This product split is provisional. No chromatin client assumed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_ankzf1 import di
 from runs.contributions.l09_mindy2 import tetra
 from runs.contributions.l09_ube2v1 import chain
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow MINDY2 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, extended: 0 * U}
+
+
+# ATXN3L (UniProt Q9H3M9, GO:0004843) supplies the nucleus pool read by TetraCleavage.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATXN3L", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

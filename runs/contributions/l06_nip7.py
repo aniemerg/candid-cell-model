@@ -8,6 +8,7 @@ Each assisted exit releases one processing set and one of each
 coding region. Leave direct MRP and RRP1 exits intact.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_rpp40 import mrp, processing
 from runs.contributions.l05_processome import post, available, remainder
 from runs.contributions.l05_rrp1 import waiting
@@ -44,3 +45,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow 10 T RRP1 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# NIP7 (UniProt Q9Y221, GO:0005730) supplies the nucleus pool read by Nip7Assistance.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "NIP7", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

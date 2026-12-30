@@ -24,6 +24,7 @@ TGF-beta target gene is assigned. Implemented without execution,
 illustrative U,T scale.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_sin3a import complex_free
 from runs.contributions.l07_suds3 import pair
 from runs.contributions.l09_turnover import Access
@@ -62,3 +63,15 @@ parts: tuple[Component, ...] = (
         "half-life. Assume 4 T for the unincorporated subunit.")),
 )
 start: dict[Stock, Quantity] = {free: 0 * U}
+
+
+# SINHCAF (UniProt Q9NP50, GO:0070822) supplies the nucleus pool read by
+# SinhcafIncorporation.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "SINHCAF", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

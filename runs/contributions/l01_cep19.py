@@ -9,6 +9,7 @@ Count B across apo, GTP, docked, entering and GDP forms. Each
 completed round releases one GDP and one phosphate from one GTP.
 """
 from cellmodel import Component, Quantity, Stock, U, T
+from runs import expression_sources
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l08_rabl2a import RablTwoExchange
 from runs.contributions.l09_turnover import Access
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (
     degradation(apo, 0.1 / T, source="Borrow paralog A free lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# RABL2B (UniProt Q9UNT1, RHEA:19669) supplies the cytosol pool read by RablTwoExchange.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "RABL2B", apo, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

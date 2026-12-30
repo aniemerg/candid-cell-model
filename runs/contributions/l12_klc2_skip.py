@@ -7,6 +7,7 @@ varies. Count one cargo, its bound nucleotide and one PLEKHM2 in
 docked and moving, plus two KLC2 and one motor dimer in moving.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_klc2 import chain
 from runs.contributions.l01_rufy3 import arrived, cargo, atp_c, adp_c, phosphate_c
 from runs.contributions.l01_syne4 import mobile
@@ -62,3 +63,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.05 / T, source="Match unbound RUFY3 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# PLEKHM2 (UniProt Q8IWE5) supplies the cytosol pool read by Arl8Capture.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "PLEKHM2", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
