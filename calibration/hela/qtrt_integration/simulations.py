@@ -13,7 +13,7 @@ import numpy as np
 from runs.hela.cell import Cell, CellConfig, Condition, Q, POS, Trace
 from runs.hela.profile import load_profile
 from runs.hela.qtrt import BOUNDLESS_FOLDING_H, QtrtDelivery
-from runs.hela.qtrt_rna import GENES, QtrtRNA
+from runs.hela.qtrt_rna import GENES, PROCESSING_H, QtrtRNA
 from runs.hela.salvage import Exposure
 from runs.hela.shared import configure
 
@@ -44,13 +44,16 @@ class Variant:
     rna: str | None = None
     velocity_kb_min: float = 1.5
     rna_start: str = "regulated"
+    processing_h: float = PROCESSING_H
 
     def __call__(self, cfg: CellConfig) -> CellConfig:
         """Only the indicated two delivery rules may change across arms."""
         return replace(
             cfg,
             qtrt_delivery=QtrtDelivery(self.folding_h, self.start),
-            qtrt_rna=QtrtRNA(self.rna, self.velocity_kb_min, self.rna_start) if self.rna else None,
+            qtrt_rna=QtrtRNA(
+                self.rna, self.velocity_kb_min, self.rna_start, processing_h=self.processing_h
+            ) if self.rna else None,
         )
 
     def pulse(self, *, before_dose=False, decoding="sensitive"):

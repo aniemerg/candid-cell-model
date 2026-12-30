@@ -90,6 +90,11 @@ def arguments(argv):
         help="Nuclear RNA elongation speed in kb/min for QTRT1 and QTRT2 (default 1.5).",
     )
     p.add_argument(
+        "--qtrt-processing-h",
+        type=positive,
+        help="Rate per hour for each non-elongation wait with --qtrt-rna processed (default 6).",
+    )
+    p.add_argument(
         "--hours", type=positive, help="Duration in hours. For withdrawal includes restoration."
     )
     p.add_argument(
@@ -344,6 +349,8 @@ def arguments(argv):
         a.qtrt_speed_kb_min is not None or a.qtrt_rna_start != "regulated"
     ):
         p.error("Specify --qtrt-rna span or processed to change nuclear RNA settings")
+    if a.qtrt_processing_h is not None and a.qtrt_rna != "processed":
+        p.error("--qtrt-processing-h needs --qtrt-rna processed")
     if a.net_growth_h is not None and a.growth_fraction is not None:
         p.error("Specify either net growth or gross growth fraction")
     if a.growth_fraction is not None and not 0.0 <= a.growth_fraction <= 1.0:
@@ -395,7 +402,10 @@ def setup(a):
     if a.qtrt_rna != "direct":
         cfg = replace(
             cfg,
-            qtrt_rna=qtrt_rna.QtrtRNA(a.qtrt_rna, a.qtrt_speed_kb_min or 1.5, a.qtrt_rna_start),
+            qtrt_rna=qtrt_rna.QtrtRNA(
+                a.qtrt_rna, a.qtrt_speed_kb_min or 1.5, a.qtrt_rna_start,
+                processing_h=a.qtrt_processing_h or qtrt_rna.PROCESSING_H,
+            ),
         )
     cfg = preparation.configure(cfg, cells=a.cells)
     if a.fuel:

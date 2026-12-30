@@ -54,6 +54,9 @@ class QtrtRNA:
     # the pathway for the common unperturbed preparation. 'reference'
     # retains the initial, unregulated comparison as a sensitivity.
     start: str = "regulated"
+    # Vary the common assumed 1/T rates without changing the independently
+    # sourced elongation speed. At 10 min/T the five waits each use 6/h.
+    processing_h: float = PROCESSING_H
 
     def __post_init__(self):
         if self.mode not in ("processed", "span"):
@@ -62,6 +65,10 @@ class QtrtRNA:
             raise ValueError("QTRT RNA elongation requires a finite positive speed in kb/min")
         if self.start not in ("regulated", "reference"):
             raise ValueError("Use regulated or reference pre-dose QTRT RNA supply")
+        if not math.isfinite(self.processing_h) or self.processing_h <= 0:
+            raise ValueError("QTRT RNA processing needs a finite positive rate per hour")
+        if self.mode == "span" and self.processing_h != PROCESSING_H:
+            raise ValueError("A span-only delay has no processing waits")
 
     @property
     def stages(self) -> tuple[str, ...]:
@@ -77,7 +84,7 @@ class QtrtRNA:
     def rates_h(self) -> np.ndarray:
         """Stage transition hazards in h⁻¹, in (gene, stage) order."""
         elongation = self.velocity_kb_min * 60_000.0 / np.asarray(SPAN_NT)
-        rates = np.full(self.shape, PROCESSING_H)
+        rates = np.full(self.shape, self.processing_h, dtype=float)
         rates[:, self.stages.index("elongating")] = elongation
         rates.setflags(write=False)
         return rates
@@ -90,7 +97,7 @@ class QtrtRNA:
         else:
             terminal_h = np.asarray(TERMINAL_NT) / (self.velocity_kb_min * 60_000.0)
             # Boundless locus uses U2/(U2+reference) = 1/2 at one free U2.
-            probability = -0.5 * np.expm1(-PROCESSING_H * terminal_h)
+            probability = -0.5 * np.expm1(-self.processing_h * terminal_h)
         probability.setflags(write=False)
         return probability
 
