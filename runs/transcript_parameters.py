@@ -37,6 +37,7 @@ LOCI = {
     'ABHD14B': ('NM_001146314.2', 5535, 4, 1657, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACADSB': ('NM_001609.4', 49285, 11, 5848, 1.5, 1, 1, 'occupied', 4, 'parallel', 1),
     'ACOT2': ('NM_006821.6', 6443, 3, 1622, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ACP1': ('NM_004300.4', 13337, 6, 1474, 1.5, 1, 1, 'occupied', 0.5, 'parallel', 1),
     'ACSBG1': ('NM_015162.5', 67098, 14, 6215, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSBG2': ('NM_030924.5', 57425, 15, 2734, 1.5, 2, 0.5, 'occupied', 0.5, 'parallel', 1),
     'ACSF3': ('NM_001243279.3', 62382, 11, 4095, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
@@ -57,4 +58,5 @@ LOCI = {
 RNA_LOSS = {
     'AATF': 0.6931471805599453 / (6 * 11.12438),  # Median hours, S1 row 20
     'ACADSB': 0.6931471805599453 / (6 * 13.99092),  # Median hours, S1 row 74
+    'ACP1': 0.6931471805599453 / (6 * 17.13829),  # Median hours, S1 row 97
 }
