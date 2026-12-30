@@ -45,7 +45,7 @@ class SecondGlucoseWindow(Component):
     trim = parameter(1 / (U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
     access = share(g2, capacity=limit * g2, grant=proportional)
-    enzyme_access = share(hydrolase, capacity=limit * hydrolase, grant=proportional)
+    # The common hydrolase is allocated once by its owner, l06_canx.
     retain = cycle(rate=capture * g2 * lectin,
                    per_cycle=[move(1, g2, retained), spend(1, lectin)])
     free = cycle(rate=off * retained, per_cycle=[move(1, retained, g2), form(1, lectin)])

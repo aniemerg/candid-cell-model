@@ -5,6 +5,7 @@ One terminal glucose returns per trimming event. Count free and bound CANX.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l06_mogs import glycosylated, diglucosylated
 from runs.contributions.l06_cdh1_ck2 import bare
+from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_adpgk import glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -49,6 +50,8 @@ canx, mono, bound, folded, enzyme = (
     )
 )
 parts: tuple[Component, ...] = (
+    # One allocation across both cuts and all clients awaiting a free enzyme.
+    Access(pool=enzyme).named("er_glucosidase_ii_access"),
     CalnexinPass(free=canx, client=mono, bound=bound, folded=folded,
                  diglucose=diglucosylated, hydrolase=enzyme, sugar=glucose, product=bare),
     synthesis(enzyme, 0.1 * U / T, source="Assume assembly maintaining 1 U glucosidase II."),
