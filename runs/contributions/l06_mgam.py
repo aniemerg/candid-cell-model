@@ -59,3 +59,11 @@ parts: tuple[Component, ...] = (
     degradation(surface, 0.1 / T, source="Borrow SI 10 T surface lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (surface, *chains.values())}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=surface).named("bl_l06_mgam_surface_access"),
+)

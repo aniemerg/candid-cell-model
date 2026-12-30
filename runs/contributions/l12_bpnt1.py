@@ -59,3 +59,11 @@ parts: tuple[Component, ...] = (repair, recycle, supply, loss,
     SharedDraw(pool=pap).named("cytosol_cytosolic_pap_shared_draw"))
 # Optional cytosolic challenges. Add both to expose competition for AMP production.
 start: dict[Stock, Quantity] = {active: 1 * U, pap: 0 * U, ip2: 0 * U, ip: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l12_bpnt1_active_access"),
+)

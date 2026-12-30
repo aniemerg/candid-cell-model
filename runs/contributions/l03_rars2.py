@@ -84,3 +84,11 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, arginine: 0 * U, free: 1 * U, loaded: 0 * U,
     amp: 0 * U, ppi: 0 * U, extended: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=amp).named("bl_l03_rars2_amp_access"),
+)

@@ -95,3 +95,11 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     site: 0.001 * U, occupied: 0 * U, message: 0 * U, inactive: 0 * U, busy: 0 * U, factor: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=factor).named("bl_l06_atf4_nfe2l2_factor_access"),
+)

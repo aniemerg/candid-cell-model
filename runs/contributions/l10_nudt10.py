@@ -50,3 +50,11 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 start.update(expression_birth.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=active).named("bl_l10_nudt10_active_access"),
+)

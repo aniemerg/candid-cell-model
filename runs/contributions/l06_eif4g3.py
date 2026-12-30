@@ -44,3 +44,11 @@ parts: tuple[Component, ...] = (permit, initiation)
 # No extra factor on top of the existing pooled cohort. As in l05_cap,
 # synthesis and loss are neglected during short scaffold redistribution.
 start: dict[Stock, Quantity] = {free: 0 * U, licensed: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=licensed).named("bl_l06_eif4g3_licensed_access"),
+)

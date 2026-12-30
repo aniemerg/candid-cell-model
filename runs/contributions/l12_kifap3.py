@@ -44,3 +44,12 @@ parts: tuple[Component, ...] = (
     KinesinAssembly(a=a, b=b, kap=kap, dimer=dimer, complete=motor),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (a, b, kap, dimer)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=a).named("bl_l12_kifap3_a_access"),
+    SharedDemand(pool=kap).named("bl_l12_kifap3_kap_access"),
+)

@@ -59,3 +59,11 @@ parts: tuple[Component, ...] = (
                   atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (carrier, snu, early, module, rna, loaded)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=carrier).named("bl_l06_nufip1_carrier_access"),
+)

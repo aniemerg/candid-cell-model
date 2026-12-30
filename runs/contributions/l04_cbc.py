@@ -35,3 +35,11 @@ cbp80 = cell.stock(nucleus, "free_ncbp1", U)
 assembly = CbcAssembly(small=cbp20, large=cbp80, dimer=free)
 parts: tuple[Component, ...] = (assembly,)
 start: dict[Stock, Quantity] = {cbp20: 0 * U, cbp80: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=cbp80).named("bl_l04_cbc_cbp80_access"),
+)

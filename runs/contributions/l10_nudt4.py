@@ -69,3 +69,11 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic fully pyrophosphorylated cohort initially at the assumed half-saturation.
 start: dict[Stock, Quantity] = {nudt4: 1 * U, ip6k1: 1 * U, ip7: 0.1 * U, ip6: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=nudt4).named("bl_l10_nudt4_nudt4_access"),
+)

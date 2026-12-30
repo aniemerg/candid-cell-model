@@ -58,3 +58,11 @@ parts: tuple[Component, ...] = (reaction, *(
     )
 ))
 start: dict[Stock, Quantity] = {minpp1: 1 * U, g6pt: 1 * U, ip5: 0 * U, ip4: 0 * U, pi: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=minpp1).named("bl_l06_minpp1_minpp1_access"),
+)

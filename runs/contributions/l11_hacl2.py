@@ -62,3 +62,11 @@ parts: tuple[Component, ...] = (route, *(
 start: dict[Stock, Quantity] = {
     lyase: 1 * U, dehydrogenase: 1 * U, substrate: 0 * U, formyl: 0 * U, odd: 0 * U, acid: 0 * U,
 }
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=lyase).named("bl_l11_hacl2_lyase_access"),
+)

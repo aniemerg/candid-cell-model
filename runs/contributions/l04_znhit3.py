@@ -42,3 +42,11 @@ parts: tuple[Component, ...] = (
     U3Exchange(factor=free, held=held, rna=u3.rna, fbl=u3.active, loaded=u3.loaded),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, held: 0 * U}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=free).named("bl_l04_znhit3_free_access"),
+)

@@ -51,3 +51,11 @@ parts: tuple[Component, ...] = (
     Process(bound=busy, free=nuclear_slots, products=products).named("process_ddb2_ar"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (ddb2, dcaf6, active, protected, tagged, busy, products)}
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=ddb2).named("bl_l09_dcaf6_ddb2_access"),
+)
