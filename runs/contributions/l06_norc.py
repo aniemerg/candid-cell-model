@@ -50,6 +50,8 @@ snf2h, baz2a, myosin, active = (
     ("free_smarca5", "free_baz2a", "available_bwich_myosin", "active_norc")
 )
 parts: tuple[Component, ...] = (
+    opening.RemodelerAccess(pool=snf2h).named("free_smarca5_access"),
+    opening.RemodelerAccess(pool=myosin).named("free_bwich_myosin_access"),
     NoRCAssembly(available=snf2h, complex_site=baz2a, recruited=active),
     MyosinPair(available=myosin, complex_site=snf2h, recruited=opening.partners),
     opening.RemodelerAccess(pool=opening.partners).named("snf2h_myosin_access"),

@@ -46,5 +46,6 @@ opening = RdnaExposure(
 supply = pt.synthesis(baz1b, 0.05 * U / T, source="Assume nuclear input balances basal loss.")
 loss = pt.degradation(baz1b, 0.05 / T, source="Assume free lifetime 20 T as for SMARCA2.")
 parts: tuple[Component, ...] = (
+    RemodelerAccess(pool=baz1b).named("free_baz1b_access"),
     assembly, opening, supply, loss, RemodelerAccess(pool=wrapped).named("rdna_unwrap_access"),
 )
