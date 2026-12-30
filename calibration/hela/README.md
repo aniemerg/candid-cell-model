@@ -22,6 +22,8 @@ There are **171 comparisons** linked to 43 source URLs. The count includes overl
 
 ## Findings that changed the model
 
+Across the [61 paired scores](scorecard/paired.csv), the shared configuration had **lower error on 21, higher error on 32 and eight near ties** using the display threshold above. The same observations sometimes contribute several scores. Treat these counts as a guide to the tables. The largest practical gain in the fed glucose comparison coincided with worse agreement on early tRNA modification in the same cell. A clean run of both sets of simulations reproduced all 18 saved table and replay files byte for byte in the local environment.
+
 | Measured response | Earlier comparison | What changed | What remains unresolved |
 |---|---|---|---|
 | [Jin, glucose and lactate responses to PGK1 perturbation](https://doi.org/10.1074/jbc.RA119.012312) | 22 relative effects, ratio MAE 0.590 | Explicit lower glycolysis, PGK capacity and storage brought the study-specific error to 0.0497. The shared cell gives 0.0500. | [Absolute amounts](outputs/pgk_transfer/metrics.csv) are harder. Shared MAE is 2.06 µmol per million cells over 12 measurements. The perturbation size is supplied. |
