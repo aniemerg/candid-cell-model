@@ -1,0 +1,6 @@
+{
+  "overlap": "Experiment 3 duplicates Figure 2 array 3 in all 5,537 pairs. No independent credit. Other arrays are from the same paper.",
+  "source": "d030e301ac7f47941dd118d096f0f121b51c5759569a3509659e54e9d17bc18e",
+  "lock": "7c1cf1e4654f07e05bd094df0aef9af3b989c7bc27671c7f654d29e4c9e3bebd",
+  "age": "Open 150 minute bins, ages from integer frame numbers \u00d7 recorded frame intervals. Normalize to first mean per experiment. CV uses sample SD. Average absolute errors over bins 2\u201310 then over experiments 1, 2 and 4."
+}

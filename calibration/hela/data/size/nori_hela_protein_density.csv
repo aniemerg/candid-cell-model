@@ -1,0 +1,4 @@
+cell_line,measurement,compartment,analyte,mean_mg_ml,sd_cell_mg_ml,sd_daily_mean_mg_ml,source_doi
+HeLa,live_NoRI,cytoplasm,protein,74.5,5.2,1.7,10.3389/fcell.2022.1017499
+HeLa,live_NoRI,nucleoplasm,protein,81.9,5.4,2.2,10.3389/fcell.2022.1017499
+HeLa,live_NoRI,nucleolus,protein,110.0,5.9,2.1,10.3389/fcell.2022.1017499

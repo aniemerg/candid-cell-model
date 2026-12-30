@@ -130,3 +130,25 @@ Its interval metadata is 15, 16, 15 and 15 minutes per frame for the four
 experiment indices. The source script converts ages with the interval for
 each experiment. The nominal plot spans 0–25 h and uses robust LOWESS
 on all supplied age/size pairs. Actual observed support is reserved.
+
+After forecast freeze, all four Figure 1 experiment arrays were released in
+`hela_replicates.csv.gz`. Each row retains the experiment, source index,
+frame interval in minutes, age in frames and hours, protein fluorescence
+and the source's log-geminin value. The archive was extracted with
+`python extract_ginzberg_fig1.py elife-26957-fig1-data1-v2.zip --experiments 1 2 3 4`.
+No rows were filtered. The source already reflects tracking and imaging
+selection. Experiment-specific fluorescence scales can differ.
+
+`python compare_ginzberg_sources.py` produces `ginzberg_overlap.json`.
+Figure 1 experiment 3 and Figure 2 element 3 have identical age and
+protein values in the same order for all 5,537 rows. They represent the
+same observations for this comparison. Other experiment pairs have no
+exact age/protein matches except one between experiments 3 and 4.
+An isolated numerical coincidence cannot identify a shared cell. The
+diagnostic also reports size-only coincidences and approximate matches
+after a scale estimated from shared-age medians. Close values can arise
+by chance in a large sample, especially after scale estimation. The
+different 16-minute interval of experiment 2 limits shared exact ages.
+The source figure's LOWESS and stage-specific filtering differ from
+the predeclared strict-bin comparison. Any score must state the binning
+and normalization applied.
