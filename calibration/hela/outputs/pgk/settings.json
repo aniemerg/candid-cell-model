@@ -1,0 +1,7 @@
+{
+  "role": "Quantitative partial transfer after NC and lysate data, now development.",
+  "nominal": "8 mM, six hours, cumulative amount per million cells using interval mean count. Also report start and endpoint count. 6 mM from labeled glucose caption as sensitivity.",
+  "response": "The bars represent relative rates, evaluated by the ratio of free-intercept linear slopes across the six nonzero graph times in the prediction. Rates and cumulative measurements are two views of related data. Never pool them.",
+  "limitations": "Two-pixel digitizing uncertainty up to 0.12 \u00b5mol/10^6. Table 1 has no explicit matched assay time. Omit total NAD(H) vs free concentrations and inferred 1,3-BPG. Group G6P and F6P. 3PG/2PG/PEP and GAP/DHAP move in assumed fixed proportions, so errors over species are descriptive, without an independent-replicates assumption.",
+  "source": "https://doi.org/10.1074/jbc.RA119.012312"
+}

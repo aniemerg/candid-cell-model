@@ -42,6 +42,7 @@ def main():
     soup = BeautifulSoup(Path(sys.argv[1]).read_text(), "html.parser")
     tables = [t for t in soup.select("table") if t.select("thead th")]
     extract(tables[0], {"HeLa-NC"}, "mM", "table1_hela_nc.csv")
+    extract(tables[0], {"HeLa-siPGK1"}, "mM", "table1_hela_sipgk1.csv")
     extract(tables[1], {"HeLa-NC", "HeLa-siPGK1"},
             "nmol/min/mg_protein", "table2_hela.csv")
 
