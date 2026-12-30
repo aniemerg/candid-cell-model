@@ -163,6 +163,18 @@ class CellConfig:
 
 
 @dataclass(frozen=True)
+class MediumHistory:
+    """Offsets in pmol at the last carbon-medium change plus all extra q/Q."""
+
+    glucose: float = 0.0
+    glutamine: float = 0.0
+    lactate: float = 0.0
+    pyruvate: float = 0.0
+    extra_q: float = 0.0
+    extra_Q: float = 0.0
+
+
+@dataclass(frozen=True)
 class Inputs:
     condition: Condition
     write_rna: np.ndarray
@@ -170,6 +182,7 @@ class Inputs:
     load: np.ndarray
     activity: np.ndarray
     kinase: float
+    history: MediumHistory = MediumHistory()
 
 
 @dataclass(frozen=True)
@@ -397,7 +410,12 @@ class Cell:
         mM = inputs.condition.glucose_mM
         if self.config.finite_glucose:
             # 1 mM × 1 mL = 10^6 pmol. Negative net entry returns glucose.
-            mM = max(0.0, mM - x[POS["glucose_net_pmol"]] / (1.0e6 * self.well.medium_ml))
+            mM = max(
+                0.0,
+                mM
+                - (x[POS["glucose_net_pmol"]] - inputs.history.glucose)
+                / (1.0e6 * self.well.medium_ml),
+            )
         fractions = z[5:9] / self.pools
         speed, request = b.demand(busy, fractions)
         totals = np.maximum(0.0, protein) * self.protein_u
@@ -424,7 +442,7 @@ class Cell:
         if self.fuel is not None:
             outside = inputs.condition.glutamine_mM
             if self.fuel.p.finite:
-                uptake = x[FUEL][amino.J["glutamine_in_pmol"]]
+                uptake = x[FUEL][amino.J["glutamine_in_pmol"]] - inputs.history.glutamine
                 outside = max(0.0, outside - uptake / (1.0e6 * self.well.medium_ml))
             supply = self.fuel.offer(
                 x[FUEL],
@@ -440,8 +458,10 @@ class Cell:
             bp = inputs.condition.pyruvate_mM
             if self.config.finite_organic_acids:
                 denom = 1.0e6 * self.well.medium_ml
-                bl = max(0.0, bl + x[POS["lactate_out_pmol"]] / denom)
-                bp = max(0.0, bp + x[BIO][met.J["pyruvate_out_pmol"]] / denom)
+                bl = max(0.0, bl + (x[POS["lactate_out_pmol"]] - inputs.history.lactate) / denom)
+                bp = max(
+                    0.0, bp + (x[BIO][met.J["pyruvate_out_pmol"]] - inputs.history.pyruvate) / denom
+                )
             revised = self.met.rates(
                 x[BIO],
                 energy,
@@ -559,7 +579,9 @@ class Cell:
         pop = x[POS["population"]]
         cells = self.well.initial_cells * pop
         scale = self.context.pmol_per_well(1.0, cells)
-        amount = s.observe(z, scale, self.profile, self.q_total)
+        amount = s.observe(
+            z, scale, self.profile, self.q_total + inputs.history.extra_q + inputs.history.extra_Q
+        )
         a = {key: x[i] for key, i in POS.items()}
         t0 = self.energy.base.initial
         e = np.asarray(energy.vector())
@@ -693,6 +715,8 @@ class Cell:
             mRNA_change_h=expr.template @ messages.copies,
             cells=cells,
             glucose_mM=roles.glucose_mM,
+            extra_q_pmol=inputs.history.extra_q,
+            extra_Q_pmol=inputs.history.extra_Q,
             growth_h=expr.growth,
             protein_pg=expr.mass_pg,
             relative_protein_biomass=expr.mass_pg * pop / self.net_protein0,
@@ -759,7 +783,15 @@ class Cell:
         return results
 
     def integrate(
-        self, hours, condition=Condition(), *, start=None, t0=0.0, method="BDF", rtol=2e-7
+        self,
+        hours,
+        condition=Condition(),
+        *,
+        start=None,
+        t0=0.0,
+        method="BDF",
+        rtol=2e-7,
+        history=MediumHistory(),
     ):
         """Integrate one interval, keeping concentration and extensive states together."""
         times = np.asarray(hours, dtype=float)
@@ -772,7 +804,7 @@ class Cell:
             or not np.isfinite(times).all()
         ):
             raise ValueError("Use a positive duration and a strictly increasing time grid")
-        u = self.controls(condition)
+        u = replace(self.controls(condition), history=history)
         x0 = self.start if start is None else np.asarray(start)
         if x0.shape != (self.size,) or not np.isfinite(x0).all():
             raise ValueError("Incompatible start")
@@ -811,7 +843,37 @@ class Trace:
 
         return amounts(self.cell, self.states[index])
 
-    def continue_with(self, hours, condition=Condition(), **solver):
+    def continue_with(
+        self, hours, condition=None, *, renew_carbon=False, add_q_nM=0.0, add_Q_nM=0.0, **solver
+    ):
+        """Continue the same culture with an optional carbon exchange or spike.
+
+        renew_carbon resets extracellular glucose, lactate, pyruvate and
+        glutamine to the input concentrations. This leaves the explicitly
+        tracked q/Q bath alone. Spikes increase the q/Q concentrations by
+        the specified doses with negligible volume change. All integrated
+        medium exchanges remain cumulative from the original inoculum.
+        """
+        if not all(math.isfinite(v) and v >= 0 for v in (add_q_nM, add_Q_nM)):
+            raise ValueError("Supply a finite nonnegative q or Q dose")
+        x = self.states[-1].copy()
+        h = self.inputs.history
+        if renew_carbon:
+            h = replace(
+                h,
+                glucose=x[POS["glucose_net_pmol"]],
+                lactate=x[POS["lactate_out_pmol"]],
+                pyruvate=x[BIO][met.J["pyruvate_out_pmol"]],
+                glutamine=x[FUEL][amino.J["glutamine_in_pmol"]] if self.cell.fuel else 0.0,
+            )
+        additions = np.array((add_q_nM, add_Q_nM)) * self.cell.well.medium_ml
+        x[Q][:2] += additions
+        h = replace(h, extra_q=h.extra_q + additions[0], extra_Q=h.extra_Q + additions[1])
         return self.cell.integrate(
-            hours, condition, start=self.states[-1], t0=float(self.times[-1]), **solver
+            hours,
+            condition or self.inputs.condition,
+            start=x,
+            t0=float(self.times[-1]),
+            history=h,
+            **solver,
         )

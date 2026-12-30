@@ -383,7 +383,7 @@ def withdrawal(config, folder):
                 minimum_error_vs_group=atp.min() - 1.0 - float(group["minimum_delta_ratio"]),
             )
         )
-        restored = run.continue_with((t[-1] + np.arange(5.0, 601.0, 5.0)) / 3600.0).rows()
+        restored = run.continue_with((t[-1] + np.arange(5.0, 601.0, 5.0)) / 3600.0, Condition()).rows()
         for i, r in enumerate(rows + restored):
             traces.append(
                 dict(
