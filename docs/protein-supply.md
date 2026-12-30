@@ -7,13 +7,21 @@ In [the shared cell](../runs/shared_cell.py), the amount a reaction reads as its
 1. [EZH1 delivery](../runs/contributions/bl_polycomb_ezh1.py) starts with a representative message. A ribosome held during translation is unavailable for other messages. Completion returns the ribosome and releases one precursor. Loss can intercept it before two delivery steps bring a chain into the nucleus.
 2. [Assembly](../runs/prc2_assembly.py) takes one free nuclear EZH1, one [MTF2](../runs/contributions/bl_polycomb_mtf2.py) and one common partner set. The same set can instead enter the EZH2 complex with [PHF19](../runs/contributions/bl_polycomb_phf19.py). Dissociation returns the constituents. With all sets occupied, more free EZH1 alone cannot create another writer.
 3. The standard cell treats methylated sites as one state. The alternative `runs.shared_cell.donor_limited()` substitutes [three transfers](../runs/prc2_transfers.py) for each of those writers. A site can pass from unmarked through mono- and dimethyl states to the terminal mark. Each step consumes one nuclear SAM, releases one SAH and retains the catalyst. Different writers can act on the same site in succession. The last-step feedback is an illustrative difference between the two variants.
-4. [KDM6A](../runs/methylation.py) draws on the same terminal sites. A molecule bound into an [MLL3 or MLL4 complex](../runs/contributions/l04_mll3_partners.py) leaves the free enzyme pool. The bound route can return sites to intermediate states. Free KDM6A retains a coarser net erasure.
+4. [KDM6A](../runs/methylation.py) draws on the same terminal sites. A molecule bound into an [MLL3 or MLL4 complex](../runs/contributions/l04_mll3_partners.py) leaves the free enzyme pool. In the standard cell the free enzyme performs a pooled erasure. In the donor-limited cell [free KDM6A](../runs/kdm6a_oxidation.py) competes for oxygen and 2-oxoglutarate. Each oxidation removes one methyl group, releases formaldehyde, succinate and carbon dioxide, and leaves the site available in the next lower state. The oxygen dependence transfers an apparent midpoint from a [purified catalytic domain](https://pmc.ncbi.nlm.nih.gov/articles/PMC7336390/).
 
 For the donor-limited case, the sum of the two `third` extents counts terminal additions by these two writers. It need not equal the change in terminal sites. Other writers and demethylases also act. Pre-existing enzyme and marks can mask changes in new protein supply.
+
+## Where the other ingredients come from
+
+Calling `runs.shared_cell.exchanging_partners()` adds [reversible exchange](../runs/contributions/bl_prc2_partners.py) to the donor-limited case. A pair of SUZ12 and RBBP7 can acquire EPOP and EED. The completed set is the same amount the two writers take during assembly. The initial set already contains one EED in this approximation. Releasing it lets EED enter a new set. Free subunits can also be occupied elsewhere. For example, RBBP7 bound to histone tails cannot join SUZ12. The assumed assembly order is one way to reserve the partners.
+
+The methyl donor is made by [MAT2A](../runs/contributions/l10_mat2a.py). Its translated precursor passes through two waits before nuclear assembly. A dimer supplies two active site equivalents. Methionine and ATP can then form SAM, phosphate and pyrophosphate. SAM slows its own production in this model. Transferring its methyl group to histone leaves SAH. This connects ribosome use to both enzyme supply and methyl donor supply.
 
 ## How the mark can reach another gene
 
 Follow the proposed feedback from H3K27 to [chromatin access](../runs/accessibility.py). The pooled PRC1 law lets terminal H3K27 methylation raise the rate of H2AK119 ubiquitination. The resulting `h2aub` increases the demand to move open chromatin into the closed pool. Fewer open sites lower the common recruitment factor in [coding transcription](../runs/transcript_production.py). That factor acts on both GMPS and EZH1. This is a population-average coupling. It supplies no evidence that a particular PRC2 particle targets the GMPS promoter.
+
+In the donor-limited cell, [PRC1](../runs/contributions/bl_h2a_write_7544.py) must bind a charged UBE2E1. Transfer returns discharged E2 and leaves the ubiquitin on H2A. [BAP1–ASXL1](../runs/contributions/bl_h2a_erase_414.py) can remove that ubiquitin and return it to the pool used to charge E2. A reversible encounter can end before transfer. Count transfers and hydrolyses to follow the mark. Counting every encounter as a new mark would overstate writing.
 
 These handles separate the steps when inspecting a result from the same cell. Here `ezh1` refers to [bl_polycomb_ezh1](../runs/contributions/bl_polycomb_ezh1.py), `gmps` to [l10_gmps](../runs/contributions/l10_gmps.py), and `cell` to [shared_cell](../runs/shared_cell.py).
 
@@ -84,6 +92,8 @@ For [ACOX1](../runs/contributions/l05_catalase.py), the peroxisomal oxidase, sel
 This distinction matters for a comparison. Starting exactly at the isolated balance with an unchanged input gives the same amount indefinitely. Separation requires a change in supply, a different starting amount or a competing process. [Whole-protein turnover data](https://pubmed.ncbi.nlm.nih.gov/29449567/) cannot tell us the lifetime of a free active site by themselves.
 
 Select a gene in `protein_lifetimes.USE_ORIGINAL` to restore its prior rates. This takes precedence over `USE_REFERENCE`. A measured RNA input or an explicit translation route can still change how many chains arrive.
+
+For [CCT3](../runs/contributions/l01_cct5.py), the alternative profile makes early loss compete with acquisition of competence. At the [borrowed RPE-1 rates](https://pubmed.ncbi.nlm.nih.gov/27720452/), the fraction reaching the competent pool is 0.311 / (0.581 + 0.311), about 35%. Only those survivors can complete a ring lacking CCT3. This interpretation of the fitted early stage is a hypothesis. It is not a measurement of the fraction of human CCT3 that folds successfully.
 
 ## Choosing what to resolve
 
