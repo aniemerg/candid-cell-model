@@ -425,11 +425,6 @@ class Cell:
         if self.knockout:
             phase[:, I[self.knockout]] = 0.0
         _expression(z, phase)
-        if self.config.qtrt_rna is not None:
-            selected = self.transit_indices
-            # Match reference HeLa RNA arrival, including zero for a KO.
-            target = self.program.messages.birth_h[selected] * phase[0, selected]
-            self.transit_stocks(z)[:] = self.config.qtrt_rna.initial(target, self.context.growth)
         if self.fuel is not None:
             z[FUEL] = self.fuel.initial()
         z[MT] = 1.0
@@ -458,6 +453,23 @@ class Cell:
                 # Treat the FBP coordinate as a hexose-equivalent pool.
                 z[ENERGY][7] = self.met.path.equivalent
                 z[LOWER] = self.met.path.initial()
+        process = self.config.qtrt_rna
+        if process is not None:
+            selected = self.transit_indices
+            target = self.program.messages.birth_h[selected] * phase[0, selected]
+            growth = self.context.growth
+            if process.start == "regulated":
+                # Initialize at the preparation's unperturbed request.
+                # Applying a block, induction or change in medium at t=0
+                # must not rewrite RNA already in flight. Use requested
+                # growth here for steady balance. From the first RHS
+                # evaluation dilution follows realized growth.
+                baseline = self.controls()
+                growth, request, _, _ = self.expression_request(
+                    0.0, z, baseline, self.snapshot(z)[2], baseline.condition.glucose_mM
+                )
+                target = self.program.messages.birth_h[selected] * request[selected]
+            self.transit_stocks(z)[:] = process.initial(target, growth)
         return z
 
     def assembly(self, totals, assembled, growth, immature_qtrt1_u=0.0):
@@ -501,27 +513,11 @@ class Cell:
             min(proteins[I["PFKP"]] * activity[I["PFKP"]], proteins[I["PKM"]] * activity[I["PKM"]]),
         )
 
-    def rhs(self, t, x, inputs, *, expose=False):
+    def expression_request(self, t, x, inputs, energy, mM):
+        """Apply growth and nutrient control before routing newly made RNA."""
         c, b = self.context, self.program
-        phase, mito, energy, z = self.snapshot(x)
-        message, busy, protein = phase
         assembled = x[Q.stop : Q.stop + 4]
         pop = x[POS["population"]]
-        cells = self.well.initial_cells * pop
-        scale = c.pmol_per_well(1.0, cells)
-        mM = inputs.condition.glucose_mM
-        if self.config.finite_glucose:
-            # 1 mM × 1 mL = 10^6 pmol. Negative net entry returns glucose.
-            mM = max(
-                0.0,
-                mM
-                - (x[POS["glucose_net_pmol"]] - inputs.history.glucose)
-                / (1.0e6 * self.well.medium_ml),
-            )
-        fractions = z[5:9] / self.pools
-        q_response = (
-            self.config.q_respiration.respond(fractions) if self.config.q_respiration else None
-        )
         response = None
         if self.config.adaptation is not None:
             response = stress.respond(self.config.adaptation, x[ADAPTED], energy, self.energy.base)
@@ -549,6 +545,32 @@ class Cell:
             rna_supply,
             inputs.load,
             nutrient,
+        )
+        return requested, transcribe, initiate, response
+
+    def rhs(self, t, x, inputs, *, expose=False):
+        c, b = self.context, self.program
+        phase, mito, energy, z = self.snapshot(x)
+        message, busy, protein = phase
+        assembled = x[Q.stop : Q.stop + 4]
+        pop = x[POS["population"]]
+        cells = self.well.initial_cells * pop
+        scale = c.pmol_per_well(1.0, cells)
+        mM = inputs.condition.glucose_mM
+        if self.config.finite_glucose:
+            # 1 mM × 1 mL = 10^6 pmol. Negative net entry returns glucose.
+            mM = max(
+                0.0,
+                mM
+                - (x[POS["glucose_net_pmol"]] - inputs.history.glucose)
+                / (1.0e6 * self.well.medium_ml),
+            )
+        fractions = z[5:9] / self.pools
+        q_response = (
+            self.config.q_respiration.respond(fractions) if self.config.q_respiration else None
+        )
+        requested, transcribe, initiate, response = self.expression_request(
+            t, x, inputs, energy, mM
         )
         speed, request = b.demand(busy, fractions, requested_growth=requested)
         totals = np.maximum(0.0, protein) * self.protein_u

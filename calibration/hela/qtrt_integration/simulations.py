@@ -43,13 +43,14 @@ class Variant:
     start: str = "balanced"
     rna: str | None = None
     velocity_kb_min: float = 1.5
+    rna_start: str = "regulated"
 
     def __call__(self, cfg: CellConfig) -> CellConfig:
         """Only the indicated two delivery rules may change across arms."""
         return replace(
             cfg,
             qtrt_delivery=QtrtDelivery(self.folding_h, self.start),
-            qtrt_rna=QtrtRNA(self.rna, self.velocity_kb_min) if self.rna else None,
+            qtrt_rna=QtrtRNA(self.rna, self.velocity_kb_min, self.rna_start) if self.rna else None,
         )
 
     def pulse(self, *, before_dose=False, decoding="sensitive"):
@@ -70,6 +71,13 @@ SPAN = Variant("span", rna="span")
 RNA = Variant("rna", rna="processed")
 BOTH = Variant("both", BOUNDLESS_FOLDING_H, rna="processed")
 VARIANTS = (DIRECT, FOLD, EMPTY, SPAN, RNA, BOTH)
+# Keep the initial unrestricted transcript starts for comparison.
+REFERENCE_RNA = replace(RNA, name="rna_reference", rna_start="reference")
+STARTS = (
+    replace(SPAN, name="span_reference", rna_start="reference"),
+    REFERENCE_RNA,
+    replace(BOTH, name="both_reference", rna_start="reference"),
+)
 
 
 def reference(cell):

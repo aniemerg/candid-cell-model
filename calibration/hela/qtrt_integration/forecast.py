@@ -16,7 +16,7 @@ from scipy.optimize import brentq
 
 from runs.hela.qtrt_rna import GENES
 from ..measures import write
-from .simulations import RNA
+from .simulations import REFERENCE_RNA
 
 TIMES_MIN = (0, 15, 30, 45, 60, 90, 120, 180)
 
@@ -25,7 +25,7 @@ def forecasts():
     # Use exactly the precursor transitions seen by the whole cell,
     # at fixed reference growth. For each gene construct the linear
     # generator for previously present, unlabeled RNA from those fluxes.
-    cell = RNA.pulse(before_dose=True)
+    cell = REFERENCE_RNA.pulse(before_dose=True)
     process = cell.config.qtrt_rna
     g = cell.context.growth
     starts = cell.transit_stocks(cell.start)

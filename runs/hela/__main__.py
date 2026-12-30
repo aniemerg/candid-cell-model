@@ -79,6 +79,12 @@ def arguments(argv):
         help="Use direct QTRT1/2 mRNA arrival, span-dependent elongation or full RNA transit.",
     )
     p.add_argument(
+        "--qtrt-rna-start",
+        choices=("regulated", "reference"),
+        default="regulated",
+        help="Balance nuclear QTRT RNA at the common growth request or the unrestricted reference.",
+    )
+    p.add_argument(
         "--qtrt-speed-kb-min",
         type=positive,
         help="Nuclear RNA elongation speed in kb/min for QTRT1 and QTRT2 (default 1.5).",
@@ -334,8 +340,10 @@ def arguments(argv):
         p.error("--stocks requires --output")
     if a.qtrt_delivery == "direct" and (a.qtrt_folding_h is not None or a.qtrt_start != "balanced"):
         p.error("Folding rate and initial occupancy require --qtrt-delivery boundless")
-    if a.qtrt_rna == "direct" and a.qtrt_speed_kb_min is not None:
-        p.error("Specify --qtrt-rna span or processed to change elongation speed")
+    if a.qtrt_rna == "direct" and (
+        a.qtrt_speed_kb_min is not None or a.qtrt_rna_start != "regulated"
+    ):
+        p.error("Specify --qtrt-rna span or processed to change nuclear RNA settings")
     if a.net_growth_h is not None and a.growth_fraction is not None:
         p.error("Specify either net growth or gross growth fraction")
     if a.growth_fraction is not None and not 0.0 <= a.growth_fraction <= 1.0:
@@ -385,7 +393,10 @@ def setup(a):
             ),
         )
     if a.qtrt_rna != "direct":
-        cfg = replace(cfg, qtrt_rna=qtrt_rna.QtrtRNA(a.qtrt_rna, a.qtrt_speed_kb_min or 1.5))
+        cfg = replace(
+            cfg,
+            qtrt_rna=qtrt_rna.QtrtRNA(a.qtrt_rna, a.qtrt_speed_kb_min or 1.5, a.qtrt_rna_start),
+        )
     cfg = preparation.configure(cfg, cells=a.cells)
     if a.fuel:
         cfg = replace(

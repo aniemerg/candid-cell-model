@@ -49,12 +49,19 @@ class QtrtRNA:
     # Borrow the human BruDRB-seq median from Veloso et al., PMID 24714810,
     # following Boundless. This is a sensitivity parameter in kb/min.
     velocity_kb_min: float = 1.5
+    # The shared growth program can request less RNA at inoculation
+    # than the unrestricted 24.67 h reference. 'regulated' initializes
+    # the pathway for the common unperturbed preparation. 'reference'
+    # retains the initial, unregulated comparison as a sensitivity.
+    start: str = "regulated"
 
     def __post_init__(self):
         if self.mode not in ("processed", "span"):
             raise ValueError("QTRT RNA transit mode must be 'processed' or 'span'")
         if not math.isfinite(self.velocity_kb_min) or self.velocity_kb_min <= 0.0:
             raise ValueError("QTRT RNA elongation requires a finite positive speed in kb/min")
+        if self.start not in ("regulated", "reference"):
+            raise ValueError("Use regulated or reference pre-dose QTRT RNA supply")
 
     @property
     def stages(self) -> tuple[str, ...]:
