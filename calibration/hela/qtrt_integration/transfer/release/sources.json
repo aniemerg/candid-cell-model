@@ -1,0 +1,50 @@
+{
+  "sources": {
+    "kinetics.csv": {
+      "url": "https://journals.plos.org/ploscompbiol/article/file?type=supplementary&id=info:doi/10.1371/journal.pcbi.1012059.s003",
+      "sha256": "383df52c964f6f930aeef86b46478b093c6bd009541a1c95c1e71de0a19b0404"
+    },
+    "annotation.csv": {
+      "url": "https://journals.plos.org/ploscompbiol/article/file?type=supplementary&id=info:doi/10.1371/journal.pcbi.1012059.s005",
+      "sha256": "0bd7e71c9d5231bf09f4f1a8507e5d507d66e7bcfbf4bd91c6a0da759d299f3e"
+    },
+    "fuchs.xlsx": {
+      "url": "https://static-content.springer.com/esm/art%3A10.1186%2Fgb-2014-15-5-r69/MediaObjects/13059_2014_3263_MOESM4_ESM.xlsx",
+      "sha256": "db3c655393a4f1d2b772b14d44cbe1b8aa78e6b424f5172b45271ca64b054e44"
+    }
+  },
+  "annotation_rows": 57840,
+  "kinetics_rows": 9852,
+  "kinetics_header": [
+    "3\u2019UTR ID",
+    "Nuclear Half-Life Sample 1 [min]",
+    "Nuclear Half-Life Sample 2 [min]",
+    "Nuclear Half-Life Average [min]",
+    "Cytosolic Half-Life Sample 1 [min]",
+    "Cytosolic Half-Life Sample 2 [min]",
+    "Cytosolic Half-Life Average [min]",
+    "Nuclear Degradation Rate Sample 1 [1/min]",
+    "Nuclear Degradation Rate Sample 2 [1/min]",
+    "Nuclear Degradation Rate Average [1/min]",
+    "Cytosolic Degradation Rate Sample 1 [1/min]",
+    "Cytosolic Degradation Rate Sample 2 [1/min]",
+    "Cytosolic Degradation Rate Average [1/min]",
+    "Mean Read Coverage Nucleus Sample 1 ",
+    "Mean Read Coverage Nucleus Sample 2",
+    "Mean Read Coverage Cytosol Sample 1 ",
+    "Mean Read Coverage Nucleus Sample 2",
+    "Reliability of Nuclear Half-Life Estimate",
+    "Reliability of Nuclear and Cytosolic Half-Life Estimate"
+  ],
+  "annotation_header": [
+    "3\u2019UTR ID",
+    "Gene ID",
+    "Gene Name"
+  ],
+  "duplicate_kinetics_headers": [
+    "Mean Read Coverage Nucleus Sample 2"
+  ],
+  "fuchs_data_rows": 1577,
+  "fuchs_candidate_rows": 0,
+  "scoring": "No score is computed by this extractor."
+}
