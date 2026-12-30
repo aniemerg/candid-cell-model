@@ -53,3 +53,10 @@ parts: tuple[Component, ...] = (
     degradation(carrier, 0.05 / T, source="Assume mean 20 T carrier lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (free, contact, outer, carrier)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rmdn3 = measured_lifetime("RMDN3", free)
+parts = life_rmdn3.renew(parts)
+start.update(life_rmdn3.start)

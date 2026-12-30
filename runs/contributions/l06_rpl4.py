@@ -76,3 +76,10 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (seven, pair, cargo, loaded, inside, nuclear, intermediate)}
 start[rpl21] = 1 * U  # One illustrative allotment for the conditional RPL4 cohort.
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rpl21 = measured_lifetime("RPL21", rpl21)
+parts = life_rpl21.renew(parts)
+start.update(life_rpl21.start)

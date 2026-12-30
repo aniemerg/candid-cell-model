@@ -78,3 +78,10 @@ parts: tuple[Component, ...] = (
     degradation(kinase, 0.1 / T, source="Assume turnover tenfold slower than PI phosphorylation."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, loaded: 0 * U, surface: 0 * U, kinase: 1 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_scp2 = measured_lifetime("SCP2", free)
+parts = life_scp2.renew(parts)
+start.update(life_scp2.start)

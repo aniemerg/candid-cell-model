@@ -48,3 +48,10 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (canonical, alternate, filled)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rpl22 = measured_lifetime("RPL22", canonical)
+parts = life_rpl22.renew(parts)
+start.update(life_rpl22.start)

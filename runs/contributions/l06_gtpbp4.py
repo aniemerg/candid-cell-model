@@ -116,3 +116,8 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_gtpbp4 = measured_lifetime("GTPBP4", active)
 parts = life_gtpbp4.renew(parts)
 start.update(life_gtpbp4.start)
+
+
+life_rpl28 = measured_lifetime("RPL28", el28)
+parts = life_rpl28.renew(parts)
+start.update(life_rpl28.start)
