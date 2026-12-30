@@ -1,0 +1,8 @@
+{
+  "forecast_sha256": "aea53c0b9ba138c603213b0470cf3f41fd15b2a5b8a4dbee16792600d4de5ea7",
+  "measurement_sha256": "9e2a65d48afb13ebae4bb7744c506b021b49450075fc95dd658c935384395105",
+  "study": "https://doi.org/10.1080/15476286.2020.1804697",
+  "role": "Independent time course. Method and available time points known, assay values sequestered before committing these forecasts. GSE186370 1 h and 24 h now both development. The aim is to transfer RNA induction kinetics, not protein levels.",
+  "readout": "Mean absolute log2 error at each time pooled over all matched genes, then equal weight to the three times. Show centered sensitivity, the pre-existing glycolysis panel, and zero log change. Each later readout reuses the same genes and control.",
+  "limitation": "Same genes at all three times with one common denominator. The three single RNA samples do not establish sampling errors. Within-time median centering is a sensitivity that uses observations."
+}
