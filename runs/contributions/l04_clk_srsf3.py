@@ -10,6 +10,7 @@ RNA also reserves one TAP pair. Count modified protein through
 the short pulse until PPM1G removal in l04_ppm1g_srsf3.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_clk1 as clk, l04_trex as cargo, l04_srsf3 as sr, l04_nxf1 as tap
 from runs.contributions.l09_turnover import Access
 from runs.protein_turnover import degradation, synthesis
@@ -75,3 +76,13 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (clk3, modified, reader, bound, loaded)}
 
+
+# CLK3 (UniProt P49761, RHEA:17989) supplies the nucleus pool read by MethylatedExport.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CLK3", clk3, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

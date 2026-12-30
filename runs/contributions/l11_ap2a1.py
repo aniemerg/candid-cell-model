@@ -4,6 +4,7 @@ one alpha1 in each intermediate. Include both series in chaperone,
 sigma2 and mu2 totals. Finished tetramers share one pit inventory.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_ap2a2 import AdaptinAssembly, sigma, mu, beta, aagab, ccdc32
 from runs.contributions.l11_gapvd1 import free
@@ -38,3 +39,14 @@ parts: tuple[Component, ...] = (
     degradation(alpha, 0.1 / T, source="Match free alpha2 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (alpha, captured, pair, handed, primed)}
+
+
+# AP2A1 (UniProt O95782, GO:0050750) supplies the cytosol pool read by AlphaOneAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "AP2A1", alpha, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

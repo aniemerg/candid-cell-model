@@ -11,7 +11,8 @@ from runs.contributions.l12_ttll1 import marked
 from runs.contributions.l12_ttll6 import extended
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TailShortening(Component):
@@ -33,11 +34,22 @@ class TailShortening(Component):
 
 
 enzyme = cell.stock(cytosol, "active_agbl3", U)
+# AGBL3 (UniProt Q8NEM8, RHEA:60004) supplies the cytosol pool read by TailShortening.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "AGBL3", enzyme, 0 * U / T,
+    source='Finite active CCP3 pulse alongside TTLL13.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     *(TailShortening(enzyme=enzyme, longer=a, shorter=b, glu=glutamate).named(f"agbl3_glu_{i}")
       for i, (a, b) in enumerate(((extended, marked), (tri, extended), (tetra, tri)), 2)),
-    synthesis(enzyme, 0 * U / T, source="Finite active CCP3 pulse alongside TTLL13."),
+    *expression_birth.parts,
     degradation(enzyme, 0.05 / T, source="Borrow CCP5 lifetime."),
 )
 # Weighted Glu count falls by one per trim while the number of sites stays fixed.
 start: dict[Stock, Quantity] = {enzyme: 0 * U}
+start.update(expression_birth.start)

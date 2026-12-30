@@ -13,7 +13,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_ccp5 import BranchRemoval
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class BetaExtension(BetaTubulinInitiation):
@@ -30,12 +31,22 @@ class BetaShortening(BranchRemoval):
 
 diglu = cell.stock(cytosol, "beta_tubulin_branch_diglu", U)
 active = cell.stock(cytosol, "active_agbl1", U)
+# AGBL1 (UniProt Q96MI9, RHEA:60004) supplies the cytosol pool read by BetaShortening.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "AGBL1", active, 0.05 * U / T,
+    source='Illustrative unit steady CCP4 supply.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     BetaExtension(enzyme=enzyme, bare=marked, acceptor=marked, marked=diglu, glu=glutamate,
                   atp=atp_c, adp=adp_c, pi=phosphate_c, ligation=0.5 / (U * U * U * T)),
     BetaShortening(enzyme=active, branch=diglu, acceptor=marked, glu=glutamate,
                    activity=0.5 / (U * T)),
-    synthesis(active, 0.05 * U / T, source="Illustrative unit steady CCP4 supply."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CCP5 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, diglu: 0 * U}
+start.update(expression_birth.start)

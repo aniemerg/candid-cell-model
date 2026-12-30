@@ -14,7 +14,8 @@ from runs.contributions.l03_p5cs import nadp
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class MatrixNadKinase(Component):
@@ -38,9 +39,20 @@ class MatrixNadKinase(Component):
 
 active = cell.stock(matrix, "active_nadk2", U)
 reaction = MatrixNadKinase(enzyme=active, acceptor=nad, product=nadp, donor=atp_m, spent=adp_m)
+# NADK2 (UniProt Q4G0N4, RHEA:18629) supplies the matrix pool read by MatrixNadKinase.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NADK2", active, 0.05 * U / T,
+    source='Assume import and assembly maintain unit active NADK2.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.05 * U / T, source="Assume import and assembly maintain unit active NADK2."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow matrix NOCT lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

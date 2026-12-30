@@ -34,7 +34,8 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AssistedModification(Component):
@@ -88,11 +89,21 @@ docked = cell.stock(matrix, "tufm_gtp_mtg2_bound_39s", U)
 route = AssistedModification(factor=factor, open_lsu=exposed, bound=bound, tufm=tufm,
                              docked=docked, marked=modified,
                              writer=mrm2, donor=sam, spent=sah, fuel=gtp, gdp=gdp, pi=phosphate)
+# MTG2 (UniProt Q9H4K7, RHEA:19669) supplies the matrix pool read by AssistedModification.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "MTG2", factor, 0 * U / T,
+    source='Conditional imported MTG2 cohort.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=factor).named("mtg2_free_access"),
     # Return and assisted release both draw on the docked particle.
     Access(pool=docked).named("l03b_tufm_mtg2_39s_access"),
-    synthesis(factor, 0 * U / T, source="Conditional imported MTG2 cohort."),
+    *expression_birth.parts,
     degradation(factor, 0.05 / T, source="Borrow free GTPBP8 lifetime of 20 T."),
 )
 # Compare unit factor at high and low GTP. Each stalled particle
@@ -101,3 +112,4 @@ parts: tuple[Component, ...] = (
 # Illustrative: with an MTG2 cohort present compare assisted marking
 # and matrix elongation at high and low TUFM:GTP.
 start: dict[Stock, Quantity] = {factor: 0 * U, bound: 0 * U, docked: 0 * U}
+start.update(expression_birth.start)

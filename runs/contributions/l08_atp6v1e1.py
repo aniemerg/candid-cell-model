@@ -13,6 +13,7 @@ half-lives 46.266/39.923 h (PMID 29449567) do not resolve spare
 E1, endosomal fractions or conversion to U and T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_atp6v1h import scaffold
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -59,3 +60,14 @@ parts: tuple[Component, ...] = (
     *(degradation(p, 0.1 / T, source="Borrow free H loss.") for p in (e1, g1)),
 )
 start: dict[Stock, Quantity] = {p: 0 * U for p in (e1, g1, stalk, core, one, two)}
+
+
+# ATP6V1E1 (UniProt P36543, GO:0051117) supplies the cytosol pool read by PeripheralStalks.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATP6V1E1", e1, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

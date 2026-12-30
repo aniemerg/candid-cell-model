@@ -8,8 +8,9 @@ protein starts, sharing rules and catalytic reactions stay with their owners.
 Genes with no background supply always have the explicit machinery. Their
 message, engaged ribosomes and newly translated intermediates start empty.
 A finite input can use the contribution's expression_birth.message in
-Run.changing or expression_birth.entry.rate in Run.with_parameters. The
-latter is a message arrival rate in U/T, not a protein production rate.
+Run.changing or expression_birth.entry.rate in Run.with_parameters. A second
+gene in the same module has expression_birth_<gene> in lowercase. The
+entry rate is mature message arrival in U/T.
 
 Choose a few positive sources at a time. The old effective supplies did
 not compete for the small tracked ribosome pool. Turning them all into
@@ -25,6 +26,14 @@ from runs.protein_turnover import synthesis
 
 
 DETAILED = frozenset({"GMPS"})  # Selected positive sources. Conditional cohorts need no entry here.
+# Human UniProtKB 2026_04 transit-peptide annotation and mitochondrial location
+# support precursor processing. TOM, TIM23-PAM and MPP use for each cargo are
+# assumptions based on the general matrix route R-HSA-1299478. The existing
+# matrix_delivery owns the ATP, channel, HSPA9, MPP and leader accounting.
+MATRIX_PRESEQUENCES = frozenset({
+    'ACSM1', 'ACSM6', 'CSKMT', 'FAHD2A', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3', 'MTRF1', 'NADK2',
+    'PPTC7', 'PRORP',
+})
 
 
 class MessageArrival(Component):
@@ -86,7 +95,21 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
         product = cell.stock(cytosol, key + "new_chain", U)
         start[product] = 0 * U
         last = product
-        if route in ("matrix_folding", "nuclear_folding"):
+        if route in ("matrix", "matrix_folding") and gene in MATRIX_PRESEQUENCES:
+            from runs.contributions.l03_tfam_import import matrix_delivery
+
+            # Return a processed chain once per passage. Reserve a separate
+            # maturation step only for a route that requested it.
+            destination = protein
+            if route == "matrix_folding":
+                destination = cell.stock(matrix, key + "imported", U)
+                start[destination] = 0 * U
+            transport, transit = matrix_delivery(key + "cargo", product, destination)
+            steps.extend(transport)
+            start.update(transit)
+            if route == "matrix_folding":
+                steps.append(Delivery(incoming=destination, ready=protein).named(key + "mature"))
+        elif route in ("matrix_folding", "nuclear_folding"):
             # Nuclear cargo folds before entry. Matrix cargo enters before maturation.
             to_matrix = route == "matrix_folding"
             middle = cell.stock(matrix if to_matrix else cytosol,
@@ -96,10 +119,11 @@ def supply(gene: str, protein: Stock, nominal: Quantity, *, source: str, route: 
                 key + ("import" if to_matrix else "fold")
             ))
             last = middle
-        final = {"matrix": "matrix_delivery", "nuclear": "nuclear_delivery",
-                 "folding": "fold", "matrix_folding": "mature",
-                 "nuclear_folding": "nuclear_entry"}[route]
-        steps.append(Delivery(incoming=last, ready=protein).named(key + final))
+        if route not in ("matrix", "matrix_folding") or gene not in MATRIX_PRESEQUENCES:
+            final = {"matrix": "matrix_delivery", "nuclear": "nuclear_delivery",
+                     "folding": "fold", "matrix_folding": "mature",
+                     "nuclear_folding": "nuclear_entry"}[route]
+            steps.append(Delivery(incoming=last, ready=protein).named(key + final))
     translated = tr.Translation(
         message=message, free=tr.free, engaged=engaged, product=product,
     ).named(key + "translate")

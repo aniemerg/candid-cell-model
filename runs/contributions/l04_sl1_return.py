@@ -12,6 +12,7 @@ One site accompanies each SL1 through all states. Release one
 phosphate per CDC14B reset and one CoA per acetyl restored.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions import l04_taf1b as prior, l07_pcaf as writer
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -65,3 +66,14 @@ parts: tuple[Component, ...] = (
     RejoinUBTF(eligible=double, ready=prior.pol.sl1_ready),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, plain, mono, double)}
+
+
+# CDC14B (UniProt O60729, RHEA:10684) supplies the nucleus pool read by ExitReset.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CDC14B", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

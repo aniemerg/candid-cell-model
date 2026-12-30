@@ -35,6 +35,7 @@ represented. No tested behavior is claimed.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
+from runs import expression_sources
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_kmt2a import K4Transfer, kmt2a, me0, me1, me2, sah, sam
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -75,3 +76,14 @@ parts: tuple[Component, ...] = (
       for label, before, after in (("me1", me0, me1), ("me2", me1, me2))),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# AKAP8L (UniProt Q9ULX6) supplies the nucleus pool read by AdaptorDocking.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "AKAP8L", akap8l, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

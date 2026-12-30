@@ -6,6 +6,7 @@ purine module's synthesis and background loss. Compare IMP to XMP
 conversion with ADSS2 use at equal nucleotide inputs.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l04_elob import ElonginExchange, pair
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_fem1a import Recognition, donor
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (
     degradation(adaptor, 0.1 / T, source="Borrow ASB9 free 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# ANKRD9 (UniProt Q96BM1, GO:1990756) supplies the cytosol pool read by ElonginExchange.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ANKRD9", adaptor, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

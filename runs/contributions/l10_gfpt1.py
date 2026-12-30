@@ -25,6 +25,7 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_fbp2 import f6p
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -74,9 +75,19 @@ reaction = HexosamineSupply(
     amidase=gfpt1, transferase=gnpnat1, fructose=f6p, gln=glutamine, glu=glutamate,
     amino=glcn6, acyl=acetyl, coa=coa, product=phosphate, feedback=donor,
 )
+# GFPT2 (UniProt O94808, RHEA:13237) supplies the cytosol pool read by HexosamineSupply.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "GFPT2", gfpt2, 0 * U / T,
+    source='Optional GFPT2 pulse for isoform comparison.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=glcn6).named("glcn6p_access"),
-    synthesis(gfpt2, 0 * U / T, source="Optional GFPT2 pulse for isoform comparison."),
+    *expression_birth.parts,
     degradation(gfpt2, 0.1 / T, source="Assume the same lifetime as GFPT1."),
     *(p for e in (gfpt1, gnpnat1) for p in (
         synthesis(e, 0.1 * U / T, source="Assume 1 U active supply as for PGM3."),
@@ -84,3 +95,4 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {gfpt1: 1 * U, gfpt2: 0 * U, gnpnat1: 1 * U}
+start.update(expression_birth.start)

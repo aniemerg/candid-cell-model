@@ -37,8 +37,9 @@ apo = cell.stock(matrix, "apo_gcsh", U)
 acyl = cell.stock(matrix, "octanoyl_gcsh", U)
 route = HProteinTransfer(enzyme=active, loaded=octanoyl, carrier=free, apo=apo, acyl=acyl)
 # LIPT2 (UniProt A6NK58, RHEA:17665) supplies the matrix pool read by HProteinTransfer.
-# Combine matrix entry and maturation into one effective transit. Assume one available site
-# per mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "LIPT2", active, 0.05 * U / T,

@@ -58,8 +58,10 @@ route = CitrateMarking(writer=active, bare=cs, mono=mono, di=di, tri=tri, donor=
 # across methylation states. Use the CPT2 local mapping of 10 min/T.
 loss = 0.693147 / (95.1215 * 6 * T)
 # CSKMT (UniProt A8MUP2, RHEA:55544) supplies the matrix pool read by CitrateMarking.
-# Import the chain before a separate matrix maturation step. Assume one available site per
-# mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Allow one further maturation
+# delay after cleavage. Assume one available site per mature chain, with any partners
+# permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "CSKMT", active, 0.05 * U / T,

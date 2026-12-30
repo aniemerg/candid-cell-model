@@ -48,8 +48,10 @@ route = LeaderRelease(reader=paired, nuclease=prorp,
                       competitor1=primary, competitor2=rna19,
                       precursor=precursor, leader=leader, trimmed=unmarked)
 # PRORP (UniProt O15091, GO:0004526) supplies the matrix pool read by LeaderRelease.
-# Import the chain before a separate matrix maturation step. Deliver one subunit per chain
-# and leave partner requirements to the existing reaction.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Allow one further maturation
+# delay after cleavage. Deliver one subunit per chain and leave partner requirements to the
+# existing reaction.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "PRORP", prorp, 0.1 * U / T,

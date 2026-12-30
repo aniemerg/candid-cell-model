@@ -71,8 +71,9 @@ joined = cell.stock(matrix, "mtif3_mtif2_gtp_fmet_mrna_55s", U)
 loss = 0.693147 / (47.4435 * 6 * T)
 # MTIF3 (UniProt Q9H2K0, GO:0043024) supplies the matrix pool read by
 # SmallSubunitInitiation.
-# Combine matrix entry and maturation into one effective transit. Assume one available site
-# per mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(

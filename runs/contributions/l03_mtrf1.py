@@ -51,8 +51,9 @@ class NativeTermination(Component):
 
 active = cell.stock(matrix, "active_mtrf1", U)
 # MTRF1 (UniProt O75570, GO:0016149) supplies the matrix pool read by NativeTermination.
-# Combine matrix entry and maturation into one effective transit. Assume one available site
-# per mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "MTRF1", active, 0.1 * U / T,

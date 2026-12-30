@@ -11,6 +11,7 @@ module. One RNA moves to inactive, returning one guide and 68 AMP
 per shortening. Only free CCR4a turns over.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l04_cnot6l as other
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
@@ -39,3 +40,14 @@ parts: tuple[Component, ...] = (
       )),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, complete: 0 * U}
+
+
+# CNOT6 (UniProt Q9ULM6, GO:0003713) supplies the cytosol pool read by CapPartner.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CNOT6", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -5,6 +5,7 @@ ATP cost were already charged when ACC1 formed carboxybiotin.
 Keep mitochondrial C4 esters physically separate.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l05_acaca import active, charged
 from runs.contributions.l09_turnover import Access
@@ -46,3 +47,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.05 / T, source="Borrow 20 T free ACC1 residence."),
 )
 start: dict[Stock, Quantity] = {enzyme: 0 * U, short: 0 * U, extended: 0 * U}
+
+
+# ECHDC1 (UniProt Q9NTX5, RHEA:32131) supplies the cytosol pool read by EsterProofreading.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ECHDC1", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

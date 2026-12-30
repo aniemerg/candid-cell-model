@@ -12,6 +12,7 @@ removes active complexes from H3 writing while making the supplied
 H4R3 cohort available to methylation. Other H4 positions are unchanged.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l04_prmt5 import SmTransfer
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_h3r8 import active
@@ -42,3 +43,14 @@ parts: tuple[Component, ...] = (
       for x, y, name in ((bare, mono, "r3_first"), (mono, symmetric, "r3_second"))),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (adaptor, h4_writer, bare, mono, symmetric)}
+
+
+# COPRS (UniProt Q9NQ92, GO:0042393) supplies the nucleus pool read by CoprsBinding.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "COPRS", adaptor, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

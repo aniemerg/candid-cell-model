@@ -5,6 +5,7 @@ reserved negative response element for l10_nr3c1 bookkeeping, without
 physical DNA contact during cytosolic folding.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l02_lamp2a import hspa8
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -66,3 +67,14 @@ parts: tuple[Component, ...] = (
 # LAMP2A presentation. Count early in HSPA8 and adenylates, late as
 # two HSP90AA1. All client forms retain a receptor-site equivalent.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (client, early, late, helper)}
+
+
+# DNAJC7 (UniProt Q99615, GO:0001671) supplies the cytosol pool read by ReceptorRecycling.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "DNAJC7", helper, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

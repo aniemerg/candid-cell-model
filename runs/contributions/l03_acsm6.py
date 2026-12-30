@@ -5,6 +5,7 @@ Assume an accessible matrix cohort and permissive Mg.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l03_acsm3 as reference
 from runs.contributions.l03_acads import butyryl
 from runs.contributions.l09_turnover import Access
@@ -34,3 +35,16 @@ parts: tuple[Component, ...] = (
 # At fixed C4 compare ACADS transfer to ETF. Any PPi extent in
 # excess of AMP extent corresponds to C4 on occupied enzyme.
 start: dict[Stock, Quantity] = {active: 0 * U, acid: 0 * U, held: 0 * U}
+
+
+# ACSM6 (UniProt Q6P461, RHEA:48340) supplies the matrix pool read by
+# StraightChainActivation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSM6", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

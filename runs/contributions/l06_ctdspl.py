@@ -4,6 +4,7 @@ RB1 with other promoter-bound states. One phosphate was installed
 per chain, so only one returns. No resetting of hyperphosphorylated RB.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l07_e2f import rb1
 from runs.contributions.l10_cdk4 import marked
 from runs.contributions.l10_nak import phosphate_c
@@ -36,3 +37,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Match SCP2 illustrative 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+
+
+# CTDSPL (UniProt O15194, RHEA:20629) supplies the nucleus pool read by RbReturn.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CTDSPL", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

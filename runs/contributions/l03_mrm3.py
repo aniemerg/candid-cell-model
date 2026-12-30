@@ -48,8 +48,9 @@ rna = cell.stock(matrix, "lsu_before_gm1370", U)
 bound = cell.stock(matrix, "mrm3_bound_lsu", U)
 route = LargeSubunitG1370(enzyme=active, rna=rna, bound=bound, donor=sam, spent=sah, ready=immature)
 # MRM3 (UniProt Q9HC36, RHEA:47756) supplies the matrix pool read by LargeSubunitG1370.
-# Combine matrix entry and maturation into one effective transit. Assume one available site
-# per mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per
+# mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "MRM3", active, 0.1 * U / T,

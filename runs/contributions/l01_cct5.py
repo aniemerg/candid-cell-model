@@ -8,6 +8,7 @@ ADP-preloaded subunits, eight ADP equivalents per assembled slot, and
 leave nucleotide exchange and ATP hydrolysis on the existing clients.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l02_folding import cct
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -97,3 +98,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (five, early, core, eight, extended, tcp1, joined, three, six, missing_three, missing_six, ring)}
+
+
+# CCT5 (UniProt P48643, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "CCT5", five, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

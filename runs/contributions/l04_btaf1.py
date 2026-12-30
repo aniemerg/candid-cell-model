@@ -11,6 +11,7 @@ engaged state, one BTAF1 per engaged site. One effective ATP per
 displacement, ignoring futile cycles and buffering water.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_brf2 import brf2, pair
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -56,3 +57,14 @@ parts: tuple[Component, ...] = (
                 brf=brf2, paired=pair, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# BTAF1 (UniProt O14981, GO:0003712) supplies the nucleus pool read by TbpRecovery.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "BTAF1", enzyme, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

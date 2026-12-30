@@ -9,7 +9,8 @@ from runs.contributions.l07_slc41a1 import mg_in
 from runs.contributions.l12_bpnt1 import pap
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AcpMaturation(Component):
@@ -39,10 +40,20 @@ class AcpMaturation(Component):
 
 enzyme = cell.stock(cytosol, "active_aasdhppt", U)
 single = cell.stock(cytosol, "single_holo_fasn_dimer", U)
+# AASDHPPT (UniProt Q9NRN7, RHEA:12068) supplies the cytosol pool read by AcpMaturation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "AASDHPPT", enzyme, 0.05 * U / T,
+    source='Assume balanced supply at 1 U active PPT.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     AcpMaturation(enzyme=enzyme, donor=coa, spent=pap, magnesium=mg_in,
                   bare=apo, single=single, complete=holo),
-    synthesis(enzyme, 0.05 * U / T, source="Assume balanced supply at 1 U active PPT."),
+    *expression_birth.parts,
     degradation(enzyme, 0.05 / T, source="Borrow illustrative FASN 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, single: 0 * U}
+start.update(expression_birth.start)

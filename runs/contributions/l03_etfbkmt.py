@@ -9,6 +9,7 @@ two experiments.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, spend, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l09_turnover import Access
 from runs.contributions import l10_etf as etf
@@ -76,3 +77,14 @@ parts: tuple[Component, ...] = (
 # At fixed octanoyl input compare unit writer vs absence. Total ETF
 # across all four states increases by new ETF assembly. Marked ETF equals SAH here / 6.
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U, radical: 0 * U}
+
+
+# ETFBKMT (UniProt Q8IXQ9, RHEA:54192) supplies the matrix pool read by ETFModification.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "ETFBKMT", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

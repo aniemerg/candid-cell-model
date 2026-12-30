@@ -39,8 +39,9 @@ active = cell.stock(matrix, "active_mrm1", U)
 bare = cell.stock(matrix, "rnr2_before_gm1145", U)
 marked = cell.stock(matrix, "rnr2_gm1145", U)
 # MRM1 (UniProt Q6IN84, RHEA:47776) supplies the matrix pool read by LargeSubunitRiboseMark.
-# Combine matrix entry and maturation into one effective transit. Assume one available site
-# per mature chain, with any partners permissive.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Assume one available site per mature
+# chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
 expression_birth = expression_sources.supply(
     "MRM1", active, 0.05 * U / T,
