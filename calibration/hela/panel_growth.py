@@ -180,3 +180,30 @@ def add(book):
             rival="fixed_6b",
             labels=("Unrestricted", "Earlier growth fit", "Exponential only"),
         )
+
+    g = book.group(
+        GROWTH,
+        "Singh · 4A",
+        "https://doi.org/10.1038/s41388-019-0975-3",
+        "singh/metrics",
+        "singh singh_release",
+    )
+    for key, endpoint, title in (
+        ("singh_ratio", "ratio", "Viable counts relative to 25 mM glucose"),
+        ("singh_fold", "fold", "Viable cell expansion at 72 h"),
+    ):
+        g.pair(
+            key,
+            title,
+            TRANSFER if endpoint == "ratio" else LIMIT,
+            "log₂ fold",
+            "scenario",
+            "constant",
+            "stain",
+            "Trypan blue, 1, 5 and 25 mM glucose. Same growth request with and without nutrient adaptation and PI-calibrated loss. "
+            "The 25 mM comparison assumes a common denominator. Its interpretation as the initial count is uncertain. "
+            "The model misses the 5 versus 25 mM difference. Seeding and medium per well are assumed.",
+            rival="arrest",
+            labels=("Fixed request", "Adaptation + loss", "Adaptation only"),
+            endpoint=endpoint,
+        )

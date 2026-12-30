@@ -251,3 +251,53 @@ def add(book):
             rival="fraction",
             labels=("Fixed response", "Capacity + leak", "Leak only"),
         )
+
+    url = "https://doi.org/10.1093/nar/23.13.2488"
+    for stage, folder, commands in (
+        (TRANSFER, "first", "langgut langgut_release"),
+        (DEVELOPMENT, "clock", "langgut_conditions langgut_release"),
+    ):
+        g = book.group(Q, "Langgut · Fig. 1", url, f"langgut/{folder}_metrics", commands)
+        for o in (21, 7):
+            for endpoint, key, label, unit in (
+                ("q_whole_nM", "base", "Free q", "nM"),
+                ("Q_fraction", "bound", "Modified tRNA", "fraction"),
+            ):
+                clock = folder == "clock"
+                note = (
+                    "Dose on day 2 or 4, with a shared day-2 feed. Corrected chronology after opening the data. "
+                    if clock
+                    else "Frozen comparison. Both arms modeled at the same age. The older medium arm misses two days of growth. "
+                )
+                note += (
+                    "Protein-free extracts compared with free q per whole-cell volume. Recovery and effective volume unknown. "
+                    if key == "base"
+                    else "Guanine acceptance converted to bulk Q occupancy. Assumes equal response per unmodified molecule. "
+                )
+                note += (
+                    "The 7% O₂ arm has no explicit serum response."
+                    if o == 7
+                    else "Each arm has a different feeding schedule."
+                )
+                g.pair(
+                    f"s3_{folder}_{key}_{o}",
+                    f"{label} at {o}% O₂ · "
+                    + ("corrected clock" if clock else "original forecast"),
+                    stage if o == 21 or clock else LIMIT,
+                    unit,
+                    "scenario",
+                    "reference",
+                    "late",
+                    note,
+                    rival="pulse" if clock else "instant",
+                    labels=(
+                        "Reference",
+                        "Late preparation",
+                        "Short pulse"
+                        if clock
+                        else ("Extracellular level" if key == "base" else "All modified"),
+                    ),
+                    oxygen=o,
+                    arm="all",
+                    endpoint=endpoint,
+                )
