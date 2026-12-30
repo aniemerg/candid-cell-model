@@ -20,6 +20,7 @@ from .residues import MOLECULES_PER_FMOL, members
 # across every selected path. Marginal alternatives below are scenarios.
 GROUP = {
     **{i: "LAT1" for i in routes.LAT.values()},
+    **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
     **{abs(i): "LAT3" for i in routes.FACILITATED.values()},
     5084: "LAT3", 4931: "xCT", 5068: "CAT", 5071: "CAT",

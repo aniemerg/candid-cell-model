@@ -12,10 +12,21 @@ intermediates internal to a path are assumed to be at steady state.
 # doi:10.1016/j.cell.2008.11.044. Alternatives are selected from the
 # reconstruction, not evidence that each is a large HeLa uptake route.
 LAT = dict(M=5488, W=5489, F=5490, Y=5491, L=5493, V=5496, I=5499)
+# Additional signed alternatives in the reconstruction. Assigning net
+# alanine, asparagine or proline exchange to this carrier in HeLa is
+# uncertain. Restrict these weaker countersubstrates to a sensitivity.
+# Asn exchange in other cancer cells: doi:10.1038/ncomms11457.
+# LAT1 vs LAT2 specificity: doi:10.1152/ajpcell.2001.281.4.C1077.
+COUNTERS = {
+    "A": dict(M=5475, W=5476, F=5477, Y=5478, L=5480, V=5483, I=5486),
+    "N": dict(M=5518, W=5528, F=5537, Y=5545, L=5558, V=5568, I=5571),
+    "P": dict(M=-5517, W=5527, F=-5536, Y=5544, L=-5557, V=5564, I=-5567),
+}
 SNAT = dict(A=5305, N=5311, F=5319, G=5320, P=5322, M=5324, T=5326, H=5333, S=6375)
 FACILITATED = dict(Y=-5074, W=-5080, F=-5082, L=-5085, V=-5089, I=-5092)
 AMINO = {
     **{f"LAT_{k}": (v,) for k, v in LAT.items()},
+    **{f"LAT{a}_{k}": (v,) for a, choices in COUNTERS.items() for k, v in choices.items()},
     **{f"SNAT_{k}": (v,) for k, v in SNAT.items()},
     **{f"LAT3_{k}": (v,) for k, v in FACILITATED.items()},
     "CAT_R": (5068,),

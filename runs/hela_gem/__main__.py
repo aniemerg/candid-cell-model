@@ -31,6 +31,8 @@ def main():
     parser.add_argument("--formate-share", type=float)
     parser.add_argument("--nucleotide-activity", type=float, help="RPIA catalytic fraction")
     parser.add_argument("--membrane-activity", type=float, help="choline kinase catalytic fraction")
+    parser.add_argument("--additional-donors", action="store_true", default=None,
+                        help="allow exploratory alanine, asparagine and proline exchange")
     parser.add_argument("--selection", choices=("economy", "spare_gln"))
     parser.add_argument("--lat-activity", type=float)
     parser.add_argument("--pool-source", choices=("low", "s3"))
@@ -47,7 +49,8 @@ def main():
                        help="e.g. --set L=0 --set CySS=0.2 --set Cho=0.0286")
     v = parser.parse_args()
     fields = ("recycling", "selection", "lat_activity", "pool_source", "kinetics",
-              "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity")
+              "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity",
+              "additional_donors")
     config = {k: getattr(v, k) for k in fields if getattr(v, k) is not None}
     options = dict(interval=v.interval, rtol=v.rtol, ranges=not v.no_ranges)
     well = dict(cells=v.cells if v.cells is not None else 50000.,

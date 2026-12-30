@@ -60,6 +60,9 @@ class Policy:
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
+    # Human-GEM lists more LAT counter-substrates than are established
+    # in the modeled HeLa preparation. Turn them on only as a sensitivity.
+    additional_donors: bool = False
     selection: str = "economy"
     kinetics: str = "mixed"
     dry_pg: float = DRY_PG

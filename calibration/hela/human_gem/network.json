@@ -2235,6 +2235,97 @@
       "symbols": "SLC38A2 or SLC38A4",
       "ub": 1000.0
     },
+    "MAR05475": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05476": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05477": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05478": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05480": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and leucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02360c": 1.0,
+        "MAM02360e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05483": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05486": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and isoleucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02184c": 1.0,
+        "MAM02184e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
     "MAR05488": {
       "gpr": "ENSG00000103257 and ENSG00000168003",
       "lb": -1000.0,
@@ -2320,6 +2411,188 @@
       "stoich": {
         "MAM01975c": -1.0,
         "MAM01975e": 1.0,
+        "MAM02184c": 1.0,
+        "MAM02184e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05517": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of methionine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02471c": -1.0,
+        "MAM02471e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05518": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05527": {
+      "gpr": "(ENSG00000103257 and ENSG00000168003) or ENSG00000165029",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "(SLC7A5 and SLC3A2) or ABCA1",
+      "ub": 1000.0
+    },
+    "MAR05528": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05536": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of phenylalanine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02724c": -1.0,
+        "MAM02724e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05537": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05544": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05545": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05557": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of leucine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02360c": -1.0,
+        "MAM02360e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05558": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and leucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02360c": 1.0,
+        "MAM02360e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05564": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05567": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of isoleucine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02184c": -1.0,
+        "MAM02184e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05568": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05571": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and isoleucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
         "MAM02184c": 1.0,
         "MAM02184e": -1.0
       },
