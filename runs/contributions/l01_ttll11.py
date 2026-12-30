@@ -16,7 +16,8 @@ from runs.contributions.l12_ccp1 import delta
 from runs.contributions.l12_vash2 import trimmed
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TTLL11(Component):
@@ -38,10 +39,20 @@ class TTLL11(Component):
 
 
 active = cell.stock(cytosol, "active_ttll11", U)
+# TTLL11 (UniProt Q8NHH1, RHEA:60144) supplies the cytosol pool read by TTLL11.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "TTLL11", active, 0.05 * U / T,
+    source='Assume maintenance of 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     TTLL11(enzyme=active, short=delta, detyr=trimmed, glu=glutamate,
            atp=atp_c, adp=adp_c, pi=phosphate_c),
-    synthesis(active, 0.05 * U / T, source="Assume maintenance of 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow TTLL6 illustrative 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

@@ -8,7 +8,8 @@ from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AsnCharging(Component):
@@ -35,9 +36,19 @@ class AsnCharging(Component):
 active = cell.stock(cytosol, "active_nars1", U)
 free = cell.stock(cytosol, "free_trna_asn", U)
 charged = cell.stock(cytosol, "charged_trna_asn", U)
+# NARS1 (UniProt O43776, RHEA:11180) supplies the cytosol pool read by AsnCharging.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NARS1", active, 0.025 * U / T,
+    source='Borrow WARS1 supply for 0.5 U active sites.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     AsnCharging(enzyme=active, amino=asn, free=free, charged=charged, atp=atp_c, amp=amp, ppi=ppi),
-    synthesis(active, 0.025 * U / T, source="Borrow WARS1 supply for 0.5 U active sites."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow WARS1 illustrative 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, free: 1 * U, charged: 0 * U}
+start.update(expression_birth.start)

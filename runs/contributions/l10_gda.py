@@ -14,7 +14,8 @@ from runs.contributions.l06_queuine import guanine
 from runs.contributions.l12_upb1 import ammonium
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GuanineDeamination(Component):
@@ -38,9 +39,19 @@ class GuanineDeamination(Component):
 active = cell.stock(cytosol, "active_gda", U)
 xanthine = cell.stock(cytosol, "xanthine", U)
 reaction = GuanineDeamination(enzyme=active, base=guanine, product=xanthine, nitrogen=ammonium)
+# GDA (UniProt Q9Y2T3, RHEA:14665) supplies the cytosol pool read by GuanineDeamination.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GDA", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, xanthine: 0 * U}
+start.update(expression_birth.start)

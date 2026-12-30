@@ -16,7 +16,8 @@ from runs.contributions.l10_agl import g6p
 from runs.contributions.l12_mpi import one, six
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class HexoseCompetition(Component):
@@ -42,9 +43,20 @@ class HexoseCompetition(Component):
 
 active = cell.stock(cytosol, "active_pmm1", U)
 shift = HexoseCompetition(enzyme=active, m1=one, m6=six, g1=g1p, g6=g6p)
+# PMM1 (UniProt Q92871, RHEA:11140) supplies the cytosol pool read by HexoseCompetition.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "PMM1", active, 0 * U / T,
+    source='Optional primed PMM1 cohort in the basal comparison.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     shift, Access(pool=g1p).named("glucose_1p_access"),
-    synthesis(active, 0 * U / T, source="Optional primed PMM1 cohort in the basal comparison."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow PMM2 mean active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

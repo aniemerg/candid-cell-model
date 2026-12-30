@@ -8,6 +8,7 @@ from runs.contributions import l05_processome as ss
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
+from runs import expression_sources
 from runs.protein_turnover import synthesis, degradation
 
 
@@ -60,12 +61,23 @@ active = cell.stock(nucleus, "active_dhx37", U)
 bound = cell.stock(nucleus, "dhx37_post_a1_u3", U)
 utp14a = cell.stock(nucleus, "available_utp14a", U)
 primed = cell.stock(nucleus, "utp14a_dhx37_post_a1_u3", U)
+# DHX37 (UniProt Q8IY37, RHEA:13065) supplies the nucleus pool read by U3Release.
+# Fold the cytosolic chain before nuclear entry. Assume one available site per mature chain,
+# with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "DHX37", active, 0 * U / T,
+    source='Optional DHX37 pulse as basal release is lumped.',
+    route="nuclear_folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     U3Release(adaptor=utp14a, primed=primed, free=active, substrate=ss.post, occupied=bound, sets=ss.available, small=ss.immature,
               large=ss.remainder, atp=atp_c, adp=adp_c, pi=phosphate_c),
     synthesis(utp14a, 0.025 * U / T, source="Balance processome-scale nuclear supply at 0.25 U."),
     degradation(utp14a, 0.1 / T, source="Borrow DHX37 loss. Hepatocyte hours lack T mapping."),
-    synthesis(active, 0 * U / T, source="Optional DHX37 pulse as basal release is lumped."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Assume 10 T free residence and protected bound enzyme."),
 )
 start: dict[Stock, Quantity] = {utp14a: 0.25 * U, primed: 0 * U, active: 0 * U, bound: 0 * U}
+start.update(expression_birth.start)

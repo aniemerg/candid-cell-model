@@ -17,7 +17,8 @@ from runs.contributions.l10_nmnat1 import namn
 from runs.contributions.l12_nampt import prpp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NicotinateSalvage(Component):
@@ -51,9 +52,19 @@ reaction = NicotinateSalvage(
     enzyme=active, acid=nicotinate, ribose=prpp, product=namn,
     atp=atp_c, adp=adp_c, pi=phosphate_c, ppi=ppi,
 )
+# NAPRT (UniProt Q6XQN6, RHEA:36163) supplies the cytosol pool read by NicotinateSalvage.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NAPRT", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, nicotinate: 0 * U}
+start.update(expression_birth.start)

@@ -12,7 +12,8 @@ from runs.contributions.l09_uck1 import uridine
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class OrderedUridineExchange(Component):
@@ -58,10 +59,21 @@ class OrderedUridineExchange(Component):
 active = cell.stock(cytosol, "active_upp1", U)
 route = OrderedUridineExchange(enzyme=active, substrate=uridine, pi=phosphate_c,
                                 base=uracil, sugar=ribose, deoxy=durd, deoxy_p=deoxyribose)
+# UPP1 (UniProt Q16831, RHEA:24388) supplies the cytosol pool read by
+# OrderedUridineExchange.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "UPP1", active, 0.05 * U / T,
+    source='Assume balanced supply at 1 U.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
     Access(pool=durd).named("cytosolic_deoxyuridine_access"),
-    synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow UPP2 illustrative 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

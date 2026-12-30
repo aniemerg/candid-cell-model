@@ -13,6 +13,7 @@ from runs.contributions.l07_sl1 import pre_rrna
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nop58 import nop58
 from runs.nuclear_inventory import cell, nucleus
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -78,6 +79,16 @@ u3 = cell.stock(nucleus, "nop56_fbl_u3_particle", U)
 partial = cell.stock(nucleus, "ssu_sets_lacking_nol11_fbl", U)
 primed = cell.stock(nucleus, "nol11_ssu_sets_lacking_fbl", U)
 free = cell.stock(nucleus, "free_nol11", U)
+# NOL11 (UniProt Q9H8H0, GO:0034455) supplies the nucleus pool read by Nol11Assembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "NOL11", free, 0 * U / T,
+    source='Optional input for partial sets only.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Nop56Guide(scaffold=nop56, enzyme=active, particle=u3, precursor=precursor, partner=nop58, core=core),
     Access(pool=u3).named("nop56_u3_access"),
@@ -88,8 +99,9 @@ parts: tuple[Component, ...] = (
                   precursor=pre_rrna, ready=captured),
     Access(pool=free).named("nol11_access"),
     Access(pool=active).named("nucleolar_fbl_access"),
-    synthesis(free, 0 * U / T, source="Optional input for partial sets only."),
+    *expression_birth.parts,
     degradation(free, 0.1 / T, source="Borrow the 10 T free FBL lifetime."),
 )
 start: dict[Stock, Quantity] = {partial: 0 * U, primed: 0 * U, free: 0 * U}
 start.update({precursor: 0 * U, core: 0 * U, nop56: 0 * U, u3: 0 * U})
+start.update(expression_birth.start)

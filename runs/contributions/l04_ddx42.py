@@ -21,7 +21,8 @@ from runs.contributions.l04_u2af import free_u2
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class U2Maturation(Component):
@@ -63,11 +64,21 @@ core = cell.stock(nucleus, "additional_u2_core", U)
 assembled = cell.stock(nucleus, "ddx42_u2_intermediate", U)
 route = U2Maturation(helicase=active, sf3b=sf3b, bound=bound, core=core, assembled=assembled,
                      successor=ddx46, ready=free_u2, atp=atp_c, adp=adp_c, pi=phosphate_c).named("ddx42_u2maturation")
+# DDX42 (UniProt Q86XP3, RHEA:13065) supplies the nucleus pool read by U2Maturation.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DDX42", active, 0.1 * U / T,
+    source='Effective active DDX42 supply and nuclear entry.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.1 * U / T, source="Effective active DDX42 supply and nuclear entry."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow DDX46 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, sf3b: 0 * U, bound: 0 * U, core: 0 * U, assembled: 0 * U,
 }
+start.update(expression_birth.start)

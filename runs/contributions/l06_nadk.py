@@ -9,7 +9,8 @@ from runs.contributions.l06_ldh4 import nad
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CytosolicNadKinase(Component):
@@ -34,9 +35,19 @@ class CytosolicNadKinase(Component):
 
 
 active = cell.stock(cytosol, "active_nadk", U)
+# NADK (UniProt O95544, RHEA:18629) supplies the cytosol pool read by CytosolicNadKinase.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NADK", active, 0.005 * U / T,
+    source='Assume 0.1 U steady active sites.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     CytosolicNadKinase(kinase=active, substrate=nad, product=nadp, donor=atp_c, spent=adp_c),
-    synthesis(active, 0.005 * U / T, source="Assume 0.1 U steady active sites."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Illustrative 20 T mean active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0.1 * U}
+start.update(expression_birth.start)

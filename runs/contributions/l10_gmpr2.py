@@ -6,7 +6,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l01_gmpr import gmp, imp, ammonium, nadph, nadp, gtp, xmp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GmprTwo(Component):
@@ -47,9 +48,20 @@ class GmprTwo(Component):
 active = cell.stock(cytosol, "active_gmpr2", U)
 route = GmprTwo(sites=active, substrate=gmp, product=imp, donor=nadph, oxidized=nadp,
                 nitrogen=ammonium, activator=gtp, inhibitor=xmp)
+# GMPR2 (UniProt Q9P2T1, RHEA:17185) supplies the cytosol pool read by GmprTwo.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "GMPR2", active, 0 * U / T,
+    source='Optional GMPR2 cohort, no expression ratio inferred.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional GMPR2 cohort, no expression ratio inferred."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow illustrative GMPR1 mean lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

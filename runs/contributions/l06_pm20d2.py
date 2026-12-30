@@ -7,7 +7,8 @@ from runs.contributions import l11_carns1 as c
 from runs.contributions.l05_kars1 import lys_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class DipeptideRepair(Component):
@@ -41,10 +42,20 @@ class DipeptideRepair(Component):
 
 active = cell.stock(cytosol, "active_pm20d2", U)
 peptide = cell.stock(cytosol, "beta_alanyl_lysine", U)
+# PM20D2 (UniProt Q8IYS1, RHEA:59608) supplies the cytosol pool read by DipeptideRepair.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PM20D2", active, 0.1 * U / T,
+    source='Assume one active unit like CARNS1.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     DipeptideRepair(ligase=c.enzyme, hydrolase=active, beta=c.beta, gaba=c.inside, lysine=lys_c,
                     peptide=peptide, atp=c.atp_c, adp=c.adp_c, pi=c.phosphate_c),
-    synthesis(active, 0.1 * U / T, source="Assume one active unit like CARNS1."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Match CARNS1 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, peptide: 0 * U}
+start.update(expression_birth.start)

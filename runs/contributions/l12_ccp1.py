@@ -15,7 +15,8 @@ from runs.contributions.l12_ttll6 import extended
 from runs.contributions.l12_vash2 import trimmed
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CCP1(Component):
@@ -48,10 +49,21 @@ class CCP1(Component):
 active = cell.stock(cytosol, "active_agtpbp1", U)
 delta = cell.stock(cytosol, "nascent_lattice_delta2_dimers", U)
 soluble = cell.stock(cytosol, "soluble_delta2_dimers", U)
+# AGTPBP1 (UniProt Q9UPW5, RHEA:60004) supplies the cytosol pool read by CCP1.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "AGTPBP1", active, 0 * U / T,
+    source='Optional active CCP1 pulse alongside AGBL3.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     CCP1(enzyme=active, mono=marked, di=extended, tri=tri, tetra=tetra,
          detyr=trimmed, delta=delta, soluble=soluble, glu=glutamate),
-    synthesis(active, 0 * U / T, source="Optional active CCP1 pulse alongside AGBL3."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CCP5 illustrative 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, delta: 0 * U, soluble: 0 * U}
+start.update(expression_birth.start)

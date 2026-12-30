@@ -27,7 +27,8 @@ from runs.contributions.l06_tpk1 import utp
 from runs.contributions.l10_glycogen import udp_glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GlucoseUridylation(Component):
@@ -64,10 +65,20 @@ reaction = GlucoseUridylation(
     enzyme=active, sugar=g1p, nucleotide=utp, product=udp_glucose, diphosphate=ppi,
     alternative=gal1p, galactosyl=udp_galactose,
 )
+# UGP2 (UniProt Q16851, RHEA:19889) supplies the cytosol pool read by GlucoseUridylation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "UGP2", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
     Access(pool=gal1p).named("galactose_1_phosphate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start.update(expression_birth.start)

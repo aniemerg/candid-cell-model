@@ -18,7 +18,8 @@ from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l11_carns1 import carnosine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CarnosineMethylation(Component):
@@ -40,9 +41,20 @@ class CarnosineMethylation(Component):
 
 enzyme = cell.stock(cytosol, "active_carnmt1", U)
 anserine = cell.stock(cytosol, "anserine", U)
+# CARNMT1 (UniProt Q8N4J0, RHEA:14205) supplies the cytosol pool read by
+# CarnosineMethylation.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "CARNMT1", enzyme, 0.1 * U / T,
+    source='Assume replacement of 1 U cytosolic enzyme in 10 T.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
-    synthesis(enzyme, 0.1 * U / T, source="Assume replacement of 1 U cytosolic enzyme in 10 T."),
+    *expression_birth.parts,
     degradation(enzyme, 0.1 / T, source="Assume 10 T mean active lifetime."),
     CarnosineMethylation(enzyme=enzyme, peptide=carnosine, donor=sam, product=anserine, spent=sah),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, anserine: 0 * U}
+start.update(expression_birth.start)

@@ -10,7 +10,8 @@ from runs.contributions.l03_bbox1 import acyl_c
 from runs.contributions.l05_pnpla2 import palmitate
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LongAcylHydrolysis(Component):
@@ -33,11 +34,22 @@ class LongAcylHydrolysis(Component):
 
 active = cell.stock(cytosol, "active_acot7", U)
 route = LongAcylHydrolysis(enzyme=active, ester=acyl_c, acid=palmitate, free=coa)
+# ACOT7 (UniProt O00154, RHEA:67680) supplies the cytosol pool read by LongAcylHydrolysis.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "ACOT7", active, 0 * U / T,
+    source='Optional cytosolic enzyme pulse.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0 * U / T, source="Optional cytosolic enzyme pulse."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Assume 20 T lifetime relative to 1 T turnover."),
 )
 # Compare CPT1 delivery at equal C16 input. Each hydrolysis recovers
 # one CoA. Repeated activation costs another ATP to AMP plus PPi.
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

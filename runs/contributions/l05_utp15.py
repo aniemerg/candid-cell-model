@@ -14,7 +14,8 @@ from runs.contributions.l06_rps7 import StructuralCapture
 from runs.contributions.l06_wdr75 import incomplete
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Utp15Capture(StructuralCapture):
@@ -23,10 +24,21 @@ class Utp15Capture(StructuralCapture):
 
 free = cell.stock(nucleus, "free_utp15", U)
 early = cell.stock(nucleus, "ssu_sets_lacking_utp15_wdr75", U)
+# UTP15 (UniProt Q8TED0, GO:0032040) supplies the nucleus pool read by Utp15Capture.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "UTP15", free, 0 * U / T,
+    source='Optional nuclear UTP15 delivery.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Utp15Capture(free=free, precursor=early, product=incomplete),
     Access(pool=free).named("utp15_access"),
-    synthesis(free, 0 * U / T, source="Optional nuclear UTP15 delivery."),
+    *expression_birth.parts,
     degradation(free, 0.1 / T, source="Assume 10 T free lifetime like UTP14A."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, early: 0 * U}
+start.update(expression_birth.start)

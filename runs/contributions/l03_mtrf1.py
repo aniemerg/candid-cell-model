@@ -12,7 +12,8 @@ from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NativeTermination(Component):
@@ -49,9 +50,18 @@ class NativeTermination(Component):
 
 
 active = cell.stock(matrix, "active_mtrf1", U)
+# MTRF1 (UniProt O75570, GO:0016149) supplies the matrix pool read by NativeTermination.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "MTRF1", active, 0.1 * U / T,
+    source='Assume unit mature matrix release factor.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Access(pool=active).named("mtrf1_access"),
-    synthesis(active, 0.1 * U / T, source="Assume unit mature matrix release factor."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow MTRF1L free lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
@@ -65,3 +75,4 @@ for name, chain, message in (("co1", mt.protein, mt.co1), ("nd6", nd.nd6, nd.fre
     start.update({s: 0 * U for s in inputs.values()})
 # At fixed CO1 terminal input vary ND6. Compare COX4I1 incorporation.
 # Each released chain corresponds to one post particle or split event.
+start.update(expression_birth.start)

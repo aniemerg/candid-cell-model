@@ -22,7 +22,8 @@ from runs.contributions.l10_nt5c_dc import dump, dtmp, dcmp, dgmp, damp
 from runs.contributions.l12_impdh1 import imp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class InosineTriphosphatase(Component):
@@ -81,11 +82,21 @@ ditp = cell.stock(cytosol, "ditp", U)
 dimp = cell.stock(cytosol, "dimp", U)
 reaction = InosineTriphosphatase(enzyme=active, substrate=itp, product=imp, released=ppi,
                                 deoxy=ditp, mono=dimp)
+# ITPA (UniProt Q9BY32, RHEA:29399) supplies the cytosol pool read by InosineTriphosphatase.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ITPA", active, 0.1 * U / T,
+    source='Assume balanced maturation at 1 U active enzyme.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
     DeoxyinosinateRelease(sites=nt5c, uracil=dump, thymine=dtmp, cytosine=dcmp,
                           guanine=dgmp, adenine=damp, source_pool=dimp, nucleoside=di, pi=phosphate_c),
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, itp: 0 * U, ditp: 0 * U, dimp: 0 * U}
+start.update(expression_birth.start)

@@ -8,7 +8,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions.l04_wbscr22 import waiting
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class EarlyDimethylation(Component):
@@ -50,7 +51,16 @@ bound = cell.stock(nucleus, "dimt1_bound_pre40s", U)
 marked = cell.stock(nucleus, "dimt1_bound_dimethylated_pre40s", U)
 processing = EarlyDimethylation(free=active, precursor=precursor, bound=bound, marked=marked,
                                 delivered=waiting, donor=sam, spent=sah)
-supply = synthesis(active, 0.1 * U / T, source="Assume 1 U idle steady state.")
+# DIMT1 (UniProt Q9UNQ2, GO:0032040) supplies the nucleus pool read by EarlyDimethylation.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DIMT1", active, 0.1 * U / T,
+    source='Assume 1 U idle steady state.',
+    route="nuclear", existing_message=True,
+)
 loss = degradation(active, 0.1 / T, source="Borrow 10 T free lifetime from WBSCR22.")
-parts: tuple[Component, ...] = (processing, supply, loss)
+parts: tuple[Component, ...] = (processing, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, bound: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

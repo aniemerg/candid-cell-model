@@ -9,7 +9,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_bpnt1 import ip2, ip
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class InositolOnePhosphatase(Component):
@@ -35,9 +36,20 @@ class InositolOnePhosphatase(Component):
 
 active = cell.stock(cytosol, "active_inpp1", U)
 route = InositolOnePhosphatase(enzyme=active, bis=ip2, mono=ip, pi=phosphate_c)
+# INPP1 (UniProt P49441, RHEA:15553) supplies the cytosol pool read by
+# InositolOnePhosphatase.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "INPP1", active, 0.1 * U / T,
+    source='Assume balanced supply at 1 U.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=ip2).named("inositol_14_bisphosphate_access"),
-    synthesis(active, 0.1 * U / T, source="Assume balanced supply at 1 U."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow illustrative IMPA1 lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

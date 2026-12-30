@@ -27,7 +27,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs import accessibility as pol
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CapPreparation(Component):
@@ -90,9 +91,19 @@ triphosphate = cell.stock(nucleus, "triphosphate_first_a_rna", U)
 diphosphate = cell.stock(nucleus, "diphosphate_first_a_rna", U)
 route = CapPreparation(enzyme=active, paused=pol.paused, initial=initial, triphosphate=triphosphate, diphosphate=diphosphate,
                        charged=charged, held_cap=held_cap, guanylated=precursor, donor=gtp, pi=phosphate_c, ppi=ppi)
+# RNGTT (UniProt O60942, RHEA:67004) supplies the nucleus pool read by CapPreparation.
+# Fold the cytosolic chain before nuclear entry. Assume one available site per mature chain,
+# with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "RNGTT", active, 0.1 * U / T,
+    source='Effective production and entry of active nuclear RNGTT.',
+    route="nuclear_folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route, Access(pool=active).named("rngtt_access"),
-    synthesis(active, 0.1 * U / T, source="Effective production and entry of active nuclear RNGTT."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow RNMT 10 T mean lifetime."),
 )
 start: dict[Stock, Quantity] = {charged: 0 * U, held_cap: 0 * U, initial: 0 * U, active: 1 * U, triphosphate: 0 * U, diphosphate: 0 * U}
+start.update(expression_birth.start)

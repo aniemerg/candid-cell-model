@@ -12,7 +12,8 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs.contributions.l06_ca1 import bicarbonate, gas
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 class CytosolicHydration(Component):
     source = "CA7 PMID 15686895 and CA13 PMID 18618712. Shared CA1 buffered 10:1 ratio, assumed 1 mM per U and 1/T ceiling."
     enzyme: Stock = reads_amount(U)
@@ -28,9 +29,20 @@ class CytosolicHydration(Component):
 
 
 active = cell.stock(cytosol, "active_ca7", U)
+# CA7 (UniProt P43166, RHEA:10748) supplies the cytosol pool read by CytosolicHydration.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "CA7", active, 0 * U / T,
+    source='P43166 PMID 15686895. Optional neuronal CA7 input.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     CytosolicHydration(enzyme=active, carbon=gas, base=bicarbonate, km=11 * U).named("ca7_hydration"),
-    synthesis(active, 0 * U / T, source="P43166 PMID 15686895. Optional neuronal CA7 input."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow CA1 effective lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

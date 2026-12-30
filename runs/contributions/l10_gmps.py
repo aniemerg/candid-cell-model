@@ -14,7 +14,8 @@ from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l12_impdh1 import xmp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class XmpAmination(Component):
@@ -62,10 +63,20 @@ class XmpAmination(Component):
 active = cell.stock(cytosol, "active_gmps", U)
 route = XmpAmination(enzyme=active, acceptor=xmp, donor=glutamine, product=gmp,
                      acid=glutamate, atp=atp_c, amp=amp, ppi=ppi, ammonia=ammonium)
+# GMPS (UniProt P49915, RHEA:11680) supplies the cytosol pool read by XmpAmination.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GMPS", active, 0.05 * U / T,
+    source='Assume balanced supply at 1 U.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
     Access(pool=xmp).named("gmps_xmp_access"),
-    synthesis(active, 0.05 * U / T, source="Assume balanced supply at 1 U."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow illustrative 20 T GMPR1 lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

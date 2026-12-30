@@ -16,7 +16,8 @@ from runs.contributions.l10_rimkla import inside
 from runs.contributions.l12_aspa import naa
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GlutamateLigation(Component):
@@ -51,10 +52,21 @@ class GlutamateLigation(Component):
 
 active = cell.stock(cytosol, "active_rimklb", U)
 bcg = cell.stock(cytosol, "beta_citrylglutamate", U)
+# RIMKLB (UniProt Q9ULI2, RHEA:40043) supplies the cytosol pool read by GlutamateLigation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "RIMKLB", active, 0 * U / T,
+    source='Optional neural RIMKLB cohort.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     GlutamateLigation(enzyme=active, citrate=citrate_c, naa=naa, glu=glutamate,
                       atp=atp_c, adp=adp_c, pi=phosphate_c, bcg=bcg, naag=inside),
-    synthesis(active, 0 * U / T, source="Optional neural RIMKLB cohort."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow RIMKLA mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, bcg: 0 * U}
+start.update(expression_birth.start)

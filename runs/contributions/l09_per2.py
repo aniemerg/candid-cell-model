@@ -17,7 +17,8 @@ from runs.contributions.l09_turnover import Access, Process, free
 from runs.contributions.l09_uba1 import enzyme, loaded, charged
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class E2Exchange(Component):
@@ -87,12 +88,21 @@ chain = tuple(cell.stock(cytosol, f"scf_btrc_per2_ub_{i}", U) for i in range(1, 
 tagged = cell.stock(cytosol, "tagged_phospho_per2", U)
 occupied = cell.stock(cytosol, "proteasome_per2", U)
 products = cell.stock(cytosol, "per2_peptide_equivalents", U)
+# UBE2R2 (UniProt Q712K3, GO:0004842) supplies the cytosol pool read by E2Exchange.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "UBE2R2", idle, 0.025 * U / T,
+    source='Assume supply equal to cytosolic UBE2D.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     E2Exchange(donor=loaded, acceptor=idle, released=enzyme, loaded=ready),
     Access(pool=loaded).named("uba1_thioester_access"),
     Access(pool=idle).named("ube2r2_access"),
     Access(pool=ready).named("charged_ube2r2_access"),
-    synthesis(idle, 0.025 * U / T, source="Assume supply equal to cytosolic UBE2D."),
+    *expression_birth.parts,
     degradation(idle, 0.1 / T, source="Borrow 10 T free E2 lifetime."),
     Per2Recognition(ligase=active, client=client, bound=bound, donor=charged,
                     discharged=e2, primed=chain[0]),
@@ -109,3 +119,4 @@ start: dict[Stock, Quantity] = {
     idle: 0.25 * U, ready: 0 * U, client: 0 * U, bound: 0 * U,
     tagged: 0 * U, occupied: 0 * U, products: 0 * U, **{s: 0 * U for s in chain},
 }
+start.update(expression_birth.start)

@@ -23,6 +23,7 @@ from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l11_lat2 import leucine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
+from runs import expression_sources
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -70,14 +71,24 @@ ligation = ActivatedLigation(enzyme=rtcb.active, loaded=loaded, pairs=pairs, joi
                              exported=empty, spent=rtcb.gmp).named("leu_rtcb")
 charging = LeucineCharging(ligase=lars, free=leucine, empty=empty, charged=charged,
                            atp=atp_c, released=amp, phosphate=ppi)
+# LARS1 (UniProt Q9P2J5, RHEA:11688) supplies the cytosol pool read by LeucineCharging.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "LARS1", lars, 0.025 * U / T,
+    source='Borrow EPRS1 steady supply for 0.5 U.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     processing, ligation, charging,
     synthesis(active, 0.1 * U / T, source="Assume steady nuclear supply at 1 U."),
     degradation(active, 0.1 / T, source="Borrow TSEN 10 T lifetime."),
-    synthesis(lars, 0.025 * U / T, source="Borrow EPRS1 steady supply for 0.5 U."),
+    *expression_birth.parts,
     degradation(lars, 0.05 / T, source="Borrow EPRS1 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, bare: 0 * U, c34: 0 * U, both: 0 * U, pairs: 0 * U,
     intron: 0 * U, joined: 0 * U, lars: 0.5 * U, empty: 0 * U, charged: 0 * U,
 }
+start.update(expression_birth.start)

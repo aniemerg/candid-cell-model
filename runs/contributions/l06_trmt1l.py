@@ -8,7 +8,8 @@ from runs.contributions.l05_dtd1 import free
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l07_rtcb import joined, reaction
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TyrDimethylation(Component):
@@ -39,7 +40,17 @@ active = cell.stock(nucleus, "active_trmt1l", U)
 marked = cell.stock(nucleus, "tyr_trna_dimethyl_g27", U)
 processing = TyrDimethylation(enzyme=active, unmarked=joined, marked=marked,
                               exported=free, donor=sam, spent=sah)
-supply = synthesis(active, 0 * U / T, source="Optional nuclear TRMT1L cohort.")
+# TRMT1L (UniProt Q7Z2T5, RHEA:83895) supplies the nucleus pool read by TyrDimethylation.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "TRMT1L", active, 0 * U / T,
+    source='Optional nuclear TRMT1L cohort.',
+    route="nuclear", existing_message=True,
+)
 loss = degradation(active, 0.1 / T, source="Borrow RTCB 10 T mean lifetime.")
-parts: tuple[Component, ...] = (processing, supply, loss)
+parts: tuple[Component, ...] = (processing, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

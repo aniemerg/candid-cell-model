@@ -18,7 +18,8 @@ from runs.contributions.l04_dus1l import initial
 from runs.contributions.l06_trmt1l import marked
 from runs.contributions.l07_kmt2a import sam
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class TyrU20Transfer(Component):
@@ -46,7 +47,16 @@ active = cell.stock(nucleus, "active_dtwd1", U)
 product = cell.stock(nucleus, "tyr_trna_dimethyl_g27_acp3u20", U)
 route = TyrU20Transfer(enzyme=active, substrate=marked, product=product, donor=sam,
                       released=mta, cytosolic=initial)
-supply = synthesis(active, 0.1 * U / T, source="Match nuclear DTWD2 steady supply at 1 U.")
+# DTWD1 (UniProt Q8N5C7, RHEA:62432) supplies the nucleus pool read by TyrU20Transfer.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DTWD1", active, 0.1 * U / T,
+    source='Match nuclear DTWD2 steady supply at 1 U.',
+    route="nuclear", existing_message=True,
+)
 loss = degradation(active, 0.1 / T, source="Borrow DTWD2 mean lifetime of 10 T.")
-parts: tuple[Component, ...] = (route, supply, loss)
+parts: tuple[Component, ...] = (route, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, product: 0 * U}
+start.update(expression_birth.start)

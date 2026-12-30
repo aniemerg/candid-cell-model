@@ -14,7 +14,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions import l05_ago2 as ago, l05_dtd1 as products, l10_exchange as energy
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GuideAdenylation(Component):
@@ -57,14 +58,24 @@ plain = cell.stock(cytosol, "ago2_mir122", U)
 marked = cell.stock(cytosol, "ago2_mir122_mono_a", U)
 retired = cell.stock(cytosol, "retired_mir122", U)
 retired_a = cell.stock(cytosol, "retired_mir122_mono_a", U)
+# TENT2 (UniProt Q6PIY7, RHEA:11332) supplies the cytosol pool read by GuideAdenylation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "TENT2", active, 0.1 * U / T,
+    source='Assume balanced cytosolic supply.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     GuideAdenylation(enzyme=active, guide=guide, tailed=tailed, ago2=ago.ago2, plain=plain,
                      marked=marked, retired=retired, retired_a=retired_a,
                      atp=energy.atp_c, ppi=products.ppi),
-    synthesis(active, 0.1 * U / T, source="Assume balanced cytosolic supply."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow TENT4A 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 1 * U, guide: 0 * U, tailed: 0 * U, plain: 0 * U,
     marked: 0 * U, retired: 0 * U, retired_a: 0 * U,
 }
+start.update(expression_birth.start)

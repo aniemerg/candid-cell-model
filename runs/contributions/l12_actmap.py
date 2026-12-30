@@ -14,7 +14,8 @@ from runs.contributions.l05_acetylmet import acetylmet
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class ActinProcessing(Component):
@@ -34,11 +35,21 @@ class ActinProcessing(Component):
 
 active = cell.stock(cytosol, "active_actmap", U)
 precursor = cell.stock(cytosol, "folded_actb_n_acetyl_met", U)
+# ACTMAP (UniProt Q5BKX5, RHEA:74571) supplies the cytosol pool read by ActinProcessing.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "ACTMAP", active, 0.05 * U / T,
+    source='Assume supply maintaining 1 U ACTMAP.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     ActinProcessing(enzyme=active, immature=precursor, exposed=substrate, released=acetylmet),
-    synthesis(active, 0.05 * U / T, source="Assume supply maintaining 1 U ACTMAP."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow NAA80 illustrative lifetime of 20 T."),
     # Direct cleavage here and profilin II capture (l01b_actmap_pfn2) both draw on the precursor.
     Access(pool=precursor).named("actb_acetylmet_precursor_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U}
+start.update(expression_birth.start)

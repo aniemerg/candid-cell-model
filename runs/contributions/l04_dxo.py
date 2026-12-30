@@ -16,7 +16,8 @@ backbone cohort and include transfer extent in the free NAD balance.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l07_sirt1 import nad
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NuclearDeNadding(Component):
@@ -40,9 +41,19 @@ active = cell.stock(nucleus, "active_dxo", U)
 capped = cell.stock(nucleus, "nad_capped_rna", U)
 shortened = cell.stock(nucleus, "dxo_monophosphate_rna", U)
 route = NuclearDeNadding(enzyme=active, capped=capped, shortened=shortened, released=nad)
+# DXO (UniProt O77932, RHEA:60880) supplies the nucleus pool read by NuclearDeNadding.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DXO", active, 0.05 * U / T,
+    source='Effective production and nuclear entry of active DXO.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Effective production and nuclear entry of active DXO."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow NUDT12 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, capped: 0 * U, shortened: 0 * U}
+start.update(expression_birth.start)

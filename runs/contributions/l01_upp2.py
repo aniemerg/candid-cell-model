@@ -8,7 +8,8 @@ from runs.contributions.l09_uck1 import uridine
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class UridineExchange(Component):
@@ -45,9 +46,20 @@ class UridineExchange(Component):
 
 active = cell.stock(cytosol, "active_upp2", U)
 uracil = cell.stock(cytosol, "uracil", U)
+# UPP2 (UniProt O95045, RHEA:24388) supplies the cytosol pool read by UridineExchange.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "UPP2", active, 0 * U / T,
+    source='Optional kidney-enriched active UPP2 pulse.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     UridineExchange(enzyme=active, substrate=uridine, phosphate=phosphate_c, base=uracil, sugar=ribose),
-    synthesis(active, 0 * U / T, source="Optional kidney-enriched active UPP2 pulse."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow PNP 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, uracil: 0 * U}
+start.update(expression_birth.start)

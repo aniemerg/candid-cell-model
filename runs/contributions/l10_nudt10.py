@@ -9,7 +9,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_nudt4 import ip6, ip7
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class DippThreeAlpha(Component):
@@ -32,9 +33,20 @@ class DippThreeAlpha(Component):
 
 active = cell.stock(cytosol, "active_nudt10", U)
 reaction = DippThreeAlpha(enzyme=active, seven=ip7, six=ip6, pi=phosphate_c)
+# NUDT10 (UniProt Q8NFP7, GO:0008486) supplies the cytosol pool read by DippThreeAlpha.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "NUDT10", active, 0 * U / T,
+    source='Optional expression given tissue-biased abundance.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0 * U / T, source="Optional expression given tissue-biased abundance."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Assume mean active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
+start.update(expression_birth.start)

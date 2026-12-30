@@ -12,7 +12,8 @@ from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class SurveillanceTransition(Component):
@@ -51,10 +52,21 @@ class SurveillanceTransition(Component):
 
 
 active = cell.stock(cytosol, "active_dhx34", U)
+# DHX34 (UniProt Q14147, RHEA:13065) supplies the cytosol pool read by
+# SurveillanceTransition.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "DHX34", active, 0 * U / T,
+    source='Optional pulse of competent cytosolic DHX34.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Access(pool=active).named("dhx34_access"),
     Access(pool=upf2).named("upf2_access"),
-    synthesis(active, 0 * U / T, source="Optional pulse of competent cytosolic DHX34."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Match SMG1C 10 T free lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
@@ -74,3 +86,4 @@ for name, incoming, factor in (
             docked=surf.downstream.docked, atp=atp_c, adp=adp_c, pi=phosphate_c,
         ).named(f"dhx34_{name}"),
     )
+start.update(expression_birth.start)

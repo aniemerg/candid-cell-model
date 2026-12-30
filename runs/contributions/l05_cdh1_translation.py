@@ -41,6 +41,7 @@ from runs.contributions.l05_exchange import ready, spent
 from runs.contributions.l05_processome import spare
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
+from runs import expression_sources
 from runs.protein_turnover import synthesis, degradation
 from runs.contributions import translation as tr
 from runs.contributions.l05_mir10b import message, inactive
@@ -143,6 +144,15 @@ exposed, captured, targeted, inserting = (
     cell.stock(cytosol, name, U) for name in
     ("cdh1_exposed_80s", "cdh1_srp_80s", "cdh1_srp_receptor_80s", "cdh1_sec61_80s")
 )
+# EIF5B (UniProt O60841, RHEA:19669) supplies the cytosol pool read by CadherinInitiation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "EIF5B", factor, 0.1 * U / T,
+    source='Assume supply balancing 1 U free eIF5B.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("cdh1_decay"),
     CadherinInitiation(template=message, free=tr.free, small=small, large=spare,
@@ -155,7 +165,7 @@ parts: tuple[Component, ...] = (
                        gdp=gdp, pi=phosphate_c, product=nascent).named("cdh1_translation"),
     synthesis(eif5, 0.1 * U / T, source="Balance 1 U active eIF5."),
     degradation(eif5, 0.1 / T, source="Same illustrative lifetime as eIF5B."),
-    synthesis(factor, 0.1 * U / T, source="Assume supply balancing 1 U free eIF5B."),
+    *expression_birth.parts,
     degradation(factor, 0.1 / T, source="Assumed 10 T free factor lifetime."),
     CadherinAccess(precursor=precursor),
 )
@@ -164,3 +174,4 @@ start: dict[Stock, Quantity] = {
     engaged: 0 * U, small: 0 * U, joined: 0 * U, factor: 1 * U,
     scanning: 0 * U, docked: 0 * U, post: 0 * U, eif5: 1 * U,
 }
+start.update(expression_birth.start)

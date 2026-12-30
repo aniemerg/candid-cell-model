@@ -9,7 +9,8 @@ from runs.contributions.l07_rnf2 import active
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_ube2a import RAD6Charging, e1, ubiquitin, atp_c, amp, ppi
 from runs.nuclear_inventory import cell, h2a, h2aub, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class Ube2e1Loading(RAD6Charging):
@@ -44,6 +45,15 @@ class WriterEngagement(Component):
 idle = cell.stock(nucleus, "free_ube2e1", U)
 charged = cell.stock(nucleus, "charged_ube2e1", U)
 bound = cell.stock(nucleus, "prc16_ring2_rybp_ube2e1_ub", U)
+# UBE2E1 (UniProt P51965, GO:0004842) supplies the nucleus pool read by Ube2e1Loading.
+# Combine folding and nuclear delivery into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "UBE2E1", idle, 0.025 * U / T,
+    source='Match effective nuclear UBE2D1 supply.',
+    route="nuclear", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     Ube2e1Loading(e1=e1, free=idle, ub=ubiquitin, atp=atp_c, charged=charged, amp=amp, ppi=ppi),
     WriterEngagement(writer=active, charged=charged, occupied=bound, idle=idle, substrate=h2a, marked=h2aub),
@@ -51,7 +61,8 @@ parts: tuple[Component, ...] = (
     # TOPORS in l09_topors_p53 draws on the charged enzyme beside the writer here.
     Access(pool=charged).named("charged_ube2e1_access"),
     Access(pool=bound).named("ube2e1_writer_access"),
-    synthesis(idle, 0.025 * U / T, source="Match effective nuclear UBE2D1 supply."),
+    *expression_birth.parts,
     degradation(idle, 0.1 / T, source="Borrow nuclear UBE2D1 idle lifetime."),
 )
 start: dict[Stock, Quantity] = {idle: 0.25 * U, charged: 0 * U, bound: 0 * U}
+start.update(expression_birth.start)

@@ -9,7 +9,8 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l03_trmt10c import paired, unmarked
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LeaderRelease(Component):
@@ -46,11 +47,21 @@ leader = cell.stock(matrix, "mt_lys_5p_leader", U)
 route = LeaderRelease(reader=paired, nuclease=prorp,
                       competitor1=primary, competitor2=rna19,
                       precursor=precursor, leader=leader, trimmed=unmarked)
+# PRORP (UniProt O15091, GO:0004526) supplies the matrix pool read by LeaderRelease.
+# Import the chain before a separate matrix maturation step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "PRORP", prorp, 0.1 * U / T,
+    source='Balance unit mature PRORP delivery.',
+    route="matrix_folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(prorp, 0.1 * U / T, source="Balance unit mature PRORP delivery."),
+    *expression_birth.parts,
     degradation(prorp, 0.1 / T, source="Borrow TRMT10C mean lifetime."),
 )
 # Vary PRORP with equal precursor. Leaders count newly delivered
 # methylation substrates even if limited SAM restricts PUS1 input.
 start: dict[Stock, Quantity] = {rna19: 0 * U, primary: 0 * U, prorp: 1 * U, precursor: 0 * U, leader: 0 * U}
+start.update(expression_birth.start)

@@ -12,7 +12,8 @@ from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class ReleaseFactorMethylation(Component):
@@ -35,15 +36,27 @@ class ReleaseFactorMethylation(Component):
 
 active = cell.stock(matrix, "active_hemk1", U)
 marked = cell.stock(matrix, "methylated_mtrf1l", U)
+# HEMK1 (UniProt Q9Y5R4, RHEA:42896) supplies the matrix pool read by
+# ReleaseFactorMethylation.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# The empty message cohort replaces the optional zero supply. The initial protein is
+# unchanged.
+expression_birth = expression_sources.supply(
+    "HEMK1", active, 0 * U / T,
+    source='Optional HEMK1 cohort.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     ReleaseFactorMethylation(writer=active, bare=release, marked=marked,
                              donor=sam, spent=sah, stop=after, empty=post, peptide=chain),
     Access(pool=release).named("mtrf1l_access"),
     Access(pool=after).named("terminal_arg_release_access"),
-    synthesis(active, 0 * U / T, source="Optional HEMK1 cohort."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Borrow MTRF1L mean lifetime."),
     degradation(marked, 0.1 / T, source="Equal turnover of both forms."),
 )
 # At fixed GFM1 input vary HEMK1. One SAH for each marked
 # factor including subsequent losses, independent of release count.
 start: dict[Stock, Quantity] = {active: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

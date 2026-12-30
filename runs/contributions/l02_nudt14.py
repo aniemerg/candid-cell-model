@@ -48,7 +48,8 @@ from runs.contributions.l05_ppp1r3e import g1p
 from runs.contributions.l10_glycogen import udp_glucose
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class NudixPartition(Component):
@@ -81,9 +82,18 @@ class NudixPartition(Component):
 
 active = cell.stock(cytosol, "active_nudt14", U)
 route = NudixPartition(enzyme=active, udpg=udp_glucose, adpr=adpr, g1p=g1p, r5p=r5p, ump=ump, amp=amp)
+# NUDT14 (UniProt O95848, RHEA:29555) supplies the cytosol pool read by NudixPartition.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "NUDT14", active, 0.025 * U / T,
+    source='Assume steady 0.25 U like ADPRM.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.025 * U / T, source="Assume steady 0.25 U like ADPRM."),
+    *expression_birth.parts,
     degradation(active, 0.1 / T, source="Assume 10 T residence across donor pulses."),
 )
 # Compare GYS1 and PGM1 extent across NUDT14 supply at matched UDPG
@@ -92,3 +102,4 @@ parts: tuple[Component, ...] = (
 # pentose phosphate and one nucleotide monophosphate return per event,
 # retaining both phosphate groups and the catalyst.
 start: dict[Stock, Quantity] = {active: 0.25 * U}
+start.update(expression_birth.start)

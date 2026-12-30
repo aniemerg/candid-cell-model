@@ -11,7 +11,8 @@ from runs.contributions.l03_nsun4 import SmallSubunitMark
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LargeSubunitRiboseMark(SmallSubunitMark):
@@ -37,14 +38,24 @@ class ParticleExit(Component):
 active = cell.stock(matrix, "active_mrm1", U)
 bare = cell.stock(matrix, "rnr2_before_gm1145", U)
 marked = cell.stock(matrix, "rnr2_gm1145", U)
+# MRM1 (UniProt Q6IN84, RHEA:47776) supplies the matrix pool read by LargeSubunitRiboseMark.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "MRM1", active, 0.05 * U / T,
+    source='Balance unit MRM1 delivery.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     LargeSubunitRiboseMark(enzyme=active, donor=sam, product=sah, unmarked=bare, marked=marked),
     ParticleExit(particle=bare, available=before).named("pass_g1145"),
     ParticleExit(particle=marked, available=before).named("pass_gm1145"),
     Access(pool=bare).named("g1145_access"),
-    synthesis(active, 0.05 * U / T, source="Balance unit MRM1 delivery."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow NSUN4 mean lifetime of 20 T."),
 )
 # Compare SAM availability for TRMT61B at matched bare input.
 # MRM1 donor use equals residual marked plus marked exit.
 start: dict[Stock, Quantity] = {active: 1 * U, bare: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

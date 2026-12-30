@@ -15,7 +15,8 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_mpi import activator
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GdpGlucoseRecovery(Component):
@@ -52,9 +53,19 @@ sugar = cell.stock(cytosol, "gdp_glucose", U)
 route = GdpGlucoseRecovery(
     synthase=activator, enzyme=active, g1=g1p, gtp=gtp, gdp=gdp, sugar=sugar, pi=phosphate_c, ppi=ppi,
 )
+# GDPGP1 (UniProt Q6ZNW5, RHEA:30387) supplies the cytosol pool read by GdpGlucoseRecovery.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GDPGP1", active, 0.05 * U / T,
+    source='Assume balanced 1 U supply as for GMPPB.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume balanced 1 U supply as for GMPPB."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow GMPPB active lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, sugar: 0 * U}
+start.update(expression_birth.start)

@@ -10,7 +10,8 @@ from runs.contributions.destinations import filament
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.expression_inventory import actb_protein, cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class ActinMethylation(Component):
@@ -49,11 +50,21 @@ precursor = cell.stock(cytosol, "actb_h73_accessible", U)
 marked = cell.stock(cytosol, "actb_h73_methylated_before_insertion", U)
 reaction = ActinMethylation(enzyme=enzyme, precursor=precursor, methylated=marked,
                             bulk=actb_protein, polymer=filament, donor=sam, product=sah)
+# SETD3 (UniProt Q86TU7, RHEA:19369) supplies the cytosol pool read by ActinMethylation.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "SETD3", enzyme, 0.05 * U / T,
+    source='Assume effective supply balances 1 U.',
+    route="folding", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(enzyme, 0.05 * U / T, source="Assume effective supply balances 1 U."),
+    *expression_birth.parts,
     degradation(enzyme, 0.05 / T, source="Assume 20 T mean active lifetime."),
 )
 # Substitute precursor for an equal ACTB pulse. Each modification yields
 # one SAH and counts once in marked plus cumulative first insertions.
 start: dict[Stock, Quantity] = {enzyme: 1 * U, precursor: 0 * U, marked: 0 * U}
+start.update(expression_birth.start)

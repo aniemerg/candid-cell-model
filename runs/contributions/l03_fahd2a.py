@@ -13,7 +13,8 @@ from runs.contributions.l03_fahd2b import conversion, enol
 from runs.contributions.l03_pdk4 import oxaloacetate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AlternateRepair(Component):
@@ -38,9 +39,19 @@ class AlternateRepair(Component):
 
 active = cell.stock(matrix, "active_fahd2a", U)
 route = AlternateRepair(enzyme=active, substrate=enol, product=oxaloacetate)
+# FAHD2A (UniProt Q96GK7, RHEA:16021) supplies the matrix pool read by AlternateRepair.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "FAHD2A", active, 0.05 * U / T,
+    source='Assume import balancing 1 U active sites.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume import balancing 1 U active sites."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Match FAHD2B 20 T lifetime without mapping hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

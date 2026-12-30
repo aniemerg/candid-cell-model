@@ -9,7 +9,8 @@ from runs.contributions.l03_mcat import free
 from runs.contributions.l06_mecr import octanoyl
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class HProteinTransfer(Component):
@@ -35,11 +36,21 @@ active = cell.stock(matrix, "active_lipt2", U)
 apo = cell.stock(matrix, "apo_gcsh", U)
 acyl = cell.stock(matrix, "octanoyl_gcsh", U)
 route = HProteinTransfer(enzyme=active, loaded=octanoyl, carrier=free, apo=apo, acyl=acyl)
+# LIPT2 (UniProt A6NK58, RHEA:17665) supplies the matrix pool read by HProteinTransfer.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "LIPT2", active, 0.05 * U / T,
+    source='Balance processed matrix LIPT2 at unit abundance.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Balance processed matrix LIPT2 at unit abundance."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow MCAT 20 T mean lifetime."),
 )
 # At fixed MECR delivery compare reloading by MCAT with and without
 # GCSH. Each new acylated GCSH restores one carrier with no free CoA.
 start: dict[Stock, Quantity] = {active: 1 * U, apo: 0 * U, acyl: 0 * U}
+start.update(expression_birth.start)

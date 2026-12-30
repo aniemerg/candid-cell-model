@@ -16,7 +16,8 @@ from runs.contributions.l10_exchange import atp_c
 from runs.contributions.l11_lat2 import alanine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class AlanineProofreading(Component):
@@ -50,7 +51,16 @@ active = cell.stock(cytosol, "active_dtd2", U)
 error = cell.stock(cytosol, "l_ala_trna_thr", U)
 reaction = AlanineProofreading(ligase=aars, editor=active, carrier=free, amino=alanine,
                                error=error, atp=atp_c, amp=amp, ppi=ppi)
-supply = synthesis(active, 0.025 * U / T, source="Match 0.5 U TARS1 site supply.")
+# DTD2 (UniProt Q96FN9, RHEA:13953) supplies the cytosol pool read by AlanineProofreading.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DTD2", active, 0.025 * U / T,
+    source='Match 0.5 U TARS1 site supply.',
+    route="rapid", existing_message=True,
+)
 loss = degradation(active, 0.05 / T, source="Borrow TARS1 lifetime of 20 T.")
-parts: tuple[Component, ...] = (reaction, supply, loss)
+parts: tuple[Component, ...] = (reaction, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 0.5 * U, error: 0 * U}
+start.update(expression_birth.start)

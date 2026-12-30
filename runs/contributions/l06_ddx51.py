@@ -8,7 +8,8 @@ from runs.contributions.l05_processome import remainder
 from runs.contributions.l10_exchange import atp_c, adp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class U8Displacement(Component):
@@ -40,7 +41,16 @@ occupied = cell.stock(nucleus, "u8_bound_large_rrna_sets", U)
 u8 = cell.stock(nucleus, "released_u8_snorna", U)
 processing = U8Displacement(enzyme=active, occupied=occupied, released=u8, processed=remainder,
                             atp=atp_c, adp=adp_c, pi=phosphate_c)
-supply = synthesis(active, 0.1 * U / T, source="Assume 1 U steady active nuclear pool.")
+# DDX51 (UniProt Q8N8A6, RHEA:13065) supplies the nucleus pool read by U8Displacement.
+# Fold the cytosolic chain before nuclear entry. Assume one available site per mature chain,
+# with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "DDX51", active, 0.1 * U / T,
+    source='Assume 1 U steady active nuclear pool.',
+    route="nuclear_folding", existing_message=True,
+)
 loss = degradation(active, 0.1 / T, source="Borrow GTPBP4 lifetime of 10 T.")
-parts: tuple[Component, ...] = (processing, supply, loss)
+parts: tuple[Component, ...] = (processing, *expression_birth.parts, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, occupied: 0 * U, u8: 0 * U}
+start.update(expression_birth.start)

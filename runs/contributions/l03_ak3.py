@@ -15,7 +15,8 @@ from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class GuanylateTransfer(Component):
@@ -43,9 +44,19 @@ class GuanylateTransfer(Component):
 active = cell.stock(matrix, "active_ak3", U)
 route = GuanylateTransfer(enzyme=active, donor=gtp, spent=gdp, acceptor=amp,
                           product=adp_m, inhibitor=atp_m)
+# AK3 (UniProt Q9UIJ7, RHEA:29863) supplies the matrix pool read by GuanylateTransfer.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "AK3", active, 0.05 * U / T,
+    source='Assume balanced import at unit active AK3.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Assume balanced import at unit active AK3."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow AK4 mean lifetime of 20 T without converting hours."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+start.update(expression_birth.start)

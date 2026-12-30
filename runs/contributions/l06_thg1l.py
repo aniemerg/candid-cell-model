@@ -10,7 +10,8 @@ from runs.contributions.l10_cyclase import gtp
 from runs.contributions.l07_slc41a1 import mg_in
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import synthesis, degradation
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class HisGuanylation(Component):
@@ -38,10 +39,20 @@ class HisGuanylation(Component):
 
 active = cell.stock(cytosol, "active_thg1l", U)
 precursor = cell.stock(cytosol, "trna_his_before_g_minus_one", U)
+# THG1L (UniProt Q9NWX6, RHEA:54564) supplies the cytosol pool read by HisGuanylation.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "THG1L", active, 0.025 * U / T,
+    source='Assume matched HARS1 arrival.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     HisGuanylation(active=active, precursor=precursor, mature=free,
                    atp=atp_c, gtp=gtp, mg=mg_in, amp=amp, ppi=ppi),
-    synthesis(active, 0.025 * U / T, source="Assume matched HARS1 arrival."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow HARS1 lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0.5 * U, precursor: 0 * U}
+start.update(expression_birth.start)

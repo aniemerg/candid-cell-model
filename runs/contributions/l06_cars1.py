@@ -11,7 +11,8 @@ from cellmodel import cycle, move, spend, form
 from runs.contributions.l10_exchange import atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class CysAccess(Component):
@@ -56,15 +57,25 @@ class CysCharging(Component):
                           move(1, atp, amp), form(1, ppi)], publish_extent=True)
 
 
+# CARS1 (UniProt P49589, RHEA:17773) supplies the cytosol pool read by CysCharging.
+# Assume effective cytosolic competence at chain release. Assume one available site per
+# mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "CARS1", active, 0.025 * U / T,
+    source='Assume 0.5 U CARS1 steady abundance.',
+    route="rapid", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     CysAccess(amino=cysteine, substrate=bare),
     CysCharging(enzyme=active, amino=cysteine, plain=bare, methyl=marked, one=first,
                 two=second, atp=atp_c, amp=amp, ppi=ppi),
     TernaryRecruitment(charged=first, factor=loaded, bound=bound_first).named("present_cys_c72"),
     TernaryRecruitment(charged=second, factor=loaded, bound=bound_second).named("present_cys_m5c72"),
-    synthesis(active, 0.025 * U / T, source="Assume 0.5 U CARS1 steady abundance."),
+    *expression_birth.parts,
     degradation(active, 0.05 / T, source="Borrow WARS1 20 T lifetime."),
 )
 start: dict[Stock, Quantity] = {
     active: 0.5 * U, first: 0 * U, second: 0 * U, bound_first: 0 * U, bound_second: 0 * U,
 }
+start.update(expression_birth.start)

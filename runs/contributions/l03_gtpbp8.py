@@ -12,7 +12,8 @@ from runs.contributions.l10_respiration import phosphate
 from runs.contributions.l12_mocs1 import gtp
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs import expression_sources
+from runs.protein_turnover import degradation
 
 
 class LateLSU(Component):
@@ -50,12 +51,22 @@ client = cell.stock(matrix, "late_39s_before_gtpbp8", U)
 held = cell.stock(matrix, "gtpbp8_bound_39s", U)
 route = LateLSU(factor=factor, client=client, held=held, ready=mature_large,
                 fuel=gtp, spent=gdp, pi=phosphate)
+# GTPBP8 (UniProt Q8N3Z3, RHEA:19669) supplies the matrix pool read by LateLSU.
+# Combine matrix entry and maturation into one effective transit. Assume one available site
+# per mature chain, with any partners permissive.
+# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+expression_birth = expression_sources.supply(
+    "GTPBP8", factor, 0.05 * U / T,
+    source='Assume balanced free factor delivery.',
+    route="matrix", existing_message=True,
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(factor, 0.05 * U / T, source="Assume balanced free factor delivery."),
+    *expression_birth.parts,
     degradation(factor, 0.05 / T, source="Borrow TRMT61B mean life 20 T."),
 )
 # Vary GTP with a fixed late cohort and ND6 template. Each release
 # supplies one reusable 39S and one GDP. Client + held + cumulative
 # release tracks the pulse independently of other 39S sources.
 start: dict[Stock, Quantity] = {factor: 1 * U, client: 0 * U, held: 0 * U}
+start.update(expression_birth.start)
