@@ -33,7 +33,7 @@ def forecast(folder=LOCK,output=OUT):
                         for x,z in zip(t,y,strict=True))
     write(folder/"prediction.csv",rows)
     write_json(folder/"settings.json",dict(source="https://doi.org/10.1083/jcb.201605024",
-        targets="Fig 3D HeLa SunTag ×56 – Hygro – mouse Ki67, then Fig 5D endogenous "
+        targets="Fig 3F HeLa SunTag ×56 – Hygro – mouse Ki67, then Fig 5D endogenous "
                 "POLR2A with N-terminal SunTag. Exclude first 15 s per methods. "
                 "Plotted response divided by prebleach. Mean curve only. No raw intensities.",
         geometry="Ki67 tail 3518 aa, POLR2A 1970 aa after the tag. Nominal tag "
