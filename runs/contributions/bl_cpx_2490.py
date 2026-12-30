@@ -177,3 +177,15 @@ expression_birth_arpc3 = expression_sources.replace_supply(
 )
 parts = expression_birth_arpc3.parts
 start.update(expression_birth_arpc3.start)
+
+# Human ACTR3B, UniProtKB Q9P1U1, GO:0005856 cytoskeleton (IEA). RefSeq Select NM_020445.6
+# has a matching protein length. Human Protein Atlas ENSG00000133627 reports 35.2 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Consider a cytosolic subunit en route to a cytoskeletal complex. The soluble intermediate
+# is an assumption.
+# Assume one cytosolic maturation wait before binding. Assume pre-existing translatable mRNA.
+expression_birth_actr3b = expression_sources.replace_supply(
+    parts, "ACTR3B", actr3b, route="folding", existing_message=True,
+)
+parts = expression_birth_actr3b.parts
+start.update(expression_birth_actr3b.start)

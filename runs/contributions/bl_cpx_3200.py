@@ -15,6 +15,7 @@
 # Supply combines synthesis, maturation and delivery at 0.05 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_kifap3 import a as left
 from runs.contributions.l12_kifap3 import kap as third
@@ -74,3 +75,23 @@ start: dict[Stock, Quantity] = {
     pair: 0 * U,
     assembled: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human KIF3C, UniProtKB O14782, GO:0005829 cytosol (TAS). RefSeq Select NM_002254.8 has a
+# matching protein length. Human Protein Atlas ENSG00000084731 reports 0.5 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "KIF3C", right, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

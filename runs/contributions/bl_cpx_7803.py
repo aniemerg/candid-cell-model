@@ -137,6 +137,39 @@ start: dict[Stock, Quantity] = {
 # illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
 # protein in hepatocytes is unresolved.
 
+# Human COPA, UniProtKB P53621, GO:0005829 cytosol (TAS). RefSeq Select NM_004371.4 has a
+# matching protein length. Human Protein Atlas ENSG00000122218 reports 133.3 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_copa = expression_sources.replace_supply(
+    parts, "COPA", copa, route="rapid", existing_message=True,
+)
+parts = expression_birth_copa.parts
+start.update(expression_birth_copa.start)
+
+# Human COPB2, UniProtKB P35606, GO:0005829 cytosol (TAS). RefSeq Select NM_004766.3 has a
+# matching protein length. Human Protein Atlas ENSG00000184432 reports 76.8 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_copb2 = expression_sources.replace_supply(
+    parts, "COPB2", copb2, route="rapid", existing_message=True,
+)
+parts = expression_birth_copb2.parts
+start.update(expression_birth_copb2.start)
+
+# Human COPE, UniProtKB O14579, GO:0005829 cytosol (TAS). RefSeq Select NM_007263.4 has a
+# matching protein length. Human Protein Atlas ENSG00000105669 reports 175.5 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_cope = expression_sources.replace_supply(
+    parts, "COPE", cope, route="rapid", existing_message=True,
+)
+parts = expression_birth_cope.parts
+start.update(expression_birth_cope.start)
+
 # Human ARCN1, UniProtKB P48444, GO:0005829 cytosol (TAS). RefSeq Select NM_001655.5 has a
 # matching protein length. Human Protein Atlas ENSG00000095139 reports 79.8 nCPM in
 # hepatocytes, a whole-gene RNA weight only.

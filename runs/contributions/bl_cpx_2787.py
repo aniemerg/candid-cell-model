@@ -19,6 +19,7 @@
 # Supply combines synthesis, maturation and delivery at 0.01 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_crbn import cul4a as third
 from runs.contributions.l09_crbn import ddb1 as left
 from runs.contributions.l09_turnover import Access
@@ -76,3 +77,23 @@ start: dict[Stock, Quantity] = {
     pair: 0 * U,
     assembled: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human WDTC1, UniProtKB Q8N5D0, GO:0005634 nucleus (IEA). RefSeq Select NM_001276252.2 has a
+# matching protein length. Human Protein Atlas ENSG00000142784 reports 29.4 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume one cytosolic maturation wait followed by nuclear entry. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "WDTC1", right, route="nuclear_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -15,6 +15,7 @@
 # Supply combines synthesis, maturation and delivery at 0.05 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_dop1b import mon as left
 from runs.expression_inventory import cytosol
@@ -73,3 +74,24 @@ start: dict[Stock, Quantity] = {
     single: 0 * U,
     full: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human DOP1A, UniProtKB Q5JWR5, GO:0005829 cytosol (IEA). RefSeq Select NM_015018.4 has a
+# matching protein length. Human Protein Atlas ENSG00000083097 reports 22.9 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Consider a soluble subunit before peripheral recruitment to Golgi or endosomal membranes.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "DOP1A", right, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

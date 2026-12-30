@@ -19,6 +19,7 @@
 # Supply combines synthesis, maturation and delivery at 0.05 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_crbn import cul4a as third
 from runs.contributions.l09_crbn import ddb1 as left
 from runs.contributions.l09_turnover import Access
@@ -77,3 +78,23 @@ start: dict[Stock, Quantity] = {
     pair: 0 * U,
     assembled: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human DCAF16, UniProtKB Q9NXF7, GO:0005634 nucleus (EXP, PMID 31209349). RefSeq Select
+# NM_017741.4 has a matching protein length. Human Protein Atlas ENSG00000163257 reports 15
+# nCPM in hepatocytes, a whole-gene RNA weight only.
+# Assume one cytosolic maturation wait followed by nuclear entry. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "DCAF16", right, route="nuclear_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

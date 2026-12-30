@@ -17,6 +17,7 @@
 # combines synthesis, maturation and delivery at 0.05 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06b_bach1_are import bach1 as left
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -58,3 +59,23 @@ start: dict[Stock, Quantity] = {
     right: 0.8 * U,
     pair: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human MAFF, UniProtKB Q9ULX9, GO:0005634 nucleus (IBA). RefSeq Select NM_012323.4 has a
+# matching protein length. Human Protein Atlas ENSG00000185022 reports 13.5 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume one cytosolic maturation wait followed by nuclear entry. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "MAFF", right, route="nuclear_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -15,6 +15,7 @@
 # Supply combines synthesis, maturation and delivery at 0.03 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_grhl2 import chain as left
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -55,3 +56,23 @@ start: dict[Stock, Quantity] = {
     right: 0.6 * U,
     pair: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human GRHL1, UniProtKB Q9NZI5, GO:0005634 nucleus (IDA, PMID 18288204). RefSeq Select
+# NM_198182.3 has a matching protein length. Human Protein Atlas ENSG00000134317 reports 17.2
+# nCPM in hepatocytes, a whole-gene RNA weight only.
+# Combine folding and nuclear entry in one effective transit. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "GRHL1", right, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
