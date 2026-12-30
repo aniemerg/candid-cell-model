@@ -32,31 +32,56 @@ LOCI = {
     'A1BG': ('NM_130786.4', 8310, 8, 3382, 1.5, 1, 0.5, 'occupied', 1, 'parallel', 1),
     'AACS': ('NM_023928.5', 77882, 18, 3256, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'AADAT': ('NM_016228.4', 29735, 13, 2250, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'AAGAB': ('NM_024666.5', 53995, 10, 3132, 1.5, 1, 1, 'occupied', 2, 'parallel', 1),
     'AARS1': ('NM_001605.3', 37209, 21, 3437, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'AARS2': ('NM_020745.4', 14617, 22, 4798, 1.5, 2, 2, 'occupied', 1, 'parallel', 1),
+    'AASDHPPT': ('NM_015423.3', 21034, 6, 2767, 1.5, 1, 1, 'occupied', 2, 'parallel', 1),
     'AATF': ('NM_012138.4', 107918, 12, 2062, 1.5, 1, 1, 'occupied', 0.5, 'parallel', 1),
+    'ABCA7': ('NM_019112.4', 25466, 47, 6815, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ABCA9': ('NM_080283.4', 86440, 39, 6377, 1.5, 1, 1, 'occupied', 2, 'parallel', 1),
     'ABHD14B': ('NM_001146314.2', 5535, 4, 1657, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ACAA2': ('NM_006111.3', 31370, 10, 2926, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ACAD10': ('NM_025247.6', 71047, 21, 4006, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACADSB': ('NM_001609.4', 49285, 11, 5848, 1.5, 1, 1, 'occupied', 4, 'parallel', 1),
+    'ACOT1': ('NM_001037161.2', 6654, 3, 1686, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACOT2': ('NM_006821.6', 6443, 3, 1622, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACP1': ('NM_004300.4', 13337, 6, 1474, 1.5, 1, 1, 'occupied', 0.5, 'parallel', 1),
+    'ACP5': ('NM_001611.5', 2986, 5, 1381, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSBG1': ('NM_015162.5', 67098, 14, 6215, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSBG2': ('NM_030924.5', 57425, 15, 2734, 1.5, 2, 0.5, 'occupied', 0.5, 'parallel', 1),
+    'ACSF2': ('NM_025149.6', 48620, 16, 2177, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ACSF3': ('NM_001243279.3', 62382, 11, 4095, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSM3': ('NM_005622.4', 33568, 14, 2533, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACSM6': ('NM_207321.3', 34692, 11, 1675, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ACSS3': ('NM_024560.4', 183132, 16, 8391, 1.5, 2, 1, 'rapid', 4, 'parallel', 1),
+    'ACTR2': ('NM_005722.4', 43423, 9, 3783, 1.5, 1, 1, 'occupied', 4, 'parallel', 1),
     'ACTR3B': ('NM_020445.6', 95627, 12, 2213, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ACTR5': ('NM_024855.4', 24061, 9, 2547, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ACTR6': ('NM_022496.5', 23610, 11, 1737, 1.5, 2, 1, 'occupied', 0.5, 'parallel', 1),
     'ADAM18': ('NM_014237.3', 145498, 20, 2400, 1.5, 2, 1, 'occupied', 0.5, 'parallel', 1),
     'ADAM21': ('NM_003813.4', 7732, 2, 2647, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1),
     'ADAMTS16': ('NM_139056.4', 179975, 23, 4979, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1),
     'ADAMTS17': ('NM_139057.4', 370539, 22, 6329, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ADAMTS18': ('NM_199355.4', 152907, 23, 5833, 1.5, 2, 1, 'occupied', 0.5, 'parallel', 1),
     'ADAMTS20': ('NM_025003.5', 198338, 39, 6358, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ADAMTS6': ('NM_197941.4', 333183, 25, 7309, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTS8': ('NM_007037.6', 23687, 9, 3628, 1.5, 1, 0.5, 'occupied', 0.5, 'parallel', 1),
     'ADAMTSL1': ('NM_001040272.6', 436798, 29, 7771, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTSL2': ('NM_014694.4', 40816, 19, 3875, 1.5, 2, 0.5, 'occupied', 0.5, 'parallel', 1),
+    'ADGRA3': ('NM_145290.4', 128691, 19, 4577, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'GMPS': ('NM_003875.3', 73371, 16, 8631, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'MATN2': ('NM_002380.5', 167661, 19, 4133, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'SUPT4H1': ('NM_003168.3', 7024, 5, 1488, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
 }
 
 RNA_LOSS = {
+    'AAGAB': 0.6931471805599453 / (6 * 10.99489),  # Median hours, S1 row 11
+    'AARS2': 0.6931471805599453 / (6 * 9.500304),  # Median hours, S1 row 15
     'AATF': 0.6931471805599453 / (6 * 11.12438),  # Median hours, S1 row 20
+    'ACAD10': 0.6931471805599453 / (6 * 12.40722),  # Median hours, S1 row 68
     'ACADSB': 0.6931471805599453 / (6 * 13.99092),  # Median hours, S1 row 74
     'ACP1': 0.6931471805599453 / (6 * 17.13829),  # Median hours, S1 row 97
+    'ACSF2': 0.6931471805599453 / (6 * 27.99253),  # Median hours, S1 row 99
+    'ACTR6': 0.6931471805599453 / (6 * 11.1067),  # Median hours, S1 row 114
+    'SUPT4H1': 0.6931471805599453 / (6 * 10.95219),  # Median hours, S1 row 7916
 }
