@@ -1,0 +1,49 @@
+{
+  "source": "https://doi.org/10.1021/acsomega.4c04190 Fig S2. HeLa CCL-2 replated after overnight starvation, measured RLU after overnight recovery. Quadruplicate wells.",
+  "primary": "plate",
+  "hours": 16.0,
+  "number_scaling": "growing",
+  "scenarios": {
+    "plate": [
+      0.1,
+      true,
+      0.12,
+      0.0
+    ],
+    "large": [
+      0.2,
+      true,
+      0.12,
+      0.0
+    ],
+    "buffered": [
+      0.1,
+      false,
+      0.12,
+      0.0
+    ],
+    "slow": [
+      0.1,
+      true,
+      0.05,
+      0.0
+    ],
+    "fast": [
+      0.1,
+      true,
+      0.25,
+      0.0
+    ],
+    "carryover": [
+      0.1,
+      true,
+      0.12,
+      0.5
+    ]
+  },
+  "assumptions": "Volume mL, finite glucose and acids, glycogen refill parameter per h, extra glucose mM. Replated cells carry .17 pg basal glycogen from Fig 3A. Other amounts reset to the fed preparation. No serum correction in primary.",
+  "metric": "MAE of RLU relative to 20 mM, omit the normalizing dose. Also report MAE on (RLU\u2212RLU0)/(RLU20\u2212RLU0) at 5/10/15 per seed count. Compare linear ramp, step to plateau, and Michaelis with 5 mM half-point. Relative dose shapes only.",
+  "exposure": "Figure 3B partial exposure, source endpoints available. S2 values unextracted.",
+  "source_sha256": "79a27bd7693a9b5138cc573d668bf9b0bf1d13cc30ee71b2dead363e7cd46340",
+  "prediction_sha256": "b5b4e12547aff7b9d5e60bf57420e29e3cbf641464cc319060ca363fbd23a1a7"
+}
