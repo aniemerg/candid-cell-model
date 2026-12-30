@@ -108,3 +108,11 @@ attributes 2.425 pL to personal communication with the author, using
 24 cells and a half-sphere assumption for bead-adherent cells.
 The database's 1.198–4.290 pL range is derived from its radius summary,
 not a measured population confidence interval.
+
+After the revised prediction was frozen, H–I were released as
+`coulter_2024_repeats_7_8.csv.gz`, extracted with
+
+    python extract_coulter_hist.py SOURCE.xlsx coulter_2024_repeats_7_8.csv.gz 7 8
+
+The two repeats share the same study and measurement procedure as the
+development traces. They are held repeats, not an independent study.
