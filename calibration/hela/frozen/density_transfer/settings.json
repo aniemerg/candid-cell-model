@@ -1,0 +1,11 @@
+{
+  "source": "https://doi.org/10.1038/s42003-026-10272-2",
+  "role": "Within-study transfer, 6b untreated object counts to Fig 6c WT. No population data from 6c consulted. The text says WT and knockout growth are similar. No knockout modeling. 6c WT is a new panel, independence of derived samples and comparability of seeding unknown.",
+  "primary": "density",
+  "rival": "constant_72",
+  "baseline": "unrestricted",
+  "condition": "Assume WT inoculum occupies the same fraction of capacity and receives buffered 10 mM glucose plus 2 mM glutamine. Show halved/doubled capacity, medium and density sensitivities. Population ratio conditioned on each column at zero.",
+  "mechanism": "Demand for growth-related RNA and initiation declines linearly with population relative to fitted capacity. Turnover replacement, occupied ribosomes, substrates and ATP constrain realized protein output. An independent executable constant-response rival uses the best fixed rate on the same development series.",
+  "score": "Mean absolute log2 error at nonzero times, column-mean of baseline-normalized counts. Endpoints, individual-column errors and log-slopes as secondary summaries.",
+  "prediction_sha256": "fb5ab526dfff4b0d2c9d629182ff539c928ecfa6c749acc95018b8895e6a6883"
+}

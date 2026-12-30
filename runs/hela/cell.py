@@ -23,7 +23,7 @@ from scipy.integrate import solve_ivp
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
-from . import lower, fuel as amino
+from . import lower, fuel as amino, crowding as regulation
 from .metabolism import GENES, NAMES, I, N
 from .context import Context
 from .decoding import RATE_RATIO
@@ -155,6 +155,7 @@ class CellConfig:
     metabolism: met.Parameters | None = field(default_factory=met.Parameters)
     lower_path: lower.Parameters | None = None
     fuel: amino.Parameters | None = None
+    growth_limit: regulation.Limit | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -198,6 +199,8 @@ class Rates:
     fractions: np.ndarray
     metabolism: met.Flux | None
     supply: amino.Supply | None
+    requested_growth: float
+    transcription: np.ndarray
 
 
 def _snapshot(state):
@@ -417,7 +420,10 @@ class Cell:
                 / (1.0e6 * self.well.medium_ml),
             )
         fractions = z[5:9] / self.pools
-        speed, request = b.demand(busy, fractions)
+        requested, transcribe, initiate = regulation.regulate(
+            b, self.config.growth_limit, pop, inputs.write_rna, inputs.load
+        )
+        speed, request = b.demand(busy, fractions, requested_growth=requested)
         totals = np.maximum(0.0, protein) * self.protein_u
         enzymes, glut, ldha, hk, gly = self.catalytic(
             np.maximum(protein, 0.0),
@@ -484,8 +490,9 @@ class Cell:
             mito,
             speed,
             availability,
-            inputs.write_rna,
-            inputs.load,
+            transcribe,
+            initiate,
+            requested_growth=requested,
             active_scale=inputs.condition.template_activity,
             decay=inputs.decay,
         )
@@ -509,6 +516,8 @@ class Cell:
                 fractions,
                 revised,
                 supply,
+                requested,
+                transcribe,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -703,7 +712,7 @@ class Cell:
         else:
             polysomes = None
         messages = self.program.messages
-        rna = messages.rates(phase[0], expr.growth, inputs.write_rna, inputs.decay)
+        rna = messages.rates(phase[0], expr.growth, roles.transcription, inputs.decay)
         _, accessible = messages.counts(phase[0], inputs.condition.template_activity)
         results = dict(
             time_h=t,
@@ -718,6 +727,7 @@ class Cell:
             extra_q_pmol=inputs.history.extra_q,
             extra_Q_pmol=inputs.history.extra_Q,
             growth_h=expr.growth,
+            requested_growth_h=roles.requested_growth,
             protein_pg=expr.mass_pg,
             relative_protein_biomass=expr.mass_pg * pop / self.net_protein0,
             synthesis_pg_h=expr.produced_pg_h,

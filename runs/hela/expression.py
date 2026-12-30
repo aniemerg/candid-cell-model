@@ -378,11 +378,12 @@ class Program:
         particles = self.particles * max(0.0, protein[self.r])
         return particles, particles - self.occupied @ engaged
 
-    def demand(self, engaged, fractions):
+    def demand(self, engaged, fractions, *, requested_growth=None):
         """Return unconstrained per-template completion and the total ATP client."""
         rel = relative_dwell(fractions, self.config.decoding)
         rate = np.maximum(0.0, engaged) / (1.0 + self.codons @ (rel - 1.0))
-        mt = self.mt_residues * (self.mt.intrinsic + self.c.growth) / 3600.0
+        requested = self.c.growth if requested_growth is None else requested_growth
+        mt = self.mt_residues * (self.mt.intrinsic + requested) / 3600.0
         return rate, mt + (self.length * self.budget_h) @ rate / 3600.0
 
     def flux(
@@ -396,6 +397,7 @@ class Program:
         *,
         active_scale=1.0,
         decay=1.0,
+        requested_growth=None,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -407,7 +409,8 @@ class Program:
         """
         message, engaged, protein = state
         mt_loss = self.mt.intrinsic
-        mt_input = availability * (mt_loss + self.c.growth)
+        requested = self.c.growth if requested_growth is None else requested_growth
+        mt_input = availability * (mt_loss + requested)
         produced = speed * availability * self.reference_birth
         degraded = protein * self.intrinsic
         birth = produced @ self.mass + mt_input * self.mt_mass

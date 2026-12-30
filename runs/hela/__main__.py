@@ -9,7 +9,7 @@ import numpy as np
 
 from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower, fuel
+from . import lower, fuel, crowding
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -145,6 +145,11 @@ def arguments(argv):
         action="store_true",
         help="Use high initial adenylates, glutamine and ATP-dependent demand",
     )
+    p.add_argument(
+        "--carrying-ratio",
+        type=positive,
+        help="Slow growth as cell number approaches this multiple of the inoculum",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -224,6 +229,8 @@ def setup(a):
         cfg = fuel.responsive(cfg)
         if a.feedback is not None:
             cfg = replace(cfg, fuel=replace(cfg.fuel, feedback=a.feedback))
+    if a.carrying_ratio is not None:
+        cfg = replace(cfg, growth_limit=crowding.Limit(carrying_ratio=a.carrying_ratio))
     if a.lower:
         cfg = replace(cfg, lower_path=lower.Parameters())
     if pulse:

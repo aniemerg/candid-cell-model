@@ -120,7 +120,7 @@ def release(dest=HERE):
         dict(
             source=meta["source"],
             role="Untreated 6b initially reserved, now development.",
-        correction="The pre-release metadata called these FUCCI cells. Fig 6b is untreated HeLa, not the Fig 9 reporter experiment. The measured observable is object count percent.",
+            correction="The pre-release metadata called these FUCCI cells. Fig 6b is untreated HeLa, not the Fig 9 reporter experiment. The measured observable is object count percent.",
             note="Object count percentages divided by own baseline. Four columns, statistical "
             "independence unspecified. Anchor excluded. Rates in h^-1, log2 errors on population ratios. "
             "Constant-growth and logistic approximations are fitted to mean log2 residuals "
