@@ -24,6 +24,7 @@ from .material import (
     soluble_stores,
     starting_pools,
 )
+from .maturation import Maturation
 from .network import NAMES, NR, PC, J, network
 from .residues import Composition
 from .supply import Plan, Result, Supply
@@ -95,14 +96,16 @@ class BatchBDF(BDF):
 
 
 class Layout:
-    def __init__(self, prefix):
+    def __init__(self, prefix, track_maturation=False):
         self.free = slice(prefix, prefix + len(EXTRA))
         self.pc, self.other_rna = self.free.stop, self.free.stop + 1
         self.stocks = slice(self.other_rna + 1, self.other_rna + 1 + NR)
         self.waiting = slice(self.stocks.stop, self.stocks.stop + len(AA) + 1)
         self.albumin = self.waiting.stop
         self.induction = self.albumin + 1
-        self.paths = slice(self.induction + 1, self.induction + 1 + len(NAMES))
+        self.cd98 = self.induction + 1 if track_maturation else None
+        start = self.induction + 1 + int(track_maturation)
+        self.paths = slice(start, start + len(NAMES))
         self.made = slice(self.paths.stop, self.paths.stop + len(AA))
         self.lost = slice(self.made.stop, self.made.stop + len(AA))
         self.removed = slice(self.lost.stop, self.lost.stop + len(AA))
@@ -211,6 +214,9 @@ class Allocation:
         totals = per_cell * pop
         # This redox identity is per cell, with a separate dilution term.
         totals[a.nadh_index] = a.net.nadh @ r.paths
+        maturation = ()
+        if a.maturation is not None:
+            maturation = (a.maturation.derivative(x[y.cd98], phase[2], expr, req, r),)
         return np.concatenate(
             (
                 r.pool_change[POOLS] - expr.growth * x[y.free],
@@ -227,6 +233,7 @@ class Allocation:
                     - expr.growth * x[y.albumin],
                     req.bulk.dsignal,
                 ],
+                maturation,
                 r.paths * pop,
                 r.made * pop,
                 req.retired * pop,
@@ -320,7 +327,7 @@ def shared_cell(cells=50000.0, volume_ml=5 / 3):
 
 
 class Adapter:
-    def __init__(self, cell, policy=Policy()):
+    def __init__(self, cell, policy=Policy(), *, cd98_retained=None):
         if (
             cell.fuel is None
             or not cell.fuel.p.finite
@@ -336,7 +343,12 @@ class Adapter:
         self.autophagy = Autophagy(b, policy)
         self.enzymes = Enzymes(b, policy.kinetics, policy.lars_assay)
         self.solver = Supply(self.enzymes, policy)
-        self.y = Layout(cell.size)
+        self.maturation = None
+        if cd98_retained is not None:
+            if not policy.genome:
+                raise ValueError("CD98 maturation requires full glycan chemistry")
+            self.maturation = Maturation(b, cd98_retained)
+        self.y = Layout(cell.size, self.maturation is not None)
         # The host remains opaque. Of our extensive totals, only paths
         # used in the current medium balance can influence future rates.
         # Avoid a finite-difference rate call for each passive column.
@@ -443,7 +455,10 @@ class Adapter:
             ups,
             bulk,
         )
-        active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
+        surface = 1.0
+        if self.maturation is not None:
+            surface = self.maturation.competence(x[a.cd98], phase[2])
+        active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity, surface)
         # Reuse the host AK1 stock and its already normalized capacity.
         # The initial finite-ATP drive can occupy most of this budget.
         capacity[self.enzymes.i["AK1"]] = H * cell.energy.base.ak_vmax * s.kinase

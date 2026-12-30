@@ -165,7 +165,9 @@ class Enzymes(Catalog):
                 m = gene_of[g]
                 i = index[m.cohort]
                 rows[a, i] = (
-                    program.chains[i] if m.cohort in program.genes else m.copies * program.c.size_scale
+                    program.chains[i]
+                    if m.cohort in program.genes
+                    else m.copies * program.c.size_scale
                 )
             # Shared SLC3A2 heavy chain is divided once below.
             if joint or name == "SNAT":
@@ -177,7 +179,9 @@ class Enzymes(Catalog):
                 # doi:10.1093/nar/gkq763, Table 2. See charging.py.
                 kcat = (0.30 if lars_assay == "slow" else 2.69,)
             rates.append(np.array(kcat) @ rows)
-            logic = "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
+            logic = (
+                "RRM1 and (RRM2 or RRM2B) and TXN" if name == "RNR" else "and" if joint else "or"
+            )
             groups.append(
                 Group(
                     name,
@@ -193,7 +197,7 @@ class Enzymes(Catalog):
         self.weights = np.array(coeff) * ACTIVE_FRACTION
         self.rate_weights = np.array(rates) * ACTIVE_FRACTION
 
-    def active(self, protein, activity):
+    def active(self, protein, activity, cd98_competence=1.0):
         live = np.maximum(protein, 0.0) * activity
         sites = self.weights @ live
         per_second = self.rate_weights @ live
@@ -228,6 +232,7 @@ class Enzymes(Catalog):
         il, lat = self.special["LAT1"]
         ix, xct = self.special["xCT"]
         light, heavy = lat @ live * ACTIVE_FRACTION
+        heavy *= cd98_competence
         sites[ix] = min(heavy, xct[0] @ live * ACTIVE_FRACTION)
         sites[il] = min(light, max(0.0, heavy - sites[ix]))
         for i in (il, ix):

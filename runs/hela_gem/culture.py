@@ -42,6 +42,8 @@ def fingerprint(a):
         a.composition.sites.tolist(),
         projection(a.solver),
     )
+    if a.maturation is not None:
+        packed += ("CD98", a.maturation.retained)
     return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
 
 
@@ -87,13 +89,19 @@ class Culture:
             cells=adapter.cell.well.initial_cells,
             volume_ml=adapter.cell.well.medium_ml,
         )
+        if adapter.maturation is not None:
+            data["cd98_retained"] = adapter.maturation.retained
         Path(path).write_text(json.dumps(data, allow_nan=False, indent=2) + "\n")
 
     @classmethod
     def load(cls, path, *, adapter=None):
         v = json.loads(Path(path).read_text())
         if adapter is None:
-            adapter = Adapter(shared_cell(v["cells"], v["volume_ml"]), Policy(**v["policy"]))
+            adapter = Adapter(
+                shared_cell(v["cells"], v["volume_ml"]),
+                Policy(**v["policy"]),
+                cd98_retained=v.get("cd98_retained"),
+            )
         if fingerprint(adapter) != v["signature"] or asdict(adapter.policy) != v["policy"]:
             raise ValueError("Incompatible HeLa configuration or packed-state layout")
         x = np.asarray(v["state"], dtype=float)
