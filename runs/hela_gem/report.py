@@ -7,12 +7,13 @@ from pathlib import Path
 import numpy as np
 import scipy
 
+from runs.hela.cell import POS
 from .adapter import Adapter, shared_cell
 from .culture import Culture, advance
 from .material import Policy, medium
 from .network import BATH, EXT, NAMES, J
 from .observe import host_columns, measure, boundary_example
-from .residues import AA
+from .residues import MOLECULES_PER_FMOL as F
 
 
 def write_csv(path, rows):
@@ -40,14 +41,33 @@ def stitched(parts):
 def coarse(c, condition, stops, *, sample_h=1., rtol=2e-7):
     """Original solver and original feed history. Leucine is absent from its inputs."""
     rows, trace, t = [], None, 0.
+    # HeLa integrates per-cell adenylate and residue counters and actual
+    # viable counts. Integrate d(counter)*mean(N) on a one-minute grid
+    # from this same solution without altering the host RHS or feed offsets.
+    indices = [POS[s] for s in ("formed_residues", "glycolytic_atp_fmol",
+               "oxidative_atp_fmol", "translation_atp_fmol", "other_atp_fmol", "salvage_atp_fmol")]
+    cumulative = np.zeros(len(indices))
     for stop in stops:
-        grid = [float(x) for x in np.arange(t, stop, sample_h) if x < stop] + [float(stop)]
+        keep = [float(x) for x in np.arange(t, stop, sample_h) if x < stop] + [float(stop)]
+        minutes = np.linspace(t, stop, int(np.ceil((stop-t)*60)) + 1)
+        grid = sorted(set(keep) | set(minutes))
         if trace is None:
             trace = c.integrate(grid, condition, rtol=rtol)
-            rows.extend(map(host_columns, trace.rows()))
         else:
             trace = trace.continue_with(grid, condition, renew_carbon=True, rtol=rtol)
-            rows.extend(map(host_columns, trace.rows()[1:]))
+            keep = keep[1:]
+        pop = trace.states[:, POS["population"]] * c.well.initial_cells / 1000.
+        changes = np.diff(trace.states[:, indices], axis=0) * (.5*(pop[:-1]+pop[1:]))[:, None]
+        amounts = cumulative + np.vstack((np.zeros_like(cumulative), changes.cumsum(axis=0)))
+        for time, i in zip(keep, np.searchsorted(trace.times, keep), strict=True):
+            z = c.observe(time, trace.states[i], trace.inputs)
+            value = amounts[i]
+            rows.append(dict(
+                **host_columns(z), incorporated_pmol=value[0]/F, atp_made_pmol=value[1]+value[2],
+                atp_protein_pmol=value[3], atp_background_pmol=value[4], atp_salvage_pmol=value[5],
+                oxygen_pmol=z["glucose_oxygen_pmol"]+z["gln_oxygen_pmol"]+z["reserve_oxygen_pmol"],
+            ))
+        cumulative = amounts[-1]
         t = stop
     return rows
 
@@ -144,6 +164,7 @@ def record(out, adapter, arms, *, controls=None, detail=False, parameters=None):
         numpy=np.__version__, scipy=scipy.__version__, policy=asdict(adapter.policy),
         well=asdict(adapter.cell.well), run=parameters,
         units="h, mM, fmol/living cell, fmol/living cell/h and pmol/well; positive uptake",
+        coarse_amounts="Per-cell counters weighted by adjacent viable counts at intervals up to one minute.",
         event_samples="Pre-change. Window rows report the subsequent interval's initial rates.",
         scope="Conditional average-cell model. Effective capacities and assumed external supplies.",
     ))

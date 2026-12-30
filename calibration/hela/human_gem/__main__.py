@@ -11,13 +11,13 @@ from pathlib import Path
 from runs.hela_gem.material import Policy
 from runs.hela_gem.report import matched
 
-from .assays import exchange, leucine
+from .assays import exchange, leucine, valine
 from .ledgers import ledgers
-from .comparisons import challenges, depletion, sensitivity, uninterrupted
+from .comparisons import challenges, depletion, membranes, sensitivity, uninterrupted
 
 SECTIONS = dict(
-    matched=matched, batch=uninterrupted, dose=leucine, exchange=exchange,
-    depletion=depletion, challenges=challenges, sensitivity=sensitivity, ledgers=ledgers,
+    matched=matched, batch=uninterrupted, dose=leucine, exchange=exchange, valine=valine,
+    depletion=depletion, challenges=challenges, membranes=membranes, sensitivity=sensitivity, ledgers=ledgers,
 )
 
 

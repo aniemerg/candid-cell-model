@@ -4,7 +4,7 @@ No culture equation reads an observation. Supply the initial recipe and
 pulse times only, then compare the resulting rates with published data.
 """
 import csv
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 
 import numpy as np
@@ -16,7 +16,7 @@ from runs.hela_gem.material import medium
 from runs.hela_gem.network import EXT
 from runs.hela_gem.observe import measure
 from runs.hela_gem.report import coarse, write_csv, write_json
-from runs.hela_gem.residues import AA, DATA
+from runs.hela_gem.residues import AA, DATA, L
 from runs.hela_gem.supply import HALF
 
 MET = AA.index("M")
@@ -175,6 +175,17 @@ def exchange(out, *, policy, interval, rtol, report):
     keys = dict(Glucose="glucose_mM", Q="glutamine_mM", Lactate="medium_lactate_mM")
     predicted = {r["amino_acid"]: r["medium_mM"] for r in ledger}
     predicted.update({k: z[key] for k, key in keys.items()})
+    # Development comparison. Try weaker human LAT counter-substrates
+    # with one common heterodimer budget, and no fitted exchange rate.
+    alt_policy = replace(policy, selection="spare_gln", additional_donors=True)
+    alternative = Adapter(a.cell, alt_policy)
+    report("Soma untreated, alternative donors and glutamine-sparing selection")
+    seg2 = advance(alternative, Culture.start(alternative, condition=cond, bath=bath),
+                   48., interval=interval, rtol=rtol)
+    z2, _, ledger2 = measure(alternative, seg2.samples[-1])
+    other = {r["amino_acid"]: r["medium_mM"] for r in ledger2}
+    other.update({k: z2[key] for k, key in keys.items()})
+    ag = initial["Glucose"] - other["Glucose"]
     observed = {SOMA[r["species"]]: float(r["untreated_48h_uM_approx"]) / 1000 for r in source}
     pg = initial["Glucose"] - predicted["Glucose"]
     og = initial["Glucose"] - observed["Glucose"]
@@ -185,7 +196,8 @@ def exchange(out, *, policy, interval, rtol, report):
         row = dict(species=k, initial_mM=original, approximate_48h_mM=observed[k],
                    conditional_48h_mM=predicted[k], observed_net_in_mM=expected,
                    predicted_net_in_mM=actual, observed_mol_per_mol_glucose=expected / og,
-                   predicted_mol_per_mol_glucose=actual / pg)
+                   predicted_mol_per_mol_glucose=actual / pg, alternative_48h_mM=other[k],
+                   alternative_mol_per_mol_glucose=(original - other[k]) / ag)
         if k in keys:
             row.update(coarse_48h_mM=coarse_end[keys[k]],
                        coarse_mol_per_mol_glucose=(original - coarse_end[keys[k]]) / cg)
@@ -196,4 +208,83 @@ def exchange(out, *, policy, interval, rtol, report):
         limitation="Unknown effective volume and sample replacement. Use signs and ratios.",
         conditions=asdict(cond), bath_mM=dict(zip(EXT, bath, strict=True)), policy=asdict(policy),
         cells=a.cell.well.initial_cells, volume_ml=a.cell.well.medium_ml,
+        alternative_policy=asdict(alt_policy), alternative_cells_48h=z2["cells"],
         cells_48h=z["cells"], coarse_cells_48h=coarse_end["cells"], interval_h=interval, rtol=rtol))
+
+
+# Pawlowski & Vaughan, J Cell Biol 1972, Fig 1 and Methods,
+# https://doi.org/10.1083/jcb.52.2.409 . HeLa S3 suspension in Eagle's
+# medium + 5% calf serum. Approximate with suspension MEM, Gibco 11380
+# https://www.thermofisher.com/us/en/home/technical-resources/media-formulation.105.html
+# plus assumed 2 mM Gln and 0.1 mM available fatty-acid equivalents.
+# The 4 mM chase at 200x and the 1/20 labeling condition imply 20 uM
+# Leu at labeling and 0.4 mM during normal growth. Use the former only
+# during the pulse in the main comparison. Serum additions unresolved.
+EAGLE = dict(R=.5971564, CySS=.09904154, H=.2, I=.39694658, L=.4,
+             K=.3989071, M=.10067114, F=.19393939, T=.40336135, W=.04901961,
+             Y=.23111111, V=.3931624, Cho=.007142857, FA=.10)
+LABEL_H = .5
+HARVEST = (0., 6., 12., 20.)
+
+
+def valine(out, *, policy, interval, rtol, report):
+    """An additional experimental comparison in suspension. No model fit.
+
+    Each aliquot starts from its own accepted prelabel state. A fresh
+    labeling bath is an assumption. Restore all listed nutrients except
+    the experimental V level and low L. Preserve the historical living
+    count to avoid imposing an observed future count. Compare uptake-
+    independent gross Leu incorporation per live-cell hour. The specific
+    activity of intracellular leucine was not measured here.
+    """
+    cond = Condition(glucose_mM=5.5555553, glutamine_mM=2.)
+    a = Adapter(shared_cell(600000., 1.), policy)
+    base = dict.fromkeys(EXT, 0.)
+    base.update(EAGLE)
+    opts = dict(interval=interval, rtol=rtol)
+    rows = []
+    for name, val in (("complete", base["V"]), ("no_valine", 0.)):
+        report(f"Pawlowski and Vaughan, {name}, four 30 min Leu pulses")
+        bath = medium(**{**base, "V": val})
+        label = medium(**{**base, "L": .020, "V": val})
+        bulk = Culture.start(a, condition=cond, bath=bath)
+        for t in HARVEST:
+            if t:
+                bulk = advance(a, bulk, t, **opts).end
+            sample = bulk.renew(a, label)
+            pulse_run = advance(a, sample, t + LABEL_H, **opts)
+            change = pulse_run.end.state - bulk.state
+            rate = 1000 * change[a.y.made][L] / (a.cell.well.initial_cells * change[POS["cell_hours"]])
+            before = bulk.feed.bath(bulk.state, a.y, a.net, a.cell.well.medium_ml)
+            r, check, _ = measure(a, pulse_run.samples[-1])
+            rows.append(dict(
+                condition=name, prelabel_h=t, pulse_h=LABEL_H,
+                live_at_pulse=bulk.state[POS["population"]] * a.cell.well.initial_cells,
+                leucine_before_mM=before[EXT["L"]], valine_before_mM=before[EXT["V"]],
+                glucose_before_mM=cond.glucose_mM - bulk.state[POS["glucose_net_pmol"]] / 1.e6,
+                leucine_end_mM=r["leucine_mM"], leucine_incorporated_pmol=change[a.y.made][L],
+                leucine_fmol_cell_h=rate, translation_end_aa_s=r["translation_aa_s"],
+                residue_error_pmol=check["residue_error_pmol"], min_precursor_fmol=check["min_precursor_fmol"],
+                min_medium_mM=check["min_medium_mM"], min_free_aa_fmol=check["min_free_aa_fmol"],
+                active_constraints=r["active_constraints"],
+            ))
+    control = {r["prelabel_h"]: r["leucine_fmol_cell_h"] for r in rows if r["condition"]=="complete"}
+    # The text quantifies 6 h and approximates 20 h. Leave 12 h blank.
+    observed = {6.: 22., 20.: 18.}
+    for r in rows:
+        t = r["prelabel_h"]
+        r.update(pct_of_growing=100*r["leucine_fmol_cell_h"]/control[0.],
+                 pct_of_time_matched=100*r["leucine_fmol_cell_h"]/control[t],
+                 coarse_time_matched_pct=100.,
+                 paper_pct_of_growing=observed.get(t) if r["condition"]=="no_valine" else None)
+    write_csv(out / "pawlowski_valine.csv", rows)
+    write_json(out / "pawlowski_conditions.json", dict(
+        source="Pawlowski & Vaughan 1972, Fig 1. https://doi.org/10.1083/jcb.52.2.409",
+        scope="Additional comparison after development. No parameter fit. No 50S subunit prediction.",
+        uncertainty="Recipe proxy, serum, suspension, gas transfer and pulse medium replacement.",
+        endpoint="Total productive leucine incorporation per live cell-hour, equal specific activity assumed.",
+        denominators="Growing aliquot at 0 h and a second, time-matched fed control. Coarse lacks V.",
+        inputs=asdict(cond), proxy_mM=base, pulse_leucine_mM=.020,
+        pulse_h=LABEL_H, initial_cells=a.cell.well.initial_cells,
+        volume_ml=a.cell.well.medium_ml, policy=asdict(policy), **opts,
+    ))

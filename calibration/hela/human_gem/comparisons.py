@@ -201,3 +201,39 @@ def depletion(out, *, policy, interval, rtol, report):
         well=asdict(a.cell.well), medium="dmem", policy=asdict(policy), condition=asdict(cond),
         limited_mM=.020, ample_mM=.8, renewal_mM=.8, renewal_h=12., stop_h=20., **opts,
     ))
+
+
+def membranes(out, *, policy, interval, rtol, report):
+    """Donor storage versus membrane demand, without changing all other pools.
+
+    Remove extracellular choline after 8 h, leave it out for 16 h. Restore
+    it for 8 h. Each alternative starts from its own matched PC estimate.
+    The control for the turnover sensitivity shares the same initial pool.
+    """
+    opts = dict(interval=interval, rtol=rtol, sample_h=.5)
+    rows, settings = [], {}
+    for name, pc, turnover, cho in [
+        ("fed", "cell", policy.pc_loss_h, .0286),
+        ("no_choline", "cell", policy.pc_loss_h, 0.),
+        ("protein_transfer", "protein", policy.pc_loss_h, 0.),
+        ("geometry_transfer", "geometry", policy.pc_loss_h, 0.),
+        ("no_net_repair", "cell", 0., 0.),
+        ("faster_net_repair", "cell", .02, 0.),
+    ]:
+        report(f"16 h membrane supply challenge, {name}")
+        p = replace(policy, pc_source=pc, pc_loss_h=turnover)
+        a = Adapter(shared_cell(), p)
+        start = advance(a, Culture.start(a), 8., **opts).end
+        period = advance(a, start.renew(a, medium(Cho=cho)), 24., **opts)
+        restored = advance(a, period.end.renew(a, medium()), 32., **opts)
+        for label, segment in [("challenge", period), ("restored", restored)]:
+            for row in series(a, [segment], name):
+                rows.append(dict(period=label, **row))
+        settings[name] = dict(challenge_choline_mM=cho, pc_target_fmol=a.structure.pc,
+                              policy=asdict(p))
+    write_csv(out / "membranes.csv", rows)
+    write_json(out / "membranes.json", dict(
+        recipe="dmem", challenge_h=[8,24], recovery_h=[24,32], cases=settings,
+        note="Net PC loss is assumed. Neither the label half-time nor all lipids are a PC sink.",
+        **opts,
+    ))
