@@ -1,0 +1,581 @@
+"""Joint HeLa projection of SC03, integrated in physical time.
+
+One average cell in a proliferating culture. A single stock of each
+explicit protein supplies the active populations in expression, energy
+and tRNA processing. Growth dilutes cellular concentrations and expands
+the number of cells drawing on finite q/Q. Glucose and oxygen are buffered
+unless a finite glucose supply is requested. Generic pool maintenance
+outside these processes is an open boundary, not nutrient closure.
+
+All integrated time is hours. Intracellular q species are reference U
+(0.94 amol at the default cytosol), adenylates and carbon intermediates
+are fmol/cell, and catalyst states are in U. Expression variables are
+fractions of named, fixed copy-number scales. Accumulated well amounts
+are in pmol. See stock_map for the explicit SC03 inventory projection.
+"""
+
+from dataclasses import dataclass, field, replace
+import math
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from . import salvage as s
+from . import energetics as en
+from .context import Context
+from .decoding import RATE_RATIO
+from .expression import (
+    Program,
+    ExpressionConfig,
+    ExpressionFlux,
+    N,
+    NAMES,
+    GENES,
+    I,
+    R,
+    phenotype,
+    polysomal_fraction,
+)
+from .profile import load_profile
+
+# Each component has its own native physical units. Conversion occurs
+# only at these interfaces. No glucose reaction is applied a second time.
+RNA = slice(0, 3 * N)
+MT = RNA.stop
+ENERGY = slice(MT + 1, MT + 1 + len(en.fields(en.EnergyState)))
+Q = slice(ENERGY.stop, ENERGY.stop + len(s.STATES))
+AFTER = (
+    "tgt_u",
+    "surface_slc35f2_u",
+    "surface_glut1_u",
+    "ldha_a4_u",
+    "population",
+    "adjusted_ready_u",
+    "glucose_net_pmol",
+    "lactate_out_pmol",
+    "other_pyruvate_pmol",
+    "glucose_oxygen_pmol",
+    "reserve_oxygen_pmol",
+    "growth_carbon_pmol",
+    "glycolytic_atp_fmol",
+    "oxidative_atp_fmol",
+    "translation_atp_fmol",
+    "other_atp_fmol",
+    "salvage_atp_fmol",
+    "new_protein_pg",
+    "lost_protein_pg",
+    "formed_residues",
+    "cell_hours",
+    "ATP_permissive_hours",
+)
+POS = {name: Q.stop + i for i, name in enumerate(AFTER)}
+SIZE = Q.stop + len(AFTER)
+
+# In the HeLa projection the measured effective catalytic assembly rate
+# of a single LDHA tetramer is not known. Adopt the structural rule from
+# l03_ldha, one tetramer per four matured chains. A 1 h residence is an
+# assumption. The remaining LDHA chains include other assemblies.
+LDHA_MATURATION_H = 1.0
+# Effective internalization for both surface pools. Choose forward delivery
+# from the measured whole-chain constraint and reference surface fraction.
+# Numerical value borrowed from SC03 l08_glut1's illustrative loss scale.
+ENDOCYTOSIS_H = 0.1
+
+
+@dataclass(frozen=True)
+class Condition:
+    """Fixed inputs for one time interval, including direct interventions.
+
+    Transcription scales formation of new mRNA. Initiation changes new
+    translation starts, allowing already loaded ribosomes to run off.
+    Catalytic activity changes no protein count. Factors are relative.
+    """
+
+    glucose_mM: float = 10.0
+    oxygen_mM: float = 0.2
+    initiation: float = 1.0
+    template_activity: float = 1.0
+    transcription: tuple[tuple[str, float], ...] = ()
+    loading: tuple[tuple[str, float], ...] = ()
+    activity: tuple[tuple[str, float], ...] = ()
+
+    def __post_init__(self):
+        if (
+            not all(
+                math.isfinite(x) and x >= 0.0
+                for x in (self.glucose_mM, self.oxygen_mM, self.initiation, self.template_activity)
+            )
+            or self.template_activity > 2.0
+        ):
+            raise ValueError("Use nonnegative conditions and feasible fractions")
+        for controls, valid in (
+            (self.transcription, NAMES),
+            (self.loading, NAMES),
+            (self.activity, (*GENES, "kinase")),
+        ):
+            names = [g for g, v in controls]
+            if len(names) != len(set(names)) or any(
+                g not in valid or not math.isfinite(v) or v < 0.0 for g, v in controls
+            ):
+                raise ValueError(f"Invalid intervention {controls}")
+
+
+@dataclass(frozen=True)
+class CellConfig:
+    well: s.Exposure = field(default_factory=lambda: s.Exposure(base_nm=10.0))
+    # Explicit return to medium, S9 q development scenario. See the
+    # failure on S10. A short-pulse alternative uses s.Salvage().
+    kinetics: s.Salvage = field(default_factory=lambda: s.Salvage(q_export_h=1.8))
+    translation: ExpressionConfig = field(default_factory=ExpressionConfig)
+    energy: en.EnergyParameters = field(default_factory=en.EnergyParameters)
+    matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
+    history: str = "HG"
+    finite_glucose: bool = False
+    start_fractions: tuple[float, ...] = (0.0,) * 6
+
+
+@dataclass(frozen=True)
+class Inputs:
+    condition: Condition
+    write_rna: np.ndarray
+    load: np.ndarray
+    activity: np.ndarray
+    kinase: float
+
+
+@dataclass(frozen=True)
+class Rates:
+    expression: ExpressionFlux
+    energy: en.ChannelEnergyFluxes
+    glucose_mM: float
+    enzyme: s.Catalysts
+    kinase_fmol_h: float
+    available: float
+    ribosomes: np.ndarray
+    assembled: tuple[float, float, float, float]
+    fractions: np.ndarray
+
+
+def _snapshot(state):
+    return state[RNA].reshape(3, N), state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
+
+
+def _carbon(x):
+    """fmol of three-carbon equivalents in the explicit cellular pools."""
+    return 2 * (x.free_glucose + x.phosphorylated_glucose) + x.pyruvate
+
+
+def _currency(x):
+    """High-energy phosphate equivalents relative to AMP, fmol per cell."""
+    return 2 * (x.cyt_atp + x.matrix_atp) + x.cyt_adp + x.matrix_adp
+
+
+class Cell:
+    """Average-cell dynamics. Integrate with integrate() or call rhs directly."""
+
+    def __init__(self, config=CellConfig()):
+        self.config = config
+        self.well = w = config.well
+        self.context = c = w.c
+        self.program = b = Program(c, config.translation)
+        self.profile = load_profile()
+        self.pools = np.array(self.profile.pulse.pools)
+        self.sugar = s.Chemistry(w, config.kinetics, self.profile)
+        self.energy = en.make_channel_energy_model(
+            config.energy, history=config.history, matrix_hk_fraction=config.matrix_hk
+        )
+        # Copy and activity scales fixed in the reference. Protein changes
+        # propagate into flux through these amounts, not a re-normalization.
+        self.protein_u = b.chains / c.copies_per_u
+        self.hkr = Context().amount("HK1") + Context().amount("HK2")
+        reference = en.TwoStateParameters()
+        y = Context()
+        self.frac_q = self.profile.carrier_fraction
+        self.frac_glc = reference.glut1_reference / y.copies("SLC2A1")
+        self.frac_a4 = 4.0 * reference.ldha_reference / y.copies("LDHA")
+        self.a4_eligible = self.frac_a4 * (1 + y.loss("LDHA") / LDHA_MATURATION_H)
+        self.k_surface = np.array([y.intrinsic(g) for g in ("SLC35F2", "SLC2A1")])
+        self.f_surface = np.array([self.frac_q, self.frac_glc])
+        self.delivery = (
+            (ENDOCYTOSIS_H + self.k_surface + y.growth) * self.f_surface / (1.0 - self.f_surface)
+        )
+        self.surface_index = np.array([I["SLC35F2"], I["SLC2A1"]])
+        self.tgt_loss = max(c.intrinsic("QTRT1"), c.intrinsic("QTRT2"))
+        self.knockout = {"QTRT1_KO": "QTRT1", "QNG1_KO": "QNG1", "SLC35F2_KO": "SLC35F2"}.get(
+            w.genotype
+        )
+        self.start = self.initial()
+        self.q_total = s.inventory(self.start[Q], w.scale(0.0))
+        self.net_protein0 = self.start[RNA].reshape(3, N)[2] @ b.mass + b.mt_mass
+        self.atp0 = self.energy.base.initial.cyt_atp
+        self.half_atp = (
+            config.energy.atp_half_mM
+            * config.energy.cell_pl
+            * (1.0 - config.energy.matrix_volume_fraction)
+        )
+        self.hn_share = phenotype()[1]
+
+    def controls(self, condition=Condition()):
+        transcription = np.ones(N)
+        loading = np.full(N, condition.initiation, dtype=float)
+        activity = np.ones(N)
+        for array, sequence in (
+            (transcription, condition.transcription),
+            (loading, condition.loading),
+            (activity, condition.activity),
+        ):
+            for gene, v in sequence:
+                if gene in I:
+                    array[I[gene]] *= v
+        if self.knockout:
+            transcription[I[self.knockout]] = 0.0
+        if condition.template_activity * self.config.translation.active_fraction > 1.0:
+            raise ValueError("Activated template fraction exceeds 100%")
+        return Inputs(
+            condition, transcription, loading, activity, dict(condition.activity).get("kinase", 1.0)
+        )
+
+    def initial(self):
+        z = np.zeros(SIZE)
+        phase = self.program.initial.copy()
+        if self.knockout:
+            phase[:, I[self.knockout]] = 0.0
+        z[RNA] = phase.ravel()
+        z[MT] = 1.0
+        z[ENERGY] = self.energy.base.initial.vector()
+        z[Q] = s.initial(self.profile, self.config.start_fractions, well=self.well)
+        z[POS["tgt_u"]] = self.sugar.enzymes.tgt
+        z[POS["surface_slc35f2_u"]] = self.sugar.enzymes.carrier
+        z[POS["surface_glut1_u"]] = self.context.amount("SLC2A1", self.frac_glc)
+        z[POS["ldha_a4_u"]] = self.context.amount("LDHA", self.frac_a4) / 4.0
+        z[POS["population"]] = 1.0
+        return z
+
+    def assembly(self, totals, assembled, growth):
+        """Projected SC03 pairing and trafficking in U/h.
+
+        Free subunits are totals less bound chains. Each total is translated
+        and retired once. Complex loss by the faster subunit leaves the
+        other partner in the free fraction of its own total.
+        """
+        c = self.context
+        tgt, slc, glut, tetramer = assembled
+        f1 = max(0.0, totals[I["QTRT1"]] * c.accessible_tgt - tgt)
+        f2 = max(0.0, totals[I["QTRT2"]] * c.accessible_tgt - tgt)
+        d_tgt = c.pairing * f1 * f2 - (self.tgt_loss + growth) * tgt
+        surfaces = np.array([slc, glut])
+        unexposed = np.maximum(0.0, totals[self.surface_index] - surfaces)
+        d_surface = self.delivery * unexposed - (self.k_surface + ENDOCYTOSIS_H + growth) * surfaces
+        unpaired = max(0.0, self.a4_eligible * totals[I["LDHA"]] - 4 * tetramer)
+        d_a4 = (
+            LDHA_MATURATION_H * unpaired / 4.0
+            - (self.program.intrinsic[I["LDHA"]] + growth) * tetramer
+        )
+        return d_tgt, d_surface[0], d_surface[1], d_a4
+
+    def catalytic(self, proteins, totals, assembled, activity, kinase):
+        """Available enzymes. No enzyme is consumed by its reaction."""
+        tgt, slc, glut, tetramer = assembled
+        active = totals * activity
+        enzymes = s.Catalysts(
+            slc * activity[I["SLC35F2"]],
+            tgt * activity[I["QTRT1"]] * activity[I["QTRT2"]],
+            active[I["QNG1"]],
+            s.KINASE_REF * kinase * proteins[I["unassigned"]],
+            active[I["QTMAN"]],
+            active[I["QTGAL"]],
+        )
+        return (
+            enzymes,
+            glut * activity[I["SLC2A1"]] * self.context.copies_per_u,
+            tetramer * activity[I["LDHA"]] * self.context.copies_per_u,
+            (active[I["HK1"]] + active[I["HK2"]]) / self.hkr,
+            min(proteins[I["PFKP"]] * activity[I["PFKP"]], proteins[I["PKM"]] * activity[I["PKM"]]),
+        )
+
+    def rhs(self, t, x, inputs, *, expose=False):
+        c, b = self.context, self.program
+        phase, mito, energy, z = _snapshot(x)
+        message, busy, protein = phase
+        assembled = x[Q.stop : Q.stop + 4]
+        pop = x[POS["population"]]
+        cells = self.well.initial_cells * pop
+        scale = c.pmol_per_well(1.0, cells)
+        mM = inputs.condition.glucose_mM
+        if self.config.finite_glucose:
+            # 1 mM × 1 mL = 10^6 pmol. Negative net entry returns glucose.
+            mM = max(0.0, mM - x[POS["glucose_net_pmol"]] / (1.0e6 * self.well.medium_ml))
+        fractions = z[5:9] / self.pools
+        speed, request = b.demand(busy, fractions)
+        totals = np.maximum(0.0, protein) * self.protein_u
+        enzymes, glut, ldha, hk, gly = self.catalytic(
+            np.maximum(protein, 0.0),
+            totals,
+            np.maximum(assembled, 0.0),
+            inputs.activity,
+            inputs.kinase,
+        )
+        raw = en.channel_energy_fluxes(
+            energy, self.energy, mM, glut, ldha, inputs.condition.oxygen_mM, request
+        )
+        # Scale the two *existing* rates, before updating any ATP or
+        # carbon pool. Equal turnover of HK1 and HK2, and the smaller
+        # relative PFKP/PKM abundance as a bottleneck, are hypotheses.
+        f = replace(
+            raw.base,
+            glucose_phosphorylation=raw.base.glucose_phosphorylation * hk,
+            glycolysis=raw.base.glycolysis * gly,
+        )
+        ef = en.ChannelEnergyFluxes(f, raw.matrix_hk_atp * hk)
+        availability = f.residues_s / request if request > 0.0 else 0.0
+        expr = b.flux(
+            phase,
+            mito,
+            speed,
+            availability,
+            inputs.write_rna,
+            inputs.load,
+            active_scale=inputs.condition.template_activity,
+        )
+        growth = expr.growth
+        tc = max(0.0, energy.cyt_atp)
+        # No Q-kinase K_ATP known. Borrow the normalized cytosolic ATP
+        # saturation used for translation and HK in this same preparation.
+        kp = min(1.0, tc / (self.half_atp + tc) * (self.half_atp + self.atp0) / self.atp0)
+        dz = self.sugar.rates(z, enzymes, growth, scale, kp)
+        kinase_cost = dz[s.INDEX["ATP_to_ADP_pmol"]] * 1000.0 / cells
+        if expose:
+            return Rates(
+                expr,
+                ef,
+                mM,
+                enzymes,
+                kinase_cost,
+                availability,
+                b.occupied * busy,
+                tuple(assembled),
+                fractions,
+            )
+        de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
+        # One ATP per phosphorylated Q, credited as ADP exactly once.
+        de[0] -= kinase_cost
+        de[1] += kinase_cost
+        # Per-cell adenylates and the endogenous reserve are reference pools.
+        # Effective synthesis of new-pool material offsets dilution. The
+        # background energy charge of this synthesis is in other demand.
+        # Track dilution of free carbon explicitly, including its cost to
+        # the extracellular medium when the population expands.
+        de[6:9] -= growth * x[ENERGY][6:9]
+        # The post-calibration reporter retains the old G-only rate. It
+        # does not synthesize a second protein or consume an extra ribosome.
+        share = self.hn_share
+        full = 1.0 + (RATE_RATIO - 1.0) * fractions[:2]
+        hn_rate = 0.5 * np.sum(self.pools[:2] * full / ((1.0 - share) * full + share))
+        new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
+        du = self.assembly(totals, assembled, growth)
+        out = np.empty(SIZE)
+        out[RNA] = np.concatenate((expr.template, expr.engaged, expr.protein))
+        out[MT] = expr.mitochondrial
+        out[ENERGY] = de
+        out[Q] = dz
+        factor = 3.6 * cells  # fmol/cell/s to pmol/well/h
+        out[Q.stop :] = (
+            *du,
+            growth * pop,
+            new_ready,
+            (f.glucose_in - f.glucose_out) * factor,
+            f.lactate * factor,
+            f.pyruvate_biosynthesis * factor,
+            f.oxygen_from_glucose * factor,
+            f.oxygen_from_reserve * factor,
+            growth * _carbon(energy) * cells / 1000.0,
+            3600.0 * f.glycolytic_atp_net,
+            3600.0 * f.mitochondrial_atp,
+            3600.0 * 4 * f.residues_s / en.MOLECULES_PER_FMOL,
+            3600.0 * (f.other_cyt_atp_to_adp + f.matrix_atp_to_adp),
+            kinase_cost,
+            expr.produced_pg_h * pop,
+            expr.degraded_pg_h * pop,
+            expr.residues_s * 3600.0,
+            pop,
+            availability,
+        )
+        return out
+
+    def observe(self, t, x, inputs):
+        phase, mt, energy, z = _snapshot(x)
+        roles = self.rhs(t, x, inputs, expose=True)
+        expr, f = roles.expression, roles.energy.base
+        pop = x[POS["population"]]
+        cells = self.well.initial_cells * pop
+        scale = self.context.pmol_per_well(1.0, cells)
+        amount = s.observe(z, scale, self.profile, self.q_total)
+        a = {key: x[i] for key, i in POS.items()}
+        t0 = self.energy.base.initial
+        e = np.asarray(energy.vector())
+        e0 = np.asarray(t0.vector())
+        adenine = e[:6].sum()
+        sensors = en.sensor_readouts(energy, self.energy.base)
+        # Check whole-well carbon independently against cumulative fluxes.
+        # Loss of per-cell intermediates to growth is already included in
+        # total cells × stock. It must not be added back as an output.
+        carbon = (
+            2 * a["glucose_net_pmol"]
+            - a["lactate_out_pmol"]
+            - a["other_pyruvate_pmol"]
+            - a["glucose_oxygen_pmol"] / 3.0
+            - (cells * _carbon(energy) - self.well.initial_cells * _carbon(t0)) / 1000.0
+        )
+        charge = (
+            a["glycolytic_atp_fmol"]
+            + a["oxidative_atp_fmol"]
+            - a["translation_atp_fmol"]
+            - a["other_atp_fmol"]
+            - a["salvage_atp_fmol"]
+            - _currency(energy)
+            + _currency(t0)
+        )
+        protein = (
+            self.net_protein0 + a["new_protein_pg"] - a["lost_protein_pg"] - expr.mass_pg * pop
+        )
+        qidx = [I["QTRT1"], I["QTRT2"]]
+        total_qtrt = self.protein_u[qidx] * phase[2, qidx] * self.context.accessible_tgt
+        qtrt_free = total_qtrt - a["tgt_u"]
+        unassembled = (
+            self.protein_u[I["LDHA"]] * phase[2, I["LDHA"]] * self.a4_eligible - 4 * a["ldha_a4_u"]
+        )
+        inactive_surface = self.protein_u[self.surface_index] * phase[
+            2, self.surface_index
+        ] - np.asarray([a["surface_slc35f2_u"], a["surface_glut1_u"]])
+        # Transient runoff after loss of still-loaded messages can leave
+        # no meaningful stationary polysome mapping.
+        active = inputs.condition.template_activity
+        possible = self.program.capacity * phase[0] * active
+        overpacked = np.maximum(0.0, roles.ribosomes - possible).sum()
+        if active > 0.0 and expr.total > 0.0 and overpacked < 1e-6:
+            polysomes = polysomal_fraction(self.program, *phase, active)
+        else:
+            polysomes = None
+        results = dict(
+            time_h=t,
+            cells=cells,
+            glucose_mM=roles.glucose_mM,
+            growth_h=expr.growth,
+            protein_pg=expr.mass_pg,
+            relative_protein_biomass=expr.mass_pg * pop / self.net_protein0,
+            synthesis_pg_h=expr.produced_pg_h,
+            degradation_pg_h=expr.degraded_pg_h,
+            ribosomes=expr.total,
+            free_ribosomes=expr.free,
+            engaged_ribosomes=roles.ribosomes.sum(),
+            polysomes=polysomes,
+            runoff_excess=overpacked,
+            translation_aa_s=expr.residues_s,
+            ATP_availability=roles.available,
+            translation_atp_eq_s=4.0 * expr.residues_s,
+            kinase_fmol_h=roles.kinase_fmol_h,
+            cyt_atp_fmol=energy.cyt_atp,
+            cyt_adp_fmol=energy.cyt_adp,
+            cyt_amp_fmol=energy.cyt_amp,
+            matrix_atp_fmol=energy.matrix_atp,
+            matrix_adp_fmol=energy.matrix_adp,
+            matrix_amp_fmol=energy.matrix_amp,
+            energy_charge=_currency(energy) / (2 * adenine),
+            free_glucose_fmol=energy.free_glucose,
+            phosphorylated_glucose_fmol=energy.phosphorylated_glucose,
+            pyruvate_fmol=energy.pyruvate,
+            respiratory_reserve_fmol=energy.reserve_oxygen_equivalent,
+            glucose_in_fmol_h=3600.0 * (f.glucose_in - f.glucose_out),
+            lactate_out_fmol_h=3600.0 * f.lactate,
+            oxygen_fmol_h=3600.0 * f.oxygen,
+            net_glycolytic_atp_fmol_h=3600.0 * f.glycolytic_atp_net,
+            oxidative_atp_fmol_h=3600.0 * f.mitochondrial_atp,
+            matrix_sensor=sensors[0],
+            glucose_sensor=sensors[1],
+            free_qtrt1_u=qtrt_free[0],
+            free_qtrt2_u=qtrt_free[1],
+            active_qng1_u=roles.enzyme.qng1,
+            ldha_a4_precursor_u=unassembled,
+            adenine_error_fmol=adenine - e0[:6].sum(),
+            energy_error_fmol=charge,
+            translation_error_fmol=a["translation_atp_fmol"]
+            - 4.0 * a["formed_residues"] / en.MOLECULES_PER_FMOL,
+            carbon_error_pmol=carbon,
+            protein_error_pg=protein,
+            ribosome_error=expr.total - expr.free - roles.ribosomes.sum(),
+            min_energy_fmol=e.min(),
+            min_protein_u=min(
+                *qtrt_free,
+                unassembled,
+                *inactive_surface,
+                *roles.assembled,
+                np.min(phase[2] * self.protein_u),
+            ),
+            min_expression_scale=min(np.min(phase), mt),
+            **a,
+            **amount,
+        )
+        for i, gene in enumerate(GENES):
+            results[gene + "_mrna"] = self.program.templates[i] * phase[0, i]
+            results[gene + "_ribosomes"] = roles.ribosomes[i]
+            results[gene + "_chains"] = self.program.chains[i] * phase[2, i]
+            results[gene + "_chains_h"] = expr.complete_h[i]
+        return results
+
+    def integrate(
+        self, hours, condition=Condition(), *, start=None, t0=0.0, method="BDF", rtol=2e-7
+    ):
+        """Integrate one interval, keeping concentration and extensive states together."""
+        times = np.asarray(hours, dtype=float)
+        if (
+            times.ndim != 1
+            or not len(times)
+            or times[0] < t0
+            or times[-1] <= t0
+            or np.any(np.diff(times) <= 0)
+            or not np.isfinite(times).all()
+        ):
+            raise ValueError("Use a positive duration and a strictly increasing time grid")
+        u = self.controls(condition)
+        x0 = self.start if start is None else np.asarray(start)
+        if x0.shape != (SIZE,) or not np.isfinite(x0).all():
+            raise ValueError("Incompatible start")
+        sol = solve_ivp(
+            self.rhs,
+            (t0, times[-1]),
+            x0,
+            method=method,
+            args=(u,),
+            t_eval=times,
+            rtol=rtol,
+            atol=rtol * 1e-3,
+        )
+        if not sol.success:
+            raise RuntimeError(sol.message)
+        return Trace(self, sol.t, sol.y.T, u, sol.nfev)
+
+
+@dataclass(frozen=True)
+class Trace:
+    cell: Cell
+    times: np.ndarray
+    states: np.ndarray
+    inputs: Inputs
+    evaluations: int
+
+    def rows(self):
+        return [
+            self.cell.observe(float(t), x, self.inputs)
+            for t, x in zip(self.times, self.states, strict=True)
+        ]
+
+    def amounts(self, index=-1):
+        """SC03 amounts in this scenario's U. Load the selected inventory lazily."""
+        from .stock_map import amounts
+
+        return amounts(self.cell, self.states[index])
+
+    def continue_with(self, hours, condition=Condition(), **solver):
+        return self.cell.integrate(
+            hours, condition, start=self.states[-1], t0=float(self.times[-1]), **solver
+        )
