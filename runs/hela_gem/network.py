@@ -51,7 +51,8 @@ def formula(molecule):
     """Element and charge counts with one explicit lipid specialization.
 
     Each Human-GEM acyl R represents C15H31 here (16:0 minus carbonyl).
-    The final PC-LD pool is thus one C40H80NO8P equivalent.
+    The final PC-LD pool is thus one C40H80NO8P equivalent. Keep
+    the distinct R on the catalytic ACP anchor as a conserved moiety.
     """
     result = {"charge": molecule["charge"]}
     raw = molecule["formula"]
@@ -59,7 +60,7 @@ def formula(molecule):
         raise ValueError(f"Missing or unsupported formula {raw}")
     for name, number in re.findall(r"([A-Z][a-z]?)(\d*)", raw):
         amount = int(number or 1)
-        if name == "R":
+        if name == "R" and "[ACP]" not in molecule["name"] and molecule["name"] != "HMA":
             result["C"] = result.get("C", 0) + 15 * amount
             result["H"] = result.get("H", 0) + 31 * amount
         else:
@@ -130,8 +131,9 @@ class Network:
         # opportunity cost. Other transport gradients stay in background.
         self.nnt = self.paths[self.id.index("MAR04271")]
         self.gradient = self.nnt / (8 / 3 + 1)
-        self.shuttle_use = -self.row("NADH[m]")
-        if np.any(self.row("NADPH[m]")) or np.any(self.shuttle_use < 0.):
+        self.shuttle_use = np.maximum(0., -self.row("NADH[m]"))
+        self.extra_nadh = np.maximum(0., self.row("NADH[m]"))
+        if np.any(self.row("NADPH[m]")):
             raise ValueError("Unmatched matrix pyridine nucleotide")
         self.matrix_cost = self.row("ADP[m]") + self.gradient
         # Explicit structural AMP entering transcripts is not an energy
@@ -163,8 +165,12 @@ class Network:
                 "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
                 "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
                 *STORES, "CMP", "GMP", "UMP", *EXTERNAL.values()}
-        # A single internal join between pathways must be zero for every
-        # assembled job. Check each alternative against its exact demand.
+        # Joins between pathways must close for every assembled job.
+        self.fa_balance = self.row("palmitate[c]")
+        expected = np.zeros(len(NAMES))
+        expected[[J["FASN_FA"], J["FA_entry"], PC]] = [1., 1., -2.]
+        if not np.array_equal(self.fa_balance, expected):
+            raise ValueError("Unbalanced acyl-chain transfer")
         self.formyl = self.row("10-formyl-THF[c]")
         expected = np.zeros(len(NAMES))
         expected[[J["rA"], J["rG"], J["dA"], J["dG"]]] = -2.

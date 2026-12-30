@@ -14,7 +14,7 @@ from scipy.optimize import OptimizeWarning, linprog
 from .exchange import ASCT2
 from .material import (EXCHANGE, Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
                        JOBS, SUPPLY, NX, FEEDS)
-from .network import (BATH, EXT, NA, NAMES, J, network, STORES, CHO, PCHO,
+from .network import (BATH, EXT, NA, NAMES, J, PC, network, STORES, CHO, PCHO,
                       CTP, GTP, CDP_CHO, REUSE, RNA_STORE)
 from .units import AA, INDEX, Q, E
 from .routes import COUNTERS
@@ -202,6 +202,15 @@ class Supply:
         self.snat2 = np.zeros(len(NAMES))
         self.snat2[[J["SNAT_H"], J["SNAT_F"]]] = 1.
         self.dhodh = n.row("ubiquinol[m]").copy()
+        self.respiratory = self.dhodh + n.extra_nadh
+        # Each five electron pairs from PDH + citrate shuttling displace
+        # one host pyruvate oxidation. Reuse the released enzyme slots
+        # only on this same route. Leave small DHODH savings unassigned.
+        self.site_debit = e.usage.copy()
+        self.shared_oxidation = [e.i[k] for k in ("MPC", "PDC", "CS", "MDH2")]
+        self.site_debit[self.shared_oxidation] -= .2 * n.extra_nadh
+        if np.any(self.site_debit < 0):
+            raise ValueError("Net activity credit exceeds use")
         self.charge = n.charge.copy()
         self.charge[J["SNAT_Q"]:] = 0
         self.price = np.zeros(NX)
@@ -219,9 +228,9 @@ class Supply:
         # re-export. Glu can be exported in exchange for cystine.
         self.imports = np.maximum(n.external, 0.)
         self.carbon = np.stack([n.g6p, n.dhap, n.pg3, n.pyruvate,
-                                np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh, n.shuttle_use])
+                                np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.respiratory, n.shuttle_use])
         self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
-                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen", "matrix NADH", "bath Q",
+                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "respiratory pairs", "matrix NADH", "bath Q",
                       "ATP", "matrix ATP", "GTP cycling",
                       *("entry " + NAMES[j] for j in self.carrier_columns))
         self.energy_row = self.names.index("ATP")
@@ -256,6 +265,7 @@ class Supply:
         self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
         self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
         self.activity[e.i["NNT"]] *= policy.nnt_activity
+        self.activity[e.i["FASN"]] *= policy.fasn_activity
         self.readouts = {k: n.paths[n.id.index(k)]
                          for k in ("MAR05493", "MAR05085", "MAR05324")}
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
@@ -266,6 +276,19 @@ class Supply:
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
         process, maximum = req.conversion(d.stocks, d.stock_target, p.restore_h)
         b = process.paths
+        # Supply two acyl chains per PC, even for repair. Renewal can
+        # import both, expansion requires the selected local fraction.
+        # A thinning extracellular FA bath forces additional synthesis.
+        # Couple both routes to the *realized* PC extents. No free pools
+        # of malonyl-CoA, citrate or intracellular fatty acid are created.
+        required = 2 * b[PC]
+        buy = required.copy()
+        buy[BIRTH] *= 1 - p.lipogenesis
+        available = d.medium_mm[EXT["FA"]] * 1.e9 * d.volume_ml / (d.cells * p.buffer_h)
+        if buy.sum() > available:
+            buy *= available / buy.sum()
+        b[J["FA_entry"]] = buy
+        b[J["FASN_FA"]] = required - buy
         stores = np.maximum(d.stocks, 0.)
         free = np.maximum(d.pools, 0.)
         base = req.returned.copy()
@@ -281,7 +304,14 @@ class Supply:
         i = e.i["SNAT"]
         snat = caps[i]
         caps[i] = max(0., snat - max(0., d.gln_transport))
-        caps[e.i["MPC"]] = max(0., caps[e.i["MPC"]] - d.pyruvate_oxidized)
+        # Existing host oxidation and malate-aspartate shuttle have
+        # priority. Approximate one MDH2 use also for the OAA consumed
+        # by GOT2. No extrapolated capacity increase if host demand
+        # already exceeds a transferred maximum.
+        caps[self.shared_oxidation] -= d.pyruvate_oxidized
+        caps[e.i["MDH1"]] -= d.shuttle_nadh
+        caps[e.i["MDH2"]] -= d.shuttle_nadh + d.aspartate
+        np.maximum(caps, 0., out=caps)
         caps[e.i["AK1"]] = max(0., caps[e.i["AK1"]] - abs(d.adenylate_kinase))
         # Human choline kinase Km values in mM, divided stoichiometric
         # capacity from CHKA (alpha2 or alpha1) and CHKB (unmodified or
@@ -332,7 +362,7 @@ class Supply:
             k = np.searchsorted(self.carrier_columns, j)
             inside = free[n.product[j]] / d.whole_pl
             sat[k] = max(0., c[k] - inside) / (self.km[k] + c[k] + inside)
-        enzyme_cost = e.usage @ b
+        enzyme_cost = self.site_debit @ b
         # Two elongation GTP turnovers per residue, regenerated through
         # NME at the expense of the two ALREADY charged host ATP-to-ADP
         # equivalents. No extra energy debit or GTP sink. An assumed
@@ -351,7 +381,7 @@ class Supply:
         carbon = np.array([d.g6p / CARBON_H, d.dhap / CARBON_H, d.pg3 / CARBON_H,
                            d.pyruvate / CARBON_H, 36000 * d.nadh, 36000 * d.nad,
                            5 * d.pyruvate_oxidized, d.shuttle_nadh])
-        # A quinol requires 0.5 O2 to reoxidize. Reassign from the
+        # A quinol or NADH requires 0.5 O2 to reoxidize. Reassign from the
         # 2.5 O2/pyruvate share, without changing total respiratory credit.
         # The host would otherwise oxidize this same reducing power.
         # Constrain gross demand by the consequent *decrease* in available

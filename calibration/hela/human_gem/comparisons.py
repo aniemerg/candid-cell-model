@@ -26,7 +26,8 @@ COLUMNS = (
     "liberated_pmol", "nnt_pmol", "foregone_atp_pmol", "shuttle_NADH_pmol", "shuttle_to_path_pmol",
     "rna_factor", "renewal_factor", "repair_factor", "reused_rna_pmol", "rna_pmol",
     *(name + "_fmol" for name in STORES), "rna_supplied_pmol", "dna_supplied_pmol",
-    "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints", "requested_limits", "reserve_O2_fmol",
+    "FA_made_pmol", "FA_imported_pmol", "FA_NADPH_pmol", "FA_ATP_pmol", "net_NADPH_c_pmol",
+    "pyruvate_to_FA_pmol", "lipogenic_O2_pmol", "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints", "requested_limits", "reserve_O2_fmol",
 )
 
 
@@ -97,6 +98,8 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("spare_gln", replace(policy, selection="spare_gln"), interval, rtol),
         ("alternative_LAT_donors", replace(policy, selection="spare_gln", additional_donors=True), interval, rtol),
         ("low_soluble_precursors", replace(policy, reserve_scale=.25), interval, rtol),
+        ("no_obligate_FA_synthesis", replace(policy, lipogenesis=0.), interval, rtol),
+        ("local_expansion_FA", replace(policy, lipogenesis=1.), interval, rtol),
         ("PC_from_protein", replace(policy, pc_source="protein"), interval, rtol),
         ("PC_from_area", replace(policy, pc_source="geometry"), interval, rtol),
         ("no_ASCT2", replace(policy, asct_activity=0.), interval, rtol),
@@ -169,6 +172,9 @@ def challenges(out, *, policy, interval, rtol, report):
         ("NNT_off", dict(nnt_activity=0.), {}, {}),
         ("NNT_off_proline", dict(nnt_activity=0.), dict(P=.3), {}),
         ("low_RPIA", dict(nucleotide_activity=.2), {}, {}),
+        ("no_exogenous_FA", {}, dict(FA=0.), {}),
+        ("low_FASN", dict(fasn_activity=.1), {}, {}),
+        ("low_FASN_import", dict(fasn_activity=.1, lipogenesis=0.), {}, {}),
         ("low_choline_kinase", dict(membrane_activity=.2), {}, {}),
         ("assay_low", dict(kinetics="assay_low"), {}, {}),
         ("assay_high", dict(kinetics="assay_high"), {}, {}),

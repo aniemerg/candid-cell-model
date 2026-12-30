@@ -160,8 +160,8 @@ class Window:
         # Replace the nonspecific three-carbon drain, retaining only any
         # unassigned remainder. Actual upstream withdrawals occur in rhs.
         upstream = a.upstream @ r.paths
-        alanine = n.pyruvate @ r.paths
-        other = max(0., H * f.pyruvate_biosynthesis - upstream - alanine)
+        direct = n.pyruvate @ r.paths
+        other = max(0., H * f.pyruvate_biosynthesis - upstream - direct)
         # Keep the original ATP -> AMP and ATP -> ADP split for translation.
         # Book total ATP equivalents for the host charge identity. The
         # derivative below restores AMP release from other processes.
@@ -177,12 +177,13 @@ class Window:
             translation_atp_to_adp=f.translation_atp_to_adp * r.scale,
             other_cyt_atp_to_adp=(d.basal_cyt + req.retirement_cost + n.cyt_cost @ r.paths) / H,
             matrix_atp_to_adp=(d.basal_matrix + n.matrix_cost @ r.paths) / H,
-            pyruvate_biosynthesis=(alanine + other) / H,
+            pyruvate_biosynthesis=(direct + other) / H,
         )
         # Preserve the remaining O2 and its single host ATP yield. In the aggregate
-        # respiratory channel displace 0.5/2.5 pyruvate per DHODH quinol.
+        # respiratory channel displace 0.5/2.5 pyruvate per DHODH
+        # quinol or new matrix NADH from the citrate shuttle and PDH.
         m = replace(m, channel=replace(m.channel, base=adjusted),
-                    pyruvate_oxidation=m.pyruvate_oxidation - .2 * (a.solver.dhodh @ r.paths) / H)
+                    pyruvate_oxidation=m.pyruvate_oxidation - .2 * (a.solver.respiratory @ r.paths) / H)
         # Optional QTRT transit interprets the input as desired cytosolic
         # arrivals, then compensates for loss by growth dilution on entry.
         # Ask instead for the arrivals funded by the paid gross entry.

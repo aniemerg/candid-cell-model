@@ -30,8 +30,8 @@ def catalogue(n, e, extents):
             owner = "GEM overflow"
         if rid == "MAR04002":
             owner = "residual host AK1"
-        if rid == "MAR04926":
-            owner = "residual MPC"
+        if g and g.family in ("MPC", "PDC", "CS", "MDH1", "MDH2"):
+            owner = "residual " + g.family
         if not g and owner == "GEM":
             owner = "spontaneous" if rid == "MAR03820" else "open transport"
         used = [f"{name} {v:+g}" for name, v in zip(NAMES, n.paths[i], strict=True) if v]
@@ -71,6 +71,9 @@ def capacities(a, d):
                    baseline_chains="|".join(f"{v:.6g}" for v in g.copies),
                    turnover_s_inv="|".join(f"{v:g}" for v in g.turnover_s),
                    active_at_8h=d["active"][g.family], gross_capacity_fmol_h=d["capacity"][g.family])
+        if g.family == "PDC":
+            row.update(turnover_s_inv=600., capacity_rule="per fully assembled PDC",
+                       assumed_competent_fraction=1.)
         if g.family == "AK1":
             row.update(turnover_s_inv="", capacity_rule="host Vmax less absolute net rate",
                        assumed_competent_fraction="")

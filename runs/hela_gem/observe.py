@@ -131,7 +131,7 @@ def measure(adapter, sample):
         matrix_nadh_error_pmol=n.shuttle_use @ paths - b["shuttle_to_path_pmol"],
         glucose_oxygen_error_pmol=(z["glucose_oxygen_pmol"] - 2.5 * z["oxidized_pyruvate_pmol"]
                                    - .5 * (b["shuttle_NADH_pmol"] - b["shuttle_to_path_pmol"]
-                                           + a.solver.dhodh @ paths)),
+                                           + a.solver.respiratory @ paths)),
         formyl_error_pmol=n.formyl @ paths,
         rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
         rrna_stock_error_pmol=(r0 * seed + b["rrna_pmol"] - b["retired_ribosomal_rna_pmol"]
@@ -144,6 +144,7 @@ def measure(adapter, sample):
         dna_error_pmol=dna - DNA_PER_BIRTH * births,
         pc_stock_error_pmol=(a.structure.pc * seed + paths[PC] - b["pc_loss_pmol"]
                              - b["removed_pc_pmol"] - live * x[y.pc]),
+        palmitate_error_pmol=n.fa_balance @ paths,
         pc_use_error_pmol=paths[PC] - b["membrane_growth_pmol"] - b["membrane_repair_pmol"],
         growth_pc_error_pmol=b["membrane_growth_pmol"] - a.structure.pc * births,
         min_reuse_margin_fmol_h=min(d.request.available_nmp - res.paths[REUSE]),
@@ -151,9 +152,10 @@ def measure(adapter, sample):
         min_free_aa_fmol=min(d.pools), min_energy_fmol=z["min_energy_fmol"],
         min_metabolite_fmol=z["min_metabolites_fmol"], min_flux_margin_fmol_h=res.min_margin,
     )
-    # The glucose-labelled host channel now includes DHODH oxygen. Report
+    # The host channel now includes DHODH and lipogenic oxygen. Report
     # its actual decomposition in this projection.
     dhodh = .5 * a.solver.dhodh @ paths
+    lipogenic = .5 * n.extra_nadh @ paths
     row = dict(
         **host_columns(z),
         cyt_adp_fmol=z["cyt_adp_fmol"], cyt_amp_fmol=z["cyt_amp_fmol"],
@@ -189,10 +191,14 @@ def measure(adapter, sample):
         rna_pmol=rna, de_novo_rna_pmol=paths[R].sum(), reused_rna_pmol=paths[REUSE].sum(),
         discarded_rna_pmol=rna_loss - paths[REUSE].sum(), dna_pmol=dna, pc_pmol=paths[PC],
         choline_mM=medium[EXT["Cho"]], fatty_acid_mM=medium[EXT["FA"]],
-        glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh, DHODH_O2_pmol=dhodh,
+        glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh - lipogenic, DHODH_O2_pmol=dhodh,
+        lipogenic_O2_pmol=lipogenic,
         gln_O2_pmol=z["gln_oxygen_pmol"], reserve_O2_pmol=z["reserve_oxygen_pmol"],
         g6p_to_ribose_pmol=n.g6p @ paths, dhap_to_pc_pmol=n.dhap @ paths,
-        pg3_to_serine_pmol=n.pg3 @ paths, pyruvate_to_alanine_pmol=n.pyruvate @ paths,
+        pg3_to_serine_pmol=n.pg3 @ paths, pyruvate_to_alanine_pmol=paths[J["ALT_A"]],
+        pyruvate_to_FA_pmol=8 * paths[J["FASN_FA"]],
+        FA_made_pmol=paths[J["FASN_FA"]], FA_imported_pmol=paths[J["FA_entry"]],
+        FA_NADPH_pmol=14 * paths[J["FASN_FA"]], FA_ATP_pmol=15 * paths[J["FASN_FA"]],
         serine_to_purines_pmol=paths[J["serine_C1"]],
         formate_input_pmol=-n.row("formate[c]") @ paths, net_NADPH_c_pmol=n.nadph @ paths,
         NADPH_m_external_pmol=-n.row("NADPH[m]") @ paths,

@@ -78,6 +78,12 @@ class Policy:
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
+    # Synchronized HeLa cells increase FA synthesis at mitotic exit,
+    # even with exogenous FA (PMC3979921). This does not measure an
+    # obligatory fraction. Use half the chains for expansion as an
+    # illustrative allocation. Vary it from zero to one independently.
+    lipogenesis: float = .5
+    fasn_activity: float = 1.
     nnt_activity: float = 1.0
     pc_source: str = "cell"
     pc_loss_h: float = PC_LOSS_H
@@ -108,7 +114,7 @@ class Policy:
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if min(self.buffer_h, self.restore_h, self.dry_pg, self.reserve_scale) <= 0 or max(
-            self.recycling, self.rna_recycling, self.formate_share, self.proteasome_fraction, self.proteasome_activity, self.uba1_activity, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
+            self.recycling, self.rna_recycling, self.formate_share, self.lipogenesis, self.proteasome_fraction, self.proteasome_activity, self.uba1_activity, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
 

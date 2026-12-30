@@ -10,7 +10,7 @@ import numpy as np
 from .clearance import Processing
 from .enzymes import Group, Catalog
 from .material import Boundary, Policy, Requests, CLIENTS
-from .network import BATH, NAMES, STORES
+from .network import BATH, J, NAMES, STORES
 from .supply import Supply
 from .units import AA, E, Q, H, MOLECULES_PER_FMOL as F
 
@@ -23,7 +23,7 @@ def configuration(solver):
     return dict(
         network=solver.net.meta["revision"], source_sha256=solver.net.meta["sha256"],
         policy=asdict(solver.policy), groups=[asdict(k) for k in solver.enzyme.groups],
-        groups_unit="chain copies and turnovers per competent chain per second",
+        groups_unit="chain copies and turnovers per active site per second (PDC per assembled core)",
         schema=1,
     )
 
@@ -130,10 +130,12 @@ def fixture(solver, d, plan, r):
             charged_matrix_ATP=d.basal_matrix + n.matrix_cost @ r.paths,
             non_translation_AMP=n.amp_release @ r.paths + d.request.tagging/2,
             G6P=n.g6p @ r.paths, DHAP=n.dhap @ r.paths, PG3=n.pg3 @ r.paths,
-            net_NADH_c=n.nadh @ r.paths, pyruvate_to_alanine=n.pyruvate @ r.paths,
+            net_NADH_c=n.nadh @ r.paths, pyruvate_to_alanine=r.paths[J["ALT_A"]],
+            pyruvate_to_FA=8 * r.paths[J["FASN_FA"]], NADPH_c=n.nadph @ r.paths,
+            lipogenic_O2=.5 * n.extra_nadh @ r.paths,
             net_protein_Q=r.made[Q] - d.request.returned[Q],
             net_protein_E=r.made[E] - d.request.returned[E],
-            pyruvate_oxidation=d.pyruvate_oxidized - .2 * solver.dhodh @ r.paths,
+            pyruvate_oxidation=d.pyruvate_oxidized - .2 * solver.respiratory @ r.paths,
             replaces=["fuel.Model.offer Q_SHARE/E_SHARE and 0.05 amide approximation",
                       "net Q transport after LAT and ASCT2 exchange, nonoxidative Glu transfer",
                       "part of cytosolic and matrix other ATP demand and pyruvate biosynthesis",

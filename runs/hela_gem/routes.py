@@ -84,11 +84,22 @@ DNA = {
     "dG": GDP + (4615, 3931, -4570),
     "dT": UDP + (4621, 3931, -4673, 11398, 3845, 4644, 4333, -4637, -4635),
 }
+# One complete citrate shuttle per acetyl-CoA. Export mitochondrial
+# citrate for cytosolic ACLY in exchange for malate made by MDH1 from
+# the returned oxaloacetate. MDH2 regenerates the matrix OAA. Each
+# pyruvate generates TWO matrix NADH, one in PDH, one via this shuttle.
+PDC = (8746, 20069, 6412, -6409)
+ACETYL = (4926,) + PDC + (4145, -125, 4149, 4139, -4141)
+MALONYL = (7672, 7673)
+# FASN loads one primer and seven extenders. Follow the C16 path
+# through all reduction and dehydration steps, skipping C12/C14 release.
+FASN = (2150,) + (2151,) * 7 + tuple(i for i in range(2152, 2183) if i not in (2172, 2177))
 # Dipalmitoyl-equivalent PC. Replace Human-GEM's tissue-specific species
 # mixture by a single acyl class at the two explicit joins in network.py.
 # CMP returns to CTP via CMPK1 and NME, not a new drain of cytidine.
 MEMBRANE = {
-    "PC": (216, 217, 216, 217, 479, 493, 589, 597, 625, -4024, -4028),
+    "FA_entry": (216,), "FASN_FA": ACETYL * 8 + MALONYL * 7 + FASN,
+    "PC": (217, 217, 479, 493, 589, 597, 625, -4024, -4028),
     "Cho_entry": (-4954,), "PCho": (636,), "CDP_Cho": (638,),
 }
 # RNA hydrolysis to reusable 5′ NMP equivalents is an effective boundary.

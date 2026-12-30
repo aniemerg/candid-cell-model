@@ -12,7 +12,10 @@ The two extreme bundles are sensitivity calculations, not confidence limits.
 # 39 fmol/cell/h. See transport_data/README.md for borrowed transport
 # scales, the HeLa net exchange data and distinct gross-tracer assays.
 ASSUMED_S = dict(LAT1=20., LAT3=30., xCT=40., CAT=110., SNAT=60., EAAT=50., CTL=50.,
-                 MPC=600., RPIA=50., ALDH18A1=20.)
+                 MPC=600., RPIA=50., ALDH18A1=20.,
+                 # Per assembled complex at 25 C (Sci Adv eadn4582).
+                 # MDH isoenzymes use the default assumed ceiling.
+                 PDC=600.)
 DEFAULT_S = 20.
 SCENARIOS = ("mixed", "assay_low", "assay_high")
 
@@ -25,6 +28,15 @@ def turnovers(family, genes, scenario):
     # of each chain-specific range. RRM2B borrows RRM2. Transfer the
     # resulting common capacity to all four diphosphate substrates.
     rates = {
+        # Recombinant human ACC1 and ACLY, saturating substrate
+        # ceilings. Cheng et al. PMID 16854592, table of conversions
+        # doi:10.1042/BSR20222496 and doi:10.1021/bi300611s.
+        "ACACA": (10.1, 10.1, 10.1), "ACLY": (2.4, 2.4, 2.4),
+        # 440 nmol NADPH/min/mg across ~273 kDa human FASN chains
+        # (PMC2442872 Table II). Each two reductions buys one extension.
+        # The limiting repeated step MAR02151 is needed 7 times per C16.
+        # Assembly into working dimers is included in the active fraction.
+        "FASN": (440 * .273 / 60 / 2,) * 3,
         # ASCT2 serine recovery in HEK293 (PMC8773628 Fig 6). Borrow
         # across the five supported substrates in transport_data/.
         "SLC1A5": (75., 75., 75.),

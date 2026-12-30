@@ -19,6 +19,9 @@ from .units import MOLECULES_PER_FMOL
 # other candidates with missing abundance. Shared enzymes use one budget
 # across every selected path. Marginal alternatives below are scenarios.
 GROUP = {
+    **{abs(i): "PDC" for i in routes.PDC},
+    **{i: "FASN" for i in routes.FASN},
+    4139: "MDH1",
     **{i: "LAT1" for i in routes.LAT.values()},
     **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
@@ -35,7 +38,13 @@ GROUP = {
 # reaction uses alternative RRM2 or RRM2B partners for RRM1, following
 # human biochemical evidence (PMID 12615712; UniProt P23921).
 # Thioredoxin cycles through the selected reductase, never a second source.
-COMPLEX = {"MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
+# Zdanowicz et al. human PDC (doi:10.1126/sciadv.adn4582). A full
+# 48 E2 / 12 E3BP core can carry 48 E1 alpha2-beta2 and 12 E3 dimers.
+# The same complex serves the host oxidation and citrate export paths.
+PDC_SUBUNITS = {"PDHA1": 96, "PDHB": 96, "DLAT": 48, "PDHX": 12, "DLD": 24}
+PDC_RULE = {8746: ("PDHA1", "PDHB"), 20069: ("PDHA1", "PDHB", "DLAT"),
+            6412: ("PDHX", "DLAT"), 6409: ("DLD",)}
+COMPLEX = {"PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
 ALTERNATIVES = {
     "LAT3": ("SLC43A1",), "CAT": ("SLC7A1",), "EAAT": ("SLC1A3",),
     "SNAT": ("SLC38A1", "SLC38A2"), "CTL": ("SLC44A1", "SLC44A2"),
@@ -44,7 +53,7 @@ ALTERNATIVES = {
 # Successive catalytic domains on the same chain operate in series.
 # Use a path bottleneck per domain. Different substrate uses at the
 # same site (e.g. ADSL, NME, RNR, PPA1 and the carriers) still add.
-MULTIDOMAIN = {"CAD", "UMPS", "GART", "ATIC", "PAICS", "ALDH18A1", "MTHFD1"}
+MULTIDOMAIN = {"FASN", "PDC", "ACACA", "CAD", "UMPS", "GART", "ATIC", "PAICS", "ALDH18A1", "MTHFD1"}
 ACTIVE_FRACTION = 0.5
 
 
@@ -107,7 +116,8 @@ class Enzymes(Catalog):
                 chosen = ("SLC7A5" if family == "LAT1" else "SLC7A11", "SLC3A2")
             if not chosen:
                 chosen = (family,) if family in GROUP.values() else possible
-            if family not in ("SNAT", "DUT") and set(chosen) - set(possible):
+            required = PDC_RULE[n] if family == "PDC" else chosen
+            if family not in ("SNAT", "DUT") and set(required) - set(possible):
                 raise ValueError(f"Gene selection outside Human-GEM rule: {rid}")
             if family in definitions and set(definitions[family]) != set(chosen):
                 raise ValueError(f"Ambiguous allocation of {family}")
@@ -152,6 +162,12 @@ class Enzymes(Catalog):
         per_second = self.rate_weights @ live
         i, rows = self.special["MPC"]
         sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
+        per_second[i] = sites[i] * self.groups[i].turnover_s[0]
+        # Optimistic ceiling for the assembled complex. No eligibility
+        # haircut on top of the limiting-subunit test. Credit the
+        # extension only for capacity left *after* host oxidation.
+        i, rows = self.special["PDC"]
+        sites[i] = np.min((rows @ live) / tuple(PDC_SUBUNITS.values()))
         per_second[i] = sites[i] * self.groups[i].turnover_s[0]
         # In vitro specific activities refer to different denominators.
         # Constrain throughput by BOTH chain budgets with excess partner.
