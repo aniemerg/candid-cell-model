@@ -11,6 +11,24 @@ In [the shared cell](../runs/shared_cell.py), the amount a reaction reads as its
 
 For the donor-limited case, the sum of the two `third` extents counts terminal additions by these two writers. It need not equal the change in terminal sites. Other writers and demethylases also act. Pre-existing enzyme and marks can mask changes in new protein supply.
 
+## How the mark can reach another gene
+
+Follow the proposed feedback from H3K27 to [chromatin access](../runs/accessibility.py). The pooled PRC1 law lets terminal H3K27 methylation raise the rate of H2AK119 ubiquitination. The resulting `h2aub` increases the demand to move open chromatin into the closed pool. Fewer open sites lower the common recruitment factor in [coding transcription](../runs/transcript_production.py). That factor acts on both GMPS and EZH1. This is a population-average coupling. It supplies no evidence that a particular PRC2 particle targets the GMPS promoter.
+
+These handles separate the steps when inspecting a result from the same cell. Here `ezh1` refers to [bl_polycomb_ezh1](../runs/contributions/bl_polycomb_ezh1.py), `gmps` to [l10_gmps](../runs/contributions/l10_gmps.py), and `cell` to [shared_cell](../runs/shared_cell.py).
+
+| Quantity | What it counts |
+| --- | --- |
+| `ezh1.entry.recruit.total` | Admissions to paused transcription, including polymerases still in flight |
+| `ezh1.translation.complete.extent` | Completed EZH1 chains, before precursor losses or nuclear entry |
+| `cell.free1` and `cell.bound1` | Free nuclear EZH1 and assembled EZH1–PRC2 at that instant |
+| `cell.marked` and `cell.h2aub` | Current marks on two separate histone site pools |
+| `cell.accessibility.opened` | Availability signal shared by coding loci |
+| `gmps.expression_birth.entry.recruit.total` | GMPS transcription starts under the default detailed supply |
+| `gmps.active` | GMPS site equivalents already able to consume XMP |
+
+The cumulative quantities can keep increasing while an instantaneous pool falls. A delayed response in the last row could reflect translation, pairing or loss after a change in the first row. ATP, shared ribosomes and other chromatin reactions provide additional connections.
+
 ## How coding messages compete
 
 [Transcript parameters](../runs/transcript_parameters.py) select a representative coding record. For a selected gene with explicit expression, [transcription](../runs/transcript_production.py) replaces direct message arrival. Initiation removes a polymerase from a common pool. The full span, including introns, sets the mean elongation time. Completion releases the polymerase. Some precursors then hold U2 until processing finishes. Intronless messages skip U2. Export can hold an NXF1–NXT1 pair until cytosolic delivery.
@@ -29,7 +47,7 @@ Start in [l10_gmps.py](../runs/contributions/l10_gmps.py). The `expression_birth
 
 The original mature supply at time zero is still present. Reducing transcript production can first affect new chains while already assembled enzyme continues to act.
 
-## Three different constraints on activity
+## Four constraints on activity
 
 | Constraint | Where to look | What changes downstream |
 | --- | --- | --- |
