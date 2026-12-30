@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions import translation as tr
 from runs.contributions.l09_turnover import Access
+from runs.elongation_parameters import completion
 from runs.expression_inventory import cytosol
 from runs.expression_sources import Delivery, message_path
 from runs.nuclear_inventory import cell, nucleus
@@ -82,9 +83,9 @@ def partner(gene: str, peer: str, existing: Stock, *, nuclear: bool, ncpm: float
         start[product] = 0 * U
         delivery = (Delivery(incoming=product, ready=free).named(key + "delivery"),)
     translation = tr.Translation(message=message, free=tr.free, engaged=engaged,
-                                 product=product).named(key + "translate")
+                                 product=product, turnover=completion(gene)).named(key + "translate")
     loss = degradation(free, 0.05 / T, source=(
-        "Assume free protein persists for 20 translation completion times on "
+        "Assume free protein persists for 20 T on "
         "average. Occupied protein must dissociate before retirement."
     ))
     access = Access(pool=free).named(key + "access")
