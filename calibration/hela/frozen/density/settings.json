@@ -1,0 +1,10 @@
+{
+  "source": "https://doi.org/10.1038/s42003-026-10272-2",
+  "target": "Supplementary Data 2 Fig 6b, HeLa FUCCI untreated only, 0\u201372 h every 6 h. Fig 6c WT remains held.",
+  "exposure": "Time and condition labels known only. No numerical growth data from this experiment used.",
+  "primary": "responsive",
+  "baseline": "baseline",
+  "protocol": "Unknown volume, seeding density and small metabolites. Normalize each well to its initial count. Default buffered 10 mM glucose, 2 mM glutamine, 50k cells in 1 mL, initial free q 10 nM, zero modified tRNA. Explicit medium and density alternatives. No death or carrying capacity. Counts treated as abundance, not projected area.",
+  "metrics": "MAE log2 of predicted vs mean of per-well normalized counts after initial. Also log-linear slopes with free intercept through 48 and 72 h, endpoint errors, per-well variation. Separate the basal 24.67 h prior, the known attached microcarrier 0.027/h, and constant abundance. Use actual times if sheet spacing differs.",
+  "prediction_sha256": "5756f50be434e488ed86470d4e4c3f256fbe1f7ef28cfdec7fc149f93ed0a464"
+}
