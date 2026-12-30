@@ -121,6 +121,12 @@ def arguments(argv):
         action="store_true",
         help="Track 1,3-BPG and phosphoglycerates with reversible GAPDH, PGK and PK kinetics",
     )
+    p.add_argument(
+        "--template-prior",
+        choices=("original", "focused", "global"),
+        default="original",
+        help="Estimate mRNA copies with a fixed total and a protein packing limit.",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -193,6 +199,7 @@ def setup(a):
         cfg,
         translation=replace(
             cfg.translation,
+            template_prior=a.template_prior,
             decoding=a.decoding or cfg.translation.decoding,
             speed_aa_s=a.elongation or cfg.translation.speed_aa_s,
         ),

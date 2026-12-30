@@ -50,6 +50,29 @@ N = len(NAMES)
 # even at maximum packing. Assign 60% to this gene as an explicit
 # feasibility assumption. Other transcripts retain their global setting.
 MDH1_MIN = 0.60
+# An optional second cohort keeps all earlier predictions reproducible.
+# These are translated and removed from the corresponding bulk groups.
+EXTENDED = EXTRA + tuple(
+    dict(
+        SLC38A1="Q9H2H9",
+        SLC38A2="Q96QD8",
+        SLC1A5="Q15758",
+        GLS="O94925",
+        GLUD1="P00367",
+        SLC25A5="P05141",
+        ATP5F1A="P25705",
+        AK1="P00568",
+    ).items()
+)
+
+
+def active_overrides(cfg, extended=False):
+    """At 6 aa/s GLUD1 needs >50.24% template access for this abundance."""
+    overrides = (("MDH1", max(cfg.active_fraction, MDH1_MIN)),)
+    if extended:
+        overrides += (("GLUD1", max(cfg.active_fraction, 0.55)),)
+    return overrides
+
 
 # Units and sources. See calibration/hela/data/redox and data/glycogen.
 # Recombinant human homotetramers, PMID 35646544, Table 1. Pyruvate

@@ -181,6 +181,9 @@ class ExpressionConfig:
     spacing_aa: float = 10.0
     ribosome_scale: float = 1.0
     decoding: str = "sensitive"
+    # Use a family-cross-fitted abundance prior and require message
+    # capacity at the current speed. Retain earlier predictions by default.
+    template_prior: str = "original"
 
     def __post_init__(self):
         if (
@@ -197,6 +200,8 @@ class ExpressionConfig:
             or self.active_fraction > 1
         ):
             raise ValueError("Require positive translation parameters and a fraction <= 1")
+        if self.template_prior not in ("original", "focused", "global"):
+            raise ValueError("Unknown transcript prior")
         if self.decoding not in ("neutral", "historical", "sensitive", "eight", "empirical"):
             raise ValueError("Unknown decoding response")
 
@@ -321,6 +326,13 @@ class Program:
             or set(eligible) - set(genes)
         ):
             raise ValueError("Use a valid active fraction per expressed template cohort")
+        self.template_projection = None
+        if config.template_prior != "original":
+            from .template_estimate import estimate_templates
+
+            self.templates, self.template_projection = estimate_templates(
+                self, scope=config.template_prior, project=True
+            )
         self.capacity = self.templates * self.active * self.length / config.spacing_aa
         if self.free <= 0 or np.any(self.capacity <= self.occupied):
             # This is a genuine incompatibility for balanced calibration. Use
