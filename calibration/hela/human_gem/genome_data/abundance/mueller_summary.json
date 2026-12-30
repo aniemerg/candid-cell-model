@@ -1,0 +1,42 @@
+{
+  "source": {
+    "id": "1741115303",
+    "name": "H.sapiens - Cell line, Homo sapiens hela, NSAF (M\u00fcller JB,Nature,2020)",
+    "score": "25.8",
+    "description": "abundance based on NSAF; Homo sapiens HeLa; Interaction consistency score: 25.8; Coverage: 49",
+    "instrument": "Q Exactive HF",
+    "acquisition": "DDA",
+    "organ": "CELL_LINE",
+    "integrated": "false",
+    "coverage": "49",
+    "link": "http://www.ncbi.nlm.nih.gov/pubmed/32555458",
+    "publication_year": "2020",
+    "filename": "9606-PXD014877_Mueller_Nature_2020_Homo_sapiens_HeLa.txt"
+  },
+  "source_row_count": 9635,
+  "human_gem_gene_count": 2859,
+  "mapped_genes_before_identity_checks": 1717,
+  "baseline_unmatched_before_identity_checks": 85,
+  "additional_identity_candidates": 7,
+  "overlap_identity_candidates": 1394,
+  "overlap_fully_resolved_controls": 73,
+  "additional_symbols": [
+    "CKM",
+    "GAPDHS",
+    "PGGHG",
+    "PLA2G6",
+    "POLR1D",
+    "GK2",
+    "PAPOLB"
+  ],
+  "identity_eligibility_is_not_absolute_calibration": true,
+  "uncertainty": "No per-protein error or active fraction in PaxDB. LFQ fields are presence/group checks, not copies.",
+  "input_sha256": {
+    "genes": "fef873bc00b86b254ee3ecd72270c52be7f2e5ba4dc8b8e2ce44f40462be74ab",
+    "paxdb": "24dd9c1251671f460d861532c092d572f5ad4235c147d795417b313e173b1f00",
+    "primary_groups": "ac565c02845a90e4d95adb278c5ebe9cb5dc1b5f50f9508abdc3274cd8f1386f",
+    "protein_gene_map": "645544ae87c8e77ddc39c31667f0fed6a66bb509160d099c8d6d668d80d9097f",
+    "baseline_mapping": "b202b89020e054bba1314f10c923df5c6db924079d18de177ea842f23dd6b327",
+    "baseline_abundance": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8"
+  }
+}

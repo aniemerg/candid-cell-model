@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "dataset_id": "bruhat1997_fig3a_hela_leucine",
+  "role": "reserved_out_of_sample_observations",
+  "reserved_at_utc": "2026-12-30T13:47:59Z",
+  "source": {
+    "authors": "Bruhat A, Jousse C, Wang XZ, Ron D, Ferrara M, Fafournoux P",
+    "title": "Amino acid limitation induces expression of CHOP, a CCAAT/enhancer binding protein-related gene, at both transcriptional and post-transcriptional levels",
+    "journal": "J Biol Chem 272(28):17588-17593 (1997)",
+    "doi": "10.1074/jbc.272.28.17588",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0021925818392342",
+    "open_pdf_url": "https://hal.science/hal-02695708/document",
+    "pdf_sha256": "ce747f9c8f6a5bccff738af30150d0f66a388bbe31d346c55f4bb0e659a9f1b0",
+    "location": "Figure 3A, printed p.17590; methods p.17589; PDF page 4 including HAL cover"
+  },
+  "conditions": {
+    "cell_line": "HeLa; subline unspecified",
+    "basal_medium": "Sigma DMEM/F12; catalogue unspecified",
+    "temperature_c": 37,
+    "exposure_h": 16,
+    "incorporation_interval_h": [13, 16],
+    "control_leucine_um": 420,
+    "serum": "10% dialyzed calf serum for amino-acid starvation; matched-control serum not reiterated",
+    "routine_serum": "10% fetal bovine serum",
+    "glucose_mm": null,
+    "glutamine_mm": null,
+    "pyruvate_mm": null,
+    "volume_ml": null,
+    "initial_cells": null,
+    "initial_density_cells_ml": null,
+    "normalization": "whole-well acid-precipitable 35S-methionine incorporation relative to 420 uM control; no cell/protein normalization stated"
+  },
+  "outcome": {
+    "name": "relative_methionine_incorporation",
+    "unit": "percent_of_420_um_control",
+    "value_kind": "approximate_digitized_bar_height",
+    "n": null,
+    "errorbar_type": "unspecified for Figure 3",
+    "reading_allowance_percentage_points": 2,
+    "reading_allowance_kind": "approximate geometry sensitivity, not statistical uncertainty"
+  },
+  "observations": [
+    {"condition_id": "leu_420", "leucine_um": 420, "value": 100.0, "upper_errorbar_size": 4.89, "bar_top_y_px": 383.0, "upper_cap_y_px": 369.0, "bar_sample_x_px": 1692},
+    {"condition_id": "leu_140", "leucine_um": 140, "value": 100.0, "upper_errorbar_size": 4.89, "bar_top_y_px": 383.0, "upper_cap_y_px": 369.0, "bar_sample_x_px": 1778},
+    {"condition_id": "leu_70", "leucine_um": 70, "value": 101.05, "upper_errorbar_size": 4.01, "bar_top_y_px": 380.0, "upper_cap_y_px": 368.5, "bar_sample_x_px": 1870},
+    {"condition_id": "leu_35", "leucine_um": 35, "value": 90.92, "upper_errorbar_size": 6.81, "bar_top_y_px": 409.0, "upper_cap_y_px": 389.5, "bar_sample_x_px": 1960},
+    {"condition_id": "leu_0", "leucine_um": 0, "value": 51.48, "upper_errorbar_size": 10.47, "bar_top_y_px": 522.0, "upper_cap_y_px": 492.0, "bar_sample_x_px": 2050}
+  ],
+  "digitization": {
+    "method": "manual axis/cap inspection and dark-pixel bar-top reading",
+    "rasterization": "pdftoppm -f 4 -l 4 -r 300 -png -singlefile; Poppler",
+    "raster_size_px": [2521, 3275],
+    "zero_tick_y_px": 669.5,
+    "hundred_tick_y_px": 383.0,
+    "formula": "value = 100 * (669.5 - bar_top_y_px) / (669.5 - 383.0)",
+    "errorbar_formula": "upper_errorbar_size = 100 * (bar_top_y_px - upper_cap_y_px) / 286.5",
+    "precision": "Decimals preserve coordinate arithmetic, not biological precision."
+  },
+  "author_text_crosscheck": {
+    "zero_leucine_reduction_percent": 40,
+    "implied_control_fraction": 0.6,
+    "status": "rounded textual description differs from approximately 51.5% figure height; preserve both",
+    "low_leucine_claim": "No significant global-synthesis reduction at 35 or 70 uM; not evidence of exactly unchanged synthesis."
+  },
+  "limitations": [
+    "Relative incorporation depends on methionine precursor labeling and cell number as well as synthesis.",
+    "One interval endpoint; no incorporation recovery trajectory or absolute residue flux.",
+    "Residual serum amino acids and complete medium composition are unknown.",
+    "Figure 2's stated SD/n and CAT-assay replication cannot be assigned to Figure 3.",
+    "All arms share the control denominator."
+  ],
+  "overlap_check": {
+    "scope": "Existing calibration/hela and runs in this worktree before extraction",
+    "result": "No matching Bruhat citation/DOI/PMID found; independent experiment",
+    "related_existing_data": ["data/demand: Mitchell 2017 total-amino-acid withdrawal translation", "data/translation: Seedhom, Nielsen/McConkey, Prostko", "data/glutamine: Street, Liu, Piva, others"],
+    "qualification": "Source-search absence cannot prove no indirect historical influence."
+  }
+}

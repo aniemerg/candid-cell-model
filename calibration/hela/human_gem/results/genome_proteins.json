@@ -1,0 +1,21 @@
+{
+  "independent_panel": "M\u00fcller et al. 2020, PaxDB 6.1 dataset 1741115303. See genome_data/abundance.",
+  "broader": {
+    "pairs": 1394,
+    "median_copies_per_ppm": 3175.8326142952574,
+    "q1_copies_per_ppm": 1952.6997946538804,
+    "q3_copies_per_ppm": 4708.379318706788,
+    "within_factor_two": 982,
+    "log_correlation": 0.9237838567174785
+  },
+  "strict": {
+    "pairs": 73,
+    "median_copies_per_ppm": 3215.395908571428,
+    "q1_copies_per_ppm": 1923.3084355855856,
+    "q3_copies_per_ppm": 5198.213232283465,
+    "within_factor_two": 46,
+    "log_correlation": 0.8424839083943424
+  },
+  "method": "Median baseline input copies per molecule ppm from fully resolved overlap controls. Compare only. Never reset, add or rescale model stocks with this table.",
+  "interpretation": "Unknown cellular copies use the scenario prior. Shared catalytic capacities remain assigned to their kinetic families. Individually charged reactions are drawn from the full allocation. A blank budget is shared or reserved. An unresolved or unavailable match is not a zero concentration."
+}

@@ -444,6 +444,8 @@ class Program:
         intrinsic=None,
         particles=None,
         recycling=0.,
+        growth_ceiling=None,
+        extra_retirement=None,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -459,11 +461,20 @@ class Program:
         mt_input = availability * mitochondrial_supply * (mt_loss + requested)
         produced = speed * availability * self.reference_birth
         degraded = protein * (self.intrinsic if intrinsic is None else intrinsic)
+        # Named normalized amounts per hour, from the same clearance
+        # calculation that accounts for their recovered residues.
+        if extra_retirement:
+            for name, loss in extra_retirement.items():
+                degraded[self.names.index(name)] += loss
         birth = produced @ self.mass + mt_input * self.mt_mass
         death = degraded @ self.mass + mito * mt_loss * self.mt_mass
         stock = protein @ self.mass + mito * self.mt_mass
         specific = (birth - death) / stock
         growth = max(0.0, specific)
+        if growth_ceiling is not None:
+            # Unsplittable mass remains in the live mean cell. Only actual
+            # population expansion dilutes its molecules and complexes.
+            growth = min(growth, growth_ceiling)
         dprotein = produced - degraded - growth * protein
         dmito = mt_input - (mt_loss + growth) * mito
         dm = self.messages.rates(message, growth, transcription, decay).dmessage

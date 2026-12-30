@@ -1,0 +1,4578 @@
+{
+  "attribution": "Human-GEM contributors, Robinson et al. 2020, doi:10.1126/scisignal.aaz1482",
+  "bound_units": "mmol/g dry weight/h",
+  "changes": "Subset of reactions and metabolites. Gene symbols expanded from geneShortNames.",
+  "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "metabolites": {
+    "MAM00038c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C21H37N2O8PRS",
+      "name": "(2E)-decenoyl-[ACP]"
+    },
+    "MAM00041c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C23H41N2O8PRS",
+      "name": "(2E)-dodecenoyl-[ACP]"
+    },
+    "MAM00050c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C27H49N2O8PRS",
+      "name": "(2E)-hexadecenoyl-[ACP]"
+    },
+    "MAM00052c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C17H29N2O8PRS",
+      "name": "(2E)-hexenoyl-[ACP]"
+    },
+    "MAM00058c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C19H33N2O8PRS",
+      "name": "(2E)-octenoyl-[ACP]"
+    },
+    "MAM00065c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C25H45N2O8PRS",
+      "name": "(2E)-tetradecenoyl-[ACP]"
+    },
+    "MAM00158c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C15H27N2O9PRS",
+      "name": "(R)-3-hydroxybutanoyl-[ACP]"
+    },
+    "MAM00160c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C21H39N2O9PRS",
+      "name": "(R)-3-hydroxydecanoyl-[ACP]"
+    },
+    "MAM00161c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C19H35N2O9PRS",
+      "name": "(R)-3-hydroxyoctanoyl-[ACP]"
+    },
+    "MAM00162c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C27H51N2O9PRS",
+      "name": "(R)-3-hydroxypalmitoyl-[ACP]"
+    },
+    "MAM00180c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C5H5N2O4",
+      "name": "(S)-dihydroorotate"
+    },
+    "MAM00184c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C11H21N2O7PRS",
+      "name": "[ACP]"
+    },
+    "MAM00235c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H6O5R2",
+      "name": "1,2-diacylglycerol-LD-PC pool"
+    },
+    "MAM00266c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C20H21N7O7",
+      "name": "10-formyl-THF"
+    },
+    "MAM00496c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C19H37O7P",
+      "name": "1-acylglycerol-3P-palm"
+    },
+    "MAM00559m": {
+      "charge": -1.0,
+      "compartment": "m",
+      "formula": "C5H6NO2",
+      "name": "1-pyrroline-5-carboxylate"
+    },
+    "MAM00561m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C14H20N4O8P2S",
+      "name": "2-(alpha-hydroxyethyl)thiamine-diphosphate"
+    },
+    "MAM00857c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C21H37N2O9PRS",
+      "name": "3-oxodecanoyl-[ACP]"
+    },
+    "MAM00867c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C23H41N2O9PRS",
+      "name": "3-oxododecanoyl-[ACP]"
+    },
+    "MAM00880c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C27H49N2O9PRS",
+      "name": "3-oxohexadecanoyl-[ACP]"
+    },
+    "MAM00881c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C17H29N2O9PRS",
+      "name": "3-oxohexanoyl-[ACP]"
+    },
+    "MAM00891c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C19H33N2O9PRS",
+      "name": "3-oxooctanoyl-[ACP]"
+    },
+    "MAM00905c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C25H45N2O9PRS",
+      "name": "3-oxotetradecanoyl-[ACP]"
+    },
+    "MAM00913c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C3H4O7P",
+      "name": "3-phospho-D-glycerate"
+    },
+    "MAM00914c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C3H2O7P",
+      "name": "3-phosphonooxypyruvate"
+    },
+    "MAM00916c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C3H6NO6P",
+      "name": "3-phosphoserine"
+    },
+    "MAM01044c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C20H20N7O6",
+      "name": "5,10-methenyl-THF"
+    },
+    "MAM01045c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C20H21N7O6",
+      "name": "5,10-methylene-THF"
+    },
+    "MAM01130c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C9H11N3O9P",
+      "name": "5-phosphoribosyl-4-carboxy-5-aminoimidazole"
+    },
+    "MAM01131c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C5H11NO7P",
+      "name": "5-phosphoribosylamine"
+    },
+    "MAM01132c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C8H15N3O8P",
+      "name": "5-phosphoribosylformylglycinamidine"
+    },
+    "MAM01169c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C6H10O10P",
+      "name": "6-phospho-D-gluconate"
+    },
+    "MAM01254c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C15H25N2O9PRS",
+      "name": "acetoacetyl-[ACP]"
+    },
+    "MAM01258c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C13H23N2O8PRS",
+      "name": "acetyl-[ACP]"
+    },
+    "MAM01261c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C23H34N7O17P3S",
+      "name": "acetyl-CoA"
+    },
+    "MAM01261m": {
+      "charge": -4.0,
+      "compartment": "m",
+      "formula": "C23H34N7O17P3S",
+      "name": "acetyl-CoA"
+    },
+    "MAM01282c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C14H14N5O11P",
+      "name": "adenylosuccinate"
+    },
+    "MAM01285c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H12N5O10P2",
+      "name": "ADP"
+    },
+    "MAM01285m": {
+      "charge": -3.0,
+      "compartment": "m",
+      "formula": "C10H12N5O10P2",
+      "name": "ADP"
+    },
+    "MAM01304c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C9H13N4O8P",
+      "name": "AICAR"
+    },
+    "MAM01305c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C8H12N3O7P",
+      "name": "AIR"
+    },
+    "MAM01306c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H4O5",
+      "name": "AKG"
+    },
+    "MAM01306m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C5H4O5",
+      "name": "AKG"
+    },
+    "MAM01307c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C3H7NO2",
+      "name": "alanine"
+    },
+    "MAM01307e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C3H7NO2",
+      "name": "alanine"
+    },
+    "MAM01307m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C3H7NO2",
+      "name": "alanine"
+    },
+    "MAM01334c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H12N5O7P",
+      "name": "AMP"
+    },
+    "MAM01357c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C16H27N4O3SX",
+      "name": "apoC-lys_btn"
+    },
+    "MAM01365c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H15N4O2",
+      "name": "arginine"
+    },
+    "MAM01365e": {
+      "charge": 1.0,
+      "compartment": "e",
+      "formula": "C6H15N4O2",
+      "name": "arginine"
+    },
+    "MAM01369c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C4H8N2O3",
+      "name": "asparagine"
+    },
+    "MAM01369e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C4H8N2O3",
+      "name": "asparagine"
+    },
+    "MAM01370c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C4H6NO4",
+      "name": "aspartate"
+    },
+    "MAM01370e": {
+      "charge": -1.0,
+      "compartment": "e",
+      "formula": "C4H6NO4",
+      "name": "aspartate"
+    },
+    "MAM01371c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C10H12N5O13P3",
+      "name": "ATP"
+    },
+    "MAM01371m": {
+      "charge": -4.0,
+      "compartment": "m",
+      "formula": "C10H12N5O13P3",
+      "name": "ATP"
+    },
+    "MAM01409c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C15H25N2O8PRS",
+      "name": "but-2-enoyl-[ACP]"
+    },
+    "MAM01411c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C15H27N2O8PRS",
+      "name": "butyryl-[ACP]"
+    },
+    "MAM01420c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "CH2NO5P",
+      "name": "carbamoyl-phosphate"
+    },
+    "MAM01422c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C17H26N4O5SX",
+      "name": "carboxybiotin-carboxyl-carrier"
+    },
+    "MAM01424c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C9H12N3O11P2",
+      "name": "CDP"
+    },
+    "MAM01425c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C14H25N4O11P2",
+      "name": "CDP-choline"
+    },
+    "MAM01513c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H14NO",
+      "name": "choline"
+    },
+    "MAM01513e": {
+      "charge": 1.0,
+      "compartment": "e",
+      "formula": "C5H14NO",
+      "name": "choline"
+    },
+    "MAM01587c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C6H5O7",
+      "name": "citrate"
+    },
+    "MAM01587m": {
+      "charge": -3.0,
+      "compartment": "m",
+      "formula": "C6H5O7",
+      "name": "citrate"
+    },
+    "MAM01590c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C9H12N3O8P",
+      "name": "CMP"
+    },
+    "MAM01596c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "CO2",
+      "name": "CO2"
+    },
+    "MAM01596m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "CO2",
+      "name": "CO2"
+    },
+    "MAM01597c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C21H32N7O16P3S",
+      "name": "CoA"
+    },
+    "MAM01597m": {
+      "charge": -4.0,
+      "compartment": "m",
+      "formula": "C21H32N7O16P3S",
+      "name": "CoA"
+    },
+    "MAM01623c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C9H12N3O14P3",
+      "name": "CTP"
+    },
+    "MAM01628c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C3H7NO2S",
+      "name": "cysteine"
+    },
+    "MAM01628e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C3H7NO2S",
+      "name": "cysteine"
+    },
+    "MAM01629c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C6H12N2O4S2",
+      "name": "cystine"
+    },
+    "MAM01629e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C6H12N2O4S2",
+      "name": "cystine"
+    },
+    "MAM01634c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C23H43N2O9PRS",
+      "name": "D-3-hydroxydodecanoyl-[ACP]"
+    },
+    "MAM01635c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C17H31N2O9PRS",
+      "name": "D-3-hydroxyhexanoyl-[ACP]"
+    },
+    "MAM01637c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H12N5O9P2",
+      "name": "dADP"
+    },
+    "MAM01642c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C10H12N5O12P3",
+      "name": "dATP"
+    },
+    "MAM01643c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C9H12N3O10P2",
+      "name": "dCDP"
+    },
+    "MAM01645c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C9H12N3O13P3",
+      "name": "dCTP"
+    },
+    "MAM01649c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C21H39N2O8PRS",
+      "name": "decanoyl-[ACP]"
+    },
+    "MAM01680c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H12N5O10P2",
+      "name": "dGDP"
+    },
+    "MAM01688c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C10H12N5O13P3",
+      "name": "dGTP"
+    },
+    "MAM01690c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C3H5O6P",
+      "name": "DHAP"
+    },
+    "MAM01700c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C19H19N7O6",
+      "name": "dihydrofolate"
+    },
+    "MAM01701m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C8H17NOS2",
+      "name": "dihydrolipoamide"
+    },
+    "MAM01728c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C23H43N2O8PRS",
+      "name": "dodecanoyl-[ACP]"
+    },
+    "MAM01747c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H13N2O11P2",
+      "name": "dTDP"
+    },
+    "MAM01752c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H13N2O8P",
+      "name": "dTMP"
+    },
+    "MAM01753c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C10H13N2O14P3",
+      "name": "dTTP"
+    },
+    "MAM01754c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C9H11N2O11P2",
+      "name": "dUDP"
+    },
+    "MAM01755c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C9H11N2O8P",
+      "name": "dUMP"
+    },
+    "MAM01756c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C9H11N2O14P3",
+      "name": "dUTP"
+    },
+    "MAM01761c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H9O8P",
+      "name": "D-xylulose-5-phosphate"
+    },
+    "MAM01785c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H7O7P",
+      "name": "erythrose-4-phosphate"
+    },
+    "MAM01804c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H13N4O9P",
+      "name": "FAICAR"
+    },
+    "MAM01833c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "CH1O2",
+      "name": "formate"
+    },
+    "MAM01845c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C6H11O9P",
+      "name": "fructose-6-phosphate"
+    },
+    "MAM01862c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H2O4",
+      "name": "fumarate"
+    },
+    "MAM01927c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C8H13N2O5S",
+      "name": "gamma-glutamyl-cysteine"
+    },
+    "MAM01939c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C3H5O6P",
+      "name": "D-glyceraldehyde 3-phosphate"
+    },
+    "MAM01940c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C7H14N2O8P",
+      "name": "GAR"
+    },
+    "MAM01948c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H12N5O11P2",
+      "name": "GDP"
+    },
+    "MAM01961c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C6H9O9P",
+      "name": "glucono-1,5-lactone-6-phosphate"
+    },
+    "MAM01968c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C6H11O9P",
+      "name": "glucose-6-phosphate"
+    },
+    "MAM01974c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C5H8NO4",
+      "name": "glutamate"
+    },
+    "MAM01974e": {
+      "charge": -1.0,
+      "compartment": "e",
+      "formula": "C5H8NO4",
+      "name": "glutamate"
+    },
+    "MAM01974m": {
+      "charge": -1.0,
+      "compartment": "m",
+      "formula": "C5H8NO4",
+      "name": "glutamate"
+    },
+    "MAM01975c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H10N2O3",
+      "name": "glutamine"
+    },
+    "MAM01975e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C5H10N2O3",
+      "name": "glutamine"
+    },
+    "MAM01975m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C5H10N2O3",
+      "name": "glutamine"
+    },
+    "MAM01976m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C5H8NO7P",
+      "name": "glutamyl-5-phosphate"
+    },
+    "MAM01986c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C2H5NO2",
+      "name": "glycine"
+    },
+    "MAM01986e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C2H5NO2",
+      "name": "glycine"
+    },
+    "MAM02006c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C2H5NOR",
+      "name": "glycyl-tRNA(gly)"
+    },
+    "MAM02016c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H12N5O8P",
+      "name": "GMP"
+    },
+    "MAM02026c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C10H16N3O6S",
+      "name": "GSH"
+    },
+    "MAM02026e": {
+      "charge": -1.0,
+      "compartment": "e",
+      "formula": "C10H16N3O6S",
+      "name": "GSH"
+    },
+    "MAM02034c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C10H12N5O14P3",
+      "name": "GTP"
+    },
+    "MAM02039c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "H",
+      "name": "H+"
+    },
+    "MAM02039i": {
+      "charge": 1.0,
+      "compartment": "i",
+      "formula": "H",
+      "name": "H+"
+    },
+    "MAM02039m": {
+      "charge": 1.0,
+      "compartment": "m",
+      "formula": "H",
+      "name": "H+"
+    },
+    "MAM02040c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "H2O",
+      "name": "H2O"
+    },
+    "MAM02040m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "H2O",
+      "name": "H2O"
+    },
+    "MAM02046c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "CHO3",
+      "name": "HCO3-"
+    },
+    "MAM02115c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C27H51N2O8PRS",
+      "name": "hexadecanoyl-[ACP]"
+    },
+    "MAM02121c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C17H31N2O8PRS",
+      "name": "hexanoyl-[ACP]"
+    },
+    "MAM02125c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C6H9N3O2",
+      "name": "histidine"
+    },
+    "MAM02125e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C6H9N3O2",
+      "name": "histidine"
+    },
+    "MAM02130c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C25H47N2O9PRS",
+      "name": "HMA"
+    },
+    "MAM02167c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H11N4O8P",
+      "name": "IMP"
+    },
+    "MAM02184c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C6H13NO2",
+      "name": "isoleucine"
+    },
+    "MAM02184e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C6H13NO2",
+      "name": "isoleucine"
+    },
+    "MAM02335c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NOR",
+      "name": "L-alanyl-tRNA(ala)"
+    },
+    "MAM02340c": {
+      "charge": 2.0,
+      "compartment": "c",
+      "formula": "C6H15N4OR",
+      "name": "L-arginyl-tRNA(arg)"
+    },
+    "MAM02341c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C4H8N2O2R",
+      "name": "L-asparaginyl-tRNA(asn)"
+    },
+    "MAM02342c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C4H6NO3R",
+      "name": "L-aspartyl-tRNA(asp)"
+    },
+    "MAM02351c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NOSR",
+      "name": "L-cysteinyl-tRNA(cys)"
+    },
+    "MAM02360c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C6H13NO2",
+      "name": "leucine"
+    },
+    "MAM02360e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C6H13NO2",
+      "name": "leucine"
+    },
+    "MAM02374m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C5H9NO3",
+      "name": "L-glutamate 5-semialdehyde"
+    },
+    "MAM02376c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H10N2O2R",
+      "name": "L-glutaminyl-tRNA(gln)"
+    },
+    "MAM02377c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H8NO3R",
+      "name": "L-glutamyl-tRNA(glu)"
+    },
+    "MAM02380c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H9N3OR",
+      "name": "L-histidyl-tRNA(his)"
+    },
+    "MAM02393m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C8H15NOS2",
+      "name": "lipoamide"
+    },
+    "MAM02401c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H13NOR",
+      "name": "L-isoleucyl-tRNA(ile)"
+    },
+    "MAM02404c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H13NOR",
+      "name": "L-leucyl-tRNA(leu)"
+    },
+    "MAM02405c": {
+      "charge": 2.0,
+      "compartment": "c",
+      "formula": "C6H15N2OR",
+      "name": "L-lysyl-tRNA(lys)"
+    },
+    "MAM02408c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H11NOSR",
+      "name": "L-methionyl-tRNA(met)"
+    },
+    "MAM02412c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C9H11NOR",
+      "name": "L-phenylalanyl-tRNA(phe)"
+    },
+    "MAM02415c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H9NOR",
+      "name": "L-prolyl-tRNA(pro)"
+    },
+    "MAM02416c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C3H7NO2R",
+      "name": "L-seryl-tRNA(ser)"
+    },
+    "MAM02419c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C4H9NO2R",
+      "name": "L-threonyl-tRNA(thr)"
+    },
+    "MAM02420c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C11H12N2OR",
+      "name": "L-tryptophanyl-tRNA(trp)"
+    },
+    "MAM02421c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C9H11NO2R",
+      "name": "L-tyrosyl-tRNA(tyr)"
+    },
+    "MAM02423c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C5H11NOR",
+      "name": "L-valyl-tRNA(val)"
+    },
+    "MAM02426c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "C6H15N2O2",
+      "name": "lysine"
+    },
+    "MAM02426e": {
+      "charge": 1.0,
+      "compartment": "e",
+      "formula": "C6H15N2O2",
+      "name": "lysine"
+    },
+    "MAM02439c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H4O5",
+      "name": "malate"
+    },
+    "MAM02439m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C4H4O5",
+      "name": "malate"
+    },
+    "MAM02442c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C14H22N2O10PRS",
+      "name": "malonyl-[ACP]"
+    },
+    "MAM02444c": {
+      "charge": -5.0,
+      "compartment": "c",
+      "formula": "C24H33N7O19P3S",
+      "name": "malonyl-CoA"
+    },
+    "MAM02471c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H11NO2S",
+      "name": "methionine"
+    },
+    "MAM02471e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C5H11NO2S",
+      "name": "methionine"
+    },
+    "MAM02519c": {
+      "charge": 1.0,
+      "compartment": "c",
+      "formula": "Na",
+      "name": "Na+"
+    },
+    "MAM02519e": {
+      "charge": 1.0,
+      "compartment": "e",
+      "formula": "Na",
+      "name": "Na+"
+    },
+    "MAM02552c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C21H26N7O14P2",
+      "name": "NAD+"
+    },
+    "MAM02552m": {
+      "charge": -1.0,
+      "compartment": "m",
+      "formula": "C21H26N7O14P2",
+      "name": "NAD+"
+    },
+    "MAM02553c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C21H27N7O14P2",
+      "name": "NADH"
+    },
+    "MAM02553m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C21H27N7O14P2",
+      "name": "NADH"
+    },
+    "MAM02554c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C21H25N7O17P3",
+      "name": "NADP+"
+    },
+    "MAM02554m": {
+      "charge": -3.0,
+      "compartment": "m",
+      "formula": "C21H25N7O17P3",
+      "name": "NADP+"
+    },
+    "MAM02555c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C21H26N7O17P3",
+      "name": "NADPH"
+    },
+    "MAM02555m": {
+      "charge": -4.0,
+      "compartment": "m",
+      "formula": "C21H26N7O17P3",
+      "name": "NADPH"
+    },
+    "MAM02559c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H6N2O5",
+      "name": "N-carbamoyl-L-aspartate"
+    },
+    "MAM02575c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C8H13N2O9P",
+      "name": "N-formyl-GAR"
+    },
+    "MAM02578c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "H3N",
+      "name": "NH3"
+    },
+    "MAM02578e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "H3N",
+      "name": "NH3"
+    },
+    "MAM02578m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "H3N",
+      "name": "NH3"
+    },
+    "MAM02633c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H2O5",
+      "name": "OAA"
+    },
+    "MAM02633m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C4H2O5",
+      "name": "OAA"
+    },
+    "MAM02643c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C19H35N2O8PRS",
+      "name": "octanoyl-[ACP]"
+    },
+    "MAM02659c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C5H3N2O4",
+      "name": "orotate"
+    },
+    "MAM02660c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C10H10N2O11P",
+      "name": "orotidine-5-phosphate"
+    },
+    "MAM02666c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C525H814N128O160S8",
+      "name": "oxidized thioredoxin"
+    },
+    "MAM02674c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C16H31O2",
+      "name": "palmitate"
+    },
+    "MAM02674e": {
+      "charge": -1.0,
+      "compartment": "e",
+      "formula": "C16H31O2",
+      "name": "palmitate"
+    },
+    "MAM02678c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C37H62N7O17P3S",
+      "name": "palmitoyl-CoA"
+    },
+    "MAM02684c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C10H18NO8PR2",
+      "name": "PC-LD pool"
+    },
+    "MAM02724c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C9H11NO2",
+      "name": "phenylalanine"
+    },
+    "MAM02724e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C9H11NO2",
+      "name": "phenylalanine"
+    },
+    "MAM02728c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H5O8PR2",
+      "name": "phosphatidate-LD-PC pool"
+    },
+    "MAM02738c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C5H13NO4P",
+      "name": "phosphocholine"
+    },
+    "MAM02751c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "HO4P",
+      "name": "Pi"
+    },
+    "MAM02751m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "HO4P",
+      "name": "Pi"
+    },
+    "MAM02759c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "HO7P2",
+      "name": "PPi"
+    },
+    "MAM02770c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H9NO2",
+      "name": "proline"
+    },
+    "MAM02770e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C5H9NO2",
+      "name": "proline"
+    },
+    "MAM02770m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C5H9NO2",
+      "name": "proline"
+    },
+    "MAM02806c": {
+      "charge": -5.0,
+      "compartment": "c",
+      "formula": "C5H8O14P3",
+      "name": "PRPP"
+    },
+    "MAM02819c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C3H3O3",
+      "name": "pyruvate"
+    },
+    "MAM02819m": {
+      "charge": -1.0,
+      "compartment": "m",
+      "formula": "C3H3O3",
+      "name": "pyruvate"
+    },
+    "MAM02845c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H9O8P",
+      "name": "ribose-5-phosphate"
+    },
+    "MAM02846c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H9O8P",
+      "name": "ribulose-5-phosphate"
+    },
+    "MAM02869m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C10H19NO2S2",
+      "name": "S-acetyldihydrolipoamide"
+    },
+    "MAM02872c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C13H15N4O12P",
+      "name": "SAICAR"
+    },
+    "MAM02884c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C7H13O10P",
+      "name": "sedoheptulose-7-phosphate"
+    },
+    "MAM02896c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C3H7NO3",
+      "name": "serine"
+    },
+    "MAM02896e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C3H7NO3",
+      "name": "serine"
+    },
+    "MAM02914c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C3H7O6P",
+      "name": "sn-glycerol-3-phosphate"
+    },
+    "MAM02972c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C25H47N2O8PRS",
+      "name": "tetradecanoyl-[ACP]"
+    },
+    "MAM02980c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C19H21N7O6",
+      "name": "THF"
+    },
+    "MAM02984m": {
+      "charge": -2.0,
+      "compartment": "m",
+      "formula": "C12H16N4O7P2S",
+      "name": "thiamin-PP"
+    },
+    "MAM02990c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C525H816N128O160S8",
+      "name": "thioredoxin"
+    },
+    "MAM02993c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C4H9NO3",
+      "name": "threonine"
+    },
+    "MAM02993e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C4H9NO3",
+      "name": "threonine"
+    },
+    "MAM03063c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ala)"
+    },
+    "MAM03064c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(arg)"
+    },
+    "MAM03065c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(asn)"
+    },
+    "MAM03066c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(asp)"
+    },
+    "MAM03067c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(cys)"
+    },
+    "MAM03068c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(gln)"
+    },
+    "MAM03069c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(glu)"
+    },
+    "MAM03070c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(gly)"
+    },
+    "MAM03071c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(his)"
+    },
+    "MAM03072c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ile)"
+    },
+    "MAM03073c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(leu)"
+    },
+    "MAM03074c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(lys)"
+    },
+    "MAM03075c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(met)"
+    },
+    "MAM03076c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(phe)"
+    },
+    "MAM03077c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(pro)"
+    },
+    "MAM03078c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(ser)"
+    },
+    "MAM03079c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(thr)"
+    },
+    "MAM03080c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(trp)"
+    },
+    "MAM03081c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(tyr)"
+    },
+    "MAM03082c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "RH",
+      "name": "tRNA(val)"
+    },
+    "MAM03089c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C11H12N2O2",
+      "name": "tryptophan"
+    },
+    "MAM03089e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C11H12N2O2",
+      "name": "tryptophan"
+    },
+    "MAM03101c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C9H11NO3",
+      "name": "tyrosine"
+    },
+    "MAM03101e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C9H11NO3",
+      "name": "tyrosine"
+    },
+    "MAM03102m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C59H92O4",
+      "name": "ubiquinol"
+    },
+    "MAM03103m": {
+      "charge": 0.0,
+      "compartment": "m",
+      "formula": "C59H90O4",
+      "name": "ubiquinone"
+    },
+    "MAM03106c": {
+      "charge": -3.0,
+      "compartment": "c",
+      "formula": "C9H11N2O12P2",
+      "name": "UDP"
+    },
+    "MAM03114c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C9H11N2O9P",
+      "name": "UMP"
+    },
+    "MAM03130c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C9H11N2O15P3",
+      "name": "UTP"
+    },
+    "MAM03135c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "C5H11NO2",
+      "name": "valine"
+    },
+    "MAM03135e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "C5H11NO2",
+      "name": "valine"
+    },
+    "MAM03150c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C10H11N4O9P",
+      "name": "xanthosine-5-phosphate"
+    },
+    "MAM10006c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H6O7PR",
+      "name": "1-acylglycerol-3P pool"
+    },
+    "MAM10007c": {
+      "charge": -4.0,
+      "compartment": "c",
+      "formula": "C22H31N7O17P3SR",
+      "name": "acyl-CoA pool"
+    }
+  },
+  "original_shape": [
+    8349,
+    12677
+  ],
+  "reactions": {
+    "MAR00125": {
+      "gpr": "ENSG00000100075",
+      "lb": -1000.0,
+      "name": "Citrate Transport, Mitochondrial",
+      "stoich": {
+        "MAM01587c": -1.0,
+        "MAM01587m": 1.0,
+        "MAM02439c": 1.0,
+        "MAM02439m": -1.0
+      },
+      "symbols": "SLC25A1",
+      "ub": 1000.0
+    },
+    "MAR00216": {
+      "gpr": "ENSG00000113396 or ENSG00000121769 or ENSG00000130304 or ENSG00000135218 or ENSG00000143554 or ENSG00000145384 or ENSG00000163586 or ENSG00000164434 or ENSG00000164687 or ENSG00000167114 or ENSG00000170231 or ENSG00000170323 or ENSG00000197416 or ENSG00000205186",
+      "lb": 0.0,
+      "name": "transport of palmitate (extracellular to cytosol)",
+      "stoich": {
+        "MAM02674c": 1.0,
+        "MAM02674e": -1.0
+      },
+      "symbols": "SLC27A6 or FABP3 or SLC27A1 or CD36 or SLC27A3 or FABP2 or FABP1 or FABP7 or FABP5 or SLC27A4 or FABP6 or FABP4 or FABP12 or FABP9",
+      "ub": 1000.0
+    },
+    "MAR00217": {
+      "gpr": "ENSG00000068366 or ENSG00000103740 or ENSG00000123983 or ENSG00000130377 or ENSG00000140284 or ENSG00000151726 or ENSG00000164398 or ENSG00000197142",
+      "lb": 0.0,
+      "name": "Palmitate:CoA ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01597c": -1.0,
+        "MAM02674c": -1.0,
+        "MAM02678c": 1.0,
+        "MAM02759c": 1.0
+      },
+      "symbols": "ACSL4 or ACSBG1 or ACSL3 or ACSBG2 or SLC27A2 or ACSL1 or ACSL6 or ACSL5",
+      "ub": 1000.0
+    },
+    "MAR00479": {
+      "gpr": "ENSG00000152642 or ENSG00000167588",
+      "lb": 0.0,
+      "name": "sn-Glycerol-3-phosphate:NAD+ 2-oxidoreductase",
+      "stoich": {
+        "MAM01690c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02552c": 1.0,
+        "MAM02553c": -1.0,
+        "MAM02914c": 1.0
+      },
+      "symbols": "GPD1L or GPD1",
+      "ub": 1000.0
+    },
+    "MAR00493": {
+      "gpr": "ENSG00000119927 or ENSG00000138678 or ENSG00000158669 or ENSG00000186281",
+      "lb": 0.0,
+      "name": "glycerol-3-phosphate 1-O-acyltransferase (palmitoyl-CoA)",
+      "stoich": {
+        "MAM00496c": 1.0,
+        "MAM01597c": 1.0,
+        "MAM02678c": -1.0,
+        "MAM02914c": -1.0
+      },
+      "symbols": "GPAM or GPAT3 or GPAT4 or GPAT2",
+      "ub": 1000.0
+    },
+    "MAR00589": {
+      "gpr": "ENSG00000011198 or ENSG00000026652 or ENSG00000143797 or ENSG00000155189 or ENSG00000160216 or ENSG00000169692 or ENSG00000172197 or ENSG00000172954 or ENSG00000204310",
+      "lb": 0.0,
+      "name": "acyl-CoA:1-acyl-sn-glycerol-3-phosphate 2-O-acyltransferase",
+      "stoich": {
+        "MAM01597c": 1.0,
+        "MAM02728c": 1.0,
+        "MAM10006c": -1.0,
+        "MAM10007c": -1.0
+      },
+      "symbols": "ABHD5 or AGPAT4 or MBOAT2 or AGPAT5 or AGPAT3 or AGPAT2 or MBOAT1 or LCLAT1 or AGPAT1",
+      "ub": 1000.0
+    },
+    "MAR00597": {
+      "gpr": "ENSG00000067113 or ENSG00000101577 or ENSG00000105520 or ENSG00000117600 or ENSG00000129951 or ENSG00000132793 or ENSG00000134324 or ENSG00000141934 or ENSG00000147535 or ENSG00000162407 or ENSG00000203805",
+      "lb": 0.0,
+      "name": "1,2-diacyl-sn-glycerol 3-phosphate phosphohydrolase",
+      "stoich": {
+        "MAM00235c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02728c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "PLPP1 or LPIN2 or PLPPR2 or PLPPR4 or PLPPR3 or LPIN3 or LPIN1 or PLPP2 or PLPP5 or PLPP3 or PLPP4",
+      "ub": 1000.0
+    },
+    "MAR00625": {
+      "gpr": "ENSG00000111666 or ENSG00000134255",
+      "lb": 0.0,
+      "name": "diacylglycerol cholinephosphotransferase (1,2-diacylglycerol-LD-PC pool)",
+      "stoich": {
+        "MAM00235c": -1.0,
+        "MAM01425c": -1.0,
+        "MAM01590c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02684c": 1.0
+      },
+      "symbols": "CHPT1 or CEPT1",
+      "ub": 1000.0
+    },
+    "MAR00636": {
+      "gpr": "ENSG00000100288 or ENSG00000110721",
+      "lb": 0.0,
+      "name": "ATP:choline phosphotransferase",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01513c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02738c": 1.0
+      },
+      "symbols": "CHKB or CHKA",
+      "ub": 1000.0
+    },
+    "MAR00638": {
+      "gpr": "ENSG00000102230 or ENSG00000161217",
+      "lb": 0.0,
+      "name": "CTP:choline-phosphate cytidylyltransferase",
+      "stoich": {
+        "MAM01425c": 1.0,
+        "MAM01623c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02738c": -1.0,
+        "MAM02759c": 1.0
+      },
+      "symbols": "PCYT1B or PCYT1A",
+      "ub": 1000.0
+    },
+    "MAR02150": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "acetyl-CoA:[acyl-carrier-protein] S-acetyltransferase",
+      "stoich": {
+        "MAM00184c": -1.0,
+        "MAM01258c": 1.0,
+        "MAM01261c": -1.0,
+        "MAM01597c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02151": {
+      "gpr": "ENSG00000100294 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "Malonyl-CoA:[acyl-carrier-protein] S-malonyltransferase",
+      "stoich": {
+        "MAM00184c": -1.0,
+        "MAM01597c": 1.0,
+        "MAM02442c": 1.0,
+        "MAM02444c": -1.0
+      },
+      "symbols": "MCAT or FASN",
+      "ub": 1000.0
+    },
+    "MAR02152": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (acetyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM01254c": 1.0,
+        "MAM01258c": -1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02153": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxybutanoyl-[acyl-carrier protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00158c": 1.0,
+        "MAM01254c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02154": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxybutanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00158c": -1.0,
+        "MAM01409c": 1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02155": {
+      "gpr": "ENSG00000115425 or ENSG00000116353 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "butyryl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM01409c": -1.0,
+        "MAM01411c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "PECR or MECR or FASN",
+      "ub": 1000.0
+    },
+    "MAR02156": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (butyryl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00881c": 1.0,
+        "MAM01411c": -1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02157": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxyhexanoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00881c": -1.0,
+        "MAM01635c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02158": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxybutanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00052c": 1.0,
+        "MAM01635c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02159": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "hexanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00052c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02121c": 1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02160": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (hexanoyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00891c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02121c": -1.0,
+        "MAM02442c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02161": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxyoctanoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00161c": 1.0,
+        "MAM00891c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02162": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxyoctanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00058c": 1.0,
+        "MAM00161c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02163": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "octanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00058c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0,
+        "MAM02643c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02164": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (octanoyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00857c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0,
+        "MAM02643c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02165": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxydecanoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00160c": 1.0,
+        "MAM00857c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02166": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxydecanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00038c": 1.0,
+        "MAM00160c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02167": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "decanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00038c": -1.0,
+        "MAM01649c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02168": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (decanoyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00867c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM01649c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02169": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxydodecanoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00867c": -1.0,
+        "MAM01634c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02170": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxydodecanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00041c": 1.0,
+        "MAM01634c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02171": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "dodecanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00041c": -1.0,
+        "MAM01728c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02173": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (dodecanoyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00905c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM01728c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02174": {
+      "gpr": "ENSG00000169710",
+      "lb": -1000.0,
+      "name": "(3R)-3-hydroxytetradecanoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00905c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02130c": 1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02175": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxytetradecanoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00065c": 1.0,
+        "MAM02040c": 1.0,
+        "MAM02130c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02176": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "tetradecanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00065c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0,
+        "MAM02972c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02178": {
+      "gpr": "ENSG00000151093 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "fatty-acid synthase system (tetradecanoyl-[ACP])",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM00880c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02442c": -1.0,
+        "MAM02972c": -1.0
+      },
+      "symbols": "OXSM or FASN",
+      "ub": 1000.0
+    },
+    "MAR02179": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxypalmitoyl-[acyl-carrier-protein]:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM00162c": 1.0,
+        "MAM00880c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02180": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "(3R)-3-hydroxypalmitoyl-[acyl-carrier-protein] hydro-lyase",
+      "stoich": {
+        "MAM00050c": 1.0,
+        "MAM00162c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02181": {
+      "gpr": "ENSG00000169710",
+      "lb": 0.0,
+      "name": "hexadecanoyl-[acp]:NADP+ trans-2-oxidoreductase",
+      "stoich": {
+        "MAM00050c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02115c": 1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "FASN",
+      "ub": 1000.0
+    },
+    "MAR02182": {
+      "gpr": "ENSG00000152463 or ENSG00000169710",
+      "lb": 0.0,
+      "name": "hexadecanoyl-[acyl-carrier protein] hydrolase",
+      "stoich": {
+        "MAM00184c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02115c": -1.0,
+        "MAM02674c": 1.0
+      },
+      "symbols": "OLAH or FASN",
+      "ub": 1000.0
+    },
+    "MAR02382": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "Utilized Transport",
+      "stoich": {
+        "MAM02026c": -1.0,
+        "MAM02026e": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR03820": {
+      "gpr": "",
+      "lb": -1000.0,
+      "name": "1-pyrroline-5-carboxylate hydration (spontaneous)",
+      "stoich": {
+        "MAM00559m": -1.0,
+        "MAM02039m": -1.0,
+        "MAM02040m": -1.0,
+        "MAM02374m": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR03837": {
+      "gpr": "ENSG00000143811 or ENSG00000183010",
+      "lb": 0.0,
+      "name": "L-Proline:NAD+ 5-oxidoreductase",
+      "stoich": {
+        "MAM00559m": -1.0,
+        "MAM02039m": -2.0,
+        "MAM02552m": 1.0,
+        "MAM02553m": -1.0,
+        "MAM02770m": 1.0
+      },
+      "symbols": "PYCR2 or PYCR1",
+      "ub": 1000.0
+    },
+    "MAR03839": {
+      "gpr": "ENSG00000092621 or ENSG00000134882",
+      "lb": -1000.0,
+      "name": "3-Phospho-D-glycerate:NAD+ 2-oxidoreductase",
+      "stoich": {
+        "MAM00913c": -1.0,
+        "MAM00914c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02552c": -1.0,
+        "MAM02553c": 1.0
+      },
+      "symbols": "PHGDH or UBAC2",
+      "ub": 1000.0
+    },
+    "MAR03841": {
+      "gpr": "ENSG00000135069",
+      "lb": -1000.0,
+      "name": "3-Phosphoserine:2-oxoglutarate aminotransferase",
+      "stoich": {
+        "MAM00914c": -1.0,
+        "MAM00916c": 1.0,
+        "MAM01306c": 1.0,
+        "MAM01974c": -1.0
+      },
+      "symbols": "PSAT1",
+      "ub": 1000.0
+    },
+    "MAR03843": {
+      "gpr": "ENSG00000146733",
+      "lb": 0.0,
+      "name": "O-phospho-L-serine phosphohydrolase",
+      "stoich": {
+        "MAM00916c": -1.0,
+        "MAM02040c": -1.0,
+        "MAM02751c": 1.0,
+        "MAM02896c": 1.0
+      },
+      "symbols": "PSPH",
+      "ub": 1000.0
+    },
+    "MAR03845": {
+      "gpr": "ENSG00000176974",
+      "lb": -1000.0,
+      "name": "5,10-Methylenetetrahydrofolate:glycine hydroxymethyltransferase",
+      "stoich": {
+        "MAM01045c": 1.0,
+        "MAM01986c": 1.0,
+        "MAM02040c": 1.0,
+        "MAM02896c": -1.0,
+        "MAM02980c": -1.0
+      },
+      "symbols": "SHMT1",
+      "ub": 1000.0
+    },
+    "MAR03890": {
+      "gpr": "ENSG00000135821",
+      "lb": 0.0,
+      "name": "L-Glutamate:ammonia ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": -1.0,
+        "MAM01975c": 1.0,
+        "MAM02578c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GLUL",
+      "ub": 1000.0
+    },
+    "MAR03892": {
+      "gpr": "ENSG00000115419",
+      "lb": 0.0,
+      "name": "L-glutamine amidohydrolase",
+      "stoich": {
+        "MAM01974m": 1.0,
+        "MAM01975m": -1.0,
+        "MAM02039m": 1.0,
+        "MAM02040m": -1.0,
+        "MAM02578m": 1.0
+      },
+      "symbols": "GLS",
+      "ub": 1000.0
+    },
+    "MAR03895": {
+      "gpr": "ENSG00000059573",
+      "lb": 0.0,
+      "name": "ATP:L-glutamate 5-phosphotransferase",
+      "stoich": {
+        "MAM01285m": 1.0,
+        "MAM01371m": -1.0,
+        "MAM01974m": -1.0,
+        "MAM01976m": 1.0
+      },
+      "symbols": "ALDH18A1",
+      "ub": 1000.0
+    },
+    "MAR03897": {
+      "gpr": "ENSG00000059573",
+      "lb": 0.0,
+      "name": "L-glutamate-5-semialdehyde:NADP+ 5-oxidoreductase (phosphorylating)",
+      "stoich": {
+        "MAM01976m": -1.0,
+        "MAM02039m": -1.0,
+        "MAM02374m": 1.0,
+        "MAM02554m": 1.0,
+        "MAM02555m": -1.0,
+        "MAM02751m": 1.0
+      },
+      "symbols": "ALDH18A1",
+      "ub": 1000.0
+    },
+    "MAR03903": {
+      "gpr": "ENSG00000070669",
+      "lb": 0.0,
+      "name": "L-aspartate:L-glutamine amido-ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01369c": 1.0,
+        "MAM01370c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02759c": 1.0
+      },
+      "symbols": "ASNS",
+      "ub": 1000.0
+    },
+    "MAR03931": {
+      "gpr": "ENSG00000197763 or ENSG00000198431",
+      "lb": 0.0,
+      "name": "NADPH:oxidized-thioredoxin oxidoreductase",
+      "stoich": {
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0,
+        "MAM02666c": -1.0,
+        "MAM02990c": 1.0
+      },
+      "symbols": "TXNRD3 or TXNRD1",
+      "ub": 1000.0
+    },
+    "MAR03977": {
+      "gpr": "ENSG00000107902 or ENSG00000138777 or ENSG00000180817",
+      "lb": 0.0,
+      "name": "diphosphate phosphohydrolase",
+      "stoich": {
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02751c": 2.0,
+        "MAM02759c": -1.0
+      },
+      "symbols": "LHPP or PPA2 or PPA1",
+      "ub": 1000.0
+    },
+    "MAR03995": {
+      "gpr": "ENSG00000184470 or ENSG00000197763 or ENSG00000198431",
+      "lb": -1000.0,
+      "name": "thioredoxin-disulfide reductase (NADPH) (cystine)",
+      "stoich": {
+        "MAM01628c": 2.0,
+        "MAM01629c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "TXNRD2 or TXNRD3 or TXNRD1",
+      "ub": 1000.0
+    },
+    "MAR04002": {
+      "gpr": "ENSG00000004455 or ENSG00000085231 or ENSG00000106992 or ENSG00000140057 or ENSG00000147853 or ENSG00000154027 or ENSG00000155085 or ENSG00000162433 or ENSG00000165695 or ENSG00000273841",
+      "lb": -1000.0,
+      "name": "ATP:AMP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -2.0,
+        "MAM01334c": 1.0,
+        "MAM01371c": 1.0
+      },
+      "symbols": "AK2 or AK6 or AK1 or AK7 or AK3 or AK5 or AK9 or AK4 or AK8 or TAF9",
+      "ub": 1000.0
+    },
+    "MAR04006": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:UDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM03106c": 1.0,
+        "MAM03130c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04008": {
+      "gpr": "ENSG00000162368",
+      "lb": -1000.0,
+      "name": "ATP:UMP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM03106c": -1.0,
+        "MAM03114c": 1.0
+      },
+      "symbols": "CMPK1",
+      "ub": 1000.0
+    },
+    "MAR04016": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000143156 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:GDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01948c": 1.0,
+        "MAM02034c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME7 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04020": {
+      "gpr": "ENSG00000143774",
+      "lb": -1000.0,
+      "name": "ATP:GMP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01948c": -1.0,
+        "MAM02016c": 1.0
+      },
+      "symbols": "GUK1",
+      "ub": 1000.0
+    },
+    "MAR04024": {
+      "gpr": "ENSG00000162368",
+      "lb": -1000.0,
+      "name": "ATP:CMP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01424c": -1.0,
+        "MAM01590c": 1.0
+      },
+      "symbols": "CMPK1",
+      "ub": 1000.0
+    },
+    "MAR04028": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:CDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01424c": 1.0,
+        "MAM01623c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04034": {
+      "gpr": "ENSG00000084774",
+      "lb": 0.0,
+      "name": "HCO3-:L-glutamine amido-ligase (ADP-forming, carbamate-phosphorylating)",
+      "stoich": {
+        "MAM01285c": 2.0,
+        "MAM01371c": -2.0,
+        "MAM01420c": 1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02039c": 2.0,
+        "MAM02040c": -1.0,
+        "MAM02046c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "CAD",
+      "ub": 1000.0
+    },
+    "MAR04036": {
+      "gpr": "ENSG00000114491",
+      "lb": 0.0,
+      "name": "orotidine-5'-phosphate carboxy-lyase (UMP-forming)",
+      "stoich": {
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02660c": -1.0,
+        "MAM03114c": 1.0
+      },
+      "symbols": "UMPS",
+      "ub": 1000.0
+    },
+    "MAR04038": {
+      "gpr": "ENSG00000138363",
+      "lb": -1000.0,
+      "name": "IMP 1,2-hydrolase (decyclizing)",
+      "stoich": {
+        "MAM01804c": -1.0,
+        "MAM02040c": 1.0,
+        "MAM02167c": 1.0
+      },
+      "symbols": "ATIC",
+      "ub": 1000.0
+    },
+    "MAR04040": {
+      "gpr": "ENSG00000106348 or ENSG00000178035",
+      "lb": 0.0,
+      "name": "IMP:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02167c": -1.0,
+        "MAM02552c": -1.0,
+        "MAM02553c": 1.0,
+        "MAM03150c": 1.0
+      },
+      "symbols": "IMPDH1 or IMPDH2",
+      "ub": 1000.0
+    },
+    "MAR04042": {
+      "gpr": "ENSG00000035687 or ENSG00000185100",
+      "lb": 0.0,
+      "name": "IMP:L-aspartate ligase (GDP-forming)",
+      "stoich": {
+        "MAM01282c": 1.0,
+        "MAM01370c": -1.0,
+        "MAM01948c": 1.0,
+        "MAM02034c": -1.0,
+        "MAM02039c": 2.0,
+        "MAM02167c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "ADSS2 or ADSS1",
+      "ub": 1000.0
+    },
+    "MAR04044": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:dADP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01637c": 1.0,
+        "MAM01642c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04046": {
+      "gpr": "ENSG00000163655",
+      "lb": 0.0,
+      "name": "Xanthosine-5'-phosphate:L-glutamine amido-ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02016c": 1.0,
+        "MAM02039c": 2.0,
+        "MAM02040c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03150c": -1.0
+      },
+      "symbols": "GMPS",
+      "ub": 1000.0
+    },
+    "MAR04050": {
+      "gpr": "ENSG00000084774",
+      "lb": -1000.0,
+      "name": "carbamoyl-phosphate:L-aspartate carbamoyltransferase",
+      "stoich": {
+        "MAM01370c": 1.0,
+        "MAM01420c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02559c": -1.0,
+        "MAM02751c": -1.0
+      },
+      "symbols": "CAD",
+      "ub": 1000.0
+    },
+    "MAR04052": {
+      "gpr": "ENSG00000101911 or ENSG00000147224 or ENSG00000229937",
+      "lb": 0.0,
+      "name": "ATP:D-ribose-5-phosphate diphosphotransferase",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02806c": 1.0,
+        "MAM02845c": -1.0
+      },
+      "symbols": "PRPS2 or PRPS1 or PRPS1L1",
+      "ub": 1000.0
+    },
+    "MAR04109": {
+      "gpr": "ENSG00000166123",
+      "lb": -1000.0,
+      "name": "L-Alanine:2-oxoglutarate aminotransferase",
+      "stoich": {
+        "MAM01306m": -1.0,
+        "MAM01307m": -1.0,
+        "MAM01974m": 1.0,
+        "MAM02819m": 1.0
+      },
+      "symbols": "GPT2",
+      "ub": 1000.0
+    },
+    "MAR04139": {
+      "gpr": "ENSG00000014641 or ENSG00000138400",
+      "lb": -1000.0,
+      "name": "(S)-malate:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM02039c": -1.0,
+        "MAM02439c": 1.0,
+        "MAM02552c": 1.0,
+        "MAM02553c": -1.0,
+        "MAM02633c": -1.0
+      },
+      "symbols": "MDH1 or MDH1B",
+      "ub": 1000.0
+    },
+    "MAR04141": {
+      "gpr": "ENSG00000146701",
+      "lb": -1000.0,
+      "name": "(S)-malate:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM02039m": -1.0,
+        "MAM02439m": 1.0,
+        "MAM02552m": 1.0,
+        "MAM02553m": -1.0,
+        "MAM02633m": -1.0
+      },
+      "symbols": "MDH2",
+      "ub": 1000.0
+    },
+    "MAR04145": {
+      "gpr": "ENSG00000062485",
+      "lb": 0.0,
+      "name": "acetyl-CoA:oxaloacetate C-acetyltransferase (thioester-hydrolysing)",
+      "stoich": {
+        "MAM01261m": -1.0,
+        "MAM01587m": 1.0,
+        "MAM01597m": 1.0,
+        "MAM02039m": 1.0,
+        "MAM02040m": -1.0,
+        "MAM02633m": -1.0
+      },
+      "symbols": "CS",
+      "ub": 1000.0
+    },
+    "MAR04149": {
+      "gpr": "ENSG00000131473",
+      "lb": 0.0,
+      "name": "ATP citrate lyase (citrate)",
+      "stoich": {
+        "MAM01261c": 1.0,
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01587c": -1.0,
+        "MAM01597c": -1.0,
+        "MAM02633c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "ACLY",
+      "ub": 1000.0
+    },
+    "MAR04194": {
+      "gpr": "ENSG00000047230 or ENSG00000171793",
+      "lb": 0.0,
+      "name": "UTP:L-glutamine amido-ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01623c": 1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02039c": 2.0,
+        "MAM02040c": -1.0,
+        "MAM02751c": 1.0,
+        "MAM03130c": -1.0
+      },
+      "symbols": "CTPS2 or CTPS1",
+      "ub": 1000.0
+    },
+    "MAR04271": {
+      "gpr": "ENSG00000112992",
+      "lb": 0.0,
+      "name": "NADPH:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM02039i": -1.0,
+        "MAM02039m": 1.0,
+        "MAM02552m": 1.0,
+        "MAM02553m": -1.0,
+        "MAM02554m": -1.0,
+        "MAM02555m": 1.0
+      },
+      "symbols": "NNT",
+      "ub": 1000.0
+    },
+    "MAR04324": {
+      "gpr": "ENSG00000001084 and ENSG00000023909",
+      "lb": 0.0,
+      "name": "L-glutamate:L-cysteine gamma-ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01628c": -1.0,
+        "MAM01927c": 1.0,
+        "MAM01974c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GCLC and GCLM",
+      "ub": 1000.0
+    },
+    "MAR04326": {
+      "gpr": "ENSG00000100983",
+      "lb": 0.0,
+      "name": "gamma-L-glutamyl-L-cysteine:glycine ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01927c": -1.0,
+        "MAM01986c": -1.0,
+        "MAM02026c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GSS",
+      "ub": 1000.0
+    },
+    "MAR04333": {
+      "gpr": "ENSG00000178700 or ENSG00000228716",
+      "lb": -1000.0,
+      "name": "5,6,7,8-tetrahydrofolate:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM01700c": -1.0,
+        "MAM02039c": -1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0,
+        "MAM02980c": 1.0
+      },
+      "symbols": "DHFR2 or DHFR",
+      "ub": 1000.0
+    },
+    "MAR04338": {
+      "gpr": "ENSG00000100714",
+      "lb": 0.0,
+      "name": "Formate:tetrahydrofolate ligase (ADP-forming)",
+      "stoich": {
+        "MAM00266c": 1.0,
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01833c": -1.0,
+        "MAM02751c": 1.0,
+        "MAM02980c": -1.0
+      },
+      "symbols": "MTHFD1",
+      "ub": 1000.0
+    },
+    "MAR04352": {
+      "gpr": "ENSG00000153574",
+      "lb": -1000.0,
+      "name": "D-ribose-5-phosphate aldose-ketose-isomerase",
+      "stoich": {
+        "MAM02845c": -1.0,
+        "MAM02846c": 1.0
+      },
+      "symbols": "RPIA",
+      "ub": 1000.0
+    },
+    "MAR04404": {
+      "gpr": "ENSG00000007350 or ENSG00000151005 or ENSG00000163931",
+      "lb": -1000.0,
+      "name": "D-Fructose 6-phosphate:D-glyceraldehyde-3-phosphate glycolaldehyde transferase",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM01785c": -1.0,
+        "MAM01845c": 1.0,
+        "MAM01939c": 1.0
+      },
+      "symbols": "TKTL1 or TKTL2 or TKT",
+      "ub": 1000.0
+    },
+    "MAR04406": {
+      "gpr": "ENSG00000128059",
+      "lb": 0.0,
+      "name": "phosphoribosyl pyrophosphate amidotransferase (glutamine)",
+      "stoich": {
+        "MAM01131c": 1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02040c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM02806c": -1.0
+      },
+      "symbols": "PPAT",
+      "ub": 1000.0
+    },
+    "MAR04412": {
+      "gpr": "ENSG00000100354 or ENSG00000239900",
+      "lb": -1000.0,
+      "name": "N6-(1,2-dicarboxyethyl)AMP AMP-lyase (fumarate-forming)",
+      "stoich": {
+        "MAM01282c": 1.0,
+        "MAM01334c": -1.0,
+        "MAM01862c": -1.0
+      },
+      "symbols": "TNRC6B or ADSL",
+      "ub": 1000.0
+    },
+    "MAR04442": {
+      "gpr": "ENSG00000100714",
+      "lb": -1000.0,
+      "name": "5,10-methylenetetrahydrofolate:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM01044c": -1.0,
+        "MAM01045c": 1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "MTHFD1",
+      "ub": 1000.0
+    },
+    "MAR04474": {
+      "gpr": "ENSG00000142657",
+      "lb": 0.0,
+      "name": "Phosphogluconate dehydrogenase",
+      "stoich": {
+        "MAM01169c": -1.0,
+        "MAM01596c": 1.0,
+        "MAM02554c": -1.0,
+        "MAM02555c": 1.0,
+        "MAM02846c": 1.0
+      },
+      "symbols": "PGD",
+      "ub": 1000.0
+    },
+    "MAR04477": {
+      "gpr": "ENSG00000197713 or ENSG00000235376",
+      "lb": -1000.0,
+      "name": "D-Ribulose-5-phosphate 3-epimerase",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM02846c": 1.0
+      },
+      "symbols": "RPE or RPEL1",
+      "ub": 1000.0
+    },
+    "MAR04501": {
+      "gpr": "ENSG00000007350 or ENSG00000151005 or ENSG00000163931",
+      "lb": -1000.0,
+      "name": "transketolase (D-xylulose-5-phosphate)",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM01939c": 1.0,
+        "MAM02845c": -1.0,
+        "MAM02884c": 1.0
+      },
+      "symbols": "TKTL1 or TKTL2 or TKT",
+      "ub": 1000.0
+    },
+    "MAR04503": {
+      "gpr": "ENSG00000100714",
+      "lb": -1000.0,
+      "name": "5,10-Methenyltetrahydrofolate 5-hydrolase (decyclizing)",
+      "stoich": {
+        "MAM00266c": -1.0,
+        "MAM01044c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "MTHFD1",
+      "ub": 1000.0
+    },
+    "MAR04565": {
+      "gpr": "ENSG00000177156",
+      "lb": -1000.0,
+      "name": "sedoheptulose-7-phosphate:D-glyceraldehyde-3-phosphate glyceronetransferase",
+      "stoich": {
+        "MAM01785c": 1.0,
+        "MAM01845c": 1.0,
+        "MAM01939c": -1.0,
+        "MAM02884c": -1.0
+      },
+      "symbols": "TALDO1",
+      "ub": 1000.0
+    },
+    "MAR04570": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000143156 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:dGDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01680c": 1.0,
+        "MAM01688c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME7 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04575": {
+      "gpr": "ENSG00000102967",
+      "lb": 0.0,
+      "name": "(S)-dihydroorotate:quinone oxidoreductase",
+      "stoich": {
+        "MAM00180c": -1.0,
+        "MAM02659c": 1.0,
+        "MAM03102m": 1.0,
+        "MAM03103m": -1.0
+      },
+      "symbols": "DHODH",
+      "ub": 1000.0
+    },
+    "MAR04577": {
+      "gpr": "ENSG00000114491",
+      "lb": 0.0,
+      "name": "Orotidine-5'-phosphate:diphosphate phospho-alpha-D-ribosyl-transferase",
+      "stoich": {
+        "MAM02659c": -1.0,
+        "MAM02660c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02806c": -1.0
+      },
+      "symbols": "UMPS",
+      "ub": 1000.0
+    },
+    "MAR04608": {
+      "gpr": "ENSG00000084774",
+      "lb": -1000.0,
+      "name": "(S)-dihydroorotate amidohydrolase",
+      "stoich": {
+        "MAM00180c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02559c": 1.0
+      },
+      "symbols": "CAD",
+      "ub": 1000.0
+    },
+    "MAR04612": {
+      "gpr": "(ENSG00000048392 and ENSG00000100348 and ENSG00000167325 and ENSG00000171848) or (ENSG00000048392 and ENSG00000136810 and ENSG00000167325 and ENSG00000171848)",
+      "lb": 0.0,
+      "name": "2'-deoxyadenosine 5'-diphosphate:oxidized-thioredoxin 2'-oxidoreductase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01637c": 1.0,
+        "MAM02040c": 1.0,
+        "MAM02666c": 1.0,
+        "MAM02990c": -1.0
+      },
+      "symbols": "(RRM2B and TXN2 and RRM1 and RRM2) or (RRM2B and TXN and RRM1 and RRM2)",
+      "ub": 1000.0
+    },
+    "MAR04615": {
+      "gpr": "(ENSG00000048392 and ENSG00000100348 and ENSG00000167325 and ENSG00000171848) or (ENSG00000048392 and ENSG00000136810 and ENSG00000167325 and ENSG00000171848)",
+      "lb": 0.0,
+      "name": "2'-deoxyguanosine 5'-diphosphate:oxidized-thioredoxin 2'-oxidoreductase",
+      "stoich": {
+        "MAM01680c": 1.0,
+        "MAM01948c": -1.0,
+        "MAM02040c": 1.0,
+        "MAM02666c": 1.0,
+        "MAM02990c": -1.0
+      },
+      "symbols": "(RRM2B and TXN2 and RRM1 and RRM2) or (RRM2B and TXN and RRM1 and RRM2)",
+      "ub": 1000.0
+    },
+    "MAR04619": {
+      "gpr": "(ENSG00000048392 and ENSG00000100348 and ENSG00000167325 and ENSG00000171848) or (ENSG00000048392 and ENSG00000136810 and ENSG00000167325 and ENSG00000171848)",
+      "lb": 0.0,
+      "name": "2'-deoxycytidine diphosphate:oxidized-thioredoxin 2'-oxidoreductase",
+      "stoich": {
+        "MAM01424c": -1.0,
+        "MAM01643c": 1.0,
+        "MAM02040c": 1.0,
+        "MAM02666c": 1.0,
+        "MAM02990c": -1.0
+      },
+      "symbols": "(RRM2B and TXN2 and RRM1 and RRM2) or (RRM2B and TXN and RRM1 and RRM2)",
+      "ub": 1000.0
+    },
+    "MAR04621": {
+      "gpr": "(ENSG00000048392 and ENSG00000100348 and ENSG00000167325 and ENSG00000171848) or (ENSG00000048392 and ENSG00000136810 and ENSG00000167325 and ENSG00000171848)",
+      "lb": 0.0,
+      "name": "2'-deoxyuridine 5'-diphosphate:oxidized-thioredoxin 2'-oxidoreductase",
+      "stoich": {
+        "MAM01754c": 1.0,
+        "MAM02040c": 1.0,
+        "MAM02666c": 1.0,
+        "MAM02990c": -1.0,
+        "MAM03106c": -1.0
+      },
+      "symbols": "(RRM2B and TXN2 and RRM1 and RRM2) or (RRM2B and TXN and RRM1 and RRM2)",
+      "ub": 1000.0
+    },
+    "MAR04625": {
+      "gpr": "ENSG00000130313",
+      "lb": 0.0,
+      "name": "6-Phospho-D-glucono-1,5-lactone lactonohydrolase",
+      "stoich": {
+        "MAM01169c": 1.0,
+        "MAM01961c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0
+      },
+      "symbols": "PGLS",
+      "ub": 1000.0
+    },
+    "MAR04635": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000143156 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:dTDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01747c": 1.0,
+        "MAM01753c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME7 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04637": {
+      "gpr": "ENSG00000168393",
+      "lb": -1000.0,
+      "name": "ATP:dTMP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01747c": -1.0,
+        "MAM01752c": 1.0
+      },
+      "symbols": "DTYMK",
+      "ub": 1000.0
+    },
+    "MAR04644": {
+      "gpr": "ENSG00000176890",
+      "lb": 0.0,
+      "name": "5,10-Methylenetetrahydrofolate:dUMP C-methyltransferase",
+      "stoich": {
+        "MAM01045c": -1.0,
+        "MAM01700c": 1.0,
+        "MAM01752c": 1.0,
+        "MAM01755c": -1.0
+      },
+      "symbols": "TYMS",
+      "ub": 1000.0
+    },
+    "MAR04670": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000143156 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:dCDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01643c": 1.0,
+        "MAM01645c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME7 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04673": {
+      "gpr": "ENSG00000103024 or ENSG00000103202 or ENSG00000143156 or ENSG00000172113 or ENSG00000239672 or ENSG00000243678",
+      "lb": -1000.0,
+      "name": "ATP:dUDP phosphotransferase",
+      "stoich": {
+        "MAM01285c": -1.0,
+        "MAM01371c": 1.0,
+        "MAM01754c": 1.0,
+        "MAM01756c": -1.0
+      },
+      "symbols": "NME3 or NME4 or NME7 or NME6 or NME1 or NME2",
+      "ub": 1000.0
+    },
+    "MAR04799": {
+      "gpr": "ENSG00000159131",
+      "lb": 0.0,
+      "name": "5-Phospho-D-ribosylamine:glycine ligase (ADP-forming)",
+      "stoich": {
+        "MAM01131c": -1.0,
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01940c": 1.0,
+        "MAM01986c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GART",
+      "ub": 1000.0
+    },
+    "MAR04802": {
+      "gpr": "ENSG00000159131",
+      "lb": 0.0,
+      "name": "2-(Formamido)-N1-(5-phosphoribosyl)acetamidine cyclo-ligase (ADP-forming)",
+      "stoich": {
+        "MAM01132c": -1.0,
+        "MAM01285c": 1.0,
+        "MAM01305c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02039c": 2.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GART",
+      "ub": 1000.0
+    },
+    "MAR04804": {
+      "gpr": "ENSG00000128050",
+      "lb": -1000.0,
+      "name": "1-(5-phospho-D-ribosyl)-5-amino-4-imidazolecarboxylate carboxy-lyase",
+      "stoich": {
+        "MAM01130c": -1.0,
+        "MAM01305c": 1.0,
+        "MAM01596c": 1.0,
+        "MAM02039c": -1.0
+      },
+      "symbols": "PAICS",
+      "ub": 1000.0
+    },
+    "MAR04806": {
+      "gpr": "ENSG00000159131",
+      "lb": 0.0,
+      "name": "10-formyltetrahydrofolate:5'-phosphoribosylglycinamide formyltransferase",
+      "stoich": {
+        "MAM00266c": -1.0,
+        "MAM01940c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02575c": 1.0,
+        "MAM02980c": 1.0
+      },
+      "symbols": "GART",
+      "ub": 1000.0
+    },
+    "MAR04808": {
+      "gpr": "ENSG00000178921",
+      "lb": 0.0,
+      "name": "5'-Phosphoribosylformylglycinamide:L-glutamine amido-ligase (ADP-forming)",
+      "stoich": {
+        "MAM01132c": 1.0,
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": 1.0,
+        "MAM01975c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02575c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "PFAS",
+      "ub": 1000.0
+    },
+    "MAR04810": {
+      "gpr": "ENSG00000128050",
+      "lb": 0.0,
+      "name": "1-(5-Phosphoribosyl)-5-amino-4-carboxyimidazole:L-aspartate ligase (ADP-forming)",
+      "stoich": {
+        "MAM01130c": -1.0,
+        "MAM01285c": 1.0,
+        "MAM01370c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0,
+        "MAM02872c": 1.0
+      },
+      "symbols": "PAICS",
+      "ub": 1000.0
+    },
+    "MAR04812": {
+      "gpr": "ENSG00000239900",
+      "lb": -1000.0,
+      "name": "1-(5'-Phosphoribosyl)-5-amino-4-(N-succinocarboxamide)-imidazole AMP-lyase",
+      "stoich": {
+        "MAM01304c": -1.0,
+        "MAM01862c": -1.0,
+        "MAM02872c": 1.0
+      },
+      "symbols": "ADSL",
+      "ub": 1000.0
+    },
+    "MAR04814": {
+      "gpr": "ENSG00000138363",
+      "lb": -1000.0,
+      "name": "phosphoribosylaminoimidazolecarboxamide formyltransferase (AICAR)",
+      "stoich": {
+        "MAM00266c": -1.0,
+        "MAM01304c": -1.0,
+        "MAM01804c": 1.0,
+        "MAM02980c": 1.0
+      },
+      "symbols": "ATIC",
+      "ub": 1000.0
+    },
+    "MAR04873": {
+      "gpr": "ENSG00000112077 or ENSG00000132677 or ENSG00000140519",
+      "lb": -1000.0,
+      "name": "transport of NH3 (cytosol to extracellular)",
+      "stoich": {
+        "MAM02578c": -1.0,
+        "MAM02578e": 1.0
+      },
+      "symbols": "RHAG or RHBG or RHCG",
+      "ub": 1000.0
+    },
+    "MAR04874": {
+      "gpr": "",
+      "lb": -1000.0,
+      "name": "transport of NH3 (cytosol to mitochondria)",
+      "stoich": {
+        "MAM02578c": -1.0,
+        "MAM02578m": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR04926": {
+      "gpr": "(ENSG00000060762 and ENSG00000143158) or (ENSG00000238205 and ENSG00000143158)",
+      "lb": 0.0,
+      "name": "transport of pyruvate (cytosol to mitochondria)",
+      "stoich": {
+        "MAM02039c": -1.0,
+        "MAM02039m": 1.0,
+        "MAM02819c": -1.0,
+        "MAM02819m": 1.0
+      },
+      "symbols": "(MPC1 and MPC2) or (MPC1L and MPC2)",
+      "ub": 1000.0
+    },
+    "MAR04931": {
+      "gpr": "ENSG00000151012 and ENSG00000168003",
+      "lb": 0.0,
+      "name": "transport of cystine (extracellular to cytosol) and glutamate (cytosol to extracellular)",
+      "stoich": {
+        "MAM01629c": 1.0,
+        "MAM01629e": -1.0,
+        "MAM01974c": -1.0,
+        "MAM01974e": 1.0
+      },
+      "symbols": "SLC7A11 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR04954": {
+      "gpr": "ENSG00000070214 or ENSG00000112499 or ENSG00000129353 or ENSG00000137968 or ENSG00000143036 or ENSG00000175003 or ENSG00000197375 or ENSG00000204385",
+      "lb": -1000.0,
+      "name": "transport of choline (cytosol to extracellular)",
+      "stoich": {
+        "MAM01513c": -1.0,
+        "MAM01513e": 1.0
+      },
+      "symbols": "SLC44A1 or SLC22A2 or SLC44A2 or SLC44A5 or SLC44A3 or SLC22A1 or SLC22A5 or SLC44A4",
+      "ub": 1000.0
+    },
+    "MAR05068": {
+      "gpr": "ENSG00000003989 or ENSG00000139209 or ENSG00000139514 or ENSG00000165349",
+      "lb": 0.0,
+      "name": "transport of arginine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01365c": 1.0,
+        "MAM01365e": -1.0
+      },
+      "symbols": "SLC7A2 or SLC38A4 or SLC7A1 or SLC7A3",
+      "ub": 1000.0
+    },
+    "MAR05071": {
+      "gpr": "ENSG00000003989 or ENSG00000139514 or ENSG00000165349",
+      "lb": 0.0,
+      "name": "transport of lysine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02426c": 1.0,
+        "MAM02426e": -1.0
+      },
+      "symbols": "SLC7A2 or SLC7A1 or SLC7A3",
+      "ub": 1000.0
+    },
+    "MAR05074": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000112394 or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003)",
+      "lb": -1000.0,
+      "name": "transport of tyrosine (cytosol to extracellular)",
+      "stoich": {
+        "MAM03101c": -1.0,
+        "MAM03101e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC16A10 or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2)",
+      "ub": 1000.0
+    },
+    "MAR05078": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003)",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2)",
+      "ub": 1000.0
+    },
+    "MAR05080": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000112394 or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000167703",
+      "lb": -1000.0,
+      "name": "transport of tryptophan (cytosol to extracellular)",
+      "stoich": {
+        "MAM03089c": -1.0,
+        "MAM03089e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC16A10 or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2) or SLC43A2",
+      "ub": 1000.0
+    },
+    "MAR05082": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000112394 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000167703",
+      "lb": -1000.0,
+      "name": "transport of phenylalanine (cytosol to extracellular)",
+      "stoich": {
+        "MAM02724c": -1.0,
+        "MAM02724e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC16A10 or SLC43A1 or (SLC7A7 and SLC3A2) or SLC43A2",
+      "ub": 1000.0
+    },
+    "MAR05084": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or (ENSG00000130876 and ENSG00000168003) or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000165349",
+      "lb": 0.0,
+      "name": "transport of cysteine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01628c": 1.0,
+        "MAM01628e": -1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or (SLC7A10 and SLC3A2) or SLC43A1 or (SLC7A7 and SLC3A2) or SLC7A3",
+      "ub": 1000.0
+    },
+    "MAR05085": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000167703",
+      "lb": -1000.0,
+      "name": "transport of leucine (cytosol to extracellular)",
+      "stoich": {
+        "MAM02360c": -1.0,
+        "MAM02360e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2) or SLC43A2",
+      "ub": 1000.0
+    },
+    "MAR05089": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000167703",
+      "lb": -1000.0,
+      "name": "transport of valine (cytosol to extracellular)",
+      "stoich": {
+        "MAM03135c": -1.0,
+        "MAM03135e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2) or SLC43A2",
+      "ub": 1000.0
+    },
+    "MAR05092": {
+      "gpr": "(ENSG00000092068 and ENSG00000168003) or (ENSG00000103257 and ENSG00000168003) or ENSG00000123643 or ENSG00000149150 or (ENSG00000155465 and ENSG00000168003) or ENSG00000167703",
+      "lb": -1000.0,
+      "name": "transport of isoleucine (cytosol to extracellular)",
+      "stoich": {
+        "MAM02184c": -1.0,
+        "MAM02184e": 1.0
+      },
+      "symbols": "(SLC7A8 and SLC3A2) or (SLC7A5 and SLC3A2) or SLC36A1 or SLC43A1 or (SLC7A7 and SLC3A2) or SLC43A2",
+      "ub": 1000.0
+    },
+    "MAR05101": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "transport of glutamine (cytosol to mitochondria)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975m": 1.0,
+        "MAM02039i": -1.0,
+        "MAM02039m": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR05113": {
+      "gpr": "ENSG00000164466",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to mitochondria)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307m": 1.0
+      },
+      "symbols": "SFXN1",
+      "ub": 1000.0
+    },
+    "MAR05122": {
+      "gpr": "ENSG00000177542 or ENSG00000182902",
+      "lb": 0.0,
+      "name": "transport of glutamate (cytosol to mitochondria)",
+      "stoich": {
+        "MAM01974c": -1.0,
+        "MAM01974m": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02039m": 1.0
+      },
+      "symbols": "SLC25A22 or SLC25A18",
+      "ub": 1000.0
+    },
+    "MAR05126": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "transport of proline (mitochondria to cytosol)",
+      "stoich": {
+        "MAM02039i": -1.0,
+        "MAM02039m": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770m": -1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR05130": {
+      "gpr": "ENSG00000134684",
+      "lb": 0.0,
+      "name": "L-Tyrosine:tRNA(Tyr) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02421c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03081c": -1.0,
+        "MAM03101c": -1.0
+      },
+      "symbols": "YARS1",
+      "ub": 1000.0
+    },
+    "MAR05131": {
+      "gpr": "ENSG00000090861",
+      "lb": 0.0,
+      "name": "L-Alanine:tRNA(Ala) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02335c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03063c": -1.0
+      },
+      "symbols": "AARS1",
+      "ub": 1000.0
+    },
+    "MAR05132": {
+      "gpr": "ENSG00000113643",
+      "lb": 0.0,
+      "name": "L-Arginine:tRNA(Arg) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01365c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02340c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03064c": -1.0
+      },
+      "symbols": "RARS1",
+      "ub": 1000.0
+    },
+    "MAR05133": {
+      "gpr": "ENSG00000134440",
+      "lb": 0.0,
+      "name": "L-Asparagine:tRNA(Asn) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01369c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02341c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03065c": -1.0
+      },
+      "symbols": "NARS1",
+      "ub": 1000.0
+    },
+    "MAR05134": {
+      "gpr": "ENSG00000115866",
+      "lb": 0.0,
+      "name": "L-Aspartate:tRNA(Asp) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01370c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM02342c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03066c": -1.0
+      },
+      "symbols": "DARS1",
+      "ub": 1000.0
+    },
+    "MAR05135": {
+      "gpr": "ENSG00000110619",
+      "lb": 0.0,
+      "name": "L-Cysteine:tRNA(Cys) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01628c": -1.0,
+        "MAM02351c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03067c": -1.0
+      },
+      "symbols": "CARS1",
+      "ub": 1000.0
+    },
+    "MAR05136": {
+      "gpr": "ENSG00000172053",
+      "lb": 0.0,
+      "name": "L-Glutamine:tRNA(Gln) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01975c": -1.0,
+        "MAM02376c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03068c": -1.0
+      },
+      "symbols": "QARS1",
+      "ub": 1000.0
+    },
+    "MAR05137": {
+      "gpr": "ENSG00000136628",
+      "lb": 0.0,
+      "name": "L-glutamate:tRNA(Glu) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": -1.0,
+        "MAM02377c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03069c": -1.0
+      },
+      "symbols": "EPRS1",
+      "ub": 1000.0
+    },
+    "MAR05138": {
+      "gpr": "ENSG00000106105",
+      "lb": 0.0,
+      "name": "glycine:tRNA(Gly) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01986c": -1.0,
+        "MAM02006c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03070c": -1.0
+      },
+      "symbols": "GARS1",
+      "ub": 1000.0
+    },
+    "MAR05139": {
+      "gpr": "ENSG00000170445",
+      "lb": 0.0,
+      "name": "L-Histidine:tRNA(His) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02125c": -1.0,
+        "MAM02380c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03071c": -1.0
+      },
+      "symbols": "HARS1",
+      "ub": 1000.0
+    },
+    "MAR05140": {
+      "gpr": "ENSG00000196305",
+      "lb": 0.0,
+      "name": "L-Isoleucine:tRNA(Ile) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02184c": -1.0,
+        "MAM02401c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03072c": -1.0
+      },
+      "symbols": "IARS1",
+      "ub": 1000.0
+    },
+    "MAR05141": {
+      "gpr": "ENSG00000133706",
+      "lb": 0.0,
+      "name": "L-Leucine:tRNA(Leu) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02360c": -1.0,
+        "MAM02404c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03073c": -1.0
+      },
+      "symbols": "LARS1",
+      "ub": 1000.0
+    },
+    "MAR05142": {
+      "gpr": "ENSG00000065427",
+      "lb": 0.0,
+      "name": "L-lysine:tRNALys ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02405c": 1.0,
+        "MAM02426c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03074c": -1.0
+      },
+      "symbols": "KARS1",
+      "ub": 1000.0
+    },
+    "MAR05143": {
+      "gpr": "ENSG00000166986",
+      "lb": 0.0,
+      "name": "L-Methionine:tRNAMet ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02408c": 1.0,
+        "MAM02471c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03075c": -1.0
+      },
+      "symbols": "MARS1",
+      "ub": 1000.0
+    },
+    "MAR05145": {
+      "gpr": "ENSG00000116120 and ENSG00000179115",
+      "lb": 0.0,
+      "name": "L-Phenylalanine:tRNA(Ala) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02412c": 1.0,
+        "MAM02724c": -1.0,
+        "MAM02759c": 1.0,
+        "MAM03076c": -1.0
+      },
+      "symbols": "FARSB and FARSA",
+      "ub": 1000.0
+    },
+    "MAR05146": {
+      "gpr": "ENSG00000136628",
+      "lb": 0.0,
+      "name": "L-proline:tRNA(Pro) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02415c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02770c": -1.0,
+        "MAM03077c": -1.0
+      },
+      "symbols": "EPRS1",
+      "ub": 1000.0
+    },
+    "MAR05147": {
+      "gpr": "ENSG00000031698",
+      "lb": 0.0,
+      "name": "L-Serine:tRNA(Ser) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02416c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02896c": -1.0,
+        "MAM03078c": -1.0
+      },
+      "symbols": "SARS1",
+      "ub": 1000.0
+    },
+    "MAR05148": {
+      "gpr": "ENSG00000113407",
+      "lb": 0.0,
+      "name": "L-Threonine:tRNA(Thr) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02419c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM02993c": -1.0,
+        "MAM03079c": -1.0
+      },
+      "symbols": "TARS1",
+      "ub": 1000.0
+    },
+    "MAR05149": {
+      "gpr": "ENSG00000140105",
+      "lb": 0.0,
+      "name": "L-Tryptophan -tRNA(Trp) ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02420c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03080c": -1.0,
+        "MAM03089c": -1.0
+      },
+      "symbols": "WARS1",
+      "ub": 1000.0
+    },
+    "MAR05150": {
+      "gpr": "ENSG00000204394",
+      "lb": 0.0,
+      "name": "L-Valine:tRNAVal ligase (AMP-forming)",
+      "stoich": {
+        "MAM01334c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM02423c": 1.0,
+        "MAM02759c": 1.0,
+        "MAM03082c": -1.0,
+        "MAM03135c": -1.0
+      },
+      "symbols": "VARS1",
+      "ub": 1000.0
+    },
+    "MAR05305": {
+      "gpr": "ENSG00000072041 or ENSG00000105281 or ENSG00000111371 or ENSG00000115902 or ENSG00000134294 or ENSG00000139209 or ENSG00000174358",
+      "lb": 0.0,
+      "name": "transport of alanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": 1.0,
+        "MAM01307e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC1A5 or SLC38A1 or SLC1A4 or SLC38A2 or SLC38A4 or SLC6A19",
+      "ub": 1000.0
+    },
+    "MAR05308": {
+      "gpr": "ENSG00000072041 or ENSG00000105281 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209 or ENSG00000174358",
+      "lb": 0.0,
+      "name": "transport of glutamine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": 1.0,
+        "MAM01975e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC1A5 or SLC38A1 or SLC38A2 or SLC38A4 or SLC6A19",
+      "ub": 1000.0
+    },
+    "MAR05311": {
+      "gpr": "ENSG00000072041 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209",
+      "lb": 0.0,
+      "name": "transport of asparagine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": 1.0,
+        "MAM01369e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC38A1 or SLC38A2 or SLC38A4",
+      "ub": 1000.0
+    },
+    "MAR05319": {
+      "gpr": "ENSG00000134294 or ENSG00000139209 or ENSG00000174358",
+      "lb": 0.0,
+      "name": "transport of phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC38A2 or SLC38A4 or SLC6A19",
+      "ub": 1000.0
+    },
+    "MAR05320": {
+      "gpr": "ENSG00000111371 or ENSG00000134294 or ENSG00000139209 or ENSG00000174358",
+      "lb": 0.0,
+      "name": "transport of glycine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01986c": 1.0,
+        "MAM01986e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC38A1 or SLC38A2 or SLC38A4 or SLC6A19",
+      "ub": 1000.0
+    },
+    "MAR05322": {
+      "gpr": "ENSG00000011083 or ENSG00000072041 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209 or ENSG00000163817",
+      "lb": 0.0,
+      "name": "transport of proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC6A7 or SLC6A15 or SLC38A1 or SLC38A2 or SLC38A4 or SLC6A20",
+      "ub": 1000.0
+    },
+    "MAR05324": {
+      "gpr": "ENSG00000072041 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209 or ENSG00000174358 or ENSG00000197375",
+      "lb": 0.0,
+      "name": "transport of methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC38A1 or SLC38A2 or SLC38A4 or SLC6A19 or SLC22A5",
+      "ub": 1000.0
+    },
+    "MAR05326": {
+      "gpr": "ENSG00000072041 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209",
+      "lb": 0.0,
+      "name": "transport of threonine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": 1.0,
+        "MAM02993e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC38A1 or SLC38A2 or SLC38A4",
+      "ub": 1000.0
+    },
+    "MAR05328": {
+      "gpr": "ENSG00000079215 or ENSG00000105143 or ENSG00000106688 or ENSG00000110436",
+      "lb": 0.0,
+      "name": "transport of aspartate (extracellular to cytosol)",
+      "stoich": {
+        "MAM01370c": 1.0,
+        "MAM01370e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A3 or SLC1A6 or SLC1A1 or SLC1A2",
+      "ub": 1000.0
+    },
+    "MAR05330": {
+      "gpr": "ENSG00000079215 or ENSG00000105143 or ENSG00000106688 or ENSG00000110436 or ENSG00000162383",
+      "lb": 0.0,
+      "name": "transport of glutamate (extracellular to cytosol)",
+      "stoich": {
+        "MAM01974c": 1.0,
+        "MAM01974e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A3 or SLC1A6 or SLC1A1 or SLC1A2 or SLC1A7",
+      "ub": 1000.0
+    },
+    "MAR05333": {
+      "gpr": "ENSG00000134294 or ENSG00000139209",
+      "lb": 0.0,
+      "name": "transport of histidine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02125c": 1.0,
+        "MAM02125e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC38A2 or SLC38A4",
+      "ub": 1000.0
+    },
+    "MAR05475": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05476": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05477": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05478": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05480": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and leucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02360c": 1.0,
+        "MAM02360e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05483": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05486": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of alanine (cytosol to extracellular) and isoleucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02184c": 1.0,
+        "MAM02184e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05488": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05489": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05490": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05491": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05493": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and leucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02360c": 1.0,
+        "MAM02360e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05496": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05499": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of glutamine (cytosol to extracellular) and isoleucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02184c": 1.0,
+        "MAM02184e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05517": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of methionine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02471c": -1.0,
+        "MAM02471e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05518": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and methionine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02471c": 1.0,
+        "MAM02471e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05527": {
+      "gpr": "(ENSG00000103257 and ENSG00000168003) or ENSG00000165029",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "(SLC7A5 and SLC3A2) or ABCA1",
+      "ub": 1000.0
+    },
+    "MAR05528": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and tryptophan (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03089c": 1.0,
+        "MAM03089e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05536": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of phenylalanine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02724c": -1.0,
+        "MAM02724e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05537": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and phenylalanine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02724c": 1.0,
+        "MAM02724e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05544": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05545": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and tyrosine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03101c": 1.0,
+        "MAM03101e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05557": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of leucine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02360c": -1.0,
+        "MAM02360e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05558": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and leucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02360c": 1.0,
+        "MAM02360e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05564": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of proline (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02770c": -1.0,
+        "MAM02770e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05567": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of isoleucine (cytosol to extracellular) and proline (extracellular to cytosol)",
+      "stoich": {
+        "MAM02184c": -1.0,
+        "MAM02184e": 1.0,
+        "MAM02770c": 1.0,
+        "MAM02770e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05568": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and valine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM03135c": 1.0,
+        "MAM03135e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05571": {
+      "gpr": "ENSG00000103257 and ENSG00000168003",
+      "lb": -1000.0,
+      "name": "transport of asparagine (cytosol to extracellular) and isoleucine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02184c": 1.0,
+        "MAM02184e": -1.0
+      },
+      "symbols": "SLC7A5 and SLC3A2",
+      "ub": 1000.0
+    },
+    "MAR05603": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of alanine (extracellular to cytosol) and glutamine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01307c": 1.0,
+        "MAM01307e": -1.0,
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05604": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of alanine (extracellular to cytosol) and serine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01307c": 1.0,
+        "MAM01307e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": -1.0,
+        "MAM02896e": 1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05612": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of alanine (extracellular to cytosol) and asparagine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01307c": 1.0,
+        "MAM01307e": -1.0,
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05614": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of alanine (extracellular to cytosol) and threonine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01307c": 1.0,
+        "MAM01307e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": -1.0,
+        "MAM02993e": 1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05618": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of alanine (cytosol to extracellular) and glutamine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM01975c": 1.0,
+        "MAM01975e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05619": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of glutamine (extracellular to cytosol) and serine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01975c": 1.0,
+        "MAM01975e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": -1.0,
+        "MAM02896e": 1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05627": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (cytosol to extracellular) and glutamine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM01975c": 1.0,
+        "MAM01975e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05629": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of glutamine (extracellular to cytosol) and threonine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01975c": 1.0,
+        "MAM01975e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": -1.0,
+        "MAM02993e": 1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05633": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of alanine (cytosol to extracellular) and serine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": 1.0,
+        "MAM02896e": -1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05634": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of glutamine (cytosol to extracellular) and serine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": 1.0,
+        "MAM02896e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05642": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (cytosol to extracellular) and serine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": 1.0,
+        "MAM02896e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05644": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of serine (extracellular to cytosol) and threonine (cytosol to extracellular)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": 1.0,
+        "MAM02896e": -1.0,
+        "MAM02993c": -1.0,
+        "MAM02993e": 1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05753": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of alanine (cytosol to extracellular) and asparagine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM01369c": 1.0,
+        "MAM01369e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05754": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (extracellular to cytosol) and glutamine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01369c": 1.0,
+        "MAM01369e": -1.0,
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05755": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (extracellular to cytosol) and serine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01369c": 1.0,
+        "MAM01369e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": -1.0,
+        "MAM02896e": 1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05764": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (extracellular to cytosol) and threonine (cytosol to extracellular)",
+      "stoich": {
+        "MAM01369c": 1.0,
+        "MAM01369e": -1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": -1.0,
+        "MAM02993e": 1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05783": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of alanine (cytosol to extracellular) and threonine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01307c": -1.0,
+        "MAM01307e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": 1.0,
+        "MAM02993e": -1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05784": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of glutamine (cytosol to extracellular) and threonine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01975c": -1.0,
+        "MAM01975e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": 1.0,
+        "MAM02993e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR05785": {
+      "gpr": "ENSG00000105281 or ENSG00000115902",
+      "lb": 0.0,
+      "name": "transport of serine (cytosol to extracellular) and threonine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": -1.0,
+        "MAM02896e": 1.0,
+        "MAM02993c": 1.0,
+        "MAM02993e": -1.0
+      },
+      "symbols": "SLC1A5 or SLC1A4",
+      "ub": 1000.0
+    },
+    "MAR05793": {
+      "gpr": "ENSG00000105281",
+      "lb": 0.0,
+      "name": "transport of asparagine (cytosol to extracellular) and threonine (extracellular to cytosol)",
+      "stoich": {
+        "MAM01369c": -1.0,
+        "MAM01369e": 1.0,
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02993c": 1.0,
+        "MAM02993e": -1.0
+      },
+      "symbols": "SLC1A5",
+      "ub": 1000.0
+    },
+    "MAR06375": {
+      "gpr": "ENSG00000072041 or ENSG00000111371 or ENSG00000134294 or ENSG00000139209 or ENSG00000174358",
+      "lb": 0.0,
+      "name": "transport of serine (extracellular to cytosol)",
+      "stoich": {
+        "MAM02519c": 1.0,
+        "MAM02519e": -1.0,
+        "MAM02896c": 1.0,
+        "MAM02896e": -1.0
+      },
+      "symbols": "SLC6A15 or SLC38A1 or SLC38A2 or SLC38A4 or SLC6A19",
+      "ub": 1000.0
+    },
+    "MAR06409": {
+      "gpr": "ENSG00000091140",
+      "lb": -1000.0,
+      "name": "Dihydrolipoamide:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM01701m": 1.0,
+        "MAM02039m": -1.0,
+        "MAM02393m": -1.0,
+        "MAM02552m": 1.0,
+        "MAM02553m": -1.0
+      },
+      "symbols": "DLD",
+      "ub": 1000.0
+    },
+    "MAR06412": {
+      "gpr": "ENSG00000110435 and ENSG00000150768",
+      "lb": 0.0,
+      "name": "acetyl-CoA:enzyme N6-(dihydrolipoyl)lysine S-acetyltransferase",
+      "stoich": {
+        "MAM01261m": 1.0,
+        "MAM01597m": -1.0,
+        "MAM01701m": 1.0,
+        "MAM02869m": -1.0
+      },
+      "symbols": "PDHX and DLAT",
+      "ub": 1000.0
+    },
+    "MAR07672": {
+      "gpr": "ENSG00000278540",
+      "lb": 0.0,
+      "name": "biotin-carboxyl-carrier-protein:carbon-dioxide ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01357c": -1.0,
+        "MAM01371c": -1.0,
+        "MAM01422c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02046c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "ACACA",
+      "ub": 1000.0
+    },
+    "MAR07673": {
+      "gpr": "ENSG00000278540",
+      "lb": 0.0,
+      "name": "carboxybiotin-carboxyl-carrier-protein:acetyl-CoA carboxytransferase",
+      "stoich": {
+        "MAM01261c": -1.0,
+        "MAM01357c": 1.0,
+        "MAM01422c": -1.0,
+        "MAM02444c": 1.0
+      },
+      "symbols": "ACACA",
+      "ub": 1000.0
+    },
+    "MAR08746": {
+      "gpr": "(ENSG00000131828 and ENSG00000168291) or (ENSG00000163114 and ENSG00000168291)",
+      "lb": 0.0,
+      "name": "pyruvate:thiamin diphosphate acetaldehydetransferase (decarboxylating)",
+      "stoich": {
+        "MAM00561m": 1.0,
+        "MAM01596m": 1.0,
+        "MAM02039m": -1.0,
+        "MAM02819m": -1.0,
+        "MAM02984m": -1.0
+      },
+      "symbols": "(PDHA1 and PDHB) or (PDHA2 and PDHB)",
+      "ub": 1000.0
+    },
+    "MAR08971": {
+      "gpr": "ENSG00000160211",
+      "lb": 0.0,
+      "name": "Glucose 6-Phosphate Dehydrogenase",
+      "stoich": {
+        "MAM01961c": 1.0,
+        "MAM01968c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02554c": -1.0,
+        "MAM02555c": 1.0
+      },
+      "symbols": "G6PD",
+      "ub": 1000.0
+    },
+    "MAR09737": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "transport of aspartate (cytosol to extracellular)",
+      "stoich": {
+        "MAM01370c": -1.0,
+        "MAM01370e": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR11398": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "DUTP Diphosphatase",
+      "stoich": {
+        "MAM01755c": 1.0,
+        "MAM01756c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02040c": -1.0,
+        "MAM02759c": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
+    "MAR20069": {
+      "gpr": "(ENSG00000131828 and ENSG00000168291 and ENSG00000150768) or (ENSG00000163114 and ENSG00000168291 and ENSG00000150768)",
+      "lb": 0.0,
+      "name": "pyruvate dehydrogenase (acetyl-transferring) (2-(alpha-hydroxyethyl)thiamine-diphosphate)",
+      "stoich": {
+        "MAM00561m": -1.0,
+        "MAM02393m": -1.0,
+        "MAM02869m": 1.0,
+        "MAM02984m": 1.0
+      },
+      "symbols": "(PDHA1 and PDHB and DLAT) or (PDHA2 and PDHB and DLAT)",
+      "ub": 1000.0
+    }
+  },
+  "revision": "142eb12c093b8c713967de3b3699e7a6d9196f13",
+  "sha256": "168b2aad3cdb25a2ecebf04989ae683b570dcbf817afe2f22bb94705a2e4745d",
+  "source": "https://raw.githubusercontent.com/SysBioChalmers/Human-GEM/142eb12c093b8c713967de3b3699e7a6d9196f13/model/Human-GEM.mat",
+  "version": "2.2.0"
+}

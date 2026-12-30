@@ -1,0 +1,12 @@
+study,source_panel,cell_line,condition,analyte,source_value,source_unit,amount_fmol_per_cell,readout
+ceschin2015,Fig. 10K,HeLa CCL-2,5 mM glucose at day 2 without AICAr,CTP,0.74,nmol/1e6 cells,0.74,approximate bar height
+ceschin2015,Fig. 10I,HeLa CCL-2,5 mM glucose at day 2 without AICAr,UTP,2.9,nmol/1e6 cells,2.9,approximate bar height
+ceschin2015,Fig. 10G,HeLa CCL-2,5 mM glucose at day 2 without AICAr,GTP,0.55,nmol/1e6 cells,0.55,approximate bar height
+leeds1985,Fig. 4,HeLa,lowest plotted density,dATP,97,pmol/1e6 cells,0.097,approximate point value
+leeds1985,Fig. 4,HeLa,lowest plotted density,dCTP,55,pmol/1e6 cells,0.055,approximate point value
+leeds1985,Fig. 4,HeLa,lowest plotted density,dGTP,22,pmol/1e6 cells,0.022,approximate point value
+leeds1985,Fig. 4,HeLa,lowest plotted density,dTTP,154,pmol/1e6 cells,0.154,approximate point value
+leeds1985,Fig. 4,HeLa,highest plotted density,dATP,35,pmol/1e6 cells,0.035,approximate point value
+leeds1985,Fig. 4,HeLa,highest plotted density,dCTP,34,pmol/1e6 cells,0.034,approximate point value
+leeds1985,Fig. 4,HeLa,highest plotted density,dGTP,6,pmol/1e6 cells,0.006,approximate point value
+leeds1985,Fig. 4,HeLa,highest plotted density,dTTP,71,pmol/1e6 cells,0.071,approximate point value

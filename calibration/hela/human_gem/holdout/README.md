@@ -1,0 +1,7 @@
+# Reserved leucine condition
+
+[The observations](bruhat1997_leucine_translation.json) were selected on 30 December 2026 before the supply parameters were chosen. The published values were visible during development. This is a reserved comparison without a fit, not a blinded evaluation. [Bruhat et al., 1997, methods and Fig. 3A](https://doi.org/10.1074/jbc.272.28.17588)
+
+The [first calculated dose series](first_prediction/bruhat.csv), [coarse comparison](first_prediction/bruhat_coarse.csv) and [score](first_prediction/bruhat_score.json) correspond to commit `1ee7bc72e`. The 16-hour doses were simulated with the same physical starting cell and the transferred DMEM/F12 recipe. No future growth, nutrient use or incorporation was prescribed. The reference is 420 µM. Mean absolute errors exclude this shared denominator. The cap heights have unknown sampling interpretation.
+
+The primary model quantity is Met incorporated over the entire living population from hour 13 to hour 16. It assumes equal precursor specific activity between conditions. The direct net-uptake tracer calculation in the first prediction is a sensitivity. In the zero-Leu arm, recycled methionine can meet all demand. Counting only net arrivals then makes the tracer signal vanish even though chains continue to form. This exposes a limitation of mapping a tracer assay to a demand-matched uptake calculation. The original result is preserved here so that later transport and recycling changes remain identifiable.

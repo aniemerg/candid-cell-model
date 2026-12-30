@@ -12,6 +12,12 @@ After `uv sync`, run the following command from this checkout.
 
 The [combined cell](calibration/hela/unified/README.md) ran a 16-hour pulse with 6,036 named proteins on one clock. The command prints a new output directory containing the trajectory, shared stocks, protein cohorts and scenario. The separate [full catalogue run](calibration/hela/unified/inventory/donor_run.json) exercised all 11,207 enabled contribution files in illustrative units.
 
+## Human-GEM nutrient supply
+
+The [Human-GEM study](calibration/hela/human_gem/README.md) includes the full metabolic network, the feeding and withdrawal experiments, and saved results. Its [resource adapter](runs/hela_gem/README.md) uses the shared HeLa cell. Run it from the repository root with `PYTHONPATH=src:. python -B -m runs.hela_gem --output /tmp/hela-gem-example` in the study environment.
+
+The unified pulse and the Human-GEM study are separate configurations. The saved trajectories come from their respective pre-merge runs.
+
 ## Earlier project coverage
 
 <!-- progress -->
