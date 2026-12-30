@@ -13,7 +13,7 @@ https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip
 (10 November 2026 bundle, CC BY 4.0). Use exact, unique gene names.
 Each client's nCPM is a relative RNA abundance in that cell type. Assume
 one million normalized counts correspond to 1 U of competent mRNA. Match
-its arrival to the 0.25/T inactivation hazard. A zero or an absent match
+its nominal drive to its inactivation hazard (default 0.25/T). A zero or an absent match
 leaves the illustrative input empty. Neither implies a biological absence.
 For a length-dependent delay assume a 400-residue chain takes 1 T.
 
@@ -42,7 +42,7 @@ from runs.contributions.l06_osta import active as ost_a
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_adpgk import glucose as luminal_glucose
 from runs.expression_inventory import cytosol
-from runs.expression_sources import MessageArrival
+from runs.expression_sources import message_path
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation
 
@@ -52,7 +52,7 @@ class Client:
     parts: tuple[Component, ...]
     start: dict[Stock, Quantity]
     message: Stock
-    entry: MessageArrival
+    entry: Component
     translator: tr.Translation
     plain: Stock
     processed: Stock
@@ -154,17 +154,17 @@ class LeaveWindow(Component):
 
 
 def translated_product(prefix: str, basal: Quantity, preexisting: bool, speed: Quantity,
-                       product: Stock) -> tuple[MessageArrival, tr.MessageDecay, tr.Translation, dict]:
+                       product: Stock) -> tuple[Component, tr.MessageDecay, tr.Translation, dict]:
     """Make one protein by competition for the common cytosolic ribosomes."""
     message = cell.stock(cytosol, prefix + "mrna", U)
     inactive = cell.stock(cytosol, prefix + "inactive_mrna", U)
     engaged = cell.stock(cytosol, prefix + "engaged_ribosomes", U)
-    entry = MessageArrival(message=message, rate=0.25 * basal / T).named(prefix + "entry")
-    decay = tr.MessageDecay(message=message, inactive=inactive).named(prefix + "decay")
+    start = {message: basal if preexisting else 0 * U, inactive: 0 * U, engaged: 0 * U}
+    gene = prefix.split("_", 1)[0].upper()
+    entry, decay = message_path(gene, prefix, message, inactive, basal, start)
     translation = tr.Translation(
         message=message, free=tr.free, engaged=engaged, product=product, turnover=speed,
     ).named(prefix + "translate")
-    start = {message: basal if preexisting else 0 * U, inactive: 0 * U, engaged: 0 * U}
     return entry, decay, translation, start
 
 
