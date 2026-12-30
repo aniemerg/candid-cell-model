@@ -10,6 +10,10 @@ An open attempt to put a whole human cell into one model that a computer can rea
 
 The bar counts the human proteins that have an amount of their own in the model. It measures coverage, not accuracy, and a finished cell would need far more than a full bar. [How it is counted](docs/cell.md#the-progress-count).
 
+## Run the HeLa experiments
+
+This branch includes a [reduced HeLa model](runs/hela/README.md), [calibration results](calibration/hela/README.md) and an [offline scorecard](calibration/hela/scorecard/index.html). Open the local HTML file to compare measured and simulated values, inspect residuals or export individual series. The experiments use selected SC03 stocks in physical time. The catalogue figures below describe the wider project.
+
 ## What is in the model
 
 Each contribution describes one mechanism: an enzyme acting on its substrate, a complex forming, a cargo moving between compartments, a gene being switched on. All of them draw on one shared inventory. When one mechanism uses up ATP, a receptor or a free binding partner, less is left for the others.

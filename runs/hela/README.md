@@ -30,6 +30,8 @@ echo "$out"
 
 Each directory contains `trajectory.csv` in physical units and `scenario.json` with the actual parameters, interval boundaries and external inputs. `--stocks` adds `stocks.csv` with the exact SC03 stock keys for the mapped subset. Use a new directory to preserve a run. `--step` sets the observation spacing in hours. The implicit solver chooses its own steps.
 
+For the separate 24 h calibration, add `--q-conversion hung` to the salvage example. To repeat the combined transport and salvage hypothesis, add `--q-conversion hung --q-surface base_fast`. The latter changes only SLC35F2 turnover for free q while preserving the Q capacity. See [the crossed comparison](../../calibration/hela/outputs/q_specific/overview.csv).
+
 The first two examples give the common-cell Zhang pulse and 5 mM Singh feeding conditions. The third is a new application of the shared candidate to nucleoside salvage. See the [original frozen forecast](../../calibration/hela/frozen/nucleoside/hung.csv) for the separate quantitative QNG1 challenge. Without `--shared` the CLI keeps earlier, smaller reference scenarios available. A preparation alone changes the q/Q assumptions and default cell count. It does not enable the rest of the shared model.
 
 ## Which quantities interact?
