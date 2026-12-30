@@ -27,6 +27,8 @@ LEDGER = (
     "removed_message_rna_pmol", "retired_ribosomal_rna_pmol", "retired_message_rna_pmol",
     "unassigned_glu_pmol", "atp_processing_pmol", "atp_tagging_pmol",
     "path_AMP_pmol", "tagging_AMP_pmol", "host_AK_pmol", "amp_added_pmol",
+    "shuttle_NADH_pmol", "shuttle_to_path_pmol", "foregone_atp_pmol",
+    "host_oxygen_offer_pmol", "host_atp_offer_pmol",
 )
 
 
@@ -96,17 +98,19 @@ class Allocation:
         # Host growth is clamped only after protein production. Report
         # disposal of dead-cell material separately from intrinsic loss.
         charge = host._currency(energy)
+        actual = self.metabolism.channel.base
         per_cell = np.array((
             RNA_LOSS_H * other, a.policy.pc_loss_h * pc, hazard * pc, hazard * other,
             req.message.sum() * r.transcription, req.ribosomal.sum() * r.scale, extra_rna,
             a.structure.pc * expr.growth, repair,
-            expr.residues_s * H / F, req.raw_aa.sum(), d.atp_made,
+            expr.residues_s * H / F, req.raw_aa.sum(), H * (self.metabolism.net_atp + actual.mitochondrial_atp),
             expr.residues_s * (4 * H / F), r.fixed_atp, r.fuel_draw, 0.,
-            charge * (expr.growth - hazard), d.oxygen_used, 0.,
+            charge * (expr.growth - hazard), H * actual.oxygen, 0.,
             hazard * rrna, hazard * message, rrna * b.intrinsic[a.structure.r],
             messages.degradation_h @ a.nt_per_message, d.glu_boundary, req.processing, req.tagging,
             a.net.amp_release @ r.paths, req.tagging / 2., d.adenylate_kinase,
             energy.cyt_amp * (expr.growth - hazard),
+            d.shuttle_nadh, r.diverted_nadh, r.foregone_atp, d.oxygen_used, d.atp_made,
         ))
         totals = per_cell * pop
         # This redox identity is per cell, with a separate dilution term.
@@ -153,13 +157,18 @@ class Window:
         # GTP, CTP and PPi recycling are internal to the path costs.
         adjusted = replace(
             f, residues_s=f.residues_s * r.scale,
+            # PYCR and NNT divert shuttled reducing equivalents before
+            # respiration. Keep their original cytosolic NADH debit and
+            # release the unneeded respiratory capacity unused.
+            oxygen_from_glucose=f.oxygen_from_glucose - .5 * r.diverted_nadh / H,
+            mitochondrial_atp=f.mitochondrial_atp - r.foregone_atp / H,
             translation_atp_to_amp=f.translation_atp_to_amp * r.scale,
             translation_atp_to_adp=f.translation_atp_to_adp * r.scale,
             other_cyt_atp_to_adp=(d.basal_cyt + req.retirement_cost + n.cyt_cost @ r.paths) / H,
             matrix_atp_to_adp=(d.basal_matrix + n.matrix_cost @ r.paths) / H,
             pyruvate_biosynthesis=(alanine + other) / H,
         )
-        # Preserve total O2 and its single host ATP yield. In the aggregate
+        # Preserve the remaining O2 and its single host ATP yield. In the aggregate
         # respiratory channel displace 0.5/2.5 pyruvate per DHODH quinol.
         m = replace(m, channel=replace(m.channel, base=adjusted),
                     pyruvate_oxidation=m.pyruvate_oxidation - .2 * (a.solver.dhodh @ r.paths) / H)
@@ -286,7 +295,8 @@ class Adapter:
             atp_made=H * (m.net_atp + f.mitochondrial_atp),
             basal_cyt=H * f.other_cyt_atp_to_adp * (1 - p.reassign_cyt),
             basal_matrix=H * f.matrix_atp_to_adp * (1 - p.reassign_matrix),
-            oxygen_used=H * f.oxygen,
+            oxygen_used=H * f.oxygen, shuttle_nadh=H * m.shuttle,
+            atp_per_o2=f.mitochondrial_atp / f.oxygen if f.oxygen > 0. else 0.,
         )
 
     def prepare(self, t, x, interval, condition, feed, *, ranges=False):

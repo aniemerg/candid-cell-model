@@ -38,7 +38,10 @@ AMINO = {
     "xCT_C": (4931, 3995),  # one extracellular cystine gives two cysteines
     "ALT_A": (4926, 5122, -4109, -5113),
     "ASNS_N": (3903,),
-    "P5CS_P": (5122, 3895, 3897, -3820, 3837, 5126),
+    # NNT converts one matrix NADH to the NADPH needed by P5CS.
+    # PYCR1/2 uses the second NADH. This transfers the forward route
+    # observed in human glioma (PMC13650111) as a HeLa scenario.
+    "P5CS_P": (5122, 4271, 3895, 3897, -3820, 3837, 5126),
     "PHGDH_S": (3839, 3841, 3843),
     "SHMT_G": (3845,),
 }

@@ -1485,6 +1485,21 @@
       "symbols": "CTPS2 or CTPS1",
       "ub": 1000.0
     },
+    "MAR04271": {
+      "gpr": "ENSG00000112992",
+      "lb": 0.0,
+      "name": "NADPH:NAD+ oxidoreductase",
+      "stoich": {
+        "MAM02039i": -1.0,
+        "MAM02039m": 1.0,
+        "MAM02552m": 1.0,
+        "MAM02553m": -1.0,
+        "MAM02554m": -1.0,
+        "MAM02555m": 1.0
+      },
+      "symbols": "NNT",
+      "ub": 1000.0
+    },
     "MAR04333": {
       "gpr": "ENSG00000178700 or ENSG00000228716",
       "lb": -1000.0,

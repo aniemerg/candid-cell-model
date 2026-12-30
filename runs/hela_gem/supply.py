@@ -73,6 +73,8 @@ class Result:
     spare_lat: float
     fuel_draw: float
     fixed_atp: float
+    diverted_nadh: float
+    foregone_atp: float
     # Q/E accounting terms are folded into the existing host derivative.
     gln_in: float
     amide: float
@@ -214,9 +216,9 @@ class Supply:
         # re-export. Glu can be exported in exchange for cystine.
         self.imports = np.maximum(n.external, 0.)
         self.carbon = np.stack([n.g6p, n.dhap, n.pg3, n.pyruvate,
-                                np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh])
+                                np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh, n.shuttle_use])
         self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
-                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen",
+                      "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen", "matrix NADH",
                       "ATP", "matrix ATP", "GTP cycling",
                       *("entry " + NAMES[j] for j in self.carrier_columns))
         self.energy_row = self.names.index("ATP")
@@ -249,6 +251,7 @@ class Supply:
         # Every de novo nucleotide here requires one RPIA turnover.
         self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
         self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
+        self.activity[e.i["NNT"]] *= policy.nnt_activity
         self.readouts = {k: n.paths[n.id.index(k)]
                          for k in ("MAR05493", "MAR05085", "MAR05324")}
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
@@ -341,10 +344,13 @@ class Supply:
         # apparent 10/s scale gives zero draw at either empty redox pool.
         carbon = np.array([d.g6p / CARBON_H, d.dhap / CARBON_H, d.pg3 / CARBON_H,
                            d.pyruvate / CARBON_H, 36000 * d.nadh, 36000 * d.nad,
-                           5 * d.pyruvate_oxidized])
+                           5 * d.pyruvate_oxidized, d.shuttle_nadh])
         # A quinol requires 0.5 O2 to reoxidize. Reassign from the
         # 2.5 O2/pyruvate share, without changing total respiratory credit.
-        charge = self.charge @ b
+        # The host would otherwise oxidize this same reducing power.
+        # Constrain gross demand by the consequent *decrease* in available
+        # ATP. Only the adapter books this decrease in ATP production.
+        charge = (self.charge + .5 * d.atp_per_o2 * n.shuttle_use) @ b
         charge[PROTEIN] += 4 * req.aa.sum()
         budget = max(0., d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt
                      - d.basal_matrix - req.retirement_cost)
@@ -538,10 +544,11 @@ class Supply:
             raise ValueError("Host or unassigned flux exceeds a signed Human-GEM bound")
         cuts = tuple(self.names[i] for i in sorted(limits)) + tuple(
             "free " + LIMITED[i] for i in sorted(bound))
+        diverted = n.shuttle_use @ flux
         return Result(flux, exchange, actual, delta, lin.store_change @ x,
                       lin.production.use @ x, x[PROTEIN], x[MESSAGE],
                       req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], labels, cuts,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
                       float(max(0., margin[self.enzyme.i["LAT1"]])),
                       float(self.charge @ flux), d.basal_cyt + d.basal_matrix,
-                      q_in, amide, glu_other)
+                      diverted, .5 * diverted * d.atp_per_o2, q_in, amide, glu_other)

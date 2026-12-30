@@ -74,6 +74,7 @@ class Policy:
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
     membrane_activity: float = 1.0
+    nnt_activity: float = 1.0
     pc_source: str = "cell"
     pc_loss_h: float = PC_LOSS_H
     reserve_scale: float = 1.
@@ -313,6 +314,10 @@ class Boundary:
     cyt_atp: float
     matrix_atp: float
     atp_made: float
+    # Pre-allocation shuttle and effective host yield. Diverting matrix
+    # NADH means relinquishing the corresponding O2 and ATP credit.
+    shuttle_nadh: float
+    atp_per_o2: float
     basal_cyt: float
     basal_matrix: float
     # The host reserves the remaining O2. The ubiquinol made by DHODH

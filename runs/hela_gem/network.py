@@ -123,7 +123,17 @@ class Network:
         self.pyruvate = -self.row("pyruvate[c]")
         self.nadh = self.row("NADH[c]")
         self.nadph = self.row("NADPH[c]")
-        self.matrix_cost = self.row("ADP[m]").copy()
+        # Forward NNT transports one proton per hydride (mammalian
+        # structure, doi:10.1038/s41586-019-1519-2). Assign its gradient
+        # cost as a matrix ATP equivalent using ~3.67 H+ per delivered
+        # ATP (bovine c8 rotor plus transport, PMC2947889). This is an
+        # opportunity cost. Other transport gradients stay in background.
+        self.nnt = self.paths[self.id.index("MAR04271")]
+        self.gradient = self.nnt / (8 / 3 + 1)
+        self.shuttle_use = -self.row("NADH[m]")
+        if np.any(self.row("NADPH[m]")) or np.any(self.shuttle_use < 0.):
+            raise ValueError("Unmatched matrix pyridine nucleotide")
+        self.matrix_cost = self.row("ADP[m]") + self.gradient
         # Explicit structural AMP entering transcripts is not an energy
         # by-product. Charge 2 for AMP -> ATP -> RNA, instead of charging
         # that AMP as ATP hydrolysis. The two terms cancel algebraically.

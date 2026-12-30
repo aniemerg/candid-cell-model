@@ -79,6 +79,8 @@ def boundary_example(adapter, sample):
             paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
             amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
             retirement_ATP=d.request.retirement_cost, translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
+            NADH_diverted=r.diverted_nadh, foregone_oxidative_ATP=r.foregone_atp,
+            actual_oxygen=d.oxygen_used - .5 * r.diverted_nadh, actual_ATP_made=d.atp_made - r.foregone_atp,
             redirects_C3=a.upstream @ r.paths, DHODH_O2=.5 * a.solver.dhodh @ r.paths,
             replaces=["fuel.offer Q_SHARE/E_SHARE and 0.05 amide approximation",
                       "net Q transport after LAT exchange, nonoxidative Glu transfer",
@@ -160,6 +162,12 @@ def measure(adapter, sample):
                            + b["charge_added_pmol"] - q * live),
         oxygen_error_pmol=(b["oxygen_pmol"] - z["glucose_oxygen_pmol"] -
                            z["gln_oxygen_pmol"] - z["reserve_oxygen_pmol"]),
+        oxygen_offer_error_pmol=b["host_oxygen_offer_pmol"] - b["oxygen_pmol"] - .5 * b["shuttle_to_path_pmol"],
+        atp_offer_error_pmol=b["host_atp_offer_pmol"] - b["foregone_atp_pmol"] - b["atp_made_pmol"],
+        matrix_nadh_error_pmol=n.shuttle_use @ paths - b["shuttle_to_path_pmol"],
+        glucose_oxygen_error_pmol=(z["glucose_oxygen_pmol"] - 2.5 * z["oxidized_pyruvate_pmol"]
+                                   - .5 * (b["shuttle_NADH_pmol"] - b["shuttle_to_path_pmol"]
+                                           + a.solver.dhodh @ paths)),
         formyl_error_pmol=n.formyl @ paths,
         rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
         rrna_stock_error_pmol=(r0 * seed + b["rrna_pmol"] - b["retired_ribosomal_rna_pmol"]
@@ -197,7 +205,9 @@ def measure(adapter, sample):
         recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
         pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
         retirement_ATP_fmol_h=d.request.retirement_cost,
-        translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made,
+        translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made - res.foregone_atp,
+        shuttle_to_path_fmol_h=res.diverted_nadh, foregone_atp_fmol_h=res.foregone_atp,
+        nnt_gradient_ATP_pmol=n.gradient @ paths, nnt_pmol=n.nnt @ paths,
         rna_fmol_h=res.paths[J["rA"]] + res.paths[J["reuseA"]] + res.polymerized[:3].sum(),
         dna_fmol_h=res.polymerized[3:].sum(), pc_fmol_h=res.paths[PC],
         gtp_cycling_fmol_h=res.made.sum()*2,
@@ -213,7 +223,7 @@ def measure(adapter, sample):
         pg3_to_serine_pmol=n.pg3 @ paths, pyruvate_to_alanine_pmol=n.pyruvate @ paths,
         serine_to_purines_pmol=paths[J["serine_C1"]],
         formate_input_pmol=-n.row("formate[c]") @ paths, net_NADPH_c_pmol=n.nadph @ paths,
-        NADPH_m_input_pmol=-n.row("NADPH[m]") @ paths, NADH_m_input_pmol=-n.row("NADH[m]") @ paths,
+        NADPH_m_external_pmol=-n.row("NADPH[m]") @ paths,
         **b,
     )
     gross_in = n.external @ paths
