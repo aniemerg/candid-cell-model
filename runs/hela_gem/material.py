@@ -9,7 +9,7 @@ import numpy as np
 from .clearance import Processing
 from .kinetics import SCENARIOS
 from .network import (BATH, DRY_PG, J, NAMES, NA, PC, R, REUSE, STORES, NR,
-                      CTP, PCHO, CDP_CHO, CHO, RNA_STORE, DNA_STORE)
+                      CTP, PCHO, CDP_CHO, CHO, GSH, RNA_STORE, DNA_STORE)
 from .units import AA, INDEX, DATA, MOLECULES_PER_FMOL as F
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
@@ -47,7 +47,7 @@ JOBS = slice(NA, NA + len(CLIENTS))
 NX = JOBS.stop + NR
 SUPPLY = slice(JOBS.stop, NX)
 FEEDS = np.array([J[x] for x in ("rC", "rG", "rU", "dA", "dC", "dG", "dT",
-                                "Cho_entry", "PCho", "CDP_Cho")])
+                                "Cho_entry", "PCho", "CDP_Cho", "GSH_make")])
 
 
 @dataclass(frozen=True)
@@ -85,6 +85,14 @@ class Policy:
     lipogenesis: float = .5
     fasn_activity: float = 1.
     nnt_activity: float = 1.0
+    # Lu et al. JCI 1996, doi:10.1172/JCI118571, vehicle/SAC HeLa.
+    # Measured cell + medium total after a short efflux assay,
+    # 22.9 nmol / million cells, transferred as a starting amount.
+    # A one-hour 3% release approximates first-order efflux. Both the
+    # buffer and sulfur pretreatment differ from this ongoing culture.
+    gsh_fmol: float = 22.9
+    gsh_efflux_h: float = .03
+    gcl_activity: float = 1.
     pc_source: str = "cell"
     pc_loss_h: float = PC_LOSS_H
     reserve_scale: float = 1.
@@ -146,6 +154,7 @@ def medium(recipe="dmem", **overrides):
                       S=.25, T=.44916, W=.04422, Y=.21375, V=.45171, Cho=.06414, FA=.10)
     else:
         raise ValueError(recipe)
+    values["GSH"] = 0.
     values.update(overrides)
     if set(values) != set(BATH) or not all(isfinite(v) and v >= 0 for v in values.values()):
         raise ValueError("Unknown nutrient or invalid concentration")
@@ -177,7 +186,7 @@ def choline_pools():
                 if r["condition"] == "2 h vehicle control"}
 
 
-def soluble_stores(whole_pl, size):
+def soluble_stores(whole_pl, size, policy):
     # Røst et al. (doi:10.3390/metabo10020074), Table S2. Five HeLa S3
     # extracts under high glucose. Use total concentrations as accessible
     # concentrations. Micromolar times pL / 1000 gives fmol per cell.
@@ -186,7 +195,8 @@ def soluble_stores(whole_pl, size):
     nt = [np.mean([float(r[name + "_uM"]) for r in rows]) * whole_pl / 1000
           for name in STORES[:7]]
     amount = choline_pools()
-    return np.array([*nt, *(amount[k] * size for k in ("Cho", "PCho", "CDP-Cho"))])
+    soluble = np.array([*nt, *(amount[k] * size for k in ("Cho", "PCho", "CDP-Cho"))])
+    return np.r_[soluble * policy.reserve_scale, policy.gsh_fmol * size]
 
 
 @dataclass(frozen=True)
@@ -254,7 +264,7 @@ class Requests:
     def growth(self):
         return max(0., (self.new_pg_h - self.loss_pg_h) / self.stock_pg)
 
-    def conversion(self, stocks, target, restore_h):
+    def conversion(self, stocks, target, restore_h, gsh_exit):
         # Only the residual noncoding RNA uses an equal-base prior.
         # Every structural RNA or DNA job consumes its substrates before
         # incorporation. Only structural adenine (rA) has no extra pool.
@@ -272,7 +282,9 @@ class Requests:
         b[FEEDS, np.arange(SUPPLY.start, NX)] = 1.
         b[PC, BIRTH] = self.membrane
         b[PC, REPAIR] = self.repair
-        process = Production(b, use, target, (target - stocks) / restore_h, self.growth)
+        restoration = (target - stocks) / restore_h
+        restoration[GSH] += gsh_exit
+        process = Production(b, use, target, restoration, self.growth)
         # Bound each reusable base by current intrinsic retirement. The
         # unneeded part is a sink, never stored without a debit.
         initial = np.ones(NX)

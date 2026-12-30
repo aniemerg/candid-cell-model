@@ -592,6 +592,12 @@
       "formula": "C4H2O4",
       "name": "fumarate"
     },
+    "MAM01927c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C8H13N2O5S",
+      "name": "gamma-glutamyl-cysteine"
+    },
     "MAM01940c": {
       "charge": -1.0,
       "compartment": "c",
@@ -675,6 +681,18 @@
       "compartment": "c",
       "formula": "C10H12N5O8P",
       "name": "GMP"
+    },
+    "MAM02026c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C10H16N3O6S",
+      "name": "GSH"
+    },
+    "MAM02026e": {
+      "charge": -1.0,
+      "compartment": "e",
+      "formula": "C10H16N3O6S",
+      "name": "GSH"
     },
     "MAM02034c": {
       "charge": -4.0,
@@ -1781,6 +1799,17 @@
       "symbols": "OLAH or FASN",
       "ub": 1000.0
     },
+    "MAR02382": {
+      "gpr": "",
+      "lb": 0.0,
+      "name": "Utilized Transport",
+      "stoich": {
+        "MAM02026c": -1.0,
+        "MAM02026e": 1.0
+      },
+      "symbols": "",
+      "ub": 1000.0
+    },
     "MAR03820": {
       "gpr": "",
       "lb": -1000.0,
@@ -2289,6 +2318,38 @@
         "MAM02555m": 1.0
       },
       "symbols": "NNT",
+      "ub": 1000.0
+    },
+    "MAR04324": {
+      "gpr": "ENSG00000001084 and ENSG00000023909",
+      "lb": 0.0,
+      "name": "L-glutamate:L-cysteine gamma-ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01628c": -1.0,
+        "MAM01927c": 1.0,
+        "MAM01974c": -1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GCLC and GCLM",
+      "ub": 1000.0
+    },
+    "MAR04326": {
+      "gpr": "ENSG00000100983",
+      "lb": 0.0,
+      "name": "gamma-L-glutamyl-L-cysteine:glycine ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01927c": -1.0,
+        "MAM01986c": -1.0,
+        "MAM02026c": 1.0,
+        "MAM02039c": 1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GSS",
       "ub": 1000.0
     },
     "MAR04333": {

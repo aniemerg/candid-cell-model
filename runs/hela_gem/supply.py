@@ -15,7 +15,7 @@ from .exchange import ASCT2
 from .material import (EXCHANGE, Boundary, Policy, Production, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR,
                        JOBS, SUPPLY, NX, FEEDS)
 from .network import (BATH, EXT, NA, NAMES, J, PC, network, STORES, CHO, PCHO,
-                      CTP, GTP, CDP_CHO, REUSE, RNA_STORE)
+                      CTP, GTP, CDP_CHO, GSH, REUSE, RNA_STORE)
 from .units import AA, INDEX, Q, E
 from .routes import COUNTERS
 
@@ -266,6 +266,7 @@ class Supply:
         self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
         self.activity[e.i["NNT"]] *= policy.nnt_activity
         self.activity[e.i["FASN"]] *= policy.fasn_activity
+        self.activity[e.i["GCL"]] *= policy.gcl_activity
         self.readouts = {k: n.paths[n.id.index(k)]
                          for k in ("MAR05493", "MAR05085", "MAR05324")}
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
@@ -274,7 +275,8 @@ class Supply:
 
     def constraints(self, d: Boundary):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
-        process, maximum = req.conversion(d.stocks, d.stock_target, p.restore_h)
+        gsh_exit = max(0., d.stocks[GSH]) * p.gsh_efflux_h
+        process, maximum = req.conversion(d.stocks, d.stock_target, p.restore_h, gsh_exit)
         b = process.paths
         # Supply two acyl chains per PC, even for repair. Renewal can
         # import both, expansion requires the selected local fraction.
@@ -330,6 +332,16 @@ class Supply:
         caps[e.i["PCYT1A/PCYT1B"]] *= (stores[PCHO] / (.05 + stores[PCHO])
                                          * stores[CTP] / (.1 + stores[CTP]))
         caps[e.i["CEPT1/CHPT1"]] *= stores[CDP_CHO] / (.005 + stores[CDP_CHO])
+        # GCL holoenzyme apparent substrate affinities in mM. Use net
+        # export and dilution to request replacement, capped *before*
+        # allocating uptake. GSS borrows glycine/ATP affinities from
+        # the GAB analogue assay. Omit separate gamma-Glu-Cys storage.
+        cys = free[INDEX["C"]] / d.whole_pl
+        gly = free[GLY] / d.whole_pl
+        glu = free[E] / d.amino_pl
+        caps[e.i["GCL"]] *= glu/(.46+glu) * cys/(.07+cys) * atp/(.44+atp)
+        caps[e.i["GSS"]] *= gly/(.58+gly) * atp/(.025+atp)
+        maximum[GSH] = min(maximum[GSH], caps[e.i["GCL"]], caps[e.i["GSS"]])
         # Restrict enzyme flow when its intracellular substrate disappears.
         # These fmol scales approximate near-saturation, not measured Km.
         caps[e.i["xCT"]] *= free[E] / (1. + free[E])
@@ -575,6 +587,7 @@ class Supply:
         # so assume a 0.5 h clearance of excess. Do not sell dilution as exit.
         overflow = max(0., d.pools[ASP] - d.target[ASP]) / p.restore_h
         overflow = min(overflow, max(0., delta[ASP] + d.pools[ASP] / p.buffer_h))
+        flux[J["GSH_exit"]] = p.gsh_efflux_h * max(0., d.stocks[GSH])
         flux[J["Asp_exit"]] = overflow
         delta[ASP] -= overflow
         exchange = n.external @ flux
@@ -597,8 +610,9 @@ class Supply:
         cuts = tuple(self.names[i] for i in sorted(limits)) + tuple(
             "free " + LIMITED[i] for i in sorted(bound))
         diverted = n.shuttle_use @ flux
-        return Result(flux, exchange, actual, delta, lin.store_change @ x,
-                      lin.production.use @ x, x[PROTEIN], x[MESSAGE],
+        polymerized = lin.production.use @ x
+        return Result(flux, exchange, actual, delta, n.stores @ flux - polymerized,
+                      polymerized, x[PROTEIN], x[MESSAGE],
                       req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], x[EXCHANGE], labels, cuts,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
                       float(max(0., margin[self.enzyme.i["LAT1"]])),

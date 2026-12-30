@@ -36,6 +36,9 @@ def main():
     parser.add_argument("--membrane-activity", type=float, help="choline kinase catalytic fraction")
     parser.add_argument("--lipogenesis", type=float, help="locally synthesized fraction of expansion acyl chains")
     parser.add_argument("--fasn-activity", type=float, help="fatty acid synthase activity multiplier")
+    parser.add_argument("--gsh-fmol", type=float, help="initial glutathione per reference cell")
+    parser.add_argument("--gsh-efflux-h", type=float, help="fractional loss of glutathione per hour")
+    parser.add_argument("--gcl-activity", type=float, help="glutamate cysteine ligase activity multiplier")
     parser.add_argument("--nnt-activity", type=float, help="matrix transhydrogenase catalytic fraction")
     parser.add_argument("--pc-source", choices=("cell", "protein", "geometry"))
     parser.add_argument("--pc-loss-h", type=float, help="net phospholipid turnover per hour")
@@ -62,7 +65,7 @@ def main():
               "proteasome_fraction", "proteasome_activity", "uba1_activity",
               "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity",
               "additional_donors", "pc_source", "pc_loss_h", "reserve_scale", "nnt_activity",
-              "lipogenesis", "fasn_activity")
+              "lipogenesis", "fasn_activity", "gsh_fmol", "gsh_efflux_h", "gcl_activity")
     config = {k: getattr(v, k) for k in fields if getattr(v, k) is not None}
     options = dict(interval=v.interval, rtol=v.rtol, ranges=not v.no_ranges)
     well = dict(cells=v.cells if v.cells is not None else 50000.,

@@ -102,13 +102,17 @@ MEMBRANE = {
     "PC": (217, 217, 479, 493, 589, 597, 625, -4024, -4028),
     "Cho_entry": (-4954,), "PCho": (636,), "CDP_Cho": (638,),
 }
+# Cytosolic glutathione. MAR02382 is an effective outward flux with
+# no carrier assignment. Its measured efflux is charged *once* against
+# intracellular GSH and increases the same external GSH amount.
+GLUTATHIONE = {"GSH_make": (4324, 4326), "GSH_exit": (2382,)}
 # RNA hydrolysis to reusable 5′ NMP equivalents is an effective boundary.
 # Reactivate recovered NMPs using the very same AK, CMPK, GUK and NME
 # budgets as de novo synthesis. For AMP the structural ADP is recharged
 # at one more ATP equivalent. See the accounting in network.py.
 SALVAGE = {"reuseA": (-4002,), "reuseC": (-4024, -4028),
            "reuseG": (-4020, -4016), "reuseU": (-4008, -4006)}
-PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **SALVAGE, **ONE_C, **PAIRS, **HOST}
+PATHS = {**AMINO, **RNA, **DNA, **MEMBRANE, **GLUTATHIONE, **SALVAGE, **ONE_C, **PAIRS, **HOST}
 # Hydrolyze cytosolic PPi in the selected paths. Translation PPi remains
 # implicit in the four high-energy phosphate equivalents used by the host.
 PPASE = 3977

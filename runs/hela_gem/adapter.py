@@ -228,7 +228,7 @@ class Adapter:
         self.volume = cell.config.energy.cell_pl
         self.initial[self.y.free] = starting_pools(self.volume, policy.pool_source)
         self.target = self.free(self.initial)
-        self.stock_target = soluble_stores(self.volume, b.c.size_scale) * policy.reserve_scale
+        self.stock_target = soluble_stores(self.volume, b.c.size_scale, policy)
         self.initial[self.y.stocks] = self.stock_target
         self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
         self.nadh_index = LEDGER.index("nadh_side_fmol")

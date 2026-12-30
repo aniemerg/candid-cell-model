@@ -21,7 +21,7 @@ from .units import MOLECULES_PER_FMOL
 GROUP = {
     **{abs(i): "PDC" for i in routes.PDC},
     **{i: "FASN" for i in routes.FASN},
-    4139: "MDH1",
+    4139: "MDH1", 4324: "GCL",
     **{i: "LAT1" for i in routes.LAT.values()},
     **{abs(i): "LAT1" for choices in routes.COUNTERS.values() for i in choices.values()},
     **{i: "SNAT" for i in routes.SNAT.values()},
@@ -44,7 +44,7 @@ GROUP = {
 PDC_SUBUNITS = {"PDHA1": 96, "PDHB": 96, "DLAT": 48, "PDHX": 12, "DLD": 24}
 PDC_RULE = {8746: ("PDHA1", "PDHB"), 20069: ("PDHA1", "PDHB", "DLAT"),
             6412: ("PDHX", "DLAT"), 6409: ("DLD",)}
-COMPLEX = {"PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
+COMPLEX = {"GCL": ("GCLC","GCLM"), "PDC": tuple(PDC_SUBUNITS), "MPC": ("MPC1", "MPC2"), "RNR": ("RRM1", "RRM2", "RRM2B", "TXN")}
 ALTERNATIVES = {
     "LAT3": ("SLC43A1",), "CAT": ("SLC7A1",), "EAAT": ("SLC1A3",),
     "SNAT": ("SLC38A1", "SLC38A2"), "CTL": ("SLC44A1", "SLC44A2"),
@@ -155,9 +155,10 @@ class Enzymes(Catalog):
         live = np.maximum(protein, 0.0) * activity
         sites = self.weights @ live
         per_second = self.rate_weights @ live
-        i, rows = self.special["MPC"]
-        sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
-        per_second[i] = sites[i] * self.groups[i].turnover_s[0]
+        for name in ("MPC", "GCL"):
+            i, rows = self.special[name]
+            sites[i] = np.min(rows @ live) * ACTIVE_FRACTION
+            per_second[i] = sites[i] * self.groups[i].turnover_s[0]
         # Optimistic ceiling for the assembled complex. No eligibility
         # haircut on top of the limiting-subunit test. Credit the
         # extension only for capacity left *after* host oxidation.

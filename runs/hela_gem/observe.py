@@ -9,7 +9,7 @@ from .adapter import LEDGER
 from .clearance import AA_PER_ATP, UB_PER_CHAIN
 from .material import DNA_PER_BIRTH
 from .port import fixture, mapping
-from .network import EXT, J, R, D, PC, REUSE, STORES
+from .network import EXT, J, R, D, PC, REUSE, STORES, GSH, NR
 from .units import AA, H, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
 
@@ -88,7 +88,7 @@ def measure(adapter, sample):
     q0 = host._currency(c.snapshot(a.initial)[2])
     made = x[y.made].sum()
     retired = x[y.lost].sum()
-    precursor = (seed * a.stock_target + n.stores @ paths - np.r_[x[y.polymerized], np.zeros(3)]
+    precursor = (seed * a.stock_target + n.stores @ paths - np.r_[x[y.polymerized], np.zeros(NR-7)]
                  - x[y.removed_stocks] - live * d.stocks)
     rna = paths[J["rA"]] + paths[J["reuseA"]] + x[y.polymerized][:3].sum()
     rna_loss = b["retired_ribosomal_rna_pmol"] + b["retired_message_rna_pmol"] + b["other_rna_loss_pmol"]
@@ -107,6 +107,7 @@ def measure(adapter, sample):
         UPS_processing_error_pmol=b["atp_processing_pmol"] - x[y.cleared].sum() / AA_PER_ATP,
         UPS_activation_error_pmol=b["tagging_AMP_pmol"] - UB_PER_CHAIN * b["cleared_chains_pmol"],
         min_pending_fmol=min(x[y.waiting]),
+        GSH_balance_error_pmol=precursor[GSH],
         precursor_error_pmol=float(np.max(np.abs(precursor))),
         min_precursor_fmol=min(d.stocks),
         residue_error_pmol=float(np.max(np.abs(aa_error))),
@@ -182,6 +183,8 @@ def measure(adapter, sample):
         nnt_gradient_ATP_pmol=n.gradient @ paths, nnt_pmol=n.nnt @ paths,
         rna_fmol_h=res.paths[J["rA"]] + res.paths[J["reuseA"]] + res.polymerized[:3].sum(),
         dna_fmol_h=res.polymerized[3:].sum(), pc_fmol_h=res.paths[PC],
+        GSH_made_pmol=paths[J["GSH_make"]], GSH_exported_pmol=paths[J["GSH_exit"]],
+        GSH_synthesis_fmol_h=res.paths[J["GSH_make"]], GSH_medium_mM=medium[EXT["GSH"]],
         ASCT2_exchange_pmol=paths[a.solver.asct.columns].sum(),
         ASCT2_factor=res.exchange_factor, ASCT2_net_gln_pmol=n.q_in[a.solver.asct.columns] @ paths[a.solver.asct.columns],
         gtp_cycling_fmol_h=res.made.sum()*2,
@@ -218,7 +221,7 @@ def measure(adapter, sample):
             returned_pmol=rec[i], removed_free_pmol=x[y.removed][i],
             net_nonprotein_input_pmol=supply[i], free_balance_error_pmol=aa_error[i],
         ))
-    for k in ("CySS", "Cho", "FA"):
+    for k in ("CySS", "Cho", "FA", "GSH"):
         residues.append(dict(amino_acid=k, medium_mM=medium[EXT[k]], uptake_fmol_h=res.exchange[EXT[k]],
                              uptake_pmol=gross_in[EXT[k]]))
     return row, checks, residues

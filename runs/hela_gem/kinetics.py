@@ -28,6 +28,15 @@ def turnovers(family, genes, scenario):
     # of each chain-specific range. RRM2B borrows RRM2. Transfer the
     # resulting common capacity to all four diphosphate substrates.
     rates = {
+        # Human glutamate-cysteine ligase plus modifier, cysteine
+        # titration at pH 8, Table 2, doi:10.1021/bi200708w.
+        # Transfer the apparent specific activity with a 103.49 kDa
+        # heterodimer denominator. Alternatives use catalytic chain only
+        # or the higher Vmax from varying ATP. See kinetic_data/.
+        "GCLC": (1.23 * 103.49 / 60, 1.23 * 72.77 / 60, 2.38 * 103.49 / 60),
+        "GCLM": (1.23 * 103.49 / 60, 1.23 * 72.77 / 60, 2.38 * 103.49 / 60),
+        # Human GSS with gamma-glutamyl-aminobutyrate, PMID 21771585.
+        "GSS": (15.68,) * 3,
         # Recombinant human ACC1 and ACLY, saturating substrate
         # ceilings. Cheng et al. PMID 16854592, table of conversions
         # doi:10.1042/BSR20222496 and doi:10.1021/bi300611s.

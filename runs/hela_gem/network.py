@@ -17,7 +17,7 @@ AMINO_NAMES = dict(zip(AA, (
 ), strict=True))
 # Store extracellular cystine as molecules, not half-cystine. Q uptake
 # remains exclusively in the host's existing dynamic medium state.
-EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate"}
+EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate", "GSH": "GSH"}
 BATH = tuple(k for k in EXTERNAL if k != "Q")
 EXT = {s: i for i, s in enumerate(BATH)}
 NAMES = tuple(routes.PATHS)
@@ -30,11 +30,11 @@ REUSE = slice(J["reuseA"], J["reuseU"] + 1)
 # Structural A is charged at incorporation. The host retains the only
 # dynamic ATP/ADP/AMP pool. The other products have finite inventories.
 STORES = ("CTP", "GTP", "UTP", "dATP", "dCTP", "dGTP", "dTTP",
-          "choline", "phosphocholine", "CDP-choline")
+          "choline", "phosphocholine", "CDP-choline", "GSH")
 NR = len(STORES)
 RNA_STORE, DNA_STORE = slice(0, 3), slice(3, 7)
-CTP, GTP, CHO, PCHO, CDP_CHO = (STORES.index(k) for k in (
-    "CTP", "GTP", "choline", "phosphocholine", "CDP-choline"))
+CTP, GTP, CHO, PCHO, CDP_CHO, GSH = (STORES.index(k) for k in (
+    "CTP", "GTP", "choline", "phosphocholine", "CDP-choline", "GSH"))
 # Dry weight is an independent scenario, not mass of modeled proteins.
 # Ambion, Macromolecular Components of E. coli and HeLa Cells, HeLa
 # reference table (400 pg dry weight, 300 pg protein, 15 pg DNA):
