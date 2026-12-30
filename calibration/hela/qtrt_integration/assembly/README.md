@@ -27,3 +27,24 @@ python3 -B calibration/hela/qtrt_integration/assembly/heusel.py \
 ```
 
 The [growing HeLa CCL2 comparison](growing.md) uses three additional replicates. Coverage is insufficient for an assembly score.
+
+## Which chain is scarcer?
+
+The model starts with 1.234 QTRT1 per QTRT2. Directly paired counts in the [five development studies](../../data/abundance/README.md) have ratios 1.683, 0.670, 0.559, 0.598 and 1.403. Separate medians for two proteins need not preserve the median ratio. Both [previously released studies](../../outputs/abundance/transfer_focus.csv) have more QTRT1 than QTRT2 (1.11 and 1.32). Neither subunit is reliably scarcer in every preparation. This is a source of uncertainty in the simulated crossing time after a loading block.
+
+The [ratio calculation](balance.csv) holds total chain count, dilution, turnover and assembly chemistry fixed, evaluating only the algebraic starting balance at each observed ratio. **None of the dynamic experiments uses a different preparation's starting stocks.** The estimated initial loss of pairs from folding ranges from 0.17% to 0.50%. This uses the modeled equal accessibility, and the same intrinsic loss before and after folding.
+
+Write $A_i$ for accessible mature amounts, $F_i=A_i-E$ for free amounts, $b$ for the pairing coefficient and $L$ for complex loss plus dilution. The direct balance $bF_1F_2=LE$ gives
+
+$$
+\frac{\partial\log E}{\partial\log A_1}
+=\frac{L+bF_2}{L+b(F_1+F_2)}\le1 .
+$$
+
+At the modeled counts this elasticity is 0.457 for QTRT1, versus 0.721 for QTRT2. Integrating the inequality over any decrease in accessible QTRT1 at fixed QTRT2 bounds the fractional loss of equilibrium enzyme by the fractional loss of available QTRT1. The assumed wait removes at most $(k_1+g)/(6+k_1+g)=0.574\%$ of the total QTRT1 from eligibility at balanced start. This bound holds across ratios. It does not constrain the dynamic lag after restoration.
+
+From the checkout root, regenerate the calculation without changing the cell.
+
+```sh
+PYTHONPATH=src:. ../sc03/.venv/bin/python -B -m calibration.hela.qtrt_integration.abundance_balance /path/to/new.csv
+```
