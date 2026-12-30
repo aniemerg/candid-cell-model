@@ -63,3 +63,7 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=enzyme).named("bl_l11_plpp2_enzyme_access"),
 )
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=pa).named("bl_l11_plpp2_pa_access"),
+)

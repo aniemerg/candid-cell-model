@@ -95,3 +95,11 @@ start: dict[Stock, Quantity] = {
 }
 parts = (*parts, *crppa_assembly.parts)
 start.update(crppa_assembly.start)
+
+
+from runs.contributions.l09_turnover import Access as SharedDemand
+
+# The same finite stock now serves multiple demands.
+parts = (*parts,
+    SharedDemand(pool=counter).named("bl_l02_crppa_counter_access"),
+)
