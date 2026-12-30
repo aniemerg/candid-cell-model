@@ -28,7 +28,7 @@ from runs.nuclear_inventory import cell, nucleus
 def locus(gene, key, message, drive, settings, start):
     """Construct exactly one nuclear source instead of external message arrival."""
     from runs import accessibility as chromatin
-    from runs.contributions import l04_nxf1, l08_nup62
+    from runs.export_inventory import REFERENCE_CHANNELS, channel, pair
     from runs.contributions.l04_u2af import free_u2
 
     (refseq, span, exons, mature_nt, velocity, stages, release_speed,
@@ -116,7 +116,9 @@ def locus(gene, key, message, drive, settings, start):
             rate=encounter * receptor * mature,
             per_cycle=[spend(1, receptor), spend(1, mature), form(1, loaded)],
         )
-        _channels = (l08_nup62.route.background + channel) / l08_nup62.route.background
+        # Share the actual channel stock. Keep the reference fixed to the
+        # nominal background even if XPOT transit is independently varied.
+        _channels = (REFERENCE_CHANNELS + channel) / REFERENCE_CHANNELS
         deliver = cycle(
             rate=passage * loaded * _channels,
             per_cycle=[spend(1, loaded), form(1, receptor), form(1, message)],
@@ -144,6 +146,6 @@ def locus(gene, key, message, drive, settings, start):
         recruited=chromatin.brd4_bound, rate=drive,
         paused=new("paused_pol_ii"), finishing=new("elongating_pol_ii"),
         precursor=new("precursor_rna"), mature=new("mature_rna"),
-        receptor=l04_nxf1.pair, loaded=new("export_bound_rna"),
-        channel=l08_nup62.channel, message=message, **inputs,
+        receptor=pair, loaded=new("export_bound_rna"),
+        channel=channel, message=message, **inputs,
     ).named(key + "entry")

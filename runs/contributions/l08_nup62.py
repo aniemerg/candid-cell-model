@@ -11,6 +11,7 @@ from cellmodel import (
     reads_amount, reads_flow, spend,
 )
 from runs.contributions.l05_xpot import reaction
+from runs.export_inventory import REFERENCE_CHANNELS, channel as channel
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -28,7 +29,7 @@ class CentralChannelAssembly(Component):
     channel: Stock = reads_amount(U)
     passage: Flow = reads_flow(U / T)
     recruitment = parameter(1 / (32 * U * T), nonnegative=True)
-    background = parameter(1 * U, within=(0.001, 1000))
+    background = parameter(REFERENCE_CHANNELS, within=(0.001, 1000))
     assemble = cycle(rate=recruitment * trimers * scaffold,
                      per_cycle=[spend(32, trimers), move(1, scaffold, channel)],
                      publish_extent=True)
@@ -37,7 +38,6 @@ class CentralChannelAssembly(Component):
 
 trimers = cell.stock(cytosol, "nup62_58_54", U)
 scaffold = cell.stock(cytosol, "ne_nup93_nup188_ndc1_pom121_ahctf1_chromatin", U)
-channel = cell.stock(cytosol, "ne_nup62_central_channel", U)
 route = CentralChannelAssembly(trimers=trimers, scaffold=scaffold, channel=channel,
                                passage=reaction.cross)
 parts: tuple[Component, ...] = (route,)
