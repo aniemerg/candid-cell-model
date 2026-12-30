@@ -96,11 +96,3 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
-
-
-from runs.contributions.l09_turnover import Access as SharedDemand
-
-# The same finite stock now serves multiple demands.
-parts = (*parts,
-    SharedDemand(pool=amp).named("bl_l03_rars2_amp_access"),
-)
