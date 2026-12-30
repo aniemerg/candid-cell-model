@@ -82,3 +82,51 @@ fluorescence, and projected nuclear area. Earlier tracking and segmentation
 selection are inherited from the source and cannot be reconstructed from
 these endpoint rows. The MATLAB loader reads the container, but the
 extractor does not export the first two elements.
+
+## Replicate identity
+
+Figure 2's MATLAB script selects element 3 of `DATA_HeLa_Exp3.mat`.
+It does not label the meanings of elements 1 and 2. They have not been
+exported or scored. Figure 1's separate archive contains
+`Figure_1_DATA.mat`, with four cell-array elements. Its script explicitly
+calls the index an experiment selected from replicates. The article
+describes full biological repeats. The two archives may overlap, so
+Figure 1 cannot be treated as an independent study or an unseen replicate
+without checking the underlying sample identities. No numeric comparison
+between archives was made.
+
+## NoRI development input
+
+`nori_hela_protein_density.csv` transcribes the live HeLa compartment
+means and cell-to-cell SDs reported by Liu et al. in the text describing
+Figure 1N–O. The SD of daily means is reported separately across seven
+weeks. These are descriptive spreads, with shared calibration uncertainty.
+The authors report instrument, passage and medium changes across days.
+The nucleoplasm daily SD is printed with an apparent unit typo in the
+article text; the surrounding values and CV indicate mg/mL.
+
+For a three-compartment approximation, use disjoint cytoplasm,
+nucleoplasm and nucleolus volumes in µm³. Protein mass in pg is
+
+    0.001 × (74.5 V_cytoplasm + 81.9 V_nucleoplasm + 110 V_nucleolus).
+
+The factor converts mg/mL to pg/µm³. A whole-nucleus volume includes
+the nucleolus, so subtract the nucleolar volume before applying the
+nucleoplasm concentration. The image-derived compartment measurements
+need not cover the same material as the integrated proteome. The data
+do not supply paired HeLa compartment volumes here. Use modeled volumes
+as assumptions and retain an unrepresented-compartment term if needed.
+
+At 250 pg, assigning all volume to one measured compartment gives a
+purely algebraic volume range of about 2,273–3,356 µm³ at the reported
+means. These extreme mixtures are not plausible cell geometries or
+measured limits. Variation and calibration error broaden the range.
+The density is an independent concentration constraint. The 250 pg
+protein stock remains an assumed population-scale normalization.
+
+Figure 1 archive SHA-256
+`1b27cc929846f97c8b12393f6d0bdf1ddf0f8bb19936912ca3203bef1a5bdd1f`.
+Its interval metadata is 15, 16, 15 and 15 minutes per frame for the four
+experiment indices. The source script converts ages with the interval for
+each experiment. The nominal plot spans 0–25 h and uses robust LOWESS
+on all supplied age/size pairs. Actual observed support is reserved.
