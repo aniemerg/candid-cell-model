@@ -25,6 +25,7 @@ LEDGER = (
     "charge_added_pmol", "oxygen_pmol", "nadh_side_fmol", "removed_ribosomal_rna_pmol",
     "removed_message_rna_pmol", "retired_ribosomal_rna_pmol", "retired_message_rna_pmol",
     "unassigned_glu_pmol", "atp_processing_pmol", "atp_tagging_pmol",
+    "path_AMP_pmol", "tagging_AMP_pmol", "host_AK_pmol", "amp_added_pmol",
 )
 
 
@@ -86,6 +87,8 @@ class Allocation:
             charge * (expr.growth - hazard), d.oxygen_used, 0.,
             hazard * rrna, hazard * message, rrna * b.intrinsic[a.structure.r],
             messages.degradation_h @ a.nt_per_message, d.glu_boundary, req.processing, req.tagging,
+            a.net.amp_release @ r.paths, req.tagging / 2., d.adenylate_kinase,
+            energy.cyt_amp * (expr.growth - hazard),
         ))
         totals = per_cell * pop
         # This redox identity is per cell, with a separate dilution term.
@@ -125,8 +128,9 @@ class Window:
         alanine = n.pyruvate @ r.paths
         other = max(0., H * f.pyruvate_biosynthesis - upstream - alanine)
         # Keep the original ATP -> AMP and ATP -> ADP split for translation.
-        # Other path-specific phosphate transfers are represented as net
-        # ATP->ADP equivalents after recycling AMP, GTP, CTP and PPi.
+        # Book total ATP equivalents for the host charge identity. The
+        # derivative below restores AMP release from other processes.
+        # GTP, CTP and PPi recycling are internal to the path costs.
         adjusted = replace(
             f, residues_s=f.residues_s * r.scale,
             translation_atp_to_amp=f.translation_atp_to_amp * r.scale,
@@ -177,6 +181,7 @@ class Adapter:
         self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
         self.nadh_index = LEDGER.index("nadh_side_fmol")
         self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
+        self.tag_index = self.y.ledger.start + LEDGER.index("tagging_AMP_pmol")
         self.nt_per_message = self.structure.nt_per_message
         self.message_fmol = self.nt_per_message * b.messages.copies
         self.initial_message = self.message_stock(self.initial, cell.snapshot(self.initial)[0][0])
@@ -228,6 +233,9 @@ class Adapter:
             availability, x[a.other_rna], x[a.pc], p,
         )
         active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
+        # Reuse the host AK1 stock and its already normalized capacity.
+        # The initial finite-ATP drive can occupy most of this budget.
+        capacity[self.enzymes.i["AK1"]] = H * cell.energy.base.ak_vmax * s.kinase
         forms = cell.met.path.speciate(e, x[host.LOWER])
         ml = cell.well.medium_ml
         glucose = inputs.condition.glucose_mM - (
@@ -244,6 +252,7 @@ class Adapter:
             pyruvate_oxidized=H * m.pyruvate_oxidation, pyruvate=max(0., e.pyruvate),
             g6p=max(0., x[host.BIO][0]), dhap=forms.dhap, pg3=forms.pg3,
             nadh=max(0., x[host.BIO][3]), nad=max(0., cell.met.total_nad - x[host.BIO][3]),
+            adenylate_kinase=H * f.adenylate_kinase_forward,
             cyt_atp=max(0., e.cyt_atp), matrix_atp=max(0., e.matrix_atp),
             atp_made=H * (m.net_atp + f.mitochondrial_atp),
             basal_cyt=H * f.other_cyt_atp_to_adp * (1 - p.reassign_cyt),
@@ -280,6 +289,14 @@ class Adapter:
         out[host.ENERGY][7] -= .5 * (self.net.dhap @ rates)
         out[host.LOWER][1] -= self.net.pg3 @ rates
         out[host.BIO][3] += self.net.nadh @ rates
+        # Replace 2 ATP -> 2 ADP by ATP -> AMP for the corresponding
+        # substrate activations. Neither total adenine nor high-energy
+        # bond count changes in this correction. The one host AK rate
+        # must then clear the resulting AMP using the actual stocks.
+        released = self.net.amp_release @ rates + out[self.tag_index] / scale
+        out[host.ENERGY][0] += released
+        out[host.ENERGY][1] -= 2 * released
+        out[host.ENERGY][2] += released
         out[self.kinase_index] = out[host.POS["salvage_atp_fmol"]] * scale
         return out
 

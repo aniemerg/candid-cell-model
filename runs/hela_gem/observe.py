@@ -127,6 +127,11 @@ def measure(adapter, sample):
         gls_error_pmol=paths[J["GLS"]] - z["GLS_pmol"],
         atp_incorporation_error_pmol=4 * made - b["atp_protein_pmol"],
         atp_paths_error_pmol=n.charge @ paths - b["atp_paths_pmol"],
+        path_AMP_error_pmol=n.amp_release @ paths - b["path_AMP_pmol"],
+        tagging_AMP_error_pmol=b["atp_tagging_pmol"] - 2. * b["tagging_AMP_pmol"],
+        cyt_AMP_error_pmol=(c.snapshot(a.initial)[2].cyt_amp * seed + made
+                            + b["path_AMP_pmol"] + b["tagging_AMP_pmol"]
+                            + b["host_AK_pmol"] + b["amp_added_pmol"] - z["cyt_amp_fmol"] * live),
         charge_error_pmol=(q0 * seed + b["atp_made_pmol"] - b["atp_background_pmol"]
                            - b["atp_protein_pmol"] - b["atp_paths_pmol"] - b["atp_salvage_pmol"]
                            - b["atp_processing_pmol"] - b["atp_tagging_pmol"]
@@ -155,6 +160,7 @@ def measure(adapter, sample):
     dhodh = .5 * a.solver.dhodh @ paths
     row = dict(
         **host_columns(z),
+        cyt_adp_fmol=z["cyt_adp_fmol"], cyt_amp_fmol=z["cyt_amp_fmol"],
         leucine_mM=medium[EXT["L"]], leucine_free_fmol=d.pools[L],
         leucine_in_fmol_h=res.exchange[EXT["L"]], leucine_in_pmol=n.external[EXT["L"]] @ paths,
         leucine_incorporated_pmol=x[y.made][L], methionine_incorporated_pmol=x[y.made][AA.index("M")],

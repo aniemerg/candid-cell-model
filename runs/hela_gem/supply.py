@@ -203,6 +203,7 @@ class Supply:
         snat = caps[i]
         caps[i] = max(0., snat - max(0., d.gln_transport))
         caps[e.i["MPC"]] = max(0., caps[e.i["MPC"]] - d.pyruvate_oxidized)
+        caps[e.i["AK1"]] = max(0., caps[e.i["AK1"]] - abs(d.adenylate_kinase))
         # Restrict enzyme flow when its intracellular substrate disappears.
         # These fmol scales approximate near-saturation, not measured Km.
         caps[e.i["LAT1"]] *= free[Q] / (1. + free[Q])

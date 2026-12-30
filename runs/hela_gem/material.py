@@ -205,6 +205,7 @@ class Boundary:
     pg3: float
     nadh: float
     nad: float
+    adenylate_kinase: float
     cyt_atp: float
     matrix_atp: float
     atp_made: float

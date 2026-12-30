@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 import json
+import re
 
 import numpy as np
 
@@ -35,6 +36,26 @@ DRY_PG = 400.0
 def fmol_h(mmol_gdw_h, dry_pg):
     # 10^-12 g/pg and 10^12 fmol/mmol cancel.
     return mmol_gdw_h * dry_pg
+
+
+def formula(molecule):
+    """Element and charge counts with one explicit lipid specialization.
+
+    Each Human-GEM acyl R represents C15H31 here (16:0 minus carbonyl).
+    The final PC-LD pool is thus one C40H80NO8P equivalent.
+    """
+    result = {"charge": molecule["charge"]}
+    raw = molecule["formula"]
+    if not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+", raw):
+        raise ValueError(f"Missing or unsupported formula {raw}")
+    for name, number in re.findall(r"([A-Z][a-z]?)(\d*)", raw):
+        amount = int(number or 1)
+        if name == "R":
+            result["C"] = result.get("C", 0) + 15 * amount
+            result["H"] = result.get("H", 0) + 31 * amount
+        else:
+            result[name] = result.get(name, 0) + amount
+    return result
 
 
 class Network:
@@ -75,6 +96,14 @@ class Network:
             if (self.row(donor)[PC], self.row(pool)[PC]) != (1, -1):
                 raise ValueError("Unbalanced acyl substitution")
             self.row(donor)[PC] = self.row(pool)[PC] = 0
+        composition = [formula(v) for v in self.molecules.values()]
+        self.elements = sorted({k for c in composition for k in c})
+        self.atoms = np.array([[c.get(k, 0) for c in composition] for k in self.elements])
+        for names, matrix in ((self.id, self.s), (NAMES, self.net)):
+            residual = self.atoms @ matrix
+            if np.any(residual):
+                i, j = np.argwhere(residual)[0]
+                raise ValueError(f"Unbalanced {self.elements[i]} in {names[j]}")
         self.aa = np.array([self.row(name + "[c]") for name in AMINO_NAMES.values()])
         self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
         self.q_in = -self.row("glutamine[e]")
@@ -90,6 +119,7 @@ class Network:
         # that AMP as ATP hydrolysis. The two terms cancel algebraically.
         released_amp = self.row("AMP[c]").copy()
         released_amp[J["rA"]] -= 1
+        self.amp_release = released_amp
         self.cyt_cost = self.row("ADP[c]") + 2 * released_amp
         self.cyt_cost[J["rA"]] += 2
         # Effective Na,K-ATPase cost of gradient replacement, 3 Na/ATP.
