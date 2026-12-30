@@ -13,6 +13,7 @@ Assume rapid nuclear return after message inactivation. An H2A input
 can delay CBC cargo delivery and compete for ribosomes. Count one SLBP
 in each bound precursor, recruited, mature, loaded, docked and translatable message.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
 from runs.contributions import l04_histone_core as hcc, l04_nxf1 as tap, l12_lsm11 as u7
 from runs.contributions.l08_nup98 import resident, primed
@@ -152,6 +153,16 @@ template = cell.stock(cytosol, "slbp_h2a_message", U)
 inactive = cell.stock(cytosol, "h2a_inactive_message", U)
 engaged = cell.stock(cytosol, "canonical_h2a_ribosomes", U)
 protein = cell.stock(cytosol, "new_soluble_canonical_h2a", U)
+# MBLAC1 forms a 2-chain enzyme. Mature MBLAC1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+mblac1_assembly = homomer(
+    "MBLAC1", nucleus, mblac1, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB A4D2B0 (MBLAC1), RHEA:68096. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     H2AProcessing(factor=slbp, precursor=precursor, bound=bound, particle=u7.particle,
                   bridge=bridge, recruited=recruited, direct=direct, bare=bare,
@@ -161,7 +172,7 @@ parts: tuple[Component, ...] = (
                   loaded=loaded, template=template, inactive=inactive),
     tr.Translation(message=template, free=tr.free, engaged=engaged,
                    product=protein).named("translate_canonical_h2a"),
-    synthesis(mblac1, 0 * U / T, source="Optional nuclear pulse during S phase only."),
+    synthesis(mblac1_assembly.chain, 0 * U / T, source="Optional nuclear pulse during S phase only."),
     degradation(mblac1, 0.1 / T, source="Borrow 10 T active CPSF73 lifetime."),
     degradation(protein, 0.1 / T, source="Borrow soluble H4 lifetime of 10 T."),
 )
@@ -172,3 +183,5 @@ start: dict[Stock, Quantity] = {
     slbp: 1 * U, precursor: 0 * U, bound: 0 * U, mature: 0 * U, fragment: 0 * U,
     loaded: 0 * U, docked: 0 * U, template: 0 * U, inactive: 0 * U, engaged: 0 * U, protein: 0 * U,
 }
+parts = (*parts, *mblac1_assembly.parts)
+start.update(mblac1_assembly.start)

@@ -6,6 +6,7 @@ specificity as unresolved in humans. When enabled, one turn after PANK4
 releases Pi and spends ATP to restore phosphopantetheine.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
@@ -53,12 +54,19 @@ active = cell.stock(cytosol, "active_ppcdc", U)
 reaction = PantetheineRecovery(decarboxylase=active, amino=product, intermediate=substrate,
                                co2=gas, kinase=pank3, thiol=pantetheine, vitamin=pantothenate,
                                inhibitor=donor, atp=atp_c, adp=adp_c)
-# PPCDC (UniProt Q96CD2, RHEA:16793) supplies the cytosol pool read by PantetheineRecovery.
-# Delay cytosolic competence by one effective folding step. Direct one chain to the free
-# pool before assembly of 3 copies. Only the assembled pool supplies activity.
-# Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+# PPCDC forms a 3-chain enzyme. Mature PPCDC counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+ppcdc_assembly = homomer(
+    "PPCDC", cytosol, active, ((1, 1, 2), (1, 2, 3)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q96CD2 (PPCDC), RHEA:16793. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free PPCDC chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "PPCDC", active, 0.1 * U / T,
+    "PPCDC", ppcdc_assembly.chain, 0.1 * U / T,
     source='Assume balanced maturation at 1 U active enzyme.',
     route="folding", existing_message=True,
 )
@@ -69,3 +77,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
 start.update(expression_birth.start)
+parts = (*parts, *ppcdc_assembly.parts)
+start.update(ppcdc_assembly.start)

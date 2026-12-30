@@ -6,6 +6,7 @@ Count either dopamine sulfate as one dopamine and one transferred sulfate.
 At equal NET import, noradrenaline can enter the same sulfating
 cohort instead of MAOA. Track both catecholamine families separately.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l08_net import internal
 from runs.contributions.l09_turnover import Access
@@ -62,9 +63,21 @@ minor = cell.stock(cytosol, "dopamine_4_o_sulfate", U)
 conjugate = cell.stock(cytosol, "noradrenaline_sulfate", U)
 reaction = DopamineSulfation(enzyme=active, dopamine=cargo, donor=paps, sulfate=sulfate, minor=minor, spent=pap,
                              noradrenaline=internal, conjugate=conjugate)
+# SULT1A4 forms a 2-chain enzyme. Mature SULT1A4 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+sult1a4_assembly = homomer(
+    "SULT1A4", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.1 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P0DMN0 (SULT1A4), RHEA:12164, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction, Access(pool=internal).named("cytosolic_noradrenaline_access"),
-    synthesis(active, 0 * U / T, source="Optional catecholamine context only."),
+    synthesis(sult1a4_assembly.chain, 0 * U / T, source="Optional catecholamine context only."),
     degradation(active, 0.05 / T, source="Borrow SULT2B1 mean lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, sulfate: 0 * U, minor: 0 * U, conjugate: 0 * U}
+parts = (*parts, *sult1a4_assembly.parts)
+start.update(sult1a4_assembly.start)

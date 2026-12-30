@@ -3,6 +3,7 @@ Compare GAPDH oxidation and QARS1 charging with and without NADSYN1.
 Each synthesis extent adds one to the NAD(H) pool before other sources
 and sinks, consuming one NaAD and releasing one AMP, PPi and glutamate.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -42,21 +43,30 @@ class NadAmidation(Component):
 
 active = cell.stock(cytosol, "active_nadsyn1", U)
 naad = cell.stock(cytosol, "deamido_nad", U)
+# NADSYN1 forms a 6-chain enzyme. Mature NADSYN1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nadsyn1_assembly = homomer(
+    "NADSYN1", cytosol, active, ((1, 1, 2), (1, 2, 3), (3, 3, 6)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q6IA69 (NADSYN1), RHEA:24384. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     NadAmidation(active=active, precursor=naad, product=nad, donor=glutamine,
                  spent=glutamate, atp=atp_c, amp=amp, ppi=ppi),
-    synthesis(active, 0.05 * U / T, source="Assume delivery balancing one active U."),
+    synthesis(nadsyn1_assembly.chain, 0.05 * U / T, source="Assume delivery balancing one active U."),
     degradation(active, 0.05 / T, source="Borrow GAPDH illustrative lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, naad: 0 * U}
 
 
-# NADSYN1 (UniProt Q6IA69, RHEA:24384) supplies the cytosol pool read by NadAmidation.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 6 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# NADSYN1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "NADSYN1", active, route="rapid", existing_message=True,
+    parts, "NADSYN1", nadsyn1_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *nadsyn1_assembly.parts)
+start.update(nadsyn1_assembly.start)

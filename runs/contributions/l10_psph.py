@@ -8,6 +8,7 @@ the selenocysteine precursor in l04_pstk. Water and protons implicit.
 Serine also feeds SHMT1 and ASCT1 through existing allocation.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_asct1 import serine
@@ -55,12 +56,24 @@ free = cell.stock(cytosol, "free_trna_ser", U)
 charged = cell.stock(cytosol, "seryl_trna_ser", U)
 path = SerineDelivery(phosphatase=psph, ligase=sars1, substrate=phosphoserine, amino=serine,
                       phosphate=phosphate_c, free=free, charged=charged, atp=atp_c, amp=amp, ppi=ppi)
+# PSPH forms a 2-chain enzyme. Mature PSPH counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+psph_assembly = homomer(
+    "PSPH", cytosol, psph, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.025 / T,
+    source=("UniProtKB P78330 (PSPH), RHEA:21208. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     path,
-    synthesis(psph, 0.1 * U / T, source="Assume balanced supply of active PSPH."),
+    synthesis(psph_assembly.chain, 0.1 * U / T, source="Assume balanced supply of active PSPH."),
     synthesis(sars1, 0.025 * U / T, source="Match effective YARS1 supply scale."),
     degradation(psph, 0.1 / T, source="Assume mean 10 T lifetime."),
     degradation(sars1, 0.1 / T, source="Assume mean 10 T lifetime."),
 )
 # Synthetic tRNA cohort starts entirely uncharged. Stop at charging.
 start: dict[Stock, Quantity] = {psph: 1 * U, sars1: 0.25 * U, free: 0.25 * U, charged: 0 * U}
+parts = (*parts, *psph_assembly.parts)
+start.update(psph_assembly.start)

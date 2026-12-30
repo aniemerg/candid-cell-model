@@ -2,6 +2,7 @@
 delivery to PGM2 at equal UCK1. Account for one uracil and one pentose
 per forward event, with exact reversal and no net phosphate creation.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, proportional, reads_amount, share
 from runs.contributions.l01_pnp import ribose
 from runs.contributions.l09_uck1 import uridine
@@ -46,13 +47,19 @@ class UridineExchange(Component):
 
 active = cell.stock(cytosol, "active_upp2", U)
 uracil = cell.stock(cytosol, "uracil", U)
-# UPP2 (UniProt O95045, RHEA:24388) supplies the cytosol pool read by UridineExchange.
-# Assume effective cytosolic competence at chain release. Assume one available site per
-# mature chain, with any partners permissive.
-# The empty message cohort replaces the optional zero supply. The initial protein is
-# unchanged.
+# UPP2 forms a 2-chain enzyme. Mature UPP2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+upp2_assembly = homomer(
+    "UPP2", cytosol, active, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O95045 (UPP2), RHEA:24388. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# Final delivery supplies free UPP2 chains for the assembly route.
 expression_birth = expression_sources.supply(
-    "UPP2", active, 0 * U / T,
+    "UPP2", upp2_assembly.chain, 0 * U / T,
     source='Optional kidney-enriched active UPP2 pulse.',
     route="rapid", existing_message=True,
 )
@@ -63,3 +70,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 0 * U, uracil: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *upp2_assembly.parts)
+start.update(upp2_assembly.start)

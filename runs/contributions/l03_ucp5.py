@@ -5,6 +5,7 @@ available IMS sulfate. Ignore other substrates, proton conductance
 and reverse flow during this interval. Keep IMS and matrix distinct.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l01_gphn import sulfite as ims_sulfite, sulfate as ims_sulfate
 from runs.contributions.l03_ethe1 import sulfite
@@ -41,12 +42,24 @@ active = cell.stock(matrix, "active_slc25a14", U)
 sulfate = cell.stock(matrix, "sulfate", U)
 route = OxyanionExchange(carrier=active, internal=sulfite, exported=ims_sulfite,
                           counter=ims_sulfate, imported=sulfate)
+# SLC25A14 forms a 4-chain enzyme. Mature SLC25A14 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+slc25a14_assembly = homomer(
+    "SLC25A14", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB O95258 (SLC25A14), RHEA:73207. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     route,
-    synthesis(active, 0.05 * U / T, source="Balanced unit inner membrane supply."),
+    synthesis(slc25a14_assembly.chain, 0.05 * U / T, source="Balanced unit inner membrane supply."),
     degradation(active, 0.05 / T, source="Borrow ETHE1 20 T lifetime."),
 )
 # At fixed ETHE1 and oxidized SUOX inputs vary initial IMS sulfate.
 # Without counter-substrate no transport occurs. SUOX can replenish it.
 # Each transfer conserves each oxyanion across the membrane.
 start: dict[Stock, Quantity] = {active: 1 * U, sulfate: 0 * U}
+parts = (*parts, *slc25a14_assembly.parts)
+start.update(slc25a14_assembly.start)

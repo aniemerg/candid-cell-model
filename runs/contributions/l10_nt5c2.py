@@ -27,6 +27,7 @@ MAR04705 RHEA:28531. Compare GMPS delivery at matched IMPDH1
 input. Each XMP diverted returns one phosphate while retaining
 one xanthosine. Leave its subsequent phosphorolysis unresolved.
 """
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l09_ada2 import inside
 from runs.contributions.l01_pnp import guanosine
@@ -171,9 +172,21 @@ reaction = ImpHydrolysis(enzyme=active, signal=atp_c, substrate=imp,
                          ump=ump, uridine=uridine, cmp=cytosolic_cmp, cytidine=cytidine,
                          amp=amp, adenosine=adenosine,
                          product=inside, phosphate=phosphate_c)
+# NT5C2 forms a 4-chain enzyme. Mature NT5C2 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+nt5c2_assembly = homomer(
+    "NT5C2", cytosol, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P49902 (NT5C2), RHEA:12484. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.05 * U / T, source="Assume maintenance of one U assembled sites."),
+    synthesis(nt5c2_assembly.chain, 0.05 * U / T, source="Assume maintenance of one U assembled sites."),
     degradation(active, 0.05 / T, source="Borrow PNP 20 T illustrative lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, xanthosine: 0 * U}
+parts = (*parts, *nt5c2_assembly.parts)
+start.update(nt5c2_assembly.start)

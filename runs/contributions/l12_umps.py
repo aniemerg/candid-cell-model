@@ -4,6 +4,7 @@ for both steps and leave OMP free. The shared l09_uck1 CMPK1 route
 phosphorylates UMP from this and salvage pathways (P30085).
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs import expression_sources
 from runs.contributions.l02_dolichol import ump
@@ -43,20 +44,29 @@ umps = cell.stock(cytosol, "active_umps", U)
 omp = cell.stock(cytosol, "orotidine_monophosphate", U)
 completion = PyrimidineCompletion(synthase=umps, base=orotate, ribose=prpp,
                                   released=ppi, intermediate=omp, mono=ump, carbon=gas)
+# UMPS forms a 2-chain enzyme. Mature UMPS counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+umps_assembly = homomer(
+    "UMPS", cytosol, umps, ((1, 1, 2),),
+    particles=False, association=1 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P11172 (UMPS), RHEA:10380. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     completion,
-    synthesis(umps, 0.1 * U / T, source="Assume steady supply at one U."),
+    synthesis(umps_assembly.chain, 0.1 * U / T, source="Assume steady supply at one U."),
     degradation(umps, 0.1 / T, source="Borrow 10 T DHODH model lifetime."),
 )
 start: dict[Stock, Quantity] = {umps: 1 * U, omp: 0 * U}
 
 
-# UMPS (UniProt P11172, RHEA:10380) supplies the cytosol pool read by PyrimidineCompletion.
-# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
-# before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# UMPS delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "UMPS", umps, route="rapid", existing_message=True,
+    parts, "UMPS", umps_assembly.chain, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+parts = (*parts, *umps_assembly.parts)
+start.update(umps_assembly.start)

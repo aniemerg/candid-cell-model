@@ -8,6 +8,7 @@ Compare at fixed HIBCH pulse with and without ALDH6A1 activity. Follow
 the shared carboxylase.capture.extent and the intervening semialdehyde.
 """
 
+from runs.oligomerization import homomer
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l03_hibch import hib
@@ -69,38 +70,53 @@ second = SemialdehydeAcylation(enzyme=active, aldehyde=aldehyde, oxidized=nad, r
 # PMID 29449567 Data 2 row 186. Mean nondividing hepatocyte
 # half-life as a matrix proxy, assuming 10 min per T.
 loss = 0.693147 / (335.33 * 6 * T)
+# HIBADH forms a 2-chain enzyme. Mature HIBADH counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+hibadh_assembly = homomer(
+    "HIBADH", matrix, hibadh, ((1, 1, 2),),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB P31937 (HIBADH), RHEA:17681, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
+# ALDH6A1 forms a 4-chain enzyme. Mature ALDH6A1 counts assembled chain equivalents.
+# Route the old supply through unassembled chains. Initial mature amount
+# and its loss are unchanged. The lag and subsequent yield may differ.
+aldh6a1_assembly = homomer(
+    "ALDH6A1", matrix, active, ((1, 1, 2), (2, 2, 4)),
+    particles=False, association=2 / (U * T),
+    dissociation=0.05 / T, occupancy=0 / U, loss=0.05 / T,
+    source=("UniProtKB Q02252 (ALDH6A1), RHEA:76615, oligomer inferred by similarity. "
+            "Assembly steps, precursor turnover and rates are assumed."),
+)
 parts: tuple[Component, ...] = (
     first, second,
     # HIBADH 267.575 and 303.228 h in the same hepatocytes, row 1998.
-    synthesis(hibadh, 0.693147 / (285.4015 * 6 * T) * (1 * U), source="Assume balanced HIBADH maturation at 1 U."),
+    synthesis(hibadh_assembly.chain, 0.693147 / (285.4015 * 6 * T) * (1 * U), source="Assume balanced HIBADH maturation at 1 U."),
     degradation(hibadh, 0.693147 / (285.4015 * 6 * T), source="Measured hepatocyte half-life, PMID 29449567 row 1998."),
-    synthesis(active, loss * (1 * U), source="Assume balanced ALDH6A1 maturation at 1 U."),
+    synthesis(aldh6a1_assembly.chain, loss * (1 * U), source="Assume balanced ALDH6A1 maturation at 1 U."),
     degradation(active, loss, source="Hepatocyte ALDH6A1 proxy above."),
 )
 # Track only semialdehyde generated from the upstream pulse.
 start: dict[Stock, Quantity] = {hibadh: 1 * U, active: 1 * U, aldehyde: 0 * U}
 
 
-# ALDH6A1 (UniProt Q02252, RHEA:76615) supplies the matrix pool read by
-# SemialdehydeAcylation.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
-# pool before assembly of 4 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# ALDH6A1 delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth = expression_sources.replace_supply(
-    parts, "ALDH6A1", active, route="matrix", existing_message=True,
+    parts, "ALDH6A1", aldh6a1_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
 
 
-# HIBADH (UniProt P31937, RHEA:17681) supplies the matrix pool read by HIBOxidation.
-# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
-# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
-# pool before assembly of 2 copies. Only the assembled pool supplies activity.
-# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+# HIBADH delivery ends at free chains. Assembly controls catalytic competence.
 expression_birth_hibadh = expression_sources.replace_supply(
-    parts, "HIBADH", hibadh, route="matrix", existing_message=True,
+    parts, "HIBADH", hibadh_assembly.chain, route="matrix", existing_message=True,
 )
 parts = expression_birth_hibadh.parts
 start.update(expression_birth_hibadh.start)
+parts = (*parts, *hibadh_assembly.parts)
+start.update(hibadh_assembly.start)
+parts = (*parts, *aldh6a1_assembly.parts)
+start.update(aldh6a1_assembly.start)
