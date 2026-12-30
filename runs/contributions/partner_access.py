@@ -14,6 +14,7 @@ from runs.contributions.l01_rabif import factor as pool_rabif
 from runs.contributions.l04_ints9 import ints4 as pool_ints4
 from runs.contributions.l04_prpf4 import three as pool_prpf3
 from runs.contributions.l04_ils import tfip11 as pool_tfip11
+from runs.contributions.l07_cenph import h as pool_cenph
 from runs.contributions.l04_gpkow import free as pool_gpkow
 from runs.contributions.l04_major_b import mfap1 as pool_mfap1
 from runs.contributions.l04_prpf18 import free as pool_prpf18
@@ -35,6 +36,7 @@ parts = (
     Access(pool=pool_ints4).named("partner_existing_ints4_access"),
     Access(pool=pool_prpf3).named("partner_existing_prpf3_access"),
     Access(pool=pool_tfip11).named("partner_existing_tfip11_access"),
+    Access(pool=pool_cenph).named("partner_existing_cenph_access"),
     Access(pool=pool_gpkow).named("partner_existing_gpkow_access"),
     Access(pool=pool_mfap1).named("partner_existing_mfap1_access"),
     Access(pool=pool_prpf18).named("partner_existing_prpf18_access"),
