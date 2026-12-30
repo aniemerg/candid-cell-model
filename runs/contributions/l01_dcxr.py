@@ -11,6 +11,7 @@ AKR1B1 product. Both alcohols share SORD capacity. Each oxidation
 consumes one NAD+ and conserves the corresponding sugar backbone.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_akr1b1 import sorbitol
 from runs.contributions.l02_rpel1 import xylulose as x5p
 from runs.contributions.l05_txnrd1 import nadph, nadp
@@ -93,3 +94,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {dcxr: 1 * U, sord: 1 * U, xylb: 1 * U, xylitol: 0 * U, d_xylulose: 0 * U}
+
+
+# XYLB (UniProt O75191, RHEA:10964) supplies the cytosol pool read by PentoseConversion.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_xylb = expression_sources.replace_supply(
+    parts, "XYLB", xylb, route="rapid", existing_message=True,
+)
+parts = expression_birth_xylb.parts
+start.update(expression_birth_xylb.start)

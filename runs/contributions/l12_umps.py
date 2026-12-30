@@ -5,6 +5,7 @@ phosphorylates UMP from this and salvage pathways (P30085).
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l02_dolichol import ump
 from runs.contributions.l03_bbox1 import gas
 from runs.contributions.l05_cad import orotate
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
     degradation(umps, 0.1 / T, source="Borrow 10 T DHODH model lifetime."),
 )
 start: dict[Stock, Quantity] = {umps: 1 * U, omp: 0 * U}
+
+
+# UMPS (UniProt P11172, RHEA:10380) supplies the cytosol pool read by PyrimidineCompletion.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "UMPS", umps, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

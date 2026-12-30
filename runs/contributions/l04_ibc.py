@@ -8,6 +8,7 @@ subunit once in active IBC and all reserved stages through
 post-B-act. l04_priming owns assembled loss and ATP use.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_priming import aqr
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -50,3 +51,14 @@ for subunit in proteins:
         degradation(subunit, 0.1 / T, source="Borrow assembled IBC lifetime of 10 T."),
     )
 start: dict[Stock, Quantity] = {s: 0 * U for s in proteins}
+
+
+# XAB2 (UniProt Q9HCS7, GO:0071007) supplies the nucleus pool read by IntronBindingAssembly.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "XAB2", xab2, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

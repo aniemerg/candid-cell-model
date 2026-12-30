@@ -8,6 +8,7 @@ after an illustrative Trp demand on the existing Ser-extended peptide.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_ears2 import GluElongation
 from runs.contributions.l03_mrps10 import small
 from runs.contributions.l03_pus1_ser import extended
@@ -80,3 +81,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow TRMT11 lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, trp: 0 * U, first: 0 * U, second: 0 * U, product: 0 * U}
+
+
+# WARS2 (UniProt Q9UGM6, RHEA:24080) supplies the matrix pool read by TrpCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "WARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -8,6 +8,7 @@ outside the free pool. Recovered scaffold can recruit SMAD7 or
 beta-catenin. No nuclear transcriptional effect assigned.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_cdk14 import axin
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_turnover import Access, Process, free
@@ -49,3 +50,14 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*chain[1:], busy, retired)}
 start[active] = 1 * U
+
+
+# USP34 (UniProt Q70CQ2, GO:0004843) supplies the cytosol pool read by AxinEditing.
+# Delay cytosolic competence by one effective folding step. Assume one available site per
+# mature chain, with any partners permissive.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP34", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

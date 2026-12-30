@@ -6,6 +6,7 @@ TBL3 incorporation and competition for the common MPP10 trimer.
 Track both proteins from paired module through recycled SSU sets.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l06_pwp2 import module
 from runs.contributions.l09_turnover import Access
@@ -29,3 +30,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {utp6: 0 * U, utp18: 0 * U}
+
+
+# UTP6 (UniProt Q9NYH9, GO:0032040) supplies the nucleus pool read by Utp6Capture.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_utp6 = expression_sources.replace_supply(
+    parts, "UTP6", utp6, route="nuclear", existing_message=True,
+)
+parts = expression_birth_utp6.parts
+start.update(expression_birth_utp6.start)

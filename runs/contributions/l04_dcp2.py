@@ -15,6 +15,7 @@ unit enzyme), allowing twice that rate for the initial cap hydrolysis.
 All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
 from runs.contributions import l05_dtd1 as products
 from runs.expression_inventory import cytosol
@@ -114,3 +115,12 @@ start: dict[Stock, Quantity] = {
 start.update({epc: 0 * U, epc_done: 0 * U, vapa: 0 * U, vapa_done: 0 * U, lsm: 1 * U, aldh: 0 * U, done: 0 * U})
 
 
+# XRN1 (UniProt Q8IZH2) supplies the cytosol pool read by Exonuclease.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_xrn1 = expression_sources.replace_supply(
+    parts, "XRN1", xrn1, route="rapid", existing_message=True,
+)
+parts = expression_birth_xrn1.parts
+start.update(expression_birth_xrn1.start)

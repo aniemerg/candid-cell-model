@@ -7,6 +7,7 @@ nor the unresolved complex multiplicities specify the cellular tagging rate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions import l06_clearance as rqc, l09_turnover as p
 from runs.contributions.l09_erad import Delivery
 from runs.contributions.l09_uba1 import enzyme as uba1, loaded
@@ -75,3 +76,14 @@ start: dict[Stock, Quantity] = {
     ligase: 1 * U, eligible: 0 * U, tagged: 0 * U, occupied: 0 * U,
     borrowed: 0 * U, products: 0 * U,
 }
+
+
+# UBE2H (UniProt P62256, GO:0004842) supplies the cytosol pool read by E2Exchange.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "UBE2H", idle, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

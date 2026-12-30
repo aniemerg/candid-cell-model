@@ -12,6 +12,7 @@ per active module. Return one ubiquitin and K120 site per cleavage
 with buffered water. Do not infer transcript output from mark loss.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import expression_sources
 from runs.contributions import l01_atxn7 as core, l07_eny2 as saga
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l09_turnover import Access
@@ -45,3 +46,14 @@ parts: tuple[Component, ...] = (
     IndependentRemoval(enzyme=active, marked=saga.h2b.marked, site=saga.h2b.site, ub=saga.ubiquitin),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# USP27X (UniProt A6NNY8) supplies the nucleus pool read by CapPartner.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "USP27X", usp27x, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

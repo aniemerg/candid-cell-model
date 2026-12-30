@@ -3,6 +3,7 @@ four-member core supplies l06_tbl3.complement. Include PWP2 in
 UTP-B, partial processomes, and later occupied and released SSU sets.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l06_tbl3 import complement
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -43,3 +44,14 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (pwp2, wdr36, pair, module)}
+
+
+# WDR36 (UniProt Q8NI36) supplies the nucleus pool read by Pwp2Core.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_wdr36 = expression_sources.replace_supply(
+    parts, "WDR36", wdr36, route="nuclear", existing_message=True,
+)
+parts = expression_birth_wdr36.parts
+start.update(expression_birth_wdr36.start)
