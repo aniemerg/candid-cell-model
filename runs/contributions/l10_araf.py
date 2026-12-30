@@ -39,12 +39,26 @@ class ArafTransfer(Component):
 
 active = cell.stock(cytosol, "active_araf", U)
 single = cell.stock(cytosol, "single_activation_loop_phosphate_mek1", U)
+# Newly supplied ARAF must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_araf
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as araf_location
+from runs.nuclear_inventory import cell as araf_inventory
+from runs.contributions.l09_turnover import Access as araf_access
+araf_unloaded = araf_inventory.stock(araf_location, "araf_unloaded", U)
+araf_retirement = 0.5 / T
+
 parts: tuple[Component, ...] = (
     ArafTransfer(kinase=active, free=substrate, single=single, dual=mek1, atp=atp_c, adp=adp_c),
     # Singly marked MEK1 is now also taken by the endosomal MP1-p14 scaffold
     # in l11_mp1_mek1. One policy for the two routes, owned here.
     Access(pool=single).named("primed_mek1_access"),
-    synthesis(active, 0 * U / T, source="Optional active ARAF pulse."),
-    degradation(active, 0.5 / T, source="Assume transient 2 T mean active lifetime."),
+    synthesis(araf_unloaded, 0 * U / T, source="Optional active ARAF pulse."),
+    degradation(araf_unloaded, araf_retirement, source="Assume transient 2 T mean active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, single: 0 * U}
+start[araf_unloaded] = 0 * U
+parts = (*parts,
+    araf_access(pool=araf_unloaded).named("bl_araf_unloaded_access"),
+    araf_access(pool=active).named("bl_araf_competent_access"),
+)

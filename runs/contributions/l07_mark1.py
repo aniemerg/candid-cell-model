@@ -61,13 +61,27 @@ message, inactive, engaged, tau, bound, marked, bare, map7, kinase = (
     )
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (message, inactive, engaged, tau, bound, marked, bare, map7, kinase)}
+# Newly supplied MARK1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_mark1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as mark1_location
+from runs.nuclear_inventory import cell as mark1_inventory
+from runs.contributions.l09_turnover import Access as mark1_access
+mark1_unloaded = mark1_inventory.stock(mark1_location, "mark1_unloaded", U)
+mark1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     tr.MessageDecay(message=message, inactive=inactive).named("mapt_4r_decay"),
     tr.Translation(message=message, free=tr.free, engaged=engaged, product=tau).named("translate_mapt_4r"),
-    synthesis(kinase, 0 * U / T, source="Optional neuronal kinase supply."),
-    degradation(kinase, 0.1 / T, source="Assume 10 T active lifetime."),
+    synthesis(mark1_unloaded, 0 * U / T, source="Optional neuronal kinase supply."),
+    degradation(mark1_unloaded, mark1_retirement, source="Assume 10 T active lifetime."),
     RemodelerAccess(pool=bare).named("axonal_track_access"),
     RemodelerAccess(pool=bound).named("tau_lattice_access"),
     TrackChoice(precursor=four, message=message, bare=bare, tau=tau, bound=bound, kinase=kinase,
                 marked=marked, map7=map7, decorated=sites, atp=atp_c, adp=adp_c),
+)
+start[mark1_unloaded] = 0 * U
+parts = (*parts,
+    mark1_access(pool=mark1_unloaded).named("bl_mark1_unloaded_access"),
+    mark1_access(pool=kinase).named("bl_mark1_competent_access"),
 )

@@ -50,7 +50,21 @@ pl = cell.stock(cytosol, "phospho_l_lactate", U)
 reaction = MetaboliteRepair(
     enzyme=active, gp=glycerol3p, pl=pl, glycerol=glycerol, lactate=lactate, pi=phosphate_c,
 )
-supply = synthesis(active, 0 * U / T, source="No new active PGP during this optional pulse.")
-loss = degradation(active, 0.1 / T, source="Assume lifetime ten times catalytic duration.")
+# Newly supplied PGP must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pgp
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pgp_location
+from runs.nuclear_inventory import cell as pgp_inventory
+from runs.contributions.l09_turnover import Access as pgp_access
+pgp_unloaded = pgp_inventory.stock(pgp_location, "pgp_unloaded", U)
+pgp_retirement = 0.1 / T
+
+supply = synthesis(pgp_unloaded, 0 * U / T, source="No new active PGP during this optional pulse.")
+loss = degradation(pgp_unloaded, pgp_retirement, source="Assume lifetime ten times catalytic duration.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 start: dict[Stock, Quantity] = {active: 0 * U, pl: 0 * U}
+start[pgp_unloaded] = 0 * U
+parts = (*parts,
+    pgp_access(pool=pgp_unloaded).named("bl_pgp_unloaded_access"),
+    pgp_access(pool=active).named("bl_pgp_competent_access"),
+)

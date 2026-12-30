@@ -44,9 +44,23 @@ active = cell.stock(cytosol, "active_nudt18", U)
 fp = cell.stock(cytosol, "farnesyl_phosphate", U)
 ggp = cell.stock(cytosol, "geranylgeranyl_phosphate", U)
 reaction = PrenylHydrolysis(enzyme=active, fpp=fpp, ggpp=ggpp, fp=fp, ggp=ggp, pi=phosphate_c)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced NUDT18 supply at 1 U.")
-loss = degradation(active, 0.05 / T, source="Assume a 20 T active lifetime.")
+# Newly supplied NUDT18 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_nudt18
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as nudt18_location
+from runs.nuclear_inventory import cell as nudt18_inventory
+from runs.contributions.l09_turnover import Access as nudt18_access
+nudt18_unloaded = nudt18_inventory.stock(nudt18_location, "nudt18_unloaded", U)
+nudt18_retirement = 0.05 / T
+
+supply = synthesis(nudt18_unloaded, 0.05 * U / T, source="Assume balanced NUDT18 supply at 1 U.")
+loss = degradation(nudt18_unloaded, nudt18_retirement, source="Assume a 20 T active lifetime.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Compare zero turnover at matched IPP and FPP. Both products count
 # Pi delivered to competing GAPDH and mitochondrial import routes.
 start: dict[Stock, Quantity] = {active: 1 * U, fp: 0 * U, ggp: 0 * U}
+start[nudt18_unloaded] = 0 * U
+parts = (*parts,
+    nudt18_access(pool=nudt18_unloaded).named("bl_nudt18_unloaded_access"),
+    nudt18_access(pool=active).named("bl_nudt18_competent_access"),
+)

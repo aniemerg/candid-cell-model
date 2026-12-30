@@ -39,10 +39,23 @@ class DlkEncounter(Component):
 
 dlk = cell.stock(cytosol, "active_map3k12", U)
 bound = cell.stock(cytosol, "dlk_mkk7", U)
+# Newly supplied MAP3K12 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_map3k12
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as map3k12_location
+from runs.nuclear_inventory import cell as map3k12_inventory
+from runs.contributions.l09_turnover import Access as map3k12_access
+map3k12_unloaded = map3k12_inventory.stock(map3k12_location, "map3k12_unloaded", U)
+map3k12_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     DlkEncounter(kinase=dlk, substrate=resting, bound=bound, product=active, atp=atp_c, adp=adp_c),
     Access(pool=dlk).named("dlk_access"),
-    synthesis(dlk, 0 * U / T, source="Optional active DLK cohort."),
-    degradation(dlk, 0.1 / T, source="Match 10 T MLK3 lifetime."),
+    synthesis(map3k12_unloaded, 0 * U / T, source="Optional active DLK cohort."),
+    degradation(map3k12_unloaded, map3k12_retirement, source="Match 10 T MLK3 lifetime."),
 )
 start: dict[Stock, Quantity] = {dlk: 0 * U, bound: 0 * U}
+start[map3k12_unloaded] = 0 * U
+parts = (*parts,
+    map3k12_access(pool=map3k12_unloaded).named("bl_map3k12_unloaded_access"),
+)
