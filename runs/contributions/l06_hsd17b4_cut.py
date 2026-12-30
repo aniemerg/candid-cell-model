@@ -3,7 +3,7 @@ intermediate and ACAA1 supply. Count one hydratase and one
 dehydrogenase equivalent per full-length chain, including the held
 substrate. After processing count each released domain separately.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, reads_amount
+from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions import l01_hsd17b4 as dbp
 from runs.contributions.l06_tysnd1 import MatrixProcessing, active
 from runs.contributions.l09_turnover import Access

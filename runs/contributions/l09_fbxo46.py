@@ -7,6 +7,7 @@ through peptide output. Compare SCF and proteasome availability
 for FBXO17. No upstream kinase assignment or cell fate inference.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_btrc import PerRecognition
 from runs.contributions.l09_fbxo17 import core, ScfAssembly, donor, Delivery
 from runs.contributions.l09_turnover import Access, Process, free
@@ -41,3 +42,5 @@ parts: tuple[Component, ...] = (
     degradation(receptor, 0.1 / T, source="Borrow 10 T free lifetime from FBXO32."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(client))

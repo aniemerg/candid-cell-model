@@ -1,0 +1,27 @@
+#!/bin/sh
+# Run one combined mean-cell HeLa pulse in the caller's working directory.
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+if [ -n "${PYTHON:-}" ]; then
+    interpreter=$PYTHON
+elif [ -x "$root/.venv/bin/python" ]; then
+    interpreter=$root/.venv/bin/python
+elif [ -x "$root/../sc03/.venv/bin/python" ]; then
+    interpreter=$root/../sc03/.venv/bin/python
+else
+    interpreter=python3
+fi
+export PYTHONPATH="$root/src:$root${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONSAFEPATH=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+save=yes
+for arg do
+    case $arg in --output|--output=*|--help|-h|--list-targets) save=no ;; esac
+done
+if [ "$save" = yes ]; then
+    out=$(mktemp -d "${TMPDIR:-/tmp}/hela-unified.XXXXXXXX")
+    printf 'Saving the trajectory and stocks in %s\n' "$out"
+    set -- "$@" --output "$out"
+fi
+exec "$interpreter" -B -u -m runs.hela pulse --unified all --cells 250000 --q-nm 10 \
+    --holo-nm 312.5 --egf-ng-ml 10 --hours 16 --step 1 --stocks "$@"

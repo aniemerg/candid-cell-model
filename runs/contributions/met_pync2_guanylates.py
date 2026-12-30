@@ -51,7 +51,6 @@ class Exchange73619(Component):
     ctp_inner: Stock = reads_amount(U)
     gtp_outer: Stock = reads_amount(U)
     gtp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(1 / T, nonnegative=True)
@@ -101,7 +100,6 @@ class Exchange73623(Component):
     ctp_inner: Stock = reads_amount(U)
     gdp_outer: Stock = reads_amount(U)
     gdp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -151,7 +149,6 @@ class Exchange73627(Component):
     ctp_inner: Stock = reads_amount(U)
     gmp_outer: Stock = reads_amount(U)
     gmp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -203,7 +200,6 @@ parts: tuple[Component, ...] = (
         ctp_inner=ctp_inner,
         gtp_outer=gtp_outer,
         gtp_inner=gtp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73619,
         loaded_reverse=loaded_reverse_73619,
     ).named("met_exchange_73619"),
@@ -213,7 +209,6 @@ parts: tuple[Component, ...] = (
         ctp_inner=ctp_inner,
         gdp_outer=gdp_outer,
         gdp_inner=gdp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73623,
         loaded_reverse=loaded_reverse_73623,
     ).named("met_exchange_73623"),
@@ -223,7 +218,6 @@ parts: tuple[Component, ...] = (
         ctp_inner=ctp_inner,
         gmp_outer=gmp_outer,
         gmp_inner=gmp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73627,
         loaded_reverse=loaded_reverse_73627,
     ).named("met_exchange_73627"),

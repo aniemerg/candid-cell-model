@@ -6,6 +6,7 @@ methyl transfers per NADPH, grouped for electron accounting only.
 Bound B12 remains with its MTR. No oxidative incidence inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l07_kmt2a import sam, sah
 from runs.contributions.l10_mtr import active as holo
@@ -74,3 +75,5 @@ parts = (*parts,
     mtrr_access(pool=mtrr_unloaded).named("bl_mtrr_unloaded_access"),
     mtrr_access(pool=active).named("bl_mtrr_competent_access"),
 )
+
+parts = (*parts, *shared_draws(inactive))

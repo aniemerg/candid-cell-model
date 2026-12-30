@@ -29,6 +29,7 @@ empty by default.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_akap14 import RegulatoryTransit
 from runs.contributions.l01_hook2 import adaptor
 from runs.contributions.l01_ska2 import SkaPairing
@@ -87,3 +88,5 @@ parts: tuple[Component, ...] = (
     HeldClearance(held=held, partner=adaptor).named("l01_hook2_held_zc3h14_clearance"),
 )
 start: dict[Stock, Quantity] = {mobile: 0 * U, held: 0 * U}
+
+parts = (*parts, *shared_draws(held))

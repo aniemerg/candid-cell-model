@@ -47,7 +47,6 @@ class Exchange72843(Component):
     dephospho_coa_inner: Stock = reads_amount(U)
     adp_outer: Stock = reads_amount(U)
     adp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -97,7 +96,6 @@ class Exchange72855(Component):
     dadp_inner: Stock = reads_amount(U)
     adp_outer: Stock = reads_amount(U)
     adp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -148,7 +146,6 @@ parts: tuple[Component, ...] = (
         dephospho_coa_inner=dephospho_coa_inner,
         adp_outer=adp_outer,
         adp_inner=adp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_72843,
         loaded_reverse=loaded_reverse_72843,
     ).named("met_exchange_72843"),
@@ -158,7 +155,6 @@ parts: tuple[Component, ...] = (
         dadp_inner=dadp_inner,
         adp_outer=adp_outer,
         adp_inner=adp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_72855,
         loaded_reverse=loaded_reverse_72855,
     ).named("met_exchange_72855"),

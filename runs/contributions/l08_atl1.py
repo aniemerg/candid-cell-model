@@ -60,7 +60,6 @@ parts: tuple[Component, ...] = (
     # equivalents; this fusion and the one for the phosphorylated state both
     # draw on the apposed contacts, which l11b_atl1_hvr's tethering now forms.
     Access(pool=pairs).named("er_atl1_pair_access"),
-    Access(pool=contacts).named("er_apposed_contact_access"),
 )
 # Compare a defined 0.5 U contact pulse with no contacts. Two times the
 # sum of both extents is the incremental GTP use competing with reload.

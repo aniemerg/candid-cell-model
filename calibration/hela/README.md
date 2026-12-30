@@ -1,5 +1,7 @@
 # How well does this cell match HeLa?
 
+The scorecard below belongs to the preserved HeLa checkpoint. See the [unified run](unified/README.md) for the expanded model and its matched controls.
+
 **[Open the offline scorecard](scorecard/index.html)** · [Compare one shared cell across studies](scorecard/index.html#shared/singh_ratio) · [Run the cell](../../runs/hela/README.md) · [All errors](scorecard/scores.csv) · [Matched observations](scorecard/paired_points.csv)
 
 A single parameter set captures much of the response to changing glucose and oxygen. Its largest failures are informative. It cannot reproduce the reported late loss of low-glucose CCL-2 cells under constant counting efficiency. It also struggles to explain rapid early queuine incorporation and the later amounts in the medium with the same delivery law. Use the shared cell to expose these conflicts. Use study-specific runs to see which assumptions matter.

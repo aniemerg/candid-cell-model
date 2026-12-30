@@ -35,7 +35,7 @@ class UronateEpimerisation(Component):
         "references, as recalled and not re-read here: the human C5 "
         "epimerase converts glucuronate to iduronate within the "
         "growing heparan chain and acts before or with 2-O "
-        "sulfation. No rate is reported. Borrowed: the 1/(U T) per-"
+        "sulfation. No rate is reported. Borrowed: the 1/T per-"
         "enzyme Golgi turnover this cell uses for its chain-modifying "
         "transferases, as in l02_ext2 and l05_hs2st1, with a 1 U half "
         "point. Assumed: one residue per turn, the enzyme retained, "
@@ -44,7 +44,7 @@ class UronateEpimerisation(Component):
     enzyme: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    turnover = parameter(1 / (U * T), nonnegative=True)
+    turnover = parameter(1 / T, nonnegative=True)
     half = parameter(1 * U, within=(0.001, 1000))
     epimerise = cycle(rate=turnover * enzyme * substrate / (half + substrate),
                       per_cycle=[move(1, substrate, product)], publish_extent=True)

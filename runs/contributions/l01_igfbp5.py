@@ -5,6 +5,7 @@ in bound ALS. Index external stocks like l11_syt10. Supply ALS only
 for a compartment with circulating carrier access.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l11_syt10 import released
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -48,3 +49,5 @@ parts: tuple[Component, ...] = (
     IgfCarrier(ligand=released, carrier=carrier, als=als, binary=binary, ternary=ternary),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (carrier, als, binary, ternary)}
+
+parts = (*parts, *shared_draws(ternary))

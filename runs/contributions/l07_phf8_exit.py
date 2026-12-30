@@ -17,7 +17,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, param
 from runs.contributions import l07_phf8_k20 as p
 from runs.contributions.l01_gravin import pair, atp_c, adp_c
 from runs.contributions.l07_mis18 import renewal
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -41,7 +40,6 @@ single = cell.stock(nucleus, "phf8_one_pser_k4me3", U)
 released = cell.stock(nucleus, "phf8_ps33_ps84", U)
 start: dict[Stock, Quantity] = {single: 0 * U, released: 0 * U}
 parts: tuple[Component, ...] = (
-    RemodelerAccess(pool=p.bound).named("phf8_docked_access"),
     Phf8Eviction(kinase=pair, docked=p.bound, single=single, displaced=released,
                  tail=p.me3, donor=atp_c, spent=adp_c),
     p.K20Removal(bound=single, di=p.h4k20me1, mono=p.k20, keto=p.carbon.keto, oxygen=p.oxygen,

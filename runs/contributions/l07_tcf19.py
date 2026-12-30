@@ -68,7 +68,7 @@ factor, vacant, held, bound = (
     )
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, vacant, held, bound)}
-supply, = (p for p in liver.parts if isinstance(p, pt.Synthesis) and p.protein.key == liver.active.key)
+supply, = (p for p in liver.parts if isinstance(p, pt.Synthesis) and p.protein.key == liver.fbp1_assembly.chain.key)
 parts: tuple[Component, ...] = (
     HepaticReader(reader=factor, free=vacant, mark=me3, occupied=held),
     HepaticContact(reader=assembled, free=held, bound=bound),

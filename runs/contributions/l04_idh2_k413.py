@@ -11,7 +11,6 @@ modified pairs twice in chain totals and one CoA per acetyl lost.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions import l03_acat1 as writer, l03_idh2 as target
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation
@@ -35,7 +34,6 @@ class IdhAcetylation(Component):
 
 marked = cell.stock(matrix, "idh2_dimer_k413ac2", U)
 parts: tuple[Component, ...] = (
-    Access(pool=target.active).named("idh2_dimer_access"),
     IdhAcetylation(enzyme=writer.active, active=target.active, marked=marked,
                    donor=writer.acetyl_coa, free=writer.coa),
     degradation(marked, target.loss, source="Retire with acetyl marks at the same IDH2 dimer rate."),

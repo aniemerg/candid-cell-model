@@ -61,7 +61,6 @@ parts: tuple[Component, ...] = (
     export, lipid, protein, SulfateAccess(donor=paps),
     # One policy for Golgi PAP, now carried out by the SLC35B3 antiport
     # (l11_slc35b3) and hydrolysed in the lumen by IMPAD1 (l06_impad1).
-    SulfateAccess(donor=pap).named("golgi_pap_access"),
     *(synthesis(s, 0.02 * U / T, source="Assume balanced Golgi delivery at unit abundance.")
       for s in (gal3st1, tpst2)),
     *(degradation(s, 0.02 / T, source="Borrow l12_osbp SGMS1 lifetime of 50 T.")

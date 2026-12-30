@@ -1,8 +1,7 @@
-"""R-HSA-196929, FLAD1 makes FAD from FMN. This cell took riboflavin in
-and phosphorylated it to FMN (l08_riboflavin), and there the chain
-stopped: nothing consumed cytosolic FMN, while cytosolic FAD existed
-only as the thing SLC25A32 carries into the matrix (l03_slc25a32) with
-no source of its own. FLAD1 is the missing step between them.
+"""R-HSA-196929, FLAD1 makes FAD from the FMN formed by l08_riboflavin.
+
+This is the single cytosolic FLAD1 reaction. It supplies the FAD that
+SLC25A32 carries into the matrix in l03_slc25a32.
 
 Enzyme and molecular form: cytosolic FAD synthase transferring the
 adenylyl group of ATP onto FMN, releasing pyrophosphate. Reactome calls

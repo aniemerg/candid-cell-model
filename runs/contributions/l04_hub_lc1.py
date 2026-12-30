@@ -11,6 +11,7 @@ in each occupied form, one processed MAP1B per tethered form and
 one ribosome per engaged unit. Leave NF-M assembly unresolved.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import translation as tr
 from runs.contributions.l05_cap import CapPartner, product
 from runs.contributions.l07_gap43 import PlainInitiation
@@ -35,3 +36,5 @@ parts: tuple[Component, ...] = (
       for template, name in ((cargo, "hub_nefm_start"), (tethered, "lc1_hub_nefm_start"))),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(nefm))

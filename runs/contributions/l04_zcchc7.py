@@ -16,6 +16,7 @@ protected RRP6 per docked spacer, unavailable to NEXT. The adaptor
 and writer are assumed to exchange rapidly after tailing.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, external, flow, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l05_dtd1 as products, l05_processome as ss, l10_exchange as energy
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
@@ -78,3 +79,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     adaptor: 1 * U, papd5: 1 * U, rrp6: 1 * U, spacer: 0 * U, tagged: 0 * U, docked: 0 * U, cleared: 0 * U,
 }
+
+parts = (*parts, *shared_draws(tagged))

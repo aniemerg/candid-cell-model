@@ -1,5 +1,7 @@
 # A runnable HeLa cell in a culture well
 
+For the largest combination, run `./scripts/run-unified` from the repository root. See the [combined run and limitations](../../calibration/hela/unified/README.md). The commands below reproduce the earlier reference experiments.
+
 Use `--shared` to run the same parameter set used in the [cross-study comparison](../../calibration/hela/README.md). The model follows a representative living cell and its changing population. It connects tRNA modification, expression, enzyme assembly, carbon and energy use, growth and cell loss. The shared configuration has 223 state variables, with 36 named gene products and five background cohorts. Some variables are cumulative fluxes or diagnostic amounts.
 
 This is a reduced projection of SC03 at `4b6090449`. It runs independently of full catalogue assembly. The earlier SC03 checkout, SC01 regression scenario and author queue remain separate. It uses public HeLa data and is independent of the neighboring covert-human-cell project.

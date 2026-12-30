@@ -11,6 +11,7 @@ production after adding a dITP pulse. Each dITP yields dIMP and PPi.
 NT5C releases Pi which PNP can use to separate base and deoxyribose.
 """
 
+from runs.contributions.l09_turnover import shared_draws
 from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
@@ -110,3 +111,5 @@ start: dict[Stock, Quantity] = {active: 1 * U, itp: 0 * U, ditp: 0 * U, dimp: 0 
 start.update(expression_birth.start)
 parts = (*parts, *itpa_assembly.parts)
 start.update(itpa_assembly.start)
+
+parts = (*parts, *shared_draws(dimp))

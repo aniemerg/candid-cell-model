@@ -81,11 +81,6 @@ class ChargedStart(Component):
     exit_rate = parameter(1 / T, nonnegative=True)
     acceptance = parameter(1, within=(0, 1))
     direct = control(target=original, replace=original.baseline * (1 - fraction))
-    scan = cycle(
-        rate=original.baseline * fraction * ternary / (half + ternary),
-        per_cycle=[spend(1, free), spend(1, ternary), form(1, scanning)],
-        publish_extent=True,
-    )
     access = share(scanning, capacity=exit_rate * scanning, grant=proportional)
     reject = cycle(
         rate=exit_rate * (1 - acceptance) * scanning,
@@ -98,6 +93,24 @@ class ChargedStart(Component):
                    form(1, deacylated), form(1, phosphate)],
         publish_extent=True,
     )
+
+
+def charged_start(chain):
+    # The original baseline exists only in the direct control. Bind the
+    # scanning cohort to Translation.initiate's very same template, loading
+    # parameter and free pool, including changes to that parameter.
+    request = chain.loading * chain.message * chain.free
+
+    class Scan(ChargedStart):
+        scan = cycle(
+            rate=request * ChargedStart.fraction * ChargedStart.ternary
+            / (ChargedStart.half + ChargedStart.ternary),
+            per_cycle=[spend(1, ChargedStart.free), spend(1, ChargedStart.ternary),
+                       form(1, ChargedStart.scanning)],
+            publish_extent=True,
+        )
+
+    return Scan
 
 
 # Symbol, translation, transcript, leader nt, nt/s, additional seconds,
@@ -137,7 +150,7 @@ for gene, chain, transcript, leader, velocity, lag, success, portion, midpoint i
         continue
     name = gene.lower() + "_charged_start"
     pending = cell.stock(cytosol, name + "_scanning", U)
-    route = ChargedStart(
+    route = charged_start(chain)(
         original=chain.initiate, free=chain.free, engaged=chain.engaged,
         ternary=loaded, scanning=pending, used=spent, deacylated=modified,
         phosphate=phosphate_c, acceptance=success, half=midpoint * U,

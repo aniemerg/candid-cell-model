@@ -36,7 +36,7 @@ bound = cell.stock(nucleus, "noct_clock_bmal1", U)
 message = cell.stock(cytosol, "noct_induced_mrna", U)
 inactive = cell.stock(cytosol, "noct_inactive_mrna", U)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (vacant, bound, message, inactive)}
-supply, = (p for p in matrix.parts if isinstance(p, pt.Synthesis) and p.protein.key == matrix.enzyme.key)
+supply, = (p for p in matrix.parts if isinstance(p, pt.Synthesis) and p.protein.key == matrix.noct_unloaded.key)
 parts: tuple[Component, ...] = (
     NoctSite(free=clock_bmal1, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     NoctOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,

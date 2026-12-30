@@ -29,7 +29,6 @@ site = cell.stock(cytosol, "surface_stomatin_site", U)
 paired = cell.stock(cytosol, "surface_stomatin_glut1", U)
 parts: tuple[Component, ...] = (
     StomatinContact(first=site, second=carrier, pair=paired),
-    Access(pool=carrier).named("glut1_surface_access"),
     # The site pool is now spent by this contact and by the ASIC5 contact
     # of l08_asic5_stomatin, R-HSA-8863494, so the two draws need one
     # published split. Declared here with the stock; no import of that

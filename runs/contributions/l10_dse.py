@@ -1,10 +1,10 @@
 """Q9UL01. Epimerize Golgi chondroitin GlcA to IdoA, taking UST's sites.
 
 R-HSA-2022052. Chondroitin-glucuronate C5-epimerase, EC 5.1.3.19, is the
-step that makes a chondroitin chain a dermatan one. Nothing in this cell
-epimerized uronate: l01_chst7 and l05b_chst3 sulfate GalNAc at position
-6, l12_ust sulfates uronate at position 2, and l02_hs6st3 handles
-iduronate only in heparan sulfate.
+step that makes a chondroitin chain a dermatan one. This UST-qualified
+tracer cohort shares one Golgi DSE pool with the unsulfated sites
+feeding the CHST14 branch in l02_dse. Treat the initial site cohorts as
+distinct.
 
 Enzyme identity, measured. Maccarana, Olander, Malmstrom, Tiedemann,
 Aebersold, Lindahl, Li and Malmstrom 2006, J Biol Chem 281(17):11560-8,
@@ -45,13 +45,9 @@ modules stay coupled in both directions. Iduronate sites leave as a
 separate secreted dermatan cohort, kept apart from the chondroitin
 exits in l12_ust as this cell keeps 6-O and 4-O products apart.
 
-Not represented, and stated rather than hidden. In the cell the
-iduronate block is locked in by CHST14 4-O-sulfation of the neighboring
-GalNAc, which is why PMID 23704329 names that transferase with the
-epimerases; this cell has no CHST14, so commitment is modeled as the
-borrowed dispatch of an iduronate-bearing site out of the Golgi and no
-PAPS is debited for it. A CHST14 module should replace that dispatch
-with sulfation and take the debit. The processive, block-forming action
+This tracer uses independent dispatch as a commitment proxy. The
+separate unsulfated cohort in l02_dse resolves commitment through
+CHST14 and accounts for PAPS use. The processive, block-forming action
 reported in PMID 16505484 is not represented either: sites are counted
 singly, as in the sulfotransferase modules. Hepatocyte copies per cell
 (PMID 35579278) put DSE at 2.6e3 against 1.25e5 BGN and 3.61e4 DCN, two
@@ -61,12 +57,12 @@ only, not exercised.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.contributions.l02_dse import active
 from runs.contributions.l03_dystroglycan import golgi_stock
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l12_ust import eligible
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
 
 
 class UronateEpimerization(Component):
@@ -75,8 +71,8 @@ class UronateEpimerization(Component):
         "22-fold difference in epimerase activity, with the 0.5/T "
         "dispatch of l12_ust as the commitment rate, give 0.0318 and "
         "0.1045/(U T) for the two directions. Assume one accessible "
-        "site per event, retained enzyme, and no neighboring-residue "
-        "requirement, which the missing CHST14 step would supply."
+        "site per event, retained enzyme and commitment via dispatch "
+        "for this UST-qualified cohort."
     )
     enzyme: Stock = reads_amount(U)
     glucuronate: Stock = reads_amount(U)
@@ -97,7 +93,6 @@ class UronateEpimerization(Component):
                   publish_total=True)
 
 
-active = golgi_stock("active_dse")
 iduronate = golgi_stock("dermatan_idoa_sites")
 secreted = cell.stock(cytosol, "secreted_dermatan_idoa", U)
 route = UronateEpimerization(
@@ -108,10 +103,8 @@ parts: tuple[Component, ...] = (
     # Two demands draw on the iduronate pool this file owns, so it takes one
     # policy here. Glucuronate keeps the single policy in l12_ust.
     Access(pool=iduronate).named("l10_dse_iduronate_access"),
-    synthesis(active, 0.05 * U / T, source="Borrow the Golgi arrival at 1 U l12_ust assumes."),
-    degradation(active, 0.05 / T, source="Borrow the 0.05/T Golgi turnover used for UST."),
 )
 # The eligible site pulse in l12_ust is optional and starts empty, so this
 # runs when that pulse is supplied. Compare 2-O-sulfated chondroitin output
 # and PAPS use across DSE amounts at a matched pulse.
-start: dict[Stock, Quantity] = {active: 1 * U, iduronate: 0 * U, secreted: 0 * U}
+start: dict[Stock, Quantity] = {iduronate: 0 * U, secreted: 0 * U}

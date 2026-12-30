@@ -7,6 +7,7 @@ Compare trapped alpha and complex V supply at matched beta arrival.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l03_atp5f1b as head
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -102,3 +103,5 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+parts = (*parts, *shared_draws(supported))

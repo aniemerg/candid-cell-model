@@ -43,7 +43,6 @@ bound = cell.stock(cytosol, "ach_chrm2", U)
 parts: tuple[Component, ...] = (
     M2Exchange(ach=ligand, free=free, bound=bound, trimer=go.trimer, alpha=go.active,
                partner=go.partner, gtp=go.gtp, gdp=go.gdp),
-    Access(pool=go.trimer).named("go_trimer_access"),
     Access(pool=free).named("chrm2_access"),
     synthesis(free, 0 * U / T, source="Optional M2 pulse without replacement."),
     degradation(free, 0.05 / T, source="Borrow free Go 20 T lifetime. Protect occupied M2."),

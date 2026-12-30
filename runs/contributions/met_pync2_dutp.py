@@ -47,7 +47,6 @@ class Exchange73591(Component):
     ctp_inner: Stock = reads_amount(U)
     dutp_outer: Stock = reads_amount(U)
     dutp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -95,7 +94,6 @@ parts: tuple[Component, ...] = (
         ctp_inner=ctp_inner,
         dutp_outer=dutp_outer,
         dutp_inner=dutp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73591,
         loaded_reverse=loaded_reverse_73591,
     ).named("met_exchange_73591"),

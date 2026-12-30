@@ -8,6 +8,7 @@ Hepatocyte total 30700 copies (PMID 35579278) does not set the
 nuclear DDA1 pulse or accessible DDB1 fraction.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_cop1 import JunRecognition, client, tagged, nuclear_donor
 from runs.contributions.l09_crbn import Assembly, ddb1, cul4a
 from runs.contributions.l09_turnover import Access
@@ -41,3 +42,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow intact 10 T lifetime from l12_cdk10."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(dda1))

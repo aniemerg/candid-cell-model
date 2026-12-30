@@ -52,6 +52,7 @@ is unknown, not zero.
 Implemented and parse-checked only; not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l09_pam as pam
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l02_gcg import enzyme
@@ -141,3 +142,5 @@ parts: tuple[Component, ...] = (
 # Compare OXTR occupancy, external complex and the extended-to-amidated
 # ratio across precursor supply at fixed PC2 and PAM.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(precursor))

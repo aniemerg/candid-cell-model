@@ -5,8 +5,7 @@ variable NCoR. Both modified states retain one SUMO1. Only the repressed
 state holds NCoR. Follow a closed receptor and corepressor cohort before
 editing and renewal. The existing basal PDK4 flux is preserved.
 """
-from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, move, parameter, reads_amount, reads_flow
-from runs.contributions.l03_pdk4 import supply
+from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l09_arf import charged, free
 from runs.contributions.l09_pias4 import active as pias4
@@ -28,14 +27,12 @@ class PparaResponse(Component):
     marked: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    delivery: Flow = reads_flow(U / T)
     transfer = parameter(1 / (U * U * T), nonnegative=True)
     tag = cycle(rate=transfer * ligase * receptor * donor,
                 per_cycle=[move(1, receptor, marked), move(1, donor, spent)],
                 publish_extent=True)
-    _available = receptor + marked
-    induce = control(target=delivery, replace=delivery.baseline *
-                     (1 + _available / (1 * U + _available)))
+    # l07_pdk4_pparg combines unmasked PPARA and the PPARG message
+    # in one saturating control on the PERM1-dependent baseline.
 
 
 class PparaMask(NucleosomeContact):
@@ -47,7 +44,7 @@ marked = cell.stock(nucleus, "sumo1_ppara", U)
 ncor = cell.stock(nucleus, "available_ncor1", U)
 repressed = cell.stock(nucleus, "sumo1_ppara_ncor1", U)
 response = PparaResponse(ligase=pias4, receptor=receptor, marked=marked,
-                         donor=charged, spent=free, delivery=supply.produce)
+                         donor=charged, spent=free)
 mask = PparaMask(reader=ncor, free=marked, bound=repressed)
 parts: tuple[Component, ...] = (
     response, mask,

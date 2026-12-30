@@ -10,6 +10,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.destinations import filament
 from runs.contributions.l05_ggtase import membrane
 from runs.contributions.l10_cyclase import gdp, gtp
@@ -88,3 +89,5 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_arhgap18 = measured_lifetime("ARHGAP18", gap)
 parts = life_arhgap18.renew(parts)
 start.update(life_arhgap18.start)
+
+parts = (*parts, *shared_draws(gef))

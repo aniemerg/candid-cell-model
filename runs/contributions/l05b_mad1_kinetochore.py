@@ -38,7 +38,7 @@ transport, and one platform leaves the basket for each template formed,
 so the cohort is conserved across the move.
 
 Assumed. The rate. No measured figure for the relocation was found, so
-1/(U U T) at unit mitotic flag, unit platform and unit docked
+1/(U T) at unit mitotic flag, unit platform and unit docked
 kinetochore is borrowed from the house encounter scale used for the
 other mitotic contacts here, and the move is one-way: the return of
 MAD1 to the basket at mitotic exit is not modeled, and the template's
@@ -61,7 +61,7 @@ class KinetochoreRelocation(Component):
         "kinetochores, where it holds closed MAD2 and templates the "
         "checkpoint. Assumed: that the pore-basket MAD1:MAD2 cohort of "
         "l08_zc3hc1 is the source, which is the only MAD1:MAD2 platform "
-        "this cell holds before mitosis; a 1/(U U T) relocation at unit "
+        "this cell holds before mitosis; a 1/(U T) relocation at unit "
         "mitotic flag, platform and docked kinetochore, borrowed from the "
         "house mitotic contact scale; one template per platform moved; "
         "and no return at mitotic exit. The docked kinetochore is read, "
@@ -71,7 +71,7 @@ class KinetochoreRelocation(Component):
     basket: Stock = reads_amount(U)
     kinetochore: Stock = reads_amount(U)
     sites: Stock = reads_amount(U)
-    relocation = parameter(1 / (U * U * T), nonnegative=True)
+    relocation = parameter(1 / (U * T), nonnegative=True)
     move_platform = flow(
         source=basket, target=sites,
         rate=renewal.mitotic * relocation * basket * kinetochore,

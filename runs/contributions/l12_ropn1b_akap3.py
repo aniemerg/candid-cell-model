@@ -37,6 +37,7 @@ implied. Implemented and parse-checked only, not imported, compiled or
 exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_akap14 import cilium
 from runs.contributions.l01_akap3_ropn1l import HelixOccupancy, anchor
 from runs.nuclear_inventory import cell
@@ -99,3 +100,5 @@ parts: tuple[Component, ...] = (
 # Vary ROPN1B supply at fixed ROPN1L and compare akap3_prkar2a_dimer and
 # the surviving anchor. Each occupied state counts one AKAP3 and one guest.
 start: dict[Stock, Quantity] = {ropn1b: 1 * U, occupied: 0 * U}
+
+parts = (*parts, *shared_draws(ropn1b))

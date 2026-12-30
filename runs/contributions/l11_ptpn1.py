@@ -16,7 +16,7 @@ from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_nhe6 import protons
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
+from runs.protein_turnover import degradation
 
 
 class ReceptorReset(Component):
@@ -65,9 +65,10 @@ reset = cell.stock(cytosol, "internalized_dephosphorylated_insr", U)
 retained = cell.stock(cytosol, "endosomal_insulin_equivalents", U)
 route = ReceptorReset(enzyme=active, inhibited=inhibited, marked=internal, reset=reset, surface=receptor,
                       retained=retained, pi=phosphate_c, acid=protons)
-supply = synthesis(active, 0 * U / T, source="Optional ER phosphatase pulse.")
 loss = degradation(active, 0.1 / T, source="Borrow PTPRF assumed 10 T lifetime.")
+# l04_ptpn1_mecp2 supplies this pool through translation.
+# Set the starting amount for an optional pulse in the receptor comparison.
 # l02_ptpn1_bcar1 docks the same phosphatase on p130Cas.
-parts: tuple[Component, ...] = (route, supply, loss,
+parts: tuple[Component, ...] = (route, loss,
                                Access(pool=active).named("er_active_ptpn1_access"))
 start: dict[Stock, Quantity] = {active: 0 * U, inhibited: 0 * U, reset: 0 * U, retained: 0 * U}

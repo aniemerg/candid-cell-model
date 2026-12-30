@@ -20,21 +20,17 @@ absent by default, so nothing moves until it is supplied.
 The aldehyde dehydrogenase step is lumped here, as Reactome does, so no
 intermediate is counted and the NAD it would spend is not debited. The acid
 is the same metabolite that COMT would make from the DOPAC of
-l09_maoa_dopamine; that other route into it is not built here, so this pool
-counts only what passes through 3-methoxytyramine. Implemented, not
-exercised.
+l05_dopac. Both routes feed its one homovanillate stock. The common
+oxygen-dependent reoxidation is installed once by l10_maoa.
 """
-from cellmodel import Component, Quantity, Stock, U
-from runs.contributions.l02_csad import oxygen
-from runs.contributions.l05_catalase import cytosolic as peroxide
+from cellmodel import Component, Quantity, Stock
 from runs.contributions.l07_comt import product as methoxytyramine
-from runs.contributions.l10_maoa import MonoamineTurnover, reduced, resting
+from runs.contributions.l10_maoa import SubstrateOxidation, reduced, resting
 from runs.contributions.l12_upb1 import ammonium
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.contributions.l05_dopac import hva as acid
 
 
-class MethoxyamineTurnover(MonoamineTurnover):
+class MethoxyamineTurnover(SubstrateOxidation):
     source = (
         "R-HSA-379395 with PMIDs 8515683 and 4398930 for the reaction. Reuse "
         "the l10_maoa half reactions and their assumed 1/(U T) oxidation and "
@@ -44,15 +40,13 @@ class MethoxyamineTurnover(MonoamineTurnover):
     )
 
 
-acid = cell.stock(cytosol, "homovanillate", U)
 # MAOA in both flavin states, oxygen, the peroxide sink, the ammonium pool
 # and the 3-methoxytyramine all keep their declarations, starting amounts
 # and policies with their owners.
 parts: tuple[Component, ...] = (
     MethoxyamineTurnover(resting=resting, reduced=reduced, amine=methoxytyramine, aldehyde=acid,
-                         nitrogen=ammonium, oxygen=oxygen,
-                         peroxide=peroxide).named("l09_maoa_3mt_turnover"),
+                         nitrogen=ammonium).named("l09_maoa_3mt_turnover"),
 )
 # One methylated amine per acid, with its nitrogen in the ammonium pool and
 # one peroxide per reoxidation of the flavin.
-start: dict[Stock, Quantity] = {acid: 0 * U}
+start: dict[Stock, Quantity] = {}

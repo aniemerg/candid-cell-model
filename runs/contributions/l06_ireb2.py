@@ -4,6 +4,7 @@ Count bound plus free cyclin before APC tagging, both IRP2 states and
 one phosphate per modified protein.
 """
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, cycle, form, move, parameter, proportional, reads_amount, reads_flow, share, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_iron import parts as iron_parts
 from runs.contributions.l09_fzr1 import cyclin
 from runs.contributions.l09_turnover import Access
@@ -82,3 +83,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (cdk, pair, cdc14a, free, marked, protector, protected)}
+
+parts = (*parts, *shared_draws(protector))

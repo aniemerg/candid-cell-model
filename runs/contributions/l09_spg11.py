@@ -53,7 +53,6 @@ parts: tuple[Component, ...] = (
     # and the MTMR2:MTMR12 heterodimer of l11b_mtmr2_mtmr12 all clear this
     # patch pool. It carried no allocation policy for those simultaneous
     # draws; the owner holds the one ceiling for it.
-    Access(pool=patch).named("late_endosomal_pi3p_patch_access"),
 )
 # Compare an added patch cohort at equal spent lysosomes using reform.return_slots.total.
 start: dict[Stock, Quantity] = {patch: 0 * U, held: 0 * U}

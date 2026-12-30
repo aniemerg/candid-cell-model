@@ -1,7 +1,8 @@
 """One illustrative nuclear inventory from PRC2 assembly to Pol II recycling.
 
 Run with python -m runs.shared_cell. U and T are arbitrary units.
-Use --sc01 for the original example or --kdm6a for a protein turnover comparison. Sources are given with each component.
+Use --sc01 for the original example, --short for the entire installed inventory
+or --kdm6a for a protein turnover comparison. Sources are given with each component.
 Coexistence, shared material, stoichiometry, allocation and rates are assumptions.
 No measurements, cell type, genomic locations or expression outcomes are implied.
 """
@@ -112,14 +113,18 @@ def _combined(*, resolve_prc2: bool = False) -> Run:
             initial[stock.key] = amount
     if set(keys) != initial.keys():
         raise ValueError(f"Inventory and starting amounts differ: {set(keys) ^ initial.keys()}")
-    return run(combined, label="Shared nucleus", start=initial, until=4 * T)
+    # The inventory has competing cycles requiring several scarce substrates,
+    # e.g. the PRPS1 kinase requests both ATP and an unmodified chain. Assume
+    # concurrent reservations with no redistribution. Each cycle runs at its
+    # smallest award and spends all substrates in that common stoichiometry.
+    return run(combined, label="Shared nucleus", start=initial, until=4 * T).with_independent_grants()
 
 
 # The adaptive probe can report spurious overdrafts at time zero when
 # successive empty RNA and protein pools begin to fill. Approximate only
 # this expanded scenario with rates held at each 0.01 T step's left edge.
 # Values depend on step size. This is a numerical choice, not a cell delay.
-# Built on first use, so the small examples run while the whole cell does not assemble.
+# Build on first use so the small examples can still run independently.
 @cache
 def _expanded() -> Run:
     return _combined().solved_by(left_edge(0.01 * T))
@@ -204,7 +209,19 @@ def main() -> None:
     view = parser.add_mutually_exclusive_group()
     view.add_argument("--sc01", action="store_true", help="print the original two-writer comparison")
     view.add_argument("--kdm6a", action="store_true", help="compare loss of synthesis and catalysis")
+    view.add_argument("--short", action="store_true", help="evolve all installed donors in illustrative U and T")
+    parser.add_argument("--steps", type=int, default=5, help="number of 0.01 T intervals with --short")
+    parser.add_argument("--resolve-prc2", action="store_true", help="open the optional PRC2 reactions with --short")
+    parser.add_argument("--inventory", help="optional destination for --short inventory tables")
     args = parser.parse_args()
+    if args.short:
+        if args.steps <= 0:
+            parser.error("--steps must be positive")
+        from runs.inventory_run import exercise
+        exercise(_combined, args.steps, args.resolve_prc2, args.inventory)
+        return
+    if args.inventory or args.resolve_prc2 or args.steps != 5:
+        parser.error("--inventory, --resolve-prc2 and --steps require --short")
     if args.sc01:
         sc01()
         return

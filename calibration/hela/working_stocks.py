@@ -96,7 +96,10 @@ def setup(tag):
 
 def simulate(tag, rtol=2e-7):
     c = setup(tag)
-    if set(c.program.genes) != set(NAMES):
+    # Promoted cohorts still draw from the same template and protein
+    # totals. The assay always scores exactly its original support.
+    extra = c.config.unified.extras() if c.config.unified else ()
+    if set(c.program.genes) != set(NAMES).union(g for g, _ in extra):
         raise ValueError("Update explicit assay support")
     rows = c.integrate([0.0, 1.0, 6.0, 12.0, 24.0], Condition(), rtol=rtol).rows()
     r = rows[-1]

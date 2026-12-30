@@ -50,7 +50,6 @@ parts: tuple[Component, ...] = (
     Access(pool=scaffold).named("fcho1_paralog_access"),
     # Pit binding, nuclear return and the REPS2 EH domain in
     # l01_reps2_eps15l1 all draw this mobile pool.
-    Access(pool=mobile).named("mobile_eps15l1_access"),
     Access(pool=site).named("fcho1_eps15l1_access"),
     Access(pool=primed).named("eps15l1_ap2_access"),
     EarlyPit(scaffold=scaffold, mobile=mobile, bound=site).named("eps15l1_pit"),

@@ -73,6 +73,7 @@ original fusion instance and the one for the phosphorylated state).
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_atl1 import AtlastinFusion, contacts, fused, pairs
 from runs.contributions.l10_cyclase import gdp, gtp
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -152,3 +153,5 @@ parts: tuple[Component, ...] = (
                 "the cohort and this state is only ever reached from it."),
 )
 start: dict[Stock, Quantity] = {phospho: 0 * U}
+
+parts = (*parts, *shared_draws(phospho))

@@ -43,6 +43,7 @@ Implemented and not executed in this run.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_perk import active
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -103,3 +104,5 @@ parts: tuple[Component, ...] = (
 # PTP1B route of l03_perk_reset. Bound kinase counts toward the PERK
 # balance. Not run here.
 start: dict[Stock, Quantity] = {inhibitor: 1 * U, bound: 0 * U}
+
+parts = (*parts, *shared_draws(inhibitor, bound))

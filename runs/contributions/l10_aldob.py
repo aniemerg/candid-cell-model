@@ -7,6 +7,7 @@ via l10_aldob_return and reversible tagatose 1-P cleavage here. ALDOA coexpressi
 illustrative. l10_fbp2 supplies the shared bisphosphate allocation.
 """
 
+from runs.contributions.l09_turnover import shared_draws
 from runs.oligomerization import homomer
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
@@ -87,3 +88,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {active: 1 * U, f1p: 0 * U, tag1p: 0 * U, glyceraldehyde: 0 * U}
 parts = (*parts, *aldob_assembly.parts)
 start.update(aldob_assembly.start)
+
+parts = (*parts, *shared_draws(f1p))

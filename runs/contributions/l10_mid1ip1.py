@@ -48,6 +48,7 @@ regulator meet there. Implemented and parsed only, not exercised.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -93,3 +94,5 @@ parts: tuple[Component, ...] = (
 # Vary THRSP at fixed MIG12 and compare ACC1 extent in l05_acaca and the
 # malonyl-CoA that FASN and the elongases then spend.
 start: dict[Stock, Quantity] = {mig12: 0 * U, spot14: 0 * U, pair: 0 * U}
+
+parts = (*parts, *shared_draws(mig12, spot14))

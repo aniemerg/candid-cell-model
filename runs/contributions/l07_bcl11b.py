@@ -15,7 +15,6 @@ totals for new EGFR messages and reuse the existing RNA decay route.
 from cellmodel import Component, Quantity, Stock, U
 from runs import accessibility as ac
 from runs.contributions import l04_nkx28, l07_zgpat as zip_target, transcription as tx
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
 
 
@@ -38,5 +37,5 @@ output = ProtectedOutput(
     available=bound, message=zip_target.message,
 )
 parts: tuple[Component, ...] = (
-    RemodelerAccess(pool=zip_target.available).named("egfr_promoter_access"), binding, output,
+ binding, output,
 )

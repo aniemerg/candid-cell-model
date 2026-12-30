@@ -59,7 +59,6 @@ u1, u2, first, second, tail1, tail2 = (
 miss1 = cell.stock(nucleus, "u1_readthrough", U)
 miss2 = cell.stock(nucleus, "u2_readthrough", U)
 parts: tuple[Component, ...] = (
-    Access(pool=shoulder).named("ints5_shoulder_access"),
     Access(pool=u1).named("extended_u1_access"),
     Access(pool=u2).named("extended_u2_access"),
     Access(pool=assembly.active).named("integrator_sn_access"),

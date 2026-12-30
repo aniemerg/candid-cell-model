@@ -24,8 +24,7 @@ Implemented and parse-checked only. Not exercised in a run.
 from cellmodel import Component, Flow, Quantity, Stock, T, U, control, external, flow, parameter, reads_amount, reads_flow
 from runs.contributions import l02_dnajb1 as dj, translation as tr
 from runs.contributions.l09_turnover import Access
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell, nucleus
+from runs.contributions.l07_dnajb1 import vacant as locus, message, inactive
 from runs.protein_turnover import Synthesis
 
 
@@ -68,20 +67,17 @@ class HelperInduction(Component):
     induce = control(target=supply, replace=supply.baseline * (1 + message / (half + message)))
 
 
-# Owned here: the DNAJB1 locus and its induced message. The HSF1 trimer
-# keeps its owner (l02_dnajb1), which also keeps the DNAJB1 dimer with
-# its supply and its shared draw.
-locus = cell.stock(nucleus, "accessible_dnajb1", U)
-message, inactive = (
-    cell.stock(cytosol, "dnajb1_" + key, U) for key in ("induced_mrna", "inactive_mrna")
-)
+# Alternative to l07_dnajb1’s explicit occupancy of the same HSE.
+# For a rapid-equilibrium comparison substitute this tuple for those
+# parts before composition. Retain its stocks, including the vacant
+# promoter, and its original start. Do not drive the dimer twice.
 supply, = (p for p in dj.parts
            if isinstance(p, Synthesis) and p.protein.key == dj.helper.key)
-parts: tuple[Component, ...] = (
+rapid_equilibrium = (
     HseOutput(locus=locus, active=dj.trimer, message=message).named("l06_hsf1_dnajb1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l06_dnajb1_message_loss"),
     HelperInduction(supply=supply.produce, message=message).named("l06_dnajb1_supply_induction"),
     Access(pool=message).named("l06_dnajb1_message_access"),
 )
-# Offer 0.001 U accessible loci, as for the other elements of this cell.
-start: dict[Stock, Quantity] = {locus: 0.001 * U, message: 0 * U, inactive: 0 * U}
+parts: tuple[Component, ...] = ()
+start: dict[Stock, Quantity] = {}

@@ -15,10 +15,8 @@ from runs.nuclear_inventory import cell
 class EmbryonicGlobinAccess(Component):
     source = "Assume proportional allocation with a common 2/T availability ceiling."
     chain: Stock = reads_amount(U)
-    cofactor: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
     chains = share(chain, capacity=ceiling * chain, grant=proportional)
-    hemes = share(cofactor, capacity=ceiling * cofactor, grant=proportional)
 
 
 class PortlandAssembly(Component):
@@ -43,7 +41,7 @@ gamma = cell.stock(cytosol, "free_hbg1", U)
 dimer = cell.stock(cytosol, "portland1_hbg1_dimer", U)
 tetramer = cell.stock(cytosol, "portland1_hbg1_tetramer", U)
 supply = tr.Translation(message=message, free=tr.free, engaged=engaged, product=gamma).named("translate_hbg1")
-access = EmbryonicGlobinAccess(chain=g.zeta, cofactor=g.heme)
+access = EmbryonicGlobinAccess(chain=g.zeta)  # l03_gower shares the heme.
 pairing = g.GlobinPair(zeta=g.zeta, partner=gamma, heme=g.heme, dimer=dimer).named("portland1_pair")
 assembly = PortlandAssembly(pair=dimer, complete=tetramer)
 parts: tuple[Component, ...] = (supply, access, pairing, assembly)

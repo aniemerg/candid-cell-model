@@ -28,6 +28,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional,
     reads_amount, share, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l04_dcp2 as decay, l04_smg1 as nmd, l10_smg7 as branch
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -99,3 +100,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, upstream: 0 * U, docked: 0 * U}
 start.update(expression_birth.start)
+
+parts = (*parts, *shared_draws(upstream))

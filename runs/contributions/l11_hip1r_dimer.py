@@ -51,6 +51,7 @@ side of the coiled coil; the dimer is the only recruitment-competent form,
 which is what both users already assume by counting one HIP1R per unit.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_hip1r_clta import mobile
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -91,3 +92,5 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_hip1r = measured_lifetime("HIP1R", chain)
 parts = life_hip1r.renew(parts)
 start.update(life_hip1r.start)
+
+parts = (*parts, *shared_draws(chain))

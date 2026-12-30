@@ -9,6 +9,7 @@ Compare AAK1 access to those same pits. An enzyme pulse represents
 preoccupied pits, each returning a competent site upon release.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import destinations, l01_arp
 from runs.contributions.l01_snx9 import PitRecruitment, PitBranchRecruitment, snx9, wasl
 from runs.contributions.l05_orp6 import pm_pi4p
@@ -87,3 +88,5 @@ parts: tuple[Component, ...] = (
                          free=l01_arp.free, bound=l01_arp.bound).named("pi34p2_branch_recruitment"),
 )
 start: dict[Stock, Quantity] = {mobile: 0 * U, enzyme: 0 * U, docked: 0 * U, active: 0 * U}
+
+parts = (*parts, *shared_draws(enzyme))

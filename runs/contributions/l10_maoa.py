@@ -19,7 +19,9 @@ from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
 
 
-class MonoamineTurnover(Component):
+class SubstrateOxidation(Component):
+    """One substrate-specific half-reaction drawing from the shared holoenzyme."""
+
     source = (
         "Two effective half reactions. Assume oxidation per unit enzyme "
         "in 1 T at unit donor and twice as fast reoxidation at unit O2. "
@@ -30,21 +32,27 @@ class MonoamineTurnover(Component):
     amine: Stock = reads_amount(U)
     aldehyde: Stock = reads_amount(U)
     nitrogen: Stock = reads_amount(U)
-    oxygen: Stock = reads_amount(U)
-    peroxide: Stock = reads_amount(U)
     reduction = parameter(1 / (U * T), nonnegative=True)
-    recovery = parameter(2 / (U * T), nonnegative=True)
-    limit = parameter(3 / T, nonnegative=True)
-    access = share(resting, capacity=limit * resting, grant=proportional)
     deaminate = cycle(
         rate=reduction * resting * amine,
         per_cycle=[spend(1, resting), spend(1, amine), form(1, reduced),
                    form(1, aldehyde), form(1, nitrogen)],
         publish_extent=True,
     )
+
+
+class MonoamineTurnover(SubstrateOxidation):
+    """One policy and one oxygen-dependent recovery per distinct oxidase."""
+
+    source = SubstrateOxidation.source
+    oxygen: Stock = reads_amount(U)
+    peroxide: Stock = reads_amount(U)
+    recovery = parameter(2 / (U * T), nonnegative=True)
+    limit = parameter(3 / T, nonnegative=True)
+    access = share(SubstrateOxidation.resting, capacity=limit * SubstrateOxidation.resting, grant=proportional)
     reoxidize = cycle(
-        rate=recovery * reduced * oxygen,
-        per_cycle=[spend(1, reduced), spend(1, oxygen), form(1, resting), form(1, peroxide)],
+        rate=recovery * SubstrateOxidation.reduced * oxygen,
+        per_cycle=[spend(1, SubstrateOxidation.reduced), spend(1, oxygen), form(1, SubstrateOxidation.resting), form(1, peroxide)],
         publish_extent=True,
     )
 

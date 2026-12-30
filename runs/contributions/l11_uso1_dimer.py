@@ -53,6 +53,7 @@ the only competent form, which is what the three uses above already assume
 by counting dimers.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_uso1 import tether
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -89,3 +90,5 @@ parts: tuple[Component, ...] = (
                        "following the orphan-subunit convention of l11_cdc50b."),
 )
 start: dict[Stock, Quantity] = {monomer: 0 * U}
+
+parts = (*parts, *shared_draws(monomer))

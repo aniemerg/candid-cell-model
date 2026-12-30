@@ -57,7 +57,7 @@ parts: tuple[Component, ...] = (
                          product=igf.marked, spent=first.udp),
     *(Access(pool=stock).named("selenof_access_" + label) for label, stock in (
         ("free", helper), ("uggt1_pair", one), ("uggt2", second.enzyme),
-        ("receptor", igf.chain), ("client", second.client),
+        ("receptor", igf.chain),
     )),
     synthesis(helper, 0 * U/T, source="Optional mature SELENOF supply."),
     degradation(helper, 0.2/T, source="Borrow free UGGT lifetime 5 T."),

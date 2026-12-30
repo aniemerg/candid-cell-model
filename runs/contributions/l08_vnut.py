@@ -10,6 +10,7 @@ per open or inactive P2X3. Include delivered membrane in vesicle
 balance. Separate SNARE recovery ATP costs from transported ATP.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_cardiac import calcium
 from runs.contributions.l06_p2rx1 import atp
 from runs.contributions.l06_slc6a14 import chloride_in
@@ -62,3 +63,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Borrow VGLUT1 10 T site lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, empty, loaded, primed, delivered)}
+
+parts = (*parts, *shared_draws(active, empty))

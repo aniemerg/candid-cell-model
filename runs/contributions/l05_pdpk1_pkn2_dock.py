@@ -82,7 +82,7 @@ class HydrophobicDocking(Component):
         "phosphorylation. No affinity is reported. Assume one PDK1 per "
         "PKN2 with the cell's standard 1/(U T) encounter and 2 T "
         "residence. Transfer from the docked pair borrows the "
-        "1/(U U T) coefficient of the lumped l10_pkn2_akt marking, "
+        "1/(U T) on docked kinase and ATP (one fewer free reactant), "
         "taken here on the pair and ATP, and releases the kinase."
     )
     upstream: Stock = reads_amount(U)
@@ -93,7 +93,7 @@ class HydrophobicDocking(Component):
     adp: Stock = reads_amount(U)
     association = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
-    activity = parameter(1 / (U * U * T), nonnegative=True)
+    activity = parameter(1 / (U * T), nonnegative=True)
     dock = cycle(rate=association * upstream * resting,
                  per_cycle=[spend(1, upstream), spend(1, resting), form(1, docked)],
                  publish_extent=True)

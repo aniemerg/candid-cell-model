@@ -9,7 +9,6 @@ T so serial delays and repeated use of the limited sites are observable.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -87,8 +86,7 @@ fusion = GolgiFusion(held=held, sites=cog, delivered=delivered, ready=ready, cis
 reuse = SnareReuse(nsf=nsf, cis=cis, ready=ready, atp=atp_c, adp=adp_c)
 # Retrograde capture, golgin bridges and l11_copi_cis_tether all draw on free sites.
 # Retrograde fusion, reservations and tethered anterograde carriers all draw on ready sets.
-parts: tuple[Component, ...] = (capture, fusion, reuse, Access(pool=cog).named("free_cog_sites_access"),
-                                Access(pool=ready).named("golgi_ready_snare_sets_access"))
+parts: tuple[Component, ...] = (capture, fusion, reuse)
 start: dict[Stock, Quantity] = {
     mobile: 1 * U, cog: 0.5 * U, held: 0 * U, delivered: 0 * U,
     ready: 0.25 * U, cis: 0 * U, nsf: 1 * U,

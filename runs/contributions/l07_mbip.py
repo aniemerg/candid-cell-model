@@ -30,6 +30,5 @@ parts: tuple[Component, ...] = (
     AtacContact(scaffold=mbip, partner=wdr5, assembled=pair).named("mbip_wdr5_capture"),
     AtacContact(scaffold=rest, partner=pair, assembled=partners).named("mbip_atac_capture"),
     RemodelerAccess(pool=pair).named("mbip_wdr5_access"),
-    RemodelerAccess(pool=partners).named("atac_complement_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

@@ -31,7 +31,6 @@ free, anchored, held = (cell.stock(cytosol, label, U) for label in (
     "er_inserted_reep1", "reep1_microtubule", "reep1_microtubule_atl1_pair",
 ))
 parts: tuple[Component, ...] = (
-    Access(pool=pairs).named("atl1_pair_access"),
     Access(pool=anchored).named("reep1_track_access"),
     TubularContact(receptor=free, sites=polymer, occupied=anchored).named("reep1_track"),
     TubularContact(receptor=anchored, sites=pairs, occupied=held).named("reep1_atl1"),

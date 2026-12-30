@@ -52,7 +52,7 @@ parts: tuple[Component, ...] = (
       for g, size in ((m6, "m6"), (m5, "m5"))
       for s, b, label in ((os9, on_os9, "os9"), (xtp3b, on_xtp3b, "xtp3b"))),
     *(GlycanAccess(client=g).named(f"{name}_availability")
-      for g, name in ((m6, "m6"), (m5, "m5"), (os9, "os9"), (xtp3b, "xtp3b"))),
+      for g, name in ((m6, "m6"), (m5, "m5"))),
     *(synthesis(e, 0.05 * U / T, source="Assume half the total 1 U activity per isoform.")
       for e in (one, three)),
     *(degradation(e, 0.1 / T, source="Assume 10 T lifetime as for EDEM2.") for e in (one, three)),

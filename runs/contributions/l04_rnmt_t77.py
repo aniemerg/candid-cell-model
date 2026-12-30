@@ -47,7 +47,6 @@ class MitoticCapping(Component):
 pair = cell.stock(nucleus, "mitotic_ccnb1_cdk1", U)
 marked = cell.stock(nucleus, "rnmt_pt77_ram", U)
 parts: tuple[Component, ...] = (
-    Access(pool=mitotic.pair).named("mitotic_cdk1_pair_access"),
     Access(pool=cap.active).named("rnmt_ram_access"),
     MitoticCapping(pair=mitotic.pair, nuclear=pair, basal=cap.active, marked=marked,
                    precursor=cap.precursor, product=cap.cap0, donor=cap.sam, spent=cap.sah,

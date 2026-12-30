@@ -73,6 +73,7 @@ since RAB10 and RAB8A have no engaged state in this cell; no dephosphorylation
 of the marked pair over the pulse.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_trarg1 import internal
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -164,3 +165,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (receptor, gap, pair, marked)}
+
+parts = (*parts, *shared_draws(receptor, gap))

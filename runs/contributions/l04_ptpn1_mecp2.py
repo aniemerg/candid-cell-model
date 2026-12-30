@@ -14,8 +14,8 @@ Reused stocks, no new protein. Free nuclear MeCP2 is the pool of
 l07_mecp2, which the methylated BDNF promoter, the background
 methylated CpGs, the SIN3A and NCoR docks and the phospho forms all
 draw on, with its one policy there. The product is the ER-anchored
-active PTP1B of l11_ptpn1, whose supply was an optional pulse: this
-gene becomes its source. That phosphatase already resets
+active PTP1B of l11_ptpn1. Translation supplies that pool, which can
+still start with an optional pulse. That phosphatase already resets
 insulin-receptor tails, the p62Dok cohort that feeds the NRAS reset
 of l02_dok1_ptpn1, growth hormone receptor pTyr487 in l05_ghr_reset
 and MUNC18c pTyr521 in l05_stxbp3.
@@ -87,7 +87,7 @@ message, inactive, engaged = cytosolic_states = tuple(cell.stock(cytosol, key, U
     "ptpn1_mrna", "ptpn1_inactive_mrna", "ptpn1_ribosomes",
 ))
 # Free MeCP2 keeps its one policy in l07_mecp2 and the active
-# phosphatase its own in l11_ins_ptpn1; this module only adds to that
+# phosphatase its own in l11_ptpn1; this module only adds to that
 # pool. Every stock declared here is drawn by one component.
 parts: tuple[Component, ...] = (
     PtpnSilencing(free=mecp2, vacant=vacant, bound=silenced, opened=ac.opened,
@@ -95,8 +95,7 @@ parts: tuple[Component, ...] = (
     PtpnOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                available=vacant, message=message).named("l04_ptpn1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l04_ptpn1_message_decay"),
-    # Translation is the one source of the ER-anchored active phosphatase
-    # beyond the optional pulse of l11_ptpn1. Tail-anchored insertion is absorbed.
+    # Translation supplies the ER-anchored phosphatase and absorbs insertion.
     tr.Translation(message=message, free=tr.free, engaged=engaged,
                    product=active).named("l04_translate_ptpn1"),
 )

@@ -26,6 +26,7 @@ shared filament. Optional cohort, empty by default.
 Implemented and parse-checked only. Not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.destinations import filament
 from runs.contributions.l01_daam1 import DaamGrowth
 from runs.contributions.l01_pfn2 import bound as cargo, free as profilin
@@ -88,3 +89,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(loaded))

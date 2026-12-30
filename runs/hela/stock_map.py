@@ -72,7 +72,7 @@ ldhb4 = inventory.stock(cytosol, "active_ldh_b4", U)
 PKM2_FRACTION = 0.984
 
 
-def amounts(cell, state):
+def amounts(cell, state, *, time=0., inputs=None):
     """Return amounts on the exact Stock objects imported by SC03 users."""
     phase, _, energy, z = cell.snapshot(state)
     template, busy, protein = phase
@@ -81,6 +81,11 @@ def amounts(cell, state):
     fmol = 1000.0 / c.cytosol_pl
     pmol = 1.0 / c.pmol_per_well(1.0, state[POS["population"]] * cell.well.initial_cells)
     totals = protein * cell.protein_u
+    link = cell.coupling
+    if link is not None:
+        totals = link.competent(state, totals)
+    combined = link is not None and link.has_signal
+    nad_change = link.nad_adjust(state) if combined else 0.
     tgt = state[POS["tgt_u"]]
     first, second = cell.qtrt_chains(totals, tgt, cell.immature_qtrt1(state))
     a4 = state[POS["ldha_a4_u"]]
@@ -145,7 +150,10 @@ def amounts(cell, state):
         # of the rapidly interconverting upstream hexose phosphate pool.
         g6_share = 0.0814857 / (0.0814857 + 0.0715606)
         _, mixed, b4 = complexes(totals[I["LDHA"]], totals[I["LDHB"]], a4, cell.a4_eligible)
-        _, _, carrier1, carrier4 = cell.met.mct(0.0, 0.0, 0.0, 0.0, totals * scale)
+        transport = totals * scale
+        if combined:
+            transport[I["BSG"]] *= 1 - link.ca.p.bsg_pmca_fraction
+        _, _, carrier1, carrier4 = cell.met.mct(0.0, 0.0, 0.0, 0.0, transport)
         cellular.update(
             {
                 hk.g6p: g6_share * v[0] * fmol,
@@ -158,7 +166,7 @@ def amounts(cell, state):
                 ldhb4: b4,
                 ld.lactate: v[2] * fmol,
                 ld.nadh: v[3] * fmol / params.redox_buffer,
-                ld.nad: (cell.met.total_nad - v[3]) * fmol / params.redox_buffer,
+                ld.nad: (cell.met.total_nad + nad_change - v[3]) * fmol / params.redox_buffer,
                 gap.gapdh: totals[I["GAPDH"]],
                 gap.pgk1: totals[I["PGK1"]],
                 mct1.active: carrier1 / scale,
@@ -240,4 +248,59 @@ def amounts(cell, state):
             cellular[n.SPENT[j]] = z[27 + j]
     cellular[q.g34] = cellular[n.his_g] + cellular[n.asn_g]
     cellular[q.q34] = cellular[n.his_q] + cellular[n.asn_q]
+    if combined:
+        from runs import nucleotide_pools as bases
+        from runs.contributions import (
+            l01_rab15 as rab, l01_tfr2 as receptor, l03_gale as gale,
+            l06_nars1 as nars, l10_asns as asns, l12_lztfl1_tfrc as tether,
+            l10_nak as ions,
+            l11_steap3 as reduction,
+        )
+        from . import galactose, guanylate, purine_entry, transferrin
+
+        # Report remaining shared substrates after all clients, including
+        # reuse of Q-liberated products. Gross release and spending are
+        # separate cumulative quantities in the trajectory table.
+        guan = state[link.purines]
+        entry = state[link.entry]
+        iron = state[link.iron]
+        sugars = state[link.sugar]
+        aa = state[link.aa]
+        roles = cell.rhs(time, state, inputs if inputs is not None else cell.controls(), expose=True)
+        observed = roles.unified
+        cellular.update({
+            ions.sodium_in: state[link.alkali][0] * fmol,
+            ions.potassium_in: state[link.alkali][1] * fmol,
+            ions.sodium_out: state[link.alkali][2] * pmol,
+            ions.potassium_out: state[link.alkali][3] * pmol,
+            reduction.enzyme: observed["tf_steap3_endosomal_u"],
+            reduction.transporter: observed["tf_dmt1_endosomal_u"],
+            reduction.ferric: observed["tf_ferric_u"] / 2,
+            reduction.ferrous: observed["tf_ferrous_u"] / 2,
+            q.guanine: entry[purine_entry.INDEX["guanine_fmol"]] * fmol,
+            ng.r5p: entry[purine_entry.INDEX["ribose_5p_fmol"]] * fmol,
+            n.SPENT[0]: guan[guanylate.INDEX["gdp_fmol"]] * fmol,
+            n.SPENT[1]: sugars[galactose.INDEX["cyt_udp_u"]],
+            bases.gtp: guan[guanylate.INDEX["gtp_fmol"]] * fmol,
+            bases.ppi: guan[guanylate.INDEX["ppi_fmol"]] * fmol,
+            bases.utp: state[link.uridine][1] * fmol,
+            bases.ctp: state[link.pyrimidine][4] * fmol,
+            gale.udp_glucose: sugars[galactose.INDEX["cyt_udp_glc_u"]],
+            gale.enzyme: totals[cell.indices["GALE"]],
+            asns.active: totals[cell.indices["ASNS"]],
+            asns.asp: aa[0] * fmol, asns.asn: aa[1] * fmol,
+            nars.active: totals[cell.indices["NARS1"]],
+            nars.free: (link.amino.total[1] - aa[3]) * fmol, nars.charged: aa[3] * fmol,
+            receptor.holo: iron[transferrin.INDEX["holo_pmol"]] * pmol,
+            receptor.apo: iron[transferrin.INDEX["apo_pmol"]] * pmol,
+            receptor.tfrc: observed["tf_tfrc_free_u"],
+            receptor.bound1: iron[transferrin.INDEX["bound_u"]],
+            receptor.returning1: iron[transferrin.INDEX["sorting_u"]],
+            rab.waiting: iron[transferrin.INDEX["waiting_u"]],
+            tether.loaded: iron[transferrin.INDEX["adaptor_loaded_u"]],
+            ld.tr.free: roles.expression.free / scale,
+        })
+        if "resp_v_active_u" in observed:
+            cellular[resp.active_v] = observed["resp_v_active_u"]
+            cellular[resp.active_iii] = observed["resp_iii_active_u"]
     return {stock: float(amount) * U for stock, amount in cellular.items()}

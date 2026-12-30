@@ -14,7 +14,6 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_keap1 import factor
 from runs.contributions.l09_spop import Tagging
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -32,7 +31,7 @@ active = cell.stock(cytosol, "active_trim16", U)
 protected = cell.stock(cytosol, "k63_nfe2l2", U)
 route = NrfProtection(ligase=active, client=factor, donor=donor, tagged=protected)
 parts: tuple[Component, ...] = (
-    route, Access(pool=factor).named("nfe2l2_access"),
+    route,
     synthesis(active, 0 * U / T, source="Optional preassembled TRIM16 pulse."),
     degradation(active, 0.1 / T, source="Borrow KEAP1 illustrative lifetime."),
 )

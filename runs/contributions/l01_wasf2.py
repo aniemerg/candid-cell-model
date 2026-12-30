@@ -65,6 +65,6 @@ wave, trimer, ready, active, held = states = tuple(cell.stock(cytosol, name, U) 
 parts: tuple[Component, ...] = (
     WaveTwo(wave=wave, abi=abi, brick=chain, trimer=trimer, dimer=dimer, ready=ready, rac=rac,
             active=active, rii=rii, held=held, free=arp.free, track=filament, recruited=arp.bound),
-    *(Access(pool=s).named("wave2_access_" + s.key.replace(".", "_")) for s in (abi, dimer, active, rii)),
+    *(Access(pool=s).named("wave2_access_" + s.key.replace(".", "_")) for s in (dimer, active)),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

@@ -1,0 +1,100 @@
+{
+  "units": "Illustrative U and T. No physical time conversion.",
+  "modules": 11207,
+  "components": 57663,
+  "outcomes": {
+    "no default components": 17,
+    "no positive grant": 7856,
+    "other declarations": 18,
+    "positive grant": 3316
+  },
+  "facts": 51559,
+  "starts": 51559,
+  "parameters": 89718,
+  "sharing_rules": 17472,
+  "flows": {
+    "declared": 27390,
+    "evaluated": 27390,
+    "positive": 11883
+  },
+  "cycles": {
+    "declared": 47436,
+    "evaluated": 47436,
+    "positive": 11201
+  },
+  "inactive_rates": {
+    "zero request with empty reactant": 45133,
+    "zero request with zero read": 3451,
+    "zero request without persistent empty input": 3158
+  },
+  "status": "settled",
+  "findings": 0,
+  "resolve_prc2": false,
+  "step_T": 0.01,
+  "until_T": 0.12,
+  "intervals": [
+    {
+      "start_T": 0.0,
+      "end_T": 0.01,
+      "positive_grants": 6798
+    },
+    {
+      "start_T": 0.01,
+      "end_T": 0.02,
+      "positive_grants": 9976
+    },
+    {
+      "start_T": 0.02,
+      "end_T": 0.03,
+      "positive_grants": 12349
+    },
+    {
+      "start_T": 0.03,
+      "end_T": 0.04,
+      "positive_grants": 14709
+    },
+    {
+      "start_T": 0.04,
+      "end_T": 0.05,
+      "positive_grants": 16866
+    },
+    {
+      "start_T": 0.05,
+      "end_T": 0.06,
+      "positive_grants": 18655
+    },
+    {
+      "start_T": 0.06,
+      "end_T": 0.07,
+      "positive_grants": 20051
+    },
+    {
+      "start_T": 0.07,
+      "end_T": 0.08,
+      "positive_grants": 21110
+    },
+    {
+      "start_T": 0.08,
+      "end_T": 0.09,
+      "positive_grants": 21953
+    },
+    {
+      "start_T": 0.09,
+      "end_T": 0.1,
+      "positive_grants": 22447
+    },
+    {
+      "start_T": 0.1,
+      "end_T": 0.11,
+      "positive_grants": 22816
+    },
+    {
+      "start_T": 0.11,
+      "end_T": 0.12,
+      "positive_grants": 23083
+    }
+  ],
+  "changed": 14274,
+  "minimum_final": 0.0,
+  "elapsed_s": 54.809
+}

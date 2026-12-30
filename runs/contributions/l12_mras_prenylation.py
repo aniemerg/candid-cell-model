@@ -59,6 +59,7 @@ is unprenylated, so it is not converted.
 Implemented and parse-checked only; not exercised in a run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l07_ras_caax as caax, l12_lmnb1 as lam
 from runs.contributions.l05_dtd1 import ppi
 from runs.contributions.l05_ggtase import active as ggtase, ggpp
@@ -116,3 +117,5 @@ parts: tuple[Component, ...] = (
 # Compare membrane RhoA, free GGPP and cleaved MRAS across the
 # unprenylated MRAS cohort at fixed GGTase-I and donor.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(precursor))

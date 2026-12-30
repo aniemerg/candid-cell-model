@@ -77,6 +77,7 @@ pools. Implemented, not exercised.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend,
 )
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l02_csad import oxygen
 from runs.contributions.l02_hpgds import pgh2
 from runs.contributions.l03_gower import heme
@@ -122,7 +123,7 @@ class LumenalCyclooxygenase(Component):
         "toward arachidonate, so the single hyperbolic term is an "
         "approximation. Turnover 1/T and the 1 U oxygen midpoint are "
         "placeholders matching l02_hpgds and l03_por, not kcat values. "
-        "Heme loading borrows the 1/(U U T) association of l02_ptges2. "
+        "Assume 1/(U T) for the two-body heme association. "
         "Peroxidation is set ten-fold above the cyclooxygenase step so "
         "PGG2 stays small, as the peroxidase is the faster activity; "
         "the 0.1 U glutathione midpoint is assumed. The lumenal "
@@ -140,7 +141,7 @@ class LumenalCyclooxygenase(Component):
     thiol: Stock = reads_amount(U)
     disulfide: Stock = reads_amount(U)
     prostaglandin: Stock = reads_amount(U)
-    loading = parameter(1 / (U * U * T), nonnegative=True)
+    loading = parameter(1 / (U * T), nonnegative=True)
     turnover = parameter(1 / T, nonnegative=True)
     half_acid = parameter(0.4 * U, within=(0.001, 1000))
     half_gas = parameter(1 * U, within=(0.001, 1000))
@@ -195,3 +196,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     lumenal: 0 * U, pgg2: 0 * U, apo: 0 * U, holo: 0 * U, spent: 0 * U,
 }
+
+parts = (*parts, *shared_draws(apo, holo))

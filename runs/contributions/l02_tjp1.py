@@ -9,7 +9,6 @@ No filament severing or inference about whole filament lengths.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.destinations import filament
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -49,7 +48,6 @@ partition = JunctionalLink(mobile=mobile, sites=sites, docked=docked, polymer=fi
 # RUNX1-driven gene in l04b_tjp1_runx1, so its one policy sits here with
 # the declaration.
 parts: tuple[Component, ...] = (partition,
-                               Access(pool=docked).named("tjp1_docked_access"),
-                               Access(pool=mobile).named("tjp1_mobile_access"))
+)
 # Fixed 1 U mobile cohort awaits supplied sites. Unknown background excluded.
 start: dict[Stock, Quantity] = {mobile: 1 * U, sites: 0 * U, docked: 0 * U, linked: 0 * U}

@@ -5,6 +5,7 @@ active RAC1 can redistribute to that effector pool. No kinase charge.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l10_cyclase import gtp, gdp
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_armus import rac
@@ -45,3 +46,5 @@ parts: tuple[Component, ...] = (
 # RAC1-GTP is now dynamic even for an initially active pulse. Include
 # both forms with bound guanine in addition to the free nucleotide pool.
 start: dict[Stock, Quantity] = {gef: 0 * U, inactive: 0 * U}
+
+parts = (*parts, *shared_draws(gef))

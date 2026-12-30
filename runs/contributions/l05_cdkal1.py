@@ -15,6 +15,9 @@ from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import Synthesis
 
+supply = next(p for p in c.parts if isinstance(p, Synthesis))
+replacement_rate = supply.rate
+
 
 class ClusterLoading(Component):
     source = "Assume 1/T per encounter at unit donor. Two slots, order unresolved."
@@ -28,8 +31,10 @@ class ClusterLoading(Component):
     access = share(donor, capacity=ceiling * donor, grant=proportional)
     binding = parameter(1 / (U * T), nonnegative=True)
     redirect = control(target=supply, replace=supply.baseline * (1 - fraction))
+    # Only the control receives the baseline. Read its actual synthesis
+    # parameter here too, so the two branches follow the same overrides.
     incoming = flow(source=external("implicit_protein_supply"), target=apo,
-                    rate=supply.baseline * fraction, publish_total=True)
+                    rate=replacement_rate * fraction, publish_total=True)
     first = cycle(rate=binding * donor * apo,
                   per_cycle=[spend(1, donor), spend(1, apo), form(1, partial)])
     second = cycle(rate=binding * donor * partial,
@@ -39,7 +44,6 @@ class ClusterLoading(Component):
 donor = cell.stock(cytosol, "deliverable_4fe4s_clusters", U)
 apo = cell.stock(cytosol, "apo_cdkal1", U)
 partial = cell.stock(cytosol, "cdkal1_single_cluster", U)
-supply = next(p for p in c.parts if isinstance(p, Synthesis))
 route = ClusterLoading(supply=supply.produce, donor=donor, apo=apo, partial=partial, active=c.active)
 parts: tuple[Component, ...] = (route,)
 start: dict[Stock, Quantity] = {donor: 0 * U, apo: 0 * U, partial: 0 * U}

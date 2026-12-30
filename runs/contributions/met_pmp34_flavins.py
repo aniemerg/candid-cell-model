@@ -46,7 +46,6 @@ class Exchange73087(Component):
     fad_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(1 / T, nonnegative=True)
@@ -96,7 +95,6 @@ class Exchange73091(Component):
     fmn_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -148,7 +146,6 @@ parts: tuple[Component, ...] = (
         fad_inner=fad_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73087,
         loaded_reverse=loaded_reverse_73087,
     ).named("met_exchange_73087"),
@@ -158,7 +155,6 @@ parts: tuple[Component, ...] = (
         fmn_inner=fmn_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73091,
         loaded_reverse=loaded_reverse_73091,
     ).named("met_exchange_73091"),

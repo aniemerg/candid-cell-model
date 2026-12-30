@@ -12,6 +12,7 @@ HPA hepatocytes ENSG00000124159, 0.2 nCPM. Use length 622 for the assumed transl
 """
 
 from cellmodel import T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.er_oxidation import oxidation
 
 folding = oxidation(
@@ -20,3 +21,5 @@ folding = oxidation(
 )
 parts = folding.parts
 start = folding.start
+
+parts = (*parts, *shared_draws(folding.endpoints[0]))

@@ -47,7 +47,6 @@ class Exchange73707(Component):
     atp_inner: Stock = reads_amount(U)
     udp_outer: Stock = reads_amount(U)
     udp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -97,7 +96,6 @@ class Exchange73711(Component):
     atp_inner: Stock = reads_amount(U)
     utp_outer: Stock = reads_amount(U)
     utp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -148,7 +146,6 @@ parts: tuple[Component, ...] = (
         atp_inner=atp_inner,
         udp_outer=udp_outer,
         udp_inner=udp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73707,
         loaded_reverse=loaded_reverse_73707,
     ).named("met_exchange_73707"),
@@ -158,7 +155,6 @@ parts: tuple[Component, ...] = (
         atp_inner=atp_inner,
         utp_outer=utp_outer,
         utp_inner=utp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73711,
         loaded_reverse=loaded_reverse_73711,
     ).named("met_exchange_73711"),

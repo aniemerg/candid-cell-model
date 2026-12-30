@@ -12,6 +12,7 @@ from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS, CONVERSION, conversion
 from . import shared, q_surface, qtrt, qtrt_rna
+from .unified import Unified
 from calibration.hela.measures import write, write_json
 
 
@@ -311,8 +312,24 @@ def arguments(argv):
     p.add_argument(
         "--stocks", action="store_true", help="Also save mapped SC03 amounts at each time"
     )
+    p.add_argument("--unified", nargs="?", const="all", choices=("redox", "pathways", "all"),
+                   help="Use the shared HeLa cell with selected delivery and reaction families.")
+    p.add_argument("--allocation-only", action="store_true",
+                   help="Name the same proteins and use the earlier chemistry.")
+    p.add_argument("--all-genes", action="store_true",
+                   help="Include all expression cohorts in the wide trajectory table.")
+    p.add_argument("--holo-nm", type=float, default=0.0, help="Initial holo-transferrin, nM")
+    p.add_argument("--egf-ng-ml", type=float, default=0.0, help="EGF stimulus, ng/mL")
+    p.add_argument("--ip3-um", type=float, default=0.0, help="Clamped IP3 signal, µM")
+    p.add_argument("--udp-gal-um", type=float, help="Initial UDP-galactose, cytosolic µM")
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    if a.unified:
+        a.shared = True
+    elif a.allocation_only:
+        p.error("--allocation-only requires --unified")
+    if (a.egf_ng_ml or a.ip3_um or a.holo_nm or a.udp_gal_um is not None) and a.unified not in ("pathways", "all"):
+        p.error("Transferrin, EGF, IP3 and UDP-galactose require --unified pathways or all")
     if a.shared:
         a.preparation = a.preparation or "common"
         a.mito_turnover = True
@@ -337,6 +354,8 @@ def arguments(argv):
         or a.gln_calibration_mm is not None
     )
     if a.list_targets:
+        if a.unified:
+            print("Unified proteins:", " ".join(g for g, _ in Unified(a.unified).extras()))
         print("Extra targets with --fuel:", " ".join(fuel.NEW))
         print("Enzyme activity:", " ".join((*GENES, "kinase")))
         print("Transcription, mRNA decay and loading:", " ".join(NAMES))
@@ -481,7 +500,15 @@ def setup(a):
             speed_aa_s=a.elongation or cfg.translation.speed_aa_s,
         ),
     )
+    if a.unified:
+        bundle = Unified(a.unified, chemistry=not a.allocation_only)
+        cfg = replace(cfg, unified=replace(
+            bundle, iron=replace(bundle.iron, initial_holo_nM=a.holo_nm),
+            sugar=replace(bundle.sugar, initial_udp_gal_u=a.udp_gal_um),
+        ))
     cond = Condition(
+        egf_ng_ml=a.egf_ng_ml,
+        ip3_uM=a.ip3_um,
         glucose_mM=a.glucose_mm,
         glutamine_mM=a.glutamine_mm if a.glutamine_mm is not None else 2.0,
         oxygen_mM=a.oxygen_mm,
@@ -603,7 +630,14 @@ def main(argv=None):
     except (ValueError, ArithmeticError, RuntimeError) as err:
         raise SystemExit(f"Scenario could not run. {err}") from err
     cell = traces[0].cell
-    rows = [r for tr in traces for r in tr.rows()]
+    genes = cell.program.genes if a.all_genes else None
+    rows = [r for tr in traces for r in tr.rows(genes=genes)]
+    if cell.config.unified:
+        print(f"{len(cell.program.genes):,} named proteins | {cell.size:,} states | "
+              f"{sum(tr.rhs_calls for tr in traces):,} RHS calls | "
+              f"{sum(tr.jacobians for tr in traces)} Jacobians | "
+              f"{sum(tr.factorizations for tr in traces)} factorizations | "
+              f"{sum(tr.seconds for tr in traces):.2f} s integration")
     print(
         "HeLa projection  |  " + a.scenario + "  |  " + a.genotype + "  |  conditional simulation"
     )
@@ -627,6 +661,10 @@ def main(argv=None):
     if a.output:
         d = a.output
         write(d / "trajectory.csv", rows)
+        if cell.coupling is not None:
+            from .cohort_export import export
+
+            export(d / "cohorts.csv.gz", traces)
         write_json(
             d / "scenario.json",
             dict(
@@ -640,6 +678,10 @@ def main(argv=None):
                         inputs=asdict(tr.inputs.condition),
                         medium_reference_pmol=asdict(tr.inputs.history),
                         solver_evaluations=tr.evaluations,
+                        rhs_calls=tr.rhs_calls,
+                        jacobians=tr.jacobians,
+                        factorizations=tr.factorizations,
+                        seconds=tr.seconds,
                     )
                     for tr in traces
                 ],

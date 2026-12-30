@@ -114,6 +114,10 @@ class Supply:
     glud_capacity: float
     preference: float
     got_budget: float
+    # Optional recycling through the explicit intracellular NH4 stock.
+    # Both rates use the same fmol per cell per second as GLS.
+    glul: float = 0.
+    ammonium_export: float | None = None
 
     def allocate(self, capacity, shuttle, pyruvate):
         """One oxygen budget shared by redox transfer and both fuels.
@@ -166,13 +170,19 @@ def net_transport(outside, inside, accum, sites):
     ASCT2 (SLC1A5) is expressed and treated only as isotope exchange,
     with no net influx ascribed to symmetric Gln/Gln transactions.
     Equal turnover per SNAT chain is assumed, as is an effective Na+
-    gradient. The pump cost is included in background ATP use.
+    gradient. The pump cost is included in background ATP use unless
+    the caller replaces it with active Na/K transport.
     """
     back = inside / accum
     return sum(
         n * (outside - back) / (half + outside + back)
         for n, half in zip(sites, (K1, K2), strict=True)
     )
+
+
+def precursor_saturation(q, g):
+    """Effective precursor constraint for translation without explicit charging."""
+    return min(1.0, q / (0.1 + q) * (GLN + 0.1) / GLN, g / (0.1 + g) * (GLU + 0.1) / GLU)
 
 
 class Model:
@@ -198,12 +208,15 @@ class Model:
         state[:2] = GLN * self.vol, GLU * self.vol
         return state
 
-    def offer(self, state, bath, protein, mt, activity, e, base):
+    def offer(self, state, bath, protein, mt, activity, e, base, *, charged=False, gradients=None):
         p = self.p
         q, g = np.maximum(state[:2], 0.0) / self.vol
         active = protein * activity * self.chains
         rel = active / self.ref
-        uptake = self.transport * net_transport(bath, q, p.accumulation_limit, active[self.t])
+        # l05_snat1 and l06_snat2. One sodium per system-A uptake.
+        # Resolve only the Na component of the original driving ratio.
+        outside, inside = (bath, q) if gradients is None else (bath * gradients[1], q * gradients[0])
+        uptake = self.transport * net_transport(outside, inside, p.accumulation_limit, active[self.t])
         # Crane et al. doi 10.1016/j.jbc.2026.113091. WT human isoforms,
         # 50 mM Pi. In the effective arm chain abundance tracks relative
         # capacity only. The ~2k development estimate cannot confer the
@@ -219,7 +232,7 @@ class Model:
             gls /= 1 + g / ic50
         # Recognize gln/glu in actual protein demand and recycle degraded
         # residues. The size of the non-protein amide demand is assumed.
-        saturation = min(1.0, q / (0.1 + q) * (GLN + 0.1) / GLN, g / (0.1 + g) * (GLU + 0.1) / GLU)
+        saturation = precursor_saturation(q, g)
         response = min(1.0, max(0.0, e.cyt_atp) / self.atp0) ** p.feedback
         adaptation = p.maintenance + (1 - p.maintenance) * response
         synthesis = base.residues_s * saturation * response / MOLECULES_PER_FMOL
@@ -249,7 +262,7 @@ class Model:
             rel[I["SLC25A5"]],
             rel[I["AK1"]],
             adaptation,
-            saturation * response,
+            response if charged else saturation * response,
             ast,
             glud,
             p.oxygen_preference,
@@ -266,6 +279,8 @@ def derivative(state, supply, ox, cells, growth):
         * (s.gls + s.amide - s.glutamate_use - s.glutamate_loss - ox.aspartate - ox.deamination)
         - growth * state[1]
     )
+    out[0] += 3600 * s.glul
+    out[1] -= 3600 * s.glul
     # Amide-N transfer releases the residual carbon skeleton as glutamate.
     out[2:-1] = (
         3.6
@@ -274,7 +289,7 @@ def derivative(state, supply, ox, cells, growth):
             (
                 s.uptake,
                 s.gls,
-                s.gls + ox.deamination,
+                s.gls + ox.deamination if s.ammonium_export is None else s.ammonium_export,
                 ox.aspartate,
                 s.glutamate_loss,
                 ox.aspartate + 5 * ox.deamination,

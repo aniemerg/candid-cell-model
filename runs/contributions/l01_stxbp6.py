@@ -25,7 +25,6 @@ class AmisynBinding(SkaPairing):
 free, pair, ternary = states = tuple(cell.stock(cytosol, name, U) for name in
     ("terminal_amisyn", "amisyn_stx1a", "amisyn_stx1a_snap25"))
 parts: tuple[Component, ...] = (
-    Access(pool=syntaxin).named("terminal_stx1_access"),
     Access(pool=pair).named("amisyn_pair_access"),
     AmisynBinding(first=free, second=syntaxin, pair=pair).named("amisyn_stx"),
     AmisynBinding(first=pair, second=available, pair=ternary).named("amisyn_snap"),

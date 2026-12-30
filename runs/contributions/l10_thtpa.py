@@ -44,6 +44,7 @@ Implemented and parsed only, not exercised.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_tpk1 import tpp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.expression_inventory import cytosol
@@ -101,3 +102,5 @@ parts = (*parts,
     thtpa_access(pool=thtpa_unloaded).named("bl_thtpa_unloaded_access"),
     thtpa_access(pool=thtpa).named("bl_thtpa_competent_access"),
 )
+
+parts = (*parts, *shared_draws(thtp))

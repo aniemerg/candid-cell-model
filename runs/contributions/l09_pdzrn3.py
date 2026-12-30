@@ -6,6 +6,7 @@ No inference of receptor proteolysis or permanent signal termination.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l06_dvl3 import dvl3
 from runs.contributions.l09_fem1a import donor
 from runs.contributions.l09_turnover import Access
@@ -48,3 +49,5 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Assume 10 T cytosolic ligase lifetime."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (active, surface, bound, internal)}
+
+parts = (*parts, *shared_draws(active))

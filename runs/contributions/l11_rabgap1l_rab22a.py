@@ -63,6 +63,7 @@ Evidence, units and context (U is the model's unit amount, T its unit time):
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs import expression_sources
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l08_mcc import early
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -151,3 +152,5 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+parts = (*parts, *shared_draws(recruited))

@@ -73,6 +73,7 @@ contact from shared membership. Implemented and parse-checked only;
 not exercised in any run.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01b_pde4dip_akap9 import unpaired
 from runs.contributions.l02_akap9 import mobile as akap450
 from runs.contributions.l05_brsk1 import capture, gamma
@@ -177,3 +178,5 @@ parts: tuple[Component, ...] = (
 # Count one EB1, one SMYLE, one AKAP450 and one CDK5RAP2 across the
 # bound states as each is added, and fourteen gamma per loaded ring.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(smyle))

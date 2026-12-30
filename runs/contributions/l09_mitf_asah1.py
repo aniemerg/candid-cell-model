@@ -9,15 +9,10 @@ controls melanoma proliferation through sphingolipid metabolism, and PMID
 lists the event among the MITF-M-dependent genes of lysosome biogenesis
 and autophagy.
 
-l10_asah1 supplies mature ASAH1 at a flat effective rate with nothing
-upstream, and the MITF-M dimer of l05_mitf drives only the PMEL enhancer,
-its own gene through ALX3 (l05_alx3) and the contacts of l05_lef1 and
-l05_hint1_ac. The gene was missing from the factor's outputs.
-
 One MITF-M dimer occupies an ASAH1 element, the occupied element templates
 a message from the shared polymerase completion share, and the shared
-ribosomes translate it into the mature lysosomal pool of l10_asah1, as an
-increment on the baseline supply that file keeps.
+ribosomes translate it into the mature lysosomal pool of l10_asah1.
+That translation replaces the earlier flat effective supply.
 
 What limits the step and what the product does. The free MITF-M dimer:
 every occupied element withholds one dimer from the PMEL enhancer, from
@@ -32,14 +27,15 @@ Assumed and not measured: the element itself as one lumped site, with no
 sequence, number or position taken from the papers; direct binding rather
 than an indirect effect, which the melanoma study does not separate; and
 the maturation of the enzyme, since translation here delivers straight to
-the mature pool, exactly as the baseline supply in l10_asah1 does, leaving
+the mature pool, leaving
 the signal peptide, transit and the autocatalytic split into alpha and
 beta subunits lumped.
 
-The dimer starts at zero, so the element stays vacant and the default
-cell keeps only its baseline supply. Compare mature ASAH1, lysosomal
-sphingosine and PMEL output across a dimer pulse. Count one dimer per
-occupied element. Implemented, not executed.
+The dimer starts at zero. In its absence, the initial mature ASAH1 pool
+declines through retirement. Compare mature ASAH1, lysosomal sphingosine
+and PMEL output across a dimer pulse. Count one dimer per occupied element.
+The earlier buffered-supply experiment can use l10_asah1.buffered_supply
+in place of translation.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
@@ -72,18 +68,17 @@ class Asah1Output(MNTTemplate):
 vacant, bound = (cell.stock(nucleus, key, U) for key in ("asah1_mitf_element", "asah1_mitf_m"))
 message, inactive, engaged = (cell.stock(cytosol, key, U) for key in (
     "asah1_mrna", "asah1_inactive_mrna", "asah1_ribosomes"))
-# The MITF-M dimer keeps its one allocation in l05_mitf, the ribosomes
-# theirs in translation and mature ASAH1 its baseline supply and loss in
-# l10_asah1. The element, the message and its states are new.
+# 395 aa, about 45 kDa with its signal peptide (UniProt Q13510), on the
+# 35.9 kDa at 1/T mass convention of l04_cebpa.
+translation = tr.Translation(
+    message=message, free=tr.free, engaged=engaged, product=mature, turnover=(35.9 / 45) / T,
+).named("l09_asah1_translation")
 parts: tuple[Component, ...] = (
     Asah1Element(factor=dimer, vacant=vacant, bound=bound).named("l09_asah1_mitf_binding"),
     Asah1Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
                 available=bound, message=message).named("l09_asah1_output"),
     tr.MessageDecay(message=message, inactive=inactive).named("l09_asah1_message_decay"),
-    # 395 aa, about 45 kDa with its signal peptide (UniProt Q13510), on the
-    # 35.9 kDa at 1/T mass convention of l04_cebpa.
-    tr.Translation(message=message, free=tr.free, engaged=engaged, product=mature,
-                   turnover=(35.9 / 45) / T).named("l09_asah1_translation"),
+    translation,
 )
 # The element is genomic and present; the factor is what is conditional.
 start: dict[Stock, Quantity] = {vacant: 0.001 * U, bound: 0 * U, message: 0 * U,

@@ -1,6 +1,18 @@
 # A model of the human cell
 
-An open attempt to put a whole human cell into one model that a computer can read and, in time, run.
+An open attempt to put a whole human cell into one runnable model.
+
+## Run the combined HeLa cell
+
+After `uv sync`, run the following command from this checkout.
+
+```sh
+./scripts/run-unified
+```
+
+The [combined cell](calibration/hela/unified/README.md) ran a 16-hour pulse with 6,036 named proteins on one clock. The command prints a new output directory containing the trajectory, shared stocks, protein cohorts and scenario. The separate [full catalogue run](calibration/hela/unified/inventory/donor_run.json) exercised all 11,207 enabled contribution files in illustrative units.
+
+## Earlier project coverage
 
 <!-- progress -->
 ![7,063 of 20,414 human proteins have a place in the model](docs/progress.svg)
@@ -22,11 +34,11 @@ The contributions cover metabolism, transcription and RNA processing, translatio
 
 ## Where it stands
 
-The project is **accumulating biology**. The priority is to give more of the cell a place in the model. Making all of it run together comes later.
+The project is **accumulating biology**. The earlier coverage graphic counts declared proteins. The [current inventory](calibration/hela/unified/README.md) distinguishes assembly, rate evaluation and activity.
 
-- **The whole cell does not run yet.** Small parts do. The full set of contributions does not currently assemble, and an earlier version that did was run for only a single short step.
-- **Most rates are assumed.** Amounts and times are in arbitrary units. The model can express which way an effect goes, and it does not predict sizes or timing.
-- **Most contributions were written by AI agents** from public databases and papers. They cite their sources, but they have not been independently checked, and most have never been run.
+- **Both scenarios run.** The full catalogue advances in illustrative units. The HeLa model integrates the compatible, physically mapped mechanisms in hours.
+- **Many rates are assumed.** HeLa trajectories are conditional simulations. Several observations remain unexplained.
+- **Most contributions were written by AI agents** using public databases and papers. Execution alone does not establish biological accuracy.
 
 Nothing here should be used for medical decisions.
 

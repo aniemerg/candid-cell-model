@@ -65,6 +65,7 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mnt import MNTTemplate
+from runs.contributions.l04_smad9_id1 import message, busy, inactive
 from runs.contributions.l04_nkx28 import PromoterBinding
 from runs.contributions.l06_creb1 import marked
 from runs.contributions.l07_auts2 import p300
@@ -116,8 +117,6 @@ class Id1Output(MNTTemplate):
 vacant, loaded, assembled, lyl1 = (cell.stock(nucleus, key, U) for key in (
     "id1_cre_element", "id1_cre_creb1_ps133", "id1_cre_creb1_lyl1_ep300", "available_lyl1",
 ))
-message, inactive, busy = (cell.stock(cytosol, "id1_" + key, U)
-                           for key in ("mrna", "inactive_mrna", "ribosomes"))
 # p-S133 CREB1 and free EP300 keep the one policy each published with
 # their owners, and nuclear ID1 gains its one policy with its declaration
 # in l07_e47 for the loss added below. LYL1 is declared here and drawn by
@@ -132,12 +131,6 @@ parts: tuple[Component, ...] = (
     Access(pool=lyl1).named("l04b_available_lyl1_access"),
     Id1Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
               available=assembled, message=message).named("l04b_id1_output"),
-    tr.MessageDecay(message=message, inactive=inactive).named("l04b_id1_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=busy,
-                   product=inhibitor).named("l04b_translate_id1"),
-    degradation(inhibitor, 0.1 / T,
-                source="Nuclear ID1 now has a maker, so it gets one loss. No measured "
-                       "half-life is available; borrow the 10 T free nuclear lifetime used here."),
     synthesis(lyl1, 0 * U / T,
               source="Optional nuclear LYL1 input, zero by default: no abundance is available "
                      "and its gene is not modelled, which this supply absorbs."),
@@ -146,5 +139,4 @@ parts: tuple[Component, ...] = (
 # One element cohort at the scale the other conditional promoters here use.
 start: dict[Stock, Quantity] = {
     vacant: 0.001 * U, loaded: 0 * U, assembled: 0 * U, lyl1: 0 * U,
-    message: 0 * U, inactive: 0 * U, busy: 0 * U,
 }

@@ -5,7 +5,6 @@ two additional filament equivalents only in the tether.
 """
 from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_parvb_actinin import AffixinRecruitment, AdhesionBridges, dimer, filament
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -24,7 +23,6 @@ tail, anchored, tether = (cell.stock(cytosol, name, U) for name in (
     "surface_sdc4_tail", "sdc4_actn1", "sdc4_actn1_actb_pair",
 ))
 parts: tuple[Component, ...] = (
-    Access(pool=dimer).named("adhesion_actinin_dimer_access"),
     SyndecanActinin(scaffold=tail, dimer=dimer, anchored=anchored),
     AdhesionBridges(mobile=anchored, polymer=filament, bridges=tether).named("sdc4_actinin_bridge"),
 )

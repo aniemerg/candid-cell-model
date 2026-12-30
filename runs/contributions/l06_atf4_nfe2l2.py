@@ -76,7 +76,7 @@ message, inactive, busy = (
 )
 factor = cell.stock(cytosol, "atf4", U)
 supply, = (p for p in asns.parts
-           if isinstance(p, pt.Synthesis) and p.protein.key == asns.active.key)
+           if isinstance(p, pt.Synthesis) and p.protein.key == asns.asns_assembly.chain.key)
 parts: tuple[Component, ...] = (
     Atf4Element(free=pair, vacant=site, bound=occupied, opened=ac.opened,
                 closed=ac.closed).named("l06_atf4_element_binding"),

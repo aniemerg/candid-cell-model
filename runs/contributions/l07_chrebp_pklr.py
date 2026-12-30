@@ -36,7 +36,7 @@ class LiverPkDelivery(MotorDelivery):
 site = cell.stock(nucleus, "pklr_liver_site", U)
 bound = cell.stock(nucleus, "pklr_chrebp_mlx_tandem", U)
 message, inactive = (cell.stock(cytosol, k, U) for k in ("pklr_liver_message", "pklr_liver_inactive"))
-supply, = (r for r in p.parts if isinstance(r, pt.Synthesis) and r.protein is p.active)
+supply, = (r for r in p.parts if isinstance(r, pt.Synthesis) and r.protein is p.pklr_unloaded)
 start: dict[Stock, Quantity] = {s: 0 * U for s in (site, bound, message, inactive)}
 parts: tuple[Component, ...] = (
     FasnChore(factor=factor, site=site, bound=bound, sugar=g6p).named("pklr_chore"),

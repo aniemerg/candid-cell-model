@@ -12,6 +12,7 @@ pulse. Borrow ARE exchange, 250 to 12 A shortening and unit-partner
 1 T two-site transfer from FOS and AKT-dependent BRF1 processing.
 """
 from cellmodel import Component, Quantity, Stock, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l04_brf1_akt as akt, l04_brf1_binding as fos, l04_brf1_mk2 as mk2
 from runs.contributions import l04_ksrp_fos as decay, l10_exchange as energy
 from runs.expression_inventory import cytosol
@@ -43,3 +44,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     free: 0 * U, bound: 0 * U, modified: 0 * U, protected: 0 * U, committed: 0 * U,
 }
+
+parts = (*parts, *shared_draws(free))

@@ -53,7 +53,6 @@ parts: tuple[Component, ...] = (
     # aggregates (l02_acan, l02_hapln1_vcan, l05_hapln2, ten repeats each),
     # IMPG2 retention (l02_impg2) and HYAL2 complex assembly
     # (l06b_hyal2_nhe1). It carried no ceiling, so the owner adds the one.
-    Access(pool=repeats).named("pericellular_ha_disaccharides_access"),
 )
 # No glucuronate pulse or newly extruded product initially. Background unresolved.
 start: dict[Stock, Quantity] = {has1: 1 * U, uronate: 0 * U, repeats: 0 * U}

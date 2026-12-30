@@ -54,7 +54,6 @@ parts: tuple[Component, ...] = (
     # sharing policy, declared here with the stock. Same two equivalents per
     # T as the acceptor before sialylation. No import of that module is
     # added here.
-    TerminalAccess(sites=mono).named("st8sia3_primed_access"),
     *(part for enzyme in (prime, extend) for part in (
         synthesis(enzyme, 0 * U / T, source="Supply a selected Golgi enzyme pulse only."),
         degradation(enzyme, 0.05 / T, source="Borrow ST6GALNAC2 20 T lifetime."),

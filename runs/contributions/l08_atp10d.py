@@ -9,6 +9,7 @@ all trafficking states. Include both surface leaflets and occupied GLTP
 in the existing GlcCer balance.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l11_copii as coat
 from runs.contributions.l05_atp8b2 import SurfaceFlip
 from runs.contributions.l08_atp10a import FlippaseAssembly, partner
@@ -49,3 +50,5 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     p: 0 * U for p in (chain, er, loaded, outbound, golgi, active, outer, inner)
 }
+
+parts = (*parts, *shared_draws(outer))

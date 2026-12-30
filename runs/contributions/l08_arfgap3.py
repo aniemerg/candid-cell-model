@@ -33,6 +33,7 @@ quantified in that table.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l11_arf1 import active, inactive
 from runs.contributions.l11_copi import free as capacity
@@ -113,3 +114,5 @@ parts: tuple[Component, ...] = (
 # direction on packaging. Implemented without execution; no run has
 # exercised this.
 start: dict[Stock, Quantity] = {gap: 0.5 * U, complexed: 0 * U}
+
+parts = (*parts, *shared_draws(gap))

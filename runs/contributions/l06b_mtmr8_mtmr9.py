@@ -115,9 +115,11 @@ class PoorlyActiveMtmr8(LipidHydrolysis):
 
 
 mtmr8 = cell.stock(cytosol, "free_mtmr8", U)
+binding = PartnerBinding(
+    phosphatase=mtmr8, adaptor=mtmr9, held=assembled,
+).named("l06b_mtmr8_mtmr9_binding")
 parts: tuple[Component, ...] = (
-    PartnerBinding(phosphatase=mtmr8, adaptor=mtmr9,
-                   held=assembled).named("l06b_mtmr8_mtmr9_binding"),
+    binding,
     PoorlyActiveMtmr8(enzyme=mtmr8, mono=patch, bis=bis, plain=plain, five=five,
                       pi=phosphate_c, turnover=0.2 / T).named("l06b_free_mtmr8_hydrolysis"),
     Access(pool=mtmr8).named("l06b_free_mtmr8_access"),

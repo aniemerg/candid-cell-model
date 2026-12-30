@@ -30,7 +30,6 @@ pair = cell.stock(cytosol, "fbn1_fbln2_dimer", U)
 held = cell.stock(cytosol, "fbn1_fbln2_dimer_tropoelastin", U)
 parts: tuple[Component, ...] = (
     FibulinAdaptor(free=dimer, pair=pair, held=held, amino=amino, cargo=cargo),
-    Access(pool=amino).named("fbn1_amino_access"),
     Access(pool=pair).named("fbn1_fbln2_access"),
 )
 start: dict[Stock, Quantity] = {pair: 0 * U, held: 0 * U}

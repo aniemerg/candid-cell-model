@@ -29,7 +29,6 @@ class DystrophinExchange(Component):
 
 complete = cell.stock(cytosol, "actin_anchored_dgc_laminin211_nidogen", U)
 parts: tuple[Component, ...] = (
-    DystrophinExchange(available=linker).named("dystrophin_access"),
     DystrophinExchange(available=anchored).named("anchored_dgc_access"),
     DystrophinExchange(available=complete).named("nidogen_dgc_access"),
     ActinAnchor(surface=bridged, linker=linker, tracks=filament,

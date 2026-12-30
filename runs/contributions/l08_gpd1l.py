@@ -14,7 +14,7 @@ glycerol phosphate and one NAD+ at the expense of one NADH.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_gpcpd1 import glycerol3p
-from runs.contributions.l03_gpd1 import CytosolicGPD1
+from runs.contributions.l03_gpd1 import CytosolicGPD1, feedback_sulfate
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l10_fbp2 import dhap
 from runs.expression_inventory import cytosol
@@ -24,8 +24,9 @@ from runs.protein_turnover import degradation
 
 
 active = cell.stock(cytosol, "active_gpd1l", U)
-route = CytosolicGPD1(active=active, alcohol=glycerol3p, ketone=dhap,
-                       oxidized=nad, reduced=nadh).named("gpd1l")
+# Keep GPD1L sulfate-neutral. GPD1's feedback evidence is isoform-specific.
+route = CytosolicGPD1(sulfate=feedback_sulfate, residual=1, active=active,
+                      alcohol=glycerol3p, ketone=dhap, oxidized=nad, reduced=nadh).named("gpd1l")
 # GPD1L (UniProt Q8N335, RHEA:11092) supplies the cytosol pool read by CytosolicGPD1.
 # Delay cytosolic competence by one effective folding step. Assume one available site per
 # mature chain, with any partners permissive.

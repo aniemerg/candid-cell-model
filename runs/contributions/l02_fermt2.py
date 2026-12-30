@@ -35,7 +35,6 @@ class KindlinPresentation(Component):
 
 local = cell.stock(cytosol, "kindlin2_surface_pip3", U)
 parts: tuple[Component, ...] = (
-    Access(pool=free).named("free_kindlin2_access"),
     Access(pool=local).named("kindlin2_pip3_access"),
     KindlinPresentation(helper=free, lipid=pip3, local=local, receptor=tail, product=bound),
 )

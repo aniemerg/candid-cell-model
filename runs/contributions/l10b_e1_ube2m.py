@@ -51,7 +51,7 @@ raise free UBE2M alone and watch CUL5:RBX2 neddylation fall through the
 shared E1 state. Implemented from the equations and parse-checked only.
 No run has exercised this module.
 """
-from cellmodel import Component, Quantity, Stock, T, U, parameter
+from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l09_ube2m import free as free_ube2m, loaded as nedd8_ube2m
 from runs.contributions.l10b_e1_ube2f import GatedE2Charging, second
 
@@ -76,7 +76,6 @@ class Ube2mCharging(GatedE2Charging):
         "amounts is left to their owners, so the figures sit here as the "
         "replaceable scale a later run should use."
     )
-    rate_constant = parameter(2 / (U * T), nonnegative=True)
 
 
 # Every stock here is owned elsewhere: free and charged UBE2M by
@@ -85,6 +84,6 @@ class Ube2mCharging(GatedE2Charging):
 # share. This module declares no stock.
 parts: tuple[Component, ...] = (
     Ube2mCharging(free=free_ube2m, second=second,
-                  charged=nedd8_ube2m).named("l10b_gated_ube2m_charging"),
+                  charged=nedd8_ube2m, rate_constant=2 / (U * T)).named("l10b_gated_ube2m_charging"),
 )
 start: dict[Stock, Quantity] = {}

@@ -59,6 +59,7 @@ spontaneous STX1B route is unknown rather than excluded; no acylation,
 palmitoylation or Munc13 difference between the paralogues is represented.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_stx1a import Templating, sm
 from runs.contributions.l11_zdhhc17 import assembled, available, terminal
@@ -90,3 +91,5 @@ parts: tuple[Component, ...] = (
     degradation(stx1b, 0.05 / T, source="Assume 20 T free lifetime as for ZDHHC17."),
 )
 start: dict[Stock, Quantity] = {stx1b: 0 * U, template: 0 * U}
+
+parts = (*parts, *shared_draws(stx1b))

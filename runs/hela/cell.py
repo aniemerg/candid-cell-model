@@ -14,8 +14,11 @@ fractions of named, fixed copy-number scales. Accumulated well amounts
 are in pmol. See stock_map for the explicit SC03 inventory projection.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 import math
+from time import perf_counter
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -38,6 +41,20 @@ from .expression import (
 from .profile import scaled_profile
 from . import qtrt
 from .qtrt_rna import GENES as QTRT_GENES, QtrtRNA, QtrtRNAFlux
+from .unified import Unified, Coupling
+
+
+_trace_listener = ContextVar("hela_trace_listener", default=None)
+
+
+@contextmanager
+def listen(listener):
+    """Collect run statistics without retaining past cells or changing protocols."""
+    token = _trace_listener.set(listener)
+    try:
+        yield
+    finally:
+        _trace_listener.reset(token)
 
 # Each component has its own native physical units. Conversion occurs
 # only at these interfaces. No glucose reaction is applied a second time.
@@ -117,6 +134,8 @@ class Condition:
     induction: tuple[tuple[str, float], ...] = ()
     induction_h: float = 0.0
     hif_driver: bool = False
+    egf_ng_ml: float = 0.0
+    ip3_uM: float = 0.0
 
     def __post_init__(self):
         if (
@@ -132,6 +151,8 @@ class Condition:
                     self.transcription_scale,
                     self.template_activity,
                     self.induction_h,
+                    self.egf_ng_ml,
+                    self.ip3_uM,
                 )
             )
             or self.template_activity > 2.0
@@ -139,16 +160,12 @@ class Condition:
             or (self.hif_driver and any(v < 1.0 for _, v in self.induction))
         ):
             raise ValueError("Use nonnegative conditions and feasible fractions")
-        for controls, valid in (
-            (self.transcription, (*NAMES, *amino.NEW)),
-            (self.induction, (*NAMES, *amino.NEW)),
-            (self.decay, (*NAMES, *amino.NEW)),
-            (self.loading, (*NAMES, *amino.NEW)),
-            (self.activity, (*GENES, *amino.NEW, "kinase")),
-        ):
+        # Membership depends on the selected Program. Cell.controls checks
+        # it before any trajectory, including the targets added by promotion.
+        for controls in (self.transcription, self.induction, self.decay, self.loading, self.activity):
             names = [g for g, v in controls]
             if len(names) != len(set(names)) or any(
-                g not in valid or not math.isfinite(v) or v < 0.0 for g, v in controls
+                not g or not math.isfinite(v) or v < 0.0 for g, v in controls
             ):
                 raise ValueError(f"Invalid intervention {controls}")
 
@@ -183,6 +200,7 @@ class CellConfig:
     q_redistribution: q_surface.Redistribution | None = None
     qtrt_delivery: qtrt.QtrtDelivery = field(default_factory=qtrt.QtrtDelivery)
     qtrt_rna: QtrtRNA | None = None
+    unified: Unified | None = None
 
 
 @dataclass(frozen=True)
@@ -195,6 +213,7 @@ class MediumHistory:
     pyruvate: float = 0.0
     extra_q: float = 0.0
     extra_Q: float = 0.0
+    ammonium: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -229,19 +248,8 @@ class Rates:
     qtrt1_delivery: qtrt.DeliveryFlux
     exchange_pmol_h: float
     transit: QtrtRNAFlux | None
-
-
-def _snapshot(state, *, extended):
-    # Optional delivery states can follow either expression layout.
-    v = np.concatenate((state[RNA], state[MORE])) if extended else state[RNA]
-    return v.reshape(3, -1), state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
-
-
-def _expression(state, phase):
-    v = phase.ravel()
-    state[RNA] = v[: 3 * N]
-    if len(v) > 3 * N:
-        state[MORE] = v[3 * N :]
+    unified: dict | None = None
+    decay: np.ndarray | None = None
 
 
 def _carbon(x):
@@ -284,10 +292,15 @@ class Cell:
             self.transit_indices = np.array([I[g] for g in QTRT_GENES])
             self.transit_slice = slice(self.size, self.size + math.prod(config.qtrt_rna.shape))
             self.size = self.transit_slice.stop
+        if config.unified is not None and not extended:
+            raise ValueError("The unified preparation requires the shared glutamine program")
+        promoted = config.unified.extras() if config.unified else ()
         self.program = b = Program(
             c,
             config.translation,
-            extra=met.EXTENDED if extended else met.EXTRA,
+            extra=met.EXTENDED + promoted if extended else met.EXTRA,
+            template_tpm=config.unified.template_tpm() if config.unified else (),
+            fallback_template=config.unified.fallback_template if config.unified else None,
             active_overrides=met.active_overrides(config.translation, extended),
             # Study maximum after HeLa mass normalization, O94925 row
             # in frozen/abundance/copies.csv.gz. Sensitivity only.
@@ -296,6 +309,13 @@ class Cell:
             else (),
         )
         self.indices = {g: i for i, g in enumerate(b.names)}
+        # All core offsets survive an expanded expression program. One
+        # explicit map is used for initialization, derivatives and restarts.
+        positions = np.arange(RNA.stop)
+        if extended:
+            positions = np.r_[positions, MORE.start:MORE.stop, self.size:self.size + 3 * len(promoted)]
+            self.size += 3 * len(promoted)
+        self.phase_indices = positions.reshape(3, len(b.names))
         self.profile = scaled_profile(config.trna_scale)
         self.pools = np.array(self.profile.pulse.pools)
         self.sugar = s.Chemistry(w, config.kinetics, self.profile)
@@ -345,6 +365,9 @@ class Cell:
         self.knockout = {"QTRT1_KO": "QTRT1", "QNG1_KO": "QNG1", "SLC35F2_KO": "SLC35F2"}.get(
             w.genotype
         )
+        self.coupling = Coupling(self) if config.unified is not None else None
+        if self.coupling is not None:
+            self.size = self.coupling.stop
         self.start = self.initial()
         self.q_total = s.inventory(self.start[Q], w.scale(0.0))
         self.net_protein0 = self.snapshot(self.start)[0][2] @ b.mass + b.mt_mass
@@ -357,7 +380,7 @@ class Cell:
         self.hn_share = phenotype()[1]
 
     def snapshot(self, state):
-        return _snapshot(state, extended=self.fuel is not None)
+        return state[self.phase_indices], state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
 
     def immature_qtrt1(self, state):
         return 0.0 if self.immature_index is None else state[self.immature_index]
@@ -381,6 +404,8 @@ class Cell:
         )
 
     def controls(self, condition=Condition()):
+        if (condition.egf_ng_ml or condition.ip3_uM) and (self.coupling is None or self.coupling.cfg.scope == "redox"):
+            raise ValueError("EGF and IP3 require unified signaling")
         n = len(self.program.names)
         transcription = np.full(n, condition.transcription_scale, dtype=float)
         decay = np.ones(n)
@@ -393,10 +418,10 @@ class Cell:
             (activity, condition.activity),
         ):
             for gene, v in sequence:
-                if gene in self.indices:
+                if gene in self.indices and (array is not activity or self.indices[gene] < self.program.r):
                     array[self.indices[gene]] *= v
-                elif gene != "kinase":
-                    raise ValueError(f"{gene} requires glutamine metabolism (--fuel)")
+                elif gene != "kinase" or array is not activity:
+                    raise ValueError(f"{gene} is not a target in this preparation")
         if self.knockout:
             transcription[I[self.knockout]] = 0.0
         if condition.template_activity * self.program.active.max() > 1.0:
@@ -406,7 +431,7 @@ class Cell:
             induced = np.zeros(n)
             for gene, target in condition.induction:
                 if gene not in self.indices:
-                    raise ValueError(f"{gene} requires glutamine metabolism (--fuel)")
+                    raise ValueError(f"{gene} is not a target in this preparation")
                 j = self.indices[gene]
                 induced[j] = transcription[j] * (target - 1.0)
         return Inputs(
@@ -424,7 +449,7 @@ class Cell:
         phase = self.program.initial.copy()
         if self.knockout:
             phase[:, I[self.knockout]] = 0.0
-        _expression(z, phase)
+        z[self.phase_indices] = phase
         if self.fuel is not None:
             z[FUEL] = self.fuel.initial()
         z[MT] = 1.0
@@ -470,6 +495,8 @@ class Cell:
                 )
                 target = self.program.messages.birth_h[selected] * request[selected]
             self.transit_stocks(z)[:] = process.initial(target, growth)
+        if self.coupling is not None:
+            self.coupling.initialize(self, z, z[Q])
         return z
 
     def assembly(self, totals, assembled, growth, immature_qtrt1_u=0.0):
@@ -548,7 +575,7 @@ class Cell:
         )
         return requested, transcribe, initiate, response
 
-    def rhs(self, t, x, inputs, *, expose=False):
+    def rhs(self, t, x, inputs, *, expose=False, linear=None):
         c, b = self.context, self.program
         phase, mito, energy, z = self.snapshot(x)
         message, busy, protein = phase
@@ -574,11 +601,37 @@ class Cell:
         )
         speed, request = b.demand(busy, fractions, requested_growth=requested)
         totals = np.maximum(0.0, protein) * self.protein_u
+        activity = inputs.activity
+        decay = inputs.decay
+        oxygen_scale, storage = 1.0, None
+        mitochondrial_supply = 1.0
+        charging = self.coupling is not None and self.coupling.has_signal
+        if self.coupling is not None:
+            ready = self.coupling.prepare(x, inputs, totals, transcribe, initiate, requested, mito, energy)
+            activity, transcribe, initiate = ready.activity, ready.transcribe, ready.initiate
+            decay = ready.decay
+            if ready.respiration is not None:
+                oxygen_scale = ready.respiration.oxygen_scale
+            storage = ready.storage
+            if charging:
+                # Mitochondrial translation shares the energy supply but
+                # uses its own ribosomes, factors and tRNAs.
+                mt_request = b.mt_residues * (b.mt.intrinsic + requested) / 3600.0
+                mitochondrial_supply = amino.precursor_saturation(
+                    *(np.maximum(x[FUEL][:2], 0.) / self.fuel.vol)
+                ) * ready.mt_translation.supply_relative
+                ready.termination = self.coupling.recycle.termination_scale(
+                    (speed @ b.budget_h) * ready.speed, active_u=ready.active,
+                    gtp_mM=x[self.coupling.purines][3] / c.cytosol_pl,
+                )
+                ready.speed *= ready.termination
+                request = mt_request * mitochondrial_supply + (request - mt_request) * ready.speed
+                speed = speed * ready.speed
         enzymes, glut, ldha, hk, gly = self.catalytic(
             np.maximum(protein, 0.0),
             totals,
             np.maximum(assembled, 0.0),
-            inputs.activity,
+            activity,
             inputs.kinase,
         )
         hk_limit = None
@@ -614,10 +667,15 @@ class Cell:
                 outside,
                 np.maximum(protein, 0.0),
                 max(0.0, mito),
-                inputs.activity,
+                activity,
                 energy,
                 raw.base,
+                charged=charging,
+                gradients=ready.gradients if charging else None,
             )
+            if self.coupling is not None and ready.respiration is not None:
+                # Replace the single alpha-subunit proxy at its only use.
+                supply = replace(supply, synthesis=ready.respiration.synthase_scale)
         if self.met is not None:
             bl = inputs.condition.lactate_mM
             bp = inputs.condition.pyruvate_mM
@@ -632,7 +690,7 @@ class Cell:
                 energy,
                 raw,
                 np.maximum(0.0, protein),
-                inputs.activity,
+                activity,
                 max(0.0, assembled[3]) * c.copies_per_u,
                 hk,
                 inputs.condition.oxygen_mM,
@@ -643,6 +701,9 @@ class Cell:
                 hk_limit,
                 self.config.adaptation.leak if response is not None else 0.0,
                 q_response,
+                oxygen_scale,
+                storage,
+                self.coupling.nad_adjust(x) if charging else 0.,
             )
             ef = revised.channel
             f = ef.base
@@ -667,9 +728,20 @@ class Cell:
             initiate,
             requested_growth=requested,
             active_scale=inputs.condition.template_activity,
-            decay=inputs.decay,
+            decay=decay,
+            mitochondrial_supply=mitochondrial_supply,
+            intrinsic=ready.intrinsic if charging else None,
+            particles=ready.particles if charging else None,
+            recycling=ready.held if charging else 0.,
         )
         growth = expr.growth
+        if linear is not None:
+            # Per-cohort rates for the sparse Newton matrix. Use the
+            # one-sided runoff slope even when a cohort is currently empty.
+            unit_speed, _ = b.demand(np.ones_like(busy), fractions, requested_growth=requested)
+            linear.update(growth=growth, free=expr.free, complete=expr.complete_h,
+                          totals=totals, speed=unit_speed * ready.speed * availability,
+                          initiate=initiate, decay=decay, ready=ready)
         transit_flux = (
             transit.flux(stages, requested_rna_h, growth) if transit is not None else None
         )
@@ -686,6 +758,14 @@ class Cell:
         kp = min(1.0, tc / (self.half_atp + tc) * (self.half_atp + self.atp0) / self.atp0)
         dz = self.sugar.rates(z, enzymes, growth, scale, kp)
         kinase_cost = dz[s.INDEX["ATP_to_ADP_pmol"]] * 1000.0 / cells
+        coupled = None
+        if self.coupling is not None:
+            coupled = self.coupling.finish(
+                x, ready, expr, energy, x[FUEL], supply, revised, z, dz,
+                scale, self.config.survival.hazard(x[ADAPTED]) if self.config.survival else 0.0,
+                expose=expose, transit=transit_flux, glucose6p=x[BIO][0], cells=cells, mito=mito,
+            )
+            supply = coupled.supply
         if expose:
             return Rates(
                 expr,
@@ -706,6 +786,8 @@ class Cell:
                 delivery,
                 dz[s.INDEX["released_guanine_pmol"]],
                 transit_flux,
+                coupled.readouts if coupled else None,
+                decay,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -713,12 +795,20 @@ class Cell:
             exported = f.lactate
             net_atp = f.glycolytic_atp_net
         else:
-            de, dbio = met.derivative(energy, x[BIO], revised, growth, cells)
+            de, dbio = met.derivative(
+                energy, x[BIO], revised, growth, cells,
+                pgm_to_g6p_h=coupled.pgm if coupled else None,
+                nadh_input_h=coupled.nadh if coupled else 0.0,
+            )
             exported = revised.lactate_export
             net_atp = revised.net_atp
         # One ATP per phosphorylated Q, credited as ADP exactly once.
         de[0] -= kinase_cost
         de[1] += kinase_cost
+        if coupled is not None:
+            de[:6] += coupled.adenylates
+            de[6] += coupled.glucose
+            de[7] += 0.5 * coupled.triose
         # Per-cell adenylates and the endogenous reserve are reference pools.
         # Effective synthesis of new-pool material offsets dilution. The
         # background energy charge of this synthesis is in other demand.
@@ -732,23 +822,30 @@ class Cell:
         hn_rate = 0.5 * np.sum(self.pools[:2] * full / ((1.0 - share) * full + share))
         new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
         du = self.assembly(totals, assembled, growth, immature)
+        if coupled is not None and coupled.surface is not None:
+            du = du[0], du[1] + coupled.surface[0], du[2] + coupled.surface[1], du[3]
         if self.config.q_redistribution is not None:
             removal = self.config.q_redistribution.internalize(assembled[1], z, self.well.medium_ml)
             du = (du[0], du[1] - removal, du[2], du[3])
         out = np.empty(self.size)
+        if coupled is not None:
+            out[self.coupling.span] = coupled.changes
         if self.immature_index is not None:
             out[self.immature_index] = delivery.immature_u_h
         if transit_flux is not None:
             out[self.transit_slice] = transit_flux.dstate_copies_h.ravel()
         if response is not None:
             out[ADAPTED] = response.change_h
-        _expression(out, np.concatenate((expr.template, expr.engaged, expr.protein)))
+        out[self.phase_indices] = expr.template, expr.engaged, expr.protein
         if supply is not None:
             out[FUEL] = amino.derivative(x[FUEL], supply, revised.amino_acid, cells, growth)
         out[MT] = expr.mitochondrial
         out[ENERGY] = de
         out[Q] = dz
         factor = 3.6 * cells  # fmol/cell/s to pmol/well/h
+        carbon = _carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum()
+        if self.coupling is not None:
+            carbon += self.coupling.carbon(x, z)
         out[BIO] = dbio
         out[LOWER] = (
             lower.derivative(x[LOWER], revised.lower_path, growth)
@@ -764,7 +861,7 @@ class Cell:
             f.pyruvate_biosynthesis * factor,
             f.oxygen_from_glucose * factor,
             f.oxygen_from_reserve * factor,
-            growth * (_carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum()) * cells / 1000.0,
+            growth * carbon * cells / 1000.0,
             3600.0 * net_atp,
             3600.0 * f.mitochondrial_atp,
             3600.0 * 4 * f.residues_s / en.MOLECULES_PER_FMOL,
@@ -788,12 +885,12 @@ class Cell:
                 cells,
                 expr.mass_pg,
                 sum(z[2:9]) * scale,
-                _carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum(),
+                carbon,
                 x[FUEL],
             )
         return out
 
-    def observe(self, t, x, inputs):
+    def observe(self, t, x, inputs, *, genes=None):
         phase, mt, energy, z = self.snapshot(x)
         roles = self.rhs(t, x, inputs, expose=True)
         expr, f = roles.expression, roles.energy.base
@@ -808,6 +905,7 @@ class Cell:
         e = np.asarray(energy.vector())
         e0 = np.asarray(t0.vector())
         adenine = e[:6].sum()
+        adenine_error = adenine - e0[:6].sum()
         sensors = en.sensor_readouts(energy, self.energy.base)
         # Check whole-well carbon independently against cumulative fluxes.
         # Loss of per-cell intermediates to growth is already included in
@@ -868,7 +966,9 @@ class Cell:
                 glycogen_use_fmol_h=3600.0 * bio.release,
                 glycogen_error_fmol=g_balance,
                 nadh_error_fmol=h_balance,
-                min_metabolites_fmol=min(*m[:4], self.met.total_nad - m[3]),
+                min_metabolites_fmol=min(*m[:4], self.met.total_nad - m[3] + (
+                    self.coupling.nad_adjust(x) if self.coupling and self.coupling.has_signal else 0.
+                )),
             )
         if bio is not None and bio.lower_path is not None:
             # e7 includes the rapidly equilibrating triose pool in units
@@ -926,6 +1026,20 @@ class Cell:
             - _currency(energy)
             + _currency(t0)
         )
+        if roles.unified is not None:
+            extra.update(roles.unified)
+            charge -= roles.unified.get("extra_atp_eq_fmol", 0.0)
+            adenine_error += roles.unified.get("adenine_outside_energy_fmol", 0.0)
+            carbon -= roles.unified.get("pentose_to_ribose_and_co2_pmol", 0.0)
+            carbon -= roles.unified.get("hexose_to_hbp_triose_equivalents_pmol", 0.0)
+            if "glutamate_to_gsh_pmol" in roles.unified:
+                extra["glutamate_export_pmol"] = extra["glutamate_loss_pmol"] - extra["glutamate_to_gsh_pmol"]
+                extra["glutamine_error_pmol"] += extra["glul_recovered_pmol"]
+                extra["nitrogen_error_pmol"] += extra["cda_nitrogen_pmol"] - extra["ammonium_retained_pmol"]
+            carbon += (
+                self.well.initial_cells * self.coupling.carbon(self.start, self.start[Q])
+                - cells * self.coupling.carbon(x, z)
+            ) / 1000.0
         protein = (
             self.net_protein0 + a["new_protein_pg"] - a["lost_protein_pg"] - expr.mass_pg * pop
         )
@@ -959,11 +1073,11 @@ class Cell:
         possible = self.program.capacity * phase[0] * active
         overpacked = np.maximum(0.0, roles.ribosomes - possible).sum()
         if active > 0.0 and expr.total > 0.0 and overpacked < 1e-6:
-            polysomes = polysomal_fraction(self.program, *phase, active)
+            polysomes = polysomal_fraction(self.program, *phase, active, particles=expr.total)
         else:
             polysomes = None
         messages = self.program.messages
-        rna = messages.rates(phase[0], expr.growth, roles.transcription, inputs.decay)
+        rna = messages.rates(phase[0], expr.growth, roles.transcription, roles.decay)
         _, accessible = messages.counts(phase[0], inputs.condition.template_activity)
         results = dict(
             time_h=t,
@@ -1028,13 +1142,13 @@ class Cell:
             exchange_u_h=roles.exchange_pmol_h / scale,
             active_qng1_u=roles.enzyme.qng1,
             ldha_a4_precursor_u=unassembled,
-            adenine_error_fmol=adenine - e0[:6].sum(),
+            adenine_error_fmol=adenine_error,
             energy_error_fmol=charge,
             translation_error_fmol=a["translation_atp_fmol"]
             - 4.0 * a["formed_residues"] / en.MOLECULES_PER_FMOL,
             carbon_error_pmol=carbon,
             protein_error_pg=protein,
-            ribosome_error=expr.total - expr.free - roles.ribosomes.sum(),
+            ribosome_error=expr.total - expr.free - roles.ribosomes.sum() - extra.get("recycling_held_copies", 0.),
             min_energy_fmol=e.min(),
             min_protein_u=min(
                 *qtrt_free,
@@ -1048,7 +1162,8 @@ class Cell:
             **amount,
             **extra,
         )
-        for i, gene in enumerate(self.program.genes):
+        for gene in self.program.genes if genes is None else genes:
+            i = self.indices[gene]
             results[gene + "_mrna"] = self.program.templates[i] * phase[0, i]
             results[gene + "_mrna_synthesis_h"] = rna.synthesis_h[i]
             results[gene + "_mrna_degradation_h"] = rna.degradation_h[i]
@@ -1080,6 +1195,7 @@ class Cell:
         rtol=2e-7,
         atol=None,
         history=MediumHistory(),
+        sparse=None,
     ):
         """Integrate one interval, keeping concentration and extensive states together.
 
@@ -1100,24 +1216,48 @@ class Cell:
         x0 = self.start if start is None else np.asarray(start)
         if x0.shape != (self.size,) or not np.isfinite(x0).all():
             raise ValueError("Incompatible start")
+        calls = 0
+        def evaluate(t, x, u, *, linear=None):
+            nonlocal calls
+            calls += 1
+            return self.rhs(t, x, u, linear=linear)
+
+        begin = perf_counter()
+        if sparse is None:
+            sparse = self.coupling is not None and self.size > 450 and method == "BDF"
+        transform = None
+        options = {}
+        if sparse:
+            if self.coupling is None or method != "BDF":
+                raise ValueError("The sparse formulation requires a unified cell and BDF")
+            from .stiff import Sparse
+
+            transform = Sparse(self, evaluate)
+            options["jac"] = transform.jac
         sol = solve_ivp(
-            self.rhs,
+            transform.fun if transform else evaluate,
             (t0, times[-1]),
-            x0,
+            transform.pack(x0) if transform else x0,
             method=method,
             args=(u,),
             t_eval=times,
             rtol=rtol,
             atol=rtol * 1e-3 if atol is None else atol,
+            **options,
         )
         if not sol.success:
             raise RuntimeError(sol.message)
+        if transform:
+            sol.y = transform.unpack(sol.y)
         if times[0] == t0:
             # SciPy can reconstruct the first requested sample from its
             # interpolant. Report the known boundary exactly, including
             # sub-resolution values left by the preceding integration.
             sol.y[:, 0] = x0
-        return Trace(self, sol.t, sol.y.T, u, sol.nfev)
+        result = Trace(self, sol.t, sol.y.T, u, sol.nfev, calls, sol.njev, sol.nlu, perf_counter() - begin)
+        if (listener := _trace_listener.get()) is not None:
+            listener(result)
+        return result
 
 
 @dataclass(frozen=True)
@@ -1127,10 +1267,27 @@ class Trace:
     states: np.ndarray
     inputs: Inputs
     evaluations: int
+    rhs_calls: int = 0
+    jacobians: int = 0
+    factorizations: int = 0
+    seconds: float = 0.0
 
-    def rows(self):
+    def rows(self, *, genes=None):
+        """Return the assay panel plus targeted cohorts, or an explicit selection.
+
+        Use genes=cell.program.genes for the wide table of every promoted
+        transcript and protein. The default stays compact in large cells.
+        """
+        if genes is None and self.cell.coupling is not None:
+            selected = set((*met.GENES, *amino.NEW, "ASNS", "ATF4", "NARS1", "GALE",
+                            "TFRC", "FTH1", "JUNB", "DUSP1", "NXF1", "ACTB",
+                            "JUN", "FOS", "CCND1", "EGFR", "GCLC", "HSPA8", "NAMPT"))
+            u = self.inputs.condition
+            for group in (u.transcription, u.decay, u.loading, u.activity, u.induction):
+                selected.update(g for g, _ in group)
+            genes = tuple(g for g in self.cell.program.genes if g in selected)
         return [
-            self.cell.observe(float(t), x, self.inputs)
+            self.cell.observe(float(t), x, self.inputs, genes=genes)
             for t, x in zip(self.times, self.states, strict=True)
         ]
 
@@ -1138,22 +1295,29 @@ class Trace:
         """SC03 amounts in this scenario's U. Load the selected inventory lazily."""
         from .stock_map import amounts
 
-        return amounts(self.cell, self.states[index])
+        return amounts(self.cell, self.states[index], time=self.times[index], inputs=self.inputs)
 
     def continue_with(
-        self, hours, condition=None, *, renew_carbon=False, add_q_nM=0.0, add_Q_nM=0.0, **solver
+        self, hours, condition=None, *, renew_carbon=False, add_q_nM=0.0, add_Q_nM=0.0,
+        add_holo_nM=0.0, wash_tf=False, add_zinc_nM=0.0, **solver
     ):
         """Continue the same culture with an optional carbon exchange or spike.
 
         renew_carbon resets extracellular glucose, lactate, pyruvate and
-        glutamine to the input concentrations. This leaves the explicitly
-        tracked q/Q bath alone. Spikes increase the q/Q concentrations by
+        glutamine to the input concentrations and clears bath ammonium.
+        A transferrin wash replaces extracellular Tf and the background
+        Fe, Zn, Ca, Na and K baths. Both exchanges leave the tracked
+        q/Q bath alone. Spikes increase the q/Q concentrations by
         the specified doses with negligible volume change. All integrated
         medium exchanges remain cumulative from the original inoculum.
         """
         if not all(math.isfinite(v) and v >= 0 for v in (add_q_nM, add_Q_nM)):
             raise ValueError("Supply a finite nonnegative q or Q dose")
         x = self.states[-1].copy()
+        if add_holo_nM or add_zinc_nM or wash_tf:
+            if self.cell.coupling is None or not self.cell.coupling.has_iron:
+                raise ValueError("Transferrin feeding requires the iron route")
+            self.cell.coupling.feed(x, add_holo_nM, wash_tf, add_zinc_nM)
         h = self.inputs.history
         if renew_carbon:
             h = replace(
@@ -1162,6 +1326,7 @@ class Trace:
                 lactate=x[POS["lactate_out_pmol"]],
                 pyruvate=x[BIO][met.J["pyruvate_out_pmol"]],
                 glutamine=x[FUEL][amino.J["glutamine_in_pmol"]] if self.cell.fuel else 0.0,
+                ammonium=x[FUEL][amino.J["ammonium_pmol"]] if self.cell.fuel else 0.0,
             )
         additions = np.array((add_q_nM, add_Q_nM)) * self.cell.well.medium_ml
         x[Q][:2] += additions

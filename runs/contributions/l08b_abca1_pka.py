@@ -120,8 +120,6 @@ class MarkedLipidation(NascentLipidation):
         "measured ratio. The sterol step is zero here because it does "
         "not depend on the transporter and l04_apoa1_ppara owns it."
     )
-    capture = parameter(3 / (U * U * T), nonnegative=True)
-    addition = parameter(0 / (U * T), nonnegative=True)
 
 
 class MarkedOutwardPC(OutwardPC):
@@ -141,7 +139,8 @@ parts: tuple[Component, ...] = (
     PkaMarking(kinase=pka, unmarked=abca1, marked=marked, donor=atp_c, spent=adp_c,
                pi=phosphate_c).named("l08b_abca1_pka_marking"),
     MarkedLipidation(acceptor=acceptor, primed=primed, loaded=loaded, pc=outer, sterol=surface,
-                     transporter=marked).named("l08b_abca1_marked_lipidation"),
+                     transporter=marked,
+                     capture=3 / (U * U * T), addition=0 / (U * T)).named("l08b_abca1_marked_lipidation"),
     MarkedOutwardPC(active=marked, inner=inner, outer=outer, atp=atp_c, adp=adp_c,
                     pi=phosphate_c).named("l08b_abca1_marked_outward_pc"),
 )

@@ -31,7 +31,6 @@ free = cell.stock(nucleus, "available_sp3", U)
 bound = cell.stock(nucleus, "ccnd1_promoter_h3ac_sp3", U)
 parts: tuple[Component, ...] = (
     CyclinSp3(free=free, vacant=sites.marked, bound=bound),
-    Access(pool=sites.marked).named("ccnd1_h3ac_access"),
     Access(pool=free).named("sp3_access"),
     synthesis(free, 0 * U / T, source="Optional nuclear SP3 supply."),
     degradation(free, 0.05 / T, source="Borrow TAF1 active lifetime of 20 T."),

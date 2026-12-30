@@ -26,7 +26,7 @@ equivalents. Downstream, the hexamer and kinetochore occupancy that
 l01_ska3, l01_ska1_pp1 and l12_ska_lattice read all fall when SKA1 is
 scarce, however much SKA2 is supplied. Implemented here, not run.
 """
-from cellmodel import Component, Quantity, Stock, U, parameter
+from cellmodel import Component, Quantity, Stock, U
 from runs.contributions.l01_ska2 import second
 from runs.contributions.l09_turnover import Capture, Process, free
 from runs.expression_inventory import cytosol
@@ -51,13 +51,13 @@ class UnpairedPresentation(Capture):
         "irreversible here and the slot is returned on completion, as for "
         "every other client of that pool."
     )
-    eligibility = parameter(1, nonnegative=True)
 
 
 bound = cell.stock(cytosol, "proteasome_ska2", U)
 products = cell.stock(cytosol, "ska2_peptide_equivalents", U)
 parts: tuple[Component, ...] = (
-    UnpairedPresentation(protein=second, free=free, bound=bound).named("l01b_unpaired_ska2_capture"),
+    UnpairedPresentation(protein=second, free=free, bound=bound,
+                         eligibility=1).named("l01b_unpaired_ska2_capture"),
     # The occupied slot holds one SKA2 equivalent, so the chain stays in
     # the SKA2 balance until it leaves as peptide equivalents. The queue
     # state carries no policy of its own, as for the ACTB queue it copies.

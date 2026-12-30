@@ -49,7 +49,6 @@ class Exchange73095(Component):
     coa_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(1 / T, nonnegative=True)
@@ -99,7 +98,6 @@ class Exchange73099(Component):
     dephospho_coa_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -149,7 +147,6 @@ class Exchange73447(Component):
     acetyl_coa_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -202,7 +199,6 @@ parts: tuple[Component, ...] = (
         coa_inner=coa_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73095,
         loaded_reverse=loaded_reverse_73095,
     ).named("met_exchange_73095"),
@@ -212,7 +208,6 @@ parts: tuple[Component, ...] = (
         dephospho_coa_inner=dephospho_coa_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73099,
         loaded_reverse=loaded_reverse_73099,
     ).named("met_exchange_73099"),
@@ -222,7 +217,6 @@ parts: tuple[Component, ...] = (
         acetyl_coa_inner=acetyl_coa_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73447,
         loaded_reverse=loaded_reverse_73447,
     ).named("met_exchange_73447"),

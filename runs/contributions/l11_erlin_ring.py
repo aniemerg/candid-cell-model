@@ -66,6 +66,7 @@ oligomers; no sterol-dependent or INSIG arm of the erlins is built, which
 is a separate event with its own owner, so it is unknown here, not zero.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l09_erlin2 import erlin
 from runs.contributions.l09_znt3_znt10 import ProtomerPairing
 from runs.expression_inventory import cytosol
@@ -94,3 +95,5 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {one: 0 * U, two: 0 * U}
+
+parts = (*parts, *shared_draws(one, two))

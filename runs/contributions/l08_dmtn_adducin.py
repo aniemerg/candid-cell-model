@@ -31,6 +31,7 @@ fraction; dematin was not quantified there.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l12_adducin import available
 from runs.expression_inventory import cytosol
@@ -70,3 +71,5 @@ parts: tuple[Component, ...] = (
 # and ROCK2-marked tetramers together. Implemented without execution;
 # no run has exercised this.
 start: dict[Stock, Quantity] = {dmtn: 0 * U, paired: 0 * U}
+
+parts = (*parts, *shared_draws(dmtn))

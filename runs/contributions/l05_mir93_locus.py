@@ -13,7 +13,6 @@ from runs import accessibility as ac
 from runs.contributions import l04_mnt as mnt, l04_dicer as dicer, transcription as tx
 from runs.contributions.l04_lin28b import processor
 from runs.contributions.l05_mir9 import guide
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation
@@ -58,7 +57,6 @@ parts: tuple[Component, ...] = (
     # One policy for the MYC-family:MAX dimer, spent here and by the NCL
     # intron (l07_ncl_myc), the ODC1 E-box (l07_max_odc1) and the CDC25A
     # element (l06_cdc25a_myc). Borrow the MNT-MAX dimer ceiling.
-    Access(pool=dimer).named("myc_family_max_access"),
     degradation(factor, 0.1 / T, source="Assume 10 T free lifetime for a finite input pulse."),
     mnt.MNTTemplate(productive=ac.productive, actb=tx.actb_available,
                     aldh2=tx.aldh2_available, available=occupied, message=primary).named("mir9_3_tx"),

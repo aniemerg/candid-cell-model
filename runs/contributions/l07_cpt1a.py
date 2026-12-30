@@ -55,7 +55,6 @@ parts: tuple[Component, ...] = (
     CptSite(free=rora, vacant=vacant, bound=bound, opened=ac.opened, closed=ac.closed),
     CptPartner(available=product, complex_site=bound, recruited=primed).named("cpt1a_pgc1a"),
     CptPartner(available=p300, complex_site=primed, recruited=active).named("cpt1a_p300"),
-    RemodelerAccess(pool=product).named("cpt1a_pgc1a_access"),
     RemodelerAccess(pool=bound).named("cpt1a_bound_access"),
     RemodelerAccess(pool=primed).named("cpt1a_primed_access"),
     RemodelerAccess(pool=cpt1).named("cpt1_free_access"),

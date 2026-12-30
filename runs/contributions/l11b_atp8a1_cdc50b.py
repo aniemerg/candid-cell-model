@@ -80,6 +80,7 @@ and only PS is resolved, with PE left to ATP11B as l08_atp8a1 also does.
 Implemented without execution on an illustrative U,T scale.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import l11_copii as coat
 from runs.contributions.l08_atp10a import FlippaseAssembly
 from runs.contributions.l10_exchange import adp_c, atp_c
@@ -160,3 +161,5 @@ parts: tuple[Component, ...] = (
 )
 # Silent until the ATP8A1 chain and CDC50B are both supplied by their owners.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+parts = (*parts, *shared_draws(chain))

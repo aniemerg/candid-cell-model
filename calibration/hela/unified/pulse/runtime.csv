@@ -1,0 +1,6 @@
+arm,solver_evaluations,rhs_calls,jacobians,factorizations,seconds
+earlier,860,3140,8,67,0.6755979171
+earlier-delayed,874,3258,8,67,0.77720275
+allocation,735,1263,12,64,1.626958291
+enabled,1273,12187,34,127,76.40874471
+stimulated,1299,10287,28,127,62.23769587

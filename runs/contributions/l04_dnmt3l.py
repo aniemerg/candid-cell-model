@@ -137,7 +137,6 @@ class Dnmt3bStimulation(StimulatedInitiation):
         "midpoint 2 on the same 0.3/(U² T) coefficient. PMID 21378119 "
         "supports the interaction; splice variants are not resolved."
     )
-    activity = parameter(2 * 0.3 / (U * U * T), nonnegative=True)
 
 
 free, pair, pair_b = states = tuple(cell.stock(nucleus, key, U) for key in (
@@ -158,7 +157,7 @@ parts: tuple[Component, ...] = (
                          spent=sah).named("l04_dnmt3l_stimulated_initiation"),
     DnmtPairing(reader=free, free=dnmt3b, bound=pair_b).named("l04_dnmt3b_dnmt3l_pairing"),
     Dnmt3bStimulation(pair=pair_b, permissive=me0, dyad=empty, single=hemi, donor=sam,
-                      spent=sah).named("l04_dnmt3b_dnmt3l_initiation"),
+                      spent=sah, activity=2 * 0.3 / (U * U * T)).named("l04_dnmt3b_dnmt3l_initiation"),
     RemodelerAccess(pool=free).named("l04_free_dnmt3l_access"),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}

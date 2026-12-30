@@ -15,6 +15,7 @@ owner supplies them: assembly followed by HLCS transfer.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l03_hlcs_mcc import apo
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -99,3 +100,5 @@ parts: tuple[Component, ...] = (
 # Chain accounting: free, dimer, core, apo and active weight beta by
 # 1, 2, 6, 6 and 6, and alpha by 1, 0, 0, 1 and 1.
 start: dict[Stock, Quantity] = {alpha: 0 * U, beta: 0 * U, dimer: 0 * U, core: 0 * U}
+
+parts = (*parts, *shared_draws(alpha, beta))

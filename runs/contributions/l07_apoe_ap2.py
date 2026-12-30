@@ -71,13 +71,12 @@ elements lose. Implemented and parsed only, not run.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
-from runs.contributions import l04_dek_tfap2a as dek, l07_tfap2a as ap2, transcription as tx, translation as tr
-from runs.contributions.l07_adipoq_pparg import AdiponectinSecretion
+from runs.contributions import l07_tfap2a as ap2, transcription as tx
+from runs.contributions.l04_apoe_dek_ap2 import vacant, message
 from runs.contributions.l07_tfap2a_tgfa import Ap2Site, TgfaOutput
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell, nucleus
-from runs.protein_turnover import degradation
 
 
 class ApoeAp2Site(Ap2Site):
@@ -85,15 +84,6 @@ class ApoeAp2Site(Ap2Site):
         "PMID 12595566 for the element. Keep the bare-dimer "
         "open-dependent 1/(U T) capture and 2 T residence of the TGFA "
         "site, so the two promoters differ only in their weight."
-    )
-
-
-class ApoeDekSite(dek.DekAp2Site):
-    source = (
-        "PMID 12595566: gel shifts suggest DEK enhances AP-2alpha DNA "
-        "binding, and DEK stimulated transactivation of this promoter. "
-        "Keep the twice-faster encounter and 2 T residence assumed in "
-        "l04_dek_tfap2a. The ratio is assumed, the direction measured."
     )
 
 
@@ -106,22 +96,7 @@ class ApoeOutput(TgfaOutput):
     )
 
 
-class ApoeSecretion(AdiponectinSecretion):
-    source = (
-        "Keep the 0.5/T secretory step of the adiponectin route, a 2 T "
-        "interval from completed chain to secreted protein. It absorbs "
-        "signal peptide cleavage, transit, glycosylation and exocytosis, "
-        "counting one chain as one secreted unit and not as a "
-        "lipoprotein particle. No measured APOE secretion rate found."
-    )
-
-
-vacant, bare, with_dek = (cell.stock(nucleus, key, U) for key in (
-    "apoe_ap2_vacant", "apoe_tfap2a_dimer", "apoe_tfap2a_dimer_dek",
-))
-message, inactive, engaged, precursor, outside = (cell.stock(cytosol, key, U) for key in (
-    "apoe_mrna", "apoe_inactive_mrna", "apoe_ribosomes", "new_apoe", "apoe_outside",
-))
+bare = cell.stock(nucleus, "apoe_tfap2a_dimer", U)
 # The vacant element is drawn by both occupancy routes, so its one
 # policy sits here. Each occupied state is drawn only by its own
 # release, the message only by its decay, the completed chain only by
@@ -130,23 +105,12 @@ message, inactive, engaged, precursor, outside = (cell.stock(cytosol, key, U) fo
 parts: tuple[Component, ...] = (
     ApoeAp2Site(free=ap2.dimer, vacant=vacant, bound=bare, opened=ac.opened,
                 closed=ac.closed).named("l07_apoe_ap2_binding"),
-    ApoeDekSite(free=dek.pair, vacant=vacant, bound=with_dek, opened=ac.opened, closed=ac.closed,
-                association=2 / (U * T)).named("l07_apoe_dek_ap2_binding"),
-    *(ApoeOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-                 available=state, message=message).named(f"l07_apoe_{label}_output")
-      for state, label in ((bare, "ap2"), (with_dek, "dek_ap2"))),
+    # The DEK-bound dimer uses the binding and output in l04_apoe_dek_ap2.
+    # The DEK-bound state already writes this message in l04_apoe_dek_ap2.
+    ApoeOutput(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
+               available=bare, message=message).named("l07_apoe_ap2_output"),
     Access(pool=vacant).named("l07_apoe_ap2_vacant_access"),
-    tr.MessageDecay(message=message, inactive=inactive).named("l07_apoe_message_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=engaged,
-                   product=precursor).named("l07_translate_apoe"),
-    ApoeSecretion(precursor=precursor, secreted=outside).named("l07_apoe_secretion"),
-    degradation(outside, 0.05 / T,
-                source="Assume 20 T effective clearance of extracellular APOE, lumping diffusion "
-                       "from the pericellular space. No single-cell rate found."),
 )
 # 0.001 U of the 1 U background locus weight, as at the other single
 # promoters. Element vacant, nothing made yet.
-start: dict[Stock, Quantity] = {
-    vacant: 0.001 * U,
-    **{s: 0 * U for s in (bare, with_dek, message, inactive, engaged, precursor, outside)},
-}
+start: dict[Stock, Quantity] = {bare: 0 * U}

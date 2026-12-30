@@ -20,6 +20,16 @@ class Access(Component):
     sharing = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+def shared_draws(*stocks: Stock) -> tuple[Component, ...]:
+    """Opt named stocks into the same illustrative 2/T rule as Access.
+
+    Each stock owner installs this once for competing reactions, including
+    dissociation and turnover. A new unallocated draw still fails the
+    composition check. No amount, source, or degradation is added.
+    """
+    return tuple(Access(pool=s).named("shared_draw_" + s.key.replace(".", "_")) for s in stocks)
+
+
 class Capture(Component):
     source = (
         "CPX-8842 Description mentions damaged or disordered proteins. "

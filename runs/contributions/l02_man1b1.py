@@ -51,7 +51,7 @@ inbound = cell.stock(cytosol, "er_bound_m8b", U)
 returned = cell.stock(cytosol, "er_returned_m8b", U)
 er_sugar = cell.stock(cytosol, "er_released_mannose", U)
 first = MannoseCut(enzyme=man1b1, substrate=m9, product=m8, mannose=golgi_sugar).named("golgi_m9_cut")
-access = CoatAccess(free=l11_copi.free)
+alternative_access = CoatAccess(free=l11_copi.free)  # l11_copi owns the live budget.
 retrieval = l11_copi.CopiRetrieval(
     arf=l11_arf1.active, donor=m8, free=l11_copi.free, coated=loaded,
     inbound=inbound, destination=returned,
@@ -60,7 +60,7 @@ second = MannoseCut(enzyme=l02_ost.edem, substrate=returned, product=l02_os9.cli
                     mannose=er_sugar).named("er_m8b_cut")
 supply = synthesis(man1b1, 0.1 * U / T, source="Effective Golgi delivery balancing loss at 1 U.")
 loss = degradation(man1b1, 0.1 / T, source="Assumed mean lifetime 10 T, longer than transit.")
-parts: tuple[Component, ...] = (first, access, retrieval, second, supply, loss)
+parts: tuple[Component, ...] = (first, retrieval, second, supply, loss)
 # Supply 1 U M9 and set retrieval.recognition to 0.5/(U*U*T) as in l11_copi
 # to compare OS9 delivery with or without first-cut activity. Baseline has
 # no pulse and recognition off. Include loaded in the COPI capacity balance.

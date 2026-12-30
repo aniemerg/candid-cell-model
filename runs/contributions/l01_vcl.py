@@ -16,7 +16,6 @@ does not determine junctional release.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
 from runs.contributions.l01_cdh1_actin import strong
 from runs.expression_inventory import cytosol
-from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell
 
 
@@ -47,6 +46,5 @@ protected = cell.stock(cytosol, "vinculin_cdh1_catenins_strong", U)
 # kept with the declaration.
 parts: tuple[Component, ...] = (
     VinculinContact(contact=strong, vinculin=free, protected=protected),
-    Access(pool=free).named("competent_vinculin_access"),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, protected: 0 * U}

@@ -48,7 +48,6 @@ class Exchange74639(Component):
     cmp_neu5ac_inner: Stock = reads_amount(U)
     amp_outer: Stock = reads_amount(U)
     amp_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.5 / T, nonnegative=True)
@@ -98,7 +97,6 @@ class Exchange74643(Component):
     cmp_neu5ac_inner: Stock = reads_amount(U)
     ump_outer: Stock = reads_amount(U)
     ump_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -148,7 +146,6 @@ parts: tuple[Component, ...] = (
         cmp_neu5ac_inner=cmp_neu5ac_inner,
         amp_outer=amp_outer,
         amp_inner=amp_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_74639,
         loaded_reverse=loaded_reverse_74639,
     ).named("met_exchange_74639"),
@@ -158,7 +155,6 @@ parts: tuple[Component, ...] = (
         cmp_neu5ac_inner=cmp_neu5ac_inner,
         ump_outer=ump_outer,
         ump_inner=ump_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_74643,
         loaded_reverse=loaded_reverse_74643,
     ).named("met_exchange_74643"),

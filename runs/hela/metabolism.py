@@ -276,12 +276,16 @@ class Flux:
     mct4: float
     lower_path: lower.Flux | None = None
     amino_acid: "fuel.Oxidation | None" = None
+    activated_glucose: bool = False
+    gap_fmol: float = 0.0
 
     @property
     def net_atp(self):
         f = self.channel.base
         formed = self.lower_path.ATP if self.lower_path is not None else 4.0 * f.glycolysis
-        return formed - f.glucose_phosphorylation - self.pfk - self.store
+        # Activated glucose already paid for UTP regeneration through
+        # NME1/2. The original lump pays one equivalent per stored hexose.
+        return formed - f.glucose_phosphorylation - self.pfk - (0.0 if self.activated_glucose else self.store)
 
 
 class Model:
@@ -382,13 +386,16 @@ class Model:
         hk_limit=None,
         residual_fraction=0.0,
         q_respiration=None,
+        oxygen_scale=1.0,
+        glycogen_factors=None,
+        nad_total_adjust_fmol=0.0,
     ):
         """Apply each flux law to the states in this cell, in fmol/s."""
         p, ref = self.p, self.ref
         f = raw.base
         g6, glyc, lc, h = (max(0.0, v) for v in z[:4])
         py = max(0.0, e.pyruvate)
-        free = max(0.0, self.total_nad - h) / self.occupied_scale
+        free = max(0.0, self.total_nad + nad_total_adjust_fmol - h) / self.occupied_scale
         reduced = h / self.occupied_scale
         total = protein * self.chains
         active = total * activity
@@ -415,7 +422,7 @@ class Model:
         )
         cap = p.shuttle_capacity
         drive = cap * reduced / ((cap - 1.0) * self.h_ref + reduced)
-        accept = en.oxygen_capacity(e, self.base, oxygen)
+        accept = en.oxygen_capacity(e, self.base, oxygen) * oxygen_scale
         atp_share = 1.0
         params = self.base.parameters
         oxygen_yield = params.atp_per_oxygen
@@ -496,9 +503,14 @@ class Model:
             * 2.0
             * v
             / (1.0 + v)
-            * a_atp
+            * (a_atp if glycogen_factors is None else 1.0)
             * (1.0 - starvation)
         )
+        if glycogen_factors is not None:
+            # UDP-Glc supplies the sugar. G6P remains a regulatory input
+            # and ATP enters only through the explicit nucleotide steps.
+            store *= glycogen_factors[0]
+            release *= glycogen_factors[1]
         # GAPDH reaction extents create one NADH per triose. PGK and PK
         # separately debit ADP when intermediate storage is enabled.
         steps = None
@@ -556,10 +568,12 @@ class Model:
             mct4,
             steps,
             amino,
+            glycogen_factors is not None,
+            forms.gap if self.path is not None else 0.0,
         )
 
 
-def derivative(e, z, f, growth, cells):
+def derivative(e, z, f, growth, cells, *, pgm_to_g6p_h=None, nadh_input_h=0.0):
     """Account for the additional states and adjust the old priming debit.
 
     The energy derivative assumes both priming ATPs are spent by HK.
@@ -582,15 +596,21 @@ def derivative(e, z, f, growth, cells):
     # Extra derivatives in units per h. Growth offsets using effective
     # NAD+ replenishment maintain a constant total exchangeable pool.
     g6, glyc, lc, reduced = z[:4]
+    if f.activated_glucose != (pgm_to_g6p_h is not None):
+        raise ValueError("Storage and activated-glucose supply must use the same route")
+    hexose_change = (
+        3600.0 * (h.glucose_phosphorylation + f.release - f.store - f.pfk)
+        if pgm_to_g6p_h is None else 3600.0 * (h.glucose_phosphorylation - f.pfk) + pgm_to_g6p_h
+    )
     dz = np.array(
         (
-            3600.0 * (h.glucose_phosphorylation + f.release - f.store - f.pfk) - growth * g6,
+            hexose_change - growth * g6,
             3600.0 * (f.store - f.release) - growth * glyc,
             3600.0 * (h.lactate - f.lactate_export) - growth * lc,
-            3600.0 * (2.0 * h.glycolysis - h.lactate - f.shuttle) - growth * reduced,
+            3600.0 * (2.0 * h.glycolysis - h.lactate - f.shuttle) - growth * reduced + nadh_input_h,
             3.6 * cells * f.pyruvate_export,
             3.6 * cells * f.pyruvate_oxidation,
-            7200.0 * h.glycolysis,
+            7200.0 * h.glycolysis + nadh_input_h,
             3600.0 * h.lactate,
             3600.0 * f.shuttle,
             growth * reduced,

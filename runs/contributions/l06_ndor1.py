@@ -9,6 +9,7 @@ Only the first reduction pulse is tracked. Downstream oxidation is open.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
 from runs import expression_sources
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.contributions.l12_bola2 import holo
 from runs.expression_inventory import cytosol
@@ -84,3 +85,5 @@ parts = (*parts,
     ndor1_access(pool=ndor1_unloaded).named("bl_ndor1_unloaded_access"),
     ndor1_access(pool=active).named("bl_ndor1_competent_access"),
 )
+
+parts = (*parts, *shared_draws(reduced))

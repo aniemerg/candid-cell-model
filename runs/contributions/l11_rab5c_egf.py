@@ -49,7 +49,7 @@ Evidence, units and context (U is the model's unit amount, T its unit time):
     module therefore takes only the liganded dimer and leaves the
     unliganded surface receptor of l09_egf alone. The absolute minute-scale
     constant is NOT equated with T; the magnitude below is BORROWED.
-  * BORROWED rates: 1/(U^2 T) encounter scale for the patch-cargo step and
+  * BORROWED rates: 1/(U T) encounter scale for the patch-cargo step and
     0.5/T completion for the maturation handoff, both from the l11_rab5c
     Rab5 delivery component acting on the same objects. The 1 U switch half
     point is ASSUMED rapid equilibrium, as in l11_relch.
@@ -77,7 +77,7 @@ class LigandDrivenEntry(Component):
     cargo: Stock = reads_amount(U)
     carrier: Stock = reads_amount(U)
     internal: Stock = reads_amount(U)
-    uptake = parameter(1 / (U * U * T), nonnegative=True)
+    uptake = parameter(1 / (U * T), nonnegative=True)
     internalize = cycle(rate=uptake * cargo * carrier,
                         per_cycle=[spend(1, cargo), form(1, internal)], publish_extent=True)
 

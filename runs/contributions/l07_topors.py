@@ -14,6 +14,7 @@ one discharged E2. Deconjugation returns mature SUMO1, never charged E2.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l07_sin3a import Sin3aErasure, Sin3aRetention, complex_free, eligible
 from runs.contributions.l09_arf import charged, free, released
@@ -54,3 +55,5 @@ parts: tuple[Component, ...] = (
     pt.synthesis(active, 0 * U / T, source="Optional SUMO-active TOPORS pulse."),
     pt.degradation(active, 0.1 / T, source="Borrow PIAS4 10 T effective lifetime."),
 )
+
+parts = (*parts, *shared_draws(active))

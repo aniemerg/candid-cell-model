@@ -6,6 +6,8 @@ The oxygen intervention is an external condition. When specified use
 the same full 1% expression program in every hypoxia readout.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import replace
 
 from .cell import CellConfig
@@ -18,6 +20,19 @@ from .preparations import PREPARATIONS
 # calibration/hela/outputs/density/development.csv. Treating these
 # segmented objects as live cells across studies is a strong assumption.
 NET_H = 0.022751205
+
+
+_projection = ContextVar("shared_hela_projection", default=None)
+
+
+@contextmanager
+def projection(bundle):
+    """Use one optional extension across unchanged assay preparation calls."""
+    token = _projection.set(bundle)
+    try:
+        yield
+    finally:
+        _projection.reset(token)
 
 
 def configure(boundary):
@@ -36,6 +51,7 @@ def configure(boundary):
     loss = survival.calibrated()
     return replace(
         cfg,
+        unified=_projection.get(),
         translation=replace(cfg.translation, template_prior="focused", mitochondrial_turnover=True),
         growth_limit=crowding.Limit.from_net(NET_H, cfg.well.c.growth, loss),
         glucose_support=SUPPORT["partial"],

@@ -18,7 +18,6 @@ guide, loaded, bound = (
     ("mir23b_3p", "ago2_mir23b_3p", "tgfbr3_mir23b")
 )
 parts: tuple[Component, ...] = (
-    Access(pool=receptor.message).named("tgfbr3_message_access"),
     Access(pool=loaded).named("mir23b_access"),
     # Borrow miR-132 1 T unit capture, 1 T residence and 0.25/T guide loss.
     risc.Mecp2Target(guide=guide, ago2=risc.ago.ago2, loaded=loaded, effector=risc.effector,

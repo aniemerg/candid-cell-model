@@ -45,7 +45,6 @@ class Exchange71631(Component):
     sulfate_inner: Stock = reads_amount(U)
     pi_outer: Stock = reads_amount(U)
     pi_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.1 / T, nonnegative=True)
@@ -93,7 +92,6 @@ parts: tuple[Component, ...] = (
         sulfate_inner=sulfate_inner,
         pi_outer=pi_outer,
         pi_inner=pi_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_71631,
         loaded_reverse=loaded_reverse_71631,
     ).named("met_exchange_71631"),

@@ -16,7 +16,7 @@ the FASN C14 balance (l05_fasn_c14) and LAMTOR1 myristoylation
 re-acylation or LPE transporter yet, which is left open, not set to zero.
 Implemented and parse-checked only. Not exercised in a run.
 """
-from cellmodel import Component, Quantity, Stock, T, U, parameter
+from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l10_abhd3 import MyristoylCleavage, active, myristate
 from runs.contributions.l11_atp11a import inner_pe
 from runs.expression_inventory import cytosol
@@ -39,7 +39,6 @@ class PeMyristoylCleavage(MyristoylCleavage):
         "the PC and PE substrates is inferred; here they differ only "
         "by eligibility."
     )
-    eligibility = parameter(0.1, within=(0, 1))
 
 
 # Owned here: 2-acyl LPE. Accessible ABHD3 and free myristate keep their
@@ -49,6 +48,6 @@ class PeMyristoylCleavage(MyristoylCleavage):
 product = cell.stock(cytosol, "inner_2_acyl_lpe", U)
 parts: tuple[Component, ...] = (
     PeMyristoylCleavage(active=active, pc=inner_pe, lyso=product,
-                        acid=myristate).named("l06_abhd3_pe_cleavage"),
+                        acid=myristate, eligibility=0.1).named("l06_abhd3_pe_cleavage"),
 )
 start: dict[Stock, Quantity] = {product: 0 * U}

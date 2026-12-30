@@ -285,6 +285,7 @@ class ExpressionFlux:
     free: float
     total: float
     packed: float
+    retired_h: np.ndarray
 
 
 class Program:
@@ -305,11 +306,14 @@ class Program:
         extra=(),
         active_overrides=(),
         copy_targets=(),
+        template_tpm=(),
+        fallback_template=None,
     ):
         self.c, self.config = c, config
         genes = GENES + tuple(g for g, _ in extra)
         names = genes + (RIBOSOME, *OTHER)
         self.genes, self.names = genes, names
+        self.accessions = {**ID, **dict(extra)}
         self.r = names.index(RIBOSOME)
         v = cohorts(extra)
         self.length = np.array([v[g].length for g in names])
@@ -349,8 +353,28 @@ class Program:
         self.free = self.particles - self.occupied.sum()
         self.templates = np.empty(len(names))
         self.rna_loss = np.empty(len(names))
+        fallback = json.loads((INPUTS / "transcripts/settings.json").read_text())
+        median_loss = max(0.0, fallback["median_fallback_h_inv"] - BASE_GROWTH)
+        alternatives = dict(template_tpm)
+        if set(alternatives) - set(genes):
+            raise ValueError("Alternative RNA estimates require a matched explicit protein")
         for i, g in enumerate(genes):
             r = template_stock(g, total_mrna=config.total_mrna * c.size_scale)
+            if r is None and fallback_template is not None:
+                r = fallback_template(g, total_mrna=config.total_mrna * c.size_scale)
+            if g in alternatives:
+                # An exact gene entry in a second HeLa series where the
+                # first series grouped several gene products. Keep the
+                # same finite template total and median loss convention.
+                if r is not None and math.isclose(r["total_templates"], alternatives[g] * config.total_mrna * c.size_scale / 1e6):
+                    self.templates[i] = r["total_templates"]
+                    self.rna_loss[i] = r["loss_h_inv"]
+                    continue
+                if r is not None or not 0 < alternatives[g] < 1e6:
+                    raise ValueError(f"Conflicting or invalid transcript prior for {g}")
+                self.templates[i] = alternatives[g] * config.total_mrna * c.size_scale / 1e6
+                self.rna_loss[i] = median_loss
+                continue
             if r is None:
                 raise ValueError(f"Missing transcript for {g}")
             self.templates[i] = r["total_templates"]
@@ -358,8 +382,7 @@ class Program:
         rest = slice(len(genes), None)
         remaining = config.total_mrna * c.size_scale - self.templates[: len(genes)].sum()
         self.templates[rest] = remaining * self.budget_h[rest] / self.budget_h[rest].sum()
-        fallback = json.loads((INPUTS / "transcripts/settings.json").read_text())
-        self.rna_loss[rest] = max(0.0, fallback["median_fallback_h_inv"] - BASE_GROWTH)
+        self.rna_loss[rest] = median_loss
         eligible = dict(active_overrides)
         self.active = np.array([eligible.get(g, config.active_fraction) for g in names])
         if (
@@ -392,9 +415,10 @@ class Program:
         self.messages = MessageProgram(self)
         self.initial = np.ones((3, len(names)))
 
-    def capacity_now(self, protein, engaged):
-        particles = self.particles * max(0.0, protein[self.r])
-        return particles, particles - self.occupied @ engaged
+    def capacity_now(self, protein, engaged, *, particles=None, recycling=0.):
+        if particles is None:
+            particles = self.particles * max(0.0, protein[self.r])
+        return particles, particles - self.occupied @ engaged - recycling
 
     def demand(self, engaged, fractions, *, requested_growth=None):
         """Return unconstrained per-template completion and the total ATP client."""
@@ -416,6 +440,10 @@ class Program:
         active_scale=1.0,
         decay=1.0,
         requested_growth=None,
+        mitochondrial_supply=1.0,
+        intrinsic=None,
+        particles=None,
+        recycling=0.,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -428,9 +456,9 @@ class Program:
         message, engaged, protein = state
         mt_loss = self.mt.intrinsic
         requested = self.c.growth if requested_growth is None else requested_growth
-        mt_input = availability * (mt_loss + requested)
+        mt_input = availability * mitochondrial_supply * (mt_loss + requested)
         produced = speed * availability * self.reference_birth
-        degraded = protein * self.intrinsic
+        degraded = protein * (self.intrinsic if intrinsic is None else intrinsic)
         birth = produced @ self.mass + mt_input * self.mt_mass
         death = degraded @ self.mass + mito * mt_loss * self.mt_mass
         stock = protein @ self.mass + mito * self.mt_mass
@@ -439,7 +467,7 @@ class Program:
         dprotein = produced - degraded - growth * protein
         dmito = mt_input - (mt_loss + growth) * mito
         dm = self.messages.rates(message, growth, transcription, decay).dmessage
-        total, free = self.capacity_now(protein, engaged)
+        total, free = self.capacity_now(protein, engaged, particles=particles, recycling=recycling)
         starts, space = self.messages.loading(message, engaged, free, initiation, active_scale)
         # Only turnover and dilution of particles interrupt a committed cohort.
         de = (
@@ -464,10 +492,11 @@ class Program:
             free,
             total,
             float((self.occupied * engaged).sum() / space.sum()) if space.sum() > 0 else 0.0,
+            degraded * self.chains,
         )
 
 
-def polysomal_fraction(program, message, engaged, protein, active_scale=1.0, law="sites"):
+def polysomal_fraction(program, message, engaged, protein, active_scale=1.0, law="sites", *, particles=None):
     """Predicted fraction of ribosomes carried by messages with >=2 particles.
 
     Count particles rather than messages. Under independent occupancy, the
@@ -477,7 +506,7 @@ def polysomal_fraction(program, message, engaged, protein, active_scale=1.0, law
     sucrose gradient. A free pair of subunits has the same combined weight
     here as one engaged particle. Both assumptions affect the level.
     """
-    total, _ = program.capacity_now(protein, engaged)
+    total, _ = program.capacity_now(protein, engaged, particles=particles)
     n = np.maximum(0.0, program.occupied * engaged)
     active = program.templates * program.active * active_scale * message
     if total <= 0 or np.any((active <= 0) & (n > 1e-7)):

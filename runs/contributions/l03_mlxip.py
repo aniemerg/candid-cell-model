@@ -6,6 +6,7 @@ PII S1097276513000993 support TXNIP-dependent GLUT1 endocytosis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
 from runs import accessibility as ac
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l04_mlx import mlx, TandemAllotment
 from runs.contributions.l04_mlxipl import CarbohydrateResponse
@@ -76,3 +77,5 @@ parts: tuple[Component, ...] = (
 # GLUT1 surface transport. Two MLX per unit or occupied promoter.
 start: dict[Stock, Quantity] = {s: 0 * U for s in (factor, pair, unit, bound, message, engaged, inactive, protein, internal)}
 start[site] = 0.01 * U
+
+parts = (*parts, *shared_draws(factor))

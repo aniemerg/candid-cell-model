@@ -64,4 +64,4 @@ def trifactor_response(gene, processes, enzyme):
 
 parts: tuple[Component, ...]
 start: dict[Stock, Quantity]
-parts, start = trifactor_response("idi1", target.parts, target.active)
+parts, start = trifactor_response("idi1", target.parts, target.idi1_unloaded)

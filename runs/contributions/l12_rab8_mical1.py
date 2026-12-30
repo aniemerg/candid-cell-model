@@ -12,7 +12,6 @@ from cellmodel import Component, Quantity, Stock, T, U
 from runs.contributions.l01_ska2 import SkaPairing
 from runs.contributions.l06_sema3b import free, ActinOxidation, filament, oxidized, nadph, nadp
 from runs.contributions.l08_rabin8 import active
-from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -27,7 +26,6 @@ class RabActivation(SkaPairing):
 
 bound = cell.stock(cytosol, "rab8a_gtp_mical1", U)
 parts: tuple[Component, ...] = (
-    Access(pool=free).named("free_mical1_access"),
     RabActivation(first=active, second=free, pair=bound, off=1 / T),
     ActinOxidation(enzyme=bound, polymer=filament, modified=oxidized,
                    donor=nadph, spent=nadp).named("rab8_mical1_oxidation"),

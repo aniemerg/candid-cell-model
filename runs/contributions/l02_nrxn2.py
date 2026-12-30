@@ -53,7 +53,6 @@ contact = TransContact(receptor=surface, sites=sites, occupied=occupied)
 parts: tuple[Component, ...] = (
     export, delivery, contact,
     # l02_nlgn2_nrxn2 binds the same surface pool to NLGN2 sites.
-    Access(pool=surface).named("surface_nrxn2_beta_access"),
     Access(pool=occupied).named("nrxn2_nlgn1_contact_access"),
 )
 # Compare equal ER pulses with or without competing COPII cargo. Surface

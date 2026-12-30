@@ -17,6 +17,9 @@ from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_a
 from runs import accessibility as ac
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l02_dkk1 import ligand
+from runs.contributions.l04_dkk1_oct4 import vacant, message, inactive
+from runs.contributions.l04_apoa5_ppara import SolubleEntry
+from runs.contributions import l06_secretory as entry
 from runs.contributions.l07_chd8 import BetaTemplate, Chd8Contact, Nkd2Output, beta, chd8
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l11_copii import Budding, free
@@ -36,25 +39,29 @@ class Dkk1Release(Component):
     secrete = flow(source=golgi, target=outside, rate=release * golgi, publish_total=True)
 
 
-vacant, responding, silent = (
-    cell.stock(nucleus, f"dkk1_{state}", U) for state in ("vacant", "ctnnb1", "ctnnb1_chd8")
+responding, silent = (
+    cell.stock(nucleus, f"dkk1_{state}", U) for state in ("ctnnb1", "ctnnb1_chd8")
 )
-message, inactive, engaged, er, loaded, outbound, golgi = (
+engaged, er, loaded, outbound, golgi = (
     cell.stock(cytosol, f"dkk1_{state}", U)
-    for state in ("mrna", "inactive_mrna", "ribosomes", "er", "copii", "outbound", "golgi")
+    for state in ("sec61_80s", "er", "copii", "outbound", "golgi")
 )
 start: dict[Stock, Quantity] = {
-    s: 0 * U for s in (vacant, responding, silent, message, inactive, engaged, er, loaded, outbound, golgi)
+    s: 0 * U for s in (responding, silent, engaged, er, loaded, outbound, golgi)
 }
 parts: tuple[Component, ...] = (
     BetaTemplate(free=beta, vacant=vacant, bound=responding, opened=ac.opened,
                  closed=ac.closed).named("dkk1_beta"),
+    # OCT4/SOX2 and CTNNB1 compete for the same vacant element.
+    RemodelerAccess(pool=vacant).named("dkk1_vacant_access"),
     Chd8Contact(reader=chd8, free=responding, bound=silent).named("dkk1_chd8"),
     RemodelerAccess(pool=responding).named("dkk1_response_access"),
     Dkk1Output(productive=ac.productive, actb=tx.actb_available, aldh2=tx.aldh2_available,
-               available=responding, message=message),
-    tr.MessageDecay(message=message, inactive=inactive).named("dkk1_decay"),
-    tr.Translation(message=message, free=tr.free, engaged=engaged, product=er).named("translate_dkk1"),
+               available=responding, message=message).named("dkk1_chd8_output"),
+    # The shared message decays in l04_dkk1_oct4. Both promoter routes
+    # feed this one secretory chain and the same extracellular ligand.
+    SolubleEntry(template=message, channel=entry.site, ribosome=entry.free,
+                 complex_=engaged, lumen=er).named("translate_dkk1"),
     Budding(cargo=er, capacity=free, loaded=loaded, outbound=outbound, arrived=golgi).named("dkk1_export"),
     Dkk1Release(golgi=golgi, outside=ligand),
 )

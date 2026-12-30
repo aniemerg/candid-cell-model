@@ -17,6 +17,7 @@ direct cyclin delivery off. Existing free cyclin turnover applies.
 """
 from cellmodel import Component, Quantity, Stock, T, U
 from runs import accessibility as ac
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions import transcription as tx, translation as tr
 from runs.contributions.l01_ccnb2 import cyclin
 from runs.contributions.l02_nfyc import trimer
@@ -61,3 +62,5 @@ parts: tuple[Component, ...] = (
         "nuclear factors use. Promoter-bound and ZMYM2-held MYBL2 is exempt.")),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*nuclear, *cyt)}
+
+parts = (*parts, *shared_draws(active))

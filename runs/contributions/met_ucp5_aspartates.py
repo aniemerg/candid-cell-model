@@ -47,7 +47,6 @@ class Exchange73399(Component):
     sulfate_inner: Stock = reads_amount(U)
     d_aspartate_outer: Stock = reads_amount(U)
     d_aspartate_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -97,7 +96,6 @@ class Exchange73395(Component):
     sulfate_inner: Stock = reads_amount(U)
     l_aspartate_outer: Stock = reads_amount(U)
     l_aspartate_inner: Stock = reads_amount(U)
-    calcium: Stock = reads_amount(U)
     loaded_forward: Stock = reads_amount(U)
     loaded_reverse: Stock = reads_amount(U)
     encounter = parameter(0.25 / T, nonnegative=True)
@@ -148,7 +146,6 @@ parts: tuple[Component, ...] = (
         sulfate_inner=sulfate_inner,
         d_aspartate_outer=d_aspartate_outer,
         d_aspartate_inner=d_aspartate_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73399,
         loaded_reverse=loaded_reverse_73399,
     ).named("met_exchange_73399"),
@@ -158,7 +155,6 @@ parts: tuple[Component, ...] = (
         sulfate_inner=sulfate_inner,
         l_aspartate_outer=l_aspartate_outer,
         l_aspartate_inner=l_aspartate_inner,
-        calcium=calcium,
         loaded_forward=loaded_forward_73395,
         loaded_reverse=loaded_reverse_73395,
     ).named("met_exchange_73395"),

@@ -52,8 +52,7 @@ Implemented and parse-checked only. Not exercised in a run.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l02_cygb import nitric_oxide
 from runs.contributions.l03_mtarc2 import ferric, ferrous, reductase
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
+from runs.contributions.l03_ngb import nitrite
 
 
 class NitriteReduction(Component):
@@ -81,9 +80,8 @@ class NitriteReduction(Component):
     )
 
 
-nitrite = cell.stock(cytosol, "nitrite", U)
 parts: tuple[Component, ...] = (
     NitriteReduction(enzyme=reductase, donor=ferrous, acceptor=ferric, substrate=nitrite,
                      product=nitric_oxide).named("l11b_cyb5r3_nitrite_reduction"),
 )
-start: dict[Stock, Quantity] = {nitrite: 0.5 * U}
+start: dict[Stock, Quantity] = {}

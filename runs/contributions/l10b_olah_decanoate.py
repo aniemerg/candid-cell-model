@@ -56,11 +56,9 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs.contributions.l01_naa80 import coa, donor
 from runs.contributions.l02_fasn import active as fasn, malonyl
 from runs.contributions.l03_bbox1 import gas
+from runs.contributions.l05_fasn_c14 import te2 as olah
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.contributions.l06_acot7_c10 import acid as decanoate
-from runs.expression_inventory import cytosol
-from runs.nuclear_inventory import cell
-from runs.protein_turnover import degradation, synthesis
 
 
 class MediumChainTermination(Component):
@@ -80,10 +78,9 @@ class MediumChainTermination(Component):
         "eight NADPH rather than fourteen. Assumed: the branch is "
         "first-order in the thioesterase, so the two routes partition in "
         "proportion to OLAH, and the C10 chain is released as the free "
-        "acid rather than a CoA ester, as Reactome has it. Not modeled: "
-        "the other chain lengths this thioesterase family releases, the "
-        "ACOT and TE domain routes to the same acid, and any effect on "
-        "the dimer's own stability."
+        "acid rather than a CoA ester, as Reactome has it. C14 synthesis "
+        "in l05_fasn_c14 temporarily occupies the same OLAH and FASN "
+        "pools this effective cycle reads."
     )
     active: Stock = reads_amount(U)
     thioesterase: Stock = reads_amount(U)
@@ -103,18 +100,10 @@ class MediumChainTermination(Component):
     )
 
 
-# One new stock, declared and started here only: the thioesterase cohort.
-# The FASN dimer, malonyl-CoA, acetyl-CoA, CoA, NADPH, NADP, CO2 and the
-# decanoate all belong to l02_fasn, l01_naa80, l05_txnrd1, l03_bbox1 and
-# l06_acot7_c10, with the policies their owners carry; malonyl-CoA gets
-# its missing share in l02_fasn with this change.
-olah = cell.stock(cytosol, "active_olah", U)
+# Free OLAH keeps its start, supply, retirement and access in l05_fasn_c14.
 parts: tuple[Component, ...] = (
     MediumChainTermination(active=fasn, thioesterase=olah, primer=donor, extender=malonyl,
                            reductant=nadph, oxidized=nadp, free=coa, acid=decanoate,
                            gas=gas).named("l10b_olah_medium_chain_termination"),
-    synthesis(olah, 0 * U / T,
-              source="Optional tissue-restricted cohort. No transcription for this gene in this cell."),
-    degradation(olah, 0.05 / T, source="Borrow the 20 T lifetime l02_fasn assumes for the dimer."),
 )
-start: dict[Stock, Quantity] = {olah: 0 * U}
+start: dict[Stock, Quantity] = {}

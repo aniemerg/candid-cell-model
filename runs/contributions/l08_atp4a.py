@@ -15,6 +15,7 @@ Assume an initial 2 U luminal K pulse and count only new acid.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l01_ezrin import docked
 from runs.contributions.l03_pkig import active as pka
 from runs.contributions.l08_atp12a import (
@@ -71,3 +72,5 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {reserve: 0 * U, surface: 0 * U, marked: 0 * U,
                                 h_out: 0 * U, potassium_out: 2 * U}
+
+parts = (*parts, *shared_draws(potassium_out))

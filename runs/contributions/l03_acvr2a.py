@@ -10,7 +10,6 @@ receptor sites and reversal unresolved during this finite pulse.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l07_smad import smad1_p
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -56,7 +55,6 @@ loss = degradation(active, 0.1 / T, source="Assume 10 T active surface lifetime.
 parts: tuple[Component, ...] = (
     route, supply, loss,
     # BMP9 here, BMP6 and BMP7 recruitment and FKBP12 shielding (l01b_acvr1_fkbp1a) draw on free ALK2.
-    Access(pool=alk2).named("available_alk2_access"),
 )
 # Supply an occupied ACVR2A pulse and follow SMAD4-bound CREBBP.
 # Keep total ALK2 fixed. One SMAD1 unit matches the 0.5 U SMAD4 pool.

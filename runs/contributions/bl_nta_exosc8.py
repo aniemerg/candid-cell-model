@@ -15,6 +15,7 @@ assumed loss. No effect on later protein function is inferred.
 """
 
 from cellmodel import T, U
+from runs.contributions.l09_turnover import shared_draws
 from runs.contributions.l05_nata import active
 from runs.processing_clients import nascent_acetylation
 
@@ -25,3 +26,5 @@ client = nascent_acetylation(
 )
 parts = client.parts
 start = client.start
+
+parts = (*parts, *shared_draws(client.processed))

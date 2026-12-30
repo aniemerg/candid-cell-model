@@ -11,7 +11,6 @@ Follow IFT74 capture and polymer. Only alpha/beta dimers enter polymer.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
 from runs.contributions.l06_ift74 import polymer, soluble
-from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -60,6 +59,5 @@ loss = degradation(active, 0.1 / T, source="Assume kinase lifetime 10 T, longer 
 # from it, so the missing policy is added here with the declaration.
 parts: tuple[Component, ...] = (
     transfer, capture, supply, loss,
-    Access(pool=gamma).named("recruitable_gamma_tubulin_access"),
 )
 start: dict[Stock, Quantity] = {active: 0 * U, gamma: 1 * U, localized: 0 * U}

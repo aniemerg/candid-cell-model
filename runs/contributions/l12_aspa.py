@@ -11,6 +11,7 @@ available for activation, with no assumed conversion yield to acetyl-CoA.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l01_aspg import asp as aspartate
 from runs.contributions.l06_acy1 import acetate
+from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -43,6 +44,7 @@ active = cell.stock(cytosol, "active_aspa", U)
 reaction = Aspartoacylase(enzyme=active, naa=naa, acetate=acetate, aspartate=aspartate)
 parts: tuple[Component, ...] = (
     reaction,
+    Access(pool=active).named("l12_active_aspa_access"),
     synthesis(active, 0.025 * U / T, source="Balance 0.25 U active ASPA on the ACY1 pool scale."),
     degradation(active, 0.1 / T, source="Assume 10 T mean lifetime including activity loss."),
 )

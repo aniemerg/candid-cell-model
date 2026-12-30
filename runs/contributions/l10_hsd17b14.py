@@ -67,12 +67,6 @@ parts: tuple[Component, ...] = (
 )
 start: dict[Stock, Quantity] = {active: 1 * U, lactone: 0 * U}
 
-
-from runs.contributions.l09_turnover import Access as SharedDemand
-
-# The same finite stock now serves multiple demands.
-parts = (*parts,
-    SharedDemand(pool=active).named("bl_l10_hsd17b14_active_access"),
-)
+# The homomer already shares its terminal active pool.
 parts = (*parts, *hsd17b14_assembly.parts)
 start.update(hsd17b14_assembly.start)

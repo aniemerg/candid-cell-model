@@ -57,6 +57,7 @@ prediction.
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nt5e import active, phosphate
+from runs.contributions.l10_enpp5 import nmn
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 
@@ -91,7 +92,6 @@ class SurfaceMononucleotide(Component):
                    publish_extent=True)
 
 
-nmn = cell.stock(cytosol, "nmn_outside", U)
 riboside = cell.stock(cytosol, "nicotinamide_riboside_outside", U)
 held = cell.stock(cytosol, "surface_nt5e_nmn", U)
 parts: tuple[Component, ...] = (
@@ -102,4 +102,4 @@ parts: tuple[Component, ...] = (
     # and the riboside are only formed here.
     Access(pool=held).named("l05_nt5e_nmn_access"),
 )
-start: dict[Stock, Quantity] = {nmn: 0 * U, riboside: 0 * U, held: 0 * U}
+start: dict[Stock, Quantity] = {riboside: 0 * U, held: 0 * U}
