@@ -6,6 +6,7 @@ for intact SCF into this partial complex. CAND1-bound scaffold cannot
 recruit DCUN1D5. Sum free, held and SKP1-bearing scaffold equivalents.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l09_skp1 import adaptor, scaffold, inactive
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -54,3 +55,24 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_cand1 = measured_lifetime("CAND1", factor)
 parts = life_cand1.renew(parts)
 start.update(life_cand1.start)
+
+
+# Human CAND1 (UniProtKB Q86VP6, GO:0005634 nucleus, IDA, PMID 10581176) supplies
+# ScaffoldExchange.
+# Nuclear CAND1 participates in exchange of substrate receptors on unneddylated CUL1
+# complexes. Consider free CAND1 before that exchange. PMID 21249194 and 23453757.
+# Supply the exchange factor, leaving the CUL1 scaffold separate. Combine entry and attainment
+# of competence in one delivery route.
+# Supply the lifetime owner's arrival pool. Its renewal still chooses any early loss and
+# stabilization.
+# Human Protein Atlas hepatocytes, ENSG00000111530, 68.3 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 1230/400 T from the UniProt chain length. Select CAND1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "CAND1", life_cand1.arrival, location="nucleus", route="entry",
+    resident=True, residues=1230, ncpm=68.3, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

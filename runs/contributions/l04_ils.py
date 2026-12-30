@@ -28,6 +28,7 @@ docked, ILS2, accessible lariat and linear intron. Docked plus ILS2 plus free TF
 is constant.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs import expression_sources
 from runs.contributions.l04_dhx8 import ils
 from runs.contributions.l04_priming import cdc40, syf2, tetramer
@@ -136,3 +137,23 @@ expression_birth_dbr1 = expression_sources.replace_supply(
 )
 parts = expression_birth_dbr1.parts
 start.update(expression_birth_dbr1.start)
+
+
+# Human GCFC2 (UniProtKB P16383, GO:0005634 nucleus, IDA, PMID 24304693) supplies
+# IntronRelease.
+# Nuclear GCFC2 associates with the excised intron complex. Consider available GCFC2 during
+# post-splicing complex turnover. A helicase contact or a catalytic role cannot be inferred
+# from membership. PMID 24304693.
+# Supply one available GCFC2. The response of intron turnover to that concentration is an
+# approximation. Combine entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000005436, 57 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 781/400 T from the UniProt chain length. Select GCFC2 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth_gcfc2 = delivery_sources.replace_supply(
+    parts, "GCFC2", gcfc2, location="nucleus", route="entry",
+    resident=True, residues=781, ncpm=57.0, precursor=False,
+)
+parts = expression_birth_gcfc2.parts
+start.update(expression_birth_gcfc2.start)

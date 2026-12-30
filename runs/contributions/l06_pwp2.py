@@ -3,6 +3,7 @@ four-member core supplies l06_tbl3.complement. Include PWP2 in
 UTP-B, partial processomes, and later occupied and released SSU sets.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs import expression_sources
 from runs.contributions.l06_tbl3 import complement
 from runs.contributions.l09_turnover import Access
@@ -55,3 +56,22 @@ expression_birth_wdr36 = expression_sources.replace_supply(
 )
 parts = expression_birth_wdr36.parts
 start.update(expression_birth_wdr36.start)
+
+
+# Human PWP2 (UniProtKB Q15269, GO:0005730 nucleolus, IDA) supplies Pwp2Core.
+# Nucleolar PWP2 participates in the UTP-B module of the small ribosomal subunit processome.
+# Consider free PWP2 before module assembly. Membership does not specify a unique order of
+# binding. PMCID PMC4288182, PMID 34516797.
+# Supply free PWP2 before WDR36 capture. The original binding order remains illustrative.
+# Combine entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000241945, 0.2 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 919/400 T from the UniProt chain length. Select PWP2 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "PWP2", pwp2, location="nucleus", route="entry",
+    resident=True, residues=919, ncpm=0.2, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

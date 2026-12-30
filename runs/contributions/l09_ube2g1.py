@@ -5,6 +5,7 @@ has been attached. Compatibility with this particular client is assumed.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import delivery_sources
 from runs.contributions.l09_per2 import E2Exchange, ChainGrowth, chain
 from runs.contributions.l09_uba1 import loaded, enzyme
 from runs.contributions.l09_turnover import Access
@@ -29,3 +30,22 @@ parts: tuple[Component, ...] = (
     degradation(idle, 0.1 / T, source="Borrow free UBE2R2 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {idle: 0.25 * U, charged: 0 * U}
+
+
+# Human UBE2G1 (UniProtKB P62253, GO:0005829 cytosol, TAS) supplies ChainGrowth.
+# Human UBE2G1 supports ubiquitin chain extension. Consider the uncharged cytosolic E2 before
+# ubiquitin loading. A newly translated chain carries no ubiquitin. PMID 14593114 and
+# 31868589.
+# Supply one discharged E2. Ubiquitin loading and chain extension remain downstream. Assume
+# one cytosolic maturation delay before use.
+# Human Protein Atlas hepatocytes, ENSG00000132388, 100 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 170/400 T from the UniProt chain length. Select UBE2G1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "UBE2G1", idle, location="cytosol", route="fold",
+    resident=True, residues=170, ncpm=100.0, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

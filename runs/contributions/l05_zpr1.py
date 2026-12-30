@@ -9,6 +9,7 @@ Assume 1 T capture at unit ZPR1 and 1 T maturation at unit GTP,
 using the l02_eef1a1 encounter scale. Bound ZPR1 escapes free loss."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -83,3 +84,24 @@ from runs import zpr1_exchange
 
 if zpr1_exchange.HYDROLYSIS:
     reaction, parts = zpr1_exchange.replacing(reaction, parts, start)
+
+
+# Human ZPR1 (UniProtKB O75312, GO:0005737 cytoplasm, IDA, PMID 11283611) supplies
+# ElongationFolding.
+# ZPR1 can be cytoplasmic and binds eEF1A in mammalian cells. Consider an available cytosolic
+# ZPR1 chain before capture of newly translated EEF1A1. The role in folding and the
+# requirement for a permissive co-chaperone are transferred from yeast. Nuclear functions are
+# separate. PMID 9852145, 36630955 and 37597513.
+# Supply the existing free chaperone. Occupied ZPR1 remains unavailable for another chain
+# until release. Assume immediate cytosolic availability on completion.
+# Human Protein Atlas hepatocytes, ENSG00000109917, 24.3 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 459/400 T from the UniProt chain length. Select ZPR1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "ZPR1", active, location="cytosol", route="direct",
+    resident=True, residues=459, ncpm=24.3, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

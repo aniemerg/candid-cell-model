@@ -15,6 +15,7 @@ unit enzyme), allowing twice that rate for the initial cap hydrolysis.
 All enzyme rates and supplies synthetic.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs import expression_sources
 from runs.clearance_inventory import cap, dcp2, xrn1
 from runs.contributions import l04_endov as endov, l04_smg1 as nmd
@@ -126,3 +127,23 @@ expression_birth_xrn1 = expression_sources.replace_supply(
 )
 parts = expression_birth_xrn1.parts
 start.update(expression_birth_xrn1.start)
+
+
+# Human DCP2 (UniProtKB Q8IU60, GO:0005829 cytosol, TAS) supplies Decapping.
+# Human DCP2 hydrolyzes capped mRNA. Consider an available cytoplasmic decapping site only
+# under permissive cofactor availability. This would leave activating partners implicit. PMID
+# 21070968, PMCID PMC139098.
+# The supplied site assumes permissive activation partners as in the decapping reaction. Cap
+# hydrolysis still requires a committed substrate. Assume one cytosolic maturation delay
+# before use.
+# Human Protein Atlas hepatocytes, ENSG00000172795, 12 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 420/400 T from the UniProt chain length. Select DCP2 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DCP2", dcp2, location="cytosol", route="fold",
+    resident=True, residues=420, ncpm=12.0, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

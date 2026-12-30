@@ -9,6 +9,7 @@ tetramer otherwise separates into two HIRA/DAXX-eligible dimers.
 No variant specificity inferred. DNA sites and Spt6 permissive.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l07_daxx import k9_free, variant
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.nuclear_inventory import cell, nucleus
@@ -46,3 +47,22 @@ parts: tuple[Component, ...] = (
 # Compare DAXX tagging and HIRA occupancy. Count displaced and held
 # twice in K9 totals and held once in Spt2.
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+# Human SPTY2D1 (UniProtKB Q68D10, GO:0005654 nucleoplasm, IDA) supplies TetramerReturn.
+# SPTY2D1 associates with histones H3 and H4. Consider the available nuclear chaperone before
+# binding a histone tetramer. Structural work on a fragment cannot specify full-chain
+# affinity. PMID 23378026 and 26109053.
+# Supply the histone chaperone before recruitment to an H3-H4 tetramer. Apply one folding step
+# before effective nuclear entry.
+# Human Protein Atlas hepatocytes, ENSG00000179119, 31.9 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 685/400 T from the UniProt chain length. Select SPTY2D1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "SPTY2D1", free, location="nucleus", route="fold_entry",
+    resident=True, residues=685, ncpm=31.9, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

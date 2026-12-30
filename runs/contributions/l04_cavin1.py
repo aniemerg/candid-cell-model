@@ -10,6 +10,7 @@ shorter than the 2 T mean lumped basal completion time. Neither fraction
 nor timing was measured. Conserve the supplied release factor over 4 T.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l07_sl1 as pol
 from runs.contributions import l10_exchange as energy, l10_nak as ions
 from runs.contributions.l09_turnover import Access
@@ -96,3 +97,26 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_ddx27 = measured_lifetime("DDX27", ddx27)
 parts = life_ddx27.renew(parts)
 start.update(life_ddx27.start)
+
+
+# Human DDX27 (UniProtKB Q96GQ7, GO:0005730 nucleolus, IDA, PMID 25825154) supplies
+# NucleolarEndFormation.
+# Human nucleolar DDX27 supports pre-rRNA end formation. Consider a competent RNA remodeling
+# site. One ATP hydrolysis per processing event cannot be inferred from that role. PMID
+# 25825154, UniProtKB Q96GQ7.
+# Assume one competent remodeling site per chain and permissive accessory factors. The
+# separate processing event retains its original ATP accounting. Combine entry and attainment
+# of competence in one delivery route.
+# Supply the lifetime owner's arrival pool. Its renewal still chooses any early loss and
+# stabilization.
+# Human Protein Atlas hepatocytes, ENSG00000124228, 26.9 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 765/400 T from the UniProt chain length. Select DDX27 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DDX27", life_ddx27.arrival, location="nucleus", route="entry",
+    resident=True, residues=765, ncpm=26.9, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

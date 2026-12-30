@@ -11,6 +11,7 @@ for a subsequent methionine demand. Both enzymes renew over 20 T as in
 the RARS2 example. New peptide demand and all rates are illustrative.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions import l03_ears2 as glu, l03_mrps10 as mito, l03_rars2 as arg
 from runs.contributions import l03_tmlhe as ox, l10_idh3 as idh
 from runs.contributions.l10_exchange import atp_m
@@ -76,3 +77,23 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, mars2: 1 * U, met: 1 * U, methyl: 0 * U,
     formyl: 0 * U, charged: 0 * U, extended: 0 * U,
 }
+
+
+# Human ALKBH1 (UniProtKB Q13686, GO:0005759 mitochondrial matrix, TAS, PMID 28472312)
+# supplies Formylation.
+# ALKBH1 contributes to formylcytidine formation in mitochondrial methionine tRNA. Consider
+# the matrix enzyme for this reaction. Other locations are outside this question. PMID
+# 28472312, GO:0160290.
+# One competent chain supplies the mitochondrial tRNA modification reaction. Do not assume a
+# cleaved leader. Combine entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000100601, 11.9 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 389/400 T from the UniProt chain length. Select ALKBH1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "ALKBH1", active, location="matrix", route="entry",
+    resident=True, residues=389, ncpm=11.9, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ and its downstream assemblies until retirement. Compare DDB1
 allocation and SCF activation at matched acetylated UBE2M supply.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount, spend, form
+from runs import delivery_sources
 from runs.contributions.l09_crbn import cul4a, cul4b
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l09_ube2m import loaded, free
@@ -76,3 +77,21 @@ parts: tuple[Component, ...] = (
     degradation(factor, 0.1 / T, source="Assume same 10 T idle lifetime as DCUN1D5."),
 )
 start: dict[Stock, Quantity] = {dock_a: 0 * U, dock_b: 0 * U, precursor_a: 0 * U, held_a: 0 * U, precursor: 0 * U, factor: 1 * U, held: 0 * U}
+
+
+# Human DCUN1D4 (UniProtKB Q92564, GO:0005634 nucleus, IDA) supplies CulFourActivation.
+# Nuclear DCUN1D4 recognizes unneddylated cullins including CUL4B and promotes neddylation.
+# Consider the unbound factor awaiting cullin engagement. PMID 23201271 and 26906416.
+# Supply free DCUN1D4 before engagement with the CUL4B branch. Combine entry and attainment of
+# competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000109184, 128.5 nCPM. The optional HEPATOCYTE
+# setting uses this relative RNA input.
+# Assume a mean translation time of 292/400 T from the UniProt chain length. Select DCUN1D4 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "DCUN1D4", factor, location="nucleus", route="entry",
+    resident=True, residues=292, ncpm=128.5, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

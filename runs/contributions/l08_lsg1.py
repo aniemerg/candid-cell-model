@@ -9,6 +9,7 @@ joins the same unpaired 60S pool used by l05_processome.supply.reserve.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import delivery_sources
 from runs.contributions.l05_processome import spare
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_cyclase import gtp, gdp
@@ -61,3 +62,23 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_lsg1 = measured_lifetime("LSG1", enzyme)
 parts = life_lsg1.renew(parts)
 start.update(life_lsg1.start)
+
+
+# Human LSG1 (UniProtKB Q9H089, GO:0005829 cytosol, IDA) supplies LargeSubunitRelease.
+# Human LSG1 is a cytoplasmic GTPase in late large ribosomal subunit maturation. Consider free
+# LSG1 before engagement with an NMD3-containing pre-60S particle. PMID 16209721 and 32669547.
+# One free GTPase can bind the late ribosomal particle. Engagement and GTP hydrolysis stay
+# downstream. Assume immediate cytosolic availability on completion.
+# Supply the lifetime owner's arrival pool. Its renewal still chooses any early loss and
+# stabilization.
+# Human Protein Atlas hepatocytes, ENSG00000041802, 22.9 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 658/400 T from the UniProt chain length. Select LSG1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "LSG1", life_lsg1.arrival, location="cytosol", route="direct",
+    resident=True, residues=658, ncpm=22.9, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -6,6 +6,7 @@ TBL3 incorporation and competition for the common MPP10 trimer.
 Track both proteins from paired module through recycled SSU sets.
 """
 from cellmodel import Component, Quantity, Stock, T, U
+from runs import delivery_sources
 from runs import expression_sources
 from runs.contributions.l05_cap import CapPartner
 from runs.contributions.l06_pwp2 import module
@@ -46,3 +47,22 @@ expression_birth_utp6 = expression_sources.replace_supply(
 )
 parts = expression_birth_utp6.parts
 start.update(expression_birth_utp6.start)
+
+
+# Human UTP18 (UniProtKB Q9Y5J1, GO:0005634 nucleus, IDA, PMID 15199122) supplies Utp6Capture.
+# Human UTP18 participates in UTP-B during nucleolar small subunit processome assembly.
+# Consider each unassembled UTP18 separately before recruitment to the module. PMID 15199122
+# and 34516797.
+# Supply one free UTP18. The existing UTP6 binding step still precedes core assembly. Combine
+# entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000011260, 24.7 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 556/400 T from the UniProt chain length. Select UTP18 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "UTP18", utp18, location="nucleus", route="entry",
+    resident=True, residues=556, ncpm=24.7, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

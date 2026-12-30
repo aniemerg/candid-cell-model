@@ -13,6 +13,7 @@ Each held pair carries one unit of each subunit. Total K9 positions
 are unchanged. Every methyl transfer releases one SAH.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import delivery_sources
 from runs.contributions.l02_kdm3a import me1, me2
 from runs.contributions.l07_esbaf45 import BAF45Binding
 from runs.contributions.l07_kmt2a import sam, sah
@@ -59,3 +60,22 @@ for protein in (glp, g9a):
         degradation(protein, 0.1 / T, source="Assume 10 T free lifetime."),
     )
 start: dict[Stock, Quantity] = {glp: 0.5 * U, g9a: 0.5 * U, active: 0 * U}
+
+
+# Human EHMT1 (UniProtKB Q9H9B1, GO:0005634 nucleus, IDA, PMID 19144645) supplies GLPAssembly.
+# Nuclear EHMT1 (GLP) associates with EHMT2 (G9a) for H3 lysine methylation. Consider a free
+# EHMT1 chain awaiting heterodimer formation. Do not assign independent methylation to the
+# free chain. PMID 19144645, PMCID PMC8564726.
+# A chain enters the GLP pool. Assembly with G9a remains necessary for histone methylation.
+# Combine entry and attainment of competence in one delivery route.
+# Human Protein Atlas hepatocytes, ENSG00000181090, 95.6 nCPM. The optional HEPATOCYTE setting
+# uses this relative RNA input.
+# Assume a mean translation time of 1298/400 T from the UniProt chain length. Select EHMT1 in
+# expression_sources.DETAILED to resolve a positive supply at its original nominal drive. A
+# zero source retains an empty message cohort by default.
+expression_birth = delivery_sources.replace_supply(
+    parts, "EHMT1", glp, location="nucleus", route="entry",
+    resident=True, residues=1298, ncpm=95.6, precursor=False,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
