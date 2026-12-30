@@ -1,0 +1,17 @@
+{
+  "forecast_error": {
+    "direct": {
+      "covered_genes": 0,
+      "mae": null
+    },
+    "fold": {
+      "covered_genes": 0,
+      "mae": null
+    }
+  },
+  "input_sha256": {
+    "runs": "58ead2e961d95b2851ec0d37bf6bc05f4951f0b665614c964a1d4434eccb1a9f",
+    "signals": "473e131a15cd54da15b03a5774c4e05ec5b1fb400b4c56317c16a8c01e01db61",
+    "forecast": "4a6714a5ba21fac9813be5f8ad7f74b1349d6735f13b2fba7f3a45926b2fa8ba"
+  }
+}

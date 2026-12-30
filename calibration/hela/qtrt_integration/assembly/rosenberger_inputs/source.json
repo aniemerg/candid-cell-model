@@ -1,0 +1,25 @@
+{
+  "article": "https://doi.org/10.1038/s44320-026-00228-3",
+  "raw": "https://zenodo.org/records/19733975/files/raw.tgz",
+  "sha256": "f283593ed50bdd41d31a837e7e8cfb50e01d0dfbcf43da1adf9a8b1316e68a78",
+  "calibration": "raw/sec_swath_ms/ccl2kyoto_sec_mw_spectronaut.csv",
+  "quantification": "raw/sec_swath_ms/20181028_021159_SEC_HeLa_CCL2_Kyoto/Report_Peptide Quant (Normal).xls",
+  "accessions": {
+    "Q9BXR0": "QTRT1",
+    "Q9H974": "QTRT2"
+  },
+  "calibration_units": "sec_mw in Da, divided by 1000 for kDa",
+  "counts": {
+    "CCL2_rep1_calibrated_runs_in_report": 70,
+    "CCL2_rep2_calibrated_runs_in_report": 70,
+    "CCL2_rep3_calibrated_runs_in_report": 70,
+    "QTRT1_positive": 58,
+    "QTRT1_unique_rows": 58,
+    "QTRT2_positive": 23,
+    "QTRT2_unique_rows": 23,
+    "other_condition_rows": 267,
+    "uncalibrated_CCL2_rows": 23,
+    "uncalibrated_other_rows": 6,
+    "unfractionated_rows": 4
+  }
+}

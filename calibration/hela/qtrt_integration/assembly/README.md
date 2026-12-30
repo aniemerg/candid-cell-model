@@ -25,3 +25,5 @@ Use Python 3 with `openpyxl` and local copies of [Table S1](https://pmc-oa-opend
 python3 -B calibration/hela/qtrt_integration/assembly/heusel.py \
   /path/to/mmc2.xlsx /path/to/mmc3.xlsx /path/to/new-output
 ```
+
+The [growing HeLa CCL2 comparison](growing.md) uses three additional replicates. Coverage is insufficient for an assembly score.

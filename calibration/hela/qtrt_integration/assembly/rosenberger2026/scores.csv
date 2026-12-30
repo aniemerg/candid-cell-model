@@ -1,0 +1,5 @@
+variant,gene,complete_supported_replicates,paired_fraction,midpoint_share,signed_error,absolute_error
+direct,QTRT1,0,0.6108464459,,,
+direct,QTRT2,0,0.7536193346,,,
+fold,QTRT1,0,0.6092364685,,,
+fold,QTRT2,0,0.7516330578,,,
