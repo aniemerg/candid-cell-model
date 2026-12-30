@@ -11,6 +11,7 @@ from cellmodel import (
 )
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
+from runs.nucleotide_pools import atp_c
 
 
 class AdenineExchange(Component):
@@ -54,7 +55,6 @@ class PumpDemand(Component):
     hydrolyze = flow(source=atp, target=adp, rate=turnover * atp, publish_total=True)
 
 
-atp_c = cell.stock(cytosol, "atp", U)
 adp_c = cell.stock(cytosol, "adp", U)
 atp_m = cell.stock(matrix, "atp", U)
 adp_m = cell.stock(matrix, "adp", U)

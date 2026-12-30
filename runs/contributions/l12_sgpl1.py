@@ -13,6 +13,7 @@ from runs.contributions.l06_chkb import phosphoethanolamine
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
+from runs.nucleotide_pools import ctp
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -49,7 +50,6 @@ sgpl1 = cell.stock(cytosol, "er_sgpl1_plp", U)
 pcyt2 = cell.stock(cytosol, "er_active_pcyt2", U)
 substrate = cell.stock(cytosol, "sphinganine_1_phosphate", U)
 aldehyde = cell.stock(cytosol, "hexadecanal", U)
-ctp = cell.stock(cytosol, "ctp", U)
 cdp_ethanolamine = cell.stock(cytosol, "cdp_ethanolamine", U)
 supply = EthanolamineSupply(
     lyase=sgpl1, transferase=pcyt2, substrate=substrate, aldehyde=aldehyde,

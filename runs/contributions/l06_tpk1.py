@@ -12,6 +12,7 @@ from runs.contributions.l03_pdk4 import pdc
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol, matrix
 from runs.nuclear_inventory import cell
+from runs.nucleotide_pools import utp
 from runs.protein_turnover import degradation, synthesis
 
 
@@ -61,7 +62,6 @@ class ThiamineActivation(Component):
 tpk1 = cell.stock(cytosol, "active_tpk1", U)
 carrier = cell.stock(matrix, "active_slc25a19", U)
 thiamine = cell.stock(cytosol, "thiamine", U)
-utp = cell.stock(cytosol, "utp", U)
 tpp_c = cell.stock(cytosol, "thiamine_diphosphate", U)
 tpp_m = cell.stock(matrix, "thiamine_diphosphate", U)
 tmp_c = cell.stock(cytosol, "thiamine_monophosphate", U)

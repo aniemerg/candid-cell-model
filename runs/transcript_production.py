@@ -2,7 +2,8 @@
 
 Use nuclear inventory stocks and the same synthetic chromatin gate as the
 other Pol II clients. This route takes one free polymerase and does not also
-count an RNA from the pooled productive state. Use buffered nucleotides. The
+count an RNA from the pooled productive state. Nucleotides are buffered
+unless the locus is selected in transcript_substrates.USE_NTP. The
 terminal wait represents residual processing, allowing earlier splicing to
 overlap elongation. CPX-891 motivates a pause. The CDK9 reference partition
 is the one in accessibility.Elongation. Processing and export are reductions
@@ -39,12 +40,14 @@ from runs.nuclear_inventory import cell, nucleus
 def locus(gene, key, message, drive, settings, start):
     """Construct exactly one nuclear source instead of external message arrival."""
     from runs import accessibility as chromatin
+    from runs import transcript_substrates as ntp
     from runs.export_inventory import REFERENCE_CHANNELS, channel, pair
     from runs.contributions.l04_u2af import free_u2
 
     (refseq, span, exons, mature_nt, velocity, stages, release_speed,
      handling, processing_speed, export_mode, passage_speed, *window) = settings
     terminal = window[0] if window else 0
+    profile = ntp.selection(gene, refseq, span, stages)
     probability = -expm1(-processing_speed * terminal / (velocity * 10_000))
     waiting_rate = (velocity * 10_000 * stages / span) / T
     occupied = handling == "occupied"
@@ -61,6 +64,7 @@ def locus(gene, key, message, drive, settings, start):
             f"{gene} {refseq}. {span} nt span, {exons} exon(s), {mature_nt} nt mature. "
             f"Use {stages} lag stage(s) at {velocity} kb/min, {handling} processing, "
             f"{export_mode} export. See runs.transcript_production for assumptions."
+            + (" Pay for NTPs as in runs.transcript_substrates." if profile else "")
         )
         opened: Stock = reads_amount(U)
         closed: Stock = reads_amount(U)
@@ -86,6 +90,17 @@ def locus(gene, key, message, drive, settings, start):
         reference = parameter(1 * U, within=(0.001, 1000))
         release_rate = parameter(release_speed / T, nonnegative=True)
         advance = parameter(waiting_rate, nonnegative=True)
+        if profile:
+            a_ntp: Stock = reads_amount(U)
+            c_ntp: Stock = reads_amount(U)
+            g_ntp: Stock = reads_amount(U)
+            u_ntp: Stock = reads_amount(U)
+            returned: Stock = reads_amount(U)
+            ntp_half = parameter(profile[2] * U, within=(0.001, 1000))
+            _pools = (a_ntp, c_ntp, g_ntp, u_ntp)
+            _last_speed = ntp.speed(profile, stages-1, advance, ntp_half, _pools)
+        else:
+            _last_speed = advance * 1
         mature_rate = parameter(processing_speed / T, nonnegative=True)
         encounter = parameter(1 / (U * T), nonnegative=True)
         passage = parameter(passage_speed / T, nonnegative=True)
@@ -101,24 +116,34 @@ def locus(gene, key, message, drive, settings, start):
         ) * paused
         if stages == 2:
             release = flow(source=paused, target=first, rate=_release)
-            proceed = flow(source=first, target=finishing, rate=advance * first)
+            if profile:
+                proceed = cycle(
+                    rate=ntp.speed(profile, 0, advance, ntp_half, _pools) * first,
+                    per_cycle=[move(1, first, finishing), *ntp.payment(profile, 0, _pools, returned)],
+                    publish_extent=True,
+                )
+            else:
+                proceed = flow(source=first, target=finishing, rate=advance * first)
         else:
             release = flow(source=paused, target=finishing, rate=_release)
         if terminal and spliced:
             opportunity = parameter(probability, within=(0, 1))
-            _early = opportunity * u2 / (u2 + reference)
-            _pending = advance * finishing * (1 - _early)
-            exits = share(finishing, capacity=advance * finishing, grant=proportional)
+            _chance = ntp.window.of(opportunity, advance, _last_speed) if profile else opportunity
+            _early = _chance * u2 / (u2 + reference)
+            _pending = _last_speed * finishing * (1 - _early)
+            exits = share(finishing, capacity=_last_speed * finishing, grant=proportional)
             finish_spliced = cycle(
-                rate=advance * finishing * _early,
-                per_cycle=[move(1, finishing, core), form(1, mature)],
+                rate=_last_speed * finishing * _early,
+                per_cycle=[move(1, finishing, core), form(1, mature),
+                           *(ntp.payment(profile, stages-1, _pools, returned) if profile else ())],
                 publish_extent=True,
             )
         else:
-            _pending = advance * finishing
+            _pending = _last_speed * finishing
         finish = cycle(
             rate=_pending,
-            per_cycle=[move(1, finishing, core), form(1, precursor)],
+            per_cycle=[move(1, finishing, core), form(1, precursor),
+                       *(ntp.payment(profile, stages-1, _pools, returned) if profile else ())],
             publish_extent=True,
         )
         if occupied:
@@ -159,6 +184,9 @@ def locus(gene, key, message, drive, settings, start):
                              rate=background * mature * _channels, publish_total=True)
 
     inputs = {}
+    if profile:
+        from runs.nucleotide_pools import atp_c, ctp, gtp, utp, ppi
+        inputs.update(a_ntp=atp_c, c_ntp=ctp, g_ntp=gtp, u_ntp=utp, returned=ppi)
     if stages == 2:
         inputs["first"] = new("early_pol_ii")
     if spliced:
