@@ -1,0 +1,35 @@
+{
+  "original_shape": [
+    8349,
+    12677
+  ],
+  "selected_shape": [
+    247,
+    219
+  ],
+  "active_above_1e6th_pmol": {
+    "fed": 173,
+    "withdrawn": 174,
+    "refed": 175
+  },
+  "union_active": 175,
+  "selected_paths": 122,
+  "groups": 89,
+  "elements": [
+    "C",
+    "H",
+    "N",
+    "Na",
+    "O",
+    "P",
+    "R",
+    "S",
+    "X",
+    "charge"
+  ],
+  "max_absolute_reaction_imbalance": 0.0,
+  "max_absolute_path_imbalance": 0.0,
+  "sign": "Reaction flux follows source direction. Endpoint flux is formation minus depletion.",
+  "precision": "Unrounded in memory. Reconstructed well totals here use serialized path amounts.",
+  "scope": "Selected reactions including host boundaries, before sinks and polymerization."
+}

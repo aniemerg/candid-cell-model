@@ -1,0 +1,105 @@
+{
+  "source": "bruhat1997_fig3a_hela_leucine",
+  "interval_h": 2.0,
+  "rtol": 2e-07,
+  "policy": {
+    "recycling": 0.8,
+    "rna_recycling": 0.5,
+    "formate_share": 0.0,
+    "proteasome_fraction": 0.6666666666666666,
+    "proteasome_activity": 1.0,
+    "uba1_activity": 1.0,
+    "lat_activity": 1.0,
+    "lars_assay": "rapid",
+    "lars_activity": 1.0,
+    "synthetase_activity": 1.0,
+    "asct_activity": 1.0,
+    "carrier_activity": 1.0,
+    "nucleotide_activity": 1.0,
+    "membrane_activity": 1.0,
+    "lipogenesis": 0.5,
+    "fasn_activity": 1.0,
+    "nnt_activity": 1.0,
+    "gsh_fmol": 22.9,
+    "gsh_efflux_h": 0.03,
+    "gcl_activity": 1.0,
+    "glul_activity": 1.0,
+    "pc_source": "cell",
+    "pc_loss_h": 0.005,
+    "reserve_scale": 1.0,
+    "additional_donors": false,
+    "selection": "economy",
+    "kinetics": "mixed",
+    "dry_pg": 400.0,
+    "pool_source": "low",
+    "buffer_h": 0.25,
+    "restore_h": 0.5,
+    "reassign_cyt": 0.1,
+    "reassign_matrix": 0.03,
+    "reassign_glu": 0.25
+  },
+  "pulse_h": [
+    13.0,
+    16.0
+  ],
+  "assumptions": {
+    "glucose_mM": 17.50556,
+    "glutamine_mM": 2.5,
+    "oxygen_mM": 0.2,
+    "lactate_mM": 0.0,
+    "pyruvate_mM": 0.5,
+    "initiation": 1.0,
+    "transcription_scale": 1.0,
+    "decay": [],
+    "template_activity": 1.0,
+    "transcription": [],
+    "loading": [],
+    "activity": [],
+    "induction": [],
+    "induction_h": 0.0,
+    "hif_driver": false
+  },
+  "cells": 50000.0,
+  "volume_ml": 1.6666666666666667,
+  "n_contrasts": 4,
+  "primary": "Met incorporated over all living cells during pulse, % of 420 \u00b5M. No parameter fit.",
+  "leucine_budget": "Fixed realized history and Leu/Met mixture over hours 13\u201316. The first ceiling spends free Leu, observed model uptake and all modeled liberation. The second also clears all pending material immediately and recovers all newly retired Leu. Both ignore mortality losses and leave zero free stock.",
+  "comparator": "Unchanged host. No leucine input, so exactly 100% at every dose.",
+  "descriptive": "Four contrasts share a denominator. No precision weighting or inference.",
+  "gem": {
+    "mae_pp": 8.4744348356752,
+    "bias_pp": -7.239962095865184,
+    "rmse_pp": 15.269583693665624
+  },
+  "coarse": {
+    "mae_pp": 14.6625,
+    "bias_pp": 14.137500000000001,
+    "rmse_pp": 24.686733785578035
+  },
+  "rounded_text_gem": {
+    "mae_pp": 10.6044348356752,
+    "bias_pp": -9.369962095865183,
+    "rmse_pp": 19.51686245210377
+  },
+  "rounded_text_coarse": {
+    "mae_pp": 12.532499999999999,
+    "bias_pp": 12.0075,
+    "rmse_pp": 20.515536186022533
+  },
+  "per_live_sensitivity": {
+    "mae_pp": 6.6669729948386385,
+    "bias_pp": -4.624129025469899,
+    "rmse_pp": 10.98452151514342
+  },
+  "net_only_sensitivity": {
+    "mae_pp": 13.138407826493106,
+    "bias_pp": -13.138407823868901,
+    "rmse_pp": 25.744715392960615
+  },
+  "exchange_sensitivity": {
+    "mae_pp": 20.44039168076194,
+    "bias_pp": -20.44039168076194,
+    "rmse_pp": 22.5705497212947
+  },
+  "caveat": "Balanced exchange is an exploratory assay interpretation after the first score."
+}
