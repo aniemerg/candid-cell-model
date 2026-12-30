@@ -206,6 +206,16 @@ class Genome:
             [sub == "Exchange/demand reactions" and j not in ex for j, sub in enumerate(s.systems)]
         )
         self.closed = self.assigned | mask
+        # A pair of radical half-reactions (MAR03167 and MAR03265)
+        # in the unmodified release can drain two electrons without an
+        # acceptor. Apply the same charge criterion to every internal
+        # column. Keep all coefficients and offer the upstream scenario.
+        self.charge_gap = s.charges @ s.original
+        self.unpaired = (np.abs(self.charge_gap) > 1.0e-8) & np.array(
+            [sub != "Exchange/demand reactions" for sub in s.systems]
+        )
+        if not policy.allow_charge_residuals:
+            self.closed |= self.unpaired
         self.budget = np.maximum(s.ub, -s.lb) * policy.dry_pg
         self.projected = np.array([s.rx[k] for k in network().id])
         self.bound = np.where(e.sign > 0, s.ub[e.reaction], -s.lb[e.reaction]) * policy.dry_pg

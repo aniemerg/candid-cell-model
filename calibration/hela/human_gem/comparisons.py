@@ -11,7 +11,14 @@ from runs.hela_gem.culture import Culture, advance
 from runs.hela_gem.material import medium
 from runs.hela_gem.network import STORES, J
 from runs.hela_gem.observe import measure
-from runs.hela_gem.report import coarse, record, stitched, summarize, write_csv, write_json
+from runs.hela_gem.report import (
+    coarse,
+    record,
+    stitched,
+    summarize,
+    write_csv,
+    write_json,
+)
 from runs.hela_gem.units import DATA
 
 COLUMNS = (
@@ -20,6 +27,17 @@ COLUMNS = (
     "growth_h",
     "protein_pg",
     "translation_aa_s",
+    "sterol_mM",
+    "sterol_pmol",
+    "riboflavin_mM",
+    "riboflavin_pmol",
+    "nicotinamide_pmol",
+    "inositol_pmol",
+    "whole_network_ATP_pmol",
+    "whole_network_O2_pmol",
+    "full_asparagine_net_pmol",
+    "full_glutamine_net_pmol",
+    "full_glutamate_net_pmol",
     "requested_aa_s",
     "charged_cyt_pmol",
     "charged_L_fmol_h",
@@ -144,11 +162,12 @@ def uninterrupted(out, *, policy, interval, rtol, report):
     opts = dict(interval=interval, rtol=rtol)
     seg = advance(a, c, 24.0, **opts)
     directory = out / "batch"
-    record(directory, a, {"batch": [seg]}, controls=control, parameters={"protocol": "batch", **opts})
+    record(
+        directory, a, {"batch": [seg]}, controls=control, parameters={"protocol": "batch", **opts}
+    )
     # Save the live state, retain the existing bath and every extensive offset.
     # The default 12 h is an actual route-update boundary in this calculation.
-    sample = next(s for s in seg.samples if s.time_h == 12.0)
-    mid = replace(c, state=sample.state, time_h=12.0)
+    mid = seg.checkpoint(a,c,12.)
     mid.save(directory / "hour12.json", a)
     reloaded, restored = Culture.load(directory / "hour12.json")
     suffix = advance(reloaded, restored, 24.0, **opts)
@@ -167,7 +186,8 @@ def uninterrupted(out, *, policy, interval, rtol, report):
         "growth_h",
     )
     differences = {
-        k: max(abs(float(y[k]) - x[k]) for x, y in zip(control, original, strict=True)) for k in metrics
+        k: max(abs(float(y[k]) - x[k]) for x, y in zip(control, original, strict=True))
+        for k in metrics
     }
     info = dict(
         host_vs_pre_adapter_max_abs=differences,
@@ -175,6 +195,8 @@ def uninterrupted(out, *, policy, interval, rtol, report):
         renewed=False,
         states=len(seg.end.state),
         max_scaled_state_delta=delta,
+        same_genome_throughput=seg.end.history.keys()==suffix.end.history.keys() and all(np.array_equal(seg.end.history[k],suffix.end.history[k]) for k in seg.end.history),
+        same_genome_products=seg.end.products==suffix.end.products,
         scale="max(1, absolute uninterrupted final value) for each state",
         restart_on_planning_boundary=any(s.time_h == 12.0 for s in seg.windows),
         at_24h=summarize([measure(a, suffix.samples[-1])[0]]),
@@ -306,6 +328,12 @@ def challenges(out, *, policy, interval, rtol, report):
         ("low_choline_kinase", dict(membrane_activity=0.2), {}, {}),
         ("assay_low", dict(kinetics="assay_low"), {}, {}),
         ("assay_high", dict(kinetics="assay_high"), {}, {}),
+        ("no_accessible_sterol", {}, dict(sterol=0.0), {}),
+        ("NPC1L1_off", dict(enzyme_fractions="NPC1L1=0"), {}, {}),
+        ("no_riboflavin", {}, dict(riboflavin=0.0), {}),
+        ("no_inositol", {}, dict(inositol=0.0), {}),
+        ("UAP1_off", dict(enzyme_fractions="UAP1=0"), {}, {}),
+        ("lower_ALG11", dict(enzyme_fractions="ALG11=0.5"), {}, {}),
     )
     inputs = {}
     records = []
@@ -320,6 +348,7 @@ def challenges(out, *, policy, interval, rtol, report):
         records.extend(dict(period="challenge", **r) for r in series(target, [period], name))
         records.extend(dict(period="recovery", **r) for r in series(a, [recovery], name))
         inputs[name] = dict(policy_delta=changes, medium_override_mM=recipe, host_delta=fuel)
+        write_csv(out / "interventions.csv", records)
     write_json(
         out / "interventions.json",
         dict(
@@ -396,7 +425,9 @@ def membranes(out, *, policy, interval, rtol, report):
         for label, segment in [("challenge", period), ("restored", restored)]:
             for row in series(a, [segment], name):
                 rows.append(dict(period=label, **row))
-        settings[name] = dict(challenge_choline_mM=cho, pc_target_fmol=a.structure.pc, policy=asdict(p))
+        settings[name] = dict(
+            challenge_choline_mM=cho, pc_target_fmol=a.structure.pc, policy=asdict(p)
+        )
     write_csv(out / "membranes.csv", rows)
     write_json(
         out / "membranes.json",

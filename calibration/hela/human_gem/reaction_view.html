@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeLa • Which reactions carried flux?</title>
+<style>
+:root{--bg:#faf9f4;--paper:#fffefa;--ink:#192f38;--gray:#4b626b;--muted:#b8c9c9;--line:#d5dfdb;--green:#006c63;--panel:#28669b;--faint:#e3ebe7}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--bg);margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(1180px,100%);margin:auto;padding:32px 38px 44px}
+header{display:flex;align-items:center;justify-content:space-between;border-top:3px solid;padding-top:12px;gap:20px}
+a{color:var(--green);text-underline-offset:3px}
+header a{font-size:14px;font-weight:600}
+h1,h2{font:normal clamp(36px,4.3vw,52px)/1.06 Georgia,serif;letter-spacing:-.04em;margin:17px 0 9px}
+h2{font-size:clamp(23px,2.5vw,29px);line-height:1.13;letter-spacing:-.025em;margin:11px 0 6px}
+p{color:var(--gray);margin:5px 0 10px}
+small,.small,legend,label{display:block;font-size:11px;line-height:1.25;text-transform:uppercase;letter-spacing:.105em;color:var(--gray);font-weight:680}
+small{color:var(--green)}
+.top{display:grid;grid-template-columns:1fr max-content;align-items:center;gap:16px}
+.top p{max-width:75ch}
+.summary{display:flex;gap:26px;margin-top:12px}
+.summary b{font:32px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.summary div:first-child b{color:var(--green)}
+.summary span{margin:4px 0}
+#overview{border-top:1px solid var(--muted);border-bottom:1px solid var(--muted);margin:13px 0 22px;padding:14px 0 10px}
+.legend,#info{display:flex;flex-wrap:wrap;align-items:center;gap:7px 21px;color:var(--gray);font-size:13px}
+.legend{justify-content:flex-start;padding-bottom:10px}
+.legend i{display:inline-block;height:9px;width:9px;vertical-align:baseline;margin-right:6px}
+.legend span:last-of-type{margin-left:auto}
+#map{cursor:crosshair;display:block;width:100%}
+#hint{margin-top:7px;font:13px/1.5 system-ui;color:var(--gray);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button,input,select{color:var(--ink);font:inherit;font-weight:500;max-width:100%;min-width:0;cursor:pointer}
+button,input,select,.pane{background:var(--paper);border:1px solid #adbfbf;border-radius:5px;padding:8px 10px}
+button:hover,input:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b57d39;outline-offset:2px}
+button:disabled{cursor:default;opacity:.45}
+input{cursor:text}
+select,input{display:block;width:100%;font-size:14px;height:40px;margin-top:5px}
+.filters{display:grid;grid-template-columns:1.3fr 1fr 1.2fr auto;gap:13px;align-items:end}
+.filters>*{min-width:0}
+.filters button{font-size:14px;height:40px}
+.columns{display:grid;grid-template-columns:minmax(305px,39%) minmax(0,1fr);gap:22px;margin-top:20px}
+.pane{padding:21px 23px;border-color:var(--line);overflow-wrap:anywhere;min-width:0;align-self:start}
+.rail{min-width:0}
+#info{justify-content:space-between;margin-bottom:8px}
+#info select{width:auto;max-width:55%;padding:4px;font-size:12px;height:30px;margin:0}
+#list{border-top:1px solid var(--line)}
+#list button{background:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:baseline;width:100%;padding:9px 10px;text-align:left;border-radius:0;border:none;border-bottom:1px solid var(--line);font-size:14px}
+#list button:hover{background:var(--faint)}
+#list button[aria-pressed=true]{background:#e0efea;box-shadow:inset 3px 0 var(--green)}
+#list span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+#list code{color:var(--green);font-size:12px;letter-spacing:-.02em}
+#list em{font-style:normal;grid-column:2;font-size:12px;color:var(--gray)}
+#pager,#quick{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;color:var(--gray);font-size:13px}
+#pager{justify-content:space-between}
+#pager button,#quick button{font-size:13px;padding:5px 9px}
+#quick button{border-radius:20px}
+#identity{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#link{font-size:12px}
+#identity code{font-weight:600;color:var(--green);font-size:15px}
+#subtext,#interpret,#infoText,.tiny{font-size:13px;line-height:1.5}
+#equation{font:14px/1.6 ui-monospace,SFMono-Regular,monospace;padding:12px 14px;border-left:3px solid var(--green);background:#f1f5f0;margin:16px 0;overflow-y:auto;max-height:156px}
+#equation b{color:var(--green)}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--gray);font-size:12px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:580}
+.dot{display:inline-block;width:8px;height:8px;border-radius:100%;margin-right:6px}
+#trace{display:block;width:100%;height:auto;margin:8px 0}
+#extra{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}
+#extra p{font-size:14px}
+#extra small{margin-top:12px}
+summary{font-size:13px;color:var(--green);cursor:pointer}
+#ids{max-height:136px;overflow:auto;font-size:12px;margin-top:6px}
+footer{border-top:1px solid var(--muted);margin-top:24px;padding-top:12px;font-size:13px;color:var(--gray)}
+[hidden]{display:none!important}
+@media(max-width:880px){main{padding:20px}.top{display:block}.summary{margin-top:16px;justify-content:flex-start}.columns{grid-template-columns:minmax(240px,37%) minmax(0,1fr)}.pane{padding:16px}.filters{grid-template-columns:1fr 1fr}.filters button{align-self:end}}
+@media(max-width:670px){main{padding:18px 14px 28px}header a{font-size:12px}.summary{gap:18px}.summary b{font-size:26px}.summary span,small,label{font-size:10px}.legend{font-size:12px;gap:5px 12px}.legend span:last-of-type{margin-left:0}.columns{grid-template-columns:1fr;gap:16px}.pane{padding:14px}.filters{gap:9px}.filters>div:first-child{grid-column:1/-1}.filters button{grid-column:1/-1;height:auto;padding:5px}.filters select{padding:5px}table{font-size:13px}th,td{padding:7px 3px}th{font-size:11px}#list button{padding:7px}#list{max-height:220px;overflow:auto}.top p{font-size:14px}#quick{gap:5px}.small{font-size:10px}#hint{font-size:12px}}
+</style>
+<main>
+<header><small>HeLa &nbsp; / &nbsp; Human-GEM 2.2.0</small><a href="response.html">Culture response ↗</a></header>
+<div class="top"><div><h1>Which reactions carried flux?</h1>
+<p id="intro"></p></div>
+<div class="summary"><div><b id="active"></b><span class="small">Carried flux</span></div><div><b id="outside"></b><span class="small">Beyond panel</span></div><div><b id="total"></b><span class="small">In release</span></div></div></div>
+<section id="overview">
+<div class="legend"><span><i style="background:var(--green)"></i>Active beyond panel</span><span><i style="background:var(--panel)"></i>Active in panel</span><span><i style="background:#b4c5c5"></i>Below threshold</span><span><i style="background:#e0e4dc"></i>Restricted</span><span>One square per reaction, in release order</span></div>
+<canvas id="map" role="img" aria-label="Reaction map. Use the searchable list below for keyboard navigation."></canvas>
+<div id="hint">Select a square to inspect a reaction. Search also covers metabolites and genes.</div>
+</section>
+<div class="filters">
+<div><label for="search">Find a reaction</label><input type="search" id="search" placeholder="ID, name, metabolite or enzyme"></div>
+<div><label for="state">Use in any arm</label><select id="state"><option value="all">All reactions</option><option value="active">Carried flux</option><option value="new">Active beyond panel</option><option value="panel">Active in panel</option><option value="idle">Below threshold</option><option value="closed">Restricted</option></select></div>
+<div><label for="sub">Subsystem</label><select id="sub"><option value="">All subsystems</option></select></div>
+<button id="reset">Reset</button>
+</div>
+<div id="quick">Inspect
+<button value="MAR05493">Leucine exchange</button><button value="MAR00018">Cholesterol</button><button value="MAR07285">N-glycan transfer</button><button value="MAR09143">Riboflavin</button><button value="MAR13082">Biomass</button>
+</div>
+<div class="columns">
+<div class="rail"><div id="info"><span id="count"></span>
+<select aria-label="Sort results" id="sort"><option value="change">Largest fed–withdrawn gap</option><option value="gross">Highest throughput</option><option value="release">Release order</option></select></div>
+<div id="list"></div>
+<div id="pager"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</div>
+<section class="pane" id="details" aria-live="polite">
+<div id="identity"><code id="rid"></code><a id="link">Link to reaction</a></div>
+<h2 id="title"></h2><p id="subtext"></p>
+<div id="equation"></div>
+<small>24-hour totals &nbsp; / &nbsp; pmol per well</small>
+<table><thead><tr><th>Arm</th><th>Net</th><th>Gross</th><th>Full allocation¹</th></tr></thead><tbody id="totals"></tbody></table>
+<p class="tiny" id="interpret"></p>
+<div id="series" hidden><small>Gross rate &nbsp; / &nbsp; fmol per live cell per hour</small>
+<svg id="trace" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Gross flux per live cell by interval and arm"></svg>
+<p class="tiny">Lines show interval averages. Medium changed at 8 and 16 hours. The last segment separates continued withdrawal from refeeding.</p></div>
+<div id="extra"><small>Source gene rule</small><p id="rule"></p>
+<details id="genes"><summary>Ensembl identifiers</summary><div id="ids"></div></details>
+<small>Applied enzymes in the full allocation</small><p id="used"></p>
+<small>Release bounds and chemistry</small><p id="status"></p></div>
+</section>
+</div>
+<footer>¹ The full linear program supplies additional work alongside a kinetic panel that tracks charging, transport, precursor synthesis and host fluxes. Its gross contribution is included in the total. The panel and full program share enzyme limits. Negative net values run against the written direction. Gross values count both directions.
+<p>Active means more than 10⁻⁶ pmol cumulative gross throughput in at least one simulated arm. Restricted includes closed imports, separately owned work and artificial objectives. A value below threshold cannot establish biological inactivity. Model estimates depend on the medium, assumed enzyme activity and flux selection.</p>
+<a href="matched/full_reactions.csv">Full reaction table</a> · <a href="matched/full_catalysts.csv">Enzyme choices</a> · <a href="matched/full_balance.csv">Balances</a> · <a href="https://github.com/SysBioChalmers/Human-GEM/releases/tag/v2.2.0">Source release</a>
+</footer>
+</main>
+<script>
+"use strict";
+const {facts,rows,periods}=/*PAYLOAD*/;
+const el=id=>document.getElementById(id), put=(id,text)=>el(id).textContent=text;
+const n=v=>v.toLocaleString('en-US');
+const fmt=v=>Math.abs(v)<1e-13?'0':Math.abs(v)<0.001?v.toExponential(2):v.toLocaleString('en-US',{maximumSignificantDigits:5});
+const arms=['Fed','Withdrawn','Refed'],color=['#235e99','#bf4c18','#007769'];
+const limit=facts.threshold_gross_pmol, pageSize=11;
+const lookup=new Map();
+const classify=r=>Math.max(...r.gross)>limit?(r.panel?'panel':'new'):(r.open||r.panel?'idle':'closed');
+rows.forEach((r,i)=>{
+ r.index=i;lookup.set(r.id,r);r.category=classify(r);
+ r.hay=[r.id,r.name,r.eq,r.ids,r.rule,r.sub,r.role].join(' ').toLowerCase();
+ r.change=Math.abs(r.gross[0]-r.gross[1]);r.max=Math.max(...r.gross);
+});
+put('total',n(facts.reactions));put('outside',n(facts.union_active_outside_kinetic_panel));
+put('active',n(facts.union_active));
+put('intro','All '+n(facts.reactions)+' reactions entered the model. Of those, '+n(facts.union_active)+' carried flux above the reporting threshold in the fed, leucine-withdrawn or refed cultures. The kinetic panel covers '+facts.kinetic_panel+' source reactions.');
+let selected,shown=[],matches,page=0,cols,step;
+const palette={new:'#006c63',panel:'#28669b',idle:'#b4c5c5',closed:'#e0e4dc'};
+function draw(){
+ const c=el('map'),width=c.clientWidth;
+ cols=Math.max(40,Math.floor(width/(width<640?3.2:4.5)));
+ step=width/cols;
+ const h=Math.ceil(rows.length/cols)*step,ratio=window.devicePixelRatio||1;
+ c.width=Math.round(width*ratio);c.height=Math.round(h*ratio);c.style.height=h+'px';
+ const ctx=c.getContext('2d');ctx.scale(ratio,ratio);
+ let pos=i=>[Math.floor(i%cols*step),Math.floor(i/cols)*step];
+ for(const r of rows){
+  const [x,y]=pos(r.index);ctx.fillStyle=matches.has(r.index)?palette[r.category]:'#efefe9';
+  ctx.fillRect(x,Math.floor(y),Math.max(2,Math.floor((r.index%cols+1)*step)-x-1),Math.max(2,Math.floor(y+step)-Math.floor(y)-1));
+ }
+ if(selected){
+  const [x,y]=pos(selected.index);
+  ctx.strokeStyle='#bf4c18';ctx.lineWidth=2;ctx.strokeRect(x-2,y-2,step+3,step+3);
+ }
+}
+function point(e){let rect=el('map').getBoundingClientRect();return rows[Math.floor((e.clientY-rect.top)/step)*cols+Math.floor((e.clientX-rect.left)/step)]}
+el('map').onpointermove=e=>{let r=point(e);if(r)put('hint',r.id+'   ·   '+r.name+'   ·   Fed '+fmt(r.gross[0])+' pmol')};
+el('map').onpointerleave=()=>put('hint','Select a square to inspect a reaction. Search also covers metabolites and genes.');
+el('map').onclick=e=>{const r=point(e);if(r)jump(r)};
+function plot(r){
+ const visible=r.trace.length>0&&r.max>limit;
+ el('series').hidden=!visible;
+ if(!visible)return;
+ const cap=Math.max(...r.trace.map(a=>a[3]))*1.08;
+ const X=t=>69+18.95*t,Y=v=>128-101*v/cap;
+ let src='<rect x="'+X(8)+'" y="19" width="'+(X(16)-X(8))+'" height="109" fill="#f6ebe2"/>';
+ for(const t of [0,8,16,24])src+='<text x="'+X(t)+'" y="149" text-anchor="middle">'+t+' h</text>';
+ for(const k of [0,.5,1])src+='<line stroke="#d6dfdc" x1="'+X(0)+'" x2="'+X(24)+'" y1="'+Y(k*cap)+'" y2="'+Y(k*cap)+'"/><text x="63" y="'+(Y(k*cap)+4)+'" text-anchor="end">'+fmt(+(k*cap).toPrecision(3))+'</text>';
+ for(const a of [0,1,2]){
+  let d='';
+  for(const [j,t] of periods.entries()){
+   const end=periods[j+1]??24,p=r.trace.find(x=>x[0]===a&&x[1]===t),y=Y(p?p[3]:0);
+   d+=(d?'L':'M')+X(t)+' '+y+'H'+X(end);
+  }
+  src+='<path d="'+d+'" fill="none" stroke="'+color[a]+'" stroke-width="2.7" stroke-dasharray="'+['none','7 3','3 4'][a]+'"/>';
+ }
+ const svg=el('trace');svg.setAttribute('viewBox','0 0 545 155');svg.setAttribute('fill','#4b626b');svg.setAttribute('font-size','12px');svg.innerHTML=src;
+}
+function details(){
+ const r=selected;
+ el('details').hidden=!r;
+ if(!r)return;
+ put('rid',r.id);el('link').href='#'+r.id;
+ put('title',r.name);put('subtext',r.sub+'  ·  '+(r.panel?'Kinetic panel':r.role==='metabolic network'?'Full network':r.role));
+ put('equation',r.eq);
+ el('totals').replaceChildren();
+ for(let i=0;i<3;i++){
+  const tr=document.createElement('tr');
+  for(const val of [arms[i],fmt(r.net[i]),fmt(r.gross[i]),fmt(r.allocation[i])]){
+   const cell=tr.insertCell();cell.textContent=val;
+   if(val===arms[i]){let dot=document.createElement('i');dot.className='dot';dot.style.background=color[i];cell.prepend(dot)}
+  }
+  el('totals').append(tr);
+ }
+ put('interpret',r.category==='closed'?'Restricted in these conditions. '+(r.role==='host assigned'?'The host owns this activity.':'This column is retained in the source matrix.'):
+ r.category==='idle'?'An allowed direction alone does not establish a feasible or necessary flux.':
+ 'A negative net amount means reverse flow. Gross throughput sums both directions.');
+ put('rule',r.rule||'No gene rule in the release.');put('ids',r.ids);el('genes').hidden=!r.ids;
+ el('genes').open=false;
+ const jobs=Object.entries(r.jobs);
+ put('used',jobs.length?jobs.map(([k,v])=>k+(v?' ('+v+')':'')).join(' · '):r.panel?'Kinetic allocation only, or below the reporting threshold.':'No full-network allocation recorded.');
+ put('status',n(r.low)+' to '+n(r.high)+' mmol/g dry weight/h'+(r.chem?'  ·  '+r.chem:''));
+ plot(r);
+}
+function list(){
+ el('list').replaceChildren();
+ const pages=Math.max(1,Math.ceil(shown.length/pageSize));
+ put('count',n(shown.length)+' matching');put('page',(page+1)+' / '+n(pages));
+ el('prev').disabled=!page;el('next').disabled=page>=pages-1;
+ if(!shown.length){put('list','No matches. Try another name, gene, ID or subsystem.');return}
+ for(const r of shown.slice(page*pageSize,(page+1)*pageSize)){
+  const b=document.createElement('button');b.setAttribute('aria-pressed',r===selected);b.title=r.name;
+  for(const [tag,data] of [['code',r.id],['span',r.name],['em',r.sub]]){let child=document.createElement(tag);child.textContent=data;b.append(child)}
+  b.onclick=()=>{selected=r;details();draw();for(const x of el('list').children)x.setAttribute('aria-pressed',x===b);setURL();if(innerWidth<=670)el('details').scrollIntoView({block:'start'})};
+  el('list').append(b);
+ }
+}
+function setURL(){if(selected)history.replaceState(null,'','#'+selected.id)}
+function update(focus){
+ const terms=el('search').value.toLowerCase().trim().split(/\s+/),state=el('state').value,sub=el('sub').value;
+ shown=rows.filter(r=>(state==='all'||state===r.category||state==='active'&&r.max>limit)&&(!sub||sub===r.sub)&&terms.every(t=>r.hay.includes(t)));
+ const sort=el('sort').value;
+ if(sort!=='release')shown.sort((a,b)=>sort==='change'?b.change-a.change:b.max-a.max);
+ matches=new Set(shown.map(r=>r.index));
+ selected=focus&&matches.has(focus.index)?focus:shown[0];
+ page=selected?Math.floor(shown.indexOf(selected)/pageSize):0;
+ list();details();draw();setURL();
+ el('list').scrollTop=0;
+ if(selected){const active=el('list').querySelector('[aria-pressed=true]');if(active)el('list').scrollTop=active.offsetTop-el('list').offsetTop}
+}
+function jump(r){
+ el('state').value='all';el('sub').value='';el('search').value='';
+ update(r);
+ if(innerWidth<=670)el('details').scrollIntoView({block:'start'});
+}
+for(const sub of [...new Set(rows.map(r=>r.sub))].sort())el('sub').add(new Option(sub,sub));
+for(const id of ['state','sub','sort'])el(id).onchange=()=>update();
+el('search').oninput=()=>update();
+el('reset').onclick=()=>{el('sort').value='change';jump(lookup.get('MAR05493'))};
+for(const b of el('quick').querySelectorAll('button'))b.onclick=()=>jump(lookup.get(b.value));
+for(const k of ['prev','next'])el(k).onclick=()=>{page+=k==='next'?1:-1;selected=shown[page*pageSize];list();details();draw();setURL();el('list').scrollTop=0};
+window.addEventListener('resize',draw);
+window.addEventListener('hashchange',()=>{let r=lookup.get(location.hash.slice(1));if(r)jump(r)});
+update(lookup.get(location.hash.slice(1))||lookup.get('MAR05493'));
+</script>
+</html>

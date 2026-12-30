@@ -31,6 +31,12 @@ FIELDS = {
     "pc_pmol": ("Phosphatidylcholine made", "nmol / well", 1e-3, 3),
     "GSH_fmol": ("Glutathione", "fmol / live cell", 1, 3),
     "FA_made_pmol": ("Fatty acids made", "nmol C16 equivalents / well", 1e-3, 3),
+    "sterol_pmol": ("Sterol uptake", "pmol / well", 1, 2),
+    "riboflavin_pmol": ("Riboflavin uptake", "pmol / well", 1, 3),
+    "nicotinamide_pmol": ("Nicotinamide uptake", "pmol / well", 1, 3),
+    "inositol_pmol": ("Inositol uptake", "pmol / well", 1, 3),
+    "whole_network_ATP_pmol": ("Full allocation · ATP draw", "nmol equivalents / well", 1e-3, 3),
+    "whole_network_O2_pmol": ("Full allocation · oxygen draw", "pmol / well", 1, 3),
 }
 
 
@@ -89,7 +95,10 @@ def build(directory):
             for case, row in settings.items()
         },
         dose=[
-            [float(r[k]) for k in ("dose_uM", "observed_pct", "well_pct", "per_live_pct", "coarse_pct")]
+            [
+                float(r[k])
+                for k in ("dose_uM", "observed_pct", "well_pct", "per_live_pct", "coarse_pct")
+            ]
             for r in rows(directory / "bruhat.csv")
         ],
         errors=[score[k]["mae_pp"] for k in ("gem", "coarse")],
@@ -99,7 +108,9 @@ def build(directory):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=Path(__file__).parent / "results")
-    parser.add_argument("--output", type=Path, help="Default writes response.html in the input folder.")
+    parser.add_argument(
+        "--output", type=Path, help="Default writes response.html in the input folder."
+    )
     args = parser.parse_args()
     target = args.output or args.input / "response.html"
     payload = json.dumps(build(args.input), separators=(",", ":"), allow_nan=False).replace(

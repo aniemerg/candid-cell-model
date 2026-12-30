@@ -20,6 +20,7 @@ from runs.hela_gem.report import matched
 
 from .assays import exchange, leucine, valine
 from .comparisons import challenges, depletion, membranes, sensitivity, uninterrupted
+from .genome_experiments import diagnostics, variability
 from .ledgers import ledgers
 
 SECTIONS = dict(
@@ -33,6 +34,8 @@ SECTIONS = dict(
     membranes=membranes,
     sensitivity=sensitivity,
     ledgers=ledgers,
+    diagnostics=diagnostics,
+    variability=variability,
 )
 
 

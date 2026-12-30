@@ -8,7 +8,7 @@ import numpy as np
 from .files import write_csv, write_json
 from .genome_input import BUFFER, CARBON, DIGEST, LOADS
 from .genome_source import source
-from .network import CHARGING, PC, J
+from .network import CHARGING, PC, TASKS, J
 from .units import AA
 
 THRESHOLD = 1.0e-6  # pmol/well, about 602,000 reaction events in the well
@@ -110,6 +110,43 @@ def add_genome_window(row, quota):
         row[key + "_selected_reactions"] = np.count_nonzero(quota.gross[:, i] > 1.0e-12)
 
 
+def periods(adapter, arms):
+    """Break totals down by accepted interval, even at a feed.
+
+    Use exact live cell-hours from the host rather than a trapezoidal
+    count estimate or the population at the end of an interval.
+    """
+    from runs.hela.cell import POS
+
+    g = adapter.solver.genome
+    n = adapter.net
+    gross_projection = np.abs(n.paths)
+    for arm, parts in arms.items():
+        for segment in parts:
+            ends = [*segment.windows[1:], segment.end]
+            for a, b in zip(segment.windows, ends, strict=True):
+                change = b.state - a.state
+                hours = change[POS["cell_hours"]] * adapter.cell.well.initial_cells
+                delta = change[adapter.y.paths]
+                whole = a.inputs.resources.plan.genome
+                net = whole.net @ delta[TASKS]
+                gross = whole.gross @ delta[TASKS]
+                net[g.projected] += n.paths @ delta
+                gross[g.projected] += gross_projection @ delta
+                for j in np.flatnonzero(gross > 1.0e-12):
+                    yield dict(
+                        arm=arm,
+                        from_h=a.time_h,
+                        to_h=b.time_h,
+                        live_cell_hours=hours,
+                        reaction_id=g.s.ids[j],
+                        net_pmol=net[j],
+                        gross_pmol=gross[j],
+                        net_fmol_per_cell_h=1000 * net[j] / hours,
+                        gross_fmol_per_cell_h=1000 * gross[j] / hours,
+                    )
+
+
 def whole_report(out, adapter, arms):
     g = adapter.solver.genome
     if g is None:
@@ -184,6 +221,8 @@ def whole_report(out, adapter, arms):
                 role = "no artificial objective"
             elif g.assigned[j]:
                 role = "host assigned"
+            elif g.unpaired[j] and g.closed[j]:
+                role = "unpaired source charge"
             elif j in g.exchanges:
                 role = "medium " + g.exchanges[j]
             elif g.closed[j]:
@@ -199,6 +238,9 @@ def whole_report(out, adapter, arms):
                 upper_mmol_gDW_h=s.ub[j],
                 role=role,
                 formula_status=chemistry[j],
+                charge_residual=(
+                    g.charge_gap[j] if s.systems[j] != "Exchange/demand reactions" else None
+                ),
                 kinetic_panel=bool(tracked[j]),
                 open_direction_before_stocks=bool(admitted[j]),
             )
@@ -211,6 +253,7 @@ def whole_report(out, adapter, arms):
     write_csv(out / "full_reactions.csv", catalogue())
     write_csv(out / "full_catalysts.csv", catalysts)
     write_csv(out / "full_balance.csv", balances)
+    write_csv(out / "full_windows.csv", periods(adapter, arms))
     write_json(
         out / "full_coverage.json",
         dict(
@@ -222,6 +265,7 @@ def whole_report(out, adapter, arms):
             mapped_stock=len(s.measurements),
             with_gene_rules=sum(bool(k) for k in s.rules),
             exchange_reactions=len(s.exchanges),
+            internal_release_charge_residuals=int(g.unpaired.sum()),
             kinetic_panel=len(kinetic),
             directional_activities=g.ncol,
             host_interface_columns=g.port.shape[1],

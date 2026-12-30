@@ -95,6 +95,7 @@ class Policy:
     ecmodel: bool = True
     glycan_assay: bool = True
     release_glycan_rules: bool = False
+    allow_charge_residuals: bool = False
     lipid_profile: str = "hela"
     enzyme_fractions: str = ""
     # Assumptions on missing active stock and kinetics, never new mass.

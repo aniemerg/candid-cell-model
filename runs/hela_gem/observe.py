@@ -269,6 +269,15 @@ def measure(adapter, sample):
     lipogenic = 0.5 * n.extra_nadh @ paths
     row = dict(
         **host_columns(z),
+        sterol_mM=medium[EXT["sterol"]],
+        sterol_pmol=paths[J["whole_bath_sterol"]],
+        riboflavin_mM=medium[EXT["riboflavin"]],
+        riboflavin_pmol=paths[J["whole_bath_riboflavin"]],
+        nicotinamide_pmol=paths[J["whole_bath_nicotinamide"]],
+        inositol_pmol=paths[J["whole_bath_inositol"]],
+        full_asparagine_net_pmol=paths[J["whole_aa_N"]],
+        full_glutamine_net_pmol=paths[J["whole_aa_Q"]],
+        full_glutamate_net_pmol=paths[J["whole_aa_E"]],
         cyt_adp_fmol=z["cyt_adp_fmol"],
         cyt_amp_fmol=z["cyt_amp_fmol"],
         leucine_mM=medium[EXT["L"]],

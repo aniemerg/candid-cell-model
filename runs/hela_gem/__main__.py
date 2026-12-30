@@ -49,6 +49,12 @@ def main():
         help="use the assumed kcat for additional enzyme rows",
     )
     parser.add_argument("--unassigned-enzymes", type=float)
+    parser.add_argument(
+        "--allow-charge-residuals",
+        action="store_true",
+        default=None,
+        help="diagnostic only, allow unpaired source redox half-reactions",
+    )
     parser.add_argument("--lipid-profile", choices=tuple(LIPIDS))
     parser.add_argument(
         "--release-glycan-rules",
@@ -163,6 +169,7 @@ def main():
     fields = (
         "genome",
         "ecmodel",
+        "allow_charge_residuals",
         "lipid_profile",
         "release_glycan_rules",
         "enzyme_fractions",
