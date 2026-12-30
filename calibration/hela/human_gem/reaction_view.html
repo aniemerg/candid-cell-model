@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--muted);margin-top:24px;padding-top:12px;font-s
 <small>Release bounds and chemistry</small><p id="status"></p></div>
 </section>
 </div>
-<footer>¹ The full linear program supplies additional work alongside a kinetic panel that tracks charging, transport, precursor synthesis and host fluxes. Its gross contribution is included in the total. The panel and full program share enzyme limits. Negative net values run against the written direction. Gross values count both directions.
+<footer>¹ The full linear program supplies additional work alongside a kinetic panel that tracks charging, transport, precursor synthesis and host fluxes. Its gross contribution is included in the total. The panel and full program share enzyme limits. Negative net values run against the written direction. Gross values sum both directions where resolved. For a host law returning only net flux, the model integrates its absolute value.
 <p>Active means more than 10⁻⁶ pmol cumulative gross throughput in at least one simulated arm. Restricted includes closed imports, separately owned work and artificial objectives. A value below threshold cannot establish biological inactivity. Model estimates depend on the medium, assumed enzyme activity and flux selection.</p>
 <p>A missing source or sink prevents net flux in the full allocation. Each pass identifies metabolites whose production or consumption lacks another reaction in this medium. This analysis allows all interfaces and final products to exchange material freely and ignores enzyme limits. Passing this screen alone cannot guarantee feasibility.</p>
 <a href="matched/full_reactions.csv">Full reaction table</a> · <a href="matched/full_catalysts.csv">Enzyme choices</a> · <a href="matched/full_balance.csv">Balances</a> · <a href="https://github.com/SysBioChalmers/Human-GEM/releases/tag/v2.2.0">Source release</a>
@@ -138,7 +138,7 @@ const lookup=new Map();
 const classify=r=>Math.max(...r.gross)>limit?(r.panel?'panel':'new'):r.why==='missing balance partner'?'blocked':(r.open||r.panel?'idle':'closed');
 rows.forEach((r,i)=>{
  r.index=i;lookup.set(r.id,r);r.category=classify(r);
- r.hay=[r.id,r.name,r.eq,r.ids,r.rule,r.sub,r.role,r.why,r.forward,r.reverse].join(' ').toLowerCase();
+ r.hay=[r.id,r.name,r.eq,r.ids,r.rule,r.sub,r.role,r.host,r.why,r.forward,r.reverse].join(' ').toLowerCase();
  r.change=Math.abs(r.gross[0]-r.gross[1]);r.max=Math.max(...r.gross);
 });
 put('total',n(facts.reactions));put('outside',n(facts.union_active_outside_kinetic_panel));
@@ -191,18 +191,20 @@ function details(){
  el('details').hidden=!r;
  if(!r)return;
  put('rid',r.id);el('link').href='#'+r.id;
- put('title',r.name);put('subtext',r.sub+'  ·  '+(r.panel?'Kinetic panel':r.role==='metabolic network'?'Full network':r.role));
+ put('title',r.name);put('subtext',r.sub+'  ·  '+(r.host|| (r.panel?'Kinetic panel':r.role==='metabolic network'?'Full network':r.role)));
  put('equation',r.eq);
  el('totals').replaceChildren();
  for(let i=0;i<3;i++){
   const tr=document.createElement('tr');
   for(const val of [arms[i],fmt(r.net[i]),fmt(r.gross[i]),fmt(r.allocation[i])]){
-   const cell=tr.insertCell();cell.textContent=val;
+   const cell=tr.insertCell();cell.textContent=r.id==='MAR06916'&&tr.cells.length>1&&tr.cells.length<4?'—':val;
    if(val===arms[i]){let dot=document.createElement('i');dot.className='dot';dot.style.background=color[i];cell.prepend(dot)}
   }
   el('totals').append(tr);
  }
- put('interpret',r.category==='closed'?'Restricted in these conditions. '+(r.role==='host assigned'?'The host owns this activity.':'This column is retained in the source matrix.'):
+ put('interpret',r.id==='MAR06916'?'The host estimates total respiratory ATP yield. Its ATP synthase turnover is unresolved.':
+ r.host?'Includes rates already accounted for in the cell. The full allocation column shows any additional throughput.':
+ r.category==='closed'?'Restricted in these conditions. '+(r.role==='host assigned'?'The host owns this activity.':'This column is retained in the source matrix.'):
  r.category==='blocked'?'No net flow can balance these metabolites under the modeled boundaries.':
  r.why==='unused kinetic route'?'This kinetic alternative carried no flux above the reporting threshold.':
  r.category==='idle'?'An allowed direction alone does not establish a feasible or necessary flux.':

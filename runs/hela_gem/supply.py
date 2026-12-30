@@ -854,7 +854,6 @@ class Supply:
         flux[J["GSH_exit"]] = p.gsh_efflux_h * max(0.0, d.stocks[GSH])
         flux[J["Asp_exit"]] = overflow
         delta[ASP] -= overflow
-        exchange = n.external @ flux
         q_in = d.gln_transport + n.q_in @ flux
         # This signed term is *net* of glutamine synthetase. The added
         # ATP debit is in the path cost. The host still owns both pools.
@@ -866,6 +865,9 @@ class Supply:
         flux[J["Q_efflux"]] = max(-d.gln_transport, 0.0)
         flux[J["GLS"]] = d.gls
         flux[J["NH3_exit"]] = max(0.0, d.gls + d.deamination - flux[J["GLUL_Q"]])
+        # Return the same signed rate used by Feed.bath, including both
+        # mitochondrial ammonia release and any full-allocation exchange.
+        exchange = n.external @ flux
         # Expose binding limits separately from attempted intermediate cuts.
         margin = lin.limit - lin.cost @ x
         labels = tuple(lin.names[i] for i in sorted(limits) if margin[i] < 1.0e-7) + tuple(

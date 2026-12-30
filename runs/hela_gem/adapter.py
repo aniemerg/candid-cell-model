@@ -13,6 +13,7 @@ from runs.hela.salvage import Exposure
 from .autophagy import Autophagy
 from .clearance import Clearance
 from .enzymes import Enzymes
+from .host_flux import FIELDS, recorded
 from .material import (
     EXTRA,
     POOLS,
@@ -75,6 +76,7 @@ LEDGER = (
     "induced_chains_pmol",
     "induced_leucine_pmol",
     "atp_induced_pmol",
+    *FIELDS,
 )
 
 
@@ -203,6 +205,7 @@ class Allocation:
                 req.bulk.chains,
                 req.bulk.residues[L],
                 req.bulk.atp,
+                *recorded(self.metabolism),
             )
         )
         totals = per_cell * pop

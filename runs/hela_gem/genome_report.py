@@ -8,6 +8,7 @@ import numpy as np
 from .files import write_csv, write_json
 from .genome_input import BUFFER, CARBON, DIGEST, LOADS
 from .genome_source import source
+from .host_flux import KineticRecords
 from .network import CHARGING, PC, TASKS, J
 from .support import inactive
 from .units import AA
@@ -120,9 +121,8 @@ def periods(adapter, arms):
     """
     from runs.hela.cell import POS
 
+    kinetic = KineticRecords(adapter)
     g = adapter.solver.genome
-    n = adapter.net
-    gross_projection = np.abs(n.paths)
     for arm, parts in arms.items():
         for segment in parts:
             ends = [*segment.windows[1:], segment.end]
@@ -133,8 +133,7 @@ def periods(adapter, arms):
                 whole = a.inputs.resources.plan.genome
                 net = whole.net @ delta[TASKS]
                 gross = whole.gross @ delta[TASKS]
-                net[g.projected] += n.paths @ delta
-                gross[g.projected] += gross_projection @ delta
+                kinetic.add(change, delta, net, gross)
                 for j in np.flatnonzero(gross > 1.0e-12):
                     yield dict(
                         arm=arm,
@@ -153,16 +152,16 @@ def whole_report(out, adapter, arms):
     g = adapter.solver.genome
     if g is None:
         return
-    n, s, e = adapter.net, g.s, g.sites
-    kinetic = np.array([s.rx[k] for k in n.id])
-    tracked = np.zeros(len(s.ids), dtype=bool)
-    tracked[kinetic] = True
+    s, e = g.s, g.sites
+    kinetic = KineticRecords(adapter)
+    tracked = kinetic.tracked
     admitted = np.asarray(e.gross @ (g.bound > 0.0)).ravel() > 0.0
     counts = {}
     union = np.zeros(len(s.ids), dtype=bool)
     ledgers = {}
     catalysts = []
     balances = []
+    bath = []
     products = set()
     actual = []
     chemistry = release_chemistry()
@@ -201,8 +200,12 @@ def whole_report(out, adapter, arms):
         contribution = gross.copy()
         balance, checks = full_balance(g, name, net, last, paths)
         balances.extend(balance)
-        net[kinetic] += n.paths @ paths
-        gross[kinetic] += np.abs(n.paths) @ paths
+        kinetic.add(last.state, paths, net, gross)
+        audit = list(kinetic.exchanges_by_pool(name, last.state, paths, net))
+        bath.extend(audit)
+        checks["max_abs_well_exchange_error_pmol"] = max(abs(r["residual_pmol"]) for r in audit)
+        if np.max(np.abs(net) - gross) > 1.0e-6:
+            raise ArithmeticError("Absolute net extent exceeds gross throughput")
         ledgers[name] = (net, gross, contribution)
         on = gross > THRESHOLD
         union |= on
@@ -213,6 +216,7 @@ def whole_report(out, adapter, arms):
                 k: int(np.count_nonzero(on & (chemistry == k))) for k in sorted(set(chemistry))
             },
             active_outside_kinetic_panel=int((on & ~tracked).sum()),
+            active_host_records=int(on[list(kinetic.labels)].sum()),
             active_in_whole_allocation=int(np.count_nonzero(contribution > THRESHOLD)),
             active_subsystems=len({s.systems[k] for k in np.flatnonzero(on)}),
             by_task={
@@ -227,6 +231,10 @@ def whole_report(out, adapter, arms):
         for j, rid in enumerate(s.ids):
             if s.systems[j] == "Artificial reactions":
                 role = "no artificial objective"
+            elif j in kinetic.labels:
+                role = "host record"
+            elif rid == "MAR06916":
+                role = "host effective yield only"
             elif g.assigned[j]:
                 role = "host assigned"
             elif g.unpaired[j] and g.closed[j]:
@@ -250,20 +258,22 @@ def whole_report(out, adapter, arms):
                     g.charge_gap[j] if s.systems[j] != "Exchange/demand reactions" else None
                 ),
                 kinetic_panel=bool(tracked[j]),
+                host_record=kinetic.labels.get(j, ""),
                 open_direction_before_stocks=bool(admitted[j]),
                 use_group=groups[j],
                 full_forward_support=forward[j],
                 full_reverse_support=reverse[j],
             )
             for name, (net, gross, extra) in ledgers.items():
-                row[name + "_net_pmol"] = net[j]
-                row[name + "_gross_pmol"] = gross[j]
+                row[name + "_net_pmol"] = net[j] if rid != "MAR06916" else None
+                row[name + "_gross_pmol"] = gross[j] if rid != "MAR06916" else None
                 row[name + "_full_allocation_gross_pmol"] = extra[j]
             yield row
 
     write_csv(out / "full_reactions.csv", catalogue())
     write_csv(out / "full_catalysts.csv", catalysts)
     write_csv(out / "full_balance.csv", balances)
+    write_csv(out / "full_exchanges.csv", bath)
     write_csv(out / "full_windows.csv", periods(adapter, arms))
     write_json(
         out / "full_coverage.json",
@@ -277,7 +287,9 @@ def whole_report(out, adapter, arms):
             with_gene_rules=sum(bool(k) for k in s.rules),
             exchange_reactions=len(s.exchanges),
             internal_release_charge_residuals=int(g.unpaired.sum()),
-            kinetic_panel=len(kinetic),
+            kinetic_panel=int(tracked.sum()),
+            kinetic_path_reactions=len(kinetic.panel),
+            host_records=len(kinetic.labels),
             directional_activities=g.ncol,
             host_interface_columns=g.port.shape[1],
             open_direction_before_stocks=int(admitted.sum()),
@@ -287,6 +299,6 @@ def whole_report(out, adapter, arms):
             support=support,
             union_active=int(union.sum()),
             union_active_outside_kinetic_panel=int((union & ~tracked).sum()),
-            interpretation="Open refers only to a permitted direction before medium, enzyme and mass constraints. Active means cumulative gross throughput above the reporting threshold, counted once per original reaction. Includes all history before a restart.",
+            interpretation="Open denotes a permitted direction in the full allocation before medium, enzyme and mass constraints. The kinetic panel includes direct path reactions and host records. Active means cumulative gross throughput above threshold, counted once per release reaction including history before restart. Host respiratory ATP yield does not resolve individual ATP synthase turnovers.",
         ),
     )

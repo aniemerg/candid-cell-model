@@ -61,7 +61,9 @@ def make(folder):
         jobs[row["reaction_id"]][label] = evidence
 
     def triple(row, field):
-        return [float(f"{float(row[k + field]):.7g}") for k in ARMS]
+        # The host uses an effective respiratory yield. No individual
+        # ATP synthase extent is available. Keep the display blank.
+        return [float(f"{float(row[k + field] or 0):.7g}") for k in ARMS]
 
     reactions = []
     for j, row in enumerate(rows(root / "full_reactions.csv")):
@@ -83,6 +85,7 @@ def make(folder):
                 low=int(s.lb[j]),
                 high=int(s.ub[j]),
                 role=row["role"],
+                host=row.get("host_record", ""),
                 why=row.get("use_group", ""),
                 forward=row.get("full_forward_support", ""),
                 reverse=row.get("full_reverse_support", ""),
