@@ -44,6 +44,7 @@ LOCI = {
     'ACAD10': ('NM_025247.6', 71047, 21, 4006, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACADSB': ('NM_001609.4', 49285, 11, 5848, 1.5, 1, 1, 'occupied', 4, 'parallel', 1),
     'ACOT1': ('NM_001037161.2', 6654, 3, 1686, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
+    'ACOT13': ('NM_018473.4', 37970, 3, 4041, 1.5, 2, 1, 'occupied', 2, 'parallel', 1),
     'ACOT2': ('NM_006821.6', 6443, 3, 1622, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ACP1': ('NM_004300.4', 13337, 6, 1474, 1.5, 1, 1, 'occupied', 0.5, 'parallel', 1),
     'ACP5': ('NM_001611.5', 2986, 5, 1381, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
@@ -63,12 +64,16 @@ LOCI = {
     'ADAMTS16': ('NM_139056.4', 179975, 23, 4979, 1.5, 2, 0.5, 'occupied', 1, 'parallel', 1),
     'ADAMTS17': ('NM_139057.4', 370539, 22, 6329, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTS18': ('NM_199355.4', 152907, 23, 5833, 1.5, 2, 1, 'occupied', 0.5, 'parallel', 1),
+    'ADAMTS19': ('NM_133638.6', 278386, 23, 5201, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTS20': ('NM_025003.5', 198338, 39, 6358, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTS6': ('NM_197941.4', 333183, 25, 7309, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTS8': ('NM_007037.6', 23687, 9, 3628, 1.5, 1, 0.5, 'occupied', 0.5, 'parallel', 1),
     'ADAMTSL1': ('NM_001040272.6', 436798, 29, 7771, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'ADAMTSL2': ('NM_014694.4', 40816, 19, 3875, 1.5, 2, 0.5, 'occupied', 0.5, 'parallel', 1),
     'ADGRA3': ('NM_145290.4', 128691, 19, 4577, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ADGRF5': ('NM_001098518.2', 69417, 21, 5761, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'ADGRG7': ('NM_032787.3', 85879, 16, 3128, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
+    'EZH1': ('NM_001991.5', 44766, 21, 4633, 1.5, 1, 1, 'occupied', 2, 'parallel', 1),
     'GMPS': ('NM_003875.3', 73371, 16, 8631, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
     'MATN2': ('NM_002380.5', 167661, 19, 4133, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
     'SUPT4H1': ('NM_003168.3', 7024, 5, 1488, 1.5, 1, 1, 'occupied', 1, 'parallel', 1),
@@ -83,5 +88,6 @@ RNA_LOSS = {
     'ACP1': 0.6931471805599453 / (6 * 17.13829),  # Median hours, S1 row 97
     'ACSF2': 0.6931471805599453 / (6 * 27.99253),  # Median hours, S1 row 99
     'ACTR6': 0.6931471805599453 / (6 * 11.1067),  # Median hours, S1 row 114
+    'EZH1': 0.6931471805599453 / (6 * 5.564119),  # Median hours, S1 row 2736
     'SUPT4H1': 0.6931471805599453 / (6 * 10.95219),  # Median hours, S1 row 7916
 }
