@@ -6,8 +6,8 @@ import numpy as np
 from runs.hela import cell as host
 
 from .adapter import LEDGER, H
-from .material import DNA_PER_BIRTH
-from .network import BATH, EXT, J, NAMES, R, D, PC
+from .material import CLIENTS, DNA_PER_BIRTH
+from .network import BATH, EXT, J, NAMES, R, D, PC, REUSE
 from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
 
@@ -49,7 +49,7 @@ def boundary_example(adapter, sample):
     inputs["capacity"] = mapping(a.enzymes.names, d.capacity)
     for key in ("raw_aa", "aa", "retired", "returned"):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
-    for name in ("message", "ribosomal"):
+    for name in ("message", "ribosomal", "retired_rna", "available_nmp"):
         inputs["request"][name] = mapping("ACGU", inputs["request"][name])
     return dict(
         units=dict(time="h", amount="fmol/living cell", rate="fmol/living cell/h",
@@ -59,7 +59,7 @@ def boundary_example(adapter, sample):
         inputs=inputs,
         frozen_plan=dict(
             horizon_h=d.interval_h, fraction=plan.forecast.tolist(),
-            order=["protein", "messages", "birth", "maintenance"],
+            order=CLIENTS,
             rates=mapping(NAMES, plan.paths), ranges=plan.ranges,
         ),
         output=dict(
@@ -67,7 +67,7 @@ def boundary_example(adapter, sample):
             exchange={**mapping(BATH, r.exchange), "Q": r.gln_in},
             amino_change_before_dilution=mapping(AA, r.pool_change),
             extra_protein_factor=r.scale, transcription_factor=r.transcription,
-            growth_ceiling=r.growth, repair_factor=r.maintenance, limits=r.limiting,
+            growth_ceiling=r.growth, renewal_factor=r.renewal, repair_factor=r.repair, limits=r.limiting,
             paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
             amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
             retirement_ATP=d.request.retirement_cost, translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
@@ -112,7 +112,8 @@ def measure(adapter, sample):
     q0 = host._currency(c.snapshot(a.initial)[2])
     made = x[y.made].sum()
     retired = x[y.lost].sum()
-    rna = paths[R].sum()
+    rna = paths[R].sum() + paths[REUSE].sum()
+    rna_loss = b["retired_ribosomal_rna_pmol"] + b["retired_message_rna_pmol"] + b["other_rna_loss_pmol"]
     dna = paths[D].sum()
     births = z.get("births_per_seed", z["population"] - 1.) * seed
     r0 = a.structure.rrna
@@ -151,6 +152,7 @@ def measure(adapter, sample):
                              - b["removed_pc_pmol"] - live * x[y.pc]),
         pc_use_error_pmol=paths[PC] - b["membrane_growth_pmol"] - b["membrane_repair_pmol"],
         growth_pc_error_pmol=b["membrane_growth_pmol"] - a.structure.pc * births,
+        min_reuse_margin_fmol_h=min(d.request.available_nmp - res.paths[REUSE]),
         min_medium_mM=min(min(medium), z["glucose_mM"], z["glutamine_mM"]),
         min_free_aa_fmol=min(d.pools), min_energy_fmol=z["min_energy_fmol"],
         min_metabolite_fmol=z["min_metabolites_fmol"], min_flux_margin_fmol_h=res.min_margin,
@@ -166,15 +168,16 @@ def measure(adapter, sample):
         leucine_incorporated_pmol=x[y.made][L], methionine_incorporated_pmol=x[y.made][AA.index("M")],
         requested_aa_s=d.request.raw_aa.sum() * F / H,
         pre_gem_aa_s=d.request.aa.sum() * F / H, gem_factor=res.scale,
-        rna_factor=res.transcription, repair_factor=res.maintenance,
+        rna_factor=res.transcription, renewal_factor=res.renewal, repair_factor=res.repair,
         active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
         recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
         pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
         retirement_ATP_fmol_h=d.request.retirement_cost,
         translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made,
-        rna_fmol_h=res.paths[R].sum(), dna_fmol_h=res.paths[D].sum(), pc_fmol_h=res.paths[PC],
+        rna_fmol_h=res.paths[R].sum() + res.paths[REUSE].sum(), dna_fmol_h=res.paths[D].sum(), pc_fmol_h=res.paths[PC],
         pc_free_and_membrane_fmol=x[y.pc], other_rna_fmol=x[y.other_rna],
-        rna_pmol=rna, dna_pmol=dna, pc_pmol=paths[PC],
+        rna_pmol=rna, de_novo_rna_pmol=paths[R].sum(), reused_rna_pmol=paths[REUSE].sum(),
+        discarded_rna_pmol=rna_loss - paths[REUSE].sum(), dna_pmol=dna, pc_pmol=paths[PC],
         choline_mM=medium[EXT["Cho"]], fatty_acid_mM=medium[EXT["FA"]],
         glucose_O2_pmol=z["glucose_oxygen_pmol"] - dhodh, DHODH_O2_pmol=dhodh,
         gln_O2_pmol=z["gln_oxygen_pmol"], reserve_O2_pmol=z["reserve_oxygen_pmol"],

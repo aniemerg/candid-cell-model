@@ -7,7 +7,7 @@ from math import isfinite
 import numpy as np
 
 from .kinetics import SCENARIOS
-from .network import BATH, DRY_PG, NAMES, NA, PC, R, D
+from .network import BATH, DRY_PG, NAMES, NA, PC, R, D, REUSE
 from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
@@ -30,8 +30,8 @@ RNA_LOSS_H = 0.012  # assumed other RNA loss (tRNA, small and noncoding RNA)
 # New stocks exclude both host pools. Never advance a shadow Gln/Glu stock.
 EXTRA = tuple(a for a in AA if a not in "QE")
 POOLS = np.array([INDEX[k] for k in EXTRA])
-PROTEIN, MESSAGE, BIRTH, MAINTENANCE = range(NA, NA + 4)
-CLIENTS = ("protein", "messages", "birth", "maintenance")
+CLIENTS = ("protein", "messages", "birth", "rna_renewal", "membrane_repair")
+PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR = range(NA, NA + len(CLIENTS))
 NX = NA + len(CLIENTS)
 
 
@@ -43,6 +43,11 @@ class Policy:
     # a single free pool. Neither measures a universal salvage fraction.
     # Use 0.8 as an illustrative transfer and vary it independently.
     recycling: float = 0.8
+    # Assumed share of degraded RNA directly available as 5′-monophosphate
+    # equivalents. Exonucleases and lysosomes release different products.
+    # No HeLa recovery fraction established. Vary independently of protein.
+    # Background on lysosomal recovery: https://pmc.ncbi.nlm.nih.gov/articles/PMC12684396/
+    rna_recycling: float = 0.5
     # Zhao et al., doi:10.1073/pnas.1521919112, Fig 1 and SI Table S1:
     # >=2/3 long-lived loss was proteasome-mediated in tested mammalian
     # systems. Borrow for HeLa cytosolic translation products. No change
@@ -73,7 +78,7 @@ class Policy:
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if min(self.buffer_h, self.restore_h, self.dry_pg) <= 0 or max(
-            self.recycling, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
+            self.recycling, self.rna_recycling, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
 
@@ -141,6 +146,8 @@ class Requests:
     stock_pg: float
     message: np.ndarray
     ribosomal: np.ndarray
+    retired_rna: np.ndarray
+    available_nmp: np.ndarray
     other_growth: float
     other_renewal: float
     dna: float
@@ -163,10 +170,17 @@ class Requests:
         b[R, PROTEIN] = self.ribosomal
         b[R, MESSAGE] = self.message
         b[R, BIRTH] = self.other_growth / 4
-        b[R, MAINTENANCE] = self.other_renewal / 4
+        b[R, RENEWAL] = self.other_renewal / 4
+        # Each client may request at most its share of current matched
+        # NMPs. A restricted client leaves unused salvage in the loss
+        # stream. There is no anticipatory recovery or accumulation.
+        wanted = b[R].sum(axis=1)
+        share = np.divide(self.available_nmp, wanted, out=np.zeros(4), where=wanted > 0)
+        b[REUSE] = b[R] * np.minimum(share, 1.)[:, None]
+        b[R] -= b[REUSE]
         b[D, BIRTH] = self.dna * DNA_MIX
         b[PC, BIRTH] = self.membrane
-        b[PC, MAINTENANCE] = self.repair
+        b[PC, REPAIR] = self.repair
         return b
 
 
@@ -231,7 +245,7 @@ class Structure:
         self.pc = PC_PER_BIRTH * self.size
 
     def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
-                 other_rna, membrane, policy):
+                 other_rna, membrane, policy, message, decay):
         raw = composition.request(speed, growth)
         lost = composition.degradation(protein, mt)
         # Processing of the existing intrinsic loss only. Human 26S and
@@ -251,11 +265,18 @@ class Structure:
         # Use actual upstream message recruitment, even when export is delayed.
         msg = (b.messages.birth_h * transcribe) @ self.mrna_bases
         rrna = self.rrna_bases * production[self.r]
+        # Obtain the original template loss only. Intrinsic rRNA loss
+        # follows the same particles. Death and growth never contribute.
+        msg_loss = b.messages.rates(message, 0., transcribe, decay).degradation_h
+        rna_loss = (msg_loss @ self.mrna_bases
+                    + self.rrna_bases * b.intrinsic[self.r] * max(0., protein[self.r])
+                    + RNA_LOSS_H * max(0., other_rna) / 4)
         # Renewal is independent of population expansion. An unmet repair
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
         repair = max(0., PC_LOSS_H * membrane + 0.5 * (self.pc - membrane))
         return Requests(raw, raw * availability, lost, lost * policy.recycling,
                         processing, tagging, birth, retired, stock,
-                        msg, rrna, self.other * potential, extra, DNA_PER_BIRTH * potential,
+                        msg, rrna, rna_loss, rna_loss * policy.rna_recycling,
+                        self.other * potential, extra, DNA_PER_BIRTH * potential,
                         self.pc * potential, repair)

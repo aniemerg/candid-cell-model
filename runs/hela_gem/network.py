@@ -26,6 +26,7 @@ NA = len(routes.AMINO)
 R = slice(NA, NA + 4)
 D = slice(R.stop, R.stop + 4)
 PC = J["PC"]
+REUSE = slice(J["reuseA"], J["reuseU"] + 1)
 # Dry weight is an independent scenario, not mass of modeled proteins.
 # Ambion, Macromolecular Components of E. coli and HeLa Cells, HeLa
 # reference table (400 pg dry weight, 300 pg protein, 15 pg DNA):
@@ -119,6 +120,10 @@ class Network:
         # that AMP as ATP hydrolysis. The two terms cancel algebraically.
         released_amp = self.row("AMP[c]").copy()
         released_amp[J["rA"]] -= 1
+        # The input AMP from RNA loss is structural. One outgoing ADP
+        # is the AK byproduct, the other is the RNA precursor with one
+        # further activation due. Two equivalents in total, no free AMP.
+        released_amp[J["reuseA"]] += 1
         self.amp_release = released_amp
         self.cyt_cost = self.row("ADP[c]") + 2 * released_amp
         self.cyt_cost[J["rA"]] += 2
@@ -138,7 +143,7 @@ class Network:
                 "NADP+", "NADPH", "AKG", "NH3", "HCO3-", "CO2", "formate", "fumarate",
                 "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
                 "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
-                "dATP", "dCTP", "dGTP", "dTTP", *EXTERNAL.values()}
+                "dATP", "dCTP", "dGTP", "dTTP", "CMP", "GMP", "UMP", *EXTERNAL.values()}
         unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i]) and n[:-3] not in ends]
         if unexpected:
             raise ValueError(f"Unclosed path intermediates: {unexpected}")

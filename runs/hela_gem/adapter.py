@@ -69,8 +69,8 @@ class Allocation:
         req, pop = d.request, d.cells / 1000.  # fmol/cell -> pmol/well
         hazard = c.config.survival.hazard(x[host.ADAPTED]) if c.config.survival else 0.
         pc, other = x[y.pc], x[y.other_rna]
-        repair = req.repair * r.maintenance
-        extra_rna = req.other_renewal * r.maintenance + a.structure.other * expr.growth
+        repair = req.repair * r.repair
+        extra_rna = req.other_renewal * r.renewal + a.structure.other * expr.growth
         phase, _, energy, _ = c.snapshot(x)
         rrna = a.structure.rrna * phase[2, a.structure.r]
         messages = b.messages.rates(phase[0], expr.growth, self.transcribe, self.decay)
@@ -230,7 +230,7 @@ class Adapter:
             transcribe[cell.transit_indices] *= self.entry_factor(requested_growth)
         req = self.structure.requests(
             b, self.composition, phase[2], mt, speed, requested_growth, transcribe,
-            availability, x[a.other_rna], x[a.pc], p,
+            availability, x[a.other_rna], x[a.pc], p, phase[0], inputs.decay,
         )
         active, capacity, snat2 = self.enzymes.active(phase[2], inputs.activity)
         # Reuse the host AK1 stock and its already normalized capacity.

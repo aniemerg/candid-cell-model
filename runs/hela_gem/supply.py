@@ -11,7 +11,7 @@ import warnings
 import numpy as np
 from scipy.optimize import OptimizeWarning, linprog
 
-from .material import Boundary, Policy, PROTEIN, MESSAGE, BIRTH, MAINTENANCE, NX
+from .material import Boundary, Policy, PROTEIN, MESSAGE, BIRTH, RENEWAL, REPAIR, NX
 from .network import BATH, EXT, NA, NAMES, J, network
 from .residues import AA, INDEX, Q, E
 
@@ -53,7 +53,8 @@ class Result:
     scale: float
     transcription: float
     growth: float
-    maintenance: float
+    renewal: float
+    repair: float
     limiting: tuple[str, ...]
     min_margin: float
     spare_lat: float
@@ -113,6 +114,30 @@ def constrain(x, cost, limit):
             np.minimum(factors, ratios[k], where=cost[k] > 0, out=factors)
         x *= factors
     return bottleneck
+
+
+PRIORITY = (REPAIR, RENEWAL, MESSAGE, PROTEIN, BIRTH)
+
+
+def direct_services(x, cost, limit):
+    """Prioritize maintenance and transcription on dedicated resources.
+
+    A common RPIA or choline bottleneck can otherwise suppress its own
+    maintenance while requesting expansion which will never be realized.
+    Other constraints, including shared amino-acid supplies and energy,
+    remain joint bounds on all consumers.
+    """
+    tight = np.flatnonzero(cost @ x > limit)
+    tight = tight[~np.any(cost[tight, :NA], axis=1)]
+    if len(tight):
+        left = limit[tight].copy()
+        for k in PRIORITY:
+            use = cost[tight, k]
+            need = use > 0
+            if np.any(need):
+                x[k] = min(x[k], np.min(left[need] / use[need]))
+                left = np.maximum(0., left - x[k] * use)
+    return tight
 
 
 class Supply:
@@ -269,12 +294,12 @@ class Supply:
         available = np.maximum(0., lin.base + accessible(stock) / d.interval_h)
         a = np.vstack((lin.cost, -lin.change, -n.nadph @ lin.B))
         b = np.concatenate((lin.limit, available, [0.]))
-        bounds = [(0., None)] * NA + [(0., 1.)] * 4
+        bounds = [(0., None)] * NA + [(0., 1.)] * (NX - NA)
         # Lexicographic optima. No implicit biomass sink or growth target.
         # Fractional jobs remain possible under complete withdrawal.
         goal = np.zeros(NX)
         best = np.zeros(NX)
-        for k in (MAINTENANCE, MESSAGE, PROTEIN, BIRTH):
+        for k in PRIORITY:
             if k == BIRTH:
                 bounds[k] = (0., min(1., birth_fraction(d.request, best[PROTEIN])))
             goal[k] = -1.
@@ -339,7 +364,7 @@ class Supply:
         a = np.vstack((lin.cost, -lin.change, -self.net.nadph @ lin.B))
         b = np.concatenate((lin.limit, available, [0.]))
         growth = r.growth / d.request.growth if d.request.growth else 0.
-        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.maintenance]
+        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.renewal, r.repair]
         return self.variability(lin, a, b, x)
 
     def allocate(self, d: Boundary, plan: Plan):
@@ -359,7 +384,8 @@ class Supply:
         # translation request would incorrectly crowd out transcription.
         staged = lin.limit.copy()
         staged[self.energy_row] = np.inf
-        limits = set(constrain(x, lin.cost, staged))
+        limits = set(direct_services(x, lin.cost, staged))
+        limits.update(constrain(x, lin.cost, staged))
         # Simultaneous source/consumer scaling. An interrupted donor route
         # also constrains downstream consumers. Recompute after every cut.
         # Include cytosolic NADPH produced in the oxidative PPP, with no
@@ -415,13 +441,13 @@ class Supply:
         # Expose binding limits separately from attempted intermediate cuts.
         margin = lin.limit - lin.cost @ x
         labels = tuple(self.names[i] for i in sorted(limits)
-                       if margin[i] < 1.e-7 and lin.limit[i] > 0.) + tuple(
+                       if margin[i] < 1.e-7) + tuple(
             "free " + (AA[i] if i < len(AA) else "NADPH") for i in sorted(bound)
             if avail[i] - take[i] < 1.e-7)
         if np.any(np.abs(n.paths @ flux) > self.native + 1.e-7):
             raise ValueError("Host or unassigned flux exceeds a signed Human-GEM bound")
         return Result(flux, exchange, actual, delta, x[PROTEIN], x[MESSAGE],
-                      req.growth * x[BIRTH], x[MAINTENANCE], labels,
+                      req.growth * x[BIRTH], x[RENEWAL], x[REPAIR], labels,
                       float(min(np.min(lin.limit - lin.cost @ x), np.min(avail - take))),
                       float(max(0., margin[self.enzyme.i["LAT1"]])),
                       float(self.charge @ flux), d.basal_cyt + d.basal_matrix,
