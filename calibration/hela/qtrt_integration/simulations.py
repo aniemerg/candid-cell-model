@@ -10,7 +10,7 @@ from math import log
 
 import numpy as np
 
-from runs.hela.cell import Cell, CellConfig, Condition, Q, Trace
+from runs.hela.cell import Cell, CellConfig, Condition, Q, POS, Trace
 from runs.hela.profile import load_profile
 from runs.hela.qtrt import BOUNDLESS_FOLDING_H, QtrtDelivery
 from runs.hela.qtrt_rna import GENES, QtrtRNA
@@ -147,7 +147,24 @@ class Split:
         )
 
 
-def interrupt(cell, gate=None, gene=None, *, rtol=DEFAULT_RTOL, refinement=1, block_h=BLOCK_H):
+def recovery_solver(cell, rtol, method="BDF"):
+    """Solver options for the long-dose and interruption experiments."""
+    # With no respiratory reserve use, roundoff in the difference of
+    # oxygen fluxes accumulates in a well counter that feeds nothing back.
+    # At a 2e-11 pmol tolerance it can destabilize BDF's finite-difference
+    # Jacobian in the prolonged QTRT2 hold. Keep the default 2e-10 pmol
+    # floor for this counter alone. All physical stocks tighten together.
+    solver = dict(rtol=rtol, method=method)
+    if method == "BDF" and rtol < DEFAULT_RTOL:
+        atol = np.full(cell.size, rtol * 1e-3)
+        atol[POS["reserve_oxygen_pmol"]] = DEFAULT_RTOL * 1e-3
+        solver["atol"] = atol
+    return solver
+
+
+def interrupt(
+    cell, gate=None, gene=None, *, rtol=DEFAULT_RTOL, refinement=1, block_h=BLOCK_H, method="BDF"
+):
     """Hold loading or transcription, split, and follow the same living culture.
 
     Use gate=None for the never-blocked sham. The pre-dose and post-dose
@@ -164,10 +181,11 @@ def interrupt(cell, gate=None, gene=None, *, rtol=DEFAULT_RTOL, refinement=1, bl
         arms = {"hold": during, "resume": CONTROL}
     else:
         raise ValueError((gate, gene))
-    before = cell.integrate(sample_grid(block_h, refinement), during, rtol=rtol)
+    solver = recovery_solver(cell, rtol, method)
+    before = cell.integrate(sample_grid(block_h, refinement), during, **solver)
     hours = block_h + sample_grid(POST_H, refinement)
     after = {
-        arm: before.continue_with(hours, cond, add_q_nM=DOSE, rtol=rtol)
+        arm: before.continue_with(hours, cond, add_q_nM=DOSE, **solver)
         for arm, cond in arms.items()
     }
     return Split(before, after)

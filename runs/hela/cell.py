@@ -1056,9 +1056,14 @@ class Cell:
         t0=0.0,
         method="BDF",
         rtol=2e-7,
+        atol=None,
         history=MediumHistory(),
     ):
-        """Integrate one interval, keeping concentration and extensive states together."""
+        """Integrate one interval, keeping concentration and extensive states together.
+
+        Pass a scalar or packed-state vector for a study with explicit
+        absolute tolerances. The original default applies otherwise.
+        """
         times = np.asarray(hours, dtype=float)
         if (
             times.ndim != 1
@@ -1081,7 +1086,7 @@ class Cell:
             args=(u,),
             t_eval=times,
             rtol=rtol,
-            atol=rtol * 1e-3,
+            atol=rtol * 1e-3 if atol is None else atol,
         )
         if not sol.success:
             raise RuntimeError(sol.message)
