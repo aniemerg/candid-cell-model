@@ -574,6 +574,18 @@
       "formula": "C9H11N2O14P3",
       "name": "dUTP"
     },
+    "MAM01761c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C5H9O8P",
+      "name": "D-xylulose-5-phosphate"
+    },
+    "MAM01785c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C4H7O7P",
+      "name": "erythrose-4-phosphate"
+    },
     "MAM01804c": {
       "charge": -2.0,
       "compartment": "c",
@@ -586,6 +598,12 @@
       "formula": "CH1O2",
       "name": "formate"
     },
+    "MAM01845c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C6H11O9P",
+      "name": "fructose-6-phosphate"
+    },
     "MAM01862c": {
       "charge": -2.0,
       "compartment": "c",
@@ -597,6 +615,12 @@
       "compartment": "c",
       "formula": "C8H13N2O5S",
       "name": "gamma-glutamyl-cysteine"
+    },
+    "MAM01939c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C3H5O6P",
+      "name": "D-glyceraldehyde 3-phosphate"
     },
     "MAM01940c": {
       "charge": -1.0,
@@ -1227,6 +1251,12 @@
       "compartment": "c",
       "formula": "C13H15N4O12P",
       "name": "SAICAR"
+    },
+    "MAM02884c": {
+      "charge": -2.0,
+      "compartment": "c",
+      "formula": "C7H13O10P",
+      "name": "sedoheptulose-7-phosphate"
     },
     "MAM02896c": {
       "charge": 0.0,
@@ -2659,6 +2689,19 @@
       "symbols": "RPIA",
       "ub": 1000.0
     },
+    "MAR04404": {
+      "gpr": "ENSG00000007350 or ENSG00000151005 or ENSG00000163931",
+      "lb": -1000.0,
+      "name": "D-Fructose 6-phosphate:D-glyceraldehyde-3-phosphate glycolaldehyde transferase",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM01785c": -1.0,
+        "MAM01845c": 1.0,
+        "MAM01939c": 1.0
+      },
+      "symbols": "TKTL1 or TKTL2 or TKT",
+      "ub": 1000.0
+    },
     "MAR04406": {
       "gpr": "ENSG00000128059",
       "lb": 0.0,
@@ -2713,6 +2756,30 @@
       "symbols": "PGD",
       "ub": 1000.0
     },
+    "MAR04477": {
+      "gpr": "ENSG00000197713 or ENSG00000235376",
+      "lb": -1000.0,
+      "name": "D-Ribulose-5-phosphate 3-epimerase",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM02846c": 1.0
+      },
+      "symbols": "RPE or RPEL1",
+      "ub": 1000.0
+    },
+    "MAR04501": {
+      "gpr": "ENSG00000007350 or ENSG00000151005 or ENSG00000163931",
+      "lb": -1000.0,
+      "name": "transketolase (D-xylulose-5-phosphate)",
+      "stoich": {
+        "MAM01761c": -1.0,
+        "MAM01939c": 1.0,
+        "MAM02845c": -1.0,
+        "MAM02884c": 1.0
+      },
+      "symbols": "TKTL1 or TKTL2 or TKT",
+      "ub": 1000.0
+    },
     "MAR04503": {
       "gpr": "ENSG00000100714",
       "lb": -1000.0,
@@ -2724,6 +2791,19 @@
         "MAM02040c": 1.0
       },
       "symbols": "MTHFD1",
+      "ub": 1000.0
+    },
+    "MAR04565": {
+      "gpr": "ENSG00000177156",
+      "lb": -1000.0,
+      "name": "sedoheptulose-7-phosphate:D-glyceraldehyde-3-phosphate glyceronetransferase",
+      "stoich": {
+        "MAM01785c": 1.0,
+        "MAM01845c": 1.0,
+        "MAM01939c": -1.0,
+        "MAM02884c": -1.0
+      },
+      "symbols": "TALDO1",
       "ub": 1000.0
     },
     "MAR04570": {

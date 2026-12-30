@@ -105,6 +105,11 @@ class Policy:
     asct_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
+    # Hiatt, doi:10.1172/JCI103540, HeLa RNA ribose labeling favors
+    # the nonoxidative route. Assume a 60% preference when feasible,
+    # not a measured fraction. Oxidation can cover unmet TKT supply.
+    nonoxidative_share: float = 0.6
+    tkt_activity: float = 1.0
     membrane_activity: float = 1.0
     # Synchronized HeLa cells increase FA synthesis at mitotic exit,
     # even with exogenous FA (PMC3979921). This does not measure an
@@ -158,6 +163,7 @@ class Policy:
                 self.recycling,
                 self.rna_recycling,
                 self.formate_share,
+                self.nonoxidative_share,
                 self.lipogenesis,
                 self.proteasome_fraction,
                 self.proteasome_activity,
@@ -407,7 +413,9 @@ class Boundary:
     pyruvate_oxidized: float
     pyruvate: float
     g6p: float
+    f6p: float
     dhap: float
+    gap: float
     pg3: float
     nadh: float
     nad: float

@@ -67,6 +67,10 @@ COLUMNS = (
     "rna_pmol",
     *(name + "_fmol" for name in STORES),
     "rna_supplied_pmol",
+    "oxidative_R5P_pmol",
+    "nonoxidative_R5P_pmol",
+    "nucleotide_PRPP_pmol",
+    "TKT_turnovers_pmol",
     "dna_supplied_pmol",
     "ammonia_mM",
     "ammonia_made_pmol",
@@ -113,6 +117,8 @@ def series(a, parts, name):
         )
         for k in (
             "residue_error_pmol",
+            "ribose_error_pmol",
+            "ribose_carbon_error_pmol",
             "carbon_error_pmol",
             "charge_error_pmol",
             "pending_error_pmol",
@@ -212,6 +218,8 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("high_glucose_S3_pools", replace(policy, pool_source="s3"), interval, rtol),
         ("no_RNA_reuse", replace(policy, rna_recycling=0.0), interval, rtol),
         ("open_formate", replace(policy, formate_share=1.0), interval, rtol),
+        ("oxidative_ribose", replace(policy, nonoxidative_share=0.0), interval, rtol),
+        ("more_nonoxidative_ribose", replace(policy, nonoxidative_share=0.8), interval, rtol),
     ]
     cases, summaries, histories = {}, [], []
     for label, p, step, tolerance in settings:
@@ -288,6 +296,7 @@ def challenges(out, *, policy, interval, rtol, report):
         ("NNT_off", dict(nnt_activity=0.0), {}, {}),
         ("NNT_off_proline", dict(nnt_activity=0.0), dict(P=0.3), {}),
         ("low_RPIA", dict(nucleotide_activity=0.2), {}, {}),
+        ("TKT_off", dict(tkt_activity=0.0), {}, {}),
         ("no_cystine", {}, dict(CySS=0.0), {}),
         ("no_CySS_with_Cys", {}, dict(CySS=0.0, C=0.4), {}),
         ("GCL_off", dict(gcl_activity=0.0), {}, {}),

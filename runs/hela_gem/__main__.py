@@ -43,6 +43,10 @@ def main():
     parser.add_argument("--rna-recycling", type=float)
     parser.add_argument("--formate-share", type=float)
     parser.add_argument("--nucleotide-activity", type=float, help="RPIA catalytic fraction")
+    parser.add_argument(
+        "--nonoxidative-share", type=float, help="preferred nonoxidative ribose fraction"
+    )
+    parser.add_argument("--tkt-activity", type=float, help="TKT catalytic activity multiplier")
     parser.add_argument("--membrane-activity", type=float, help="choline kinase catalytic fraction")
     parser.add_argument(
         "--lipogenesis", type=float, help="locally synthesized fraction of expansion acyl chains"
@@ -105,6 +109,8 @@ def main():
         "rna_recycling",
         "formate_share",
         "nucleotide_activity",
+        "nonoxidative_share",
+        "tkt_activity",
         "membrane_activity",
         "additional_donors",
         "pc_source",

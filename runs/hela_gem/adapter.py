@@ -324,7 +324,7 @@ class Adapter:
         self.target = self.free(self.initial)
         self.stock_target = soluble_stores(self.volume, b.c.size_scale, policy)
         self.initial[self.y.stocks] = self.stock_target
-        self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
+        self.upstream = self.net.upstream
         self.nadh_index = LEDGER.index("nadh_side_fmol")
         self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
         self.tag_index = self.y.ledger.start + LEDGER.index("tagging_AMP_pmol")
@@ -414,6 +414,11 @@ class Adapter:
         # The initial finite-ATP drive can occupy most of this budget.
         capacity[self.enzymes.i["AK1"]] = H * cell.energy.base.ak_vmax * s.kinase
         forms = cell.met.path.speciate(e, x[host.LOWER])
+        # Host metabolism.py lumps interconverting G6P + F6P. Transfer
+        # its measured baseline ratio (Choe et al. Data S1) to each
+        # time point. Both draws hit the same host amount exactly once.
+        hexose = max(0.0, x[host.BIO][0])
+        f6p = hexose * (0.0716 / (0.0815 + 0.0716))
         ml = cell.well.medium_ml
         glucose = inputs.condition.glucose_mM - (
             x[host.POS["glucose_net_pmol"]] - feed.history.glucose
@@ -444,8 +449,10 @@ class Adapter:
             glu_boundary=H * s.glutamate_loss * (1 - p.reassign_glu),
             pyruvate_oxidized=H * m.pyruvate_oxidation,
             pyruvate=max(0.0, e.pyruvate),
-            g6p=max(0.0, x[host.BIO][0]),
+            g6p=hexose - f6p,
+            f6p=f6p,
             dhap=forms.dhap,
+            gap=forms.gap,
             pg3=forms.pg3,
             nadh=max(0.0, x[host.BIO][3]),
             nad=max(0.0, cell.met.total_nad - x[host.BIO][3]),
@@ -494,8 +501,8 @@ class Adapter:
         # No mutable cache or bath updates occur on a trial solver step.
         scale = self.cell.well.initial_cells * x[host.POS["population"]] / 1000.0
         rates = out[self.y.paths] / scale
-        out[host.BIO][0] -= self.net.g6p @ rates
-        out[host.ENERGY][7] -= 0.5 * (self.net.dhap @ rates)
+        out[host.BIO][0] -= self.net.hexose @ rates
+        out[host.ENERGY][7] -= 0.5 * (self.net.triose @ rates)
         out[host.LOWER][1] -= self.net.pg3 @ rates
         out[host.BIO][3] += self.net.nadh @ rates
         # Replace 2 ATP -> 2 ADP by ATP -> AMP for the corresponding

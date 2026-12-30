@@ -219,6 +219,8 @@ def measure(adapter, sample):
         ),
         formyl_error_pmol=n.formyl @ paths,
         rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
+        ribose_error_pmol=n.ribose @ paths,
+        ribose_carbon_error_pmol=(6 * n.hexose + 3 * n.gap - 5 * n.prps) @ paths - paths[J["ox_R5"]],
         rrna_stock_error_pmol=(
             r0 * seed
             + b["rrna_pmol"]
@@ -349,6 +351,14 @@ def measure(adapter, sample):
         gln_O2_pmol=z["gln_oxygen_pmol"],
         reserve_O2_pmol=z["reserve_oxygen_pmol"],
         g6p_to_ribose_pmol=n.g6p @ paths,
+        f6p_to_ribose_pmol=n.f6p @ paths,
+        gap_to_ribose_pmol=n.gap @ paths,
+        oxidative_R5P_pmol=paths[J["ox_R5"]],
+        nonoxidative_R5P_pmol=3 * paths[J["nonox_R5"]],
+        nucleotide_PRPP_pmol=n.prps @ paths,
+        TKT_turnovers_pmol=2 * paths[J["nonox_R5"]],
+        oxidative_PPP_NADPH_pmol=2 * paths[J["ox_R5"]],
+        oxidative_PPP_CO2_pmol=paths[J["ox_R5"]],
         dhap_to_pc_pmol=n.dhap @ paths,
         pg3_to_serine_pmol=n.pg3 @ paths,
         pyruvate_to_alanine_pmol=paths[J["ALT_A"]],

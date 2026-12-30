@@ -94,14 +94,25 @@ HOST = {
     "NH3_exit": (-4874, 4873),
 }
 
-# Oxidative PPP, PRPP, then de novo synthesis. Each purine is tied
+# Ribose-5P supply joins PRPS at a common, balanced cytosolic boundary.
+# One oxidation makes one R5P, one CO2 and two NADPH. The reverse
+# transketolase/transaldolase sequence takes two F6P and one GAP from
+# existing fast host equilibria, returning three R5P and no NADPH.
+# Both TKT steps and both RPE/RPIA uses consume actual catalytic time.
+# Hiatt, doi:10.1172/JCI103540; Saha et al., PMC4104231 Figure S3D.
+PENTOSE = {
+    "ox_R5": (8971, 4625, 4474, -4352),
+    "nonox_R5": (-4404, -4565, -4501, 4477, 4477, -4352, -4352),
+}
+
+# PRPP, then de novo synthesis. Each purine is tied
 # to TWO formyl-THF inputs by the job matrix in material.py. Prefer the
 # cytosolic serine route to avoid importing unlimited formate. This is
 # a documented alternative in mitochondrial-pathway-deficient cells
 # (Ducker et al., PMC4909566), not a claim about the main HeLa direction.
 # The open formate case represents unmodeled mitochondrial provision.
 ONE_C = {"serine_C1": (3845, -4442, -4503), "formate_C1": (4338,)}
-PRPP = (8971, 4625, 4474, -4352, 4052)
+PRPP = (4052,)
 IMP = PRPP + (4406, 4799, 4806, 4808, 4802, -4804, 4810, -4812, 4814, 4038)
 AMP = IMP + (4042, -4016, -4412)
 GDP = IMP + (4040, 4046, -4020)
@@ -162,6 +173,7 @@ PATHS = {
     **GLUTATHIONE,
     **SALVAGE,
     **ONE_C,
+    **PENTOSE,
     **PAIRS,
     **CHARGING,
     **HOST,

@@ -76,6 +76,9 @@ def turnovers(family, genes, scenario):
         # Human G6PD and PGD. doi:10.3390/ijms161226124,
         # 10.1016/S0300-9084(75)80308-7, 10.3109/14756360903257900
         "G6PD": (233.0, 233.0, 233.0),
+        # Human TKT acting on X5P at 30 C (PMID 20667822). Borrow
+        # the rate in reverse for both reactions. Low uses tagged TKT.
+        "TKT": (6.3, 3.1, 6.3),
         "PGD": (17.7, 11.6, 17.7),
         # Human ALT2, varying pyruvate or glutamate in alanine-forming
         # direction, doi:10.3892/ijmm_00000173. No measured matrix pools.

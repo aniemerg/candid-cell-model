@@ -272,7 +272,9 @@ class Supply:
         self.carbon = np.stack(
             [
                 n.g6p,
+                n.f6p,
                 n.dhap,
+                n.gap,
                 n.pg3,
                 n.pyruvate,
                 np.maximum(-n.nadh, 0.0),
@@ -286,7 +288,9 @@ class Supply:
             "SNAT2 only",
             *("bath " + a for a in BATH),
             "G6P",
+            "F6P",
             "DHAP",
+            "GAP",
             "3PG",
             "pyruvate",
             "NADH",
@@ -328,8 +332,10 @@ class Supply:
         self.activity[e.i["LAT1"]] *= policy.lat_activity
         self.activity[e.i["SLC1A5"]] *= policy.carrier_activity * policy.asct_activity
         # Single, named points of intervention on the actual sites.
-        # Every de novo nucleotide here requires one RPIA turnover.
+        # RPIA uses one turnover per oxidative ribose, two per three
+        # nonoxidative riboses. Both transketolase steps share TKT.
         self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
+        self.activity[e.i["TKT"]] *= policy.tkt_activity
         self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
         self.activity[self.charging.sites] *= policy.synthetase_activity
         self.activity[e.i["LARS1"]] *= policy.lars_activity
@@ -341,6 +347,35 @@ class Supply:
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
         self.readouts["Gln_for_exchange"][NA:] = 0.0
         self.q_import = np.maximum(n.q_in, 0.0)
+
+    def ribose(self, d, b, maximum, caps):
+        """Choose a feasible upstream mix before budgeting downstream jobs.
+
+        The split refers to current de novo requests only. Each realized
+        PRPS turnover consumes exactly one R5P, even after an RNA, DNA
+        or growth request is reduced. NMP reuse bypasses both branches.
+        """
+        n, e = self.net, self.enzyme
+        # Apparent F6P affinity from a ferricyanide half-reaction
+        # (human transketolase, PMID 22082276). Transfer as an effective
+        # donor term. The 0.1 mM GAP scale is assumed. Apply this ceiling
+        # once for a shared enzyme turning over with two substrate pairs.
+        tkt = e.i["TKT"]
+        caps[tkt] *= d.f6p / (0.34 * d.whole_pl + d.f6p) * d.gap / (0.10 * d.whole_pl + d.gap)
+        ribose = n.prps @ b
+        demand = ribose[: SUPPLY.start].sum() + ribose[SUPPLY] @ maximum
+        capacity = 3 * min(
+            caps[tkt] / 2,
+            caps[e.i["RPE"]] / 2,
+            caps[e.i["TALDO1"]],
+            d.f6p / (2 * CARBON_H),
+            d.gap / CARBON_H,
+        )
+        # Relegate unmet rearrangement to oxidation. That assignment
+        # still faces G6PD, PGD, RPIA, G6P and all other common limits.
+        share = min(self.policy.nonoxidative_share, capacity / demand) if demand > 0 else 0.0
+        b[J["nonox_R5"]] = (share / 3) * ribose
+        b[J["ox_R5"]] = (1 - share) * ribose
 
     def constraints(self, d: Boundary):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
@@ -367,6 +402,7 @@ class Supply:
         base[E] += d.gls - d.aspartate - d.deamination - d.glu_boundary
         base[ASP] += d.aspartate
         caps = np.minimum(d.capacity * self.activity, self.group_bound)
+        self.ribose(d, b, maximum, caps)
         b[self.asct.columns, EXCHANGE] = self.asct.rates(d, free, caps[e.i["SLC1A5"]])
         change = n.nonprotein @ b
         change[:, PROTEIN] -= req.aa
@@ -472,7 +508,9 @@ class Supply:
         carbon = np.array(
             [
                 d.g6p / CARBON_H,
+                d.f6p / CARBON_H,
                 d.dhap / CARBON_H,
+                d.gap / CARBON_H,
                 d.pg3 / CARBON_H,
                 d.pyruvate / CARBON_H,
                 36000 * d.nadh,

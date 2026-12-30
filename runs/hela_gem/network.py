@@ -169,11 +169,25 @@ class Network:
         self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
         self.q_in = -self.row("glutamine[e]")
         self.g6p = -self.row("glucose-6-phosphate[c]")
+        self.f6p = -self.row("fructose-6-phosphate[c]")
         self.dhap = -self.row("DHAP[c]")
+        self.gap = -self.row("D-glyceraldehyde 3-phosphate[c]")
         self.pg3 = -self.row("3-phospho-D-glycerate[c]")
+        self.hexose = self.g6p + self.f6p
+        self.triose = self.dhap + self.gap
+        self.upstream = 2 * self.hexose + self.triose + self.pg3
         self.pyruvate = -self.row("pyruvate[c]")
         self.nadh = self.row("NADH[c]")
         self.nadph = self.row("NADPH[c]")
+        self.ribose = self.row("ribose-5-phosphate[c]")
+        self.prps = self.paths[self.id.index("MAR04052")]
+        expected = np.zeros(len(NAMES))
+        expected[R] = expected[D] = 1
+        if not np.array_equal(self.prps, expected):
+            raise ValueError("Expected one PRPS turnover per new nucleotide")
+        expected[[J["ox_R5"], J["nonox_R5"]]] = (-1.0, -3.0)
+        if not np.array_equal(-self.ribose, expected):
+            raise ValueError("Unexpected ribose-5-phosphate production or use")
         # Forward NNT transports one proton per hydride (mammalian
         # structure, doi:10.1038/s41586-019-1519-2). Assign its gradient
         # cost as a matrix ATP equivalent using ~3.67 H+ per delivered
@@ -236,7 +250,10 @@ class Network:
             "ubiquinol",
             "ubiquinone",
             "glucose-6-phosphate",
+            "fructose-6-phosphate",
+            "ribose-5-phosphate",
             "DHAP",
+            "D-glyceraldehyde 3-phosphate",
             "3-phospho-D-glycerate",
             "pyruvate",
             "PC-LD pool",
