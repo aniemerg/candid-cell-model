@@ -16,6 +16,7 @@
 # COPE, COPB1, ARCN1, COPZ1, COPG1. Bound copies are protected from free-chain turnover.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l11_copi as copi
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import cytosol
@@ -126,3 +127,45 @@ start: dict[Stock, Quantity] = {
     loaded: 0 * U,
     inbound: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human ARCN1, UniProtKB P48444, GO:0005829 cytosol (TAS). RefSeq Select NM_001655.5 has a
+# matching protein length. Human Protein Atlas ENSG00000095139 reports 79.8 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_arcn1 = expression_sources.replace_supply(
+    parts, "ARCN1", arcn1, route="rapid", existing_message=True,
+)
+parts = expression_birth_arcn1.parts
+start.update(expression_birth_arcn1.start)
+
+# Human COPZ1, UniProtKB P61923, GO:0005829 cytosol (TAS). RefSeq Select NM_016057.3 has a
+# matching protein length. Human Protein Atlas ENSG00000111481 reports 101.5 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_copz1 = expression_sources.replace_supply(
+    parts, "COPZ1", copz1, route="rapid", existing_message=True,
+)
+parts = expression_birth_copz1.parts
+start.update(expression_birth_copz1.start)
+
+# Human COPG1, UniProtKB Q9Y678, GO:0005829 cytosol (TAS). RefSeq Select NM_016128.4 has a
+# matching protein length. Human Protein Atlas ENSG00000181789 reports 69.2 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_copg1 = expression_sources.replace_supply(
+    parts, "COPG1", copg1, route="rapid", existing_message=True,
+)
+parts = expression_birth_copg1.parts
+start.update(expression_birth_copg1.start)

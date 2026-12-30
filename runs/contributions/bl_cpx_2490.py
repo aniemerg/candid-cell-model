@@ -18,6 +18,7 @@
 # cost nor timing is measured here.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l12_arpc5l
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -123,3 +124,56 @@ start: dict[Stock, Quantity] = {
     core: 0 * U,
     complete: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human ARPC2, UniProtKB O15144, GO:0005829 cytosol (TAS). RefSeq Select NM_152862.3 has a
+# matching protein length. Human Protein Atlas ENSG00000163466 reports 106.4 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_arpc2 = expression_sources.replace_supply(
+    parts, "ARPC2", arpc2, route="rapid", existing_message=True,
+)
+parts = expression_birth_arpc2.parts
+start.update(expression_birth_arpc2.start)
+
+# Human ARPC4, UniProtKB P59998, GO:0005829 cytosol (TAS). RefSeq Select NM_005718.5 has a
+# matching protein length. Human Protein Atlas ENSG00000241553 reports 0.5 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_arpc4 = expression_sources.replace_supply(
+    parts, "ARPC4", arpc4, route="rapid", existing_message=True,
+)
+parts = expression_birth_arpc4.parts
+start.update(expression_birth_arpc4.start)
+
+# Human ACTR2, UniProtKB P61160, GO:0005829 cytosol (TAS). RefSeq Select NM_005722.4 has a
+# matching protein length. Human Protein Atlas ENSG00000138071 reports 127.4 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_actr2 = expression_sources.replace_supply(
+    parts, "ACTR2", actr2, route="rapid", existing_message=True,
+)
+parts = expression_birth_actr2.parts
+start.update(expression_birth_actr2.start)
+
+# Human ARPC3, UniProtKB O15145, GO:0005829 cytosol (TAS). RefSeq Select NM_001278556.2 has a
+# matching protein length. Human Protein Atlas ENSG00000111229 reports 53.4 nCPM in
+# hepatocytes, a whole-gene RNA weight only.
+# Assume the newly completed chain is already available in the cytosol. Assume pre-existing
+# translatable mRNA.
+expression_birth_arpc3 = expression_sources.replace_supply(
+    parts, "ARPC3", arpc3, route="rapid", existing_message=True,
+)
+parts = expression_birth_arpc3.parts
+start.update(expression_birth_arpc3.start)

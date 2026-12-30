@@ -17,6 +17,7 @@
 # combines synthesis, maturation and delivery at 0.1 U/T.
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_atf2 import free as left
 from runs.contributions.l09_turnover import Access
 from runs.nuclear_inventory import cell, nucleus
@@ -58,3 +59,23 @@ start: dict[Stock, Quantity] = {
     right: 0.5 * U,
     pair: 0 * U,
 }
+
+
+# Select individual genes in expression_sources.DETAILED or HEPATOCYTE. Only selected chains
+# replace their nominal U/T supply with shared ribosome initiation and completion. A
+# configured locus uses finite Pol II and export. Other messages use effective arrival.
+# Original protein starts and free-chain loss are unchanged.
+# One completion returns one ribosome and supplies one chain. Any delivery waits use the
+# illustrative 1/T translation completion scale. Joint occurrence of the RNA and assembled
+# protein in hepatocytes is unresolved.
+
+# Human ATF3, UniProtKB P18847, GO:0005634 nucleus (IDA, PMID 7515060). RefSeq Select
+# NM_001674.4 has a matching protein length. Human Protein Atlas ENSG00000162772 reports 47.9
+# nCPM in hepatocytes, a whole-gene RNA weight only.
+# Assume one cytosolic maturation wait followed by nuclear entry. Assume pre-existing
+# translatable mRNA.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATF3", right, route="nuclear_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
