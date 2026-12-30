@@ -20,63 +20,27 @@ both, so they share every class and partner here. Measured context:
   ratio is in the abstract, so only the single-copy reading is taken.
 None of these gives a rate or an affinity.
 
-The gap this fills. l07_kmt2c and l07_kmt2d assemble KMT2C (MLL3)
-and KMT2D (MLL4), each with a WRAD set taken from KMT2A, and write
-H3K4 monomethylation at enhancers, but have none of the
-paralog-specific partners. On the other side,
-l07_jmjd3 says KDM6A is left lumped and l07_uty says KDM6A still has
-unresolved methyl balances, both treating it as absent. It belongs
-here, because KDM6A reaches chromatin as a subunit of this complex.
+Free KDM6A comes from runs.methylation. The unbound enzyme can
+erase the pooled K27 signal. Loading it onto KMT2C or KMT2D removes
+that same unit from free catalysis and free loss. Release restores
+it. Count one KDM6A per completed assembly in the total inventory.
 
-New stocks. The PAXIP1:PAGR1 dimer, free NCOA6 and free KDM6A are
-declared here, each with one supply and one loss, and nowhere else.
-The dimer is taken as one unit, since both papers study PTIP already
-partnered. The assemblies are the existing ones of l07_kmt2c and
-l07_kmt2d, and the K27 marks are the shared pools of
-runs.nuclear_inventory and l07_aebp2, whose policies sit in l07_uty.
+The two WRAD-bound complexes compete for a PAXIP1:PAGR1 dimer,
+NCOA6 and KDM6A. Each capture also removes the assembly from its
+existing H3K4 role until release. The bound enzyme can convert the
+terminal K27 mark to me2 and then me1. Each transfer uses the
+l07_jmjd3 oxidation law and shared 2-oxoglutarate and oxygen, with
+one succinate, CO2 and formaldehyde per event. These rates are
+borrowed from KDM6B. The free enzyme retains its coarser net loss.
+No enhancer-specific targeting or net change in mark level is assumed.
 
-Model. Each assembled KMT2C:WRAD or KMT2D:WRAD takes the dimer,
-NCOA6 and KDM6A in one concerted reversible step, the event's step,
-and all four return on release. Each completed complex then carries
-the K27 demethylation of its KDM6A subunit, reusing the two-step
-oxidation of l07_jmjd3 unchanged: terminal mark to me2 to me1, one
-2-oxoglutarate and one O2 per step giving succinate, CO2 and
-formaldehyde, with the complex retained. The two arms run the same
-steps with the same rates, since one association is reported for
-both and nothing measured separates them.
-
-What limits, and what sees it. Below the assemblies the partners are
-plentiful and the MLL3:WRAD or MLL4:WRAD assembly limits, so each
-complex exists only in its own cohort and inherits that competition
-for WRAD with KMT2A, KMT2B and the other paralog. Above that, KDM6A
-limits, since it is the shortest lived of the three and now serves
-both arms: supplying MLL4 draws the partners away from MLL3 rather
-than simply adding a second eraser. Each completed MLL3 complex
-withdraws one assembly from the PPARG-site recruitment of
-l04_acsl1_pparg and from the WRAD return to KMT2A, and each
-completed MLL4 complex one from the KMT2D enhancer steps and the
-same WRAD return, so partner loading and enhancer K4 monomethylation
-compete for the same assembly on both arms. Downstream, the
-terminal K27 mark and K27me2 now have a second eraser beside UTY and
-KDM6B, drawing on the same 2-oxoglutarate and O2 as the other
-dioxygenases, so PRC2 restoration through AEBP2 and CDYL2 occupancy
-both see less mark. H3K4 monomethylation by the same assembly and
-K27 erasure by its completed form therefore move together, which is
-the enhancer coupling the complex is named for.
-
-Assumed. One copy of each partner per complex, the single-copy
-reading of PMID 23508102, with the dimer as one. Concerted loading
-at 1/(U³ T) with 2 T residence: the order of binding is not
-resolved and the concerted step absorbs it, as elsewhere in the
-cell. Demethylation keeps the KDM6B kinetics l07_jmjd3 borrows,
-which are a family measurement, not a KDM6A one; l07_uty notes that
-KDM6A recognises the substrate more strongly than UTY, so this is a
-lower bound beside that module rather than a measured difference.
-Supplies hold the dimer and NCOA6 near 1 U and KDM6A near 0.2 U,
-with its 4 T lifetime taken from the value l07_jmjd3 and l07_uty
-already borrow for it; bound partners are exempt. PAX2 has no
-stock, so the targeting of PMID 17925232 is not represented, and no
-particular enhancer is claimed. Implemented without a run.
+Use a single concerted loading step and assume a 2 T residence.
+The prior separate KDM6A input of 0.05 U/T and 0.25/T loss implied
+0.2 U in isolation. The existing free pool has a 1 U reference.
+Scale the illustrative coefficient to 0.2/(U³ T) to preserve the
+loading request at those reference amounts. Early availability and
+the subsequent competition change. The dimer and NCOA6 retain their
+own synthesis and loss. All protected residence is assumed.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
@@ -87,13 +51,14 @@ from runs.contributions.l07_kmt2c import active as assembly
 from runs.contributions.l07_kmt2d import active as assembly_d
 from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l10_maoa import oxygen
+from runs.methylation import kdm6a
 from runs.nuclear_inventory import cell, marked, nucleus
 
 
 class PartnerLoading(Component):
     source = (
         "R-HSA-9821412; PMIDs 17500065 and 23508102 for the roster and "
-        "a single copy of each partner. Assume one concerted 1/(U³ T) "
+        "a single copy of each partner. Assume one concerted 0.2/(U³ T) "
         "loading of the PAXIP1:PAGR1 dimer, NCOA6 and KDM6A onto the "
         "assembled MLL3:WRAD, with 2 T residence. The order of binding "
         "is unresolved and absorbed here. No rate is measured."
@@ -103,7 +68,7 @@ class PartnerLoading(Component):
     ncoa6: Stock = reads_amount(U)
     kdm6a: Stock = reads_amount(U)
     complete: Stock = reads_amount(U)
-    loading = parameter(1 / (U * U * U * T), nonnegative=True)
+    loading = parameter(0.2 / (U * U * U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     load = cycle(
         rate=loading * assembly * dimer * ncoa6 * kdm6a,
@@ -128,15 +93,15 @@ class Kdm6aLoss(Jmjd3Loss):
     )
 
 
-dimer, ncoa6, kdm6a, complete = states = tuple(cell.stock(nucleus, key, U) for key in (
-    "paxip1_pagr1", "free_ncoa6", "free_kdm6a", "assembled_kmt2c_wrad_ptip_ncoa6_kdm6a",
+dimer, ncoa6, complete = states = tuple(cell.stock(nucleus, key, U) for key in (
+    "paxip1_pagr1", "free_ncoa6", "assembled_kmt2c_wrad_ptip_ncoa6_kdm6a",
 ))
 complete_d = cell.stock(nucleus, "assembled_kmt2d_wrad_ptip_ncoa6_kdm6a", U)
 released = cell.stock(nucleus, "kdm6a_formaldehyde", U)
 # The two assemblies keep their one policy each in l07_kmt2c and
 # l07_kmt2d, the terminal K27 mark and K27me2 theirs in l07_uty, and
 # 2-oxoglutarate and O2 theirs in l01_nit2 and l10_jmjd4. Loading on
-# both arms and loss draw each of the three new partner pools, so their
+# both arms and loss draw each of the three partner pools, so their
 # policies are owned here. Each completed complex is retained by
 # demethylation, so only unloading draws it.
 parts: tuple[Component, ...] = (
@@ -146,12 +111,6 @@ parts: tuple[Component, ...] = (
     pt.degradation(dimer, 0.05 / T, source="Borrow the 20 T free nuclear factor lifetime. Bound dimer is exempt."),
     pt.synthesis(ncoa6, 0.05 * U / T, source="Assume supply balancing loss at 1 U free NCOA6."),
     pt.degradation(ncoa6, 0.05 / T, source="Borrow the same 20 T lifetime. Bound NCOA6 is exempt."),
-    pt.synthesis(kdm6a, 0.05 * U / T, source=(
-        "Assume supply balancing loss at 0.2 U free KDM6A, given the "
-        "shorter lifetime below. Its abundance here is not measured.")),
-    pt.degradation(kdm6a, 0.25 / T, source=(
-        "Use the 4 T KDM6A lifetime that l07_jmjd3 and l07_uty already "
-        "borrow for it. Bound KDM6A is exempt.")),
     PartnerLoading(assembly=assembly, dimer=dimer, ncoa6=ncoa6, kdm6a=kdm6a,
                    complete=complete).named("l04_mll3_partner_loading"),
     Kdm6aLoss(enzyme=complete, tri=marked, di=me2, mono=me1, oxygen=oxygen, keto=carbon.keto,
