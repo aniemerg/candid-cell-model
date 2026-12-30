@@ -207,6 +207,9 @@ class Inputs:
     kinase: float
     induced_delta: np.ndarray | None = None
     history: MediumHistory = MediumHistory()
+    # Optional immutable resource plan for one accepted integration interval.
+    # An external driver owns any additional state after the host prefix.
+    resources: object | None = None
 
 
 @dataclass(frozen=True)
@@ -229,6 +232,7 @@ class Rates:
     qtrt1_delivery: qtrt.DeliveryFlux
     exchange_pmol_h: float
     transit: QtrtRNAFlux | None
+    allocation: object | None = None
 
 
 def _snapshot(state, *, extended):
@@ -646,6 +650,20 @@ class Cell:
             )
             ef = revised.channel
             f = ef.base
+        allocation = None
+        if inputs.resources is not None:
+            if supply is None or revised is None:
+                raise ValueError("Resource allocation needs the shared fuel and carbon equations")
+            # After the shared oxygen allocation, before ANY derivative.
+            # Replace rates in place in the calculation, never in the state.
+            allocation = inputs.resources.allocate(
+                cell=self, time_h=t, state=x, inputs=inputs, cells=cells,
+                speed=speed, requested_growth=requested, demand_s=request,
+                transcribe=transcribe, supply=supply, metabolism=revised,
+            )
+            revised, supply = allocation.metabolism, allocation.supply
+            ef = revised.channel
+            f, transcribe = ef.base, allocation.transcribe
         availability = f.residues_s / request if request > 0.0 else 0.0
         transit = self.config.qtrt_rna
         if transit is not None:
@@ -668,6 +686,7 @@ class Cell:
             requested_growth=requested,
             active_scale=inputs.condition.template_activity,
             decay=inputs.decay,
+            growth_ceiling=None if allocation is None else allocation.growth_ceiling,
         )
         growth = expr.growth
         transit_flux = (
@@ -706,6 +725,7 @@ class Cell:
                 delivery,
                 dz[s.INDEX["released_guanine_pmol"]],
                 transit_flux,
+                allocation,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -735,7 +755,7 @@ class Cell:
         if self.config.q_redistribution is not None:
             removal = self.config.q_redistribution.internalize(assembled[1], z, self.well.medium_ml)
             du = (du[0], du[1] - removal, du[2], du[3])
-        out = np.empty(self.size)
+        out = np.empty(self.size if allocation is None else len(x))
         if self.immature_index is not None:
             out[self.immature_index] = delivery.immature_u_h
         if transit_flux is not None:
@@ -791,6 +811,8 @@ class Cell:
                 _carbon(energy) + met.carbon(x[BIO]) + x[LOWER].sum(),
                 x[FUEL],
             )
+        if allocation is not None:
+            out[self.size:] = allocation.derivative(expr)
         return out
 
     def observe(self, t, x, inputs):

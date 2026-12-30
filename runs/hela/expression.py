@@ -416,6 +416,7 @@ class Program:
         active_scale=1.0,
         decay=1.0,
         requested_growth=None,
+        growth_ceiling=None,
     ):
         """One completion releases one ribosome and makes one chain.
 
@@ -436,6 +437,10 @@ class Program:
         stock = protein @ self.mass + mito * self.mt_mass
         specific = (birth - death) / stock
         growth = max(0.0, specific)
+        if growth_ceiling is not None:
+            # Unsplittable mass remains in the live mean cell. Only actual
+            # population expansion dilutes its molecules and complexes.
+            growth = min(growth, growth_ceiling)
         dprotein = produced - degraded - growth * protein
         dmito = mt_input - (mt_loss + growth) * mito
         dm = self.messages.rates(message, growth, transcription, decay).dmessage
