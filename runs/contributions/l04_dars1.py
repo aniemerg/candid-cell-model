@@ -8,6 +8,7 @@ accounts for one Asp in peptide and one ribosome passed downstream.
 The optional pulse begins absent. No basal tRNA abundance inferred.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_aspg import asp
 from runs.contributions.l05_dtd1 import amp, ppi
 from runs.contributions.l06_queuine import engaged
@@ -73,3 +74,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Assume same 20 T lifetime as AARS1."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, free: 0 * U, charged: 0 * U, waiting: 0 * U}
+
+
+# DARS1 (UniProt P14868, RHEA:19649) supplies the cytosol pool read by AspCharging.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DARS1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

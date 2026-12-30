@@ -8,6 +8,7 @@ depleted, counting two ETF radicals per new C1 before downstream removal.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l02_mthfd2l import methylene
 from runs.contributions.l10_etf import oxidized, radical
 from runs.expression_inventory import matrix
@@ -51,3 +52,14 @@ loss = degradation(active, 0.1 / T, source="Borrow IVD illustrative 10 T lifetim
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Unit pulse and matched unloaded folate. Count newly released sarcosine only.
 start: dict[Stock, Quantity] = {active: 1 * U, dmg: 1 * U, thf: 1 * U, sarcosine: 0 * U}
+
+
+# DMGDH (UniProt Q9UI17) supplies the matrix pool read by DimethylglycineOxidation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DMGDH", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -10,6 +10,7 @@ both nucleases as in l04_restrictor_caps. MTR4 occupancy and helicase
 work are included in that service, with ATP buffered.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions import l04_zcchc7 as ets
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import synthesis, degradation
@@ -47,3 +48,14 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.1 / T, source="Borrow free exosome loss for free adaptor."),
 )
 start: dict[Stock, Quantity] = {free: 0.25 * U, bound: 0 * U}
+
+
+# DNTTIP2 (UniProt Q5QJE6, GO:0032040) supplies the nucleus pool read by SpacerRecruitment.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DNTTIP2", free, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

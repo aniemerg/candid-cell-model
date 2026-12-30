@@ -13,6 +13,7 @@ from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share,
     spend,
 )
+from runs import expression_sources
 from runs.contributions import l03_mrps10 as m, l03_rars2 as arg
 from runs.contributions.l10_exchange import atp_m
 from runs.expression_inventory import matrix
@@ -108,3 +109,14 @@ start: dict[Stock, Quantity] = {
     active: 1 * U, glutamate: 0 * U, glu: 1 * U, gln: 1 * U,
     loaded: 0 * U, intermediate: 0 * U, extended: 0 * U,
 }
+
+
+# EARS2 (UniProt Q5JPH6, RHEA:18397) supplies the matrix pool read by Glutamylation.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "EARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

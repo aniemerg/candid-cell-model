@@ -28,6 +28,7 @@ docked, ILS2, accessible lariat and linear intron. Docked plus ILS2 plus free TF
 is constant.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l04_dhx8 import ils
 from runs.contributions.l04_priming import cdc40, syf2, tetramer
 from runs.contributions.l10_exchange import atp_c, adp_c
@@ -115,3 +116,23 @@ start: dict[Stock, Quantity] = {
 }
 
 
+# DHX15 (UniProt O43143, RHEA:13065) supplies the nucleus pool read by IntronRelease.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DHX15", dhx15, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# DBR1 (UniProt Q9UK59) supplies the nucleus pool read by IntronRelease.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth_dbr1 = expression_sources.replace_supply(
+    parts, "DBR1", dbr1, route="nuclear", existing_message=True,
+)
+parts = expression_birth_dbr1.parts
+start.update(expression_birth_dbr1.start)

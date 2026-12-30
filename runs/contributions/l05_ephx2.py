@@ -14,6 +14,7 @@ epoxide hydrolase reaction, buffer water and assume permissive metal.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_gpat3 import lpa
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_nak import phosphate_c
@@ -70,3 +71,14 @@ parts: tuple[Component, ...] = (
     Access(pool=mono).named("l10_er_oleoylglycerol_access"),
 )
 start: dict[Stock, Quantity] = {active: 0.2 * U, substrate: 0 * U, diol: 0 * U, mono: 0 * U}
+
+
+# EPHX2 (UniProt P34913, RHEA:19037) supplies the cytosol pool read by LipidPhosphatase.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "EPHX2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

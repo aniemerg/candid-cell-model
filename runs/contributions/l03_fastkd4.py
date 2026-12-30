@@ -5,6 +5,7 @@ Treat accessible 12S as a competing RNA by hypothesis. Assign no
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_fastk import Nd6Protection, missing
 from runs.contributions.l03_matrix_decay import enzyme, adp_m, phosphate
 from runs.contributions.l03_mrps10 import material, small
@@ -113,3 +114,15 @@ start: dict[Stock, Quantity] = {
 # the free template releases a terminal ADP, withholding that
 # RNA from further ND3 synthesis and complex I recruitment.
 start[regulator] = 1 * U
+
+
+# FASTKD1 (UniProt Q53R41, GO:0000959) supplies the matrix pool read by Nd3Loss.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FASTKD1", regulator, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

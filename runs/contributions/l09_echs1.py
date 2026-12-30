@@ -7,6 +7,7 @@ the C8 keto substrate is accessible. No additional ECHS1 supply.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l10_hsd17b10 import keto
 from runs.contributions.l03_pdk4 import coa, acetyl_coa
 from runs.expression_inventory import matrix
@@ -49,3 +50,16 @@ parts: tuple[Component, ...] = (
 # Gross acetyl input equals split extent even as citrate synthase uses
 # product. Count one CoA on each thioester plus free matrix CoA.
 start: dict[Stock, Quantity] = {active: 1 * U, shortened: 0 * U}
+
+
+# ACAA2 (UniProt P42765, RHEA:21564) supplies the matrix pool read by Thiolysis.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Allow one further maturation
+# delay after cleavage. Direct one chain to the free pool before assembly of 4 copies. Only
+# the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACAA2", active, route="matrix_folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

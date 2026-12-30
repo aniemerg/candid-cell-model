@@ -6,6 +6,7 @@ PPA2 makes adenylation effectively forward. Buffer H+ and Mg.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l09_turnover import Access
@@ -63,3 +64,15 @@ parts: tuple[Component, ...] = (
 # At low CoA count one C3, one adenylate and one ACSS3 site per
 # bound intermediate. Only net transfer yields AMP and PCC substrate.
 start: dict[Stock, Quantity] = {active: 1 * U, bound: 0 * U, acid: 0 * U}
+
+
+# ACSS3 (UniProt Q9H6R3, RHEA:20373) supplies the matrix pool read by PropionateActivation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSS3", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

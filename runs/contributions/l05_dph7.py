@@ -47,6 +47,7 @@ steps. No abundance or half-life estimate was supplied for DPH7.
 Illustrative, not a prediction.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l05_dph5 import product as ester
 from runs.contributions.l05_dph6 import pending as diphthine
 from runs.expression_inventory import cytosol
@@ -86,3 +87,14 @@ parts: tuple[Component, ...] = (
     degradation(enzyme, 0.1 / T, source="Borrow the 10 T mean lifetime used for DPH6."),
 )
 start: dict[Stock, Quantity] = {enzyme: 1 * U, alcohol: 0 * U}
+
+
+# DPH7 (UniProt Q9BTV6, RHEA:42656) supplies the cytosol pool read by EsterHydrolysis.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DPH7", enzyme, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

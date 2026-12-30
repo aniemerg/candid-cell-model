@@ -11,6 +11,7 @@ joins l10_etf, separate from cytosolic MBOAT4 and acyl carrier protein.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_rars2 import amp, ppi
 from runs.contributions.l10_etf import octanoyl
@@ -53,3 +54,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, octanoate: 0 * U}
+
+
+# ACSM4 (UniProt P0C7M7, RHEA:48340) supplies the matrix pool read by OctanoateActivation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACSM4", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

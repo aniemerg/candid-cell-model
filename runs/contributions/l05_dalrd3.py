@@ -12,6 +12,7 @@ Borrow 1 T unit encounters and 1 T chemistry at 4 U SAM from NSUN2,
 2 T partner residence, 1 T bypass. All rates illustrative."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from cellmodel import flow, move
@@ -78,3 +79,14 @@ start: dict[Stock, Quantity] = {
     eligible: 0 * U,
     bound: 0 * U,
 }
+
+
+# DALRD3 (UniProt Q5D0E6, GO:0004812) supplies the cytosol pool read by ArginineWriter.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_dalrd3 = expression_sources.replace_supply(
+    parts, "DALRD3", adapter, route="rapid", existing_message=True,
+)
+parts = expression_birth_dalrd3.parts
+start.update(expression_birth_dalrd3.start)

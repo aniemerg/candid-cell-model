@@ -5,6 +5,7 @@ Each oxidation generates two ETF semiquinones in the existing convention.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_etf import oxidized, radical
 from runs.contributions.l10_hsd17b10 import echs1
 from runs.contributions.l09_turnover import Access
@@ -62,3 +63,15 @@ parts: tuple[Component, ...] = (
     Access(pool=precursor).named("l03b_methylbutyryl_coa_access"),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, precursor: 0 * U, tiglyl: 0 * U, product: 0 * U}
+
+
+# ACADSB (UniProt P45954, RHEA:47196) supplies the matrix pool read by BranchedOxidation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and matrix location. Assume
+# shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACADSB", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

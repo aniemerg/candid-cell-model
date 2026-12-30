@@ -9,6 +9,7 @@ as the alternative exit and count trimmed particles by this extent.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, parameter, reads_amount
+from runs import expression_sources
 from runs.nuclear_inventory import cell, nucleus
 from runs.protein_turnover import degradation, synthesis
 from cellmodel import flow, proportional, share
@@ -37,3 +38,14 @@ supply = synthesis(eri1, 0.025 * U / T, source="Assume steady nucleolar supply a
 loss = degradation(eri1, 0.1 / T, source="Assume 10 T lifetime versus 1 T particle transit.")
 parts: tuple[Component, ...] = (processing, supply, loss)
 start: dict[Stock, Quantity] = {eri1: 0.25 * U}
+
+
+# ERI1 (UniProt Q8IV48) supplies the nucleus pool read by Trim58S.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ERI1", eri1, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

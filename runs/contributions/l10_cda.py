@@ -4,6 +4,7 @@ uridine and one ammonium. Only the free cytosolic nucleoside participates.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_nt5c import durd
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l10_dck import dc
@@ -55,3 +56,14 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Illustrative 20 T mean lifetime as for other salvage sites."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# CDA (UniProt P32320, RHEA:16069) supplies the cytosol pool read by CytidineHydrolysis.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CDA", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

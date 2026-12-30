@@ -7,6 +7,7 @@ Cytosolic UDP-galactose remains distinct from luminal supplies.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_gale import galactose as udp_galactose
 from runs.contributions.l05_gba3 import galactose
 from runs.contributions.l05_ppp1r3e import g1p
@@ -56,3 +57,14 @@ loss = degradation(galk, 0.05 / T, source="Borrow illustrative GUK1 lifetime of 
 parts: tuple[Component, ...] = (route, supply, loss)
 # Small starting cohort of vacant sites relative to a unit donor pulse.
 start: dict[Stock, Quantity] = {galk: 1 * U, gal1p: 0 * U, free: 0.1 * U, held: 0 * U}
+
+
+# GALK1 (UniProt P51570, RHEA:13553) supplies the cytosol pool read by LeloirTransfer.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GALK1", galk, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

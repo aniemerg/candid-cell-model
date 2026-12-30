@@ -6,6 +6,7 @@ the C5 or C2 acceptor stays in glutamate or glycine respectively.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_hoga1 import glyoxylate
 from runs.contributions.l03_ears2 import glutamate
 from runs.contributions.l10_idh3 import alpha_ketoglutarate
@@ -48,3 +49,14 @@ loss = degradation(active, 0.05 / T, source="Borrow illustrative GPT2 lifetime o
 parts: tuple[Component, ...] = (transfer, supply, loss)
 # Match the HOGA1 input pulse. Supply isocitrate for the competing IDH3 route.
 start: dict[Stock, Quantity] = {active: 1 * U, kynurenine: 0.1 * U, kynurenate: 0 * U, glycine: 0 * U}
+
+
+# AADAT (UniProt Q8N5Z0, RHEA:14089) supplies the matrix pool read by KynurenineTransfer.
+# Combine matrix entry and maturation into one effective transit. Direct one chain to the
+# free pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AADAT", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

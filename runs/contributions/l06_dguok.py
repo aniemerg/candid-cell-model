@@ -5,6 +5,7 @@ to ADP per event. No import, downstream phosphorylation or DNA synthesis.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -54,3 +55,15 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic active sites and no nucleoside pulse until supplied.
 start: dict[Stock, Quantity] = {active: 0.25 * U, guo: 0 * U, ado: 0 * U, dgmp: 0 * U, damp: 0 * U}
+
+
+# DGUOK (UniProt Q16854, RHEA:19201) supplies the matrix pool read by PurineSalvage.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DGUOK", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

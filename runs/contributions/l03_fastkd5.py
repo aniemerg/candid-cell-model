@@ -7,6 +7,7 @@ the upstream message bicistronic. No cleavage of 12S inferred.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_fastkd2 import GranuleAccess
 from runs.contributions.l03_mtpap import short
 from runs.contributions.l03_rpusd3 import one
@@ -98,3 +99,14 @@ start: dict[Stock, Quantity] = {
     preco1: 0 * U, held: 0 * U, leader: 0 * U,
     factor: 1 * U, occupied: 0 * U, precursor: 0 * U, engaged: 0 * U, upstream: 0 * U,
 }
+
+
+# FASTKD5 (UniProt Q7L8L6, RHEA:68052) supplies the matrix pool read by JunctionProcessing.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FASTKD5", factor, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

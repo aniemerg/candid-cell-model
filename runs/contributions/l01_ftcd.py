@@ -4,6 +4,7 @@ Count the intermediate and methenyl product alongside THF and methylene-THF.
 Each pulse carbon skeleton also reaches the common glutamate inventory.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l05_shmt1 import thf
 from runs.contributions.l08_slc12a9 import released
 from runs.contributions.l08_vglut1 import glutamate
@@ -56,3 +57,15 @@ supply = synthesis(active, 0.05 * U / T, source="Assume assembly maintains a uni
 loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime, five pulse lengths.")
 parts: tuple[Component, ...] = (route, supply, loss)
 start: dict[Stock, Quantity] = {active: 1 * U, figlu: 0 * U, intermediate: 0 * U, methenyl: 0 * U}
+
+
+# FTCD (UniProt O95954, RHEA:15097) supplies the cytosol pool read by
+# HistidineFolateTransfer.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 8 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FTCD", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

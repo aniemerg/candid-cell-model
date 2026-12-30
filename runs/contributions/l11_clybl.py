@@ -6,6 +6,7 @@ which would generate acetyl-CoA and pyruvate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import coa
 from runs.contributions.l03_slc25a1 import malate_m
 from runs.expression_inventory import matrix
@@ -41,3 +42,15 @@ loss = degradation(active, 0.1 / T, source="Assume a 10 T lifetime longer than t
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # Optional pre-existing thioester includes its own bound CoA.
 start: dict[Stock, Quantity] = {active: 1 * U, ester: 0 * U}
+
+
+# CLYBL (UniProt Q8N0X4, RHEA:22612) supplies the matrix pool read by MalylHydrolysis.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 3 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CLYBL", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

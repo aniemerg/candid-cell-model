@@ -7,6 +7,7 @@ initial pulse. Each cleavage adds one acetyl-CoA to the common pool.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import acetyl_coa
 from runs.contributions.l09_turnover import Access
 from runs.expression_inventory import matrix
@@ -70,3 +71,15 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     auh: 1 * U, hmgcl: 1 * U, precursor: 0 * U, hmg: 0 * U, acetoacetate: 0 * U,
 }
+
+
+# AUH (UniProt Q13825, RHEA:21536) supplies the matrix pool read by MatrixHydration.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 6 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AUH", auh, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -9,6 +9,7 @@ Keep this pulse distinct from the effective ferritin recovery pathway.
 from functools import partial
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions import l11_cog as g
 from runs.contributions import l09_reformation as lys
 from runs.contributions.l09_turnover import Access
@@ -132,3 +133,14 @@ start: dict[Stock, Quantity] = {
     atg3: 1 * U, precursor: 0 * U, active: 1 * U, cargo: 0 * U, charged: 1 * U, lipid: 1 * U,
     rim: 0 * U, bound: 0 * U, closed: 0 * U, outer: 0 * U, delivered: 0 * U, ready: 0.25 * U, cis: 0 * U,
 }
+
+
+# ATG3 (UniProt Q9NT62) supplies the cytosol pool read by Lipidation.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ATG3", atg3, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

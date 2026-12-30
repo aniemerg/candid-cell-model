@@ -7,6 +7,7 @@ Exclude spontaneous exchange, reverse flux and minor decarboxylation.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, flow, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_pdk4 import oxaloacetate
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
@@ -36,3 +37,15 @@ loss = degradation(active, 0.05 / T, source="Borrow FAHD1 illustrative 20 T life
 parts: tuple[Component, ...] = (conversion, supply, loss)
 # Move part of the initial keto stock here to compare at fixed C4 supply.
 start: dict[Stock, Quantity] = {active: 1 * U, enol: 0 * U}
+
+
+# FAHD2B (UniProt Q6P2I3, RHEA:16021) supplies the matrix pool read by OxaloacetateRepair.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "FAHD2B", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

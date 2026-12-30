@@ -7,6 +7,7 @@ Water, protons and retained PLP and FAD are implicit.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_nit2 import ammonium
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l07_shmt2 import glycine, thf, methylene
@@ -78,3 +79,15 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 1 * U, amt: 1 * U, dld: 1 * U, oxidized: 1 * U, loaded: 0 * U, dithiol: 0 * U,
 }
+
+
+# AMT (UniProt P48728, RHEA:16945) supplies the matrix pool read by GlycineCleavage.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AMT", amt, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

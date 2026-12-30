@@ -9,6 +9,7 @@ remains in tagged, occupied or product material.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l07_smad import heterotrimer
 from runs.contributions.l09_uba6 import ubiquitin
 from runs.contributions.l09_erad import Delivery
@@ -65,3 +66,14 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     active: 0.5 * U, ski: 0 * U, repressed: 0 * U, tagged: 0 * U, occupied: 0 * U, products: 0 * U,
 }
+
+
+# ARK2C (UniProt Q6ZSG1, GO:0061630) supplies the nucleus pool read by SkiRepression.
+# Combine folding and nuclear delivery into one effective transit. Count each completed
+# chain once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ARK2C", active, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

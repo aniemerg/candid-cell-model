@@ -5,6 +5,7 @@ The pulse begins after uptake and carries no implicit ongoing supply.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_shmt1 import glycine
 from runs.contributions.l11_lat2 import leucine
 from runs.expression_inventory import cytosol
@@ -41,3 +42,15 @@ parts: tuple[Component, ...] = (
                 "(PMID 29449567) lack enterocyte and model time mapping."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, gly_leu: 0 * U}
+
+
+# CNDP2 (UniProt Q96KP4, RHEA:67360) supplies the cytosol pool read by
+# GlycylleucineHydrolase.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "CNDP2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

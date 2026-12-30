@@ -5,6 +5,7 @@ without biliverdin. NADPH plus NADP is conserved by this step. Residual
 reducing power is available to other pathways, including lipid synthesis.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_txnrd1 import nadp, nadph
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -43,3 +44,14 @@ loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime as for FTCD.
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # No substrate pulse by default. The shared NADPH supply is independent.
 start: dict[Stock, Quantity] = {active: 1 * U, biliverdin: 0 * U, bilirubin: 0 * U}
+
+
+# BLVRA (UniProt P53004, RHEA:15797) supplies the cytosol pool read by BiliverdinReduction.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "BLVRA", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

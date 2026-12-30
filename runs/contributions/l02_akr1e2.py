@@ -7,6 +7,7 @@ NADH activity. Borrow this half-point under the l02_akr1b1 illustrative
 1 mM/U sugar mapping. Human kinetics and endogenous supply remain unknown.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l05_txnrd1 import nadph, nadp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
@@ -46,3 +47,15 @@ parts: tuple[Component, ...] = (
 # Compare TXNRD1 and AKR1B1 extents at matched glucose and NADPH supply.
 # Each new polyol counts one NADPH debit. No anhydrosugar pulse by default.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, product: 0 * U}
+
+
+# AKR1E2 (UniProt Q96JD6, RHEA:20665) supplies the cytosol pool read by
+# AnhydrosugarReduction.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AKR1E2", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

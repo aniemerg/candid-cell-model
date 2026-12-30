@@ -5,6 +5,7 @@ PPi. ASL then partitions ten carbons into arginine and fumarate.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_aspg import asp
 from runs.contributions.l03_orc1 import citrulline
 from runs.contributions.l05_dtd1 import amp, ppi
@@ -48,3 +49,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.05 / T, source="Borrow ARG1 illustrative lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# ASS1 (UniProt P00966, RHEA:10932) supplies the cytosol pool read by
+# ArgininosuccinateFormation.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ASS1", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

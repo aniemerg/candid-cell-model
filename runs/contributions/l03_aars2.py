@@ -4,6 +4,7 @@ charging only. Recycle the tRNA on extension of the GATB tracer.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l01_niaufx import ala
 from runs.contributions.l03_ears2 import GluElongation
 from runs.contributions.l03_gatb import extended
@@ -63,3 +64,15 @@ parts: tuple[Component, ...] = (
 # At fixed SFXN1 input vary GPT2. Free plus charged is constant.
 # Charged plus newly extended chains counts alanine use by AARS2.
 start: dict[Stock, Quantity] = {active: 1 * U, free: 1 * U, charged: 0 * U, product: 0 * U}
+
+
+# AARS2 (UniProt Q5JTZ9, RHEA:12540) supplies the matrix pool read by AlanineCharging.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "AARS2", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

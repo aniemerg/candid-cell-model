@@ -4,6 +4,7 @@ Count Asp+OAA, AKG+Glu and Asp+Glu across either direction.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l01_aspg import asp
 from runs.contributions.l03_bbox1 import keto
 from runs.contributions.l08_glut1 import downhill
@@ -53,3 +54,15 @@ parts: tuple[Component, ...] = (
                 "(PMID 29449567) lack hours/T mapping."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U}
+
+
+# GOT1 (UniProt P17174, RHEA:21824) supplies the cytosol pool read by
+# CytosolicAspartateTransfer.
+# Assume effective cytosolic competence at chain release. Direct one chain to the free pool
+# before assembly of 2 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GOT1", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

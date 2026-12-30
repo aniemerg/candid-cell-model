@@ -41,8 +41,10 @@ HEPATOCYTE = frozenset()  # Optional HPA-based expression, one or more listed ge
 # assumptions based on the general matrix route R-HSA-1299478. The existing
 # matrix_delivery owns the ATP, channel, HSPA9, MPP and leader accounting.
 MATRIX_PRESEQUENCES = frozenset({
-    'ACSM1', 'ACSM6', 'ALDH1B1', 'ARG2', 'CSKMT', 'FAHD2A', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3',
-    'MTRF1', 'NADK2', 'PPTC7', 'PRORP', 'SDHAF4',
+    'AARS2', 'ACAA2', 'ACADSB', 'ACSF2', 'ACSF3', 'ACSM1', 'ACSM3', 'ACSM4', 'ACSM6', 'ACSS3',
+    'ALDH1B1', 'ALDH6A1', 'AMT', 'ARG2', 'AUH', 'CARS2', 'CLYBL', 'CSKMT', 'DGUOK', 'ECI1',
+    'FAHD2A', 'FAHD2B', 'FASTKD1', 'GFM1', 'LIPT2', 'MRM1', 'MRM3', 'MTIF3', 'MTRF1', 'NADK2',
+    'PPTC7', 'PRORP', 'SDHAF4',
 })
 # Selected human cargo-receptor pairs only. These shared carriers start
 # empty. A chain awaits available carrier and nuclear Ran-GTP for delivery.

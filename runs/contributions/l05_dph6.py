@@ -12,6 +12,7 @@ claiming earlier forms lack activity. Count each factor in pending,
 free, engaged and spent states with turnover only in l06_eef2."""
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -60,3 +61,14 @@ start: dict[Stock, Quantity] = {
     active: 1 * U,
     pending: 0 * U,
 }
+
+
+# DPH6 (UniProt Q7L8W6, RHEA:19753) supplies the cytosol pool read by FactorAmidation.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "DPH6", active, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

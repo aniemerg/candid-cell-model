@@ -9,6 +9,7 @@ the shared carboxylase.capture.extent and the intervening semialdehyde.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l03_hibch import hib
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l03_pdk4 import coa
@@ -78,3 +79,16 @@ parts: tuple[Component, ...] = (
 )
 # Track only semialdehyde generated from the upstream pulse.
 start: dict[Stock, Quantity] = {hibadh: 1 * U, active: 1 * U, aldehyde: 0 * U}
+
+
+# ALDH6A1 (UniProt Q02252, RHEA:76615) supplies the matrix pool read by
+# SemialdehydeAcylation.
+# Reviewed human UniProtKB 2026_04 flags a transit peptide and mitochondrial location.
+# Assume shared TOM, TIM23-PAM and MPP delivery to the matrix. Direct one chain to the free
+# pool before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ALDH6A1", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

@@ -7,6 +7,7 @@ phosphoglycerate pending evidence for its fate and transport.
 Compare adenine exchange with and without net glycerate delivery.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, flow, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l06_grhpr import product as glycerate
 from runs.contributions.l10_exchange import adp_m, atp_m
 from runs.expression_inventory import matrix
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (reaction, supply, loss)
 # Start before the hydroxypyruvate pulse. GRHPR extents sum to both
 # glycerate stocks plus matrix product, with one ADP per product.
 start: dict[Stock, Quantity] = {active: 1 * U, inside: 0 * U, product: 0 * U}
+
+
+# GLYCTK (UniProt Q8IVS8, RHEA:23516) supplies the matrix pool read by MatrixGlycerate.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "GLYCTK", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

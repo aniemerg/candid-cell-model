@@ -6,6 +6,7 @@ Elimination releases phosphate without net ETF reduction.
 """
 
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
+from runs import expression_sources
 from runs.contributions.l03_acads import enoyl
 from runs.contributions.l10_exchange import atp_m, adp_m
 from runs.contributions.l10_respiration import phosphate
@@ -48,3 +49,14 @@ parts: tuple[Component, ...] = (
 # Follow a 4-hydroxy pulse to ECHS1 and butyryl-CoA. ATP spent
 # equals residual intermediate plus cumulative C6 enoyl delivery.
 start: dict[Stock, Quantity] = {active: 1 * U, substrate: 0 * U, intermediate: 0 * U}
+
+
+# ACAD10 (UniProt Q6JQN1, RHEA:86871) supplies the matrix pool read by HydroxyAcylEntry.
+# Combine matrix entry and maturation into one effective transit. Count each completed chain
+# once after any delivery steps.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ACAD10", active, route="matrix", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

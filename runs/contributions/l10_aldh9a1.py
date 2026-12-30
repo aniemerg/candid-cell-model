@@ -10,6 +10,7 @@ tracking BBOX1 conversion and the same NADH used by LDH4.
 from cellmodel import (
     Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
+from runs import expression_sources
 from runs.contributions.l03_bbox1 import precursor
 from runs.contributions.l06_ldh4 import nad, nadh
 from runs.contributions.l09_atp13a2 import aldehyde as apal
@@ -64,3 +65,15 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, tmabal: 0 * U}
+
+
+# ALDH9A1 (UniProt P49189, RHEA:17985) supplies the cytosol pool read by
+# BetainePrecursorOxidation.
+# Delay cytosolic competence by one effective folding step. Direct one chain to the free
+# pool before assembly of 4 copies. Only the assembled pool supplies activity.
+# Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+expression_birth = expression_sources.replace_supply(
+    parts, "ALDH9A1", active, route="folding", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)

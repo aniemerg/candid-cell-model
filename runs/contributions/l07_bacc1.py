@@ -17,6 +17,7 @@ direction of transcriptional response. All assemblies are reversible.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_hmgn3 import NucleosomeContact
 from runs.contributions.l07_nurd_core import rbbp4
 from runs.contributions.l07_pbaf import RemodelerAccess
@@ -56,3 +57,25 @@ parts: tuple[Component, ...] = (
     *(RemodelerAccess(pool=s).named(f"nurf_access_{i}") for i, s in enumerate(states[:-1])),
     NurfHydrolysis(docked=bound, atp=atp_c, adp=adp_c, pi=phosphate_c),
 )
+
+
+# BACC1 (UniProt Q8IXM2, GO:0016589) supplies the nucleus pool read by NurfContact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_bacc1 = expression_sources.replace_supply(
+    parts, "BACC1", bap18, route="nuclear", existing_message=True,
+)
+parts = expression_birth_bacc1.parts
+start.update(expression_birth_bacc1.start)
+
+
+# BPTF (UniProt Q12830) supplies the nucleus pool read by NurfContact.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_bptf = expression_sources.replace_supply(
+    parts, "BPTF", bptf, route="nuclear", existing_message=True,
+)
+parts = expression_birth_bptf.parts
+start.update(expression_birth_bptf.start)

@@ -5,6 +5,7 @@ AAGAB is retained through pair and CCDC32 through primed. Count
 one new AP2 per completion in addition to the generic initial pool.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
+from runs import expression_sources
 from runs.contributions.l09_turnover import Access
 from runs.contributions.l11_gapvd1 import free
 from runs.expression_inventory import cytosol
@@ -67,3 +68,36 @@ parts: tuple[Component, ...] = (
     )),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (*inputs, captured, pair, handed, primed)}
+
+
+# AAGAB (UniProt Q6PD74) supplies the cytosol pool read by AdaptinAssembly.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "AAGAB", aagab, route="rapid", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# AP2A2 (UniProt O94973, GO:0035615) supplies the cytosol pool read by AdaptinAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_ap2a2 = expression_sources.replace_supply(
+    parts, "AP2A2", alpha, route="folding", existing_message=True,
+)
+parts = expression_birth_ap2a2.parts
+start.update(expression_birth_ap2a2.start)
+
+
+# CCDC32 (UniProt Q9BV29, GO:2000369) supplies the cytosol pool read by AdaptinAssembly.
+# Assume effective cytosolic competence at chain release. Count each completed chain once
+# after any delivery steps.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_ccdc32 = expression_sources.replace_supply(
+    parts, "CCDC32", ccdc32, route="rapid", existing_message=True,
+)
+parts = expression_birth_ccdc32.parts
+start.update(expression_birth_ccdc32.start)

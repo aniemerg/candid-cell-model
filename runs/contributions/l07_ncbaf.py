@@ -18,6 +18,7 @@ the complementary core implicitly until return. No free actin added.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import protein_turnover as pt
+from runs import expression_sources
 from runs.contributions.l07_pbaf import RemodelerAccess, gbaf
 from runs.contributions.l07_smarcc import c1, d1, CoreStep
 from runs.nuclear_inventory import cell, nucleus
@@ -57,3 +58,25 @@ parts: tuple[Component, ...] = (
         pt.degradation(s, 0.05 / T, source="Borrow 20 T GBAF lifetime while unassembled."),
     )),
 )
+
+
+# BICRA (UniProt Q9NZM4, GO:0140537) supplies the nucleus pool read by NcBafStep.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth = expression_sources.replace_supply(
+    parts, "BICRA", bicra, route="nuclear", existing_message=True,
+)
+parts = expression_birth.parts
+start.update(expression_birth.start)
+
+
+# BRD9 (UniProt Q9H8M2) supplies the nucleus pool read by NcBafStep.
+# Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
+# chain and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_brd9 = expression_sources.replace_supply(
+    parts, "BRD9", brd9, route="nuclear", existing_message=True,
+)
+parts = expression_birth_brd9.parts
+start.update(expression_birth_brd9.start)

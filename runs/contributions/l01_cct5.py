@@ -109,3 +109,25 @@ expression_birth = expression_sources.replace_supply(
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+
+
+# CCT3 (UniProt P49368, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
+# leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_cct3 = expression_sources.replace_supply(
+    parts, "CCT3", three, route="rapid", existing_message=True,
+)
+parts = expression_birth_cct3.parts
+start.update(expression_birth_cct3.start)
+
+
+# CCT6A (UniProt P40227, RHEA:13065) supplies the cytosol pool read by ChaperoninAssembly.
+# Delay cytosolic competence by one effective folding step. Deliver one subunit per chain
+# and leave partner requirements to the existing reaction.
+# The existing zero supply becomes an empty message cohort.
+expression_birth_cct6a = expression_sources.replace_supply(
+    parts, "CCT6A", six, route="folding", existing_message=True,
+)
+parts = expression_birth_cct6a.parts
+start.update(expression_birth_cct6a.start)
