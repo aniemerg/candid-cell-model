@@ -45,10 +45,23 @@ class TPPPPartition(Component):
 free = cell.stock(cytosol, "active_tppp", U)
 bound = cell.stock(cytosol, "tppp_hdac6", U)
 reaction = TPPPPartition(free=free, hdac=mobile, bound=bound, gtp=gtp, gdp=gdp, pi=phosphate_c)
+# Newly supplied TPPP must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_tppp
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as tppp_location
+from runs.nuclear_inventory import cell as tppp_inventory
+from runs.contributions.l09_turnover import Access as tppp_access
+tppp_unloaded = tppp_inventory.stock(tppp_location, "tppp_unloaded", U)
+tppp_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(free, 0 * U / T, source="Optional finite TPPP pulse."),
-    degradation(free, 0.05 / T, source="Borrow free HDAC6 lifetime."),
+    synthesis(tppp_unloaded, 0 * U / T, source="Optional finite TPPP pulse."),
+    degradation(tppp_unloaded, tppp_retirement, source="Borrow free HDAC6 lifetime."),
 )
 # Bound holds both proteins. Free GTP also drives TBCD dimer exchange.
 start: dict[Stock, Quantity] = {free: 0 * U, bound: 0 * U}
+start[tppp_unloaded] = 0 * U
+parts = (*parts,
+    tppp_access(pool=tppp_unloaded).named("bl_tppp_unloaded_access"),
+)

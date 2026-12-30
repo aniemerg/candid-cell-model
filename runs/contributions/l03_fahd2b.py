@@ -32,8 +32,17 @@ class OxaloacetateRepair(Component):
 active = cell.stock(matrix, "active_fahd2b", U)
 enol = cell.stock(matrix, "enol_oxaloacetate", U)
 conversion = OxaloacetateRepair(enzyme=active, substrate=enol, product=oxaloacetate)
-supply = synthesis(active, 0.05 * U / T, source="Assume balanced delivery of active enzyme.")
-loss = degradation(active, 0.05 / T, source="Borrow FAHD1 illustrative 20 T lifetime.")
+# Newly supplied FAHD2B must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_fahd2b
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as fahd2b_location
+from runs.nuclear_inventory import cell as fahd2b_inventory
+from runs.contributions.l09_turnover import Access as fahd2b_access
+fahd2b_unloaded = fahd2b_inventory.stock(fahd2b_location, "fahd2b_unloaded", U)
+fahd2b_retirement = 0.05 / T
+
+supply = synthesis(fahd2b_unloaded, 0.05 * U / T, source="Assume balanced delivery of active enzyme.")
+loss = degradation(fahd2b_unloaded, fahd2b_retirement, source="Borrow FAHD1 illustrative 20 T lifetime.")
 parts: tuple[Component, ...] = (conversion, supply, loss)
 # Move part of the initial keto stock here to compare at fixed C4 supply.
 start: dict[Stock, Quantity] = {active: 1 * U, enol: 0 * U}
@@ -45,7 +54,12 @@ start: dict[Stock, Quantity] = {active: 1 * U, enol: 0 * U}
 # once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
 expression_birth = expression_sources.replace_supply(
-    parts, "FAHD2B", active, route="matrix", existing_message=True,
+    parts, "FAHD2B", fahd2b_unloaded, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+start[fahd2b_unloaded] = 0 * U
+parts = (*parts,
+    fahd2b_access(pool=fahd2b_unloaded).named("bl_fahd2b_unloaded_access"),
+    fahd2b_access(pool=active).named("bl_fahd2b_competent_access"),
+)

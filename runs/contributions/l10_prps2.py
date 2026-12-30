@@ -41,9 +41,22 @@ class PrpsTwo(Component):
 
 prps2 = cell.stock(cytosol, "active_prps2_sites", U)
 reaction = PrpsTwo(enzyme=prps2, atp=atp_c, amp=amp, sugar=r5p, product=prpp, pi=phosphate_c)
+# Newly supplied PRPS2 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_prps2
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as prps2_location
+from runs.nuclear_inventory import cell as prps2_inventory
+from runs.contributions.l09_turnover import Access as prps2_access
+prps2_unloaded = prps2_inventory.stock(prps2_location, "prps2_unloaded", U)
+prps2_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(prps2, 0 * U / T, source="Separate PRPS2 pulse, no assumed isoform ratio."),
-    degradation(prps2, 0.05 / T, source="Borrow PRPS1 mean lifetime 20 T."),
+    synthesis(prps2_unloaded, 0 * U / T, source="Separate PRPS2 pulse, no assumed isoform ratio."),
+    degradation(prps2_unloaded, prps2_retirement, source="Borrow PRPS1 mean lifetime 20 T."),
 )
 start: dict[Stock, Quantity] = {prps2: 0 * U}
+start[prps2_unloaded] = 0 * U
+parts = (*parts,
+    prps2_access(pool=prps2_unloaded).named("bl_prps2_unloaded_access"),
+)

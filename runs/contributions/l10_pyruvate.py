@@ -72,10 +72,19 @@ class SharedDraw(Component):
     access = share(pool, capacity=ceiling * pool, grant=proportional)
 
 
+# Newly supplied PKLR must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_pklr
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as pklr_location
+from runs.nuclear_inventory import cell as pklr_inventory
+from runs.contributions.l09_turnover import Access as pklr_access
+pklr_unloaded = pklr_inventory.stock(pklr_location, "pklr_unloaded", U)
+pklr_retirement = 0.05 / T
+
 parts: tuple[Component, ...] = (
     access, kinase,
-    synthesis(active, 0.05 * U / T, source="Effective assembly balancing unit site supply."),
-    degradation(active, 0.05 / T, source="Borrow PGK1 active lifetime of 20 T."),
+    synthesis(pklr_unloaded, 0.05 * U / T, source="Effective assembly balancing unit site supply."),
+    degradation(pklr_unloaded, pklr_retirement, source="Borrow PGK1 active lifetime of 20 T."),
     SharedDraw(pool=dgtp).named("cytosol_dgtp_shared_draw"),
     # l03_pklr_fbp also draws free sites, into the ligand-bound form.
     SharedDraw(pool=active).named("cytosol_active_pklr_sites_shared_draw"),
@@ -86,3 +95,7 @@ parts: tuple[Component, ...] = (
 )
 # Synthetic pulse, no preexisting product in this cohort. Rates above are illustrative.
 start: dict[Stock, Quantity] = {pep: 2 * U, pyruvate: 0 * U, active: 1 * U, dgdp: 0 * U, dgtp: 0 * U}
+start[pklr_unloaded] = 0 * U
+parts = (*parts,
+    pklr_access(pool=pklr_unloaded).named("bl_pklr_unloaded_access"),
+)

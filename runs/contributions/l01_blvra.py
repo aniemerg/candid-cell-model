@@ -39,8 +39,17 @@ bilirubin = cell.stock(cytosol, "bilirubin_ix_alpha", U)
 reaction = BiliverdinReduction(
     enzyme=active, biliverdin=biliverdin, bilirubin=bilirubin, reduced=nadph, oxidized=nadp,
 )
-supply = synthesis(active, 0.05 * U / T, source="Assume steady replacement of one unit BLVRA.")
-loss = degradation(active, 0.05 / T, source="Assume a 20 T lifetime as for FTCD.")
+# Newly supplied BLVRA must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_blvra
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as blvra_location
+from runs.nuclear_inventory import cell as blvra_inventory
+from runs.contributions.l09_turnover import Access as blvra_access
+blvra_unloaded = blvra_inventory.stock(blvra_location, "blvra_unloaded", U)
+blvra_retirement = 0.05 / T
+
+supply = synthesis(blvra_unloaded, 0.05 * U / T, source="Assume steady replacement of one unit BLVRA.")
+loss = degradation(blvra_unloaded, blvra_retirement, source="Assume a 20 T lifetime as for FTCD.")
 parts: tuple[Component, ...] = (reaction, supply, loss)
 # No substrate pulse by default. The shared NADPH supply is independent.
 start: dict[Stock, Quantity] = {active: 1 * U, biliverdin: 0 * U, bilirubin: 0 * U}
@@ -51,7 +60,12 @@ start: dict[Stock, Quantity] = {active: 1 * U, biliverdin: 0 * U, bilirubin: 0 *
 # after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
 expression_birth = expression_sources.replace_supply(
-    parts, "BLVRA", active, route="rapid", existing_message=True,
+    parts, "BLVRA", blvra_unloaded, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
+start[blvra_unloaded] = 0 * U
+parts = (*parts,
+    blvra_access(pool=blvra_unloaded).named("bl_blvra_unloaded_access"),
+    blvra_access(pool=active).named("bl_blvra_competent_access"),
+)

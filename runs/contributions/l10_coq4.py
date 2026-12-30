@@ -94,13 +94,27 @@ completion = QuinoneCompletion(active=late, diol=dihydroxy, q=ubiquinone)
 # The late capacity now loses units through ChaperonedRetirement, which owns
 # that loss in place of the flat helper, so PYURF supply reaches it.
 retirement = ChaperonedRetirement(unit=late, support=chaperone.helper)
+# Newly supplied COQ4 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_coq4
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import matrix as coq4_location
+from runs.nuclear_inventory import cell as coq4_inventory
+from runs.contributions.l09_turnover import Access as coq4_access
+coq4_unloaded = coq4_inventory.stock(coq4_location, "coq4_unloaded", U)
+coq4_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     conversion, completion, retirement,
-    synthesis(coq4, 0.1 * U / T, source="Assume production and assembly balance retirement."),
-    degradation(coq4, 0.1 / T, source="Assume a mean active lifetime of 10 T."),
+    synthesis(coq4_unloaded, 0.1 * U / T, source="Assume production and assembly balance retirement."),
+    degradation(coq4_unloaded, coq4_retirement, source="Assume a mean active lifetime of 10 T."),
     synthesis(late, 0.1 * U / T, source="Assume production and assembly balance retirement."),
 )
 # Count only intermediates made from this new precursor pulse.
 start: dict[Stock, Quantity] = {
     coq4: 1 * U, late: 1 * U, benzoate: 1 * U, phenol: 0 * U, dihydroxy: 0 * U,
 }
+start[coq4_unloaded] = 0 * U
+parts = (*parts,
+    coq4_access(pool=coq4_unloaded).named("bl_coq4_unloaded_access"),
+    coq4_access(pool=coq4).named("bl_coq4_competent_access"),
+)

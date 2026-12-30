@@ -51,9 +51,23 @@ class HeadGroupRelease(Component):
 active = cell.stock(cytosol, "active_phospho1", U)
 reaction = HeadGroupRelease(enzyme=active, pea=phosphoethanolamine, pcho=phosphocholine,
                             etn=ethanolamine, cho=choline, pi=phosphate_c)
+# Newly supplied PHOSPHO1 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_phospho1
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as phospho1_location
+from runs.nuclear_inventory import cell as phospho1_inventory
+from runs.contributions.l09_turnover import Access as phospho1_access
+phospho1_unloaded = phospho1_inventory.stock(phospho1_location, "phospho1_unloaded", U)
+phospho1_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     reaction,
-    synthesis(active, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
-    degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
+    synthesis(phospho1_unloaded, 0.1 * U / T, source="Assume balanced maturation at 1 U active enzyme."),
+    degradation(phospho1_unloaded, phospho1_retirement, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, }
+start[phospho1_unloaded] = 0 * U
+parts = (*parts,
+    phospho1_access(pool=phospho1_unloaded).named("bl_phospho1_unloaded_access"),
+    phospho1_access(pool=active).named("bl_phospho1_competent_access"),
+)

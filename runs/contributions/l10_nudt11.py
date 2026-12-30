@@ -55,20 +55,34 @@ reaction = DippThreeBeta(
     enzyme=active, seven=ip7, six=ip6, pi=phosphate_c,
     activated_ribose=prpp, ribose_bisphosphate=r15bp,
 )
+# Newly supplied NUDT11 must acquire Mn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_nudt11
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as nudt11_location
+from runs.nuclear_inventory import cell as nudt11_inventory
+from runs.contributions.l09_turnover import Access as nudt11_access
+nudt11_unloaded = nudt11_inventory.stock(nudt11_location, "nudt11_unloaded", U)
+nudt11_retirement = 0.05 / T
+
 # NUDT11 (UniProt Q96G61, GO:0008486) supplies the cytosol pool read by DippThreeBeta.
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(
-    "NUDT11", active, 0 * U / T,
+    "NUDT11", nudt11_unloaded, 0 * U / T,
     source='Conditional DIPP3beta cohort.',
     route="rapid", existing_message=True,
 )
 parts: tuple[Component, ...] = (
     reaction,
     *expression_birth.parts,
-    degradation(active, 0.05 / T, source="Match DIPP3alpha 20 T mean active lifetime."),
+    degradation(nudt11_unloaded, nudt11_retirement, source="Match DIPP3alpha 20 T mean active lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 start.update(expression_birth.start)
+start[nudt11_unloaded] = 0 * U
+parts = (*parts,
+    nudt11_access(pool=nudt11_unloaded).named("bl_nudt11_unloaded_access"),
+    nudt11_access(pool=active).named("bl_nudt11_competent_access"),
+)

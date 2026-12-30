@@ -29,20 +29,34 @@ class CytosolicHydration(Component):
 
 
 active = cell.stock(cytosol, "active_ca7", U)
+# Newly supplied CA7 must acquire Zn(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_ca7
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as ca7_location
+from runs.nuclear_inventory import cell as ca7_inventory
+from runs.contributions.l09_turnover import Access as ca7_access
+ca7_unloaded = ca7_inventory.stock(ca7_location, "ca7_unloaded", U)
+ca7_retirement = 0.05 / T
+
 # CA7 (UniProt P43166, RHEA:10748) supplies the cytosol pool read by CytosolicHydration.
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
 expression_birth = expression_sources.supply(
-    "CA7", active, 0 * U / T,
+    "CA7", ca7_unloaded, 0 * U / T,
     source='P43166 PMID 15686895. Optional neuronal CA7 input.',
     route="rapid", existing_message=True,
 )
 parts: tuple[Component, ...] = (
     CytosolicHydration(enzyme=active, carbon=gas, base=bicarbonate, km=11 * U).named("ca7_hydration"),
     *expression_birth.parts,
-    degradation(active, 0.05 / T, source="Borrow CA1 effective lifetime of 20 T."),
+    degradation(ca7_unloaded, ca7_retirement, source="Borrow CA1 effective lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {active: 0 * U}
 start.update(expression_birth.start)
+start[ca7_unloaded] = 0 * U
+parts = (*parts,
+    ca7_access(pool=ca7_unloaded).named("bl_ca7_unloaded_access"),
+    ca7_access(pool=active).named("bl_ca7_competent_access"),
+)

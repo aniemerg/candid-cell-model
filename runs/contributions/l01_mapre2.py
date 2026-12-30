@@ -51,6 +51,15 @@ class AdhesionExchange(Component):
 
 eb2, kinase, pair, marked = states = tuple(cell.stock(cytosol, name, U) for name in
     ("mapre2_dimer", "available_map4k4", "eb2_map4k4", "adhesion_iqsec1_p"))
+# Newly supplied MAP4K4 must acquire Mg(2+) before catalysis.
+# The initial competent amount already includes its ligand. bl_cof_map4k4
+# releases it on retirement using this same hazard for occupied sites.
+from runs.expression_inventory import cytosol as map4k4_location
+from runs.nuclear_inventory import cell as map4k4_inventory
+from runs.contributions.l09_turnover import Access as map4k4_access
+map4k4_unloaded = map4k4_inventory.stock(map4k4_location, "map4k4_unloaded", U)
+map4k4_retirement = 0.1 / T
+
 parts: tuple[Component, ...] = (
     EbTwoDelivery(first=eb2, second=kinase, pair=pair),
     AdhesionExchange(kinase=pair, ends=interface, unmarked=gef, marked=marked, resting=mobile,
@@ -59,7 +68,11 @@ parts: tuple[Component, ...] = (
     # MAP4K4 here and HAX1 in l12b_hax1_eb2 both draw on free EB2.
     Access(pool=eb2).named("mapre2_dimer_access"),
     Access(pool=gef).named("unmarked_iqsec1_access"),
-    synthesis(kinase, 0 * U / T, source="Optional adhesion MAP4K4 input."),
-    degradation(kinase, 0.1 / T, source="Borrow free IQSEC1 lifetime of 10 T."),
+    synthesis(map4k4_unloaded, 0 * U / T, source="Optional adhesion MAP4K4 input."),
+    degradation(map4k4_unloaded, map4k4_retirement, source="Borrow free IQSEC1 lifetime of 10 T."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+start[map4k4_unloaded] = 0 * U
+parts = (*parts,
+    map4k4_access(pool=map4k4_unloaded).named("bl_map4k4_unloaded_access"),
+)
