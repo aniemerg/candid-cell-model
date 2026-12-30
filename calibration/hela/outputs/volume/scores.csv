@@ -1,0 +1,11 @@
+mode,water,n_graph_points,mean_absolute_relative_error
+constant,False,40,0.2732809351612835
+constant,True,40,0.2732809351612835
+linear,False,40,0.0356759265205074
+linear,True,40,0.0356759265205074
+exponential,False,40,0.05362131017911755
+exponential,True,40,0.05362131017911755
+balanced,False,40,0.06293290426290546
+balanced,True,40,0.06293290426290546
+duration,False,40,0.06664190106507362
+duration,True,40,0.06664190106507362

@@ -39,3 +39,100 @@ def freeze():
 
 if __name__ == "__main__":
     freeze()
+
+def release(source):
+    """Digitize Fig. 1C after freeze and score held points without refitting."""
+    import hashlib
+    import statistics
+    import subprocess
+    source = Path(source)
+    expected = "fed02640e466e9d27bdc2bd048dff52117aa2da5f1481bd7e4547c2a2d2aa6be"
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+        raise ValueError("Unexpected source image")
+    rgb = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(source),
+                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    data = []
+    for step in range(49):
+        t = step / 2
+        if t in (0, 16) or 18 <= t <= 21:
+            continue
+        x = round(473.3 + (t + 10)*3.466)
+        ys = []
+        for xx in range(x-1, x+2):
+            for y in range(105, 267):
+                j = 3*(y*754+xx)
+                r, g, b = rgb[j:j+3]
+                if b > r+30 and g > r+20 and b > g+5:
+                    ys.append(y)
+        if len(ys) < 3:
+            continue
+        volume = (266.67-statistics.median(ys))*24.59/1000
+        side = "mother" if t < 18 else "daughter"
+        data.append((t, side, volume, volume if side == "mother" else 2*volume))
+    out = ROOT / "outputs/volume"
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "digitized.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(("figure_time_h", "observed_side", "observed_pL", "combined_pL_equal_split"))
+        w.writerows(data)
+    scores = []
+    for mode in MODES:
+        for water in (False, True):
+            law = VolumeLaw(mode=mode)
+            errors = [abs(law.combined_pl(t, water)-combined)/combined
+                      for t, side, v, combined in data]
+            scores.append((mode, water, len(errors), sum(errors)/len(errors)))
+    with (out / "scores.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(("mode", "water", "n_graph_points", "mean_absolute_relative_error"))
+        w.writerows(scores)
+
+def freeze_rounding_diagnostic():
+    """Freeze rounding-aligned shape before releasing the nonadherent cohort."""
+    from dataclasses import asdict
+    from runs.hela.volume import MitoticWater
+    law = MitoticWater()
+    out = FROZEN / "rounding.json"
+    out.write_text(json.dumps({
+        "parameters": asdict(law),
+        "basis": "Fig 1F annotated 39 min rise; Fig 1H amplitude 20.7%; approximate fall 90 min",
+        "comparison": "Fig 1F exploratory, same publication; Fig 2B nonadherent HeLa n=14 N=3 reserved curve",
+        "limitation": "Amplitude of nonadherent Fig 2C already published as 17.49%; timing trace unseen"
+    }, indent=2) + "\n")
+
+def rounding_diagnostic(source):
+    """Approximate Fig. 1F landmarks. Descriptive only, with no fitted score."""
+    import hashlib
+    import statistics
+    import subprocess
+    from runs.hela.volume import MitoticWater
+    source = Path(source)
+    if hashlib.sha256(source.read_bytes()).hexdigest() != "fed02640e466e9d27bdc2bd048dff52117aa2da5f1481bd7e4547c2a2d2aa6be":
+        raise ValueError("Unexpected source image")
+    rgb = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(source),
+                                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+    # Approximate graphical guide positions for the black mean curve in Fig. 1F.
+    guides = [(0, 607.5), (39, 540), (60, 558.75), (90, 595), (120, 612.5)]
+    volumes = []
+    for t, guide in guides:
+        x = round(119.25 + .424*t)
+        ys = []
+        for xx in range(x-1, x+2):
+            for y in range(round(guide)-4, round(guide)+5):
+                i = 3*(y*754+xx)
+                r, g, b = rgb[i:i+3]
+                if max(r,g,b) < 95 and max(r,g,b)-min(r,g,b) < 25:
+                    ys.append(y)
+        if not ys:
+            raise ValueError(f"No mean-curve pixels at {t} min")
+        volumes.append((t, (4000+(631.5-statistics.median(ys))*10.1)/1000))
+    baseline = volumes[0][1]
+    out = ROOT / "outputs/volume/rounding_diagnostic.csv"
+    with out.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(("minutes_from_rounding", "approx_volume_pL", "observed_ratio",
+                    "original_water_only_ratio", "revised_water_only_ratio"))
+        for t, v in volumes:
+            w.writerow((t, v, v/baseline,
+                        1+VolumeLaw().water_fraction(19+t/60),
+                        1+MitoticWater().fraction(t)))

@@ -65,3 +65,23 @@ class VolumeLaw:
         if not cytosol_fraction_constant:
             raise ValueError("Supply compartment volumes for changing fractions")
         return self.birth_pl/self.combined_pl(age_h)
+
+@dataclass(frozen=True)
+class MitoticWater:
+    """Volume excess relative to rounding volume, indexed by minutes from rounding.
+
+    Fig. 1F of Zlotek-Zlotkiewicz et al. 2015 marks a 39 min rise
+    to the peak. The return over 90 min and smooth sinusoidal
+    interpolation are exploratory approximations, not measured kinetics.
+    """
+    amplitude: float = .207
+    rise_min: float = 39.
+    fall_min: float = 90.
+
+    def fraction(self, minutes_from_rounding):
+        t = minutes_from_rounding
+        if t <= 0 or t >= self.rise_min+self.fall_min:
+            return 0.
+        x = (t/self.rise_min if t <= self.rise_min
+             else (self.rise_min+self.fall_min-t)/self.fall_min)
+        return self.amplitude * math.sin(math.pi*x/2)**2

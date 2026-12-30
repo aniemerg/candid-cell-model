@@ -44,3 +44,31 @@ nonprotein material and relies on a refractive increment of
 premitotic HeLa volumes. Fig. S2 A–B compares durations inside and
 outside the chamber. These cross-sectional distributions are not
 paired birth/division measurements.
+
+After freezing the forecast, Fig. 1C was inspected. The blue curve is
+one tracked lineage with a division drop, not two separately measured
+daughter traces. After the drop, doubling the observed daughter is an
+equal-partition assumption for comparison with combined-volume forecasts.
+The purple pre-birth segment belongs to the preceding generation. The
+graph is graphical evidence from one lineage and cannot establish
+population-level prediction accuracy.
+
+## Rounding-aligned timing diagnostic
+
+Fig. 1F shows a mean of 25 adherent HeLa cells aligned at rounding.
+Its annotated rise to peak is 39 minutes. The trace declines toward
+its initial level over roughly the next 90 minutes. The original
+0–60 minute smooth window in the frozen Fig. 1C forecast was
+an assumption and appears too short on the falling side. The
+`MitoticWater` law uses a smooth 39-minute rise and 90-minute fall.
+The smooth shape and the return time are approximations. Fig. 1F is
+a volume trajectory with ongoing growth, so its normalized shape
+cannot uniquely identify water uptake and dry-mass accumulation.
+
+Fig. 2B contains a separate prerounded, nonadherent H2B-mCherry
+HeLa cohort, n=14, N=3, in the same publication. The reported
+overshoot of 17.49% (SEM 0.88%) is already known from the caption.
+Its time-series curve is reserved for an exploratory context transfer.
+Fig. 2C repeats Fig. 1H and is not independent. Figure 2B has not been
+numerically digitized. No quantitative validation credit is warranted
+for the known amplitude or for reusing the same laboratory study.
