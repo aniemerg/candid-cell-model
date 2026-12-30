@@ -69,7 +69,7 @@ def boundary_example(adapter, sample):
             growth_ceiling=r.growth, repair_factor=r.maintenance, limits=r.limiting,
             paths=mapping(NAMES, r.paths), signed_reactions=a.net.signed_reactions(r.paths),
             amide=r.amide, assigned_nonprotein_ATP=r.fuel_draw, residual_ATP=r.fixed_atp,
-            translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
+            retirement_ATP=d.request.retirement_cost, translation_ATP=4 * r.made.sum(), glutamate_other=r.glutamate_other,
             redirects_C3=a.upstream @ r.paths, DHODH_O2=.5 * a.solver.dhodh @ r.paths,
             replaces=["fuel.offer Q_SHARE/E_SHARE and 0.05 amide approximation",
                       "net Q transport after LAT exchange, nonoxidative Glu transfer",
@@ -115,9 +115,9 @@ def measure(adapter, sample):
     dna = paths[D].sum()
     births = z.get("births_per_seed", z["population"] - 1.) * seed
     r0 = a.structure.rrna
-    m0 = a.message_fmol.sum()
+    m0 = a.initial_message
     phase = c.snapshot(x)[0]
-    mrna = a.message_fmol @ phase[0]
+    mrna = a.message_stock(x, phase[0])
     rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
         residue_error_pmol=float(np.max(np.abs(aa_error))),
@@ -128,6 +128,7 @@ def measure(adapter, sample):
         atp_paths_error_pmol=n.charge @ paths - b["atp_paths_pmol"],
         charge_error_pmol=(q0 * seed + b["atp_made_pmol"] - b["atp_background_pmol"]
                            - b["atp_protein_pmol"] - b["atp_paths_pmol"] - b["atp_salvage_pmol"]
+                           - b["atp_processing_pmol"] - b["atp_tagging_pmol"]
                            + b["charge_added_pmol"] - q * live),
         oxygen_error_pmol=(b["oxygen_pmol"] - z["glucose_oxygen_pmol"] -
                            z["gln_oxygen_pmol"] - z["reserve_oxygen_pmol"]),
@@ -162,6 +163,7 @@ def measure(adapter, sample):
         active_constraints="|".join(res.limiting), incorporated_pmol=made, retired_pmol=retired,
         recycled_pmol=rec.sum(), unrecovered_pmol=retired-rec.sum(),
         pathway_ATP_fmol_h=res.fuel_draw, background_ATP_fmol_h=res.fixed_atp,
+        retirement_ATP_fmol_h=d.request.retirement_cost,
         translation_ATP_fmol_h=res.made.sum() * 4, total_ATP_supply_fmol_h=d.atp_made,
         rna_fmol_h=res.paths[R].sum(), dna_fmol_h=res.paths[D].sum(), pc_fmol_h=res.paths[PC],
         pc_free_and_membrane_fmol=x[y.pc], other_rna_fmol=x[y.other_rna],

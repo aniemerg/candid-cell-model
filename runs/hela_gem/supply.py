@@ -238,7 +238,8 @@ class Supply:
         # 2.5 O2/pyruvate share, without changing total respiratory credit.
         charge = self.charge @ b
         charge[PROTEIN] += 4 * req.aa.sum()
-        budget = max(0., d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt - d.basal_matrix)
+        budget = max(0., d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt
+                     - d.basal_matrix - req.retirement_cost)
         # Charge proline production to the matrix explicitly.
         cost = np.vstack((enzyme_cost, snat_row, self.imports @ b, self.carbon @ b,
                           charge, n.matrix_cost @ b, self.takes))

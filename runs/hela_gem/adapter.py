@@ -24,7 +24,7 @@ LEDGER = (
     "atp_protein_pmol", "atp_background_pmol", "atp_paths_pmol", "atp_salvage_pmol",
     "charge_added_pmol", "oxygen_pmol", "nadh_side_fmol", "removed_ribosomal_rna_pmol",
     "removed_message_rna_pmol", "retired_ribosomal_rna_pmol", "retired_message_rna_pmol",
-    "unassigned_glu_pmol",
+    "unassigned_glu_pmol", "atp_processing_pmol", "atp_tagging_pmol",
 )
 
 
@@ -73,7 +73,7 @@ class Allocation:
         phase, _, energy, _ = c.snapshot(x)
         rrna = a.structure.rrna * phase[2, a.structure.r]
         messages = b.messages.rates(phase[0], expr.growth, self.transcribe, self.decay)
-        message = a.message_fmol @ phase[0]
+        message = a.message_stock(x, phase[0])
         # Host growth is clamped only after protein production. Report
         # disposal of dead-cell material separately from intrinsic loss.
         charge = host._currency(energy)
@@ -85,7 +85,7 @@ class Allocation:
             expr.residues_s * (4 * H / F), r.fixed_atp, r.fuel_draw, 0.,
             charge * (expr.growth - hazard), d.oxygen_used, 0.,
             hazard * rrna, hazard * message, rrna * b.intrinsic[a.structure.r],
-            messages.degradation_h @ a.nt_per_message, d.glu_boundary,
+            messages.degradation_h @ a.nt_per_message, d.glu_boundary, req.processing, req.tagging,
         ))
         totals = per_cell * pop
         # This redox identity is per cell, with a separate dilution term.
@@ -131,7 +131,7 @@ class Window:
             f, residues_s=f.residues_s * r.scale,
             translation_atp_to_amp=f.translation_atp_to_amp * r.scale,
             translation_atp_to_adp=f.translation_atp_to_adp * r.scale,
-            other_cyt_atp_to_adp=(d.basal_cyt + n.cyt_cost @ r.paths) / H,
+            other_cyt_atp_to_adp=(d.basal_cyt + req.retirement_cost + n.cyt_cost @ r.paths) / H,
             matrix_atp_to_adp=(d.basal_matrix + n.matrix_cost @ r.paths) / H,
             pyruvate_biosynthesis=(alanine + other) / H,
         )
@@ -139,8 +139,14 @@ class Window:
         # respiratory channel displace 0.5/2.5 pyruvate per DHODH quinol.
         m = replace(m, channel=replace(m.channel, base=adjusted),
                     pyruvate_oxidation=m.pyruvate_oxidation - .2 * (a.solver.dhodh @ r.paths) / H)
-        return Allocation(a, args["state"], d, r, m, s, args["transcribe"] * r.transcription,
-                          r.growth, args["inputs"].decay)
+        # Optional QTRT transit interprets the input as desired cytosolic
+        # arrivals, then compensates for loss by growth dilution on entry.
+        # Ask instead for the arrivals funded by the paid gross entry.
+        transcribe = args["transcribe"] * r.transcription
+        if a.cell.transit_slice is not None:
+            transcribe[a.cell.transit_indices] *= (a.entry_factor(args["requested_growth"])
+                                                   / a.entry_factor(r.growth))
+        return Allocation(a, args["state"], d, r, m, s, transcribe, r.growth, args["inputs"].decay)
 
 
 def shared_cell(cells=50000., volume_ml=5 / 3):
@@ -165,7 +171,6 @@ class Adapter:
         self.initial = np.zeros(self.y.size)
         self.initial[:cell.size] = cell.start
         self.initial[self.y.pc] = self.structure.pc
-        self.initial[self.y.other_rna] = self.structure.other
         self.volume = cell.config.energy.cell_pl
         self.initial[self.y.free] = starting_pools(self.volume, policy.pool_source)
         self.target = self.free(self.initial)
@@ -174,6 +179,22 @@ class Adapter:
         self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
         self.nt_per_message = self.structure.nt_per_message
         self.message_fmol = self.nt_per_message * b.messages.copies
+        self.initial_message = self.message_stock(self.initial, cell.snapshot(self.initial)[0][0])
+        # Price mature-length equivalents on entry, including in-flight
+        # templates once. Their export is then an internal transfer.
+        self.structure.other -= self.initial_message - self.message_fmol.sum()
+        self.initial[self.y.other_rna] = self.structure.other
+
+    def message_stock(self, state, cytosolic):
+        nt = self.message_fmol @ cytosolic
+        stages = self.cell.transit_stocks(state)
+        if stages is not None:
+            nt += self.nt_per_message[self.cell.transit_indices] @ stages.sum(axis=1)
+        return nt
+
+    def entry_factor(self, growth):
+        transit = self.cell.config.qtrt_rna
+        return transit.flux(np.zeros(transit.shape), np.ones(transit.shape[0]), growth).recruited_copies_h
 
     def free(self, x):
         pools = np.empty(len(AA))
@@ -199,9 +220,12 @@ class Adapter:
         m, s = metabolism, supply
         f, ox = m.channel.base, m.amino_acid
         availability = f.residues_s / demand_s if demand_s > 0 else 0.
+        if cell.transit_slice is not None:
+            transcribe = transcribe.copy()
+            transcribe[cell.transit_indices] *= self.entry_factor(requested_growth)
         req = self.structure.requests(
             b, self.composition, phase[2], mt, speed, requested_growth, transcribe,
-            availability, x[a.other_rna], x[a.pc], p.recycling,
+            availability, x[a.other_rna], x[a.pc], p,
         )
         active, snat2 = self.enzymes.active(phase[2], inputs.activity)
         forms = cell.met.path.speciate(e, x[host.LOWER])

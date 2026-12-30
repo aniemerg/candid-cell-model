@@ -6,7 +6,7 @@ from math import isfinite
 
 import numpy as np
 
-from .network import BATH, DRY_PG, EXT, NAMES, NA, PC, R, D
+from .network import BATH, DRY_PG, NAMES, NA, PC, R, D
 from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
@@ -42,6 +42,11 @@ class Policy:
     # a single free pool. Neither measures a universal salvage fraction.
     # Use 0.8 as an illustrative transfer and vary it independently.
     recycling: float = 0.8
+    # Zhao et al., doi:10.1073/pnas.1521919112, Fig 1 and SI Table S1:
+    # >=2/3 long-lived loss was proteasome-mediated in tested mammalian
+    # systems. Borrow for HeLa cytosolic translation products. No change
+    # to the host's turnover rates or addition of independent proteolysis.
+    proteasome_fraction: float = 2 / 3
     lat_activity: float = 1.0
     carrier_activity: float = 1.0
     nucleotide_activity: float = 1.0
@@ -64,7 +69,7 @@ class Policy:
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if min(self.buffer_h, self.restore_h, self.dry_pg) <= 0 or max(
-            self.recycling, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
+            self.recycling, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
 
@@ -125,6 +130,8 @@ class Requests:
     aa: np.ndarray             # after existing ATP and Gln/Glu saturation
     retired: np.ndarray        # before recovery, never includes growth
     returned: np.ndarray
+    processing: float          # assigned proteasome ATP, fmol/cell/h
+    tagging: float             # E1 high-energy phosphate equivalents
     new_pg_h: float
     loss_pg_h: float
     stock_pg: float
@@ -135,6 +142,10 @@ class Requests:
     dna: float
     membrane: float
     repair: float
+
+    @property
+    def retirement_cost(self):
+        return self.processing + self.tagging
 
     @property
     def growth(self):
@@ -213,9 +224,18 @@ class Structure:
         self.pc = PC_PER_BIRTH * self.size
 
     def requests(self, b, composition, protein, mt, speed, growth, transcribe, availability,
-                 other_rna, membrane, recovery):
+                 other_rna, membrane, policy):
         raw = composition.request(speed, growth)
         lost = composition.degradation(protein, mt)
+        # Processing of the existing intrinsic loss only. Human 26S and
+        # cyclinB reporter, 2.6–3 aa/ATP (Fang et al., Fig 5A,
+        # doi:10.7554/eLife.71911). Transfer 2.8 to mixed substrates.
+        # Four ubiquitins per tagged chain assumed. E1 consumes ATP to
+        # AMP, two equivalents each (doi:10.1073/pnas.1905488116).
+        # Other proteolysis, trafficking and extraction stay in background.
+        tagged = np.maximum(protein, 0.) * b.intrinsic * b.chains * policy.proteasome_fraction / F
+        processing = tagged @ b.length / 2.8
+        tagging = 8. * tagged.sum()
         production = speed * b.reference_birth * availability
         birth = production @ b.mass + availability * (b.mt.intrinsic + growth) * b.mt_mass
         retired = (protein * b.intrinsic) @ b.mass + mt * b.mt.intrinsic * b.mt_mass
@@ -228,6 +248,7 @@ class Structure:
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
         repair = max(0., PC_LOSS_H * membrane + 0.5 * (self.pc - membrane))
-        return Requests(raw, raw * availability, lost, lost * recovery, birth, retired, stock,
+        return Requests(raw, raw * availability, lost, lost * policy.recycling,
+                        processing, tagging, birth, retired, stock,
                         msg, rrna, self.other * potential, extra, DNA_PER_BIRTH * potential,
                         self.pc * potential, repair)
