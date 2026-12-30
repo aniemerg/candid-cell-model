@@ -11,7 +11,7 @@ import math
 
 import numpy as np
 
-from runs.hela.cell import Cell, CellConfig, Condition, s
+from runs.hela.cell import Cell, CellConfig, Condition, s, en, met
 from runs.hela.context import Context
 from runs.hela.profile import load_profile
 from .measures import DATA, OUT, write, read, write_json, native, trajectory
@@ -47,6 +47,8 @@ BALANCES = (
     "translation_error_fmol",
     "ribosome_error",
     "protein_error_pg",
+    "glycogen_error_fmol",
+    "nadh_error_fmol",
 )
 METRICS = (
     "time_h",
@@ -77,6 +79,10 @@ METRICS = (
     "matrix_atp_fmol",
     "ATP_availability",
     "pyruvate_fmol",
+    "glycogen_pg",
+    "lactate_fmol",
+    "nadh_uM",
+    "nad_uM",
     "translation_atp_fmol",
     "salvage_atp_fmol",
 )
@@ -97,6 +103,10 @@ COMPARABLE = (
     "cytosol_Q5MP_pmol",
     "medium_Q_pmol",
     "pyruvate_fmol",
+    "glycogen_pg",
+    "lactate_fmol",
+    "nadh_uM",
+    "nad_uM",
 )
 
 
@@ -133,6 +143,14 @@ def perturbations(config):
         tuple(t for t in GRID if t <= 4.0),
     )
     yield "batch_glucose", control(q10, finite_glucose=True), fed, GRID
+    yield (
+        "batch_glucose_lactate",
+        control(q10, finite_glucose=True, finite_organic_acids=True),
+        fed,
+        GRID,
+    )
+    yield "GYS1_off", control(q10), Condition(activity=(("GYS1", 0.0),)), GRID
+    yield "growth_scale", control(replace(q10, c=Context(doubling_h=30.0))), fed, GRID
     for name, change in (
         ("glucose_withdrawn", dict(glucose_mM=0.0)),
         ("no_O2", dict(oxygen_mM=0.0)),
@@ -140,6 +158,12 @@ def perturbations(config):
         ("HK_off", dict(activity=(("HK1", 0.0), ("HK2", 0.0)))),
         ("LDHA_off", dict(activity=(("LDHA", 0.0),))),
         ("LDHA_half", dict(activity=(("LDHA", 0.5),))),
+        ("LDHB_off", dict(activity=(("LDHB", 0.0),))),
+        ("all_LDH_off", dict(activity=(("LDHA", 0.0), ("LDHB", 0.0)))),
+        ("MCT_off", dict(activity=(("SLC16A1", 0.0), ("SLC16A3", 0.0)))),
+        ("shuttle_off", dict(activity=(("MDH1", 0.0),))),
+        ("GAPDH_off", dict(activity=(("GAPDH", 0.0),))),
+        ("PYGL_off", dict(glucose_mM=0.0, activity=(("PYGL", 0.0),))),
         ("PFKP_off", dict(activity=(("PFKP", 0.0),))),
     ):
         yield name, control(q10), Condition(**change), acute
@@ -161,6 +185,7 @@ def budgets(name, rows):
             for k in (
                 "min_physical",
                 "min_energy_fmol",
+                "min_metabolites_fmol",
                 "min_protein_u",
                 "min_expression_scale",
                 "free_ribosomes",
@@ -201,6 +226,7 @@ def expose(config, folder, refine=True):
             "glucose_withdrawn",
             "Q250_qng1_null",
             "LDHA_off",
+            "all_LDH_off",
             "no_new_TGT",
         ):
             fine = cell.integrate(grid, condition, method="Radau", rtol=2e-9).rows()
@@ -315,8 +341,23 @@ def withdrawal(config, folder):
     observed = np.array([float(r["mito_atp_ratio"]) for r in observations])
     group = read(DATA / "adenylates/depaoli_fig2i.csv")[0]
     traces, scores = [], []
-    for name, fraction in (("uncoupled_HK", 0.0), ("local_HK", config.matrix_hk)):
-        cell = Cell(replace(config, matrix_hk=fraction))
+    scenarios = {
+        "previous": replace(config, metabolism=None, energy=en.EnergyParameters()),
+        "no_glycogen": replace(
+            config,
+            metabolism=replace(config.metabolism, fed_glycogen_pg=0.0, initial_glycogen_pg=0.0),
+        ),
+        "uncoupled_HK": replace(config, matrix_hk=0.0),
+        "local_HK": config,
+        "low_glycogen": replace(
+            config, metabolism=replace(config.metabolism, initial_glycogen_pg=0.17)
+        ),
+        "Xie_intermediates": replace(
+            config, metabolism=replace(config.metabolism, g6p_mM=0.34, fbp_mM=0.46)
+        ),
+    }
+    for name, scenario in scenarios.items():
+        cell = Cell(scenario)
         run = cell.integrate(t / 3600.0, Condition(glucose_mM=0.0))
         rows = run.rows()
         atp = np.array([r["matrix_sensor"] for r in rows])
@@ -350,6 +391,8 @@ def withdrawal(config, folder):
                     second=r["time_h"] * 3600.0,
                     glucose_mM=r["glucose_mM"],
                     measured_atp=observed[i] if i < len(t) else None,
+                    glycogen_pg=r.get("glycogen_pg"),
+                    nadh_uM=r.get("nadh_uM"),
                     predicted_atp=r["matrix_sensor"],
                     measured_glucose=observations[i]["cyt_glucose_ratio"] if i < len(t) else None,
                     predicted_glucose=r["glucose_sensor"],

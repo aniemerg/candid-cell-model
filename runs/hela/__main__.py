@@ -1,0 +1,287 @@
+"""Command-line experiments with the connected HeLa projection."""
+
+from argparse import ArgumentParser, ArgumentTypeError
+from dataclasses import asdict, replace
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from .cell import Cell, CellConfig, Condition, GENES, NAMES, POS, s
+from .profile import load_profile
+from calibration.hela.measures import write, write_json
+
+
+def positive(value):
+    try:
+        x = float(value)
+    except ValueError:
+        raise ArgumentTypeError("Expected a number") from None
+    if not math.isfinite(x) or x <= 0.0:
+        raise ArgumentTypeError("Expected a positive finite number")
+    return x
+
+
+def scale(value):
+    gene, sep, raw = value.partition("=")
+    try:
+        x = float(raw)
+    except ValueError:
+        raise ArgumentTypeError("Use GENE=FACTOR, for example QTRT1=0") from None
+    if not sep or not math.isfinite(x) or x < 0 or not gene:
+        raise ArgumentTypeError("Use a gene symbol and nonnegative factor")
+    return gene, x
+
+
+def arguments(argv):
+    p = ArgumentParser(
+        description="Run an average proliferating HeLa cell in a specified medium.",
+        epilog="These are projections under explicit assumptions. Measured q-dose starts are "
+        "used only for the pulse scenario. Run calibration.hela to score the model.",
+    )
+    p.add_argument(
+        "scenario",
+        nargs="?",
+        default="culture",
+        choices=("culture", "pulse", "salvage", "withdrawal"),
+        help="culture defaults to 10 nM q, pulse uses the measured Zhang start, "
+        "salvage supplies Q, withdrawal restores glucose after 530 s",
+    )
+    p.add_argument(
+        "--hours", type=positive, help="Duration in hours. For withdrawal includes restoration."
+    )
+    p.add_argument(
+        "--step", type=positive, help="Sample interval in hours. Solver steps remain adaptive."
+    )
+    p.add_argument("--q-nm", type=float, help="Extracellular free queuine at time zero, nM")
+    p.add_argument("--Q-nm", type=float, help="Extracellular queuosine nucleoside at time zero, nM")
+    p.add_argument("--genotype", choices=("WT", "QNG1_KO", "QTRT1_KO", "SLC35F2_KO"), default="WT")
+    p.add_argument("--cells", type=positive, default=250000.0, help="Starting cells per well")
+    p.add_argument("--volume-ml", type=positive, default=2.0, help="Extracellular volume in mL")
+    p.add_argument(
+        "--glucose-mm", type=float, default=10.0, help="Glucose, mM. Level on return in withdrawal"
+    )
+    p.add_argument("--oxygen-mm", type=float, default=0.2, help="Buffered oxygen, mM")
+    p.add_argument("--lactate-mm", type=float, default=0.0, help="Extracellular lactate, mM")
+    p.add_argument("--pyruvate-mm", type=float, default=0.0, help="Extracellular pyruvate, mM")
+    p.add_argument(
+        "--batch", action="store_true", help="Use finite glucose, lactate and pyruvate medium"
+    )
+    p.add_argument(
+        "--activity",
+        type=scale,
+        action="append",
+        default=[],
+        metavar="GENE=FACTOR",
+        help="Change catalytic capacity while retaining enzyme. Repeat for more targets.",
+    )
+    p.add_argument(
+        "--loading",
+        type=scale,
+        action="append",
+        default=[],
+        metavar="GENE=FACTOR",
+        help="Change initiation on one mRNA cohort, allowing runoff.",
+    )
+    p.add_argument(
+        "--transcription", type=scale, action="append", default=[], metavar="GENE=FACTOR"
+    )
+    p.add_argument("--initiation", type=float, default=1.0, help="Relative global initiation rate")
+    p.add_argument(
+        "--elongation", type=positive, help="Reference elongation speed, amino acids per second"
+    )
+    p.add_argument(
+        "--decoding", choices=("neutral", "historical", "sensitive", "eight", "empirical")
+    )
+    p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
+    p.add_argument(
+        "--protein-pg",
+        type=positive,
+        default=250.0,
+        help="Reference protein pg/cell at fixed volume",
+    )
+    p.add_argument(
+        "--cytosol-pl",
+        type=positive,
+        default=0.94,
+        help="Effective cytosol pL for molecular conversion",
+    )
+    p.add_argument("--q-export", type=float, help="Free-base return to the medium, per h")
+    p.add_argument(
+        "--output", type=Path, help="New or existing output directory for CSV and run metadata"
+    )
+    p.add_argument(
+        "--stocks", action="store_true", help="Also save mapped SC03 amounts at each time"
+    )
+    p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
+    a = p.parse_args(argv)
+    if a.list_targets:
+        print("Enzyme activity:", " ".join((*GENES, "kinase")))
+        print("Transcription and loading:", " ".join(NAMES))
+        return None
+    if a.stocks and not a.output:
+        p.error("--stocks requires --output")
+    if a.scenario == "withdrawal" and a.batch:
+        p.error("The flow-switch experiment requires perfusion. Omit --batch.")
+    if a.cytosol_pl > CellConfig().energy.cell_pl:
+        p.error("Cytosolic volume cannot exceed this preparation's whole-cell volume")
+    if a.scenario == "pulse" and ((a.q_nm is not None and a.q_nm not in (10.0, 1000.0)) or a.Q_nm):
+        p.error("Measured pulse starts are available only for q at 10 or 1000 nM, with no Q")
+    if a.step and (a.hours or 48.0) / a.step > 100000:
+        p.error("Use at most 100,000 sampling intervals or select a shorter duration.")
+    return a
+
+
+def setup(a):
+    pulse = a.scenario == "pulse"
+    duration = (
+        a.hours
+        or {"culture": 48.0, "pulse": 16.0, "salvage": 24.0, "withdrawal": 1130.0 / 3600.0}[
+            a.scenario
+        ]
+    )
+    q = a.q_nm if a.q_nm is not None else (0.0 if a.scenario in ("salvage", "withdrawal") else 10.0)
+    Q = a.Q_nm if a.Q_nm is not None else (250.0 if a.scenario == "salvage" else 0.0)
+    well = s.Exposure(
+        base_nm=q,
+        nucleoside_nm=Q,
+        genotype=a.genotype,
+        initial_cells=a.cells,
+        medium_ml=a.volume_ml,
+        c=s.Context(size_scale=a.protein_pg / 250.0, cytosol_pl=a.cytosol_pl),
+    )
+    cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
+    if pulse:
+        cfg = replace(cfg, start_fractions=load_profile().starts[int(q)], kinetics=s.Salvage())
+    if a.q_export is not None:
+        cfg = replace(cfg, kinetics=replace(cfg.kinetics, q_export_h=a.q_export))
+    if a.glycogen_pg is not None:
+        cfg = replace(cfg, metabolism=replace(cfg.metabolism, initial_glycogen_pg=a.glycogen_pg))
+    cfg = replace(
+        cfg,
+        translation=replace(
+            cfg.translation,
+            decoding=a.decoding or cfg.translation.decoding,
+            speed_aa_s=a.elongation or cfg.translation.speed_aa_s,
+        ),
+    )
+    cond = Condition(
+        glucose_mM=a.glucose_mm,
+        oxygen_mM=a.oxygen_mm,
+        lactate_mM=a.lactate_mm,
+        pyruvate_mM=a.pyruvate_mm,
+        activity=tuple(a.activity),
+        transcription=tuple(a.transcription),
+        initiation=a.initiation,
+        loading=tuple(a.loading),
+    )
+    if a.step:
+        times = np.arange(0.0, duration, a.step)
+    elif a.scenario == "withdrawal":
+        times = np.arange(0.0, duration, 5.0 / 3600.0)
+    else:
+        times = np.array(
+            [
+                0.0,
+                1.0 / 60.0,
+                0.25,
+                0.5,
+                1.0,
+                1.5,
+                2.0,
+                3.0,
+                4.0,
+                6.0,
+                8.0,
+                12.0,
+                16.0,
+                24.0,
+                36.0,
+                48.0,
+                72.0,
+            ]
+        )
+    return Cell(cfg), cond, np.r_[times[times < duration - 1.0e-12], duration]
+
+
+def simulate(a):
+    cell, cond, times = setup(a)
+    if a.scenario == "withdrawal":
+        event = 530.0 / 3600.0
+        before = replace(cond, glucose_mM=0.0)
+        tr = cell.integrate(
+            np.r_[times[times < event - 1.0e-12], event] if times[-1] > event else times, before
+        )
+        traces = [tr]
+        if times[-1] > event:
+            traces.append(tr.continue_with(times[times > event + 1.0e-12], cond))
+    else:
+        traces = [cell.integrate(times, cond)]
+    return traces
+
+
+def main(argv=None):
+    a = arguments(argv)
+    if not a:
+        return
+    try:
+        traces = simulate(a)
+    except (ValueError, ArithmeticError, RuntimeError) as err:
+        raise SystemExit(f"Scenario could not run. {err}") from err
+    cell = traces[0].cell
+    rows = [r for tr in traces for r in tr.rows()]
+    print(
+        "HeLa projection  |  " + a.scenario + "  |  " + a.genotype + "  |  conditional simulation"
+    )
+    print("  hours      cells   His-Q   Asn-Q   glycogen pg   ATP fmol*    M aa/s   growth /h")
+    for i in np.unique(np.linspace(0, len(rows) - 1, min(12, len(rows))).round().astype(int)):
+        r = rows[i]
+        print(
+            f"{r['time_h']:7.4f} {r['cells']:10.0f} {r['fraction_His']:7.3f} {r['fraction_Asn']:7.3f}"
+            f" {r['glycogen_pg']:13.3f} {r['cyt_atp_fmol'] + r['matrix_atp_fmol']:11.4g}"
+            f" {r['translation_aa_s'] / 1.0e6:9.3g} {r['growth_h']:11.5f}"
+        )
+    print(
+        "* ATP per cell in the modeled compartments. M aa/s is million residues per cell per second."
+    )
+    if a.output:
+        d = a.output
+        write(d / "trajectory.csv", rows)
+        write_json(
+            d / "scenario.json",
+            dict(
+                experiment=a.scenario,
+                parameters=asdict(cell.config),
+                intervals=[
+                    dict(
+                        until_h=float(tr.times[-1]),
+                        inputs=asdict(tr.inputs.condition),
+                        solver_evaluations=tr.evaluations,
+                    )
+                    for tr in traces
+                ],
+                solver="SciPy solve_ivp BDF, rtol 2e-7, atol 2e-10. Observation times in hours.",
+                amount_unit_amol=cell.context.cytosol_pl,
+                scope="Selected SC03 mechanisms, connected continuous populations. No death model. "
+                "A depleted trajectory is a stress scenario, not a viability forecast.",
+            ),
+        )
+        if a.stocks:
+            from cellmodel import U
+
+            write(
+                d / "stocks.csv",
+                (
+                    dict(
+                        time_h=t, **{k.key: float((v / U).value) for k, v in tr.amounts(i).items()}
+                    )
+                    for tr in traces
+                    for i, t in enumerate(tr.times)
+                ),
+            )
+        print("Saved", d.resolve())
+
+
+if __name__ == "__main__":
+    main()
