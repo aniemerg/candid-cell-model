@@ -1,0 +1,86 @@
+{
+  "target": "Tuorto 2018 HeLa Fig 4C, polysomal AUC fraction. SF minus SF+q.",
+  "primary": "fixed_start_rule",
+  "baseline": "neutral",
+  "scenarios": {
+    "fixed_start_rule": [
+      "sensitive",
+      1.0,
+      1.0,
+      1.0
+    ],
+    "neutral": [
+      "neutral",
+      1.0,
+      1.0,
+      1.0
+    ],
+    "old_HN": [
+      "historical",
+      1.0,
+      1.0,
+      1.0
+    ],
+    "eight": [
+      "eight",
+      1.0,
+      1.0,
+      1.0
+    ],
+    "SFq_codons": [
+      "empirical",
+      1.0,
+      1.0,
+      1.0
+    ],
+    "initiation_75pct": [
+      "sensitive",
+      0.75,
+      1.0,
+      1.0
+    ],
+    "initiation_50pct": [
+      "sensitive",
+      0.5,
+      1.0,
+      1.0
+    ],
+    "available_mRNA_75pct": [
+      "sensitive",
+      1.0,
+      0.75,
+      1.0
+    ],
+    "available_mRNA_50pct": [
+      "sensitive",
+      1.0,
+      0.5,
+      1.0
+    ],
+    "more_ribosomes": [
+      "sensitive",
+      1.0,
+      1.0,
+      1.2
+    ],
+    "fewer_ribosomes": [
+      "sensitive",
+      1.0,
+      1.0,
+      0.9
+    ]
+  },
+  "inputs": "Reference HeLa growth, 250 pg protein. Frozen Fig 3 HN speed response. Fixed initiation rule, saturating ATP. Calibrated to target replacement under SFq.",
+  "start": "Supplemented reference. Hold either SFq-like modification or zero for 45 days. Long duration approximates steady exposure, not the physical imaging clock.",
+  "limits": "SFq duration/dose borrowed from Fig 3. S and Sq have unknown q background. Initiation and accessible-template interventions are sensitivity only.",
+  "formula": "Count tagged ribosomes with >=1 additional particle on that message. Equal total AUC per 80S equivalent, equal weights for free subunit pairs.",
+  "exposure": "Figure 3 already informed the response. No Figure 4C numerical result used.",
+  "metric": "Absolute error on signed SF minus SFq and separate errors on fractions.",
+  "particles": 3328056.6154592605,
+  "input_hashes": {
+    "frozen/dwell/settings.json": "8ec63e0dbc3e5aa47324ae1e1773e90bf9c99aebf95df36090710548623a1a0a",
+    "data/codon_use/counts.csv.gz": "fd91e3cd55eb1142a6e491abc86b85aa1f7ad0783bd6c028a08a568b67bc778c",
+    "data/translation/hela_paired_mass_ribosomes.csv": "2e900a745b6d394f774db5157018e8662bca693d09fdbefee1c6eab19eca1562"
+  },
+  "forecast_sha256": "f2b03fcf4f667653b8112f96ab80f3e32dff7f952ef80f0643f8066b0099fe8d"
+}
