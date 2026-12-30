@@ -9,6 +9,15 @@ is the one in accessibility.Elongation. Processing and export are reductions
 of the U2AF recruitment and TREX/TAP routes (PMIDs 31025937 and 22893130).
 RNA release returns the export pair immediately, omitting carrier transport.
 
+Some loci use the time required to transcribe the final exon as a window
+for resolving a last intron. Assume a memoryless processing step during
+that time. The nominal processing rate sets the completion probability.
+Weight the fast exit by free U2 at release, approximating its availability
+throughout the window. These events neither reserve a second polymerase
+nor incur the subsequent processing wait. Early U2 occupancy and the
+end-maturation time of this fraction are unresolved. Add the finish and
+finish_spliced extents for polymerase returns on these transcripts.
+
 The reference delay uses transcript span from the hg38 RefSeq Select table,
 including introns. Assume one local T corresponds to ten minutes, and borrow
 a human Pol II velocity of 1.5 kb/min (PMID 24714810). The 1 and 2 kb/min
@@ -17,6 +26,8 @@ spliceosome identity, locus affinity or absolute initiation rate was measured
 here. Weights based on HPA RNA abundance describe a conditional drive at
 reference activity. They do not determine steady-state RNA or protein levels.
 """
+
+from math import expm1
 
 from cellmodel import (
     Component, Stock, T, U, cycle, flow, form, move, parameter,
@@ -32,7 +43,9 @@ def locus(gene, key, message, drive, settings, start):
     from runs.contributions.l04_u2af import free_u2
 
     (refseq, span, exons, mature_nt, velocity, stages, release_speed,
-     handling, processing_speed, export_mode, passage_speed) = settings
+     handling, processing_speed, export_mode, passage_speed, *window) = settings
+    terminal = window[0] if window else 0
+    probability = -expm1(-processing_speed * terminal / (velocity * 10_000))
     waiting_rate = (velocity * 10_000 * stages / span) / T
     occupied = handling == "occupied"
     spliced = exons > 1
@@ -91,8 +104,20 @@ def locus(gene, key, message, drive, settings, start):
             proceed = flow(source=first, target=finishing, rate=advance * first)
         else:
             release = flow(source=paused, target=finishing, rate=_release)
+        if terminal and spliced:
+            opportunity = parameter(probability, within=(0, 1))
+            _early = opportunity * u2 / (u2 + reference)
+            _pending = advance * finishing * (1 - _early)
+            exits = share(finishing, capacity=advance * finishing, grant=proportional)
+            finish_spliced = cycle(
+                rate=advance * finishing * _early,
+                per_cycle=[move(1, finishing, core), form(1, mature)],
+                publish_extent=True,
+            )
+        else:
+            _pending = advance * finishing
         finish = cycle(
-            rate=advance * finishing,
+            rate=_pending,
             per_cycle=[move(1, finishing, core), form(1, precursor)],
             publish_extent=True,
         )
