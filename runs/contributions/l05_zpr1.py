@@ -77,3 +77,9 @@ if "EEF1A1" in carrier_supply.PULSES:
     )
     parts = (*parts, *expression_birth_eef1a1.parts)
     start.update(expression_birth_eef1a1.start)
+
+
+from runs import zpr1_exchange
+
+if zpr1_exchange.HYDROLYSIS:
+    reaction, parts = zpr1_exchange.replacing(reaction, parts, start)
