@@ -1,0 +1,13 @@
+source,condition,compartment,analyte,mean,sd,n,unit,kind
+zhao2015,purine_rich,whole_cell,ATP,2.33,0.44,12,nmol_per_million_cells,reported_mean_sd
+zhao2015,purine_rich,whole_cell,ADP,1.19,0.19,12,nmol_per_million_cells,reported_mean_sd
+zhao2015,purine_rich,whole_cell,AMP,0.17,0.03,12,nmol_per_million_cells,reported_mean_sd
+zhao2015,purine_depleted,whole_cell,ATP,2.74,0.87,12,nmol_per_million_cells,reported_mean_sd
+zhao2015,purine_depleted,whole_cell,ADP,1.4,0.43,12,nmol_per_million_cells,reported_mean_sd
+zhao2015,purine_depleted,whole_cell,AMP,0.23,0.07,12,nmol_per_million_cells,reported_mean_sd
+arai2025,basal,cytoplasm,ATP,4.6,1.1,,mM,sensor_calibrated_mean_sd
+arai2025,basal,mitochondria,ATP,1.9,0.4,,mM,sensor_calibrated_mean_sd
+xu2022,vehicle,whole_cell,ATP,11.83752269,2.31402608,4,mM,source_replicates_mean_sd
+xu2022,vehicle,whole_cell,ADP,127.80116265,42.97106539,4,uM,source_replicates_mean_sd
+xu2022,MTX_2uM_8h,whole_cell,ATP,4.29743625,1.80457257,4,mM,source_replicates_mean_sd
+xu2022,MTX_2uM_8h,whole_cell,ADP,55.3188475,32.99019995,4,uM,source_replicates_mean_sd
