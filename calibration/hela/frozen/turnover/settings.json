@@ -1,0 +1,32 @@
+{
+  "prior": {
+    "typical": 0.018123002000000003,
+    "lower": 0.0023600000000000006,
+    "upper": 0.20281188172727185,
+    "weight": 0.5,
+    "n": 2997,
+    "low_sensitivity": 0.0052193791446187125,
+    "high_sensitivity": 0.08862642698507171
+  },
+  "growth_h_inv": 0.028096764513982377,
+  "doubling_h": 24.67,
+  "growth_source": "Boisvert 2012 measured 24.67 h, borrowed across HeLa studies",
+  "sixplex_comparison": "Forecast T50 = ln(2)/(intrinsic + growth); growth borrowed",
+  "mito_comparison": "Intrinsic rates; MitoCoP mitochondrial fraction, 20.09 h doubling",
+  "shrinkage": "50% log blend with median after 2.5/97.5 percentiles, assumed",
+  "unknown": "Median fallback. Sensitivity replaces unknown rates with 10th/90th percentiles",
+  "translation": "4 ATP equivalents per residue, approximate; excludes other costs",
+  "unassigned": "25 pg assumed, 110 Da per residue; 250 pg total",
+  "coverage": {
+    "chains": 10473,
+    "measured_chains": 2923,
+    "measured_mass_pg": 89.34467292726211,
+    "assigned_mass_pg": 225.00000000248926,
+    "sc03_mapped_mass_pg": 27.489496433820168,
+    "measured_sc03_chains": 333
+  },
+  "sha256_source": "cc7bbc56c1284dddf911968b29e122ebafa353c3d2a1f93b27c6ab29e042ffb2",
+  "sha256_abundance": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8",
+  "sha256_rates": "1be8a463528ec5cb933f3e2903b114b42e7f481f466dd8a566fc3f3ec6b0f969",
+  "sha256_maintenance": "734da5ec1965635b572e640483a31838583fed1a7efd6aea2802e723d246a0c3"
+}
