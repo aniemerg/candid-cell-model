@@ -9,6 +9,7 @@ from .files import write_csv, write_json
 from .genome_input import BUFFER, CARBON, DIGEST, LOADS
 from .genome_source import source
 from .network import CHARGING, PC, TASKS, J
+from .support import inactive
 from .units import AA
 
 THRESHOLD = 1.0e-6  # pmol/well, about 602,000 reaction events in the well
@@ -162,6 +163,8 @@ def whole_report(out, adapter, arms):
     ledgers = {}
     catalysts = []
     balances = []
+    products = set()
+    actual = []
     chemistry = release_chemistry()
     for name, parts in arms.items():
         last = parts[-1].end
@@ -192,6 +195,8 @@ def whole_report(out, adapter, arms):
             )
         paths = last.state[adapter.y.paths]
         net = e.incidence @ directional
+        products.update(last.products)
+        actual.append(net.copy())
         gross = e.gross @ directional
         contribution = gross.copy()
         balance, checks = full_balance(g, name, net, last, paths)
@@ -215,6 +220,8 @@ def whole_report(out, adapter, arms):
                 for i, task in enumerate(LOADS)
             },
         )
+
+    groups, forward, reverse, support = inactive(g, products, tracked, union, actual)
 
     def catalogue():
         for j, rid in enumerate(s.ids):
@@ -244,6 +251,9 @@ def whole_report(out, adapter, arms):
                 ),
                 kinetic_panel=bool(tracked[j]),
                 open_direction_before_stocks=bool(admitted[j]),
+                use_group=groups[j],
+                full_forward_support=forward[j],
+                full_reverse_support=reverse[j],
             )
             for name, (net, gross, extra) in ledgers.items():
                 row[name + "_net_pmol"] = net[j]
@@ -274,6 +284,7 @@ def whole_report(out, adapter, arms):
             open_or_kinetic_before_stocks=int(np.count_nonzero(admitted | tracked)),
             threshold_gross_pmol=THRESHOLD,
             by_arm=counts,
+            support=support,
             union_active=int(union.sum()),
             union_active_outside_kinetic_panel=int((union & ~tracked).sum()),
             interpretation="Open refers only to a permitted direction before medium, enzyme and mass constraints. Active means cumulative gross throughput above the reporting threshold, counted once per original reaction. Includes all history before a restart.",
