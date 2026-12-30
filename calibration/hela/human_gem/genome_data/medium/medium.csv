@@ -1,0 +1,32 @@
+name,met_id,exchange_id,dmem_mM,f12_mM,role,notes
+H2O,MAM02040e,MAR09047,,,buffer,Solvent boundary. Bulk water is implicit in the liquid recipe.
+H+,MAM02039e,MAR09079,,,buffer,pH/buffering boundary. A pH value alone gives no finite proton capacity.
+CO2,MAM01596e,MAR09058,,,buffer,Dissolved gas depends on gas composition and equilibration. Distinct from added bicarbonate.
+HCO3-,MAM02046e,MAR09078,44.044158,29.021529,buffer,Nominal sodium bicarbonate addition. Stock overlaps CO2 if both represent the same carbon pool.
+Na+,MAM02519e,MAR09077,156.29462,151.20535,salt,Sum of listed salts including Na-pyruvate and disodium tyrosine. Phenol red sodium form inferred from formula mass.
+K+,MAM02200e,MAR09081,5.3654329,4.182355,salt,Potassium chloride.
+Ca2+,MAM01413e,MAR09082,1.8104556,1.0553025,salt,Calcium chloride plus one Ca per calcium pantothenate formula unit.
+Mg2+,MAM02482e,MAR13072,0.81144177,0.706568,salt,Magnesium sulfate in both media plus magnesium chloride in F12.
+chloride,MAM01442e,MAR09150,120.35088,128.38963,salt,Sum of listed chloride salts including amino acid and vitamin counterions.
+Pi,MAM02751e,MAR09072,0.90584305,0.95320682,salt,Total added orthophosphate equivalents. GEM Pi is HPO4(2-). Actual protonation depends on pH.
+sulfate,MAM02946e,MAR09074,0.81144177,0.40876998,salt,"Sulfate from magnesium plus the F12 ferrous, cupric and zinc salts."
+Fe3+,MAM01822e,MAR09096,0.00024752475,0.00012376238,trace_metal,One Fe per ferric nitrate formula unit. Nominal ferric iron before speciation.
+Fe2+,MAM01821e,MAR09076,,0.001499946,trace_metal,Ferrous sulfate in F12. Nominal ferrous iron before oxidation or complexation.
+Cu2+,MAM01624e,MAR13073,,5.2066645e-06,trace_metal,Cupric sulfate in F12. Nominal total copper.
+zinc,MAM03157e,MAR09080,,0.0015023997,trace_metal,Zinc sulfate in F12. Modeled species is Zn2+.
+thiamin,MAM02982e,MAR09159,0.011859934,0.0064340143,vitamin,One free thiamin cation per chloride hydrochloride formula unit.
+riboflavin,MAM02842e,MAR09143,0.0010628122,0.00058188968,vitamin,Vitamin B2.
+nicotinamide,MAM02583e,MAR09378,0.032753327,0.01654043,vitamin,Niacinamide (vitamin B3).
+pantothenate,MAM02680e,MAR09145,0.01678803,0.0094012969,vitamin,Vitamin B5. Two D-pantothenate anions per calcium pantothenate formula unit.
+pyridoxine,MAM02817e,MAR09144,0.019451469,0.0098764832,vitamin,Vitamin B6. One pyridoxine per pyridoxine hydrochloride at 205.64 g/mol.
+biotin,MAM01401e,MAR09109,,1.4326061e-05,vitamin,Vitamin B7 listed for F12.
+folate,MAM01830e,MAR09146,0.0090620752,0.0060036248,vitamin,Vitamin B9. Folic acid mapped to its model conjugate base.
+inositol,MAM02171e,MAR09361,0.039965363,0.069939386,nutrient,i-Inositol in manufacturer sheet mapped to GEM inositol (myo-inositol).
+hypoxanthine,MAM02159e,MAR09358,,0.01511778,nutrient,F12 purine salvage substrate. One hypoxanthine equivalent per sodium salt.
+thymidine,MAM02996e,MAR09423,,0.0015068323,nutrient,F12 nucleoside salvage substrate.
+linoleate,MAM02387e,MAR09035,,0.00014975932,nutrient,F12 linoleic acid formulated amount. Free versus bound fraction unknown.
+lipoic acid,MAM02394e,MAR09167,,0.00050889352,nutrient,F12 lipoic acid mapped to the model anion.
+putrescine,MAM02812e,MAR11426,,0.00050288694,nutrient,F12 polyamine. One putrescine dication per dihydrochloride formula unit.
+nitrate,,,0.00074257426,0.00037128713,unmapped,Three nitrate equivalents per ferric nitrate. GEM nitrite and peroxynitrite are different molecules.
+phenol red,,,0.039855458,0.021521947,unmapped,Indicator. Sodium form inferred from supplier formula mass. No matching GEM exchange.
+vitamin B12,,,,0.00050170802,unmapped,Cyanocobalamin inferred from formula mass. No exact match for this cobalamin form.
