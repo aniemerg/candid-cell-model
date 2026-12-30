@@ -17,7 +17,8 @@ from .residues import AA
 
 def fingerprint(a):
     packed = (tuple(a.cell.program.names), a.cell.size, EXTRA, AA, NAMES, BATH, LEDGER,
-              a.net.meta["revision"], asdict(a.cell.config))
+              a.net.meta["revision"], asdict(a.cell.config), a.message_fmol.tolist(),
+              a.structure.rrna_bases.tolist(), a.composition.mt.tolist())
     return sha256(json.dumps(packed, sort_keys=True).encode()).hexdigest()
 
 

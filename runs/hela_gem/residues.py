@@ -42,6 +42,12 @@ def members():
         r["accession"]: np.array([int(r[a]) for a in AA])
         for r in _read(DATA / "residues/residue_counts.csv")
     }
+    # Separate versioned reviewed human UniProt source for the 12
+    # represented mitochondrial-genome products. No extra translation.
+    counts.update({
+        r["accession"]: np.array([int(r[a]) for a in AA])
+        for r in _read(DATA / "structural_data/mitochondrial_counts.csv") if r["A"]
+    })
     result = []
     for r in _read(INPUTS / "turnover/maintenance.csv.gz"):
         a, gene = r["accession"], r["gene"]
@@ -77,7 +83,7 @@ def fractions():
         if m.counts is not None:
             known.setdefault(name, np.zeros((2, len(AA))))[:] += np.outer(weights, m.counts)
         events[name] = events.get(name, 0.0) + m.copies
-    counts = sum(known.values())
+    counts = sum(v for k, v in known.items() if k != MITO)
     prior = counts / counts.sum(axis=1, keepdims=True)
     ratios = {"unassigned": prior}
     coverage = {}
@@ -100,8 +106,8 @@ class Composition:
                 raise ValueError(f"Host cohort differs for {n}")
         self.new = np.stack([ratios[n][0] for n in program.names])
         self.lost = np.stack([ratios[n][1] for n in program.names])
-        # No mitochondrial mapping in the selected MANE panel. Borrow the
-        # matched cytosolic mixes, while retaining the host's own MT rates.
+        # MT translation and loss stay in their own host group. Use the
+        # matched mitochondrial compositions and their own turnover weights.
         self.mt = ratios[MITO]
         self.budget = program.length * program.budget_h / MOLECULES_PER_FMOL
         self.turnover = program.length * program.chains * program.intrinsic / MOLECULES_PER_FMOL
@@ -118,3 +124,46 @@ class Composition:
         return (np.maximum(protein, 0) * self.turnover) @ self.lost + (
             max(0.0, mito) * self.mt_count * self.mt_loss
         ) * self.mt[1]
+
+
+BASES = "ACGU"
+
+
+@lru_cache(maxsize=1)
+def rna_counts():
+    """Mature message and rRNA composition in A,C,G,U order, bases/molecule.
+
+    The representative transcripts include UTRs. Bulk message weighting
+    follows the existing template allocation proportional to chain births.
+    RNA processing loss, poly(A), cap and base modifications stay outside.
+    """
+    mapped = {
+        r["accession"]: np.array([int(r[k]) for k in BASES], dtype=float)
+        for r in _read(DATA / "residues/transcript_counts.csv")
+    }
+    mean = np.zeros(4)
+    utr, weight = 0., 0.
+    for m in members():
+        if m.accession in mapped:
+            nt = mapped[m.accession]
+            w = m.copies * (BASE_GROWTH + m.loss_h)
+            mean += nt * w
+            utr += (nt.sum() - 3 * (m.length + 1)) * w
+            weight += w
+    # No retrieved UTR for an unmatched protein. Use its own ORF length
+    # plus the matched mean flanks, and a matched base mixture.
+    mean /= mean.sum()
+    utr /= weight
+    grouped, scale = {}, {}
+    for m in members():
+        if m.cohort == MITO:
+            continue
+        nt = mapped.get(m.accession, mean * (3 * (m.length + 1) + utr))
+        w = m.copies * (BASE_GROWTH + m.loss_h)
+        grouped.setdefault(m.cohort, np.zeros(4))[:] += nt * w
+        scale[m.cohort] = scale.get(m.cohort, 0.) + w
+    messages = {k: v / scale[k] for k, v in grouped.items()}
+    messages["unassigned"] = mean * (3 * (472 + 1) + utr)
+    rrna = np.sum([[int(row[k]) for k in BASES]
+                   for row in _read(DATA / "structural_data/rrna_counts.csv")], axis=0)
+    return messages, rrna

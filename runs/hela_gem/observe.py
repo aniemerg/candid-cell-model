@@ -6,7 +6,7 @@ import numpy as np
 from runs.hela import cell as host
 
 from .adapter import LEDGER, H
-from .material import DNA_PER_BIRTH, POOLS, MRNA_NT, RRNA_NT
+from .material import DNA_PER_BIRTH
 from .network import BATH, EXT, J, NAMES, R, D, PC
 from .residues import AA, Q, E, L, MOLECULES_PER_FMOL as F
 from .supply import ASP
@@ -48,6 +48,8 @@ def boundary_example(adapter, sample):
     inputs["active"] = mapping(a.enzymes.names, d.active)
     for key in ("raw_aa", "aa", "retired", "returned"):
         inputs["request"][key] = mapping(AA, inputs["request"][key])
+    for name in ("message", "ribosomal"):
+        inputs["request"][name] = mapping("ACGU", inputs["request"][name])
     return dict(
         units=dict(time="h", amount="fmol/living cell", rate="fmol/living cell/h",
                    volume="mL", whole_pl="pL", medium="mM", active="competent sites/living cell",
@@ -114,8 +116,9 @@ def measure(adapter, sample):
     births = z.get("births_per_seed", z["population"] - 1.) * seed
     r0 = a.structure.rrna
     m0 = a.message_fmol.sum()
-    mrna = z["mRNA_copies"] * MRNA_NT / F
-    rrna = z["ribosomes"] * RRNA_NT / F
+    phase = c.snapshot(x)[0]
+    mrna = a.message_fmol @ phase[0]
+    rrna = a.structure.rrna * phase[2, a.structure.r]
     checks.update(
         residue_error_pmol=float(np.max(np.abs(aa_error))),
         incorporation_error_pmol=made - b["host_aa_pmol"],

@@ -8,7 +8,7 @@ from runs.hela import cell as host, fuel, metabolism, shared
 from runs.hela.salvage import Exposure
 
 from .enzymes import Enzymes
-from .material import (Boundary, Structure, Policy, EXTRA, POOLS, PC_LOSS_H, MRNA_NT,
+from .material import (Boundary, Structure, Policy, EXTRA, POOLS, PC_LOSS_H,
                        RNA_LOSS_H, starting_pools)
 from .network import BATH, NAMES, J, R, D, PC, network
 from .residues import AA, Composition, MOLECULES_PER_FMOL as F, Q, E
@@ -79,7 +79,7 @@ class Allocation:
         charge = host._currency(energy)
         per_cell = np.array((
             RNA_LOSS_H * other, PC_LOSS_H * pc, hazard * pc, hazard * other,
-            req.message * r.transcription, req.ribosomal * r.scale, extra_rna,
+            req.message.sum() * r.transcription, req.ribosomal.sum() * r.scale, extra_rna,
             a.structure.pc * expr.growth, repair,
             expr.residues_s * H / F, req.raw_aa.sum(), d.atp_made,
             expr.residues_s * (4 * H / F), r.fixed_atp, r.fuel_draw, 0.,
@@ -172,7 +172,7 @@ class Adapter:
         self.upstream = 2 * self.net.g6p + self.net.dhap + self.net.pg3
         self.nadh_index = LEDGER.index("nadh_side_fmol")
         self.kinase_index = self.y.ledger.start + LEDGER.index("atp_salvage_pmol")
-        self.nt_per_message = np.full(len(b.names), MRNA_NT / F)
+        self.nt_per_message = self.structure.nt_per_message
         self.message_fmol = self.nt_per_message * b.messages.copies
 
     def free(self, x):

@@ -7,18 +7,17 @@ from math import isfinite
 import numpy as np
 
 from .network import BATH, DRY_PG, EXT, NAMES, NA, PC, R, D
-from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F
+from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
 # Ambion HeLa table linked in network.py. The mass anchors come from
 # different preparations than the host, not an imposed biomass equation.
 RNA_TOTAL = 30.0 / 0.330
 DNA_PER_BIRTH = 15.0 / 0.310
-# Approximate mature mammalian ribosome, ~1.9 kb 18S, 5 kb 28S, 0.16 kb
-# 5.8S and 0.12 kb 5S. No claim that each new r-protein yields a ribosome.
-# Use the host's existing equivalent-particle owner. Pre-rRNA waste is open.
-RRNA_NT = 7200.0
-MRNA_NT = 2000.0  # middle length scenario, calibration/hela/data/messages
+# GRCh38 human nuclear GC 40.9%, Piovesan et al., PMID 30813969.
+# Use complement symmetry. This transfers the base mixture, not ploidy,
+# of a normal reference to the modeled HeLa DNA requirement.
+DNA_MIX = np.array([.2955, .2045, .2045, .2955])  # A,C,G,T
 # ER and Golgi area from two HeLa cells, as summarized at
 # https://pmc.ncbi.nlm.nih.gov/articles/PMC10418177/ (Size and architecture).
 # 0.6 nm^2/lipid, two leaflets, 50% PC (assumed), 1.45x for other
@@ -38,6 +37,10 @@ NX = NA + len(CLIENTS)
 @dataclass(frozen=True)
 class Policy:
     """All capacities and feedback time scales here are scenarios."""
+    # Righetti et al., doi:10.1016/S0021-9258(18)61865-4, HeLa:
+    # inferred Leu reuse 81% by ferritin labeling vs ~40% assuming
+    # a single free pool. Neither measures a universal salvage fraction.
+    # Use 0.8 as an illustrative transfer and vary it independently.
     recycling: float = 0.8
     lat_activity: float = 1.0
     carrier_activity: float = 1.0
@@ -125,8 +128,8 @@ class Requests:
     new_pg_h: float
     loss_pg_h: float
     stock_pg: float
-    message: float
-    ribosomal: float
+    message: np.ndarray
+    ribosomal: np.ndarray
     other_growth: float
     other_renewal: float
     dna: float
@@ -139,14 +142,14 @@ class Requests:
 
     def conversion(self):
         # Each non-protein process is one stoichiometrically tied job.
-        # Equal frequency of each nucleotide is assumed for RNA and DNA.
+        # Only the residual noncoding RNA pool uses an equal-base prior.
         b = np.zeros((len(NAMES), NX))
         b[:NA, :NA] = np.eye(NA)
-        b[R, PROTEIN] = self.ribosomal / 4
-        b[R, MESSAGE] = self.message / 4
+        b[R, PROTEIN] = self.ribosomal
+        b[R, MESSAGE] = self.message
         b[R, BIRTH] = self.other_growth / 4
         b[R, MAINTENANCE] = self.other_renewal / 4
-        b[D, BIRTH] = self.dna / 4
+        b[D, BIRTH] = self.dna * DNA_MIX
         b[PC, BIRTH] = self.membrane
         b[PC, MAINTENANCE] = self.repair
         return b
@@ -198,9 +201,13 @@ class Boundary:
 class Structure:
     def __init__(self, program):
         self.r = program.names.index("ribosomal_proteins")
-        self.rrna = program.particles * RRNA_NT / F
+        messages, rrna = rna_counts()
+        self.mrna_bases = np.array([messages[k] for k in program.names]) / F
+        self.nt_per_message = self.mrna_bases.sum(axis=1)
+        self.rrna_bases = program.particles * rrna / F
+        self.rrna = self.rrna_bases.sum()
         self.size = program.c.size_scale
-        self.other = (RNA_TOTAL * self.size - self.rrna - program.messages.copies.sum() * MRNA_NT / F)
+        self.other = RNA_TOTAL * self.size - self.rrna - program.messages.copies @ self.nt_per_message
         if self.other < 0:
             raise ValueError("Reference RNA mass insufficient for the selected ribosomes")
         self.pc = PC_PER_BIRTH * self.size
@@ -215,8 +222,8 @@ class Structure:
         stock = protein @ b.mass + mt * b.mt_mass
         potential = max(0., (birth - retired) / stock)
         # Use actual upstream message recruitment, even when export is delayed.
-        msg = (b.messages.birth_h @ transcribe) * MRNA_NT / F
-        rrna = self.rrna * production[self.r]
+        msg = (b.messages.birth_h * transcribe) @ self.mrna_bases
+        rrna = self.rrna_bases * production[self.r]
         # Renewal is independent of population expansion. An unmet repair
         # leaves a deficit in the same cell, with a 2 h restoration time.
         extra = max(0., RNA_LOSS_H * other_rna + 0.5 * (self.other - other_rna))
