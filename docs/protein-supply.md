@@ -17,6 +17,8 @@ For the donor-limited case, the sum of the two `third` extents counts terminal a
 
 The initial amount of mature message is a separate choice. It can support immediate translation before the first new transcript arrives. A common ten minutes per T converts the borrowed speeds and half-lives in these modules. It does not calibrate the rest of the cell.
 
+For EZH1 the selected 44,766 nt span implies a mean elongation wait of 29.84 minutes at the illustrative 1.5 kb/min. Only 4,633 nt remain in the mature transcript. The separate cytosolic inactivation term uses a 5.56 h half-life borrowed from endothelial cells. These numbers describe different steps. For other loci with a nonzero terminal window, some RNA can finish splicing before polymerase release, subject to available U2. That fraction skips the remaining processing wait.
+
 ## GMPS connects expression to the purine pools
 
 Start in [l10_gmps.py](../runs/contributions/l10_gmps.py). The `expression_birth` object delivers **unassembled GMPS chains**. A completed chain frees a ribosome. It cannot aminate XMP yet.
