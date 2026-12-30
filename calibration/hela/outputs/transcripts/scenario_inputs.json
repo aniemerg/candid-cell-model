@@ -1,0 +1,8 @@
+{
+  "growth_h_inv": 0.028096764513982377,
+  "elongation_aa_s": 6.0,
+  "illustrative_ribosome_spacing_aa": 10.0,
+  "sha256_maintenance": "734da5ec1965635b572e640483a31838583fed1a7efd6aea2802e723d246a0c3",
+  "sha256_abundance": "6488cacff642675abf88303a2d85ae4fbd365ae7423065f72c1685cd32774dc8",
+  "interpretation": "Required mean translating ribosomes = protein chains/s \u00d7 aa / (aa/s). Per-active-template load permits multiple ribosomes. Packing uses an illustrative 10 aa spacing and is not an observed occupancy. No protein flux is added."
+}

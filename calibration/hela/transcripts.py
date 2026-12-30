@@ -20,6 +20,7 @@ from .measures import DATA, FROZEN, OUT, digest, fold, read, write, write_json
 DEST = FROZEN / "transcripts"
 OUTDIR = OUT / "transcripts"
 SOURCE = DATA / "mrna"
+PACKING_SPACING_AA = 10.0  # Illustrative ~30-nt ribosome footprint spacing
 TARGETS = ("LDHA", "SLC2A1", "QTRT1", "QTRT2", "QNG1", "SLC35F2",
            "QTMAN", "QTGAL", "PFKP", "HK2", "ACTB", "ALDH2")
 
@@ -115,7 +116,8 @@ def scenarios():
                                          growth_replacement_h=None, transcription_replacement_h=None,
                                          accession=None, protein_synthesis_h=None, aa=None,
                                          chains_per_active_template_s=None, required_ribosomes=None,
-                                         ribosomes_per_active_template=None))
+                                         ribosomes_per_active_template=None,
+                                         packing_fraction=None, minimum_active_fraction=None))
                         continue
                     p = ps[0] if len(ps) == 1 and ps[0]["accession"] in lengths else None
                     synthesis = float(p["synthesis_chains_h"]) if p else None
@@ -131,13 +133,19 @@ def scenarios():
                                      accession=p["accession"] if p else None, protein_synthesis_h=synthesis, aa=aa,
                                      chains_per_active_template_s=load.get("chains_per_active_template_s"),
                                      required_ribosomes=load.get("required_ribosomes"),
-                                     ribosomes_per_active_template=load.get("ribosomes_per_active_template")))
+                                     ribosomes_per_active_template=load.get("ribosomes_per_active_template"),
+                                     packing_fraction=(load["ribosomes_per_active_template"] / (aa / PACKING_SPACING_AA)
+                                         if p and aa > 0 and stock["active_templates"] > 0 else None),
+                                     minimum_active_fraction=(load["required_ribosomes"] / (stock["total_templates"] * aa / PACKING_SPACING_AA)
+                                         if p and aa > 0 and stock["total_templates"] > 0 else None)))
     write(OUTDIR / "target_scenarios.csv", rows)
     write_json(OUTDIR / "scenario_inputs.json", dict(
         growth_h_inv=GROWTH_H_INV, elongation_aa_s=ELONGATION_AA_S,
+        illustrative_ribosome_spacing_aa=PACKING_SPACING_AA,
         sha256_maintenance=digest(maintenance_path), sha256_abundance=digest(abundance_path),
         interpretation="Required mean translating ribosomes = protein chains/s × aa / (aa/s). "
-                       "Per-active-template load permits multiple ribosomes. No protein flux is added."))
+                       "Per-active-template load permits multiple ribosomes. Packing uses an "
+                       "illustrative 10 aa spacing and is not an observed occupancy. No protein flux is added."))
     return rows
 
 

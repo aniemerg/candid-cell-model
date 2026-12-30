@@ -1,0 +1,25 @@
+{
+  "status_counts": {
+    "matched": 13375,
+    "zero_in_both": 2216
+  },
+  "source_forecasts": 15591,
+  "encode_gene_rows": 58780,
+  "shared_predicted_tpm_sum": 971248.1838576951,
+  "shared_observed_tpm_sum": 766372.335,
+  "replicate_agreement_positive": {
+    "n": 12637,
+    "median_log2_bias": -0.07377900901020498,
+    "median_abs_log2": 0.5290431930467211,
+    "median_fold": 1.4429718875502011,
+    "p90_abs_log2": 1.4151257847553955,
+    "within_2x": 0.7855503679670808,
+    "within_4x": 0.9639154862704756,
+    "centered_median_abs_log2": 0.5314419685552154,
+    "centered_within_2x": 0.7846799082060616,
+    "spearman": 0.9640648577101399
+  },
+  "sha256_observations": "6be2470912ffafb9604df6c900f369e38bac241faf0999c7b326c38583a896a5",
+  "sha256_frozen_stocks": "8cfea42e79cf0a08c7d65ba5f4f6d7e86762694105a90ae92f41bedee7e4a935",
+  "note": "TPM from independent HeLa-S3, mean of biological replicates. Zeros and missing IDs are counted separately. Shared-support normalization uses all matched genes including observed zeros. No parameter is fitted to the held-out data."
+}
