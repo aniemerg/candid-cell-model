@@ -96,3 +96,64 @@ sensitivities. All forecasts precede viewing Fig. 3B values. The normal
 calibration command writes the main forecasts, while `--finite-volume`
 and `--two-state` write only their respective sensitivity files. Preserve
 these files before scoring the reserved panel.
+
+## Released Fig. 3B
+
+The original frozen files remain unchanged. The release script reads the
+digitized lactate data and scores every matched row without fitting. See
+`../../data/energy/mulukutla_lactate_notes.md` for axis calibration,
+marker uncertainty and the apparent carbon-balance discrepancy.
+
+The primary shared Michaelis RMSE is 0.128 mmol per billion cells per
+hour. History Michaelis and Hill give 0.065 and 0.066. The conditional
+forecast using measured glucose gives 0.046. The pre-release two-state
+exponents 2 and 4 give 0.049 and 0.045. The shared model predicts no
+history contrast, while the observed contrast reaches approximately
+0.34 mmol per billion cells per hour at 4.5 mM. The two-state exponent-4
+contrast RMSE is 0.032. These comparisons use approximate graph readings.
+
+The next working hypothesis is the exponent-4 two-state law. Its
+selection uses the released panel, so subsequent scores on this panel
+are development results. Its history input remains a preconditioning
+label. The exponent and activation midpoints do not establish molecular
+cooperativity or dynamic switching. The independent carbon yield is
+retained without fitting it to the released panel.
+
+## Two-state runtime and postselection development
+
+`runs.hela.carbon.two_state_flux` keeps the original law and defaults
+available. Its fixed exponent-4 response has a basal fraction and an
+activated fraction, with separate apparent midpoints for HG and LG.
+The entire uptake scales with active surface GLUT1 relative to an assumed
+reference. The law uses the glucose-only fit and the independent Del Dotto
+carbon fraction. It does not fit Fig. 3B values. It does not infer state
+transition rates. The optional `other_pyruvate_supply` is a rate in
+nmol pyruvate equivalents per million cells per hour. When supplied, it
+competes proportionally for the assumed LDHA capacity. When omitted it
+remains unknown and contributes no modeled lactate. The caller must
+account for pyruvate and NADH consumption and lactate formation in
+shared stocks. The returned LDHA NADH consumption is gross, with one
+NADH per lactate. Glucose fermentation also generates the corresponding
+NADH upstream. No ATP is attributed to other carbon. The glucose-linked
+ATP output assumes glucose-to-lactate fermentation, one net ATP per
+lactate. Other ATP supply remains unknown.
+
+The revision command `python -B -m calibration.hela.carbon_revision` fits
+only Fig. 3A glucose. It reports Fig. 3B scores after model selection on the
+released panel. Both the grouped dose folds and their aggregate scores
+are development evidence. They do not provide an independent final
+validation of the selected model. Each held fold excludes both histories
+at one nominal dose. The plot-axis sensitivity replaces intermediate
+nominal doses with the approximate raster positions. Excluding a dose
+from `revision_cv_influence.csv` removes its held-fold score without
+refitting other folds.
+
+For the nominal dose axis the exponent-4 two-state model has grouped
+glucose RMSE 71.91 nmol per million cells per hour, lactate RMSE 0.1245
+mmol per billion cells per hour, and history-contrast RMSE 0.2009 in the
+same lactate units. With the plot-dose axis these are 66.41, 0.1130 and
+0.1903. Holding out 25 mM produces lactate RMSE 0.2036 and contrast RMSE
+0.4046. Excluding that dose from the scoring aggregate gives 0.0949 and
+0.0976. The largest extrapolation failure is at high glucose. Nominal
+and plot-dose sensitivity therefore support the intermediate history
+effect while leaving the upper plateau poorly identified.
