@@ -1,0 +1,9 @@
+{
+  "source": "https://doi.org/10.1038/s41467-024-46056-7, Fig 1c 8 Coulter histograms, suspended living HeLa. 9 to 24 \u00b5m sphere diameter gate. Axis as centers, weight each source bin by its recorded count or probability then normalize per repeat.",
+  "geometry": "Assume a constant density of 1.06 ng/pL, matching the source. Cross-study relative size from 340 dry mass anchors, empirical division ages. Expansion follows the balanced protein growth law. Compare cycle variants.",
+  "primary": "reference uses the current cell volume 2.425 pL, matched to no histogram. NoRI uses 250 pg and mean compartment density with assumed volume weights. Use mean_conditioned for the shape given the known 3.14 ng study average.",
+  "exposure": "Published mean and SD across repeats known. Original y values unextracted. Compare development columns B\u2013G first. Keep H and I for a second transfer. No independence of the reported aggregate and late replicates.",
+  "scores": "Primary Wasserstein distance (ng), separately per replicate, then arithmetic mean. Also KS distance, signed errors in mean and CV, quantiles and tail mass. Retain all source bins, show mass beyond nominal gate. Normalize each repeat to unit mass.",
+  "axis_sha256": "aa54c06ea3169495de80e8d1fa8ff2bf0638fc6ff4067b1c56c68d8fa522dee1",
+  "prediction_sha256": "b2e5f3ac8b6b1968fbc32e0cb86e94adabf94bb7324966398ad039aa2785d3de"
+}
