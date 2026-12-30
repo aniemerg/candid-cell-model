@@ -4,7 +4,8 @@ Only the Zecha development table and frozen abundance inputs are read here.
 Independent study numbers remain unopened until the forecast is frozen.
 """
 import argparse
-from collections import defaultdict
+import json
+from collections import Counter, defaultdict
 import math
 
 import numpy as np
@@ -13,7 +14,7 @@ from runs.hela.turnover import (
     ATP_EQ_PER_RESIDUE, DOUBLING_H, GROWTH_H_INV, fit_prior, replacement,
     shrink_rate, translation,
 )
-from .measures import DATA, FROZEN, OUT, digest, read, write, write_json
+from .measures import DATA, FROZEN, OUT, digest, fold, read, write, write_json
 
 DA_PER_PG = 6.02214076e11
 METHODS = ("typical", "raw", "shrunk")
@@ -122,8 +123,6 @@ def development():
                     sc03_mapped_mass_pg=float(np.dot(copies[mapped], mass[mapped]) / DA_PER_PG),
                     measured_sc03_chains=int((known & mapped).sum()))
     # Distortion relative to the source, without claiming independent accuracy.
-    raw = np.array([float(r["intrinsic_degradation_h_inv"]) for r in source
-                    if r["intrinsic_degradation_h_inv"]])
     distortion = []
     for method in METHODS:
         pred = np.array([r[method + "_h_inv"] for r in records if r["source_status"] == "measured"])
@@ -148,8 +147,135 @@ def development():
     return settings
 
 
+def positive(value):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) and value > 0 else None
+
+
+def finite(value):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def release():
+    """Score immutable forecasts against the independent published tables.
+
+    The six-plex rate is an apparent label-loss exponent. The reported
+    crossing time may additionally depend on its fitted nonzero offset.
+    MitoCoP reports growth-corrected half-lives, with infinite values where
+    no finite intrinsic half-life was estimated.
+    """
+    frozen = FROZEN / "turnover"
+    settings = json.loads((frozen / "settings.json").read_text())
+    if digest(frozen / "rates.csv.gz") != settings["sha256_rates"]:
+        raise ValueError("Use the original frozen turnover forecast")
+    forecasts = {r["accession"]: r for r in read(frozen / "rates.csv.gz")}
+    abundance = read(FROZEN / "abundance/copies.csv.gz")
+    mapped = {r["accession"] for r in abundance if int(r["sc03_hits"]) == 1}
+    scores, coverage, proteins, diagnostics = [], [], [], {}
+    for study, file in (("sixplex", "sixplex_reserved.csv"), ("mito", "mito_reserved.csv")):
+        rows = read(DATA / "turnover" / file)
+        counts = Counter(r["accession"] for r in rows if r["accession"])
+        observed, predicted = [], {m: [] for m in METHODS}
+        timing_obs, timing_pred = [], {m: [] for m in METHODS}
+        mapped_flags = []
+        discrepancies = []
+        for r in rows:
+            accession = r["accession"]
+            if study == "sixplex":
+                obs = positive(r["loss_h_inv"])
+                reported_half = positive(r["published_half_h"])
+                a, b = finite(r["ria0"]), finite(r["ria_inf"])
+                b = 0 if b is None else max(0, b)
+                if obs and reported_half and a and a / 2 > b and a > b:
+                    reconstructed = math.log((a-b)/(a/2-b)) / obs
+                    discrepancies.append(abs(reconstructed - reported_half) / reported_half)
+                endpoint = "apparent_label_loss_h_inv"
+            else:
+                reported_half = positive(r["published_half_h"])
+                obs = math.log(2) / reported_half if reported_half else None
+                endpoint = "intrinsic_degradation_h_inv"
+                kd = finite(r["degradation_label_h_inv"])
+                ks = finite(r["synthesis_label_h_inv"])
+                mu = math.log(2) / 20.09
+                if reported_half and kd and ks and kd > mu and ks > mu:
+                    reconstructed = (math.log(2)/(kd-mu) + math.log(2)/(ks-mu))/2
+                    discrepancies.append(abs(reconstructed-reported_half)/reported_half)
+            status = ("unresolved_mapping" if not accession else "duplicate_accession"
+                      if counts[accession] > 1 else "no_finite_endpoint" if not obs
+                      else "no_frozen_forecast" if accession not in forecasts else "scored")
+            base = dict(study=study, accession=accession, status=status, endpoint=endpoint,
+                        sc03_mapped=int(accession in mapped), observed_rate_h_inv=obs,
+                        published_half_h=reported_half)
+            if status == "scored":
+                f = forecasts[accession]
+                base["development_status"] = f["source_status"]
+                observed.append(obs)
+                mapped_flags.append(accession in mapped)
+                if study == "sixplex":
+                    timing_obs.append(reported_half if reported_half else np.nan)
+                for method in METHODS:
+                    rate = float(f[method + "_h_inv"])
+                    if study == "sixplex":
+                        t50 = float(f[method + "_apparent_t50_h"])
+                        rate = math.log(2) / t50
+                        timing_pred[method].append(t50)
+                    predicted[method].append(rate)
+                    base[method + "_predicted_h_inv"] = rate
+                proteins.append(base)
+            else:
+                base["development_status"] = ""
+                for method in METHODS:
+                    base[method + "_predicted_h_inv"] = None
+                proteins.append(base)
+        flags = np.array(mapped_flags, dtype=bool)
+        observed = np.array(observed)
+        for cohort, mask in (("all", np.ones(len(observed), dtype=bool)), ("SC03", flags)):
+            for method in METHODS:
+                p = np.asarray(predicted[method])[mask]
+                y = observed[mask]
+                if len(y):
+                    scores.append(dict(study=study, cohort=cohort, method=method,
+                                       endpoint=endpoint, **fold(p, y)))
+                if study == "sixplex":
+                    t = np.asarray(timing_obs)
+                    valid = mask & np.isfinite(t)
+                    if np.any(valid):
+                        scores.append(dict(study=study, cohort=cohort, method=method,
+                                           endpoint="half_time_approx_offset_sensitive",
+                                           **fold(np.asarray(timing_pred[method])[valid], t[valid])))
+        tally = Counter(p["status"] for p in proteins if p["study"] == study)
+        for status, n in sorted(tally.items()):
+            coverage.append(dict(study=study, status=status, n=n))
+        diagnostics[study] = dict(source_rows=len(rows), scored=len(observed),
+                                  frozen_measured=sum(p["study"] == study
+                                      and p["status"] == "scored"
+                                      and p["development_status"] == "measured" for p in proteins),
+                                  relative_half_reconstruction_n=len(discrepancies),
+                                  median_relative_half_difference=float(np.median(discrepancies))
+                                      if discrepancies else None,
+                                  p90_relative_half_difference=float(np.quantile(discrepancies, .90))
+                                      if discrepancies else None)
+    out = OUT / "turnover"
+    write(out / "transfer.csv", scores)
+    write(out / "transfer_coverage.csv", coverage)
+    write(out / "transfer_proteins.csv.gz", proteins)
+    write_json(out / "endpoint_diagnostics.json", diagnostics)
+    for row in scores:
+        if row["method"] == "shrunk":
+            print(row["study"], row["cohort"], row["endpoint"], row["n"],
+                  f'{row["median_fold"]:.3f}x')
+    return scores
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("development",))
-    parser.parse_args()
-    development()
+    parser.add_argument("phase", choices=("development", "release"))
+    args = parser.parse_args()
+    development() if args.phase == "development" else release()

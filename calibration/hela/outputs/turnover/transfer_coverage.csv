@@ -1,0 +1,9 @@
+study,status,n
+sixplex,duplicate_accession,73
+sixplex,no_frozen_forecast,26
+sixplex,scored,883
+sixplex,unresolved_mapping,383
+mito,no_finite_endpoint,61
+mito,no_frozen_forecast,8
+mito,scored,759
+mito,unresolved_mapping,4
