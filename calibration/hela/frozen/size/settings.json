@@ -1,0 +1,32 @@
+{
+  "target": "Ginzberg 2018 Fig 2, HeLa Exp3 t=3. SE-A647 protein-associated intensity vs age.",
+  "method": "10 open-boundary bins of 10 frames, interval 15 min. Mean relative to bin 1.",
+  "primary": "balanced",
+  "score": "Mean absolute relative error across nonempty bins 2\u201310, equal weights.",
+  "secondary": "Median by bin, CV (sample SD/mean), and mean comparison where n >= 50. Dry mass dispersion transfers as a hypothesis, not a protein fraction assay.",
+  "alternatives": "Linear doubling, dry-mass power law, selective retention using Liu cycle ages or predicted ages.",
+  "inputs": "340 normal HeLa tracks across the now-developed Liu 30-min experiments. Assume protein is a constant dry-mass fraction and relative stain response is linear. Transfer the early size distribution and doubling program across preparations.",
+  "reference": {
+    "rate_h": 0.028096764513982388,
+    "mass_pg": 250.00000000248926,
+    "synthesis_pg_h": 11.309099606812483,
+    "loss_pg_h": 4.284908478246946,
+    "residues_s": 16998412.457032572,
+    "free_ribosomes": 496048.5839025718,
+    "max_derivative_h": 1.3514189767249718e-13
+  },
+  "source_count": 340,
+  "birth_weight_h_inv": 0.027242640453966706,
+  "dry_mass": {
+    "name": "allometric",
+    "power": 0.5228693581424035,
+    "k_g1": 0.03262334733358529,
+    "k_late": 0.03262334733358529,
+    "g1_h": 9.695013699050126,
+    "late_h": 15.045167825861233,
+    "g1_size_h": -6.570152139345702,
+    "late_size_h": -7.63503057934783
+  },
+  "exposure": "No target numeric observations used. Sampling metadata and bin code inspected.",
+  "forecast_sha256": "2a2202452014b752390325094833c1667f2a18e98690383583a5faff388caa7a"
+}
