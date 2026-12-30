@@ -9,7 +9,7 @@ then supplies one CO2, one C1 equivalent and one C7 ring precursor.
 COQ2 spends one PDSS1/2 tail. COQ6 and COQ3 feed the shared COQ4 step.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs.contributions.l03_mettl8 import sam, sah
 from runs.contributions.l03_p5cs import nadp, nadph
 from runs.contributions.l03_rars2 import ppi
@@ -40,8 +40,7 @@ class AromaticSupply(Component):
     removed: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     processing = parameter(0.5 / T, nonnegative=True)
-    limit = parameter(2 / T, nonnegative=True)
-    access = share(substrate, capacity=limit * substrate, grant=proportional)
+    # substrate shares the allocation published by l05_tat.
     convert = cycle(
         rate=activity * hpdl * substrate * oxygen,
         per_cycle=[spend(1, substrate), spend(1, oxygen), form(1, gas), form(1, mandelate)],

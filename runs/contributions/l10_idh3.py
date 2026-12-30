@@ -23,7 +23,7 @@ Implemented, not executed.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l03_oxidation import nad, nadh
 from runs.contributions.l09_turnover import Access
@@ -31,13 +31,6 @@ from runs.contributions.l10_exchange import adp_m
 from runs.expression_inventory import matrix
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
-
-
-class MatrixNADAccess(Component):
-    source = "Synthetic maximum turnover per oxidized equivalent, shared in proportion to demand."
-    available: Stock = reads_amount(U)
-    capacity = parameter(1 / T, nonnegative=True)
-    allocation = share(available, capacity=capacity * available, grant=proportional)
 
 
 class IsocitrateOxidation(Component):
@@ -117,13 +110,13 @@ alpha, beta, gamma, ab, ag = (
 isocitrate = cell.stock(matrix, "isocitrate", U)
 alpha_ketoglutarate = cell.stock(matrix, "alpha_ketoglutarate", U)
 co2 = cell.stock(matrix, "co2", U)
-access = MatrixNADAccess(available=nad)
+# Matrix NAD retains the 1/T ceiling at its owner l03_oxidation.
 idh3 = IsocitrateOxidation(
     enzyme=active, substrate=isocitrate, oxidized=nad, reduced=nadh, activator=adp_m,
     ketoacid=alpha_ketoglutarate, gas=co2,
 )
 parts: tuple[Component, ...] = (
-    access, idh3,
+    idh3,
     # Rest point, arithmetic in U and T. Unit loss 0.05/T at 1 U needs
     # 0.05 U/T of units. Each pairing runs at 0.05 U/T with free alpha
     # 0.5 U and free beta and gamma 0.1 U. The heterodimers rest at

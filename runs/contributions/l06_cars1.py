@@ -21,7 +21,7 @@ class CysAccess(Component):
     amino: Stock = reads_amount(U)
     substrate: Stock = reads_amount(U)
     ceiling = parameter(2 / T, nonnegative=True)
-    supply = share(amino, capacity=ceiling * amino, grant=proportional)
+    # amino shares the allocation published by l06_cth.
     acceptor = share(substrate, capacity=ceiling * substrate, grant=proportional)
 
 

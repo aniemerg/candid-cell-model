@@ -45,7 +45,7 @@ class AggregateReturn(Component):
     access = share(adapter, capacity=ceiling * adapter, grant=proportional)
     # Synthetic 1 T boarding at unit available lattice. Bound positions
     # cannot shrink or recruit COPI during this trip.
-    lattice_access = share(track, capacity=ceiling * track, grant=proportional)
+    # track shares the allocation published by l06_ift74.
     boarding = parameter(1 / (U * T), nonnegative=True)
     capture = parameter(1 / (U * U * T), nonnegative=True)
     travel = parameter(1 / (U * T), nonnegative=True)

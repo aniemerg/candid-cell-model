@@ -4,7 +4,7 @@ Hydrolysis splits two nitrogens between aspartate and ammonium. CAD combines
 one aspartate and one bicarbonate carbon with glutamine amide nitrogen.
 Stop at dihydroorotate. Water and proton exchange remain implicit.
 """
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, reads_amount, spend
 from runs import expression_sources
 from runs.contributions.l05_snat1 import glutamine
 from runs.contributions.l08_vglut1 import glutamate
@@ -54,9 +54,8 @@ class PyrimidineEntry(Component):
     adp: Stock = reads_amount(U)
     pi: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    carbon_access = share(carbon, capacity=ceiling * carbon, grant=proportional)
-    nitrogen_access = share(gln, capacity=ceiling * gln, grant=proportional)
+    # carbon shares the allocation published by l11_aqp6.
+    # gln shares the allocation published by l05_snat1.
     activity = parameter(0.5 / (U * U * U * U * T), nonnegative=True)
     synthesize = cycle(
         rate=activity * enzyme * asp * carbon * gln * atp,

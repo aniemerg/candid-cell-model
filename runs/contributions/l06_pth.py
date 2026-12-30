@@ -3,7 +3,7 @@ and ligand throughout all occupied states, with LRP6 retained from
 association onward and Axin retained only after phosphorylation.
 """
 
-from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, proportional, reads_amount, share, spend
+from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount, spend
 from runs.contributions.l02_dkk1 import receptor
 from runs.contributions.l03_pkig import active
 from runs.contributions.l06_cdk14 import axin
@@ -34,8 +34,7 @@ class HormoneRecruitment(Component):
     retained: Stock = reads_amount(U)
     donor: Stock = reads_amount(U)
     spent: Stock = reads_amount(U)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(scaffold, capacity=ceiling * scaffold, grant=proportional)
+    # scaffold shares the allocation published by l06_cdk14.
     binding = parameter(1 / (U * T), nonnegative=True)
     release = parameter(0.5 / T, nonnegative=True)
     activity = parameter(1 / (U * U * T), nonnegative=True)

@@ -70,7 +70,7 @@ class CytosolicPeroxideReduction(Component):
     oxidized: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     limit = parameter(2 / T, nonnegative=True)
-    competition = share(reduced, capacity=limit * reduced, grant=proportional)
+    # reduced shares the allocation published by l05_txnrd1.
     access = share(peroxide, capacity=limit * peroxide, grant=proportional)
     remove = cycle(
         rate=activity * enzyme * reduced * peroxide,

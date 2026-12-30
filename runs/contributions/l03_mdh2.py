@@ -32,7 +32,7 @@ class MatrixMalateExchange(Component):
     reverse = parameter(0.5 / (U * U * T), nonnegative=True)
     equilibrium = parameter(0.000029, nonnegative=True)
     ceiling = parameter(2 / T, nonnegative=True)
-    malate_access = share(malate, capacity=ceiling * malate, grant=proportional)
+    # malate shares the allocation published by l03_slc25a1.
     access = share(reduced, capacity=ceiling * reduced, grant=proportional)
     oxidize = cycle(rate=equilibrium * reverse * enzyme * malate * oxidized,
                     per_cycle=[spend(1, malate), spend(1, oxidized), form(1, oaa), form(1, reduced)],

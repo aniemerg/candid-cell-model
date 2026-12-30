@@ -88,8 +88,7 @@ class Initiation(Component):
     donor: Stock = reads_amount(U)
     product: Stock = reads_amount(U)
     ump: Stock = reads_amount(U)
-    ceiling = parameter(4 * U / T, nonnegative=True)
-    allocation = share(donor, capacity=ceiling, grant=proportional)
+    # donor shares the allocation published by l02_glycan.
     activity = parameter(6 / T, nonnegative=True)
     donor_half = parameter(2 * U, within=(0.001, 1000))
     carrier_half = parameter(1 * U, within=(0.001, 1000))

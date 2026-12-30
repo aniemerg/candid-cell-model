@@ -71,11 +71,8 @@ reuse = Glut4Reuse(regulator=trarg1, surface=surface, internal=internal, mobile=
 transport = Glut4Transport(transporter=surface, outside=outside, inside=glucose)
 parts: tuple[Component, ...] = (
     supply, loss, delivery, reuse, transport,
-    # Both hexose pools declared here are drawn by several carriers --
-    # GLUT4 transport, the GLUT1 routes of l08_glut1 and the GLUT2 exit
-    # of l08_glut2 -- and by the kinases, with no published split.
+    # The bath is already allocated by l10_sglt1. Share intracellular glucose here.
     Access(pool=glucose).named("cytosolic_glucose_access"),
-    Access(pool=outside).named("outside_glucose_access"),
 )
 # Add e.g. 0.5 U mobile with 1 U each outside glucose and TRARG1. Count
 # mobile + held + surface + internal once, and held in total exocyst.

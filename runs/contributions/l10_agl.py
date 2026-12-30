@@ -8,7 +8,7 @@ Assume ample acceptor ends. No direct use of the ER ADPGK substrate pool.
 """
 
 from cellmodel import (
-    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, proportional, reads_amount, share, spend,
+    Component, Quantity, Stock, T, U, cycle, flow, form, parameter, reads_amount, spend,
 )
 from runs.contributions.l08_trarg1 import glucose
 from runs.contributions.l09_turnover import Access
@@ -69,8 +69,7 @@ class GlucoseTrapping(Component):
     released: Stock = reads_amount(U)
     activity = parameter(1 / (U * U * T), nonnegative=True)
     inhibition = parameter(1 / U, nonnegative=True)
-    ceiling = parameter(2 / T, nonnegative=True)
-    access = share(sugar, capacity=ceiling * sugar, grant=proportional)
+    # sugar shares the allocation published by l08_trarg1.
     _feedback = inhibition * (product + (10.8 / 160) * isomer) * (1 * U + 0.5 * pi) / (1 * U + pi)
     glucose_half = parameter(0.1 * U, within=(0.001, 1000))
     fructose_half = parameter(5 * U, within=(0.001, 1000))

@@ -40,7 +40,6 @@ product = cell.stock(matrix, "tyr_extended_peptide", U)
 parts: tuple[Component, ...] = (
     TyrExtension(recycled=ready, loaded=charged, ternary=held, chain=acceptor, particles=small,
                  longer=product, carrier=free, used=spent, pi=phosphate),
-    Access(pool=ready).named("recycled_tufm_gtp_access"),
     Access(pool=charged).named("matrix_tyrosyl_trna_access"),
     # Both leucine limbs of l03_lars2_elongation extend this chain.
     Access(pool=product).named("tyr_extended_peptide_access"),

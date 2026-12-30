@@ -17,7 +17,6 @@ from cellmodel import Component, Quantity, Stock, T, U, cycle, form, parameter, 
 from runs import accessibility as ac
 from runs.acetylation import Deacetylation
 from runs.contributions.l07_hmgn3 import NucleosomeContact
-from runs.contributions.l07_pbaf import RemodelerAccess
 from runs.contributions.l10_exchange import adp_c, atp_c
 from runs.contributions.l10_nak import phosphate_c
 from runs.nuclear_inventory import acetylated, cell, nucleus, nurd, unmarked
@@ -58,5 +57,5 @@ remodeling = TargetedClosure(
 )
 remove = Deacetylation(catalyst=targeted, substrate=acetylated, recovered=unmarked).named("mbd3_erase")
 parts: tuple[Component, ...] = (
-    capture, remodeling, remove, RemodelerAccess(pool=ac.opened).named("open_chromatin_access"),
+    capture, remodeling, remove,
 )

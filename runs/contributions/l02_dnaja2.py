@@ -61,7 +61,7 @@ helper, ligase, loaded, waiting, tagged, held = states = tuple(cell.stock(cytoso
 ))
 parts: tuple[Component, ...] = (
     *(Access(pool=s).named("dnaja2_access_" + label)
-      for s, label in ((helper, "sites"), (client, "cftr"), (waiting, "loaded"))),
+      for s, label in ((helper, "sites"), (waiting, "loaded"))),
     ChannelTriage(helper=helper, hsc=hspa8, substrate=client, loaded=loaded, waiting=waiting,
                   ligase=ligase, package=donor, tagged=tagged, atp=atp_c, adp=adp_c, pi=phosphate_c),
     ExtractionQueue(available=motor, tagged=tagged, engaged=held, extracted=extracted,

@@ -40,7 +40,6 @@ parts: tuple[Component, ...] = (
     Access(pool=free).named("frmd4a_access"),
     Access(pool=pair).named("par3_frmd4a_access"),
     Access(pool=local).named("surface_cyth1_access"),
-    Access(pool=mobile).named("mobile_arf6_access"),
     JunctionAdaptor(core=docked, partner=free, bound=pair, off=0.5 / T).named("frmd4a_dock"),
     JunctionAdaptor(core=pair, partner=local, bound=assembled, off=0.5 / T).named("frmd4a_cyth1"),
     JunctionArfSix(gef=assembled, resting=mobile, switched=active, donor=gtp, released=gdp),

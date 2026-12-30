@@ -39,7 +39,6 @@ protected = cell.stock(cytosol, "phldb2_clasp2_terminal_pair", U)
 parts: tuple[Component, ...] = (
     Ll5Dock(first=client, second=free, pair=docked),
     Access(pool=client).named("membrane_ll5_access"),
-    Access(pool=free).named("free_clasp2_access"),
     Access(pool=docked).named("ll5_clasp2_access"),
     Ll5Retention(cortex=tethered, free=docked, exposed=interface, protected=protected,
                  terminal=tip, mature=sites, pi=phosphate_c),

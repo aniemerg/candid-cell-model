@@ -41,7 +41,6 @@ class NucleolarRecruitment(Component):
 
 held = cell.stock(nucleus, "rdna_pcaf", U)
 parts: tuple[Component, ...] = (
-    Access(pool=writer.pcaf).named("rdna_pcaf_access"),
     Access(pool=held).named("rdna_pcaf_bound_access"),
     NucleolarRecruitment(remodeler=remodel.active, promoter=remodel.sl1_ready, enzyme=writer.pcaf,
                          held=held, donor=histone.acetyl_coa, coa=histone.coa,

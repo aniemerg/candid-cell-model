@@ -43,7 +43,7 @@ loss = degradation(active, 0.05 / T, source="Borrow illustrative 20 T GPAT3 life
 # heterodimer in l08_abcg4_abcg1_dimer -- and had no allocation at all.
 parts: tuple[Component, ...] = (
     exchange, supply, loss,
-    Access(pool=surface).named("surface_cholesterol_access"),
+    Access(pool=surface, ceiling=1 / T).named("surface_cholesterol_access"),
 )
 # Track only transfers since pulse start at unit transfer capacity.
 start: dict[Stock, Quantity] = {active: 1 * U, surface: 0 * U, internal: 0 * U}

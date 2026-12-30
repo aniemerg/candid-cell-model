@@ -86,7 +86,6 @@ parts: tuple[Component, ...] = (
     route,
     LeaderRemoval(factor=factor, precursor=preco1, occupied=held, leader=leader, message=one).named("fastkd5_leaderremoval"),
     GranuleAccess(factor=factor).named("fastkd5_access"),
-    GranuleAccess(factor=unmarked).named("pre_ssu_fastkd5_nsun4_access"),
     synthesis(factor, 0.05 * U / T, source="Balance unit active FASTKD5 pool."),
     degradation(factor, 0.05 / T, source="Borrow FASTKD2 free lifetime of 20 T."),
 )

@@ -91,7 +91,7 @@ parts: tuple[Component, ...] = (
     # Two dozen modules draw this product -- PDH, LDH, the transaminases,
     # the SMCT1 and SMCT2 symports in l11_smct1 and l08_smct2 -- and it
     # had no published split at all. Its one policy belongs here.
-    SharedDraw(pool=pyruvate).named("cytosol_pyruvate_shared_draw"),
+    SharedDraw(pool=pyruvate, ceiling=3 / T).named("cytosol_pyruvate_shared_draw"),
 )
 # Synthetic pulse, no preexisting product in this cohort. Rates above are illustrative.
 start: dict[Stock, Quantity] = {pep: 2 * U, pyruvate: 0 * U, active: 1 * U, dgdp: 0 * U, dgtp: 0 * U}
