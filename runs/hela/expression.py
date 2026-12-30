@@ -283,7 +283,15 @@ class Program:
     stocks without instantaneously resetting completed protein to target.
     """
 
-    def __init__(self, c=Context(), config=ExpressionConfig(), *, extra=(), active_overrides=()):
+    def __init__(
+        self,
+        c=Context(),
+        config=ExpressionConfig(),
+        *,
+        extra=(),
+        active_overrides=(),
+        copy_targets=(),
+    ):
         self.c, self.config = c, config
         genes = GENES + tuple(g for g, _ in extra)
         names = genes + (RIBOSOME, *OTHER)
@@ -294,6 +302,23 @@ class Program:
         self.intrinsic = np.array([v[g].intrinsic for g in names])
         self.chains = np.array([v[g].chains for g in names]) * c.size_scale
         self.mass = np.array([v[g].mass_pg for g in names]) * c.size_scale
+        # Reallocate any scenario-specific protein mass from the unassigned
+        # complement BEFORE computing synthesis, degradation or ribosome use.
+        # Absolute targets refer to the 250 pg reference.
+        if len(dict(copy_targets)) != len(copy_targets):
+            raise ValueError("Specify each protein copy target once")
+        for name, count in copy_targets:
+            if name not in genes or not math.isfinite(count) or count <= 0.0:
+                raise ValueError("Invalid protein copy target")
+            i, j = names.index(name), names.index("unassigned")
+            ratio = count * c.size_scale / self.chains[i]
+            bulk = 1.0 - (ratio - 1.0) * self.mass[i] / self.mass[j]
+            if bulk <= 0:
+                raise ValueError("Protein targets exhaust unassigned mass")
+            self.chains[i] *= ratio
+            self.mass[i] *= ratio
+            self.chains[j] *= bulk
+            self.mass[j] *= bulk
         self.codons = np.array([v[g].codons for g in names])
         self.mt = v[MITO]
         self.mt_mass = self.mt.mass_pg * c.size_scale

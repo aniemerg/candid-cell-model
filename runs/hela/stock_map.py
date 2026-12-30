@@ -36,10 +36,11 @@ from runs.contributions import (
     l10_pkm as m1,
 )
 from runs.nuclear_inventory import cell as inventory
-from runs.expression_inventory import cytosol
+from runs.expression_inventory import cytosol, matrix as matrix_compartment
 from . import native as n
-from .cell import POS, BIO, LOWER, _snapshot
+from .cell import POS, BIO, LOWER, FUEL, _snapshot
 from .metabolism import I, complexes
+from . import fuel
 
 q = n.q
 
@@ -152,6 +153,48 @@ def amounts(cell, state):
                 gap.pg3: pools.pg3 * fmol,
                 serine.pg2: pools.pg2 * fmol,
                 pyruvate.pep: pools.pep * fmol,
+            }
+        )
+    if cell.fuel is not None:
+        from runs.contributions import (
+            l03_gls as gls,
+            l10_glud1 as glud,
+            l05_snat1 as sn1,
+            l06_snat2 as sn2,
+            l08_asct2 as asc,
+            l10_ak1 as ak,
+            l10_respiration as resp,
+            l08_vglut1 as ves,
+        )
+
+        # Do not silently identify KGA-specific stocks with total GLS.
+        # ANT2 has a flux in l10_exchange but no carrier stock there.
+        form = cell.fuel.p.capacity
+        active_gls = (
+            gls.active
+            if form == "kga"
+            else inventory.stock(
+                matrix_compartment, "gls_total_sites" if form == "extract" else "gls_gac_sites", U
+            )
+        )
+        ant = inventory.stock(matrix_compartment, "inserted_ant2", U)
+        share_m = cell.fuel.vol_m / cell.fuel.vol
+        qn, gn = state[FUEL][:2] * fmol
+        fi = fuel.I
+        cellular.update(
+            {
+                sn1.glutamine: qn * (1.0 - share_m),
+                gls.glutamine: qn * share_m,
+                ves.glutamate: gn * (1.0 - share_m),
+                gls.glutamate: gn * share_m,
+                active_gls: totals[fi["GLS"]],
+                glud.active: totals[fi["GLUD1"]],
+                ak.active: totals[fi["AK1"]],
+                ant: totals[fi["SLC25A5"]],
+                resp.active_v: totals[fi["ATP5F1A"]] / 3.0,
+                sn1.snat1: totals[fi["SLC38A1"]],
+                sn2.active: totals[fi["SLC38A2"]],
+                asc.surface: totals[fi["SLC1A5"]] / 3.0,
             }
         )
     for i in range(4):

@@ -129,10 +129,11 @@ class EnergyFluxes:
     residues_s: float
     other_cyt_atp_to_adp: float
     matrix_atp_to_adp: float
+    oxygen_from_glutamine: float = 0.0
 
     @property
     def oxygen(self):
-        return self.oxygen_from_glucose + self.oxygen_from_reserve
+        return self.oxygen_from_glucose + self.oxygen_from_reserve + self.oxygen_from_glutamine
 
     @property
     def glycolytic_atp_net(self):

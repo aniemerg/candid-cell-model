@@ -23,7 +23,7 @@ from scipy.integrate import solve_ivp
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
-from . import lower
+from . import lower, fuel as amino
 from .metabolism import GENES, NAMES, I, N
 from .context import Context
 from .decoding import RATE_RATIO
@@ -70,6 +70,10 @@ POS = {name: Q.stop + i for i, name in enumerate(AFTER)}
 BIO = slice(Q.stop + len(AFTER), Q.stop + len(AFTER) + len(met.STATE))
 LOWER = slice(BIO.stop, BIO.stop + 2)
 SIZE = LOWER.stop
+# Preserve the packed SC03 HeLa state and trajectories unless an
+# extended program is requested. RNA is then stored in two slices.
+MORE = slice(SIZE, SIZE + 3 * len(amino.NEW))
+FUEL = slice(MORE.stop, MORE.stop + len(amino.STATE))
 
 # In the HeLa projection the measured effective catalytic assembly rate
 # of a single LDHA tetramer is not known. Adopt the structural rule from
@@ -92,6 +96,7 @@ class Condition:
     """
 
     glucose_mM: float = 10.0
+    glutamine_mM: float = 2.0
     oxygen_mM: float = 0.2
     lactate_mM: float = 0.0
     pyruvate_mM: float = 0.0
@@ -109,6 +114,7 @@ class Condition:
                 math.isfinite(x) and x >= 0.0
                 for x in (
                     self.glucose_mM,
+                    self.glutamine_mM,
                     self.lactate_mM,
                     self.pyruvate_mM,
                     self.oxygen_mM,
@@ -121,10 +127,10 @@ class Condition:
         ):
             raise ValueError("Use nonnegative conditions and feasible fractions")
         for controls, valid in (
-            (self.transcription, NAMES),
-            (self.decay, NAMES),
-            (self.loading, NAMES),
-            (self.activity, (*GENES, "kinase")),
+            (self.transcription, (*NAMES, *amino.NEW)),
+            (self.decay, (*NAMES, *amino.NEW)),
+            (self.loading, (*NAMES, *amino.NEW)),
+            (self.activity, (*GENES, *amino.NEW, "kinase")),
         ):
             names = [g for g, v in controls]
             if len(names) != len(set(names)) or any(
@@ -148,6 +154,7 @@ class CellConfig:
     )
     metabolism: met.Parameters | None = field(default_factory=met.Parameters)
     lower_path: lower.Parameters | None = None
+    fuel: amino.Parameters | None = None
     finite_organic_acids: bool = False
     matrix_hk: float = 0.25  # exploratory, Depaoli Fig 2I control amplitude
     history: str = "HG"
@@ -177,10 +184,19 @@ class Rates:
     assembled: tuple[float, float, float, float]
     fractions: np.ndarray
     metabolism: met.Flux | None
+    supply: amino.Supply | None
 
 
 def _snapshot(state):
-    return state[RNA].reshape(3, N), state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
+    v = state[RNA] if len(state) == SIZE else np.concatenate((state[RNA], state[MORE]))
+    return v.reshape(3, -1), state[MT], en.EnergyState.from_vector(state[ENERGY]), state[Q]
+
+
+def _expression(state, phase):
+    v = phase.ravel()
+    state[RNA] = v[: 3 * N]
+    if len(state) != SIZE:
+        state[MORE] = v[3 * N :]
 
 
 def _carbon(x):
@@ -200,12 +216,20 @@ class Cell:
         self.config = config
         self.well = w = config.well
         self.context = c = w.c
+        extended = config.fuel is not None
+        self.size = FUEL.stop if extended else SIZE
         self.program = b = Program(
             c,
             config.translation,
-            extra=met.EXTRA,
-            active_overrides=(("MDH1", max(config.translation.active_fraction, met.MDH1_MIN)),),
+            extra=met.EXTENDED if extended else met.EXTRA,
+            active_overrides=met.active_overrides(config.translation, extended),
+            # Study maximum after HeLa mass normalization, O94925 row
+            # in frozen/abundance/copies.csv.gz. Sensitivity only.
+            copy_targets=(("GLS", 231026.2946),)
+            if extended and config.fuel.capacity == "high"
+            else (),
         )
+        self.indices = {g: i for i, g in enumerate(b.names)}
         self.profile = scaled_profile(config.trna_scale)
         self.pools = np.array(self.profile.pulse.pools)
         self.sugar = s.Chemistry(w, config.kinetics, self.profile)
@@ -223,6 +247,9 @@ class Cell:
         self.frac_a4 = 4.0 * reference.ldha_reference / y.copies("LDHA")
         self.a4_eligible = self.frac_a4 * (1 + y.loss("LDHA") / LDHA_MATURATION_H)
         self.met = None
+        self.fuel = None
+        if extended and config.metabolism is None:
+            raise ValueError("Glutamine oxidation requires redox and carbon pools")
         if config.lower_path is not None and config.metabolism is None:
             raise ValueError("Lower glycolysis requires the redox and carbon pools")
         if config.metabolism is not None:
@@ -240,6 +267,8 @@ class Cell:
                 reference.ldha_reference,
                 config.lower_path,
             )
+        if extended:
+            self.fuel = amino.Model(config.fuel, b, self.energy.base)
         self.k_surface = np.array([y.intrinsic(g) for g in ("SLC35F2", "SLC2A1")])
         self.f_surface = np.array([self.frac_q, self.frac_glc])
         self.delivery = (
@@ -252,7 +281,7 @@ class Cell:
         )
         self.start = self.initial()
         self.q_total = s.inventory(self.start[Q], w.scale(0.0))
-        self.net_protein0 = self.start[RNA].reshape(3, N)[2] @ b.mass + b.mt_mass
+        self.net_protein0 = _snapshot(self.start)[0][2] @ b.mass + b.mt_mass
         self.atp0 = self.energy.base.initial.cyt_atp
         self.half_atp = (
             config.energy.atp_half_mM
@@ -262,10 +291,11 @@ class Cell:
         self.hn_share = phenotype()[1]
 
     def controls(self, condition=Condition()):
-        transcription = np.full(N, condition.transcription_scale, dtype=float)
-        decay = np.ones(N)
-        loading = np.full(N, condition.initiation, dtype=float)
-        activity = np.ones(N)
+        n = len(self.program.names)
+        transcription = np.full(n, condition.transcription_scale, dtype=float)
+        decay = np.ones(n)
+        loading = np.full(n, condition.initiation, dtype=float)
+        activity = np.ones(n)
         for array, sequence in (
             (transcription, condition.transcription),
             (decay, condition.decay),
@@ -273,8 +303,10 @@ class Cell:
             (activity, condition.activity),
         ):
             for gene, v in sequence:
-                if gene in I:
-                    array[I[gene]] *= v
+                if gene in self.indices:
+                    array[self.indices[gene]] *= v
+                elif gene != "kinase":
+                    raise ValueError(f"{gene} requires glutamine metabolism (--fuel)")
         if self.knockout:
             transcription[I[self.knockout]] = 0.0
         if condition.template_activity * self.program.active.max() > 1.0:
@@ -289,11 +321,13 @@ class Cell:
         )
 
     def initial(self):
-        z = np.zeros(SIZE)
+        z = np.zeros(self.size)
         phase = self.program.initial.copy()
         if self.knockout:
             phase[:, I[self.knockout]] = 0.0
-        z[RNA] = phase.ravel()
+        _expression(z, phase)
+        if self.fuel is not None:
+            z[FUEL] = self.fuel.initial()
         z[MT] = 1.0
         z[ENERGY] = self.energy.base.initial.vector()
         z[Q] = s.initial(self.profile, self.config.start_fractions, well=self.well)
@@ -340,7 +374,7 @@ class Cell:
             slc * activity[I["SLC35F2"]],
             tgt * activity[I["QTRT1"]] * activity[I["QTRT2"]],
             active[I["QNG1"]],
-            s.KINASE_REF * kinase * proteins[I["unassigned"]],
+            s.KINASE_REF * kinase * proteins[self.indices["unassigned"]],
             active[I["QTMAN"]],
             active[I["QTGAL"]],
         )
@@ -386,7 +420,21 @@ class Cell:
             glycolysis=raw.base.glycolysis * gly,
         )
         ef = en.ChannelEnergyFluxes(f, raw.matrix_hk_atp * hk)
-        revised = None
+        revised = supply = None
+        if self.fuel is not None:
+            outside = inputs.condition.glutamine_mM
+            if self.fuel.p.finite:
+                uptake = x[FUEL][amino.J["glutamine_in_pmol"]]
+                outside = max(0.0, outside - uptake / (1.0e6 * self.well.medium_ml))
+            supply = self.fuel.offer(
+                x[FUEL],
+                outside,
+                np.maximum(protein, 0.0),
+                max(0.0, mito),
+                inputs.activity,
+                energy,
+                raw.base,
+            )
         if self.met is not None:
             bl = inputs.condition.lactate_mM
             bp = inputs.condition.pyruvate_mM
@@ -406,6 +454,7 @@ class Cell:
                 bl,
                 bp,
                 x[LOWER],
+                supply,
             )
             ef = revised.channel
             f = ef.base
@@ -439,6 +488,7 @@ class Cell:
                 tuple(assembled),
                 fractions,
                 revised,
+                supply,
             )
         if revised is None:
             de = 3600.0 * np.asarray(en.channel_energy_derivative(energy, ef))
@@ -465,8 +515,10 @@ class Cell:
         hn_rate = 0.5 * np.sum(self.pools[:2] * full / ((1.0 - share) * full + share))
         new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
         du = self.assembly(totals, assembled, growth)
-        out = np.empty(SIZE)
-        out[RNA] = np.concatenate((expr.template, expr.engaged, expr.protein))
+        out = np.empty(self.size)
+        _expression(out, np.concatenate((expr.template, expr.engaged, expr.protein)))
+        if supply is not None:
+            out[FUEL] = amino.derivative(x[FUEL], supply, revised.amino_acid, cells, growth)
         out[MT] = expr.mitochondrial
         out[ENERGY] = de
         out[Q] = dz
@@ -591,6 +643,13 @@ class Cell:
                 PK_fmol_h=3600.0 * bio.lower_path.pk,
             )
             extra["min_metabolites_fmol"] = min(extra["min_metabolites_fmol"], *x[LOWER])
+        if roles.supply is not None:
+            extra.update(
+                amino.observe(
+                    self.fuel, x[FUEL], roles.supply, bio.amino_acid, cells, self.well.initial_cells
+                )
+            )
+            extra["min_metabolites_fmol"] = min(extra["min_metabolites_fmol"], *x[FUEL][:2])
         charge = (
             a["glycolytic_atp_fmol"]
             + a["oxidative_atp_fmol"]
@@ -690,7 +749,7 @@ class Cell:
             **amount,
             **extra,
         )
-        for i, gene in enumerate(GENES):
+        for i, gene in enumerate(self.program.genes):
             results[gene + "_mrna"] = self.program.templates[i] * phase[0, i]
             results[gene + "_mrna_synthesis_h"] = rna.synthesis_h[i]
             results[gene + "_mrna_degradation_h"] = rna.degradation_h[i]
@@ -715,7 +774,7 @@ class Cell:
             raise ValueError("Use a positive duration and a strictly increasing time grid")
         u = self.controls(condition)
         x0 = self.start if start is None else np.asarray(start)
-        if x0.shape != (SIZE,) or not np.isfinite(x0).all():
+        if x0.shape != (self.size,) or not np.isfinite(x0).all():
             raise ValueError("Incompatible start")
         sol = solve_ivp(
             self.rhs,

@@ -10,6 +10,10 @@ The exchangeable pyridine pool excludes unmeasured protein-bound NAD.
 
 from dataclasses import dataclass, replace
 from math import isfinite
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from . import fuel
 
 import numpy as np
 from scipy.optimize import brentq
@@ -225,6 +229,7 @@ class Flux:
     mct1: float
     mct4: float
     lower_path: lower.Flux | None = None
+    amino_acid: "fuel.Oxidation | None" = None
 
     @property
     def net_atp(self):
@@ -314,7 +319,21 @@ class Model:
             sites4,
         )
 
-    def rates(self, z, e, raw, protein, activity, a4, hk, oxygen, bath_l, bath_p, path_state=None):
+    def rates(
+        self,
+        z,
+        e,
+        raw,
+        protein,
+        activity,
+        a4,
+        hk,
+        oxygen,
+        bath_l,
+        bath_p,
+        path_state=None,
+        supply=None,
+    ):
         """Apply each flux law to the states in this cell, in fmol/s."""
         p, ref = self.p, self.ref
         f = raw.base
@@ -348,9 +367,19 @@ class Model:
         cap = p.shuttle_capacity
         drive = cap * reduced / ((cap - 1.0) * self.h_ref + reduced)
         accept = en.oxygen_capacity(e, self.base, oxygen)
+        if supply is not None:
+            # Coupled respiratory capacity. ATP5F1A (alpha, three per
+            # complex) is an assembly proxy. Effective ETC and phosphate
+            # delivery are still in the fitted O2 demand. No uncoupled OCR.
+            accept *= supply.synthesis
         shuttle = min(self.shuttle_ref * chain_factor * drive, 2.0 * accept)
+        if supply is not None:
+            shuttle = min(shuttle, supply.got_budget)
         pyr_scale = py / self.base.initial.pyruvate
-        oxidize = min(2.0 * self.ox_ref * pyr_scale, max(0.0, accept - 0.5 * shuttle) / 2.5)
+        py_cap = 2.0 * self.ox_ref * pyr_scale
+        amino = None if supply is None else supply.allocate(accept, shuttle, py_cap)
+        gln_ox = 0.0 if amino is None else amino.oxygen
+        oxidize = min(py_cap, max(0.0, accept - 0.5 * shuttle - gln_ox) / 2.5)
         oxygen_carbon = 0.5 * shuttle + 2.5 * oxidize
         fuel = max(0.0, e.reserve_oxygen_equivalent)
         params = self.base.parameters
@@ -360,7 +389,7 @@ class Model:
             * fuel
             / (0.1 * self.base.initial.reserve_oxygen_equivalent + fuel)
         )
-        reserve = min(max(0.0, accept - oxygen_carbon), available)
+        reserve = min(max(0.0, accept - oxygen_carbon - gln_ox), available)
         # Glucokinase investment, storage and mobilization. G6P is an
         # interconverting G6P/F6P-equivalent. Product inhibition of HK and
         # the next step is assumed. It prevents infinite phosphate trapping.
@@ -428,9 +457,12 @@ class Model:
             pyruvate_biosynthesis=self.bio_ref * pyr_scale,
             oxygen_from_glucose=oxygen_carbon,
             oxygen_from_reserve=reserve,
-            mitochondrial_atp=params.atp_per_oxygen * (oxygen_carbon + reserve),
+            oxygen_from_glutamine=gln_ox,
+            mitochondrial_atp=params.atp_per_oxygen * (oxygen_carbon + reserve + gln_ox),
             other_cyt_atp_to_adp=f.other_cyt_atp_to_adp * (1.0 - self.background_adjustment),
         )
+        if supply is not None:
+            updated = supply.regulate(updated)
         channel = en.ChannelEnergyFluxes(updated, raw.matrix_hk_atp * hk_scale)
         return Flux(
             channel,
@@ -450,6 +482,7 @@ class Model:
             mct1,
             mct4,
             steps,
+            amino,
         )
 
 

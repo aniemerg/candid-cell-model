@@ -1,0 +1,7 @@
+{
+  "role": "Retrospective development. Wang Fig 2c,d means included.",
+  "source": "https://doi.org/10.1038/s41467-022-33079-1",
+  "design": "Larger Choe adenylates, 2 mM glutamine assumed unless stated. Normalize to untreated 5 mM only for the separate response score. Choose a demand exponent with both \u00b1CP conditions for each lower glucose concentration omitted together. The 5 mM untreated anchor is used in every fold.",
+  "fold_mae": 0.14273746892951936,
+  "limitations": "No known DMEM formulation, initial glycogen in this preparation, drug target engagement or cell density. No measured exponent. Carbon, oxygen, and ATP ledgers are numerical checks, not extra biological outcomes."
+}

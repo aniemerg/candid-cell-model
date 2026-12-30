@@ -2,15 +2,14 @@
 
 from argparse import ArgumentParser, ArgumentTypeError
 from dataclasses import asdict, replace
-import json
 import math
 from pathlib import Path
 
 import numpy as np
 
-from .cell import Cell, CellConfig, Condition, GENES, NAMES, POS, s
+from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
-from . import lower
+from . import lower, fuel
 from .preparations import PREPARATIONS
 from calibration.hela.measures import write, write_json
 
@@ -70,6 +69,20 @@ def arguments(argv):
     p.add_argument(
         "--glucose-mm", type=float, default=10.0, help="Glucose, mM. Level on return in withdrawal"
     )
+    p.add_argument(
+        "--fuel", action="store_true", help="Include glutamine, active ANT and ATP synthase"
+    )
+    p.add_argument(
+        "--glutamine-mm", type=float, help="Initial extracellular glutamine in mM (2 with --fuel)"
+    )
+    p.add_argument(
+        "--gls-capacity",
+        choices=("extract", "gac", "kga", "high"),
+        help="Use HeLa homogenate activity, copy-based GAC/KGA, or high-copy GAC",
+    )
+    p.add_argument(
+        "--feedback", type=float, help="Exponent for ATP-dependent demand response (implies --fuel)"
+    )
     p.add_argument("--oxygen-mm", type=float, default=0.2, help="Buffered oxygen, mM")
     p.add_argument("--lactate-mm", type=float, default=0.0, help="Extracellular lactate, mM")
     p.add_argument("--pyruvate-mm", type=float, default=0.0, help="Extracellular pyruvate, mM")
@@ -127,6 +140,11 @@ def arguments(argv):
         default="original",
         help="Estimate mRNA copies with a fixed total and a protein packing limit.",
     )
+    p.add_argument(
+        "--responsive",
+        action="store_true",
+        help="Use high initial adenylates, glutamine and ATP-dependent demand",
+    )
     p.add_argument("--glycogen-pg", type=float, help="Initial glycogen pg/cell")
     p.add_argument(
         "--protein-pg",
@@ -149,7 +167,15 @@ def arguments(argv):
     )
     p.add_argument("--list-targets", action="store_true", help="Show named targets and exit")
     a = p.parse_args(argv)
+    a.fuel = (
+        a.fuel
+        or a.responsive
+        or a.glutamine_mm is not None
+        or a.feedback is not None
+        or a.gls_capacity is not None
+    )
     if a.list_targets:
+        print("Extra targets with --fuel:", " ".join(fuel.NEW))
         print("Enzyme activity:", " ".join((*GENES, "kinase")))
         print("Transcription, mRNA decay and loading:", " ".join(NAMES))
         return None
@@ -187,6 +213,17 @@ def setup(a):
     )
     cfg = CellConfig(well=well, finite_glucose=a.batch, finite_organic_acids=a.batch)
     cfg = preparation.configure(cfg, cells=a.cells)
+    if a.fuel:
+        cfg = replace(
+            cfg,
+            fuel=fuel.Parameters(
+                capacity=a.gls_capacity or "extract", finite=a.batch, feedback=a.feedback or 0.0
+            ),
+        )
+    if a.responsive:
+        cfg = fuel.responsive(cfg)
+        if a.feedback is not None:
+            cfg = replace(cfg, fuel=replace(cfg.fuel, feedback=a.feedback))
     if a.lower:
         cfg = replace(cfg, lower_path=lower.Parameters())
     if pulse:
@@ -206,6 +243,7 @@ def setup(a):
     )
     cond = Condition(
         glucose_mM=a.glucose_mm,
+        glutamine_mM=a.glutamine_mm if a.glutamine_mm is not None else 2.0,
         oxygen_mM=a.oxygen_mm,
         lactate_mM=a.lactate_mm,
         pyruvate_mM=a.pyruvate_mm,
