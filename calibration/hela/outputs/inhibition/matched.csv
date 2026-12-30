@@ -1,0 +1,15 @@
+scenario,compound,predicted,observed,residual
+nominal,oxamate,0.9963970066,0.17,0.8263970066
+nominal,GSK,0.01614554637,0.26,-0.2438544536
+smaller,oxamate,0.9966285256,0.17,0.8266285256
+smaller,GSK,0.01640982215,0.26,-0.2435901779
+larger,oxamate,0.9962600542,0.17,0.8262600542
+larger,GSK,0.01598005852,0.26,-0.2440199415
+clamped,oxamate,0.9960721229,0.17,0.8260721229
+clamped,GSK,0.01577337848,0.26,-0.2442266215
+overnight,oxamate,0.9965211866,0.17,0.8265211866
+overnight,GSK,0.01628568049,0.26,-0.2437143195
+no_effect,oxamate,1,0.17,0.83
+no_effect,GSK,1,0.26,0.74
+half_output,oxamate,0.5,0.17,0.33
+half_output,GSK,0.5,0.26,0.24

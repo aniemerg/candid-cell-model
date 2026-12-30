@@ -1,0 +1,6 @@
+{
+  "shape": "Normalize plated counts separately to their own positive 20 mM response. The blank-adjusted contrast also spends the no-added-glucose value. No calibration of the RLU to absolute glycogen mass.",
+  "density": "50k/40k RLU per seeded cell. An endpoint ratio also depends on growth, attachment and assay saturation. Do not interpret as glycogen measured per viable cell.",
+  "uncertainty": "SD over four wells, approximate digitization \u00b15000 RLU/pixel. Numbers of independent cultures and the blank covariance are unknown.",
+  "release": "b51b3be1adf06d475963c9e61c7e313287ee17eafbb7ae75ccf68506fce5d8b3"
+}
