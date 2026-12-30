@@ -174,3 +174,55 @@ and then `--freeze-sensitivity`. Existing frozen files are protected
 against replacement by the script. The focused solver is BDF with
 relative tolerance 1e-9, absolute tolerance 1e-11 fmol and maximum
 step 2 s. No whole-cell simulation is run.
+
+## Post-release local HK option
+
+The original energy API and all frozen forecasts remain unchanged.
+An optional rival represents a share of glucose phosphorylation supplied
+locally by matrix ATP exchange. Depaoli et al. (2018), Fig. 2G–I,
+report that HK1/2 knockdown reduces the mitochondrial ATP peak and
+discuss OMM-associated HK interacting with VDAC. This supports examining
+a local route, without identifying the fraction or proving direct
+channeling. The paper also considers reverse HK, which this model omits.
+
+Call `make_channel_energy_model(parameters=EnergyParameters(),
+carbon=TwoStateParameters(), history="HG", matrix_hk_fraction=.25)`
+once, with `matrix_hk_fraction` between 0 and 1. Use its `base.initial`
+as the initial `EnergyState`. Evaluate
+`channel_energy_fluxes(state, model, glucose_mM, surface_glut1_copies,
+active_ldha_tetramers, oxygen_mM=None, residues_s=None)` and apply
+`channel_energy_derivative(state, flux)` once. Units match the base API.
+The `base` field of the returned flux holds ordinary fluxes, and
+`matrix_hk_atp` is the local ATP use in fmol/cell/s. This use is moved
+from cytosol to matrix with equal and opposite ATP/ADP changes. The
+reference bulk ANT capacity is reduced to preserve the initial balance.
+The local rate is bounded by matrix ATP availability. Keep a single owner
+for the resulting ATP and ADP stocks and for translation demand.
+
+The default fraction 0.25 applies only to this optional API. It is a
+group-informed scenario, not a measured HK localization fraction.
+Fig. 2I siControl peak ΔR/R0 is approximately 0.0484 ± 0.0068 SEM
+and minimum −0.2791 ± 0.0077. The 0.25 scenario predicts a peak
+of 0.0536 and a late ratio near 0.733. Fig. 2I siHK1/2 gives
+0.0193 ± 0.0023 and −0.2559 ± 0.0141, but the model does not
+represent the knockdown and cannot predict its effect from enzyme counts.
+The control is siRNA-treated and differs from the selected Fig. 2E cell.
+
+For the selected Fig. 2E trace, the same 0.25 scenario after a 57.1 s
+glucose-only alignment has MAE 0.1719, peak at 77.6 s, and a peak
+ratio of 1.0536. The 0.75 scenario gives MAE 0.0514, peak at 79.6 s
+and ratio 1.2336. The observed peak is approximately 1.12 near
+220 s. The zero-local-coupling scenario gives MAE 0.1893 with the same
+alignment. The local route improves the direction of the response
+and leaves timing unexplained. These post-release comparisons are
+development results, not independent validation. The 57.1 s alignment
+is fitted to the glucose trace through 110 s and absorbs unknown perfusion
+transit and model mismatch. It is not a measured transport delay.
+
+Run `PYTHONPATH=src:. python -B -m calibration.hela.energetics_revision`
+to recreate `outputs/energetics/revision_*`. Fig. 2I values are graphical
+readings with axis coordinates recorded in `depaoli_extraction.json` and
+recreated by `digitize_depaoli.py` from the open PDF image. The model
+compares the group peak and minimum to extrema of one nominal response.
+Averages of individual extrema need not equal extrema of the mean trace.
+The observed SEM does not include digitization or model uncertainty.

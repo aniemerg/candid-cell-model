@@ -319,3 +319,66 @@ def sensor_readouts(state, model, atp_kd_mM=.66, atp_range=2.3, glucose_range=1.
     glu = glucose_sensor_ratio(max(0., state.free_glucose) / vc, dynamic_range=glucose_range)
     glu0 = glucose_sensor_ratio(start.free_glucose / vc, dynamic_range=glucose_range)
     return atp / atp0, glu / glu0
+
+
+@dataclass(frozen=True)
+class ChannelEnergyModel:
+    """Post-release rival with local mitochondrial ATP supply to bound HK.
+
+    The base model retains the same pools. The fraction is the share of
+    glucose phosphorylation receiving one ATP through a locally recycled
+    mitochondrial ATP/ADP exchange. It is an assumed fraction.
+    """
+    base: EnergyModel
+    matrix_hk_fraction: float
+
+
+@dataclass(frozen=True)
+class ChannelEnergyFluxes:
+    base: EnergyFluxes
+    matrix_hk_atp: float
+
+
+def make_channel_energy_model(parameters=EnergyParameters(), carbon=TwoStateParameters(),
+                              history="HG", matrix_hk_fraction=.25):
+    """Reallocate reference ATP export to local HK without changing total demand.
+
+    The local path consumes matrix ATP and returns ADP. Its effective exchange
+    is separate from the remaining bulk ANT flux. This is a coarse model of
+    OMM-associated hexokinase and VDAC coupling, not a measured channel rate.
+    """
+    from dataclasses import replace
+    if not isfinite(matrix_hk_fraction) or not 0 <= matrix_hk_fraction <= 1:
+        raise ValueError("The local HK fraction must lie between zero and one")
+    base = make_energy_model(parameters, carbon, history)
+    ref = energy_fluxes(base.initial, base, parameters.glucose_reference_mM,
+                        carbon.glut1_reference, carbon.ldha_reference)
+    local = matrix_hk_fraction * ref.glucose_phosphorylation
+    if local >= ref.ant_export:
+        raise ValueError("Local HK demand exceeds reference mitochondrial ATP export")
+    base = replace(base, ant_vmax=base.ant_vmax * (ref.ant_export - local) / ref.ant_export)
+    return ChannelEnergyModel(base, matrix_hk_fraction)
+
+
+def channel_energy_fluxes(state, model, glucose_mM, surface_glut1_copies,
+                          active_ldha_tetramers, oxygen_mM=None, residues_s=None):
+    """Evaluate the optional local HK route in fmol/cell/s."""
+    base = model.base
+    f = energy_fluxes(state, base, glucose_mM, surface_glut1_copies,
+                      active_ldha_tetramers, oxygen_mM, residues_s)
+    _, vm = _volumes(base.parameters)
+    tm = max(0., state.matrix_atp) / vm
+    tm_ref = base.initial.matrix_atp / vm
+    activity = _bounded_activity(tm, base.parameters.atp_half_mM, tm_ref)
+    return ChannelEnergyFluxes(f, model.matrix_hk_fraction * f.glucose_phosphorylation * activity)
+
+
+def channel_energy_derivative(state, flux):
+    """Move local HK ATP use from cytosol to matrix, preserving adenylates."""
+    d = list(energy_derivative(state, flux.base))
+    h = flux.matrix_hk_atp
+    d[0] += h
+    d[1] -= h
+    d[3] -= h
+    d[4] += h
+    return tuple(d)
