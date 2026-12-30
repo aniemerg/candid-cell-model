@@ -12,7 +12,7 @@ import numpy as np
 from scipy.optimize import OptimizeWarning, linprog
 
 from .material import Boundary, Policy, PROTEIN, MESSAGE, BIRTH, MAINTENANCE, NX
-from .network import BATH, EXT, NA, NAMES, J, PC, R, D, network
+from .network import BATH, EXT, NA, NAMES, J, network
 from .residues import AA, INDEX, Q, E
 
 ASP, GLY, SER, ASN = (INDEX[k] for k in "DGSN")
@@ -84,6 +84,17 @@ def birth_fraction(req, p):
     return max(0., (req.new_pg_h * p - req.loss_pg_h) / net) if net > 0 else 0.
 
 
+def accessible(stock):
+    """Capacity to mobilize stored solute, fmol/cell, not a stock reset.
+
+    A 0.001 fmol half-saturation (~0.5 µM in 2 pL) is an assumed
+    near-zero regularization of the storage release rate. It keeps a
+    dwindling pool positive without inventing solute or limiting direct
+    use of newly arrived or recycled residues.
+    """
+    return stock * (stock / (stock + .001))
+
+
 def pressure(usage, limit):
     ratio = np.ones_like(limit)
     np.divide(limit, usage, out=ratio, where=usage > limit)
@@ -94,12 +105,11 @@ def constrain(x, cost, limit):
     """Apply the tightest participating constraint to each rate together."""
     ratios = pressure(cost @ x, limit)
     bottleneck = np.flatnonzero(ratios < 1)
-    for k in bottleneck:
-        # Track the strictest fraction, never multiply for coincident gates.
-        if k == bottleneck[0]:
-            factors = np.ones_like(x)
-        np.minimum(factors, ratios[k], where=cost[k] > 0, out=factors)
     if len(bottleneck):
+        # Track the strictest fraction, never multiply for coincident gates.
+        factors = np.ones_like(x)
+        for k in bottleneck:
+            np.minimum(factors, ratios[k], where=cost[k] > 0, out=factors)
         x *= factors
     return bottleneck
 
@@ -146,13 +156,10 @@ class Supply:
                                 np.maximum(-n.nadh, 0.), np.maximum(n.nadh, 0.), self.dhodh])
         self.names = (*e.names, "SNAT2 only", *("bath " + a for a in BATH),
                       "G6P", "DHAP", "3PG", "pyruvate", "NADH", "NAD+", "DHODH oxygen",
-                      "ATP", "matrix ATP", "nucleotide capacity", "membrane capacity",
+                      "ATP", "matrix ATP",
                       *("entry " + NAMES[j] for j in self.carrier_columns))
         self.energy_row = self.names.index("ATP")
         self.takes = np.eye(NX)[self.carrier_columns]
-        self.matrix = np.zeros((2, len(NAMES)))
-        self.matrix[0, R.start:D.stop] = 1.
-        self.matrix[1, PC] = 1.
         # Finite intrinsic source bounds and signed reaction capacities
         # apply in addition to each much smaller expression-derived bound.
         low, high = n.bounded_rates(policy.dry_pg)
@@ -170,6 +177,14 @@ class Supply:
             if g.family in ("LAT1", "xCT", "LAT3", "CAT", "SNAT", "EAAT"):
                 self.activity[i] = policy.carrier_activity
         self.activity[e.i["LAT1"]] *= policy.lat_activity
+        # Single, named points of intervention on the actual sites.
+        # Every de novo nucleotide here requires one RPIA turnover.
+        self.activity[e.i["RPIA"]] *= policy.nucleotide_activity
+        self.activity[e.i["CHKA/CHKB"]] *= policy.membrane_activity
+        self.readouts = {k: n.paths[n.id.index(k)]
+                         for k in ("MAR05493", "MAR05085", "MAR05324")}
+        self.readouts["Gln_for_exchange"] = -n.q_in.copy()
+        self.readouts["Gln_for_exchange"][J["SNAT_Q"]:] = 0.
 
     def constraints(self, d: Boundary):
         p, n, e, req = self.policy, self.net, self.enzyme, d.request
@@ -224,16 +239,12 @@ class Supply:
         charge = self.charge @ b
         charge[PROTEIN] += 4 * req.aa.sum()
         budget = max(0., d.atp_made + d.cyt_atp / ENERGY_H - d.basal_cyt - d.basal_matrix)
-        # Charge proline production to the matrix explicitly. The two
-        # optional activity multipliers represent family-wide limits.
-        jobs = self.matrix @ b
-        families = np.array([p.nucleotide_activity * 2 * caps[e.i["RPIA"]],
-                             p.membrane_activity * caps[e.i["CHKA/CHKB"]]])
+        # Charge proline production to the matrix explicitly.
         cost = np.vstack((enzyme_cost, snat_row, self.imports @ b, self.carbon @ b,
-                          charge, n.matrix_cost @ b, jobs, self.takes))
+                          charge, n.matrix_cost @ b, self.takes))
         medium = d.medium_mm * (d.volume_ml * 1e9 / d.cells)  # mM*mL -> fmol
         cap = np.concatenate((caps, [snat2], medium / p.buffer_h, carbon,
-                              [budget, d.matrix_atp / ENERGY_H], families, entry))
+                              [budget, d.matrix_atp / ENERGY_H], entry))
         return Constraints(b, cost, cap, change, base, self.price)
 
     def plan(self, d: Boundary, *, ranges=False):
@@ -246,13 +257,14 @@ class Supply:
         stock = np.maximum(0., d.pools)
         # Frozen rates are an instantaneous estimate only, a poor predictor
         # of changing intracellular Gln when withdrawal begins.
-        available = np.maximum(0., lin.base + stock / d.interval_h)
+        available = np.maximum(0., lin.base + accessible(stock) / d.interval_h)
         a = np.vstack((lin.cost, -lin.change, -n.nadph @ lin.B))
         b = np.concatenate((lin.limit, available, [0.]))
         bounds = [(0., None)] * NA + [(0., 1.)] * 4
         # Lexicographic optima. No implicit biomass sink or growth target.
         # Fractional jobs remain possible under complete withdrawal.
         goal = np.zeros(NX)
+        best = np.zeros(NX)
         for k in (MAINTENANCE, MESSAGE, PROTEIN, BIRTH):
             if k == BIRTH:
                 bounds[k] = (0., min(1., birth_fraction(d.request, best[PROTEIN])))
@@ -287,22 +299,39 @@ class Supply:
                 ok = [j for j in cols if np.all(lin.limit[lin.cost[:, j] > 0] > 0)]
                 if ok:
                     shares[min(ok, key=lambda j: lin.priority[j])] = 1.
-        fva = {}
-        if ranges:
-            # Hold the optimal jobs and gross AA arrivals fixed to isolate
-            # alternate import routes, without unlimited storage cycles.
-            for cols in self.by_product.values():
-                v = np.zeros(NX)
-                v[cols] = n.yield_aa[cols]
-                a = np.vstack((a, v, -v))
-                b = np.r_[b, v @ plan + 1e-7, -v @ plan + 1e-7]
-            for name, v in (("MAR05493", n.paths[n.id.index("MAR05493")]),
-                            ("MAR05085", n.paths[n.id.index("MAR05085")]),
-                            ("Gln_for_exchange", -n.q_in),
-                            ("MAR05324", n.paths[n.id.index("MAR05324")])):
-                obj = v @ lin.B
-                fva[name] = [float(obj @ solve(sign * obj, a, b, bounds)) for sign in (1, -1)]
+        fva = self.variability(lin, a, b, plan) if ranges else {}
         return Plan(shares, plan[NA:], lin.B @ plan, fva)
+
+    def variability(self, lin, a, b, x):
+        """Ranges at fixed service and gross AA arrivals. No stock cycling."""
+        bounds = [(0., None)] * NA + [(v, v) for v in x[NA:]]
+        gross = np.zeros((len(self.by_product), NX))
+        for i, cols in enumerate(self.by_product.values()):
+            gross[i, cols] = self.net.yield_aa[cols]
+        a = np.vstack((a, gross, -gross))
+        # Tolerate rounding at tight corners of an otherwise feasible face.
+        totals = gross @ x
+        b = np.r_[b + 1.e-9, totals + 1.e-7, -totals + 1.e-7]
+        fva = {}
+        for name, row in self.readouts.items():
+            obj = row @ lin.B
+            fva[name] = [float(obj @ solve(sign * obj, a, b, bounds)) for sign in (1, -1)]
+        return fva
+
+    def live_ranges(self, d, r):
+        """Keep the actual job rates, admissible draws and gross production.
+
+        This is a separate conditional range from freezing all host inputs
+        for the whole planning horizon. It contains the actual point.
+        """
+        lin = self.constraints(d)
+        available = np.maximum(0., lin.base + accessible(np.maximum(0., d.pools))
+                               / self.policy.buffer_h)
+        a = np.vstack((lin.cost, -lin.change, -self.net.nadph @ lin.B))
+        b = np.concatenate((lin.limit, available, [0.]))
+        growth = r.growth / d.request.growth if d.request.growth else 0.
+        x = np.r_[r.paths[:NA], r.scale, r.transcription, growth, r.maintenance]
+        return self.variability(lin, a, b, x)
 
     def allocate(self, d: Boundary, plan: Plan):
         """Continuous material balance on the selected routes, without LP side effects."""
@@ -328,7 +357,7 @@ class Supply:
         # invisible reduced cofactor import. Excess goes to an open boundary.
         change = np.vstack((lin.change, n.nadph @ lin.B))
         sources, sinks = np.maximum(change, 0.), np.maximum(-change, 0.)
-        initial = np.r_[np.maximum(0., lin.base + np.maximum(0., d.pools) / p.buffer_h), 0.]
+        initial = np.r_[np.maximum(0., lin.base + accessible(np.maximum(0., d.pools)) / p.buffer_h), 0.]
         bound = set()
         for _ in range(32):
             x[BIRTH] = min(x[BIRTH], birth_fraction(req, x[PROTEIN]))

@@ -73,15 +73,15 @@ def segment_rows(a, segments, arm, *, detail=False):
                      sustained_protein_fraction=plan.forecast[0],
                      instantaneous_protein_fraction=r.result.scale,
                      sustained_birth_fraction=plan.forecast[2])
-            for k, (lo, hi) in plan.ranges.items():
-                if k == "Gln_for_exchange":
-                    extents = -a.net.q_in.copy()
-                    extents[J["SNAT_Q"]:] = 0
-                else:
-                    extents = a.net.paths[a.net.id.index(k)]
-                z.update({k + "_min": lo, k + "_max": hi,
-                          k + "_selected": extents @ plan.paths,
-                          k + "_live": extents @ r.result.paths})
+            if plan.ranges:
+                actual = a.solver.live_ranges(r.boundary, r.result)
+                for k, (lo, hi) in plan.ranges.items():
+                    extents = a.solver.readouts[k]
+                    low_now, high_now = actual[k]
+                    z.update({k + "_plan_min": lo, k + "_plan_max": hi,
+                              k + "_selected": extents @ plan.paths,
+                              k + "_live_min": low_now, k + "_live_max": high_now,
+                              k + "_live": extents @ r.result.paths})
             windows.append(z)
     return rows, errors, flows, windows, paths
 
