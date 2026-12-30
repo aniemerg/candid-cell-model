@@ -37,6 +37,12 @@ The initial amount of mature message is a separate choice. It can support immedi
 
 For EZH1 the selected 44,766 nt span implies a mean elongation wait of 29.84 minutes at the illustrative 1.5 kb/min. Only 4,633 nt remain in the mature transcript. The separate cytosolic inactivation term uses a 5.56 h half-life borrowed from endothelial cells. These numbers describe different steps. For other loci with a nonzero terminal window, some RNA can finish splicing before polymerase release, subject to available U2. That fraction skips the remaining processing wait.
 
+## When a message stops serving as a template
+
+One example is [MTF2](../runs/contributions/bl_polycomb_mtf2.py), a partner of EZH1. Once its message becomes inactive, two routes compete for it. At 1 U of free DCP2, the [illustrative split](../runs/decapping_targets.py) gives a quarter of the initial demand to decapping. Capture removes one free DCP2. [Cap removal](../runs/message_clearance.py) returns it and releases methyl-GDP and an RNA body. Digestion holds one XRN1 for a mean 4,075 / 38 ≈ 107 seconds under the selected assumptions. Other messages draw from those same free enzyme pools.
+
+This competition affects the backlog of inactive RNA. Inactivation has already removed the message from translation. More free XRN1 alone cannot shorten the lifetime of an active template through this route. The alternate route removes the inactive RNA without tracking digestion products.
+
 ## GMPS connects expression to the purine pools
 
 Start in [l10_gmps.py](../runs/contributions/l10_gmps.py). The `expression_birth` object delivers **unassembled GMPS chains**. A completed chain frees a ribosome. It cannot aminate XMP yet.
@@ -46,6 +52,8 @@ Start in [l10_gmps.py](../runs/contributions/l10_gmps.py). The `expression_birth
 3. `XmpAmination` reads the resulting `active` pool. Its glutamine route spends XMP, glutamine and ATP, forming GMP, glutamate, AMP and pyrophosphate. The alternative ammonia route uses the same limited enzyme capacity. Both leave the catalyst available.
 
 The original mature supply at time zero is still present. Reducing transcript production can first affect new chains while already assembled enzyme continues to act.
+
+For a length-based alternative, select GMPS in [`elongation_parameters.USE_LENGTH`](../runs/elongation_parameters.py) before building the cell. At the borrowed reporter speed of 10 residues/s, its 693 residues give a mean of 69.3 seconds holding a ribosome. The original wait was 1 T, here taken as 600 seconds. Use `SCALE = "polr2a"` to compare all selected genes at 13.8 residues/s. Neither speed was measured on GMPS. Only the completion rate changes. The available ribosomes, message supply and dimerization still constrain the resulting activity.
 
 ## Four constraints on activity
 
