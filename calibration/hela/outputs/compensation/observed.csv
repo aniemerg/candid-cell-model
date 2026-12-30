@@ -1,0 +1,5 @@
+study,case,base,reported,blank,subtract,observed,low,high,status
+mOGT,reported_capacity,2.25,2.04,,1,0.9066666667,0.8810572687,0.932735426,"primary, different dot counts and conflicting reserve panel"
+mOGT,implied_capacity,2.25,1.37,,1,1.608888889,1.594713656,1.623318386,"diagnostic implied by reserve, conflicts with reported capacity"
+methoxy,raw_peaks,10.4,14,,0,1.346153846,1.23853211,1.464646465,"direct sensitivity, no blank"
+methoxy,line_estimate,10.4,14,1.90683,1,1.423870004,1.268230104,1.630727105,primary estimand with obscured blank estimated from connector

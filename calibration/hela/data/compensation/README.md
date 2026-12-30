@@ -1,6 +1,6 @@
 # Glucose-fed respiratory compensation candidates
 
-Both figures remain held for forecast. No response values are included here.
+The forecast was committed as `a453bcd67`. The descriptions below were prepared before reading the controls.
 
 ## mOGT 2017
 
@@ -18,4 +18,19 @@ XF24 ECAR recorded at 12 points over 100 min. Glucose, oligomycin and 2-DG were 
 
 ## Interpretation
 
-ECAR measures pH change, including respiratory CO₂ and other acids, with dependence on buffer capacity, sampling volume and assay medium. It is not a direct lactate or ATP flux. A change after oligomycin is an acute assay response under glucose refeeding and may include altered respiratory acidification. Conversion to glycolytic ATP needs a calibrated proton efflux measurement and respiratory correction, plus assumptions about lactate/pyruvate fate. Neither study provides a direct matched ATP demand measurement here. No outcome values have been digitized into this package.
+ECAR measures pH change, including respiratory CO₂ and other acids, with dependence on buffer capacity, sampling volume and assay medium. It is not a direct lactate or ATP flux. A change after oligomycin is an acute assay response under glucose refeeding and may include altered respiratory acidification. Conversion to glycolytic ATP needs a calibrated proton efflux measurement and respiratory correction, plus assumptions about lactate/pyruvate fate. Neither study provides a direct matched ATP demand measurement here. The released estimates below retain those qualifications.
+
+## Released controls
+
+`mogt_fig5_nt.csv` reads the NT-siRNA mean line and upper SE cap in Fig. 5B/C/D from the university PDF raster. The source plot was extracted at its embedded 1490 × 1306 resolution. Approximate mean / upper-cap pixel y positions in cropped panels B, C, D were 164/145, 357/334 and 345/324. Corresponding zero and unit-scale pixels were 524 and 160 px/unit, 553 and 96 px/unit, 564 and 160 px/unit. The published panel values do not obey the stated reserve = capacity − basal relationship. The displayed C−B is approximately −0.21 while D is approximately +1.37. Score separately and retain this discrepancy. Methods and figure normalization conventions remain as described above.
+
+`methoxy_fig7a_vehicle.csv` reads the blue 0.16% DMSO series from the embedded figure (1233 × 2483 pixels). The panel legend and caption identify vehicle. Time positions are approximations from axis tick spacing, with about ±1 min uncertainty. The line centers were read against the ECAR axis, approximately 10 pixels per mpH/min and zero at image y≈290. Upper bar extent is the vertical distance from the line to its upper cap in mpH/min. The caption does not identify the error-bar statistic, so these are not labelled SD or SEM. The first three points overlap other traces and cannot be separated reliably, so are blank. The plot does not establish an absolute glycolytic ATP flux. The 5 biological replicates are reported by the authors. Use the plotted response to compare glucose, oligomycin and 2-DG phases, with assay buffer and normalization limitations above.
+
+No source images are included. For reproduction, use `pdfimages -f 9 -l 9 -png mogt.pdf mogt` on the university-hosted paper and `pdfimages -f 20 -l 20 -png methoxy.pdf methoxy` on the 2025 article PDF at https://link.springer.com/content/pdf/10.1186/s12885-025-14133-9.pdf. The mOGT panel crops are B top right, C bottom left and D bottom right. The blue line in methoxy panel A is vehicle. Read marker centers and upper caps against the axis. These are visual estimates, not original numerical data.
+
+
+### Hidden baseline sensitivity
+
+Panel 5B shows four visible NT dots, 5C three and 5D four. The published means are therefore unsafe to treat as repeated paired values on identical wells. Compare 5C / 5B as reported and keep (5B + 5D) / 5B as a diagnostic of the incompatibility only.
+
+For Methoxy, the last baseline point appears under overlapping traces. A distinct blue segment is visible between this point and the first post-glucose measurement. The supplied `vehicle_blank.py` fits a straight line to the 52 resolved columns and evaluates it at the extrapolated third sampling position. The underlying embedded image (SHA-256 ef67a01dc15bf621128998da0f2e95d66a496444ab17b8dd5874c53f7a0e82ba) is from page 20. The estimate is about 1.91 mpH/min. Its ±0.7 reading allowance includes ±0.5 for localizing the point and ±0.2 for the spacing and extrapolation. This estimate depends on straight connectors and regular x spacing. It is a sensitivity to an unreadable blank. The primary test therefore remains incompletely observed. The uncorrected peaks provide a direct comparison. The 2-DG phase is not a replacement for the pre-glucose blank.

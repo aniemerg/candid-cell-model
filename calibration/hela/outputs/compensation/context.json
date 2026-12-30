@@ -1,0 +1,11 @@
+{
+  "sources": [
+    "https://doi.org/10.1074/jbc.M116.726752",
+    "https://doi.org/10.1186/s12885-025-14133-9"
+  ],
+  "primary": "coupled",
+  "baseline": "original",
+  "role": "Two conditional transfers. The experimental outcome is extracellular acidification. The primary modeled proxy is net MCT lactate and pyruvate export. A buffer calibration, cellular CO2 and non-glycolytic proton handling are missing.",
+  "interpretation": "Use mOGT Fig 5C/B as printed. Fig 5D and C cannot be reconciled via the published definition. Do not select the favorable value. Methoxy Fig 7A direct comparison uses uncorrected peaks. Primary blank correction needs the obscured last pre-glucose value. Its separate estimate assumes a straight blue line at the preceding sampling point. No point estimate is definitive.",
+  "intervals": "Coordinate-reading sensitivity from the extremes of paired quantities. The mOGT SE and Methoxy upper caps are retained in data. No study pooling, statistical precision, absolute ECAR or glycolytic ATP inference."
+}
