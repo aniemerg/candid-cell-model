@@ -16,7 +16,7 @@ The paper's Fig. 3 compares C-ending with U-ending codons and describes standard
 
 ## Data handling
 
-The source table and figure outcomes are reserved until the model forecast is frozen. This note documents design and table metadata only.
+The source table is projected by condition after the corresponding model forecasts are frozen.
 
 ## Primary comparison release
 
@@ -28,4 +28,12 @@ Run the following command to project the authorized columns without storing the 
 curl --fail --silent --show-error -L 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE102nnn/GSE102315/suppl/GSE102315_CodonOccupancy.txt.gz' | gzip -dc | python3 -B extract_primary.py - primary.csv
 ```
 
-The extractor omits stop codons and converts DNA T to RNA U if necessary. SF and SFq compare the same serum-free medium without and with 20 nM queuine over 45 days. Use the two source replicates separately. The remaining source conditions are reserved for later comparisons.
+The extractor omits stop codons and converts DNA T to RNA U if necessary. SF and SFq compare the same serum-free medium without and with 20 nM queuine over 45 days. Use the two source replicates separately. The rescue and serum conditions are stored separately for later comparisons.
+
+## Rescue and serum diagnostic releases
+
+`rescue.csv` contains only SFqR replicates. `serum.csv` contains S and Sq replicates. Both retain all 61 sense codons and source occupancy units. Compare rescue to the separately stored SF and SFq data in `primary.csv`. Serum-containing comparisons are a separate diagnostic because serum can supply queuine and changes other culture conditions.
+
+```sh
+curl --fail --silent --show-error -L 'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE102nnn/GSE102315/suppl/GSE102315_CodonOccupancy.txt.gz' | gzip -dc | python3 -B extract_secondary.py - rescue.csv serum.csv
+```
