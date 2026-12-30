@@ -219,6 +219,7 @@ def sensitivity(out, *, policy, interval, rtol, report):
         ("quarter_interval", policy, interval / 4, rtol),
         ("tighter_solver", policy, interval, rtol / 10),
         ("spare_gln", replace(policy, selection="spare_gln"), interval, rtol),
+        ("fixed_carriers", replace(policy, parallel_carriers=False), interval, rtol),
         (
             "alternative_LAT_donors",
             replace(policy, selection="spare_gln", additional_donors=True),

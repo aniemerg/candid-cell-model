@@ -52,7 +52,7 @@ from .network import (
     J,
     network,
 )
-from .routes import COUNTERS
+from .routes import COUNTERS, FACILITATED
 from .units import AA, INDEX, E, H, Q
 from .units import MOLECULES_PER_FMOL as F
 
@@ -251,6 +251,7 @@ class Supply:
         self.alt = self.carrier_columns[self.lat[self.donors != Q]]
         self.alt_donors = self.donors[self.donors != Q]
         self.lat3 = [j for j in range(NA) if NAMES[j].startswith("LAT3_")]
+        self.lat_pairs = np.array([[J["LAT_" + k], J["LAT3_" + k]] for k in FACILITATED])
         self.by_product = {a: np.flatnonzero(n.product == k) for k, a in enumerate(AA)}
         self.by_product = {a: cols for a, cols in self.by_product.items() if len(cols)}
         self.snat2 = np.zeros(len(NAMES))
@@ -779,6 +780,7 @@ class Supply:
         # translation request would incorrectly crowd out transcription.
         staged = lin.limit.copy()
         staged[self.energy_row] = np.inf
+        planned = x[self.lat_pairs]
         limits = set(direct_services(x, lin.cost, staged))
         limits.update(constrain(x, lin.cost, staged))
         # Simultaneous source/consumer scaling. An interrupted donor route
@@ -786,6 +788,23 @@ class Supply:
         # Include cytosolic NADPH produced in the oxidative PPP, with no
         # invisible reduced cofactor import. Excess goes to an open boundary.
         sources, sinks, initial = self.draws(d, lin)
+        # Refeeding can restore LARS activity within minutes. At the
+        # depleted boundary an almost zero V requirement may fit LAT3
+        # alone. Once demand picks up, do not freeze the other carrier
+        # out of use for the rest of the interval. Offer only unmet
+        # one-for-one imports to the alternate transporter. No extra
+        # capacity or material is created. Capacity, downhill gradient,
+        # co-substrate, uptake and pool constraints apply before use.
+        if p.parallel_carriers and np.any(planned > x[self.lat_pairs]):
+            remainder = np.zeros_like(x)
+            remainder[self.lat_pairs] = (planned - x[self.lat_pairs])[:, ::-1]
+            available = np.maximum(0.0, staged - lin.cost @ x)
+            constrain(remainder, lin.cost, available)
+            gln = max(0.0, initial[Q] + (sources[Q] - sinks[Q]) @ x)
+            counter = sinks[Q] @ remainder
+            if counter > gln:
+                remainder[self.lat_pairs[:, 0]] *= gln / counter
+            x += remainder
         bound = set()
         # When Q is limiting, less Asn synthesis also means less Glu
         # returned. The two deductions can alternate for many iterations.

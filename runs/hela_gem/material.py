@@ -187,6 +187,7 @@ class Policy:
     # Human-GEM lists more LAT counter-substrates than are established
     # in the modeled HeLa preparation. Turn them on only as a sensitivity.
     additional_donors: bool = False
+    parallel_carriers: bool = True
     selection: str = "economy"
     kinetics: str = "mixed"
     dry_pg: float = DRY_PG

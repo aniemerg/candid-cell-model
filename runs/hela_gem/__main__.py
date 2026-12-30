@@ -148,6 +148,13 @@ def main():
         help="allow exploratory alanine, asparagine and proline exchange",
     )
     parser.add_argument("--selection", choices=("economy", "spare_gln"))
+    parser.add_argument(
+        "--fixed-carriers",
+        dest="parallel_carriers",
+        action="store_false",
+        default=None,
+        help="freeze LAT1 and LAT3 shares until the next planning boundary",
+    )
     parser.add_argument("--asct-activity", type=float, help="ASCT2 activity multiplier")
     parser.add_argument("--lars-assay", choices=("rapid", "slow"))
     parser.add_argument("--lars-activity", type=float, help="LARS1 competent fraction multiplier")
@@ -210,6 +217,7 @@ def main():
         "tkt_activity",
         "membrane_activity",
         "additional_donors",
+        "parallel_carriers",
         "pc_source",
         "pc_loss_h",
         "reserve_scale",
