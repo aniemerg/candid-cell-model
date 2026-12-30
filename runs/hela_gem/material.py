@@ -106,6 +106,9 @@ class Policy:
     ecmodel: bool = True
     glycan_assay: bool = True
     release_glycan_rules: bool = False
+    # Activity of the DPM1/DPM3 pair relative to the complete complex.
+    # Maeda et al., Fig. 7, human transfectants in Lec15, PMC212771.
+    dpm_pair: float = 0.1
     allow_charge_residuals: bool = False
     lipid_profile: str = "hela"
     enzyme_fractions: str = ""
@@ -228,6 +231,7 @@ class Policy:
             or max(
                 self.recycling,
                 self.albumin_capture,
+                self.dpm_pair,
                 self.unassigned_enzymes,
                 self.glycan_occupancy,
                 self.rna_recycling,

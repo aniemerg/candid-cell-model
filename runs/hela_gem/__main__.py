@@ -76,6 +76,7 @@ def main():
     )
     parser.add_argument("--unspecified-kcat", type=float)
     parser.add_argument("--glycan-occupancy", type=float)
+    parser.add_argument("--dpm-pair", type=float, help="relative DPM1/DPM3 activity without DPM2")
     parser.add_argument("--extra-glycans-per-aa", type=float)
     parser.add_argument("--membrane-complement", type=float)
     parser.add_argument("--coenzyme-scale", type=float)
@@ -185,6 +186,7 @@ def main():
         "unassigned_enzymes",
         "unspecified_kcat",
         "glycan_occupancy",
+        "dpm_pair",
         "extra_glycans_per_aa",
         "membrane_complement",
         "coenzyme_scale",

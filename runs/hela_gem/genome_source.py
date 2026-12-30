@@ -215,9 +215,20 @@ class Sites:
             # For a site already assigned by the kinetic layer, use that
             # same selected complex. Do not offer a second isozyme pool.
             choices = ((),) if rid in primary else s.groups[j]
+            # Maeda et al. Fig. 7 (PMC212771), human DPM1 stabilized
+            # by DPM3 in Lec15. Residual catalysis is about one tenth
+            # per DPM1 without DPM2. Reuse exactly the same subunit
+            # budgets. Add one local catalyst choice, no new MAR flux.
+            pair = None
+            if rid == "MAR07271" and policy.dpm_pair and not policy.release_glycan_rules:
+                (complete,) = [
+                    c for c in choices if {s.symbol[g] for g in c} == {"DPM1", "DPM2", "DPM3"}
+                ]
+                pair = tuple(g for g in complete if s.symbol[g] != "DPM2")
+                choices = (*choices, pair)
             for sign in (1, -1) if s.lb[j] < 0 else (1,):
                 for genes in choices:
-                    key = (rid, sign, genes)
+                    key = (rid, sign, complete if genes == pair else genes)
                     if (
                         not policy.release_glycan_rules
                         and rid in curated
@@ -275,6 +286,9 @@ class Sites:
                             # genome_data/hexosamine for the assay.
                             k = 25.65
                             kind = "human UGP2 assay"
+                        if genes == pair:
+                            k = (k or policy.unspecified_kcat) * policy.dpm_pair
+                            kind = "DPM1/DPM3 residual activity proxy"
                         if kind:
                             assays.append(f"{s.symbol[g]} {kind} {k:.6g}/s")
                         elif k is not None:
