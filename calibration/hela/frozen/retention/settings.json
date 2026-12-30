@@ -1,0 +1,240 @@
+{
+  "source": "277c1c7f7dd294055fab003c0625317c9b4aa30501a624551a46246dd00120f4",
+  "earlier_forecast": "edfc6a203fde428aa9a95f25b56a435e005fe12a516238f513856e05b4a86c1a",
+  "frozen": "4b5393a5b108b0d354b139db92526a1d85c6e53eddb14e0e539655b0d14abd81",
+  "primary": "cellular_only",
+  "scenario": "Infer effective count from KO Q + QMP at fixed Vmax per cell. Infer phosphorylation from QMP at a fixed saturation scale. Use the same kinetic parameters and number of cells at exposure start for S10. Nominal 2 mL, no recovery correction.",
+  "compare": "Original primary, shared recovery, attributing all medium loss, count/transport aliases.",
+  "withheld": "Burtnyak et al. Fig S10. Qualitative direction known. No numerical series opened.",
+  "end_points": "Mean absolute errors in pmol per compartment and form, gel fractions separately. Positive-positive log2 errors with coverage. Unplotted analytes are unknown.",
+  "options": {
+    "cellular_only": {
+      "initial_cells": 543243.1954976661,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.43376344069679834,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "count_125000": {
+      "initial_cells": 125000.0,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 29.084404928182735,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.9408053136980077,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "count_250000": {
+      "initial_cells": 250000.0,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 14.542202464091368,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.610873037136506,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "count_750000": {
+      "initial_cells": 750000.0,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 4.84740082136379,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.3925991546882052,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "count_1000000": {
+      "initial_cells": 1000000.0,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 3.635550616022842,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.3657333567871807,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "phosphorylation_K_20": {
+      "initial_cells": 543243.1954976661,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 1.0399654499757696,
+        "kinase_k_uM": 20.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "phosphorylation_K_500": {
+      "initial_cells": 543243.1954976661,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.31531058917770755,
+        "kinase_k_uM": 500.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "doubling_18.5": {
+      "initial_cells": 478433.4219183038,
+      "doubling_h": 18.5,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.4532030961386933,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "doubling_22.7": {
+      "initial_cells": 525785.6975690954,
+      "doubling_h": 22.7,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.438613816014886,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "doubling_36.0": {
+      "initial_cells": 610124.2994899286,
+      "doubling_h": 36.0,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.4174006513278333,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "shared_recovery": {
+      "initial_cells": 638983.7009140153,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.41057815662795294,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    },
+    "medium_gap": {
+      "initial_cells": 689318.8383190169,
+      "doubling_h": 24.67,
+      "kinetics": {
+        "capacity_scale": 1.0,
+        "Q_over_q": 6.692307692307692,
+        "residual_scale": 1.0,
+        "q_export_h": 1.8,
+        "Q_export_h": 0.0,
+        "q_unrecovered_h": 0.0,
+        "phosphorylation_h": 0.398258425024744,
+        "kinase_k_uM": 100.0,
+        "qng1_k_uM": 1.0,
+        "direct_fraction": 0.0,
+        "trna_loss_h": 0.013862943611198907,
+        "to_nucleotide": 0.5,
+        "feedback_inv_uM": 0.0
+      }
+    }
+  }
+}
