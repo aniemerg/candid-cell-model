@@ -44,6 +44,7 @@ from runs.contributions.l10_adpgk import glucose as luminal_glucose
 from runs.expression_inventory import cytosol
 from runs.expression_sources import message_path
 from runs.nuclear_inventory import cell
+from runs.protein_lifetimes import lifetime
 from runs.protein_turnover import degradation
 
 
@@ -185,13 +186,17 @@ def nascent_acetylation(gene: str, enzyme: Stock, *, baseline: Quantity, existin
 
     For NatA substrates initiator removal is absorbed into eligibility. NatB
     substrates retain the initiator. The two products keep separate turnover
-    records with the same assumed hazard. Subsequent activity is unresolved.
+    records with the same hazard. If a protein has a two-state lifetime,
+    both products face the same independent early losses before becoming
+    available to their downstream partners. Neither form is privileged.
     """
     prefix = gene.lower() + "_nta_"
     plain = cell.stock(cytosol, prefix + "unmodified", U)
     acetylated = cell.stock(cytosol, prefix + "acetylated", U)
     marked = cell.stock(cytosol, prefix + "modified_ribosomes", U)
-    entry, decay, trn, start = translated_product(prefix, baseline, existing, completion, plain)
+    bare = lifetime(gene, plain)
+    modified = lifetime(gene, acetylated)
+    entry, decay, trn, start = translated_product(prefix, baseline, existing, completion, bare.arrival)
     start.update({plain: 0 * U, acetylated: 0 * U, marked: 0 * U})
     engaged = trn.engaged
     parts = [entry, decay, trn]
@@ -210,10 +215,12 @@ def nascent_acetylation(gene: str, enzyme: Stock, *, baseline: Quantity, existin
             half=half, encounter=encounter,
         ).named(prefix + "transfer"))
     parts.append(ModifiedCompletion(
-        modified=marked, free=tr.free, product=acetylated, turnover=completion,
+        modified=marked, free=tr.free, product=modified.arrival, turnover=completion,
     ).named(prefix + "finish"))
-    for protein in (plain, acetylated):
-        parts.append(degradation(protein, loss, source="Assume equal retirement of both forms."))
+    for cohort in (bare, modified):
+        start.update(cohort.start)
+        parts.extend(cohort.acquisition)
+        parts.append(cohort.retire(loss, source="Assume equal retirement of both forms."))
     return Client(tuple(parts), start, trn.message, entry, trn, plain, acetylated)
 
 
