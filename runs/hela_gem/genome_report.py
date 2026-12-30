@@ -113,32 +113,39 @@ def add_genome_window(row, quota):
         row[key + "_selected_reactions"] = np.count_nonzero(quota.gross[:, i] > 1.0e-12)
 
 
+def interval_fluxes(adapter, kinetic, segment):
+    """Return actual integrated extents, including passive host records."""
+    from runs.hela.cell import POS
+
+    ends = [*segment.windows[1:], segment.end]
+    for a, b in zip(segment.windows, ends, strict=True):
+        change = b.state - a.state
+        hours = change[POS["cell_hours"]] * adapter.cell.well.initial_cells
+        delta = change[adapter.y.paths]
+        whole = a.inputs.resources.plan.genome
+        net = whole.net @ delta[TASKS]
+        additional = whole.gross @ delta[TASKS]
+        gross = additional.copy()
+        kinetic.add(change, delta, net, gross)
+        yield a.time_h, b.time_h, hours, net, gross, additional
+
+
 def periods(adapter, arms):
     """Break totals down by accepted interval, even at a feed.
 
     Use exact live cell-hours from the host rather than a trapezoidal
     count estimate or the population at the end of an interval.
     """
-    from runs.hela.cell import POS
-
     kinetic = KineticRecords(adapter)
     g = adapter.solver.genome
     for arm, parts in arms.items():
         for segment in parts:
-            ends = [*segment.windows[1:], segment.end]
-            for a, b in zip(segment.windows, ends, strict=True):
-                change = b.state - a.state
-                hours = change[POS["cell_hours"]] * adapter.cell.well.initial_cells
-                delta = change[adapter.y.paths]
-                whole = a.inputs.resources.plan.genome
-                net = whole.net @ delta[TASKS]
-                gross = whole.gross @ delta[TASKS]
-                kinetic.add(change, delta, net, gross)
+            for a, b, hours, net, gross, _ in interval_fluxes(adapter, kinetic, segment):
                 for j in np.flatnonzero(gross > 1.0e-12):
                     yield dict(
                         arm=arm,
-                        from_h=a.time_h,
-                        to_h=b.time_h,
+                        from_h=a,
+                        to_h=b,
                         live_cell_hours=hours,
                         reaction_id=g.s.ids[j],
                         net_pmol=net[j],

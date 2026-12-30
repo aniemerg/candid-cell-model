@@ -22,6 +22,8 @@ from runs.hela_gem.report import (
 )
 from runs.hela_gem.units import DATA
 
+from .response_fluxes import ResponseFluxes
+
 COLUMNS = (
     "time_h",
     "cells",
@@ -365,6 +367,7 @@ def challenges(out, *, policy, interval, rtol, report):
     )
     inputs = {}
     records = []
+    fluxes = ResponseFluxes()
     for name, changes, recipe, fuel in cases:
         report(f"Intervention from the same 8 h state, {name}")
         target = Adapter(a.cell, replace(policy, **changes))
@@ -375,8 +378,11 @@ def challenges(out, *, policy, interval, rtol, report):
         # Keep both sides of medium changes: identical stocks, different rates.
         records.extend(dict(period="challenge", **r) for r in series(target, [period], name))
         records.extend(dict(period="recovery", **r) for r in series(a, [recovery], name))
+        fluxes.capture(target, name, "challenge", period)
+        fluxes.capture(a, name, "recovery", recovery)
         inputs[name] = dict(policy_delta=changes, medium_override_mM=recipe, host_delta=fuel)
         write_csv(out / "interventions.csv", records)
+    fluxes.save(out)
     write_json(
         out / "interventions.json",
         dict(
