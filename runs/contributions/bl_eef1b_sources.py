@@ -56,6 +56,22 @@ CHAINS = {
         'arithmetic mean from total protein to the unassembled chain as an assumption. '
         'Six T per hour.'
     ),
+    # P29692-1, Reactome R-HSA-156914. Short cytosolic eEF1B beta only. No contribution to nuclear deltaL.
+    "EEF1D": (
+        exchange.beta, 281, 10, False,
+        1 / 10,
+        'EEF1D P29692-1. No short-isoform protein lifetime assigned from bulk EEF1D. '
+        'Assume a free-chain mean lifetime of 10 T.'
+    ),
+    # P26641, Reactome R-HSA-156925. Human eEF1B gamma, shared scaffold.
+    "EEF1G": (
+        exchange.gamma, 437, 10, False,
+        log(2) / (6 * ((133.073 + 144.71) / 2)),
+        'EEF1G, PMID 29449567 Supplementary Data 2 row 1377. Nondividing primary human '
+        'hepatocytes, 133.073 and 144.71 h protein half-lives. Transfer their '
+        'arithmetic mean from total protein to the unassembled chain as an assumption. '
+        'Six T per hour.'
+    ),
 }
 
 parts = ()
