@@ -60,3 +60,10 @@ parts: tuple[Component, ...] = (
     degradation(cers2, 0.1 / T, source="Borrow ELOVL1 10 T residence."),
 )
 start: dict[Stock, Quantity] = {outside: 0 * U, cers2: 0 * U, product: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_cers2 = measured_lifetime("CERS2", cers2)
+parts = life_cers2.renew(parts)
+start.update(life_cers2.start)

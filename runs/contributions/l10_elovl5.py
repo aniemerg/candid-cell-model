@@ -68,3 +68,10 @@ parts: tuple[Component, ...] = (
     degradation(active, 0.1 / T, source="Illustrative mean active lifetime 10 T."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, keto: 0 * U, hydroxy: 0 * U, trans: 0 * U, product: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_elovl5 = measured_lifetime("ELOVL5", active)
+parts = life_elovl5.renew(parts)
+start.update(life_elovl5.start)

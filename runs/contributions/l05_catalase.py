@@ -106,3 +106,10 @@ start: dict[Stock, Quantity] = {
     acyl: 0 * U, enoyl: 0 * U, oxygen: 1 * U, peroxide: 0 * U, cytosolic: 0 * U,
     acox1: 1 * U, tetramer: 1 * U, prdx1: 1 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_acox1 = measured_lifetime("ACOX1", acox1)
+parts = life_acox1.renew(parts)
+start.update(life_acox1.start)

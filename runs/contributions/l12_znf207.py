@@ -50,3 +50,10 @@ parts: tuple[Component, ...] = (
     degradation(free, 0.5 / T, source="Illustrative two T unprotected lifetime, no loss in complexes."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in states}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_bub3 = measured_lifetime("BUB3", free)
+parts = life_bub3.renew(parts)
+start.update(life_bub3.start)

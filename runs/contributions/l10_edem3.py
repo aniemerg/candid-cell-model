@@ -58,3 +58,10 @@ parts: tuple[Component, ...] = (
     *(degradation(e, 0.1 / T, source="Assume 10 T lifetime as for EDEM2.") for e in (one, three)),
 )
 start: dict[Stock, Quantity] = {one: 0.5 * U, three: 0.5 * U, m6: 0 * U, m5: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_edem3 = measured_lifetime("EDEM3", three)
+parts = life_edem3.renew(parts)
+start.update(life_edem3.start)

@@ -91,3 +91,10 @@ start: dict[Stock, Quantity] = {
     g6pd: 1 * U, pgls: 1 * U, pgd: 1 * U, delta: 0 * U, gamma: 0 * U,
     gluconate: 0 * U, ribulose: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_g6pd = measured_lifetime("G6PD", g6pd)
+parts = life_g6pd.renew(parts)
+start.update(life_g6pd.start)

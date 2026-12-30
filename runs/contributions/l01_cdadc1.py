@@ -57,3 +57,10 @@ parts: tuple[Component, ...] = (
     degradation(dut, 0.1 / T, source="Assume the same 10 T lifetime."),
 )
 start: dict[Stock, Quantity] = {active: 1 * U, dut: 1 * U, dutp: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dut = measured_lifetime("DUT", dut)
+parts = life_dut.renew(parts)
+start.update(life_dut.start)

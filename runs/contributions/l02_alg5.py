@@ -107,3 +107,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     **{s: 1 * U for s in enzymes}, **{s: 0 * U for s in lipids},
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_alg5 = measured_lifetime("ALG5", alg5)
+parts = life_alg5.renew(parts)
+start.update(life_alg5.start)

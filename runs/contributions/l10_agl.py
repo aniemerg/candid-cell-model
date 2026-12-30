@@ -107,3 +107,10 @@ parts: tuple[Component, ...] = (
 )
 # A synthetic limit-dextrin cohort with no prior trimming or trapped glucose.
 start: dict[Stock, Quantity] = {agl: 1 * U, hk1: 1 * U, branch: 1 * U, stub: 0 * U, g6p: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_agl = measured_lifetime("AGL", agl)
+parts = life_agl.renew(parts)
+start.update(life_agl.start)

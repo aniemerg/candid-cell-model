@@ -72,3 +72,10 @@ parts: tuple[Component, ...] = (
 start: dict[Stock, Quantity] = {
     nsdhl: 1 * U, hsd: 1 * U, ebp: 1 * U, acid: 0 * U, ketone: 0 * U, alcohol: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ebp = measured_lifetime("EBP", ebp)
+parts = life_ebp.renew(parts)
+start.update(life_ebp.start)

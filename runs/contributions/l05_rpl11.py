@@ -49,3 +49,10 @@ parts: tuple[Component, ...] = (
     degradation(new, 0.1 / T, source="Match RPL5 free loss without mapping hepatocyte hours."),
 )
 start: dict[Stock, Quantity] = {s: 0 * U for s in (message, engaged, new, scaffold, loaded)}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_heatr3 = measured_lifetime("HEATR3", scaffold)
+parts = life_heatr3.renew(parts)
+start.update(life_heatr3.start)

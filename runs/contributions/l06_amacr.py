@@ -57,3 +57,10 @@ parts: tuple[Component, ...] = (
       for e in (amacr, acox2)),
 )
 start: dict[Stock, Quantity] = {amacr: 1 * U, acox2: 1 * U, r: 0 * U, s: 0 * U, enoyl: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_acox2 = measured_lifetime("ACOX2", acox2)
+parts = life_acox2.renew(parts)
+start.update(life_acox2.start)

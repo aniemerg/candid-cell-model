@@ -194,3 +194,10 @@ start: dict[Stock, Quantity] = {
     sepsecs: 1 * U, eefsec: 1 * U, donor: 0 * U, charged: 0 * U, returned: 0 * U,
     waiting: 0 * U, engaged: 0 * U, gpx1: 0 * U,
 }
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_eefsec = measured_lifetime("EEFSEC", eefsec)
+parts = life_eefsec.renew(parts)
+start.update(life_eefsec.start)

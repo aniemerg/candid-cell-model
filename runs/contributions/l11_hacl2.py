@@ -70,3 +70,10 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=lyase).named("bl_l11_hacl2_lyase_access"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_aldh3a2 = measured_lifetime("ALDH3A2", dehydrogenase)
+parts = life_aldh3a2.renew(parts)
+start.update(life_aldh3a2.start)

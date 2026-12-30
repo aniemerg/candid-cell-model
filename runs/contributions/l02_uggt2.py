@@ -67,3 +67,10 @@ from runs.contributions.l09_turnover import Access as SharedDemand
 parts = (*parts,
     SharedDemand(pool=udp).named("bl_l02_uggt2_udp_access"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_entpd5 = measured_lifetime("ENTPD5", hydrolase)
+parts = life_entpd5.renew(parts)
+start.update(life_entpd5.start)
