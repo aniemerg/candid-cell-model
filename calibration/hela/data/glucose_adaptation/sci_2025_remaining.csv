@@ -1,0 +1,7 @@
+medium,time_h,glucose_g_L,glucose_mM,fbs_percent,cell_concentration_cells_mL,digitization_uncertainty_cells_mL
+MC,48,4.5,24.98,10,230000,3000
+M2,48,1,5.55,10,341000,3000
+MC,72,4.5,24.98,10,608000,3000
+M2,72,1,5.55,10,440000,3000
+MC,96,4.5,24.98,10,946000,3000
+M2,96,1,5.55,10,53600,3000

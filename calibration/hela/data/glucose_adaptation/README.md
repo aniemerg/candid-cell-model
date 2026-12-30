@@ -78,3 +78,26 @@ a blue bar extending from the baseline, whose top is at approximately
 6.5 × 10^4 cells/mL. Use `sci_2025_corrected_24h.csv` for the corrected
 conditioning anchor. M2 is a green line, read at the 24 h tick. This unusual
 mixed bar/line encoding and the lack of raw data warrant caution.
+
+### Released 48–96 h values
+
+`sci_2025_remaining.csv` contains the released MC and M2 readings. Figure 1
+uses MC blue bars and M2 dark green line, with a single shared linear
+concentration axis from zero to 100 × 10^4 cells/mL. The bars start at zero.
+No dual scale or visible error bars. Other treatments overlap the bars and
+line in places. We calibrated the original 3072 × 1873 PNG using the vertical
+axis endpoints y=1472 (0) and y=119 (100), and sampled MC's unobscured bar
+top and M2's line center at the time positions x≈696, 1225, 1755 and 2282.
+The conversion is (1472−y)/13.53 in units of 10^4 cells/mL. Values are rounded
+to the available figure precision. The stated ±3,000 cells/mL is a conservative
+reading uncertainty only, not biological variation. In particular the 96 h M2
+line falls sharply and its endpoint is close to the blue bar. This is a
+figure reading, not an independently verified raw count. The earlier 24 h
+corrected file used tick-label calibration and rounds to the same 65,000 and
+114,000 cells/mL within reading uncertainty.
+
+The figure was inspected after the corrected forecast was frozen. Preliminary
+color-mask calculations before that freeze exposed unreliable later
+coordinate summaries to the extracting agent. The parent had not received
+those values. The initial MC anchor mistakenly used the center of a bar and
+is preserved unchanged for provenance.
