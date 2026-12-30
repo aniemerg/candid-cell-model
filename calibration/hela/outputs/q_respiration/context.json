@@ -1,0 +1,6 @@
+{
+  "source": "https://doi.org/10.3390/nu12030871",
+  "primary": "coupled",
+  "role": "Numerical transfer before fitting. Now development for oxygen coupling. Compare C and D at \u00b1q, E secondary. Use pmol O2/s/10^6 cells. Measurement scatter and coordinate resolution are separate and not pooled.",
+  "interpretation": "C \u2212 D \u2212 E is positive in both arms. Nonmitochondrial respiration could explain part of this difference. The model has no nonspecific oxygen flux. The sum D + E as mitochondrial respiration is an assumption, carried into a sensitivity using D / C. These intact rates do not measure ATP/O."
+}
