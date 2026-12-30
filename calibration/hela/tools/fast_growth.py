@@ -18,7 +18,7 @@ def extract(path, phase):
     book = openpyxl.load_workbook(path, read_only=True, data_only=True)
     sheet = book["Sheet4-HeLa 15min"]
     rows = sheet.values
-    names, experiments, _ = next(rows), next(rows), next(rows)
+    names, _, _ = next(rows), next(rows), next(rows)
     cols = list(range(0, len(names), 3))
     starts = {}
     records = []

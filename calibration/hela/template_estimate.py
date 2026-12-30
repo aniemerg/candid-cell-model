@@ -5,10 +5,8 @@ No target is fitted here. The scoring studies have already been released.
 """
 
 from collections import Counter
-import csv
 import json
 import hashlib
-import math
 import re
 import sys
 
@@ -125,7 +123,6 @@ def score(extended=False):
         raise ValueError("Frozen feature checksum mismatch")
     p = program(extended)
     output = OUTPUT / snapshot_name(p.names)
-    features = read(DEST / "features.csv.gz")
     fish = {
         r["gene_symbol"]: (float(r["spots_rep1"]) + float(r["spots_rep2"])) / 2
         for r in read(OUT / "absolute_translation/matched.csv.gz")
@@ -150,7 +147,6 @@ def score(extended=False):
     model = models["length"]
     summaries, metrics, cohorts = [], [], []
     explicit_index = {g: i for i, g in enumerate(p.genes)}
-    scale = p.c.size_scale * p.config.total_mrna / 580000.0
     for scope in ("focused", "global"):
         for method in METHODS:
             for speed in (6.0, 11.0):

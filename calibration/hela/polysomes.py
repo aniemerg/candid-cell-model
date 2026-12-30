@@ -5,18 +5,16 @@ time redistributes a finite ribosome pool. SF and SF+q are separate
 steady exposures, initialized from the same supplemented reference.
 No empirical scaling of the gradient is fitted.
 """
-from dataclasses import asdict,replace
-import json
-import math
+from dataclasses import asdict
 
 import numpy as np
 from scipy.integrate import solve_ivp
 
 from runs.hela.expression import (
     Program, ExpressionConfig, N, NAMES, phenotype, polysomal_fraction, cohorts,
-    relative_dwell, reference_ribosomes,
+    reference_ribosomes,
 )
-from .measures import DATA,FROZEN,OUT,write,write_json,read,digest
+from .measures import DATA,FROZEN,OUT,write,write_json,digest
 
 T = (0., 1/60., .5, 4., 24., 72., 360., 1080.)
 SCENARIOS = {

@@ -11,7 +11,7 @@ import sys
 
 import numpy as np
 
-from runs.hela import fuel,lower
+from runs.hela import fuel
 from runs.hela.cell import Cell,CellConfig,Condition,s
 from .adaptation_grid import options
 from .measures import FROZEN,digest,write,write_json

@@ -10,7 +10,6 @@ from dataclasses import replace
 import math
 from itertools import product
 
-import numpy as np
 
 from .profile import load_profile
 from .queuine import SPECIES, solve_pulse

@@ -6,7 +6,6 @@ in the Q-sensitive step. The rescue comparison reuses the same SF reference.
 """
 import argparse
 import json
-import math
 from itertools import product
 
 import numpy as np

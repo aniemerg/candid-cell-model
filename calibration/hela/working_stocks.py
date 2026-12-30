@@ -13,13 +13,13 @@ from pathlib import Path
 import sys
 from statistics import mean, median
 
-from runs.hela import fuel, hypoxia
+from runs.hela import fuel
 from runs.hela.expression import DELIVERED, MITO_RATE_FACTOR
 from runs.hela.cell import Cell, Condition, CellConfig, s
 from runs.hela.context import ID
 from runs.hela.metabolism import EXTENDED
 from .ledger import table
-from .measures import OUT, read, write, write_json, native
+from .measures import OUT, write, write_json, native
 
 DEST = OUT / "working_stocks"
 NAMES = {**ID, **dict(EXTENDED)}

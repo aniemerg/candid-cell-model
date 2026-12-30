@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 
-import numpy as np
 
 from runs.hela.cell import Cell, CellConfig, Condition, s, lower
 from .measures import DATA, FROZEN, digest, read, write, write_json

@@ -60,8 +60,10 @@ def culture(tag, protocol, dose, volume=None):
         u = replace(u, activity=(("LDHA", a), ("LDHB", a)))
     c = Cell(cfg)
     result = []
+    tr = c.integrate([0.0, 24.0], u)
     for d in range(1, 6 if protocol == "count" else 4):
-        tr = c.integrate([0.0, 24.0], u) if d == 1 else tr.continue_with([24.0 * d], add_q_nM=dose)
+        if d > 1:
+            tr = tr.continue_with([24.0 * d], add_q_nM=dose)
         r = tr.rows()[-1]
         z = record(tag, protocol, dose, c, u, r)
         # Activity() reconstructs a lysate from total abundance, so the

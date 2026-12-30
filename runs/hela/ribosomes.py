@@ -12,7 +12,6 @@ import csv
 from functools import lru_cache
 import gzip
 import json
-import math
 from pathlib import Path
 
 import numpy as np

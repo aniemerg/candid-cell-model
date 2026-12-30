@@ -7,7 +7,6 @@ Coincidences alone do not establish identity.
 from collections import Counter, defaultdict
 import csv
 import gzip
-import hashlib
 from itertools import combinations
 import json
 from pathlib import Path

@@ -11,7 +11,6 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
 
 from runs.hela.allocation import MAX_AA_S, MIN_AA_S, REFERENCE_AA_S, SPACING_AA
 

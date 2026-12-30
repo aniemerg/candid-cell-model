@@ -1,7 +1,6 @@
 """Source-reported speed and its consequences for the protein budget."""
 
 import json
-import math
 
 from .runoff import LOCK
 from .measures import DATA, OUT, digest, read, write, write_json

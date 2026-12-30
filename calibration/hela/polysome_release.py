@@ -86,7 +86,6 @@ def reconcile(m):
     infer one depletion-associated change in loading from the observed
     ratio. The growth effect is a diagnostic without using passage slopes.
     """
-    p=Program()
     level=reference_level(6.,1.)
     speed=brentq(lambda v:reference_level(v,1.)-m["SFq"],6.,22.)
     scale=brentq(lambda f:reference_level(6.,f)-m["SFq"],1.,4.)

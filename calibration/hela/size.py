@@ -12,7 +12,7 @@ import numpy as np
 from runs.hela.expression import Program, phenotype, N
 from runs.hela.growth import REFERENCE_PG, ANCHOR_H, euler_lotka
 from .growth import tracks,fit
-from .measures import FROZEN, DATA, write,write_json,digest
+from .measures import FROZEN, write,write_json,digest
 
 
 def relative_moments(values,weights):

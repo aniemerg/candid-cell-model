@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from scipy.stats import spearmanr
 
 from runs.hela.footprints import (
-    LENGTH_REFERENCE_AA, feasibility, footprint_shares, log_features,
+    feasibility, log_features,
     shares_with_model,
 )
 from .allocation import TARGETS

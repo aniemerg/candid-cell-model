@@ -6,12 +6,9 @@ run the separately implemented release command. No target data are read here.
 
 import argparse
 from collections import Counter
-import csv
-import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import statistics
 
 from runs.hela.turnover import GROWTH_H_INV

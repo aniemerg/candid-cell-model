@@ -7,7 +7,6 @@ before the new bar heights are extracted. The inferred exposure measures
 nothing about absolute drug concentrations in the cell.
 """
 from dataclasses import replace
-import math
 
 from scipy.optimize import brentq
 

@@ -14,7 +14,7 @@ import numpy as np
 
 from .measures import OUT, native, write
 from .pulse import Choice, cross_validate, fit, inputs, train
-from .qdata import DOSES, SPECIES, TIMES
+from .qdata import TIMES
 
 REVISIONS = (
     Choice("equal"),

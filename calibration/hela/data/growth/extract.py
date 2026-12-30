@@ -81,7 +81,7 @@ def volume_snapshots(fig):
         raw = z.read("Figure1/Figure1A/volume_area_HeLa_hgem-mCherry_cell_cycle.xlsx")
     sheet = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True).active
     rows = sheet.iter_rows(values_only=True)
-    header = next(rows)
+    next(rows)  # Skip labels above the grouped columns.
     bins = [(0, "mitosis_plus_1h"), (4, "mitosis_plus_4h"), (8, "mitosis_plus_6h"),
             (12, "g1s"), (16, "g1s_plus_4h")]
     result = []

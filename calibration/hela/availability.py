@@ -7,12 +7,11 @@ a small two-dimensional grid. Hold out entire initial doses, pooling
 neither genotypes nor target types into unweighted point counts.
 """
 from dataclasses import asdict, replace
-import math
 import numpy as np
 
 from runs.hela.context import Context
 from runs.hela.salvage import Exposure, Salvage, solve
-from .measures import DATA, OUT, read, write, write_json, native
+from .measures import DATA, OUT, read, write, write_json
 
 SOURCE = DATA/"transport"
 BASE = Salvage()

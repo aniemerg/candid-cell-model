@@ -9,7 +9,6 @@ import math
 import sys
 from pathlib import Path
 
-import pandas as pd
 import rdata
 
 SHA256 = "58f81f1e876d69c60db35b8991a92c045d6460954297e27d5e185e439f492d40"

@@ -11,8 +11,7 @@ import math
 import statistics
 
 from runs.hela.transcripts import (
-    ACTIVE_FRACTION, ELONGATION_AA_S, SOURCE_GROWTH_H_INV, TOTAL_MRNA,
-    protein_load, template_stock,
+    ELONGATION_AA_S, SOURCE_GROWTH_H_INV, protein_load, template_stock,
 )
 from runs.hela.turnover import GROWTH_H_INV
 from .measures import DATA, FROZEN, OUT, digest, fold, read, write, write_json

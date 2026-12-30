@@ -40,7 +40,7 @@ def scenarios():
 
 
 def rates(y, model, glucose):
-    p, c = model.parameters, model.carbon
+    c = model.carbon
     return energy_fluxes(EnergyState.from_vector(y), model, glucose,
                          c.glut1_reference, c.ldha_reference)
 

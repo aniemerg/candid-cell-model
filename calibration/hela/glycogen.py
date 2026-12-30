@@ -4,7 +4,6 @@ RLU is assumed proportional to glycogen per well. A separate ratio after
 subtraction of the zero-added-glucose condition removes an unknown constant.
 Cell number before versus after attachment and the exact clock are unknown.
 """
-from dataclasses import replace
 
 from runs.hela.cell import Cell,CellConfig,Condition,s,met
 from .measures import DATA,FROZEN,digest,write,write_json

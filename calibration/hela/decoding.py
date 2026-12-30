@@ -1,5 +1,4 @@
 """Pre-specified codon occupancy forecasts and held-condition scores."""
-import math
 
 from runs.hela.decoding import PAIRS, TARGETS, REST, contrast, modified
 from runs.hela.profile import PARAMETERS

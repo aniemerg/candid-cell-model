@@ -1,5 +1,4 @@
 """Score the released volume histograms as distributions, one vote per repeat."""
-from collections import defaultdict
 import json
 
 import numpy as np

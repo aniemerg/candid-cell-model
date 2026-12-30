@@ -13,7 +13,7 @@ import numpy as np
 
 from .growth import tracks
 from .size import relative_moments
-from .size_release import LOCK,ROOT
+from .size_release import LOCK
 from .measures import FROZEN, OUT, read, write, write_json, digest
 
 PRED=FROZEN/"size_transfer"

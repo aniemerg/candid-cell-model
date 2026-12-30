@@ -10,7 +10,6 @@ from dataclasses import asdict, replace
 import json
 import math
 
-import numpy as np
 from scipy.optimize import brentq
 
 from runs.hela.context import Context

@@ -9,7 +9,6 @@ The correction and all absolute scales are assumptions.
 import csv
 import gzip
 from functools import lru_cache
-import json
 import math
 from pathlib import Path
 

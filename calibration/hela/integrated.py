@@ -7,11 +7,10 @@ evolve together. A second implicit method addresses numerical uncertainty.
 """
 
 from dataclasses import asdict, replace
-import math
 
 import numpy as np
 
-from runs.hela.cell import Cell, CellConfig, Condition, s, en, met
+from runs.hela.cell import Cell, CellConfig, Condition, s, en
 from runs.hela.context import Context
 from runs.hela.profile import load_profile
 from .measures import DATA, OUT, write, read, write_json, native, trajectory

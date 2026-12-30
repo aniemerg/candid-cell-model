@@ -5,7 +5,8 @@ import json
 import numpy as np
 
 from .measures import OUT, digest, read, write, write_json
-from .size_transfer import PRED, ROOT, FRAME_MIN
+from .size_release import ROOT
+from .size_transfer import PRED, FRAME_MIN
 
 
 def populations():

@@ -6,7 +6,6 @@ glycosylated points are derived differences and receive no weight. Cross-dose
 omissions here are conditional on earlier fits to S2 totals at BOTH doses.
 """
 from argparse import ArgumentParser
-from dataclasses import asdict
 import json
 from pathlib import Path
 

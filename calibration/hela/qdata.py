@@ -1,6 +1,5 @@
 """Observed HeLa fractions, abundance scenarios and stoichiometric bounds."""
 from dataclasses import dataclass
-import math
 
 import numpy as np
 

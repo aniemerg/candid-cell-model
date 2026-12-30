@@ -5,15 +5,12 @@ Fig. 2B is a representative trace, already inspected. Scores and any grid
 selection are retrospective. No absolute bulk flux is measured by this assay.
 """
 import argparse
-import csv
-import json
 import math
-from pathlib import Path
 
 import numpy as np
 
 from runs.hela.ribosomes import (
-    ATP_EQ_PER_RESIDUE, chains, runoff_exposure, synthesis, translation_budget,
+    ATP_EQ_PER_RESIDUE, runoff_exposure, synthesis, translation_budget,
 )
 from .measures import DATA, OUT, read, write, write_json
 
