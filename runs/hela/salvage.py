@@ -119,6 +119,19 @@ class Salvage:
     # A zero coefficient means no feedback. Units are (cytosolic µM)^-1.
     feedback_inv_uM: float = 0.
 
+    def partition_exit(self, fraction):
+        """Reassign a fraction of free-base exit to the unobserved pool.
+
+        This sensitivity preserves total first-order clearance (h^-1) at
+        any given cytosolic q. Re-entry from the well may then change the
+        concentration. A bookkeeping stock cannot identify a mechanism.
+        See calibration/hela/q_exit.py and Burtnyak et al. S9B/C.
+        """
+        if not 0. <= fraction <= 1.:
+            raise ValueError("Use a fraction between zero and one")
+        total = self.q_export_h + self.q_unrecovered_h
+        return replace(self, q_export_h=(1.-fraction)*total, q_unrecovered_h=fraction*total)
+
     def __post_init__(self):
         if not all(math.isfinite(v) and v >= 0 for v in vars(self).values()):
             raise ValueError("All kinetic coefficients must be finite and nonnegative")

@@ -1,0 +1,10 @@
+{
+  "references": [
+    "https://doi.org/10.1073/pnas.2425364122",
+    "https://doi.org/10.1261/rna.075556.120"
+  ],
+  "stage": "Development only. The 25 nM WT/KO discrepancy motivated this experiment. Outcomes already known.",
+  "method": "Retain 0.9/h total free-base clearance and assign 0, 25, 50, 75 or 100% to a cumulative unobserved pool instead of re-export. Cross with 1 or 1.75 times transport per surface chain. No extra internalization. Use the same parameters for both exposures and genotypes. SLC35F2 knockout retains the residual route, so only the exit share can change that genotype. Its final state is reused for the other speed.",
+  "units": "Mean absolute errors in fractions for gels and pulses, pmol/well for medium and cytosol, dimensionless for ratios. The q or Q suffix of pooled gel and amount scores identifies the starting molecule, including observed products. WT/KO and WT minus KO contrast only that molecule. The 25 nM q ratio and cytosol contrast are values, not errors. The high-dose ratio error uses 100 and 250 nM q. Missing fraction is unobserved material over initial input. The separate missing pool is counted in the well balance.",
+  "limits": "The measurements cannot identify chemical conversion, sequestration or recovery loss. A fixed extraction multiplier would not change available medium substrate. A fitted sink in this exercise changes the dynamics and would require direct evidence for its destination."
+}

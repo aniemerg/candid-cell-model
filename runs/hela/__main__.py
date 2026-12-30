@@ -86,7 +86,6 @@ def arguments(argv):
     p.add_argument(
         "--growth-fraction",
         type=float,
-        default=1.0,
         help="Fraction of reference growth requested before ATP or crowding limits (0 to 1)",
     )
     p.add_argument(
@@ -256,7 +255,12 @@ def arguments(argv):
         choices=q_surface.OPTIONS,
         help="Apply a carrier activity or surface redistribution scenario to q and Q",
     )
-    p.add_argument("--q-export", type=float, help="Free-base return to the medium, per h")
+    p.add_argument("--q-export", type=float, help="Free-base exit before optional partition, per h")
+    p.add_argument(
+        "--q-unrecovered-fraction",
+        type=float,
+        help="Share of free-base exit assigned to unobserved material, between 0 and 1",
+    )
     p.add_argument(
         "--output", type=Path, help="New or existing output directory for CSV and run metadata"
     )
@@ -295,9 +299,9 @@ def arguments(argv):
         return None
     if a.stocks and not a.output:
         p.error("--stocks requires --output")
-    if a.net_growth_h is not None and a.growth_fraction != 1.0:
+    if a.net_growth_h is not None and a.growth_fraction is not None:
         p.error("Specify either net growth or gross growth fraction")
-    if not 0.0 <= a.growth_fraction <= 1.0:
+    if a.growth_fraction is not None and not 0.0 <= a.growth_fraction <= 1.0:
         p.error("Growth fraction should lie between zero and one")
     if a.block_synthase_at_h and "ATP5F1A" in dict(a.activity):
         p.error("Set either a constant ATP5F1A intervention or its block time")
@@ -373,13 +377,13 @@ def setup(a):
                 a.net_growth_h, cfg.well.c.growth, cfg.survival, carrying_ratio=a.carrying_ratio
             ),
         )
-    elif a.carrying_ratio is not None or a.growth_fraction != 1.0:
-        cfg = replace(
-            cfg,
-            growth_limit=crowding.Limit(
-                carrying_ratio=a.carrying_ratio, basal_fraction=a.growth_fraction
-            ),
-        )
+    elif a.carrying_ratio is not None or a.growth_fraction is not None:
+        gate = cfg.growth_limit or crowding.Limit()
+        if a.carrying_ratio is not None:
+            gate = replace(gate, carrying_ratio=a.carrying_ratio)
+        if a.growth_fraction is not None:
+            gate = replace(gate, basal_fraction=a.growth_fraction)
+        cfg = replace(cfg, growth_limit=gate)
     if a.lower:
         cfg = replace(cfg, lower_path=lower.Parameters())
     if a.storage_response:
@@ -394,6 +398,8 @@ def setup(a):
         cfg = q_surface.apply(cfg, a.q_surface)
     if a.q_export is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, q_export_h=a.q_export))
+    if a.q_unrecovered_fraction is not None:
+        cfg = replace(cfg, kinetics=cfg.kinetics.partition_exit(a.q_unrecovered_fraction))
     if a.glycogen_pg is not None:
         cfg = replace(cfg, metabolism=replace(cfg.metabolism, initial_glycogen_pg=a.glycogen_pg))
     cfg = replace(

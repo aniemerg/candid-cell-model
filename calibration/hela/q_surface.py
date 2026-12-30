@@ -5,6 +5,7 @@ biochemical, growth and loss coefficients except for SLC35F2 activity.
 Early tRNA starts are observed. There is no reset after a dose.
 """
 
+from dataclasses import replace
 from pathlib import Path
 from statistics import mean, median
 from math import log2
@@ -23,7 +24,18 @@ SCENARIOS = ("constant", "traffic", "fast", "feedback", "weaker", "stronger", "s
 TIMES_LATE = (0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 24.0, 36.0, 48.0)
 
 
-def projected(tag, form, d, cells, *, start=None, times=TIMES_LATE, rtol=2e-7, genotype="WT"):
+def projected(
+    tag,
+    form,
+    d,
+    cells,
+    *,
+    start=None,
+    times=TIMES_LATE,
+    rtol=2e-7,
+    genotype="WT",
+    exit_fraction=None,
+):
     well = s.Exposure(
         base_nm=d if form == "q" else 0.0,
         nucleoside_nm=d if form == "Q" else 0.0,
@@ -32,6 +44,8 @@ def projected(tag, form, d, cells, *, start=None, times=TIMES_LATE, rtol=2e-7, g
     )
     base = CellConfig(well=well, start_fractions=tuple(start) if start is not None else (0.0,) * 6)
     cfg = q_surface.apply(shared.configure(base), tag)
+    if exit_fraction is not None:
+        cfg = replace(cfg, kinetics=cfg.kinetics.partition_exit(exit_fraction))
     c = Cell(cfg)
     rows = c.integrate(times, rtol=rtol).rows()
     out = []
@@ -65,10 +79,24 @@ def projected(tag, form, d, cells, *, start=None, times=TIMES_LATE, rtol=2e-7, g
                 min_protein_u=r["min_protein_u"],
             )
         )
+        if exit_fraction is not None:
+            out[-1].update(
+                exit_fraction=exit_fraction,
+                **{
+                    k: r[k]
+                    for k in (
+                        "unrecovered_q_pmol",
+                        "imported_q_pmol",
+                        "exported_q_pmol",
+                        "retired_glycosides_pmol",
+                        "removed_q_pmol",
+                    )
+                },
+            )
     return out
 
 
-def trial(tag, rtol=2e-7, *, late_cells=None, early_cells=250000.0):
+def trial(tag, rtol=2e-7, *, late_cells=None, early_cells=250000.0, exit_fraction=None):
     obs = assays()
     late_cells = late_cells or PREPARATIONS["common"].initial_cells
     records = [r for r in parsed() if r["genotype"] == "WT"]
@@ -91,7 +119,16 @@ def trial(tag, rtol=2e-7, *, late_cells=None, early_cells=250000.0):
         )
 
     for i, d in enumerate(DOSES):
-        z = projected(tag, "q", d, early_cells, start=obs.initial[i], times=TIMES, rtol=rtol)
+        z = projected(
+            tag,
+            "q",
+            d,
+            early_cells,
+            start=obs.initial[i],
+            times=TIMES,
+            rtol=rtol,
+            exit_fraction=exit_fraction,
+        )
         data += z
         for j, g in enumerate(LABELS[:4]):
             k = "fraction_" + g
@@ -114,7 +151,7 @@ def trial(tag, rtol=2e-7, *, late_cells=None, early_cells=250000.0):
             )
     for form in ("q", "Q"):
         for d in DOSE:
-            z = projected(tag, form, d, late_cells, rtol=rtol)
+            z = projected(tag, form, d, late_cells, rtol=rtol, exit_fraction=exit_fraction)
             data += z
             for r in records:
                 if r["form"] == form and r["dose_nM"] == d:
