@@ -71,8 +71,13 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (cargo, factor, occupied, moto
 # and leave the weaker alpha interaction implicit. Entry needs the initially empty KPNB1
 # pool and nuclear Ran-GTP. Count each completed chain once after any delivery steps.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gnl2 = measured_lifetime("GNL2", factor)
+parts = life_gnl2.renew(parts)
+start.update(life_gnl2.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "GNL2", factor, route="nuclear", existing_message=True,
+    parts, "GNL2", life_gnl2.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
@@ -82,8 +87,11 @@ start.update(expression_birth.start)
 # Combine folding and nuclear delivery into one effective transit. Count each completed
 # chain once after any delivery steps.
 # The existing zero supply becomes an empty message cohort.
+life_mdn1 = measured_lifetime("MDN1", motor)
+parts = life_mdn1.renew(parts)
+start.update(life_mdn1.start)
 expression_birth_mdn1 = expression_sources.replace_supply(
-    parts, "MDN1", motor, route="nuclear", existing_message=True,
+    parts, "MDN1", life_mdn1.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth_mdn1.parts
 start.update(expression_birth_mdn1.start)

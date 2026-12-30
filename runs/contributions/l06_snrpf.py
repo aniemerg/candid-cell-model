@@ -48,8 +48,13 @@ start: dict[Stock, Quantity] = {free: 0 * U, partners: 1 * U, trimer: 0 * U, pai
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_snrpf = measured_lifetime("SNRPF", free)
+parts = life_snrpf.renew(parts)
+start.update(life_snrpf.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "SNRPF", free, route="rapid", existing_message=True,
+    parts, "SNRPF", life_snrpf.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

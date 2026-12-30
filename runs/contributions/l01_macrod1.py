@@ -58,8 +58,13 @@ start: dict[Stock, Quantity] = {macrod1: 1 * U, nudt9: 1 * U, tagged: 0 * U, res
 # Combine matrix entry and maturation into one effective transit. Count each completed chain
 # once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_nudt9 = measured_lifetime("NUDT9", nudt9)
+parts = life_nudt9.renew(parts)
+start.update(life_nudt9.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "NUDT9", nudt9, route="matrix", existing_message=True,
+    parts, "NUDT9", life_nudt9.arrival, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

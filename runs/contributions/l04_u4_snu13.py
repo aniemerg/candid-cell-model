@@ -65,8 +65,13 @@ start[prpf31] = 1 * U
 # Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
 # chain and leave partner requirements to the existing reaction.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_prpf31 = measured_lifetime("PRPF31", prpf31)
+parts = life_prpf31.renew(parts)
+start.update(life_prpf31.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "PRPF31", prpf31, route="nuclear", existing_message=True,
+    parts, "PRPF31", life_prpf31.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

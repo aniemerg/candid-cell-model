@@ -115,8 +115,13 @@ start: dict[Stock, Quantity] = {
 # Combine matrix entry and maturation into one effective transit. Count each completed chain
 # once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ears2 = measured_lifetime("EARS2", active)
+parts = life_ears2.renew(parts)
+start.update(life_ears2.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "EARS2", active, route="matrix", existing_message=True,
+    parts, "EARS2", life_ears2.arrival, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

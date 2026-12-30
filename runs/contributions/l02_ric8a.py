@@ -61,8 +61,13 @@ start: dict[Stock, Quantity] = {s: (1 if s is free else 0) * U for s in states}
 # Assume effective cytosolic competence at chain release. Count each completed chain once
 # after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ric8a = measured_lifetime("RIC8A", free)
+parts = life_ric8a.renew(parts)
+start.update(life_ric8a.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "RIC8A", free, route="rapid", existing_message=True,
+    parts, "RIC8A", life_ric8a.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

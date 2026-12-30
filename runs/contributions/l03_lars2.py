@@ -47,8 +47,13 @@ start: dict[Stock, Quantity] = {active: 1 * U, amino: 0 * U, first: 0 * U, secon
 # shared TOM, TIM23-PAM and MPP delivery to the matrix. Count each completed chain once
 # after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_lars2 = measured_lifetime("LARS2", active)
+parts = life_lars2.renew(parts)
+start.update(life_lars2.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "LARS2", active, route="matrix", existing_message=True,
+    parts, "LARS2", life_lars2.arrival, route="matrix", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

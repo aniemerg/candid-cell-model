@@ -148,8 +148,11 @@ exposed, captured, targeted, inserting = (
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_eif5b = measured_lifetime("EIF5B", factor)
 expression_birth = expression_sources.supply(
-    "EIF5B", factor, 0.1 * U / T,
+    "EIF5B", life_eif5b.arrival, life_eif5b.input(0.1 * U / T, 0.1 / T),
     source='Assume supply balancing 1 U free eIF5B.',
     route="rapid", existing_message=True,
 )
@@ -166,7 +169,7 @@ parts: tuple[Component, ...] = (
     synthesis(eif5, 0.1 * U / T, source="Balance 1 U active eIF5."),
     degradation(eif5, 0.1 / T, source="Same illustrative lifetime as eIF5B."),
     *expression_birth.parts,
-    degradation(factor, 0.1 / T, source="Assumed 10 T free factor lifetime."),
+    life_eif5b.retire(0.1 / T, source="Assumed 10 T free factor lifetime."),
     CadherinAccess(precursor=precursor),
 )
 start: dict[Stock, Quantity] = {
@@ -175,3 +178,5 @@ start: dict[Stock, Quantity] = {
     scanning: 0 * U, docked: 0 * U, post: 0 * U, eif5: 1 * U,
 }
 start.update(expression_birth.start)
+parts = (*parts, *life_eif5b.acquisition)
+start.update(life_eif5b.start)

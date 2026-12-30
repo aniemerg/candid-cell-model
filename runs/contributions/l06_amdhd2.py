@@ -59,8 +59,13 @@ start: dict[Stock, Quantity] = {amdhd2: 1 * U, pgm3: 1 * U, glcnac1: 0 * U, glcn
 # Assume effective cytosolic competence at chain release. Count each completed chain once
 # after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_pgm3 = measured_lifetime("PGM3", pgm3)
+parts = life_pgm3.renew(parts)
+start.update(life_pgm3.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "PGM3", pgm3, route="rapid", existing_message=True,
+    parts, "PGM3", life_pgm3.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

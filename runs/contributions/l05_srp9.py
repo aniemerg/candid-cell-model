@@ -62,8 +62,13 @@ start: dict[Stock, Quantity] = {s: 0 * U for s in (small, large, pair, competing
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_srp14 = measured_lifetime("SRP14", large)
+parts = life_srp14.renew(parts)
+start.update(life_srp14.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "SRP14", large, route="rapid", existing_message=True,
+    parts, "SRP14", life_srp14.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)
@@ -73,8 +78,6 @@ start.update(expression_birth.start)
 # Assume effective cytosolic competence at chain release. Deliver one subunit per chain and
 # leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
-from runs.protein_lifetimes import lifetime as measured_lifetime
-
 life_srp9 = measured_lifetime("SRP9", small)
 parts = life_srp9.renew(parts)
 start.update(life_srp9.start)

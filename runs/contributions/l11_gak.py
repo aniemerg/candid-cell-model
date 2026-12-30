@@ -44,8 +44,13 @@ start: dict[Stock, Quantity] = {active: 0 * U, bound: 0 * U}
 # Delay cytosolic competence by one effective folding step. Count each completed chain once
 # after any delivery steps.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gak = measured_lifetime("GAK", active)
+parts = life_gak.renew(parts)
+start.update(life_gak.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "GAK", active, route="folding", existing_message=True,
+    parts, "GAK", life_gak.arrival, route="folding", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

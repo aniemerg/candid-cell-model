@@ -68,8 +68,13 @@ start: dict[Stock, Quantity] = {
 # Combine folding and nuclear delivery into one effective transit. Count each completed
 # chain once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_setd7 = measured_lifetime("SETD7", active)
+parts = life_setd7.renew(parts)
+start.update(life_setd7.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "SETD7", active, route="nuclear", existing_message=True,
+    parts, "SETD7", life_setd7.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

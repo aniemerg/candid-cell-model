@@ -52,8 +52,13 @@ start: dict[Stock, Quantity] = {factor: 0 * U, held: 0 * U}
 # Assume effective cytosolic competence at chain release. Count each completed chain once
 # after any delivery steps.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_prrc2b = measured_lifetime("PRRC2B", factor)
+parts = life_prrc2b.renew(parts)
+start.update(life_prrc2b.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "PRRC2B", factor, route="rapid", existing_message=True,
+    parts, "PRRC2B", life_prrc2b.arrival, route="rapid", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

@@ -54,8 +54,13 @@ start: dict[Stock, Quantity] = {free: 0.25 * U, bound: 0 * U}
 # Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
 # chain and leave partner requirements to the existing reaction.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_dnttip2 = measured_lifetime("DNTTIP2", free)
+parts = life_dnttip2.renew(parts)
+start.update(life_dnttip2.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "DNTTIP2", free, route="nuclear", existing_message=True,
+    parts, "DNTTIP2", life_dnttip2.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

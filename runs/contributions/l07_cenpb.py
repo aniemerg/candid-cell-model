@@ -125,8 +125,13 @@ parts: tuple[Component, ...] = (
 # Combine folding and nuclear delivery into one effective transit. Count each completed
 # chain once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ntmt1 = measured_lifetime("NTMT1", ntmt1)
+parts = life_ntmt1.renew(parts)
+start.update(life_ntmt1.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "NTMT1", ntmt1, route="nuclear", existing_message=True,
+    parts, "NTMT1", life_ntmt1.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

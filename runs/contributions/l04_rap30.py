@@ -46,8 +46,13 @@ parts: tuple[Component, ...] = (
 # Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
 # chain and leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_gtf2f2 = measured_lifetime("GTF2F2", rap30)
+parts = life_gtf2f2.renew(parts)
+start.update(life_gtf2f2.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "GTF2F2", rap30, route="nuclear", existing_message=True,
+    parts, "GTF2F2", life_gtf2f2.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

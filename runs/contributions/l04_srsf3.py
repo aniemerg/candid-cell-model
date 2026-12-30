@@ -45,8 +45,13 @@ start: dict[Stock, Quantity] = {srsf3: 1 * U, fragments: 0 * U}
 # Combine folding and nuclear delivery into one effective transit. Count each completed
 # chain once after any delivery steps.
 # Resolve a positive source through expression_sources.DETAILED. Keep the original loss.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_srsf3 = measured_lifetime("SRSF3", srsf3)
+parts = life_srsf3.renew(parts)
+start.update(life_srsf3.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "SRSF3", srsf3, route="nuclear", existing_message=True,
+    parts, "SRSF3", life_srsf3.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

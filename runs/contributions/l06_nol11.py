@@ -84,8 +84,11 @@ free = cell.stock(nucleus, "free_nol11", U)
 # chain and leave partner requirements to the existing reaction.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_nol11 = measured_lifetime("NOL11", free)
 expression_birth = expression_sources.supply(
-    "NOL11", free, 0 * U / T,
+    "NOL11", life_nol11.arrival, life_nol11.input(0 * U / T, 0.1 / T),
     source='Optional input for partial sets only.',
     route="nuclear", existing_message=True,
 )
@@ -100,8 +103,10 @@ parts: tuple[Component, ...] = (
     Access(pool=free).named("nol11_access"),
     Access(pool=active).named("nucleolar_fbl_access"),
     *expression_birth.parts,
-    degradation(free, 0.1 / T, source="Borrow the 10 T free FBL lifetime."),
+    life_nol11.retire(0.1 / T, source="Borrow the 10 T free FBL lifetime."),
 )
 start: dict[Stock, Quantity] = {partial: 0 * U, primed: 0 * U, free: 0 * U}
 start.update({precursor: 0 * U, core: 0 * U, nop56: 0 * U, u3: 0 * U})
 start.update(expression_birth.start)
+parts = (*parts, *life_nol11.acquisition)
+start.update(life_nol11.start)

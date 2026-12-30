@@ -33,8 +33,11 @@ smg = cell.stock(cytosol, "free_snrpg", U)
 # and leave partner requirements to the existing reaction.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_snrpg = measured_lifetime("SNRPG", smg)
 expression_birth = expression_sources.supply(
-    "SNRPG", smg, 0 * U / T,
+    "SNRPG", life_snrpg.arrival, life_snrpg.input(0 * U / T, 0.05 / T),
     source='Optional free SmG pulse as for SmF.',
     route="folding", existing_message=True,
 )
@@ -44,7 +47,9 @@ parts: tuple[Component, ...] = (
     Access(pool=smg).named("sm_g_access"),
     SmTrimer(sme=e.sme, smf=f.free, smg=smg, product=f.trimer),
     *expression_birth.parts,
-    degradation(smg, 0.05 / T, source="Borrow SmF lifetime of 20 T."),
+    life_snrpg.retire(0.05 / T, source="Borrow SmF lifetime of 20 T."),
 )
 start: dict[Stock, Quantity] = {smg: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_snrpg.acquisition)
+start.update(life_snrpg.start)

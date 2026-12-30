@@ -29,8 +29,11 @@ early = cell.stock(nucleus, "ssu_sets_lacking_utp15_wdr75", U)
 # chain and leave partner requirements to the existing reaction.
 # The empty message cohort replaces the optional zero supply. The initial protein is
 # unchanged.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_utp15 = measured_lifetime("UTP15", free)
 expression_birth = expression_sources.supply(
-    "UTP15", free, 0 * U / T,
+    "UTP15", life_utp15.arrival, life_utp15.input(0 * U / T, 0.1 / T),
     source='Optional nuclear UTP15 delivery.',
     route="nuclear", existing_message=True,
 )
@@ -38,7 +41,9 @@ parts: tuple[Component, ...] = (
     Utp15Capture(free=free, precursor=early, product=incomplete),
     Access(pool=free).named("utp15_access"),
     *expression_birth.parts,
-    degradation(free, 0.1 / T, source="Assume 10 T free lifetime like UTP14A."),
+    life_utp15.retire(0.1 / T, source="Assume 10 T free lifetime like UTP14A."),
 )
 start: dict[Stock, Quantity] = {free: 0 * U, early: 0 * U}
 start.update(expression_birth.start)
+parts = (*parts, *life_utp15.acquisition)
+start.update(life_utp15.start)

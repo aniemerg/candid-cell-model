@@ -45,8 +45,13 @@ start: dict[Stock, Quantity] = {free: 0 * U}
 # Combine folding and nuclear delivery into one effective transit. Deliver one subunit per
 # chain and leave partner requirements to the existing reaction.
 # The existing zero supply becomes an empty message cohort.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_rrp8 = measured_lifetime("RRP8", free)
+parts = life_rrp8.renew(parts)
+start.update(life_rrp8.start)
 expression_birth = expression_sources.replace_supply(
-    parts, "RRP8", free, route="nuclear", existing_message=True,
+    parts, "RRP8", life_rrp8.arrival, route="nuclear", existing_message=True,
 )
 parts = expression_birth.parts
 start.update(expression_birth.start)

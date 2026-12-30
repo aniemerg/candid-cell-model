@@ -92,8 +92,11 @@ products = cell.stock(cytosol, "per2_peptide_equivalents", U)
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
 # Select this gene in expression_sources.DETAILED for finite mRNA and shared ribosomes.
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_ube2r2 = measured_lifetime("UBE2R2", idle)
 expression_birth = expression_sources.supply(
-    "UBE2R2", idle, 0.025 * U / T,
+    "UBE2R2", life_ube2r2.arrival, life_ube2r2.input(0.025 * U / T, 0.1 / T),
     source='Assume supply equal to cytosolic UBE2D.',
     route="rapid", existing_message=True,
 )
@@ -103,7 +106,7 @@ parts: tuple[Component, ...] = (
     Access(pool=idle).named("ube2r2_access"),
     Access(pool=ready).named("charged_ube2r2_access"),
     *expression_birth.parts,
-    degradation(idle, 0.1 / T, source="Borrow 10 T free E2 lifetime."),
+    life_ube2r2.retire(0.1 / T, source="Borrow 10 T free E2 lifetime."),
     Per2Recognition(ligase=active, client=client, bound=bound, donor=charged,
                     discharged=e2, primed=chain[0]),
     Access(pool=bound).named("bound_per2_access"),
@@ -120,3 +123,5 @@ start: dict[Stock, Quantity] = {
     tagged: 0 * U, occupied: 0 * U, products: 0 * U, **{s: 0 * U for s in chain},
 }
 start.update(expression_birth.start)
+parts = (*parts, *life_ube2r2.acquisition)
+start.update(life_ube2r2.start)
