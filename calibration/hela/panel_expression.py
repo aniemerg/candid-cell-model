@@ -323,3 +323,107 @@ def add(book):
         stat="Absolute error",
         labels=("His and Asn", "Fixed initiation", "No change"),
     )
+
+    # Restrict attention to the stocks that actually feed the coupled cell.
+    g = group(
+        "MitoCoP · Table S6",
+        "https://doi.org/10.1016/j.cmet.2021.11.001",
+        "mito_scale/metrics",
+        "mito_scale",
+    )
+    g.pair(
+        "mito_offset",
+        "Transfer of mitochondrial loss scale to named proteins",
+        OMISSION,
+        "log₂ rate",
+        "method",
+        "whole",
+        "shift",
+        "Derive one rate multiplier from 750 other proteins in this preparation. "
+        "The nine named targets were excluded from the estimate after observing a shared bias. This is a diagnostic on the source fraction.",
+        group="named",
+        rival="common",
+        labels=("Whole-cell rates", "Shared multiplier", "One common rate"),
+    )
+    for code, title, source, url, base, unit in (
+        (
+            "BJ17",
+            "Chains per cell · BJ17",
+            "Bekker-Jensen · S3",
+            "https://doi.org/10.3390/ijms24032081",
+            "Raw median",
+            "copies",
+        ),
+        (
+            "MO21",
+            "Chains per cell · MO21",
+            "Morgenstern · S3",
+            "https://doi.org/10.3390/ijms24032081",
+            "Raw median",
+            "copies",
+        ),
+        (
+            "TPM",
+            "mRNA shares",
+            "ENCODE · HeLa S3",
+            "https://www.encodeproject.org/experiments/ENCSR000CPR/",
+            "Typical TPM",
+            "TPM",
+        ),
+        (
+            "spots",
+            "Imaging spot counts",
+            "Battich · HeLa Kyoto",
+            "https://doi.org/10.1038/nmeth.2657",
+            "330k pool",
+            "copies",
+        ),
+        (
+            "RNA",
+            "Apparent RNA loss",
+            "Hochstoeger · S4",
+            "https://doi.org/10.1126/sciadv.adi7830",
+            "Common rate",
+            "rate",
+        ),
+        (
+            "sixplex",
+            "Apparent protein loss",
+            "Six-plex SILAC",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC3650664/",
+            "Common rate",
+            "rate",
+        ),
+        (
+            "mito",
+            "Intrinsic loss in the mitochondrial fraction",
+            "MitoCoP · S6",
+            "https://doi.org/10.1016/j.cmet.2021.11.001",
+            "Common rate",
+            "rate",
+        ),
+        (
+            "delivered",
+            "Intrinsic loss of mitochondrial enzymes and carriers",
+            "MitoCoP · S6",
+            "https://doi.org/10.1016/j.cmet.2021.11.001",
+            "Whole-cell rates",
+            "rate",
+        ),
+    ):
+        g = group(source, url, "working_stocks/metrics", "working_stocks")
+        g.pair(
+            "stock_" + code,
+            title + " · connected cell",
+            LIMIT,
+            "log₂ " + unit,
+            "scenario",
+            "reference",
+            "combined",
+            "After 24 h of buffered growth. Only measured genes among 36 explicitly simulated products. "
+            "The combined scenario uses focused transcript counts and lower intrinsic loss for individually tracked mitochondrial proteins. "
+            "ENCODE and imaging data informed transcript estimates. Turnover scaling excludes these genes but uses the same study.",
+            study=code,
+            rival="whole",
+            labels=(base, "Combined", "Original cell"),
+        )

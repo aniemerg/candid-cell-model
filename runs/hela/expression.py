@@ -173,6 +173,19 @@ def cohorts(extra=()):
     return answer
 
 
+# Optional intrinsic loss shift from the HeLa mitochondrial fraction
+# (Morgenstern et al. doi:10.1016/j.cmet.2021.11.001 Table S6). Fitted
+# by calibration.hela.mito_scale to 750 finite targets, excluding every
+# gene named by the connected cell. This is the ratio of two rates in h^-1.
+# Only apply it to individually tracked proteins treated as fully delivered
+# to mitochondria. No change to bulk protein, mitochondrial-encoded chains
+# or the cytosolic QTRT complex, even if detected in the same fraction.
+MITO_RATE_FACTOR = 0.483404929777201
+DELIVERED = frozenset(
+    ("MDH2", "GOT2", "SLC25A11", "SLC25A12", "SLC25A13", "GLS", "GLUD1", "SLC25A5", "ATP5F1A")
+)
+
+
 @dataclass(frozen=True)
 class ExpressionConfig:
     total_mrna: float = 580000.0
@@ -184,6 +197,7 @@ class ExpressionConfig:
     # Use a family-cross-fitted abundance prior and require message
     # capacity at the current speed. Retain earlier predictions by default.
     template_prior: str = "original"
+    mitochondrial_turnover: bool = False
 
     def __post_init__(self):
         if (
@@ -300,6 +314,10 @@ class Program:
         v = cohorts(extra)
         self.length = np.array([v[g].length for g in names])
         self.intrinsic = np.array([v[g].intrinsic for g in names])
+        if config.mitochondrial_turnover:
+            for i, g in enumerate(genes):
+                if g in DELIVERED:
+                    self.intrinsic[i] *= MITO_RATE_FACTOR
         self.chains = np.array([v[g].chains for g in names]) * c.size_scale
         self.mass = np.array([v[g].mass_pg for g in names]) * c.size_scale
         # Reallocate any scenario-specific protein mass from the unassigned

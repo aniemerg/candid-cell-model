@@ -178,6 +178,11 @@ def arguments(argv):
         help="Track 1,3-BPG and phosphoglycerates with reversible GAPDH, PGK and PK kinetics",
     )
     p.add_argument(
+        "--mito-turnover",
+        action="store_true",
+        help="Use the mitochondrial-fraction turnover scenario for explicitly delivered proteins. Implies --fuel.",
+    )
+    p.add_argument(
         "--template-prior",
         choices=("original", "focused", "global"),
         default="original",
@@ -232,7 +237,7 @@ def arguments(argv):
     a = p.parse_args(argv)
     if a.oxygen_mm is None:
         a.oxygen_mm = hypoxia.BATH if a.hypoxia else 0.2
-    if a.hypoxia:
+    if a.hypoxia or a.mito_turnover:
         a.fuel = True
     if a.q_respiration or a.survival:
         a.adaptive = True
@@ -343,6 +348,7 @@ def setup(a):
         translation=replace(
             cfg.translation,
             template_prior=a.template_prior,
+            mitochondrial_turnover=a.mito_turnover,
             decoding=a.decoding or cfg.translation.decoding,
             speed_aa_s=a.elongation or cfg.translation.speed_aa_s,
         ),

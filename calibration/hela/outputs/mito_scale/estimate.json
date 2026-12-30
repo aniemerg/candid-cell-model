@@ -1,0 +1,15 @@
+{
+  "source": "https://doi.org/10.1016/j.cmet.2021.11.001",
+  "sha256": "b657d3132e66cf887291fa1d570909e0804fb9515a6cbdd62b77910896459999",
+  "n_fit": 750,
+  "n_explicit": 9,
+  "factor": 0.483404929777201,
+  "common_h_inv": 0.007994605684937631,
+  "stratified": {
+    "measured": 0.5643735169107421,
+    "no_finite_rate": 0.2352560859739387,
+    "ambiguous": 0.6640420918790045,
+    "absent": 0.43441960050960265
+  },
+  "role": "Retrospective after noticing all nine matched named proteins have lower intrinsic losses in the mitochondrial fraction. Exclude all explicit genes from the shift fit. The median log ratio is the unit-slope least-absolute-error offset. Within-study preparation transfer only, not an estimate of cell-wide turnover. Stratified estimates condition on availability of an individual Zecha measurement. Consider both mixed localization and subtraction of the growth rate when interpreting the shift."
+}
