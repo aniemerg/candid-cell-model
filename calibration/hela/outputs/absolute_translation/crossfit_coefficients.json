@@ -1,0 +1,162 @@
+{
+  "method": "Five-fold symbol-stem split; bounded least-absolute-deviation regression on raw spot log2",
+  "features": [
+    "intercept",
+    "logN_centered_at_4",
+    "encode_log_delta",
+    "encode_zero",
+    "encode_missing",
+    "log_length_over_400",
+    "length_missing"
+  ],
+  "coefficient_bounds": [
+    [
+      -4.0,
+      4.0
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      -2.0,
+      2.0
+    ],
+    [
+      -2.0,
+      2.0
+    ],
+    [
+      -0.5,
+      0.5
+    ],
+    [
+      -2.0,
+      2.0
+    ]
+  ],
+  "coefficients": {
+    "n_fit": {
+      "0": {
+        "intercept": 0.23031439112484173,
+        "logN_centered_at_4": -0.4488064468207938
+      },
+      "1": {
+        "intercept": 0.14112873839072512,
+        "logN_centered_at_4": -0.4490774863604564
+      },
+      "2": {
+        "intercept": 0.1825569537225429,
+        "logN_centered_at_4": -0.4597294467317216
+      },
+      "3": {
+        "intercept": 0.18201043567305564,
+        "logN_centered_at_4": -0.45923319302098703
+      },
+      "4": {
+        "intercept": 0.18566362323890748,
+        "logN_centered_at_4": -0.4571584095086274
+      }
+    },
+    "n_encode_fit": {
+      "0": {
+        "intercept": 0.4128161260311211,
+        "logN_centered_at_4": -0.4181932869490018,
+        "encode_log_delta": 0.24894330200076356,
+        "encode_zero": 0.2788941648555212,
+        "encode_missing": -0.014469845715141772
+      },
+      "1": {
+        "intercept": 0.376608173711026,
+        "logN_centered_at_4": -0.4187565474575296,
+        "encode_log_delta": 0.2596798463068776,
+        "encode_zero": 0.25441141613591384,
+        "encode_missing": 0.02197131983789841
+      },
+      "2": {
+        "intercept": 0.37536981540622283,
+        "logN_centered_at_4": -0.41458277745068844,
+        "encode_log_delta": 0.26865825569356283,
+        "encode_zero": 0.5577571931105256,
+        "encode_missing": -2.0
+      },
+      "3": {
+        "intercept": 0.3967559317463432,
+        "logN_centered_at_4": -0.4174118925854347,
+        "encode_log_delta": 0.2541645741791035,
+        "encode_zero": 0.3013318061018494,
+        "encode_missing": 0.0012668188653988195
+      },
+      "4": {
+        "intercept": 0.36936310803542133,
+        "logN_centered_at_4": -0.41683992320106555,
+        "encode_log_delta": 0.2417982070013959,
+        "encode_zero": 0.4919377334604011,
+        "encode_missing": 0.028422823507249118
+      }
+    },
+    "n_encode_length_fit": {
+      "0": {
+        "intercept": 0.4550989699544878,
+        "logN_centered_at_4": -0.45790407717502873,
+        "encode_log_delta": 0.23051868222964536,
+        "encode_zero": 0.3806229420916262,
+        "encode_missing": -0.02655725396550202,
+        "log_length_over_400": 0.015946175317292508,
+        "length_missing": -0.46811615822271974
+      },
+      "1": {
+        "intercept": 0.44685217102493746,
+        "logN_centered_at_4": -0.4561198799064773,
+        "encode_log_delta": 0.2461279075387862,
+        "encode_zero": 0.40929934761662984,
+        "encode_missing": -0.0031500682211711884,
+        "log_length_over_400": 0.034380011267294605,
+        "length_missing": -0.6043176806658875
+      },
+      "2": {
+        "intercept": 0.3842954535340611,
+        "logN_centered_at_4": -0.4323159062217746,
+        "encode_log_delta": 0.2584069883438727,
+        "encode_zero": 0.6623673724548534,
+        "encode_missing": -2.0,
+        "log_length_over_400": 0.048425676591548304,
+        "length_missing": -0.31628238035115797
+      },
+      "3": {
+        "intercept": 0.46779782905897377,
+        "logN_centered_at_4": -0.46122641136486014,
+        "encode_log_delta": 0.24089873153373176,
+        "encode_zero": 0.3632263079655662,
+        "encode_missing": -0.05538477646641733,
+        "log_length_over_400": -0.004348687504515073,
+        "length_missing": -0.4905340255350266
+      },
+      "4": {
+        "intercept": 0.3901336153348805,
+        "logN_centered_at_4": -0.44572747345516417,
+        "encode_log_delta": 0.2208385537460606,
+        "encode_zero": 0.5332169714366635,
+        "encode_missing": 0.0283981247991718,
+        "log_length_over_400": 0.010185738528155557,
+        "length_missing": -0.33371022154376495
+      }
+    }
+  },
+  "coverage": {
+    "all_positive": 700,
+    "encode_positive": 626,
+    "encode_zero": 73,
+    "encode_missing": 1,
+    "length_available": 513,
+    "both_above_background": 659
+  },
+  "total_source_genes": 15591,
+  "target_positive": 700,
+  "target_table_rows": 928,
+  "limitation": "Post-release exploratory cross-fitting within one FISH study. Missing ENCODE and length use separate indicators. Protein sequence length is a feature only."
+}

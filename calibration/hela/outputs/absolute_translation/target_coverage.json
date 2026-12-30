@@ -1,0 +1,32 @@
+[
+  {
+    "match_status": "matched_positive",
+    "replicates_above_background": "0",
+    "genes": 12
+  },
+  {
+    "match_status": "matched_positive",
+    "replicates_above_background": "1",
+    "genes": 29
+  },
+  {
+    "match_status": "matched_positive",
+    "replicates_above_background": "2",
+    "genes": 659
+  },
+  {
+    "match_status": "no_source_symbol",
+    "replicates_above_background": "0",
+    "genes": 8
+  },
+  {
+    "match_status": "no_source_symbol",
+    "replicates_above_background": "1",
+    "genes": 22
+  },
+  {
+    "match_status": "no_source_symbol",
+    "replicates_above_background": "2",
+    "genes": 198
+  }
+]
