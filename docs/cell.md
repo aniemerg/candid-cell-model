@@ -70,7 +70,11 @@ The band gives an order of magnitude for a human metabolic network. Its endpoint
 
 The denominator is all 12,677 Human-GEM reaction IDs in the [matched study](../calibration/hela/human_gem/results/matched/full_coverage.json). An ID counts once if total gross throughput exceeded 0.000001 pmol in at least one 24-hour arm with leucine supplied, withdrawn or restored. The union contains 662 IDs. A zero can reflect the medium, a model constraint or an alternative route. This percentage describes simulation activity under those conditions.
 
-### Refresh the graphic
+### Shared HeLa goals
+
+The [five commitments](hela-goals.md) use the named genes in the saved HeLa run and a set of specific cellular responses. The protein inventory above has a wider scope. Refresh the HeLa bars independently with `python3 scripts/hela_progress.py --write`.
+
+### Refresh the inventory graphic
 
 The generator reads the contribution files, mapped stocks and saved activity summary. It does not rerun the experiments.
 
