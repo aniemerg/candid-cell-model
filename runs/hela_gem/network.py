@@ -1,0 +1,132 @@
+"""Compile the checked-in Human-GEM columns into unit-consistent path yields."""
+
+from collections import Counter
+from functools import lru_cache
+import json
+
+import numpy as np
+
+from . import routes
+from .residues import AA, DATA
+
+AMINO_NAMES = dict(zip(AA, (
+    "alanine", "cysteine", "aspartate", "glutamate", "phenylalanine", "glycine",
+    "histidine", "isoleucine", "lysine", "leucine", "methionine", "asparagine",
+    "proline", "glutamine", "arginine", "serine", "threonine", "valine",
+    "tryptophan", "tyrosine",
+), strict=True))
+# Store extracellular cystine as molecules, not half-cystine. Q uptake
+# remains exclusively in the host's existing dynamic medium state.
+EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate"}
+BATH = tuple(k for k in EXTERNAL if k != "Q")
+EXT = {s: i for i, s in enumerate(BATH)}
+NAMES = tuple(routes.PATHS)
+J = {name: j for j, name in enumerate(NAMES)}
+NA = len(routes.AMINO)
+R = slice(NA, NA + 4)
+D = slice(R.stop, R.stop + 4)
+PC = J["PC"]
+# Dry weight is an independent scenario, not mass of modeled proteins.
+# Ambion, Macromolecular Components of E. coli and HeLa Cells, HeLa
+# reference table (400 pg dry weight, 300 pg protein, 15 pg DNA):
+# https://www.thermofisher.com/us/en/home/references/ambion-tech-support/rna-tools-and-calculators/macromolecular-components-of-e.html
+DRY_PG = 400.0
+
+
+def fmol_h(mmol_gdw_h, dry_pg):
+    # 10^-12 g/pg and 10^12 fmol/mmol cancel.
+    return mmol_gdw_h * dry_pg
+
+
+class Network:
+    def __init__(self, source):
+        self.meta = source
+        self.reactions = source["reactions"]
+        self.molecules = source["metabolites"]
+        self.id = tuple(self.reactions)
+        self.names = tuple(self.molecules)
+        self.s = np.zeros((len(self.names), len(self.id)))
+        self.paths = np.zeros((len(self.id), len(NAMES)))
+        self.lower = np.empty(len(self.id))
+        self.upper = np.empty(len(self.id))
+        for j, rid in enumerate(self.id):
+            entry = self.reactions[rid]
+            self.lower[j], self.upper[j] = entry["lb"], entry["ub"]
+            for mid, n in entry["stoich"].items():
+                self.s[self.names.index(mid), j] = n
+        for j, path in enumerate(routes.PATHS.values()):
+            for step in path:
+                i = self.id.index(routes.identifier(step))
+                if (step < 0 and self.lower[i] >= 0) or (step > 0 and self.upper[i] <= 0):
+                    raise ValueError(f"Invalid direction {NAMES[j]} {self.id[i]}")
+                self.paths[i, j] += np.sign(step)
+        self.keys = [m["name"] + "[" + m["compartment"] + "]" for m in self.molecules.values()]
+        if len(set(self.keys)) != len(self.keys):
+            raise ValueError("Ambiguous metabolite name within a compartment")
+        ppi = self.keys.index("PPi[c]")
+        self.paths[self.id.index(routes.identifier(routes.PPASE))] = self.s[ppi] @ self.paths
+        self.net = self.s @ self.paths
+        # The selected PC columns use pool labels instead of chain identities.
+        # Locally specialize the two pool inputs to the palmitoyl species.
+        # Do not import Human-GEM's unrelated liver lipid composition.
+        for donor, pool in (
+            ("1-acylglycerol-3P-palm[c]", "1-acylglycerol-3P pool[c]"),
+            ("palmitoyl-CoA[c]", "acyl-CoA pool[c]"),
+        ):
+            if (self.row(donor)[PC], self.row(pool)[PC]) != (1, -1):
+                raise ValueError("Unbalanced acyl substitution")
+            self.row(donor)[PC] = self.row(pool)[PC] = 0
+        self.aa = np.array([self.row(name + "[c]") for name in AMINO_NAMES.values()])
+        self.external = -np.array([self.row(EXTERNAL[a] + "[e]") for a in BATH])
+        self.q_in = -self.row("glutamine[e]")
+        self.g6p = -self.row("glucose-6-phosphate[c]")
+        self.dhap = -self.row("DHAP[c]")
+        self.pg3 = -self.row("3-phospho-D-glycerate[c]")
+        self.pyruvate = -self.row("pyruvate[c]")
+        self.nadh = self.row("NADH[c]")
+        self.nadph = self.row("NADPH[c]")
+        self.matrix_cost = self.row("ADP[m]").copy()
+        # Explicit structural AMP entering transcripts is not an energy
+        # by-product. Charge 2 for AMP -> ATP -> RNA, instead of charging
+        # that AMP as ATP hydrolysis. The two terms cancel algebraically.
+        released_amp = self.row("AMP[c]").copy()
+        released_amp[J["rA"]] -= 1
+        self.cyt_cost = self.row("ADP[c]") + 2 * released_amp
+        self.cyt_cost[J["rA"]] += 2
+        # Effective Na,K-ATPase cost of gradient replacement, 3 Na/ATP.
+        # Host SNAT_Q remains part of its pre-existing background cost.
+        self.pump = self.row("Na+[c]").copy() / 3
+        self.pump[J["SNAT_Q"]] = 0
+        self.cyt_cost += self.pump
+        self.charge = self.cyt_cost + self.matrix_cost
+        self.product = np.array([AA.index(k.split("_")[-1]) for k in routes.AMINO])
+        self.yield_aa = self.aa[self.product, np.arange(NA)]
+        if np.any(self.yield_aa <= 0):
+            raise ValueError("Amino-acid path lacks its stated product")
+        # Every other nonzero is a deliberately open/coarse boundary.
+        # This explicit list makes leftover intermediates an error.
+        ends = {"H+", "H2O", "Pi", "Na+", "ATP", "ADP", "AMP", "NADH", "NAD+",
+                "NADP+", "NADPH", "AKG", "NH3", "HCO3-", "CO2", "formate", "fumarate",
+                "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
+                "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
+                "dATP", "dCTP", "dGTP", "dTTP", *EXTERNAL.values()}
+        unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i]) and n[:-3] not in ends]
+        if unexpected:
+            raise ValueError(f"Unclosed path intermediates: {unexpected}")
+
+    def row(self, name):
+        return self.net[self.keys.index(name)]
+
+    def bounded_rates(self, dry_pg=DRY_PG):
+        return fmol_h(self.lower, dry_pg), fmol_h(self.upper, dry_pg)
+
+    def net_of(self, name):
+        return {key: float(v) for key, v in zip(self.keys, self.net[:, J[name]], strict=True) if v}
+
+    def signed_reactions(self, flux):
+        return {k: float(v) for k, v in zip(self.id, self.paths @ flux, strict=True) if v}
+
+
+@lru_cache(maxsize=1)
+def network():
+    return Network(json.loads((DATA / "network.json").read_text()))

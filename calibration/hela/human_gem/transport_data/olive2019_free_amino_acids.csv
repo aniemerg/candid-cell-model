@@ -1,0 +1,22 @@
+species,proteinogen_code,hela_whole_cell_mean_uM,hela_whole_cell_sd_uM,nominal_extracellular_dmem_uM,source
+L-alanine,A,261,26,,10.1021/acssensors.9b02067 table 1
+L-arginine,R,84,2,400,10.1021/acssensors.9b02067 table 1
+L-asparagine,N,98,15,,10.1021/acssensors.9b02067 table 1
+L-aspartate,D,1907,129,,10.1021/acssensors.9b02067 table 1
+L-cystine,,21,7,200,10.1021/acssensors.9b02067 table 1
+L-cysteine,C,,,,10.1021/acssensors.9b02067 table 1
+L-glutamine,Q,1663,141,4000,10.1021/acssensors.9b02067 table 1
+L-glutamate,E,4970,90,,10.1021/acssensors.9b02067 table 1
+glycine,G,1047,172,400,10.1021/acssensors.9b02067 table 1
+L-histidine,H,159,8,200,10.1021/acssensors.9b02067 table 1
+L-isoleucine,I,445,72,800,10.1021/acssensors.9b02067 table 1
+L-leucine,L,615,71,800,10.1021/acssensors.9b02067 table 1
+L-lysine,K,256,79,800,10.1021/acssensors.9b02067 table 1
+L-methionine,M,156,22,200,10.1021/acssensors.9b02067 table 1
+L-phenylalanine,F,284,54,400,10.1021/acssensors.9b02067 table 1
+L-proline,P,302,46,,10.1021/acssensors.9b02067 table 1
+L-serine,S,395,106,400,10.1021/acssensors.9b02067 table 1
+L-threonine,T,806,156,800,10.1021/acssensors.9b02067 table 1
+L-tryptophan,W,93,17,78,10.1021/acssensors.9b02067 table 1
+L-tyrosine,Y,299,48,400,10.1021/acssensors.9b02067 table 1
+L-valine,V,421,69,800,10.1021/acssensors.9b02067 table 1
