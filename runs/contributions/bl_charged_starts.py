@@ -43,11 +43,27 @@ from runs.nuclear_inventory import cell
 from runs.contributions.bl_kin_acot13 import translation as source_acot13
 from runs.contributions.bl_kin_acsbg1 import translation as source_acsbg1
 from runs.contributions.bl_kin_acsbg2 import translation as source_acsbg2
+from runs.contributions.bl_kin_acsl3 import translation as source_acsl3
 from runs.contributions.l11_ahcy import donor_ribosomes as source_ahcy
 from runs.contributions.l10_ak1 import donor_ribosomes as source_ak1
+from runs.contributions.bl_polycomb_epop import translation as source_epop
 from runs.contributions.bl_kin_etnk2 import translation as source_etnk2
 from runs.contributions.bl_polycomb_ezh1 import translation as source_ezh1
 from runs.contributions.bl_kin_gk2 import translation as source_gk2
+from runs.contributions.bl_kin_gk3 import translation as source_gk3
+from runs.contributions.bl_kin_glyatl2 import translation as source_glyatl2
+from runs.contributions.l10_gmps import expression_birth as source_gmps
+from runs.contributions.l08_gnmt import donor_ribosomes as source_gnmt
+from runs.contributions.l10_mat2a import donor_ribosomes as source_mat2a
+from runs.contributions.l04_mat2b import donor_ribosomes as source_mat2b
+from runs.contributions.bl_polycomb_mtf2 import translation as source_mtf2
+from runs.contributions.bl_kin_pde3a import translation as source_pde3a
+from runs.contributions.bl_kin_pde8a import translation as source_pde8a
+from runs.contributions.bl_polycomb_phf19 import translation as source_phf19
+from runs.contributions.bl_kin_sgpp2 import translation as source_sgpp2
+from runs.contributions.bl_kin_slc27a3 import translation as source_slc27a3
+from runs.contributions.bl_polycomb_suz12 import translation as source_suz12
+from runs.contributions.bl_kin_them4 import translation as source_them4
 
 
 class ChargedStart(Component):
@@ -90,11 +106,27 @@ CLIENTS = (
     ('ACOT13', source_acot13, 'NM_018473.4', 187, 6, 24, 0.9, 0.5, 0.0625),
     ('ACSBG1', source_acsbg1, 'NM_015162.5', 64, 6, 24, 0.9, 0.5, 0.0625),
     ('ACSBG2', source_acsbg2, 'NM_030924.5', 274, 6, 24, 0.9, 0.5, 0.0625),
+    ('ACSL3', source_acsl3, 'NM_004457.5', 429, 6, 24, 0.9, 0.5, 0.0625),
     ('AHCY', source_ahcy, 'NM_000687.4', 85, 6, 24, 0.9, 0.5, 0.0625),
     ('AK1', source_ak1, 'NM_000476.3', 85, 6, 24, 0.9, 0.5, 0.0625),
+    ('EPOP', source_epop, 'NM_001130677.2', 462, 6, 24, 0.9, 0.5, 0.0625),
     ('ETNK2', source_etnk2, 'NM_018208.4', 192, 6, 24, 0.9, 0.5, 0.0625),
     ('EZH1', source_ezh1, 'NM_001991.5', 132, 6, 24, 0.9, 0.5, 0.0625),
     ('GK2', source_gk2, 'NM_033214.3', 28, 6, 24, 0.9, 0.5, 0.0625),
+    ('GK3', source_gk3, 'NM_001395953.1', 59, 6, 24, 0.9, 0.5, 0.0625),
+    ('GLYATL2', source_glyatl2, 'NM_145016.4', 311, 6, 24, 0.9, 0.5, 0.0625),
+    ('GMPS', source_gmps.translation, 'NM_003875.3', 221, 6, 24, 0.9, 0.5, 0.0625),
+    ('GNMT', source_gnmt, 'NM_018960.6', 14, 6, 24, 0.9, 0.5, 0.0625),
+    ('MAT2A', source_mat2a, 'NM_005911.6', 120, 6, 24, 0.9, 0.5, 0.0625),
+    ('MAT2B', source_mat2b, 'NM_013283.5', 68, 6, 24, 0.9, 0.5, 0.0625),
+    ('MTF2', source_mtf2, 'NM_007358.4', 244, 6, 24, 0.9, 0.5, 0.0625),
+    ('PDE3A', source_pde3a, 'NM_000921.5', 748, 6, 24, 0.9, 0.5, 0.0625),
+    ('PDE8A', source_pde8a, 'NM_002605.3', 307, 6, 24, 0.9, 0.5, 0.0625),
+    ('PHF19', source_phf19, 'NM_015651.3', 113, 6, 24, 0.9, 0.5, 0.0625),
+    ('SGPP2', source_sgpp2, 'NM_152386.4', 60, 6, 24, 0.9, 0.5, 0.0625),
+    ('SLC27A3', source_slc27a3, 'NM_024330.4', 91, 6, 24, 0.9, 0.5, 0.0625),
+    ('SUZ12', source_suz12, 'NM_015355.4', 240, 6, 24, 0.9, 0.5, 0.0625),
+    ('THEM4', source_them4, 'NM_053055.5', 53, 6, 24, 0.9, 0.5, 0.0625),
 )
 
 parts = (Access(pool=loaded).named("met_trnai_ternary_access"),)
