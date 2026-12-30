@@ -115,6 +115,7 @@ def measure(adapter, sample):
             x[y.made] - paths[CHARGING] - (made-paths[CHARGING].sum())*a.composition.mt[0]))),
         incorporation_error_pmol=made - b["host_aa_pmol"],
         glutamine_exchange_error_pmol=n.q_in @ paths - z["glutamine_in_pmol"],
+        ammonia_error_pmol=z["ammonium_pmol"] - paths[J["GLUL_Q"]] - paths[J["NH3_exit"]],
         gls_error_pmol=paths[J["GLS"]] - z["GLS_pmol"],
         atp_incorporation_error_pmol=4 * made - b["atp_protein_pmol"],
         atp_paths_error_pmol=n.charge @ paths - b["atp_paths_pmol"],
@@ -187,6 +188,12 @@ def measure(adapter, sample):
         nnt_gradient_ATP_pmol=n.gradient @ paths, nnt_pmol=n.nnt @ paths,
         rna_fmol_h=res.paths[J["rA"]] + res.paths[J["reuseA"]] + res.polymerized[:3].sum(),
         dna_fmol_h=res.polymerized[3:].sum(), pc_fmol_h=res.paths[PC],
+        # In the unchanged host these counters record gross production
+        # and signed amide use. Split them for extracellular comparisons.
+        ammonia_mM=medium[EXT["NH3"]], ammonia_made_pmol=z["ammonium_pmol"],
+        ammonia_released_pmol=paths[J["NH3_exit"]], glutamine_made_pmol=paths[J["GLUL_Q"]],
+        glutamine_made_fmol_h=res.paths[J["GLUL_Q"]],
+        amide_donated_pmol=z["amide_nitrogen_pmol"]+paths[J["GLUL_Q"]],
         GSH_made_pmol=paths[J["GSH_make"]], GSH_exported_pmol=paths[J["GSH_exit"]],
         GSH_synthesis_fmol_h=res.paths[J["GSH_make"]], GSH_medium_mM=medium[EXT["GSH"]],
         ASCT2_exchange_pmol=paths[a.solver.asct.columns].sum(),
@@ -226,7 +233,7 @@ def measure(adapter, sample):
             returned_pmol=rec[i], removed_free_pmol=x[y.removed][i],
             net_nonprotein_input_pmol=supply[i], free_balance_error_pmol=aa_error[i],
         ))
-    for k in ("CySS", "Cho", "FA", "GSH"):
+    for k in ("CySS", "Cho", "FA", "GSH", "NH3"):
         residues.append(dict(amino_acid=k, medium_mM=medium[EXT[k]], uptake_fmol_h=res.exchange[EXT[k]],
                              uptake_pmol=gross_in[EXT[k]]))
     return row, checks, residues

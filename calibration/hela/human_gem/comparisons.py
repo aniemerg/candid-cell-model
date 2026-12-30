@@ -27,7 +27,8 @@ COLUMNS = (
     "liberated_pmol", "nnt_pmol", "foregone_atp_pmol", "shuttle_NADH_pmol", "shuttle_to_path_pmol",
     "rna_factor", "renewal_factor", "repair_factor", "reused_rna_pmol", "rna_pmol",
     *(name + "_fmol" for name in STORES), "rna_supplied_pmol", "dna_supplied_pmol",
-    "GSH_made_pmol", "GSH_exported_pmol", "GSH_synthesis_fmol_h", "GSH_medium_mM",
+    "ammonia_mM", "ammonia_made_pmol", "ammonia_released_pmol", "glutamine_made_pmol",
+    "glutamine_made_fmol_h", "amide_donated_pmol", "GSH_made_pmol", "GSH_exported_pmol", "GSH_synthesis_fmol_h", "GSH_medium_mM",
     "FA_made_pmol", "FA_imported_pmol", "FA_NADPH_pmol", "FA_ATP_pmol", "net_NADPH_c_pmol",
     "pyruvate_to_FA_pmol", "lipogenic_O2_pmol", "dna_pmol", "pc_pmol", "pc_free_and_membrane_fmol", "other_rna_fmol", "active_constraints", "requested_limits", "reserve_O2_fmol",
 )
@@ -170,6 +171,8 @@ def challenges(out, *, policy, interval, rtol, report):
         ("fed", {}, {}, {}),
         ("no_leucine", {}, dict(L=0.), {}),
         ("no_glutamine", {}, {}, dict(glutamine_mM=0.)),
+        ("no_glutamine_no_GLUL", dict(glul_activity=0.), {}, dict(glutamine_mM=0.)),
+        ("low_oxygen", {}, {}, dict(oxygen_mM=.01)),
         ("no_glucose", {}, {}, dict(glucose_mM=0.)),
         ("no_choline", {}, dict(Cho=0.), {}),
         ("no_serine_or_glycine", {}, dict(S=0., G=0.), {}),

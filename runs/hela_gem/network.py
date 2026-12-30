@@ -17,7 +17,7 @@ AMINO_NAMES = dict(zip(AA, (
 ), strict=True))
 # Store extracellular cystine as molecules, not half-cystine. Q uptake
 # remains exclusively in the host's existing dynamic medium state.
-EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate", "GSH": "GSH"}
+EXTERNAL = {**AMINO_NAMES, "CySS": "cystine", "Cho": "choline", "FA": "palmitate", "GSH": "GSH", "NH3": "NH3"}
 BATH = tuple(k for k in EXTERNAL if k != "Q")
 EXT = {s: i for i, s in enumerate(BATH)}
 NAMES = tuple(routes.PATHS)

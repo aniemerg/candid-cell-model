@@ -271,6 +271,7 @@ class Supply:
         self.activity[e.i["NNT"]] *= policy.nnt_activity
         self.activity[e.i["FASN"]] *= policy.fasn_activity
         self.activity[e.i["GCL"]] *= policy.gcl_activity
+        self.activity[e.i["GLUL"]] *= policy.glul_activity
         self.readouts = {k: n.paths[n.id.index(k)]
                          for k in ("MAR05493", "MAR05085", "MAR05324")}
         self.readouts["Gln_for_exchange"] = -n.q_in.copy()
@@ -343,6 +344,13 @@ class Supply:
         cys = free[INDEX["C"]] / d.whole_pl
         gly = free[GLY] / d.whole_pl
         glu = free[E] / d.amino_pl
+        # GLUL transfers one nitrogen already released by GLS or GLUD.
+        # Use 3 mM Glu and 2 mM ATP (human radiometric assay,
+        # PMC1218900). Limit access to the current host ammonia flux.
+        # No extracellular reuptake. Saturation by that local nitrogen
+        # supply is optimistic because its concentration is unresolved.
+        gs = e.i["GLUL"]
+        caps[gs] = min(d.gls + d.deamination, caps[gs] * glu/(3.+glu) * atp/(2.+atp))
         caps[e.i["GCL"]] *= glu/(.46+glu) * cys/(.07+cys) * atp/(.44+atp)
         caps[e.i["GSS"]] *= gly/(.58+gly) * atp/(.025+atp)
         maximum[GSH] = min(maximum[GSH], caps[e.i["GCL"]], caps[e.i["GSS"]])
@@ -437,6 +445,9 @@ class Supply:
         bounds += [(0., v) for v in lin.maximum]
         # Lexicographic optima. No implicit biomass sink or growth target.
         # Fractional jobs remain possible under complete withdrawal.
+        # Do not let expansion subsidize a prior service with its
+        # coproducts before net protein production is positive.
+        bounds[BIRTH] = (0.,0.)
         goal = np.zeros(NX)
         best = np.zeros(NX)
         for k in PRIORITY:
@@ -540,6 +551,10 @@ class Supply:
         for source, dest, name in ((SER, GLY, "SHMT_G"), (ASP, ASN, "ASNS_N")):
             desired[source] += max(0., desired[dest]) * plan.shares[J[name]]
         x[:NA] = np.maximum(0., desired[n.product]) * plan.shares / n.yield_aa
+        # Counterexchange and Asn synthesis can increase the demand for
+        # local Gln. Constrain the resulting extra synthesis below.
+        wanted_q = desired[Q] - n.nonprotein[Q, :NA] @ x[:NA] + x[J["GLUL_Q"]]
+        x[J["GLUL_Q"]] = max(0., wanted_q) * plan.shares[J["GLUL_Q"]]
         # First meet the material constraints. Charging a pre-shortage
         # translation request would incorrectly crowd out transcription.
         staged = lin.limit.copy()
@@ -597,6 +612,8 @@ class Supply:
         delta[ASP] -= overflow
         exchange = n.external @ flux
         q_in = d.gln_transport + n.q_in @ flux
+        # This signed term is *net* of glutamine synthetase. The added
+        # ATP debit is in the path cost. The host still owns both pools.
         # Carbon skeleton from amide transfer returns as glutamate. LAT
         # counterflow is a medium exchange and never an amide transfer.
         amide = (n.q_in - n.nonprotein[Q]) @ flux
@@ -604,6 +621,7 @@ class Supply:
         flux[J["SNAT_Q"]] = max(d.gln_transport, 0.)
         flux[J["Q_efflux"]] = max(-d.gln_transport, 0.)
         flux[J["GLS"]] = d.gls
+        flux[J["NH3_exit"]] = max(0., d.gls + d.deamination - flux[J["GLUL_Q"]])
         # Expose binding limits separately from attempted intermediate cuts.
         margin = lin.limit - lin.cost @ x
         labels = tuple(self.names[i] for i in sorted(limits)

@@ -96,6 +96,7 @@ class Policy:
     gsh_fmol: float = 22.9
     gsh_efflux_h: float = .03
     gcl_activity: float = 1.
+    glul_activity: float = 1.
     pc_source: str = "cell"
     pc_loss_h: float = PC_LOSS_H
     reserve_scale: float = 1.
@@ -159,7 +160,7 @@ def medium(recipe="dmem", **overrides):
                       S=.25, T=.44916, W=.04422, Y=.21375, V=.45171, Cho=.06414, FA=.10)
     else:
         raise ValueError(recipe)
-    values["GSH"] = 0.
+    values["GSH"] = values["NH3"] = 0.
     values.update(overrides)
     if set(values) != set(BATH) or not all(isfinite(v) and v >= 0 for v in values.values()):
         raise ValueError("Unknown nutrient or invalid concentration")

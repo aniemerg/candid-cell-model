@@ -1048,6 +1048,18 @@
       "formula": "C8H13N2O9P",
       "name": "N-formyl-GAR"
     },
+    "MAM02578c": {
+      "charge": 0.0,
+      "compartment": "c",
+      "formula": "H3N",
+      "name": "NH3"
+    },
+    "MAM02578e": {
+      "charge": 0.0,
+      "compartment": "e",
+      "formula": "H3N",
+      "name": "NH3"
+    },
     "MAM02578m": {
       "charge": 0.0,
       "compartment": "m",
@@ -2131,6 +2143,21 @@
       "symbols": "SHMT1",
       "ub": 1000.0
     },
+    "MAR03890": {
+      "gpr": "ENSG00000135821",
+      "lb": 0.0,
+      "name": "L-Glutamate:ammonia ligase (ADP-forming)",
+      "stoich": {
+        "MAM01285c": 1.0,
+        "MAM01371c": -1.0,
+        "MAM01974c": -1.0,
+        "MAM01975c": 1.0,
+        "MAM02578c": -1.0,
+        "MAM02751c": 1.0
+      },
+      "symbols": "GLUL",
+      "ub": 1000.0
+    },
     "MAR03892": {
       "gpr": "ENSG00000115419",
       "lb": 0.0,
@@ -3000,6 +3027,28 @@
         "MAM02980c": 1.0
       },
       "symbols": "ATIC",
+      "ub": 1000.0
+    },
+    "MAR04873": {
+      "gpr": "ENSG00000112077 or ENSG00000132677 or ENSG00000140519",
+      "lb": -1000.0,
+      "name": "transport of NH3 (cytosol to extracellular)",
+      "stoich": {
+        "MAM02578c": -1.0,
+        "MAM02578e": 1.0
+      },
+      "symbols": "RHAG or RHBG or RHCG",
+      "ub": 1000.0
+    },
+    "MAR04874": {
+      "gpr": "",
+      "lb": -1000.0,
+      "name": "transport of NH3 (cytosol to mitochondria)",
+      "stoich": {
+        "MAM02578c": -1.0,
+        "MAM02578m": 1.0
+      },
+      "symbols": "",
       "ub": 1000.0
     },
     "MAR04926": {

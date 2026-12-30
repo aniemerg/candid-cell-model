@@ -35,3 +35,4 @@ LARS1,MAR05141,forward,recombinant human cytosolic LeuRS expressed in E. coli,le
 LARS1,MAR05141,forward,recombinant human cytosolic LeuRS expressed in E. coli,ATP,kcat,2.37,s^-1,0.03,2.37,0.1121,0.0021,,,Cognate tRNA aminoacylation,Chen et al. doi:10.1093/nar/gkq763 Table 2
 LARS1,MAR05141,forward,baculovirus-expressed human cytosolic LeuRS,leucine,kcat,0.30,s^-1,0.04,0.30,0.0075,0.0002,,,Alternative product preparation and tRNA context,Chen et al. doi:10.1093/nar/gkq763 Table 2
 LARS1,MAR05141,forward,baculovirus-expressed human cytosolic LeuRS,ATP,kcat,0.27,s^-1,0.01,0.27,0.773,0.070,,,Alternative product preparation and tRNA context,Chen et al. doi:10.1093/nar/gkq763 Table 2
+GLUL,MAR03890,forward,recombinant human GS,glutamate,specific activity,15.9,umol/min/mg,,11.147,3,,,,Ammonia and tritiated glutamate. ATP Km 2 mM. Assumed 42.064 kDa chain,PMC1218900

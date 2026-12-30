@@ -26,6 +26,8 @@ def catalogue(n, e, extents):
     for i, (rid, info) in enumerate(n.reactions.items()):
         g = group.get(rid)
         owner = host.get(rid, "GEM")
+        if rid in ("MAR04873","MAR04874"):
+            owner = "effective host ammonia transfer and capture"
         if rid == "MAR02382":
             owner = "GEM effective glutathione export"
         if any(name.startswith("charge_") and n.paths[i, j] for j,name in enumerate(NAMES)) and rid != "MAR03977":

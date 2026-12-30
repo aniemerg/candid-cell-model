@@ -28,6 +28,9 @@ def turnovers(family, genes, scenario):
     # of each chain-specific range. RRM2B borrows RRM2. Transfer the
     # resulting common capacity to all four diphosphate substrates.
     rates = {
+        # Recombinant human GS, radioactive glutamate and ammonia.
+        # PMC1218900. Specific activity per 42.064 kDa polypeptide.
+        "GLUL": (15.9 * 42.064 / 60,) * 3,
         # Human glutamate-cysteine ligase plus modifier, cysteine
         # titration at pH 8, Table 2, doi:10.1021/bi200708w.
         # Transfer the apparent specific activity with a 103.49 kDa

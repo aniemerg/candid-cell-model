@@ -38,6 +38,9 @@ AMINO = {
     "xCT_C": (4931, 3995),  # one extracellular cystine gives two cysteines
     "ALT_A": (4926, 5122, -4109, -5113),
     "ASNS_N": (3903,),
+    # Recapture ammonia already released in the mitochondrial fuel
+    # calculation. The same nitrogen cannot leave the cell as well.
+    "GLUL_Q": (-4874,3890),
     # NNT converts one matrix NADH to the NADPH needed by P5CS.
     # PYCR1/2 uses the second NADH. This transfers the forward route
     # observed in human glioma (PMC13650111) as a HeLa scenario.
@@ -64,7 +67,8 @@ CHARGING = {f"charge_{k}": (i,) for k, i in zip(
 
 # Fast equilibrium in the host between cytosolic and matrix Gln/Glu.
 # These are measurements of existing boundary fluxes, never extra pathways.
-HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,)}
+HOST = {"SNAT_Q": (5308,), "Q_efflux": (5078,), "GLS": (5101, 3892), "Asp_exit": (9737,),
+        "NH3_exit": (-4874,4873)}
 
 # Oxidative PPP, PRPP, then de novo synthesis. Each purine is tied
 # to TWO formyl-THF inputs by the job matrix in material.py. Prefer the
