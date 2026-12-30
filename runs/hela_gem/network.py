@@ -144,7 +144,16 @@ class Network:
                 "THF", "5,10-methylene-THF", "ubiquinol", "ubiquinone", "glucose-6-phosphate",
                 "DHAP", "3-phospho-D-glycerate", "pyruvate", "PC-LD pool", "GTP", "CTP", "UTP",
                 "dATP", "dCTP", "dGTP", "dTTP", "CMP", "GMP", "UMP", *EXTERNAL.values()}
-        unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i]) and n[:-3] not in ends]
+        # A single internal join between pathways must be zero for every
+        # assembled job. Check each alternative against its exact demand.
+        self.formyl = self.row("10-formyl-THF[c]")
+        expected = np.zeros(len(NAMES))
+        expected[[J["rA"], J["rG"], J["dA"], J["dG"]]] = -2.
+        expected[[J["serine_C1"], J["formate_C1"]]] = 1.
+        if not np.array_equal(self.formyl, expected):
+            raise ValueError("Unbalanced formyl transfer")
+        unexpected = [n for i, n in enumerate(self.keys) if np.any(self.net[i])
+                      and n[:-3] not in ends and n != "10-formyl-THF[c]"]
         if unexpected:
             raise ValueError(f"Unclosed path intermediates: {unexpected}")
 

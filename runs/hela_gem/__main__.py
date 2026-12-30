@@ -27,6 +27,10 @@ def main():
     parser.add_argument("--volume-ml", type=float)
     parser.add_argument("--recycling", type=float)
     parser.add_argument("--kinetics", choices=SCENARIOS)
+    parser.add_argument("--rna-recycling", type=float)
+    parser.add_argument("--formate-share", type=float)
+    parser.add_argument("--nucleotide-activity", type=float, help="RPIA catalytic fraction")
+    parser.add_argument("--membrane-activity", type=float, help="choline kinase catalytic fraction")
     parser.add_argument("--selection", choices=("economy", "spare_gln"))
     parser.add_argument("--lat-activity", type=float)
     parser.add_argument("--pool-source", choices=("low", "s3"))
@@ -42,8 +46,9 @@ def main():
     batch.add_argument("--set", action="append", metavar="NUTRIENT=MM",
                        help="e.g. --set L=0 --set CySS=0.2 --set Cho=0.0286")
     v = parser.parse_args()
-    config = {k: getattr(v, k) for k in ("recycling", "selection", "lat_activity", "pool_source", "kinetics")
-              if getattr(v, k) is not None}
+    fields = ("recycling", "selection", "lat_activity", "pool_source", "kinetics",
+              "rna_recycling", "formate_share", "nucleotide_activity", "membrane_activity")
+    config = {k: getattr(v, k) for k in fields if getattr(v, k) is not None}
     options = dict(interval=v.interval, rtol=v.rtol, ranges=not v.no_ranges)
     well = dict(cells=v.cells if v.cells is not None else 50000.,
                 volume_ml=v.volume_ml if v.volume_ml is not None else 5 / 3)

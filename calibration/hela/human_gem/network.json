@@ -52,6 +52,12 @@
       "formula": "C3H6NO6P",
       "name": "3-phosphoserine"
     },
+    "MAM01044c": {
+      "charge": -1.0,
+      "compartment": "c",
+      "formula": "C20H20N7O6",
+      "name": "5,10-methenyl-THF"
+    },
     "MAM01045c": {
       "charge": -2.0,
       "compartment": "c",
@@ -1546,6 +1552,19 @@
       "symbols": "TNRC6B or ADSL",
       "ub": 1000.0
     },
+    "MAR04442": {
+      "gpr": "ENSG00000100714",
+      "lb": -1000.0,
+      "name": "5,10-methylenetetrahydrofolate:NADP+ oxidoreductase",
+      "stoich": {
+        "MAM01044c": -1.0,
+        "MAM01045c": 1.0,
+        "MAM02554c": 1.0,
+        "MAM02555c": -1.0
+      },
+      "symbols": "MTHFD1",
+      "ub": 1000.0
+    },
     "MAR04474": {
       "gpr": "ENSG00000142657",
       "lb": 0.0,
@@ -1558,6 +1577,19 @@
         "MAM02846c": 1.0
       },
       "symbols": "PGD",
+      "ub": 1000.0
+    },
+    "MAR04503": {
+      "gpr": "ENSG00000100714",
+      "lb": -1000.0,
+      "name": "5,10-Methenyltetrahydrofolate 5-hydrolase (decyclizing)",
+      "stoich": {
+        "MAM00266c": -1.0,
+        "MAM01044c": 1.0,
+        "MAM02039c": -1.0,
+        "MAM02040c": 1.0
+      },
+      "symbols": "MTHFD1",
       "ub": 1000.0
     },
     "MAR04570": {

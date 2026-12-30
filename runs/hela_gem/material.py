@@ -7,7 +7,7 @@ from math import isfinite
 import numpy as np
 
 from .kinetics import SCENARIOS
-from .network import BATH, DRY_PG, NAMES, NA, PC, R, D, REUSE
+from .network import BATH, DRY_PG, J, NAMES, NA, PC, R, D, REUSE
 from .residues import AA, INDEX, DATA, MOLECULES_PER_FMOL as F, rna_counts
 
 # Per-cell NMP equivalents, 330 and 310 g/mol average RNA/DNA repeat.
@@ -48,6 +48,9 @@ class Policy:
     # No HeLa recovery fraction established. Vary independently of protein.
     # Background on lysosomal recovery: https://pmc.ncbi.nlm.nih.gov/articles/PMC12684396/
     rna_recycling: float = 0.5
+    # Share of purine one-carbon donors imported as open formate.
+    # At zero the measured/assumed serine pool pays this cost directly.
+    formate_share: float = 0.
     # Zhao et al., doi:10.1073/pnas.1521919112, Fig 1 and SI Table S1:
     # >=2/3 long-lived loss was proteasome-mediated in tested mammalian
     # systems. Borrow for HeLa cytosolic translation products. No change
@@ -78,7 +81,7 @@ class Policy:
             if not isinstance(v, str) and (not isfinite(v) or v < 0):
                 raise ValueError(f"Invalid {k}")
         if min(self.buffer_h, self.restore_h, self.dry_pg) <= 0 or max(
-            self.recycling, self.rna_recycling, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
+            self.recycling, self.rna_recycling, self.formate_share, self.proteasome_fraction, self.reassign_cyt, self.reassign_matrix, self.reassign_glu
         ) > 1:
             raise ValueError("Check times, mass and fractions")
 
@@ -148,6 +151,7 @@ class Requests:
     ribosomal: np.ndarray
     retired_rna: np.ndarray
     available_nmp: np.ndarray
+    formate_share: float
     other_growth: float
     other_renewal: float
     dna: float
@@ -179,6 +183,11 @@ class Requests:
         b[REUSE] = b[R] * np.minimum(share, 1.)[:, None]
         b[R] -= b[REUSE]
         b[D, BIRTH] = self.dna * DNA_MIX
+        # One formyl group for GART, another for ATIC. Recovered
+        # purine rings do not pass through these steps a second time.
+        formyl = 2 * (b[J["rA"]] + b[J["rG"]] + b[J["dA"]] + b[J["dG"]])
+        b[J["formate_C1"]] = self.formate_share * formyl
+        b[J["serine_C1"]] = formyl - b[J["formate_C1"]]
         b[PC, BIRTH] = self.membrane
         b[PC, REPAIR] = self.repair
         return b
@@ -277,6 +286,6 @@ class Structure:
         repair = max(0., PC_LOSS_H * membrane + 0.5 * (self.pc - membrane))
         return Requests(raw, raw * availability, lost, lost * policy.recycling,
                         processing, tagging, birth, retired, stock,
-                        msg, rrna, rna_loss, rna_loss * policy.rna_recycling,
+                        msg, rrna, rna_loss, rna_loss * policy.rna_recycling, policy.formate_share,
                         self.other * potential, extra, DNA_PER_BIRTH * potential,
                         self.pc * potential, repair)

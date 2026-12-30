@@ -139,6 +139,7 @@ def measure(adapter, sample):
                            + b["charge_added_pmol"] - q * live),
         oxygen_error_pmol=(b["oxygen_pmol"] - z["glucose_oxygen_pmol"] -
                            z["gln_oxygen_pmol"] - z["reserve_oxygen_pmol"]),
+        formyl_error_pmol=n.formyl @ paths,
         rna_error_pmol=rna - b["mrna_pmol"] - b["rrna_pmol"] - b["other_rna_pmol"],
         rrna_stock_error_pmol=(r0 * seed + b["rrna_pmol"] - b["retired_ribosomal_rna_pmol"]
                                - b["removed_ribosomal_rna_pmol"] - rrna * live),
@@ -183,6 +184,7 @@ def measure(adapter, sample):
         gln_O2_pmol=z["gln_oxygen_pmol"], reserve_O2_pmol=z["reserve_oxygen_pmol"],
         g6p_to_ribose_pmol=n.g6p @ paths, dhap_to_pc_pmol=n.dhap @ paths,
         pg3_to_serine_pmol=n.pg3 @ paths, pyruvate_to_alanine_pmol=n.pyruvate @ paths,
+        serine_to_purines_pmol=paths[J["serine_C1"]],
         formate_input_pmol=-n.row("formate[c]") @ paths, net_NADPH_c_pmol=n.nadph @ paths,
         NADPH_m_input_pmol=-n.row("NADPH[m]") @ paths, NADH_m_input_pmol=-n.row("NADH[m]") @ paths,
         **b,

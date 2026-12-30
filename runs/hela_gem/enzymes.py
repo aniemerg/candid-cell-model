@@ -42,7 +42,7 @@ ALTERNATIVES = {
 # Successive catalytic domains on the same chain operate in series.
 # Use a path bottleneck per domain. Different substrate uses at the
 # same site (e.g. ADSL, NME, RNR, PPA1 and the carriers) still add.
-MULTIDOMAIN = {"CAD", "UMPS", "GART", "ATIC", "PAICS", "ALDH18A1"}
+MULTIDOMAIN = {"CAD", "UMPS", "GART", "ATIC", "PAICS", "ALDH18A1", "MTHFD1"}
 ACTIVE_FRACTION = 0.5
 
 
