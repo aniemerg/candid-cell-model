@@ -58,6 +58,12 @@ The original two-family retrospective pilot used three curves for fitting and re
 5. At that dose the difference after subtracting matched cytosol signals is **21.1 pmol** as plotted. At the central simulated count the surviving tRNAs could carry at most 4.58, 9.39 or 15.42 pmol across three abundance scenarios, even granting every mark to WT. A larger cell count can reverse this inference. [Inventory bound](outputs/q_inventory/bounds.csv) · [Assumptions](outputs/q_inventory/basis.json). Unmeasured forms, removed cells and measurement losses remain possible.
 6. For [Langgut’s fresh-medium experiment](https://doi.org/10.1093/nar/23.13.2488), a transient carrier and TGT response adjusted on the 21% O₂ arm reduced [7% O₂ free q error](outputs/q_transient/metrics.csv) from 658 to 147 nM and occupancy error from 0.172 to 0.0456. The data were already visible. Fresh-medium timing is an intervention-specific hypothesis. It does not explain the aged medium measurements.
 
+#### Can uptake alone explain the fastest Asn change?
+
+In [Zhang S2D](data/zhang/measurements.csv), the 10 nM Asn fraction rises from 0.324 to 0.970 between 3 and 4 h. Start at the **observed** 3 h value, give Asn every active enzyme, saturate the free base and suppress renewal. For fixed total Asn tRNA T, with K equal to the RNA saturation constant divided by the Asn preference, the required integrated capacity is at least T(f₄ − f₃) + K ln[(1 − f₃)/(1 − f₄)]. This follows by integrating the exchange law as unmodified substrate runs out.
+
+The shared cell requires **3.890 µM** of integrated capacity (3.871 at the favorable limits of figure reading). Its active TGT supplies **2.990 µM**, enough to reach at most 0.934. Pairing every possible QTRT1/QTRT2 chain would supply 3.918 µM and reach 0.97045, barely enough even under these ideal conditions. Halving the integration spacing to 30 seconds and tightening the solver tolerance tenfold leaves these rounded values unchanged. The ordinary continuous simulation reaches only 0.237 at 4 h. Uptake alone cannot close the local gap with these enzyme trajectories and this exchange law. The calculation cannot distinguish altered binding, faster turnover per enzyme, different active abundance or biological variation in the assay. [Derivation](outputs/q_jump/basis.json) · [Five scenarios](outputs/q_jump/capacity.csv) · [Calculation](tools/q_jump.py)
+
 **The most informative next observation for the first pilot is free cytosolic q at 4 h after 10 nM q in the same preparation.** The two pilot fits predict 0.240 and 0.986 µM. In the separate 48 h experiment, matched viable counts and recovery would decide how much weight to give the inventory discrepancy.
 
 ## Numerical and measurement sensitivity
@@ -85,6 +91,7 @@ out=$(mktemp -d)
 "$py" -B -m calibration.hela.tools.feeding_sensitivity "$out/feeding"
 "$py" -B -m calibration.hela.tools.count_bound "$out/counts"
 "$py" -B -m calibration.hela.tools.q_inventory "$out/inventory"
+"$py" -B -m calibration.hela.tools.q_jump "$out/jump"
 echo "$out"
 ```
 
