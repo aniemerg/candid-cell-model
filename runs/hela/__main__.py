@@ -11,7 +11,7 @@ from .cell import Cell, CellConfig, Condition, GENES, NAMES, s
 from .profile import load_profile
 from . import lower, fuel, crowding, adaptation, q_oxygen, hypoxia, survival, glucose_transport
 from .preparations import PREPARATIONS
-from . import shared
+from . import shared, q_surface
 from calibration.hela.measures import write, write_json
 
 
@@ -251,6 +251,11 @@ def arguments(argv):
         default=0.94,
         help="Effective cytosol pL for molecular conversion",
     )
+    p.add_argument(
+        "--q-surface",
+        choices=q_surface.OPTIONS,
+        help="Apply a carrier activity or surface redistribution scenario to q and Q",
+    )
     p.add_argument("--q-export", type=float, help="Free-base return to the medium, per h")
     p.add_argument(
         "--output", type=Path, help="New or existing output directory for CSV and run metadata"
@@ -385,6 +390,8 @@ def setup(a):
         cfg = replace(cfg, start_fractions=load_profile().starts[int(q)])
     if a.trna_loss_h is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, trna_loss_h=a.trna_loss_h))
+    if a.q_surface:
+        cfg = q_surface.apply(cfg, a.q_surface)
     if a.q_export is not None:
         cfg = replace(cfg, kinetics=replace(cfg.kinetics, q_export_h=a.q_export))
     if a.glycogen_pg is not None:

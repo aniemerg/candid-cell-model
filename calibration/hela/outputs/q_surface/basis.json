@@ -1,0 +1,7 @@
+{
+  "pulse": "https://doi.org/10.1261/rna.075556.120",
+  "late": "https://doi.org/10.1073/pnas.2425364122",
+  "stage": "Development. The time courses, late dose series and their errors were known before this comparison. All candidates use the common cell, buffered carbon, 2 mL and the reported nominal initial doses. Initial counts remain assumed. 250000 for Zhang, 543243.1955 for Burtnyak. No refitting, no adjustment by dose.",
+  "contrast": "Mobile surface carrier (traffic) versus the shared cell (constant). Fast and slow hold the carrier speed at 1.75 or 0.3 times reference. Only the SLC35F2 route changes. Weaker and stronger vary the extra saturated redistribution rate by 0.5 or 2. Feedback uses inverse attenuation from intracellular q plus Q instead. No mechanism is established by localization.",
+  "metrics": "MAE in fractions or pmol per well. Keep zero gel observations. No log errors on nonpositive measurements or predictions. Medium, cytosol and gels are distinct. Low-dose Asn is a subset of the 72 measurements. These comparisons share inputs."
+}

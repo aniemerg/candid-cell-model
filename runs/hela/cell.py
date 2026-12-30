@@ -20,7 +20,7 @@ import math
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from . import q_oxygen, survival as mortality, hif, glucose_transport
+from . import q_oxygen, survival as mortality, hif, glucose_transport, q_surface
 from . import salvage as s
 from . import energetics as en
 from . import metabolism as met
@@ -178,6 +178,7 @@ class CellConfig:
     finite_glucose: bool = False
     start_fractions: tuple[float, ...] = (0.0,) * 6
     glucose_support: glucose_transport.GrowthSupport | None = None
+    q_redistribution: q_surface.Redistribution | None = None
 
 
 @dataclass(frozen=True)
@@ -628,6 +629,9 @@ class Cell:
         hn_rate = 0.5 * np.sum(self.pools[:2] * full / ((1.0 - share) * full + share))
         new_ready = (0.5 - x[POS["adjusted_ready_u"]]) * hn_rate
         du = self.assembly(totals, assembled, growth)
+        if self.config.q_redistribution is not None:
+            removal = self.config.q_redistribution.internalize(assembled[1], z, self.well.medium_ml)
+            du = (du[0], du[1] - removal, du[2], du[3])
         out = np.empty(self.size)
         if response is not None:
             out[ADAPTED] = response.change_h
