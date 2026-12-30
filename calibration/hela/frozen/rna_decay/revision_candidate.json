@@ -1,0 +1,6 @@
+{
+  "shrinkage_gene_weight": 0.86,
+  "median_apparent_h_inv": 0.21504701937272527,
+  "status": "Exploratory fit to Hochstoeger WT; evaluated only with family-grouped cross-fitting",
+  "source_forecast_sha256": "a9ed59bf5bbe38187aa8474a3629b9d2af052087c099ebe4f5a4aa3ecb765b1f"
+}

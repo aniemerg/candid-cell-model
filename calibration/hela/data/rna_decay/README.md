@@ -34,3 +34,34 @@ positive Arango symbols, with capped rows flagged. The fixed baseline
 is the median uncapped development rate. Source and target matches
 must be unique by approved gene symbol. Primary metrics compare the
 same matched uncapped genes, using one mean target rate per gene.
+
+## Release and interpretation
+
+The supplement is extracted with
+`python extract_hochstoeger.py sciadv.adi7830_tables_s1_s3_to_s6.zip`.
+The archive SHA-256 is
+`c0b18db8f20be856b6d55a408d4fa8e2609331bbac06b2a9e0bfdd17810ed727`.
+Only Table S4's WT columns and gene identifiers are retained. The
+published workbook supplies both minute and hour columns. The source's
+average column averages half-lives, whereas the locked comparison
+averages the two rates. Each gene receives one weight.
+
+Run `PYTHONPATH=src:. python -B -m calibration.hela.rna_decay release`
+after the forecast is frozen. This scores the original forecast and
+median on exactly the same genes. A post-release exploratory revision
+shrinks log rates toward the fixed development median. Five folds
+group numbered gene-symbol families by a deterministic hash. This
+reduces leakage within common numbered families, but cannot separate
+all biological dependencies. The fitted all-target coefficient is
+available in `frozen/rna_decay/revision_candidate.json` and needs a
+new independent study to assess its transfer.
+
+The runtime function
+`runs.hela.rna_decay.conditional_intrinsic_loss` subtracts an assumed
+source growth rate from the apparent source rate. It returns None for
+unknown or, by default, censored estimates. The optional censoring
+policies use the published rate bound or the development median as a
+scenario. The optional exploratory weight is post-release. The separate
+`replacement_h_inv` adds the requested model growth rate once.
+Neither function changes the existing transcript stock or synthesis
+process.

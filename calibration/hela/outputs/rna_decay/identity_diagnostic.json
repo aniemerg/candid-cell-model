@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "same_id": 7794,
+    "no_crosswalk": 343,
+    "different_id": 1
+  },
+  "conflicts": [
+    {
+      "gene_symbol": "ECE2",
+      "source_id": "ENSG00000145194",
+      "target_id": "ENSG00000284917"
+    }
+  ],
+  "same_id_raw": {
+    "n": 7794,
+    "mean_abs_log2": 0.32340572638439297,
+    "median_abs_log2": 0.2400491474818015,
+    "median_fold": 1.1810328943286237,
+    "mean_abs_rate_h_inv": 0.038061159435642804,
+    "median_log2_bias": 0.10525355379996139,
+    "spearman": 0.7648475186945829
+  },
+  "same_id_median": {
+    "n": 7794,
+    "mean_abs_log2": 0.5168092331522447,
+    "median_abs_log2": 0.39828293310519164,
+    "median_fold": 1.3179383929357913,
+    "mean_abs_rate_h_inv": 0.06237129767582757,
+    "median_log2_bias": 0.2607845712079456,
+    "spearman": null
+  },
+  "limitation": "Post-release diagnostic using the Nagaraj gene-symbol crosswalk; not the original Arango annotation and not a change to the primary score."
+}
