@@ -3,6 +3,9 @@
 Compare IMPDH1 and PNP extents at matched IMP and different ATP.
 Follow one purine through intracellular inosine and its downstream
 base. Each hydrolysis releases one phosphate that PNP can consume.
+The alternative transfer gives IMP instead, retaining both nucleoside
+skeletons and diverting inosine from PNP. This modeled direction
+assumes a supply of inosine. Donor weights are estimates.
 ATP is an allosteric signal only. No extracellular NT5E access here.
 
 R-HSA-74248 gives the substrate as (d)GMP or (d)IMP, so dGMP and dIMP
@@ -12,9 +15,7 @@ deoxyguanosine PNP consumes; dIMP comes from the l10_itpa pool that ITPA
 and NME fill and leaves as the l10_ada1 deoxyinosine, which until now
 had no cytosolic source from a nucleotide. Both therefore compete with
 the ribo substrates for one capacity, and with dNT-1 (l10_nt5c_dc) and
-rephosphorylation for the deoxy pools. dGMP keeps the ceiling already
-published for it in l08_pync2; dIMP has this as its only consumer, so it
-needs none and none is added. Deoxy occupancies are borrowed from the
+rephosphorylation for the deoxy pools. Retain the same dGMP and dIMP pools. Deoxy occupancies are borrowed from the
 matching ribonucleotides for want of measured values, and the hepatocyte
 total of 49800 copies (PMID 35579278 EV2 Tab3 row 4501) still sets no U.
 The two deoxy arms are implemented and parse-checked only, not run.
@@ -37,6 +38,12 @@ from runs.contributions.l10_itpa import dimp
 from runs.contributions.l10_pnp_dg import dg
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l12_impdh1 import imp, xmp
+from runs.contributions.l02_dolichol import ump
+from runs.contributions.l05_dtd1 import amp
+from runs.contributions.l06_st6galnac2 import cytosolic_cmp
+from runs.contributions.l08_ent1 import cyt as adenosine
+from runs.contributions.l09_uck1 import uridine
+from runs.contributions.l11_nt5c3a import cytidine
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs.protein_turnover import degradation, synthesis
@@ -47,7 +54,7 @@ class ImpHydrolysis(Component):
         "P49902 RHEA:12484. PMID 1659319 human cytosolic nucleotidase "
         "also supports phosphotransfer. Borrow ATP-activated apparent "
         "IMP Km 20 micromolar as a hydrolysis proxy at 100 micromolar/U. "
-        "Exclude acceptor transfer in the low-nucleoside limit. Following "
+        "Recover hydrolysis alone at zero inosine. Following "
         "PMID 21396942 model only activator-bound activity, omitting the "
         "83 micromolar unactivated regime. Assume 1 U ATP midpoint and "
         "1/T saturated turnover, with Mg and water buffered."
@@ -64,6 +71,12 @@ class ImpHydrolysis(Component):
     deoxyguanosine: Stock = reads_amount(U)
     deoxyinosinate: Stock = reads_amount(U)
     deoxyinosine: Stock = reads_amount(U)
+    ump: Stock = reads_amount(U)
+    uridine: Stock = reads_amount(U)
+    cmp: Stock = reads_amount(U)
+    cytidine: Stock = reads_amount(U)
+    amp: Stock = reads_amount(U)
+    adenosine: Stock = reads_amount(U)
     phosphate: Stock = reads_amount(U)
     turnover = parameter(1 / T, nonnegative=True)
     _capacity = turnover * enzyme * signal / (1 * U + signal)
@@ -76,23 +89,73 @@ class ImpHydrolysis(Component):
     # each is given its ribo counterpart's occupancy: borrowed, not
     # measured, and the conservative choice in both directions. They enter
     # the one denominator, so they take capacity rather than adding it.
-    _load = (0.2 * U + substrate + guanylate + _x
-             + deoxyguanylate + deoxyinosinate)
+    # RHEA phosphotransfer series, P49902, PMIDs 1659319 and 9371705.
+    # Choose one branch per occupied site. ATP remains an activator.
+    # Fractional transfer and the inosine midpoint are assumptions.
+    # UMP, CMP and AMP enter only as inosine-dependent donor pairs.
+    acceptor_half = parameter(0.2 * U, within=(0.001, 1000))
+    _acceptor = product / (acceptor_half + product)
+    w_gmp = parameter(0.5, within=(0, 1))
+    w_dgmp = parameter(0.25, within=(0, 1))
+    w_dimp = parameter(0.1, within=(0, 1))
+    w_ump = parameter(0.05, within=(0, 1))
+    w_cmp = parameter(0.05, within=(0, 1))
+    w_amp = parameter(0.05, within=(0, 1))
+    _load = (
+        0.2 * U + substrate + guanylate + _x + deoxyguanylate + deoxyinosinate
+        + _acceptor * (w_ump * ump + w_cmp * cmp + w_amp * amp)
+    )
+    # RHEA:69584. The transferred phosphate stays on IMP.
+    transfer_gmp = cycle(
+        rate=_capacity * w_gmp * _acceptor * guanylate / _load,
+        per_cycle=[move(1, guanylate, guanosine), move(1, product, substrate)],
+        publish_extent=True,
+    )
+    # RHEA:69580. The transferred phosphate stays on IMP.
+    transfer_dgmp = cycle(
+        rate=_capacity * w_dgmp * _acceptor * deoxyguanylate / _load,
+        per_cycle=[move(1, deoxyguanylate, deoxyguanosine), move(1, product, substrate)],
+        publish_extent=True,
+    )
+    # RHEA:69572. The transferred phosphate stays on IMP.
+    transfer_dimp = cycle(
+        rate=_capacity * w_dimp * _acceptor * deoxyinosinate / _load,
+        per_cycle=[move(1, deoxyinosinate, deoxyinosine), move(1, product, substrate)],
+        publish_extent=True,
+    )
+    # RHEA:69588. The transferred phosphate stays on IMP.
+    transfer_ump = cycle(
+        rate=_capacity * w_ump * _acceptor * ump / _load,
+        per_cycle=[move(1, ump, uridine), move(1, product, substrate)],
+        publish_extent=True,
+    )
+    # RHEA:69592. The transferred phosphate stays on IMP.
+    transfer_cmp = cycle(
+        rate=_capacity * w_cmp * _acceptor * cmp / _load,
+        per_cycle=[move(1, cmp, cytidine), move(1, product, substrate)],
+        publish_extent=True,
+    )
+    # RHEA:69596. The transferred phosphate stays on IMP.
+    transfer_amp = cycle(
+        rate=_capacity * w_amp * _acceptor * amp / _load,
+        per_cycle=[move(1, amp, adenosine), move(1, product, substrate)],
+        publish_extent=True,
+    )
     release_x = cycle(rate=_capacity * _x / _load,
                       per_cycle=[move(1, xmp, xanthosine), form(1, phosphate)],
                       publish_extent=True)
-    release = cycle(rate=_capacity * guanylate / _load,
+    release = cycle(rate=_capacity * guanylate * (1 - w_gmp * _acceptor) / _load,
                     per_cycle=[move(1, guanylate, guanosine), form(1, phosphate)],
                     publish_extent=True)
     hydrolyze = cycle(rate=_capacity * substrate / _load,
                       per_cycle=[move(1, substrate, product), form(1, phosphate)],
                       publish_extent=True)
     # One purine conserved and one phosphate returned, as in the ribo arms.
-    release_dg = cycle(rate=_capacity * deoxyguanylate / _load,
+    release_dg = cycle(rate=_capacity * deoxyguanylate * (1 - w_dgmp * _acceptor) / _load,
                        per_cycle=[move(1, deoxyguanylate, deoxyguanosine),
                                   form(1, phosphate)],
                        publish_extent=True)
-    release_di = cycle(rate=_capacity * deoxyinosinate / _load,
+    release_di = cycle(rate=_capacity * deoxyinosinate * (1 - w_dimp * _acceptor) / _load,
                        per_cycle=[move(1, deoxyinosinate, deoxyinosine),
                                   form(1, phosphate)],
                        publish_extent=True)
@@ -105,6 +168,8 @@ reaction = ImpHydrolysis(enzyme=active, signal=atp_c, substrate=imp,
                          xmp=xmp, xanthosine=xanthosine,
                          deoxyguanylate=dgmp, deoxyguanosine=dg,
                          deoxyinosinate=dimp, deoxyinosine=di,
+                         ump=ump, uridine=uridine, cmp=cytosolic_cmp, cytidine=cytidine,
+                         amp=amp, adenosine=adenosine,
                          product=inside, phosphate=phosphate_c)
 parts: tuple[Component, ...] = (
     reaction,

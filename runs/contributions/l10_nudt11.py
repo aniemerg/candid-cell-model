@@ -2,11 +2,13 @@
 
 Hold summed DIPP3 amount fixed and vary the beta fraction. Follow
 PPIP5K2 substrate use and IP6K recycling. Each hydrolysis yields IP6
-and one free phosphate. Other Nudix substrates are outside this pulse.
+and one free phosphate. PRPP competes at the same sites.
 """
 from cellmodel import Component, Quantity, Stock, T, U, cycle, form, move, parameter, reads_amount
 from runs.contributions.l10_nak import phosphate_c
 from runs.contributions.l10_nudt4 import ip6, ip7
+from runs.contributions.l12_nampt import prpp
+from runs.contributions.met_ribose15 import r15bp
 from runs.expression_inventory import cytosol
 from runs.nuclear_inventory import cell
 from runs import expression_sources
@@ -27,12 +29,32 @@ class DippThreeBeta(Component):
     pi: Stock = reads_amount(U)
     km = parameter(0.53 * U, within=(0.001, 1000))
     turnover = parameter(0.1 / T, nonnegative=True)
-    hydrolyze = cycle(rate=turnover * enzyme * seven / (km + seven),
+    # Q96G61, RHEA:80811, PMID 12370170. Choose this alternative
+    # human hydrolase. Assume PRPP and IP7 share a catalytic population.
+    # A lower apparent PRPP midpoint weakens competition by IP7. The
+    # turnover ratio and midpoint in U are assumed. Buffer water and H+.
+    # Follow l01_rbks in assuming rapid PRPP exchange across nuclear pores.
+    # Each event leaves one phosphate on C1, another on C5 and one free Pi.
+    activated_ribose: Stock = reads_amount(U)
+    ribose_bisphosphate: Stock = reads_amount(U)
+    prpp_half = parameter(0.25 * U, within=(0.001, 1000))
+    relative = parameter(0.1, within=(0, 1))
+    _load = 1 + seven / km + activated_ribose / prpp_half
+    _free = turnover * enzyme / _load
+    consume_prpp = cycle(
+        rate=_free * relative * activated_ribose / prpp_half,
+        per_cycle=[move(1, activated_ribose, ribose_bisphosphate), form(1, pi)],
+        publish_extent=True,
+    )
+    hydrolyze = cycle(rate=_free * seven / km,
                       per_cycle=[move(1, seven, six), form(1, pi)], publish_extent=True)
 
 
 active = cell.stock(cytosol, "active_nudt11", U)
-reaction = DippThreeBeta(enzyme=active, seven=ip7, six=ip6, pi=phosphate_c)
+reaction = DippThreeBeta(
+    enzyme=active, seven=ip7, six=ip6, pi=phosphate_c,
+    activated_ribose=prpp, ribose_bisphosphate=r15bp,
+)
 # NUDT11 (UniProt Q96G61, GO:0008486) supplies the cytosol pool read by DippThreeBeta.
 # Assume effective cytosolic competence at chain release. Assume one available site per
 # mature chain, with any partners permissive.
