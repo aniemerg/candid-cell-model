@@ -30,6 +30,7 @@ and export are limited and delayed.
 
 LOCI = {
     'A1BG': ('NM_130786.4', 8310, 8, 3382, 1.5, 1, 0.5, 'occupied', 1, 'parallel', 1),
+    'AADAT': ('NM_016228.4', 29735, 13, 2250, 1.5, 2, 1, 'occupied', 1, 'parallel', 1),
 }
 
 RNA_LOSS = {
