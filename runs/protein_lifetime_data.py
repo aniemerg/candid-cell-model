@@ -56,6 +56,7 @@ PROFILES = {
     'CYB5R3': (False, 'P00387', 'mid_time', 1109, (94.465, 95.45)),
     'DDX20': (False, 'Q9UHI6', 'one', 1368, (0.039941426,)),
     'DDX27': (False, 'Q96GQ7', 'mid_time', 1176, (30.65, 29.682)),
+    'DDX51': (False, 'Q8N8A6', 'mid_rate', 1189, (23.353, 23.571)),
     'DECR2': (False, 'Q9NUI1', 'mid_rate', 6591, (154.744, 147.164)),
     'DHCR7': (False, 'Q9UBM7', 'mid_rate', 1222, (65.666, 79.432)),
     'DNAJA1': (False, 'P31689', 'mid_time', 1265, (46.551, 47.102)),
