@@ -57,3 +57,8 @@ from runs.protein_lifetimes import lifetime as measured_lifetime
 life_bub3 = measured_lifetime("BUB3", free)
 parts = life_bub3.renew(parts)
 start.update(life_bub3.start)
+
+
+life_znf207 = measured_lifetime("ZNF207", factor)
+parts = life_znf207.renew(parts)
+start.update(life_znf207.start)

@@ -74,3 +74,10 @@ parts: tuple[Component, ...] = (
     degradation(uggt1, 0.2 / T, source="Borrow UGGT2 mean lifetime of 5 T."),
 )
 start: dict[Stock, Quantity] = {uggt1: 1 * U, mono: 0 * U, bound: 0 * U, after: 0 * U}
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_uggt1 = measured_lifetime("UGGT1", uggt1)
+parts = life_uggt1.renew(parts)
+start.update(life_uggt1.start)

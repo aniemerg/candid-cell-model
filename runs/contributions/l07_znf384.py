@@ -49,3 +49,10 @@ parts: tuple[Component, ...] = (
     coat.Budding(cargo=er, capacity=coat.free, loaded=loaded, outbound=outbound, arrived=golgi).named("prommp1_bud"),
     coat.SurfaceDelivery(arrived=golgi, exposed=precursor).named("prommp1_secrete"),
 )
+
+
+from runs.protein_lifetimes import lifetime as measured_lifetime
+
+life_znf384 = measured_lifetime("ZNF384", factor)
+parts = life_znf384.renew(parts)
+start.update(life_znf384.start)
