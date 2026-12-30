@@ -52,14 +52,14 @@ def configuration(tag, glucose):
     return cfg, u
 
 
-def simulate(tag, glucose, rtol=2e-7):
+def simulate(tag, glucose, rtol=2e-7, *, method="BDF"):
     cfg, u = configuration(tag, glucose)
     cell = Cell(cfg)
-    run = cell.integrate((0, 8, 16), u, rtol=rtol)
+    run = cell.integrate((0, 8, 16), u, rtol=rtol, method=method)
     rows = run.rows()
     for start in (16, 32, 48, 64):
         hours = [start + 8] + ([start + 16] if start < 64 else [])
-        run = run.continue_with(hours, renew_carbon=tag != "no_feed", rtol=rtol)
+        run = run.continue_with(hours, renew_carbon=tag != "no_feed", rtol=rtol, method=method)
         rows += run.rows()
     seed = cfg.well.initial_cells
     return [

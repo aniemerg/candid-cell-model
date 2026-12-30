@@ -1,0 +1,4 @@
+panel,time_h,glucose_mM,condition,cell_number_fold_change,sem_fold_estimate,digitization_uncertainty_fold,x_px,bar_top_y_px,upper_cap_y_px,baseline_y_px,pixels_per_fold
+4A,72,1,vehicle,2.48,,0.2,110,221.5,,243,8.67
+4A,72,5,vehicle,3.35,,0.2,175,214,,243,8.67
+4A,72,25,vehicle,6.46,0.6,0.2,241,187,181.5,243,8.67
