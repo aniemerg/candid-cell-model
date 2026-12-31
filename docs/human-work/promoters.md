@@ -2,6 +2,8 @@
 
 Pick a `tss_id` from [209,911 FANTOM5 CAGE peaks](promoters.tsv.gz) on **GRCh38**. The robust set combines phases 1 and 2 across human primary cells, cell lines and tissues. It covers chromosomes 1–22, X, Y and M. CAGE measures capped RNA 5′ ends. It provides evidence for initiation near a position, while the identity of the transcript, its cell type and the regulatory mechanism can remain uncertain.
 
+See the [library crosswalk](cage-samples.md) and [sample-specific counts](cage-counts.md) to recover evidence in a named tissue or primary cell population.
+
 ## Follow a peak
 
 Of the 209,612 peaks with a single representative base, **25,168 match a GENCODE 50 start exactly** by chromosome, strand and base. Of these, 10,111 match several transcript records. Count this as coordinate agreement only. It does not select an isoform or change the source gene assignment.

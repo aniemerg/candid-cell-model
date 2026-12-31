@@ -8,6 +8,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Start positions and overlapping evidence](sites.md) | 390,364 combinations of locus and stranded start | Establish which first exon, binding site and transcript the cell uses |
 | [Alternative splicing](junctions.md) | 711,654 junctions and 400,550 comparisons of alternative exon paths | Resolve splice choice and what happens to each product |
 | [Capped RNA starts](promoters.md) | 209,911 FANTOM5 peaks across 1,829 human sample columns | An evidence-backed start with the right transcript and context |
+| [Capped ends by sample](cage-counts.md) | 597 primary-cell and tissue libraries across all 209,911 peaks | Check which samples supply evidence for each promoter and where a peak spans multiple starts |
 | [Enhancer predictions](distal.md) | 621,859 distinct prediction keys from six primary-cell contexts | Seek evidence for which target, if any, responds to a distal site |
 | [Chromatin](elements.md) | 2,348,854 candidate elements across human biosamples | The accessibility of a supported site or the recruitment of a specific regulator |
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |

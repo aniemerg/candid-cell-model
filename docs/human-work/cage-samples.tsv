@@ -1,0 +1,1830 @@
+column_index	library_id	sample_id	sample_class	selected	sample_label	ontology_ids	status
+1	CNhs14406	13541-145H4	time_course	0			outside_scope
+2	CNhs14407	13542-145H5	time_course	0			outside_scope
+3	CNhs14408	13543-145H6	time_course	0			outside_scope
+4	CNhs14410	13544-145H7	time_course	0			outside_scope
+5	CNhs14411	13545-145H8	time_course	0			outside_scope
+6	CNhs14412	13546-145H9	time_course	0			outside_scope
+7	CNhs14413	13547-145I1	time_course	0			outside_scope
+8	CNhs14414	13548-145I2	time_course	0			outside_scope
+9	CNhs14415	13549-145I3	time_course	0			outside_scope
+10	CNhs14416	13550-145I4	time_course	0			outside_scope
+11	CNhs14417	13551-145I5	time_course	0			outside_scope
+12	CNhs14418	13552-145I6	time_course	0			outside_scope
+13	CNhs14463	13625-146H7	time_course	0			outside_scope
+14	CNhs14464	13626-146H8	time_course	0			outside_scope
+15	CNhs14465	13627-146H9	time_course	0			outside_scope
+16	CNhs14466	13628-146I1	time_course	0			outside_scope
+17	CNhs14467	13629-146I2	time_course	0			outside_scope
+18	CNhs14468	13630-146I3	time_course	0			outside_scope
+19	CNhs14469	13631-146I4	time_course	0			outside_scope
+20	CNhs14470	13632-146I5	time_course	0			outside_scope
+21	CNhs14471	13633-146I6	time_course	0			outside_scope
+22	CNhs14472	13634-146I7	time_course	0			outside_scope
+23	CNhs14473	13635-146I8	time_course	0			outside_scope
+24	CNhs14474	13636-146I9	time_course	0			outside_scope
+25	CNhs14475	13637-147A1	time_course	0			outside_scope
+26	CNhs14476	13638-147A2	time_course	0			outside_scope
+27	CNhs14477	13639-147A3	time_course	0			outside_scope
+28	CNhs14478	13640-147A4	time_course	0			outside_scope
+29	CNhs14479	13641-147A5	time_course	0			outside_scope
+30	CNhs14480	13642-147A6	time_course	0			outside_scope
+31	CNhs14482	13643-147A7	time_course	0			outside_scope
+32	CNhs14483	13644-147A8	time_course	0			outside_scope
+33	CNhs14484	13645-147A9	time_course	0			outside_scope
+34	CNhs14485	13646-147B1	time_course	0			outside_scope
+35	CNhs14486	13647-147B2	time_course	0			outside_scope
+36	CNhs14487	13648-147B3	time_course	0			outside_scope
+37	CNhs14488	13649-147B4	time_course	0			outside_scope
+38	CNhs14489	13650-147B5	time_course	0			outside_scope
+39	CNhs14490	13651-147B6	time_course	0			outside_scope
+40	CNhs14491	13652-147B7	time_course	0			outside_scope
+41	CNhs14492	13653-147B8	time_course	0			outside_scope
+42	CNhs14493	13654-147B9	time_course	0			outside_scope
+43	CNhs14494	13655-147C1	time_course	0			outside_scope
+44	CNhs14495	13656-147C2	time_course	0			outside_scope
+45	CNhs14496	13657-147C3	time_course	0			outside_scope
+46	CNhs14497	13658-147C4	time_course	0			outside_scope
+47	CNhs14498	13659-147C5	time_course	0			outside_scope
+48	CNhs14499	13660-147C6	time_course	0			outside_scope
+49	CNhs14500	13661-147C7	time_course	0			outside_scope
+50	CNhs14501	13662-147C8	time_course	0			outside_scope
+51	CNhs14518	13663-147C9	time_course	0			outside_scope
+52	CNhs14519	13664-147D1	time_course	0			outside_scope
+53	CNhs14520	13665-147D2	time_course	0			outside_scope
+54	CNhs14522	13666-147D3	time_course	0			outside_scope
+55	CNhs14523	13667-147D4	time_course	0			outside_scope
+56	CNhs14524	13668-147D5	time_course	0			outside_scope
+57	CNhs14525	13669-147D6	time_course	0			outside_scope
+58	CNhs14526	13670-147D7	time_course	0			outside_scope
+59	CNhs14527	13671-147D8	time_course	0			outside_scope
+60	CNhs14528	13672-147D9	time_course	0			outside_scope
+61	CNhs14530	13674-147E2	time_course	0			outside_scope
+62	CNhs14531	13675-147E3	time_course	0			outside_scope
+63	CNhs14532	13676-147E4	time_course	0			outside_scope
+64	CNhs14533	13677-147E5	time_course	0			outside_scope
+65	CNhs14534	13678-147E6	time_course	0			outside_scope
+66	CNhs14535	13679-147E7	time_course	0			outside_scope
+67	CNhs14536	13680-147E8	time_course	0			outside_scope
+68	CNhs14537	13681-147E9	time_course	0			outside_scope
+69	CNhs14538	13682-147F1	time_course	0			outside_scope
+70	CNhs14539	13683-147F2	time_course	0			outside_scope
+71	CNhs14540	13684-147F3	time_course	0			outside_scope
+72	CNhs14541	13685-147F4	time_course	0			outside_scope
+73	CNhs14542	13686-147F5	time_course	0			outside_scope
+74	CNhs14543	13687-147F6	time_course	0			outside_scope
+75	CNhs11051	11376-118A8	primary_cell	1	Adipocyte - breast	CL:0002617|FF:0000156|FF:11376-118A8	eligible
+76	CNhs11969	11327-117E4	primary_cell	1	Adipocyte - breast	CL:0002617|FF:0000156|FF:11327-117E4	eligible
+77	CNhs11054	11473-119C6	primary_cell	1	Adipocyte - omental	CL:0002615|FF:0000039|FF:11473-119C6	eligible
+78	CNhs12067	11474-119C7	primary_cell	1	Adipocyte - omental	CL:0002615|FF:0000039|FF:11474-119C7	eligible
+79	CNhs12068	11475-119C8	primary_cell	1	Adipocyte - omental	CL:0002615|FF:0000039|FF:11475-119C8	eligible
+80	CNhs12069	11476-119C9	primary_cell	1	Adipocyte - perirenal	CL:0002616|FF:0000211|FF:11476-119C9	eligible
+81	CNhs12494	11259-116F8	primary_cell	1	Adipocyte - subcutaneous	CL:0002521|FF:0000011|FF:11259-116F8	eligible
+82	CNhs11371	11336-117F4	primary_cell	1	Adipocyte - subcutaneous	CL:0002521|FF:0000011|FF:11336-117F4	eligible
+83	CNhs12017	11408-118E4	primary_cell	1	Adipocyte - subcutaneous	CL:0002521|FF:0000011|FF:11408-118E4	eligible
+84	CNhs12516	13019-139D4	time_course	0			outside_scope
+85	CNhs13410	13022-139D7	time_course	0			outside_scope
+86	CNhs13413	13025-139E1	time_course	0			outside_scope
+87	CNhs13417	13028-139E4	time_course	0			outside_scope
+88	CNhs12517	13020-139D5	time_course	0			outside_scope
+89	CNhs13411	13023-139D8	time_course	0			outside_scope
+90	CNhs13415	13026-139E2	time_course	0			outside_scope
+91	CNhs13418	13029-139E5	time_course	0			outside_scope
+92	CNhs13336	13021-139D6	time_course	0			outside_scope
+93	CNhs13412	13024-139D9	time_course	0			outside_scope
+94	CNhs13416	13027-139E3	time_course	0			outside_scope
+95	CNhs13419	13030-139E6	time_course	0			outside_scope
+96	CNhs11325	11510-119G7	primary_cell	1	Alveolar Epithelial Cells	CL:0000322|FF:0000012|FF:11510-119G7	eligible
+97	CNhs12084	11590-120G6	primary_cell	1	Alveolar Epithelial Cells	CL:0002188|FF:0000153|FF:11590-120G6	eligible
+98	CNhs12119	11671-122G6	primary_cell	1	Alveolar Epithelial Cells	CL:0000322|FF:0000012|FF:11671-122G6	eligible
+99	CNhs11341	11533-120A3	primary_cell	1	Amniotic Epithelial Cells	CL:0002536|FF:0000009|FF:11533-120A3	eligible
+100	CNhs12098	11613-122A2	primary_cell	1	Amniotic Epithelial Cells	CL:0002536|FF:0000009|FF:11613-122A2	eligible
+101	CNhs12125	11694-123A2	primary_cell	1	Amniotic Epithelial Cells	CL:0002536|FF:0000009|FF:11694-123A2	eligible
+102	CNhs10876	11248-116E6	primary_cell	1	Anulus Pulposus Cell	CL:0002602|FF:0000192|FF:11248-116E6	eligible
+103	CNhs12064	11463-119B5	primary_cell	1	Anulus Pulposus Cell	CL:0002602|FF:0000192|FF:11463-119B5	eligible
+104	CNhs13339	12642-134G5	time_course	0			outside_scope
+105	CNhs13358	12740-135I4	time_course	0			outside_scope
+106	CNhs13567	12838-137B3	time_course	0			outside_scope
+107	CNhs13340	12643-134G6	time_course	0			outside_scope
+108	CNhs13359	12741-135I5	time_course	0			outside_scope
+109	CNhs13568	12839-137B4	time_course	0			outside_scope
+110	CNhs13341	12644-134G7	time_course	0			outside_scope
+111	CNhs13360	12742-135I6	time_course	0			outside_scope
+112	CNhs13569	12840-137B5	time_course	0			outside_scope
+113	CNhs13343	12645-134G8	time_course	0			outside_scope
+114	CNhs13361	12743-135I7	time_course	0			outside_scope
+115	CNhs13571	12841-137B6	time_course	0			outside_scope
+116	CNhs12741	12646-134G9	time_course	0			outside_scope
+117	CNhs13362	12744-135I8	time_course	0			outside_scope
+118	CNhs13683	12842-137B7	time_course	0			outside_scope
+119	CNhs13344	12647-134H1	time_course	0			outside_scope
+120	CNhs13363	12745-135I9	time_course	0			outside_scope
+121	CNhs13572	12843-137B8	time_course	0			outside_scope
+122	CNhs13345	12648-134H2	time_course	0			outside_scope
+123	CNhs13364	12746-136A1	time_course	0			outside_scope
+124	CNhs13573	12844-137B9	time_course	0			outside_scope
+125	CNhs13346	12649-134H3	time_course	0			outside_scope
+126	CNhs13365	12747-136A2	time_course	0			outside_scope
+127	CNhs13574	12845-137C1	time_course	0			outside_scope
+128	CNhs13347	12650-134H4	time_course	0			outside_scope
+129	CNhs13367	12748-136A3	time_course	0			outside_scope
+130	CNhs13575	12846-137C2	time_course	0			outside_scope
+131	CNhs13348	12651-134H5	time_course	0			outside_scope
+132	CNhs13368	12749-136A4	time_course	0			outside_scope
+133	CNhs13576	12847-137C3	time_course	0			outside_scope
+134	CNhs13349	12652-134H6	time_course	0			outside_scope
+135	CNhs13369	12750-136A5	time_course	0			outside_scope
+136	CNhs13577	12848-137C4	time_course	0			outside_scope
+137	CNhs13350	12653-134H7	time_course	0			outside_scope
+138	CNhs13370	12751-136A6	time_course	0			outside_scope
+139	CNhs13578	12849-137C5	time_course	0			outside_scope
+140	CNhs13351	12654-134H8	time_course	0			outside_scope
+141	CNhs13371	12752-136A7	time_course	0			outside_scope
+142	CNhs13579	12850-137C6	time_course	0			outside_scope
+143	CNhs13352	12655-134H9	time_course	0			outside_scope
+144	CNhs13372	12753-136A8	time_course	0			outside_scope
+145	CNhs13580	12851-137C7	time_course	0			outside_scope
+146	CNhs13353	12656-134I1	time_course	0			outside_scope
+147	CNhs13373	12754-136A9	time_course	0			outside_scope
+148	CNhs13581	12852-137C8	time_course	0			outside_scope
+149	CNhs13354	12657-134I2	time_course	0			outside_scope
+150	CNhs13374	12755-136B1	time_course	0			outside_scope
+151	CNhs13582	12853-137C9	time_course	0			outside_scope
+152	CNhs13355	12658-134I3	time_course	0			outside_scope
+153	CNhs13375	12756-136B2	time_course	0			outside_scope
+154	CNhs13583	12854-137D1	time_course	0			outside_scope
+155	CNhs13682	12659-134I4	time_course	0			outside_scope
+156	CNhs13376	12757-136B3	time_course	0			outside_scope
+157	CNhs13584	12855-137D2	time_course	0			outside_scope
+158	CNhs13356	12660-134I5	time_course	0			outside_scope
+159	CNhs13377	12758-136B4	time_course	0			outside_scope
+160	CNhs13585	12856-137D3	time_course	0			outside_scope
+161	CNhs13357	12661-134I6	time_course	0			outside_scope
+162	CNhs13378	12759-136B5	time_course	0			outside_scope
+163	CNhs13586	12857-137D4	time_course	0			outside_scope
+164	CNhs11321	11500-119F6	primary_cell	1	Astrocyte - cerebellum	CL:0002603|FF:0000195|FF:11500-119F6	eligible
+165	CNhs12081	11580-120F5	primary_cell	1	Astrocyte - cerebellum	CL:0002603|FF:0000195|FF:11580-120F5	eligible
+166	CNhs12117	11661-122F5	primary_cell	1	Astrocyte - cerebellum	CL:0002603|FF:0000195|FF:11661-122F5	eligible
+167	CNhs10864	11235-116D2	primary_cell	1	Astrocyte - cerebral cortex	CL:0002605|FF:0000194|FF:11235-116D2	eligible
+168	CNhs11960	11316-117D2	primary_cell	1	Astrocyte - cerebral cortex	CL:0002605|FF:0000194|FF:11316-117D2	eligible
+169	CNhs12005	11392-118C6	primary_cell	1	Astrocyte - cerebral cortex	CL:0002605|FF:0000194|FF:11392-118C6	eligible
+170	CNhs12331	10821-111C2	cell_line	0			outside_scope
+171	CNhs12332	10822-111C3	cell_line	0			outside_scope
+172	CNhs12333	10823-111C4	cell_line	0			outside_scope
+173	CNhs12546	12241-129G9	primary_cell	0			context_excluded
+174	CNhs12563	12242-129H1	primary_cell	0			context_excluded
+175	CNhs12575	12243-129H2	primary_cell	0			context_excluded
+176	CNhs11327	11511-119G8	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11511-119G8	eligible
+177	CNhs12085	11591-120G7	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11591-120G7	eligible
+178	CNhs12623	11672-122G7	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11672-122G7	eligible
+179	CNhs12054	11453-119A4	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11453-119A4	eligible
+180	CNhs12058	11457-119A8	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11457-119A8	eligible
+181	CNhs12062	11461-119B3	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11461-119B3	eligible
+182	CNhs12642	11769-123I5	primary_cell	1	Bronchial Epithelial Cell	CL:0002328|FF:0000015|FF:11769-123I5	eligible
+183	CNhs10739	10422-106C8	cell_line	0			outside_scope
+184	CNhs11268	10476-106I8	cell_line	0			outside_scope
+185	CNhs12552	12224-129F1	primary_cell	1	CD133+ stem cells - adult bone marrow derived	CL:0002092|FF:0000020|FF:12224-129F1	eligible
+186	CNhs12545	12223-129E9	primary_cell	1	CD133+ stem cells - cord blood derived	FF:0000022|FF:12223-129E9|UBERON:0012168	eligible
+187	CNhs10852	11224-116B9	primary_cell	1	CD14+ Monocytes	CL:0000576|FF:0000024|FF:11224-116B9	eligible
+188	CNhs11954	11305-117B9	primary_cell	1	CD14+ Monocytes	CL:0000576|FF:0000024|FF:11305-117B9	eligible
+189	CNhs11997	11381-118B4	primary_cell	1	CD14+ Monocytes	CL:0000576|FF:0000024|FF:11381-118B4	eligible
+190	CNhs10858	11229-116C5	primary_cell	0			context_excluded
+191	CNhs11897	11310-117C5	primary_cell	0			context_excluded
+192	CNhs11904	11386-118B9	primary_cell	0			context_excluded
+193	CNhs13468	11863-125A9	primary_cell	0			context_excluded
+194	CNhs13484	11873-125C1	primary_cell	0			context_excluded
+195	CNhs13491	11883-125D2	primary_cell	0			context_excluded
+196	CNhs13474	11869-125B6	primary_cell	0			context_excluded
+197	CNhs13489	11879-125C7	primary_cell	0			context_excluded
+198	CNhs13495	11889-125D8	primary_cell	0			context_excluded
+199	CNhs13465	11860-125A6	primary_cell	0			context_excluded
+200	CNhs13475	11870-125B7	primary_cell	0			context_excluded
+201	CNhs13543	11880-125C8	primary_cell	0			context_excluded
+202	CNhs13473	11868-125B5	primary_cell	0			context_excluded
+203	CNhs13488	11878-125C6	primary_cell	0			context_excluded
+204	CNhs13494	11888-125D7	primary_cell	0			context_excluded
+205	CNhs13472	11867-125B4	primary_cell	0			context_excluded
+206	CNhs13487	11877-125C5	primary_cell	0			context_excluded
+207	CNhs13546	11887-125D6	primary_cell	0			context_excluded
+208	CNhs13469	11864-125B1	primary_cell	0			context_excluded
+209	CNhs13532	11874-125C2	primary_cell	0			context_excluded
+210	CNhs13492	11884-125D3	primary_cell	0			context_excluded
+211	CNhs13466	11861-125A7	primary_cell	0			context_excluded
+212	CNhs13476	11871-125B8	primary_cell	0			context_excluded
+213	CNhs13490	11881-125C9	primary_cell	0			context_excluded
+214	CNhs13471	11866-125B3	primary_cell	0			context_excluded
+215	CNhs13485	11876-125C4	primary_cell	0			context_excluded
+216	CNhs13493	11886-125D5	primary_cell	0			context_excluded
+217	CNhs13467	11862-125A8	primary_cell	0			context_excluded
+218	CNhs13483	11872-125B9	primary_cell	0			context_excluded
+219	CNhs13544	11882-125D1	primary_cell	0			context_excluded
+220	CNhs13470	11865-125B2	primary_cell	0			context_excluded
+221	CNhs13533	11875-125C3	primary_cell	0			context_excluded
+222	CNhs13545	11885-125D4	primary_cell	0			context_excluded
+223	CNhs13541	11789-124B7	primary_cell	1	CD14+CD16+ Monocytes	CL:0002397|FF:0011100|FF:11789-124B7	eligible
+224	CNhs13208	11801-124D1	primary_cell	1	CD14+CD16+ Monocytes	CL:0002397|FF:0011100|FF:11801-124D1	eligible
+225	CNhs13549	11912-125G4	primary_cell	1	CD14+CD16+ Monocytes	CL:0002397|FF:0011100|FF:11912-125G4	eligible
+226	CNhs13224	11788-124B6	primary_cell	1	CD14+CD16- Monocytes	CL:0002057|FF:0011111|FF:11788-124B6	eligible
+227	CNhs13216	11799-124C8	primary_cell	1	CD14+CD16- Monocytes	CL:0002057|FF:0011111|FF:11799-124C8	eligible
+228	CNhs13540	11910-125G2	primary_cell	1	CD14+CD16- Monocytes	CL:0002057|FF:0011111|FF:11910-125G2	eligible
+229	CNhs13229	11790-124B8	primary_cell	1	CD14-CD16+ Monocytes	CL:0002397|FF:0011100|FF:11790-124B8	eligible
+230	CNhs13207	11800-124C9	primary_cell	1	CD14-CD16+ Monocytes	CL:0002397|FF:0011100|FF:11800-124C9	eligible
+231	CNhs13548	11911-125G3	primary_cell	1	CD14-CD16+ Monocytes	CL:0002397|FF:0011100|FF:11911-125G3	eligible
+232	CNhs12177	12189-129B2	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12189-129B2	eligible
+233	CNhs12179	12194-129B7	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12194-129B7	eligible
+234	CNhs12181	12199-129C3	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12199-129C3	eligible
+235	CNhs12531	12151-128F9	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12151-128F9	eligible
+236	CNhs12175	12174-128I5	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12174-128I5	eligible
+237	CNhs12183	12204-129C8	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12204-129C8	eligible
+238	CNhs12185	12209-129D4	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12209-129D4	eligible
+239	CNhs12188	12214-129D9	primary_cell	1	CD19+ B Cells (pluriselect)	CL:0000236|FF:0000025|FF:0000210|FF:12214-129D9	eligible
+240	CNhs12343	11544-120B5	primary_cell	1	CD19+ B Cells	CL:0000236|FF:0000025|FF:0000210|FF:11544-120B5	eligible
+241	CNhs12352	11624-122B4	primary_cell	1	CD19+ B Cells	CL:0000236|FF:0000025|FF:0000210|FF:11624-122B4	eligible
+242	CNhs12354	11705-123B4	primary_cell	1	CD19+ B Cells	CL:0000236|FF:0000025|FF:0000210|FF:11705-123B4	eligible
+243	CNhs13552	11931-125I5	primary_cell	0			context_excluded
+244	CNhs13553	11932-125I6	primary_cell	0			context_excluded
+245	CNhs13227	11545-120B6	primary_cell	1	CD34+ Progenitors	FF:0000026|FF:11545-120B6	eligible
+246	CNhs12205	11625-122B5	primary_cell	1	CD34+ Progenitors	FF:0000026|FF:11625-122B5	eligible
+247	CNhs12588	12225-129F2	primary_cell	1	CD34+ stem cells - adult bone marrow derived	FF:0000026|FF:12225-129F2	eligible
+248	CNhs12553	12225-129F2	primary_cell	1	CD34+ stem cells - adult bone marrow derived	FF:0000026|FF:12225-129F2	eligible
+249	CNhs10853	11225-116C1	primary_cell	1	CD4+ T Cells	CL:0000624|FF:0000031|FF:0000210|FF:11225-116C1	eligible
+250	CNhs11955	11306-117C1	primary_cell	1	CD4+ T Cells	CL:0000624|FF:0000031|FF:0000210|FF:11306-117C1	eligible
+251	CNhs11998	11382-118B5	primary_cell	1	CD4+ T Cells	CL:0000624|FF:0000031|FF:0000210|FF:11382-118B5	eligible
+252	CNhs13203	11793-124C2	primary_cell	0			context_excluded
+253	CNhs13918	11915-125G7	primary_cell	0			context_excluded
+254	CNhs13919	11919-125H2	primary_cell	0			context_excluded
+255	CNhs13238	11780-124A7	primary_cell	1	CD4+CD25+CD45RA+ naive regulatory T cells	CL:0002677|FF:0011128|FF:11780-124A7	eligible
+256	CNhs13235	11796-124C5	primary_cell	1	CD4+CD25+CD45RA+ naive regulatory T cells	FF:0000002|FF:0000210|FF:11796-124C5	eligible_broad_group
+257	CNhs13513	11907-125F8	primary_cell	1	CD4+CD25+CD45RA+ naive regulatory T cells	FF:0000002|FF:0000210|FF:11907-125F8	eligible_broad_group
+258	CNhs13204	11794-124C3	primary_cell	0			context_excluded
+259	CNhs13811	11916-125G8	primary_cell	0			context_excluded
+260	CNhs13812	11920-125H3	primary_cell	0			context_excluded
+261	CNhs13195	11782-124A9	primary_cell	1	CD4+CD25+CD45RA- memory regulatory T cells	CL:0002677|FF:0011128|FF:11782-124A9	eligible
+262	CNhs13206	11797-124C6	primary_cell	1	CD4+CD25+CD45RA- memory regulatory T cells	FF:0000002|FF:0000210|FF:11797-124C6	eligible_broad_group
+263	CNhs13538	11908-125F9	primary_cell	1	CD4+CD25+CD45RA- memory regulatory T cells	FF:0000002|FF:0000210|FF:11908-125F9	eligible_broad_group
+264	CNhs13202	11791-124B9	primary_cell	0			context_excluded
+265	CNhs13813	11913-125G5	primary_cell	0			context_excluded
+266	CNhs13814	11917-125G9	primary_cell	0			context_excluded
+267	CNhs13223	11784-124B2	primary_cell	1	CD4+CD25-CD45RA+ naive conventional T cells	FF:0000002|FF:0000210|FF:11784-124B2	eligible_broad_group
+268	CNhs13205	11795-124C4	primary_cell	1	CD4+CD25-CD45RA+ naive conventional T cells	FF:0000002|FF:0000210|FF:11795-124C4	eligible_broad_group
+269	CNhs13512	11906-125F7	primary_cell	1	CD4+CD25-CD45RA+ naive conventional T cells	FF:0000002|FF:0000210|FF:11906-125F7	eligible_broad_group
+270	CNhs13215	11792-124C1	primary_cell	0			context_excluded
+271	CNhs13920	11914-125G6	primary_cell	0			context_excluded
+272	CNhs13921	11918-125H1	primary_cell	0			context_excluded
+273	CNhs13239	11786-124B4	primary_cell	1	CD4+CD25-CD45RA- memory conventional T cells	CL:0000895|FF:0011122|FF:11786-124B4	eligible
+274	CNhs13237	11798-124C7	primary_cell	1	CD4+CD25-CD45RA- memory conventional T cells	FF:0000002|FF:0000210|FF:11798-124C7	eligible_broad_group
+275	CNhs13539	11909-125G1	primary_cell	1	CD4+CD25-CD45RA- memory conventional T cells	FF:0000002|FF:0000210|FF:11909-125G1	eligible_broad_group
+276	CNhs12176	12186-129A8	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12186-129A8	eligible
+277	CNhs12178	12191-129B4	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12191-129B4	eligible
+278	CNhs12180	12196-129B9	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12196-129B9	eligible
+279	CNhs12201	12148-128F6	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12148-128F6	eligible
+280	CNhs12199	12171-128I2	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12171-128I2	eligible
+281	CNhs12182	12201-129C5	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12201-129C5	eligible
+282	CNhs12184	12206-129D1	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12206-129D1	eligible
+283	CNhs12187	12211-129D6	primary_cell	1	CD8+ T Cells (pluriselect)	CL:0000625|FF:0000030|FF:0000210|FF:12211-129D6	eligible
+284	CNhs10854	11226-116C2	primary_cell	1	CD8+ T Cells	CL:0000625|FF:0000030|FF:0000210|FF:11226-116C2	eligible
+285	CNhs11956	11307-117C2	primary_cell	1	CD8+ T Cells	CL:0000625|FF:0000030|FF:0000210|FF:11307-117C2	eligible
+286	CNhs11999	11383-118B6	primary_cell	1	CD8+ T Cells	CL:0000625|FF:0000030|FF:0000210|FF:11383-118B6	eligible
+287	CNhs14419	13553-145I7	time_course	0			outside_scope
+288	CNhs14420	13554-145I8	time_course	0			outside_scope
+289	CNhs14421	13555-145I9	time_course	0			outside_scope
+290	CNhs14422	13556-146A1	time_course	0			outside_scope
+291	CNhs14423	13557-146A2	time_course	0			outside_scope
+292	CNhs14424	13558-146A3	time_course	0			outside_scope
+293	CNhs14425	13559-146A4	time_course	0			outside_scope
+294	CNhs14426	13560-146A5	time_course	0			outside_scope
+295	CNhs14427	13561-146A6	time_course	0			outside_scope
+296	CNhs14428	13562-146A7	time_course	0			outside_scope
+297	CNhs14429	13563-146A8	time_course	0			outside_scope
+298	CNhs14430	13564-146A9	time_course	0			outside_scope
+299	CNhs14431	13565-146B1	time_course	0			outside_scope
+300	CNhs14432	13566-146B2	time_course	0			outside_scope
+301	CNhs14434	13567-146B3	time_course	0			outside_scope
+302	CNhs14435	13568-146B4	time_course	0			outside_scope
+303	CNhs14436	13569-146B5	time_course	0			outside_scope
+304	CNhs14437	13570-146B6	time_course	0			outside_scope
+305	CNhs14438	13571-146B7	time_course	0			outside_scope
+306	CNhs14439	13572-146B8	time_course	0			outside_scope
+307	CNhs14440	13573-146B9	time_course	0			outside_scope
+308	CNhs14441	13574-146C1	time_course	0			outside_scope
+309	CNhs14442	13575-146C2	time_course	0			outside_scope
+310	CNhs14443	13576-146C3	time_course	0			outside_scope
+311	CNhs14444	13577-146C4	time_course	0			outside_scope
+312	CNhs14445	13578-146C5	time_course	0			outside_scope
+313	CNhs14446	13579-146C6	time_course	0			outside_scope
+314	CNhs12341	11525-119I4	primary_cell	1	Cardiac Myocyte	CL:0000746|FF:0000118|FF:11525-119I4	eligible
+315	CNhs12350	11605-120I3	primary_cell	1	Cardiac Myocyte	CL:0000746|FF:0000118|FF:11605-120I3	eligible
+316	CNhs12571	11686-122I3	primary_cell	1	Cardiac Myocyte	CL:0000746|FF:0000118|FF:11686-122I3	eligible
+317	CNhs11923	11261-116G1	primary_cell	0			context_excluded
+318	CNhs11372	11338-117F6	primary_cell	0			context_excluded
+319	CNhs12020	11410-118E6	primary_cell	0			context_excluded
+320	CNhs11373	11339-117F7	primary_cell	0			context_excluded
+321	CNhs12021	11411-118E7	primary_cell	0			context_excluded
+322	CNhs10871	11242-116D9	primary_cell	1	Ciliary Epithelial Cells	CL:0002304|FF:0000040|FF:11242-116D9	eligible
+323	CNhs11966	11323-117D9	primary_cell	1	Ciliary Epithelial Cells	CL:0002304|FF:0000040|FF:11323-117D9	eligible
+324	CNhs12009	11399-118D4	primary_cell	1	Ciliary Epithelial Cells	CL:0002304|FF:0000040|FF:11399-118D4	eligible
+325	CNhs10608	10000-101A1	tissue	0			context_excluded
+326	CNhs11336	11526-119I5	primary_cell	1	Corneal Epithelial Cells	CL:0000575|FF:0000043|FF:11526-119I5	eligible
+327	CNhs12094	11606-120I4	primary_cell	1	Corneal Epithelial Cells	CL:0000575|FF:0000043|FF:11606-120I4	eligible
+328	CNhs12123	11687-122I4	primary_cell	1	Corneal Epithelial Cells	CL:0000575|FF:0000043|FF:11687-122I4	eligible
+329	CNhs11062	11227-116C3	primary_cell	0			context_excluded
+330	CNhs10855	11227-116C3	primary_cell	0			context_excluded
+331	CNhs12195	11308-117C3	primary_cell	0			context_excluded
+332	CNhs12000	11384-118B7	primary_cell	0			context_excluded
+333	CNhs10857	11228-116C4	primary_cell	0			context_excluded
+334	CNhs12196	11309-117C4	primary_cell	1	Dendritic Cells - plasmacytoid	CL:0000784|FF:0000045|FF:11309-117C4	eligible
+335	CNhs12200	11385-118B8	primary_cell	1	Dendritic Cells - plasmacytoid	CL:0000784|FF:0000045|FF:11385-118B8	eligible
+336	CNhs10837	11207-116A1	primary_cell	1	Endothelial Cells - Aortic	CL:0002544|FF:0000048|FF:11207-116A1	eligible
+337	CNhs12495	11263-116G3	primary_cell	1	Endothelial Cells - Aortic	CL:0002544|FF:0000048|FF:11263-116G3	eligible
+338	CNhs11375	11340-117F8	primary_cell	1	Endothelial Cells - Aortic	CL:0002544|FF:0000048|FF:11340-117F8	eligible
+339	CNhs12022	11412-118E8	primary_cell	1	Endothelial Cells - Aortic	CL:0002544|FF:0000048|FF:11412-118E8	eligible
+340	CNhs12496	11264-116G4	primary_cell	1	Endothelial Cells - Artery	CL:1000413|FF:0000047|FF:11264-116G4	eligible
+341	CNhs11977	11341-117F9	primary_cell	1	Endothelial Cells - Artery	CL:1000413|FF:0000047|FF:11341-117F9	eligible
+342	CNhs12023	11413-118E9	primary_cell	1	Endothelial Cells - Artery	CL:1000413|FF:0000047|FF:11413-118E9	eligible
+343	CNhs10865	11236-116D3	primary_cell	1	Endothelial Cells - Lymphatic	CL:0002138|FF:0000049|FF:11236-116D3	eligible
+344	CNhs11901	11317-117D3	primary_cell	1	Endothelial Cells - Lymphatic	CL:0002138|FF:0000049|FF:11317-117D3	eligible
+345	CNhs11906	11393-118C7	primary_cell	1	Endothelial Cells - Lymphatic	CL:0002138|FF:0000049|FF:11393-118C7	eligible
+346	CNhs11925	11265-116G5	primary_cell	1	Endothelial Cells - Microvascular	CL:0002144|FF:0000050|FF:11265-116G5	eligible
+347	CNhs11376	11342-117G1	primary_cell	1	Endothelial Cells - Microvascular	CL:0002144|FF:0000050|FF:11342-117G1	eligible
+348	CNhs12024	11414-118F1	primary_cell	1	Endothelial Cells - Microvascular	CL:0002144|FF:0000050|FF:11414-118F1	eligible
+349	CNhs11926	11266-116G6	primary_cell	1	Endothelial Cells - Thoracic	CL:0002545|FF:0000051|FF:11266-116G6	eligible
+350	CNhs11978	11343-117G2	primary_cell	1	Endothelial Cells - Thoracic	CL:0002545|FF:0000051|FF:11343-117G2	eligible
+351	CNhs10872	11243-116E1	primary_cell	1	Endothelial Cells - Umbilical vein	CL:0002618|FF:0000247|FF:11243-116E1	eligible
+352	CNhs11967	11324-117E1	primary_cell	1	Endothelial Cells - Umbilical vein	CL:0002618|FF:0000247|FF:11324-117E1	eligible
+353	CNhs12010	11400-118D5	primary_cell	1	Endothelial Cells - Umbilical vein	CL:0002618|FF:0000247|FF:11400-118D5	eligible
+354	CNhs12497	11267-116G7	primary_cell	1	Endothelial Cells - Vein	CL:0002543|FF:0000052|FF:11267-116G7	eligible
+355	CNhs11377	11344-117G3	primary_cell	1	Endothelial Cells - Vein	CL:0002543|FF:0000052|FF:11344-117G3	eligible
+356	CNhs12026	11416-118F3	primary_cell	1	Endothelial Cells - Vein	CL:0002543|FF:0000052|FF:11416-118F3	eligible
+357	CNhs12547	12244-129H3	primary_cell	0			context_excluded
+358	CNhs12548	12245-129H4	primary_cell	0			context_excluded
+359	CNhs12549	12246-129H5	primary_cell	0			context_excluded
+360	CNhs11323	11507-119G4	primary_cell	1	Esophageal Epithelial Cells	CL:0002252|FF:0000056|FF:11507-119G4	eligible
+361	CNhs12083	11587-120G3	primary_cell	1	Esophageal Epithelial Cells	CL:0002252|FF:0000056|FF:11587-120G3	eligible
+362	CNhs12622	11668-122G3	primary_cell	1	Esophageal Epithelial Cells	CL:0002252|FF:0000056|FF:11668-122G3	eligible
+363	CNhs11836	10705-109H3	cell_line	0			outside_scope
+364	CNhs14558	14331-155F2	fractionation_or_perturbation	0			outside_scope
+365	CNhs14559	14310-155C8	fractionation_or_perturbation	0			outside_scope
+366	CNhs10874	11245-116E3	primary_cell	1	Fibroblast - Aortic Adventitial	CL:0002547|FF:0000058|FF:11245-116E3	eligible
+367	CNhs12581	14332-155F3	fractionation_or_perturbation	0			outside_scope
+368	CNhs11968	11326-117E3	primary_cell	1	Fibroblast - Aortic Adventitial	CL:0002547|FF:0000058|FF:11326-117E3	eligible
+369	CNhs12400	14311-155C9	fractionation_or_perturbation	0			outside_scope
+370	CNhs12011	11401-118D6	primary_cell	1	Fibroblast - Aortic Adventitial	CL:0002547|FF:0000058|FF:11401-118D6	eligible
+371	CNhs12498	11268-116G8	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11268-116G8	eligible
+372	CNhs11378	11345-117G4	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11345-117G4	eligible
+373	CNhs12027	11417-118F4	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11417-118F4	eligible
+374	CNhs11909	11452-119A3	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11452-119A3	eligible
+375	CNhs12057	11456-119A7	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11456-119A7	eligible
+376	CNhs12061	11460-119B2	primary_cell	1	Fibroblast - Cardiac	CL:0002548|FF:0000059|FF:11460-119B2	eligible
+377	CNhs11319	11492-119E7	primary_cell	1	Fibroblast - Choroid Plexus	CL:0002549|FF:0000060|FF:11492-119E7	eligible
+378	CNhs12344	11572-120E6	primary_cell	1	Fibroblast - Choroid Plexus	CL:0002549|FF:0000060|FF:11572-120E6	eligible
+379	CNhs12620	11653-122E6	primary_cell	1	Fibroblast - Choroid Plexus	CL:0002549|FF:0000060|FF:11653-122E6	eligible
+380	CNhs11339	11531-120A1	primary_cell	1	Fibroblast - Conjunctival	CL:0002550|FF:0000061|FF:11531-120A1	eligible
+381	CNhs12734	11692-122I9	primary_cell	1	Fibroblast - Conjunctival	CL:0002550|FF:0000061|FF:11692-122I9	eligible
+382	CNhs12499	11269-116G9	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11269-116G9	eligible
+383	CNhs11379	11346-117G5	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11346-117G5	eligible
+384	CNhs12028	11418-118F5	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11418-118F5	eligible
+385	CNhs12052	11450-119A1	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11450-119A1	eligible
+386	CNhs12055	11454-119A5	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11454-119A5	eligible
+387	CNhs12059	11458-119A9	primary_cell	1	Fibroblast - Dermal	CL:0002551|FF:0000062|FF:11458-119A9	eligible
+388	CNhs10866	11237-116D4	primary_cell	1	Fibroblast - Gingival	CL:0002552|FF:0000063|FF:11237-116D4	eligible
+389	CNhs14135	11928-125I2	primary_cell	0			context_excluded
+390	CNhs11961	11318-117D4	primary_cell	1	Fibroblast - Gingival	CL:0002552|FF:0000063|FF:11318-117D4	eligible
+391	CNhs12006	11394-118C8	primary_cell	1	Fibroblast - Gingival	CL:0002552|FF:0000063|FF:11394-118C8	eligible
+392	CNhs10848	11222-116B7	primary_cell	1	Fibroblast - Gingival	CL:0002552|FF:0000063|FF:11222-116B7	eligible
+393	CNhs11952	11303-117B7	primary_cell	1	Fibroblast - Gingival	CL:0002552|FF:0000063|FF:11303-117B7	eligible
+394	CNhs14128	11921-125H4	primary_cell	0			context_excluded
+395	CNhs14129	11922-125H5	primary_cell	0			context_excluded
+396	CNhs14130	11923-125H6	primary_cell	0			context_excluded
+397	CNhs14131	11924-125H7	primary_cell	0			context_excluded
+398	CNhs14132	11925-125H8	primary_cell	0			context_excluded
+399	CNhs14133	11926-125H9	primary_cell	0			context_excluded
+400	CNhs14134	11927-125I1	primary_cell	0			context_excluded
+401	CNhs12500	11270-116H1	primary_cell	1	Fibroblast - Lung	CL:0002553|FF:0000064|FF:11270-116H1	eligible
+402	CNhs11380	11347-117G6	primary_cell	1	Fibroblast - Lung	CL:0002553|FF:0000064|FF:11347-117G6	eligible
+403	CNhs12029	11419-118F6	primary_cell	1	Fibroblast - Lung	CL:0002553|FF:0000064|FF:11419-118F6	eligible
+404	CNhs11322	11506-119G3	primary_cell	1	Fibroblast - Lymphatic	CL:0002554|FF:0000065|FF:11506-119G3	eligible
+405	CNhs12082	11586-120G2	primary_cell	1	Fibroblast - Lymphatic	CL:0002554|FF:0000065|FF:11586-120G2	eligible
+406	CNhs12118	11667-122G2	primary_cell	1	Fibroblast - Lymphatic	CL:0002554|FF:0000065|FF:11667-122G2	eligible
+407	CNhs11348	11540-120B1	primary_cell	1	Fibroblast - Mammary	CL:0002555|FF:0000066|FF:11540-120B1	eligible
+408	CNhs12103	11620-122A9	primary_cell	1	Fibroblast - Mammary	CL:0002555|FF:0000066|FF:11620-122A9	eligible
+409	CNhs12128	11701-123A9	primary_cell	1	Fibroblast - Mammary	CL:0002555|FF:0000066|FF:11701-123A9	eligible
+410	CNhs10867	11238-116D5	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11238-116D5	eligible
+411	CNhs11962	11319-117D5	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11319-117D5	eligible
+412	CNhs11907	11395-118C9	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11395-118C9	eligible
+413	CNhs12493	11223-116B8	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11223-116B8	eligible
+414	CNhs11953	11304-117B8	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11304-117B8	eligible
+415	CNhs11996	11380-118B3	primary_cell	1	Fibroblast - Periodontal Ligament	CL:0002556|FF:0000067|FF:11380-118B3	eligible
+416	CNhs10878	11250-116E8	primary_cell	1	Fibroblast - Pulmonary Artery	CL:0002557|FF:0000068|FF:11250-116E8	eligible
+417	CNhs11343	11535-120A5	primary_cell	1	Fibroblast - Villous Mesenchymal	CL:0002558|FF:0000069|FF:11535-120A5	eligible
+418	CNhs12099	11615-122A4	primary_cell	1	Fibroblast - Villous Mesenchymal	CL:0002558|FF:0000069|FF:11615-122A4	eligible
+419	CNhs12920	11696-123A4	primary_cell	1	Fibroblast - Villous Mesenchymal	CL:0002558|FF:0000069|FF:11696-123A4	eligible
+420	CNhs12405	14329-155E9	fractionation_or_perturbation	0			outside_scope
+421	CNhs11353	11556-120C8	primary_cell	0			context_excluded
+422	CNhs11354	11557-120C9	primary_cell	0			context_excluded
+423	CNhs12399	14308-155C6	fractionation_or_perturbation	0			outside_scope
+424	CNhs11913	11560-120D3	primary_cell	0			context_excluded
+425	CNhs12403	14323-155E3	fractionation_or_perturbation	0			outside_scope
+426	CNhs11351	11553-120C5	primary_cell	1	Fibroblast - skin normal	CL:0002620|FF:0000250|FF:11553-120C5	eligible
+427	CNhs12582	14302-155B9	fractionation_or_perturbation	0			outside_scope
+428	CNhs11914	11561-120D4	primary_cell	1	Fibroblast - skin normal	CL:0002620|FF:0000250|FF:11561-120D4	eligible
+429	CNhs12404	14326-155E6	fractionation_or_perturbation	0			outside_scope
+430	CNhs11074	11555-120C7	primary_cell	0			context_excluded
+431	CNhs11911	11558-120D1	primary_cell	0			context_excluded
+432	CNhs12398	14305-155C3	fractionation_or_perturbation	0			outside_scope
+433	CNhs11912	11559-120D2	primary_cell	0			context_excluded
+434	CNhs11352	11554-120C6	primary_cell	0			context_excluded
+435	CNhs14560	14322-155E2	fractionation_or_perturbation	0			outside_scope
+436	CNhs14561	14301-155B8	fractionation_or_perturbation	0			outside_scope
+437	CNhs13445	10301-104H4	tissue	1	Fingernail (including nail plate, eponychium and hyponychium)	FF:0011460|FF:10301-104H4|UBERON:0001705|UBERON:0002284|UBERON:0004882|UBERON:0008198	eligible
+438	CNhs11061	11221-116B6	primary_cell	1	Gingival epithelial cells	CL:0002621|FF:0000254|FF:11221-116B6	eligible
+439	CNhs11896	11302-117B6	primary_cell	1	Gingival epithelial cells	CL:0002621|FF:0000254|FF:11302-117B6	eligible
+440	CNhs11903	11379-118B2	primary_cell	1	Gingival epithelial cells	CL:0002621|FF:0000254|FF:11379-118B2	eligible
+441	CNhs14067	13523-145F4	time_course	0			outside_scope
+442	CNhs14068	13524-145F5	time_course	0			outside_scope
+443	CNhs13964	13525-145F6	time_course	0			outside_scope
+444	CNhs13965	13526-145F7	time_course	0			outside_scope
+445	CNhs13966	13527-145F8	time_course	0			outside_scope
+446	CNhs13968	13528-145F9	time_course	0			outside_scope
+447	CNhs13969	13529-145G1	time_course	0			outside_scope
+448	CNhs13970	13530-145G2	time_course	0			outside_scope
+449	CNhs13971	13531-145G3	time_course	0			outside_scope
+450	CNhs12822	12627-134E8	time_course	0			outside_scope
+451	CNhs12825	12725-135G7	time_course	0			outside_scope
+452	CNhs12908	12823-136I6	time_course	0			outside_scope
+453	CNhs12823	12628-134E9	time_course	0			outside_scope
+454	CNhs12826	12726-135G8	time_course	0			outside_scope
+455	CNhs12909	12824-136I7	time_course	0			outside_scope
+456	CNhs12895	12629-134F1	time_course	0			outside_scope
+457	CNhs12827	12727-135G9	time_course	0			outside_scope
+458	CNhs12910	12825-136I8	time_course	0			outside_scope
+459	CNhs12896	12630-134F2	time_course	0			outside_scope
+460	CNhs12828	12728-135H1	time_course	0			outside_scope
+461	CNhs12911	12826-136I9	time_course	0			outside_scope
+462	CNhs12897	12631-134F3	time_course	0			outside_scope
+463	CNhs12829	12729-135H2	time_course	0			outside_scope
+464	CNhs12951	12827-137A1	time_course	0			outside_scope
+465	CNhs12948	12632-134F4	time_course	0			outside_scope
+466	CNhs12994	12632-134F4	time_course	0			outside_scope
+467	CNhs12830	12730-135H3	time_course	0			outside_scope
+468	CNhs12949	12828-137A2	time_course	0			outside_scope
+469	CNhs12995	12828-137A2	time_course	0			outside_scope
+470	CNhs12898	12633-134F5	time_course	0			outside_scope
+471	CNhs12831	12731-135H4	time_course	0			outside_scope
+472	CNhs12912	12829-137A3	time_course	0			outside_scope
+473	CNhs12899	12634-134F6	time_course	0			outside_scope
+474	CNhs12832	12732-135H5	time_course	0			outside_scope
+475	CNhs12914	12830-137A4	time_course	0			outside_scope
+476	CNhs12900	12635-134F7	time_course	0			outside_scope
+477	CNhs12833	12733-135H6	time_course	0			outside_scope
+478	CNhs12915	12831-137A5	time_course	0			outside_scope
+479	CNhs12901	12636-134F8	time_course	0			outside_scope
+480	CNhs12834	12734-135H7	time_course	0			outside_scope
+481	CNhs12916	12832-137A6	time_course	0			outside_scope
+482	CNhs12902	12637-134F9	time_course	0			outside_scope
+483	CNhs12835	12735-135H8	time_course	0			outside_scope
+484	CNhs12917	12833-137A7	time_course	0			outside_scope
+485	CNhs12903	12638-134G1	time_course	0			outside_scope
+486	CNhs12836	12736-135H9	time_course	0			outside_scope
+487	CNhs12918	12834-137A8	time_course	0			outside_scope
+488	CNhs12904	12639-134G2	time_course	0			outside_scope
+489	CNhs12906	12737-135I1	time_course	0			outside_scope
+490	CNhs12919	12835-137A9	time_course	0			outside_scope
+491	CNhs12905	12640-134G3	time_course	0			outside_scope
+492	CNhs12907	12738-135I2	time_course	0			outside_scope
+493	CNhs12950	12836-137B1	time_course	0			outside_scope
+494	CNhs11917	12626-134E7	time_course	0			outside_scope
+495	CNhs12824	12724-135G6	time_course	0			outside_scope
+496	CNhs12837	12822-136I5	time_course	0			outside_scope
+497	CNhs13694	13364-143F7	time_course	0			outside_scope
+498	CNhs13695	13365-143F8	time_course	0			outside_scope
+499	CNhs13738	13366-143F9	time_course	0			outside_scope
+500	CNhs13653	13328-143B7	time_course	0			outside_scope
+501	CNhs13712	13340-143D1	time_course	0			outside_scope
+502	CNhs13725	13352-143E4	time_course	0			outside_scope
+503	CNhs13654	13329-143B8	time_course	0			outside_scope
+504	CNhs13714	13341-143D2	time_course	0			outside_scope
+505	CNhs13726	13353-143E5	time_course	0			outside_scope
+506	CNhs13655	13330-143B9	time_course	0			outside_scope
+507	CNhs13715	13342-143D3	time_course	0			outside_scope
+508	CNhs13727	13354-143E6	time_course	0			outside_scope
+509	CNhs13656	13331-143C1	time_course	0			outside_scope
+510	CNhs13716	13343-143D4	time_course	0			outside_scope
+511	CNhs13728	13355-143E7	time_course	0			outside_scope
+512	CNhs13657	13332-143C2	time_course	0			outside_scope
+513	CNhs13717	13344-143D5	time_course	0			outside_scope
+514	CNhs13729	13356-143E8	time_course	0			outside_scope
+515	CNhs13658	13333-143C3	time_course	0			outside_scope
+516	CNhs13718	13345-143D6	time_course	0			outside_scope
+517	CNhs13730	13357-143E9	time_course	0			outside_scope
+518	CNhs13659	13334-143C4	time_course	0			outside_scope
+519	CNhs13719	13346-143D7	time_course	0			outside_scope
+520	CNhs13731	13358-143F1	time_course	0			outside_scope
+521	CNhs13660	13335-143C5	time_course	0			outside_scope
+522	CNhs13720	13347-143D8	time_course	0			outside_scope
+523	CNhs13732	13359-143F2	time_course	0			outside_scope
+524	CNhs13661	13336-143C6	time_course	0			outside_scope
+525	CNhs13721	13348-143D9	time_course	0			outside_scope
+526	CNhs13733	13360-143F3	time_course	0			outside_scope
+527	CNhs13662	13337-143C7	time_course	0			outside_scope
+528	CNhs13722	13349-143E1	time_course	0			outside_scope
+529	CNhs13734	13361-143F4	time_course	0			outside_scope
+530	CNhs13710	13338-143C8	time_course	0			outside_scope
+531	CNhs13723	13350-143E2	time_course	0			outside_scope
+532	CNhs13735	13362-143F5	time_course	0			outside_scope
+533	CNhs13711	13339-143C9	time_course	0			outside_scope
+534	CNhs13724	13351-143E3	time_course	0			outside_scope
+535	CNhs13736	13363-143F6	time_course	0			outside_scope
+536	CNhs12501	11271-116H2	primary_cell	1	Hair Follicle Dermal Papilla Cells	CL:0000346|CL:1000428|FF:0000071|FF:11271-116H2	eligible
+537	CNhs11979	11348-117G7	primary_cell	1	Hair Follicle Dermal Papilla Cells	CL:0000346|CL:1000428|FF:0000071|FF:11348-117G7	eligible
+538	CNhs12030	11420-118F7	primary_cell	1	Hair Follicle Dermal Papilla Cells	CL:0000346|CL:1000428|FF:0000071|FF:11420-118F7	eligible
+539	CNhs12339	11504-119G1	primary_cell	1	Hair Follicle Outer Root Sheath Cells	CL:0002561|FF:0000075|FF:11504-119G1	eligible
+540	CNhs12347	11584-120F9	primary_cell	1	Hair Follicle Outer Root Sheath Cells	CL:0002561|FF:0000075|FF:11584-120F9	eligible
+541	CNhs13479	11898-125E8	cell_line	0			outside_scope
+542	CNhs13500	11899-125E9	cell_line	0			outside_scope
+543	CNhs13501	11900-125F1	cell_line	0			outside_scope
+544	CNhs13477	11890-125D9	cell_line	0			outside_scope
+545	CNhs13496	11891-125E1	cell_line	0			outside_scope
+546	CNhs13497	11892-125E2	cell_line	0			outside_scope
+547	CNhs13478	11894-125E4	cell_line	0			outside_scope
+548	CNhs13498	11895-125E5	cell_line	0			outside_scope
+549	CNhs13499	11896-125E6	cell_line	0			outside_scope
+550	CNhs12075	11521-119H9	primary_cell	0			multiple_groups
+551	CNhs12092	11601-120H8	primary_cell	0			multiple_groups
+552	CNhs12625	11682-122H8	primary_cell	0			multiple_groups
+553	CNhs11335	11524-119I3	primary_cell	1	Hepatic Stellate Cells (lipocyte)	CL:0000632|FF:0000077|FF:0000210|FF:11524-119I3	eligible
+554	CNhs12093	11604-120I2	primary_cell	1	Hepatic Stellate Cells (lipocyte)	CL:0000632|FF:0000077|FF:0000210|FF:11604-120I2	eligible
+555	CNhs12627	11685-122I2	primary_cell	1	Hepatic Stellate Cells (lipocyte)	CL:0000632|FF:0000077|FF:0000210|FF:11685-122I2	eligible
+556	CNhs12340	11523-119I2	primary_cell	1	Hepatocyte	CL:0000182|FF:0000078|FF:11523-119I2	eligible
+557	CNhs12349	11603-120I1	primary_cell	1	Hepatocyte	CL:0000182|FF:0000078|FF:11603-120I1	eligible
+558	CNhs12626	11684-122I1	primary_cell	1	Hepatocyte	CL:0000182|FF:0000078|FF:11684-122I1	eligible
+559	CNhs11715	10435-106E3	cell_line	0			outside_scope
+560	CNhs10875	11246-116E4	primary_cell	0			context_excluded
+561	CNhs12596	11530-119I9	primary_cell	1	Iris Pigment Epithelial Cells	CL:0002565|FF:0000081|FF:11530-119I9	eligible
+562	CNhs12458	13079-140B1	time_course	0			outside_scope
+563	CNhs12684	13145-140I4	time_course	0			outside_scope
+564	CNhs12786	13211-141G7	time_course	0			outside_scope
+565	CNhs12459	13080-140B2	time_course	0			outside_scope
+566	CNhs12686	13146-140I5	time_course	0			outside_scope
+567	CNhs12787	13212-141G8	time_course	0			outside_scope
+568	CNhs12460	13081-140B3	time_course	0			outside_scope
+569	CNhs12687	13147-140I6	time_course	0			outside_scope
+570	CNhs12788	13213-141G9	time_course	0			outside_scope
+571	CNhs12461	13082-140B4	time_course	0			outside_scope
+572	CNhs12688	13148-140I7	time_course	0			outside_scope
+573	CNhs12789	13214-141H1	time_course	0			outside_scope
+574	CNhs12462	13083-140B5	time_course	0			outside_scope
+575	CNhs12689	13149-140I8	time_course	0			outside_scope
+576	CNhs12790	13215-141H2	time_course	0			outside_scope
+577	CNhs12463	13084-140B6	time_course	0			outside_scope
+578	CNhs12690	13150-140I9	time_course	0			outside_scope
+579	CNhs12791	13216-141H3	time_course	0			outside_scope
+580	CNhs12464	13085-140B7	time_course	0			outside_scope
+581	CNhs12691	13151-141A1	time_course	0			outside_scope
+582	CNhs12792	13217-141H4	time_course	0			outside_scope
+583	CNhs12737	13086-140B8	time_course	0			outside_scope
+584	CNhs12692	13152-141A2	time_course	0			outside_scope
+585	CNhs12794	13218-141H5	time_course	0			outside_scope
+586	CNhs12465	13087-140B9	time_course	0			outside_scope
+587	CNhs12693	13153-141A3	time_course	0			outside_scope
+588	CNhs12795	13219-141H6	time_course	0			outside_scope
+589	CNhs12466	13088-140C1	time_course	0			outside_scope
+590	CNhs12694	13154-141A4	time_course	0			outside_scope
+591	CNhs12796	13220-141H7	time_course	0			outside_scope
+592	CNhs12467	13089-140C2	time_course	0			outside_scope
+593	CNhs12695	13155-141A5	time_course	0			outside_scope
+594	CNhs12797	13221-141H8	time_course	0			outside_scope
+595	CNhs12468	13090-140C3	time_course	0			outside_scope
+596	CNhs12696	13156-141A6	time_course	0			outside_scope
+597	CNhs12798	13222-141H9	time_course	0			outside_scope
+598	CNhs12469	13091-140C4	time_course	0			outside_scope
+599	CNhs12697	13157-141A7	time_course	0			outside_scope
+600	CNhs12799	13223-141I1	time_course	0			outside_scope
+601	CNhs12470	13092-140C5	time_course	0			outside_scope
+602	CNhs12698	13158-141A8	time_course	0			outside_scope
+603	CNhs12800	13224-141I2	time_course	0			outside_scope
+604	CNhs12471	13093-140C6	time_course	0			outside_scope
+605	CNhs12699	13159-141A9	time_course	0			outside_scope
+606	CNhs12801	13225-141I3	time_course	0			outside_scope
+607	CNhs12472	13094-140C7	time_course	0			outside_scope
+608	CNhs12700	13160-141B1	time_course	0			outside_scope
+609	CNhs12802	13226-141I4	time_course	0			outside_scope
+610	CNhs12473	13095-140C8	time_course	0			outside_scope
+611	CNhs12701	13161-141B2	time_course	0			outside_scope
+612	CNhs12803	13227-141I5	time_course	0			outside_scope
+613	CNhs12474	13096-140C9	time_course	0			outside_scope
+614	CNhs12702	13162-141B3	time_course	0			outside_scope
+615	CNhs12804	13228-141I6	time_course	0			outside_scope
+616	CNhs11064	11272-116H3	primary_cell	1	Keratinocyte - epidermal	CL:0000312|FF:0000082|FF:11272-116H3	eligible
+617	CNhs11381	11349-117G8	primary_cell	1	Keratinocyte - epidermal	CL:0000312|FF:0000082|FF:11349-117G8	eligible
+618	CNhs12031	11421-118F8	primary_cell	1	Keratinocyte - epidermal	CL:0000312|FF:0000082|FF:11421-118F8	eligible
+619	CNhs10879	11251-116E9	primary_cell	1	Keratinocyte - oral	CL:0002170|FF:0000083|FF:11251-116E9|UBERON:0003729	eligible
+620	CNhs11337	11527-119I6	primary_cell	1	Keratocytes	CL:0002363|FF:0000084|FF:11527-119I6	eligible
+621	CNhs12095	11607-120I5	primary_cell	1	Keratocytes	CL:0002363|FF:0000084|FF:11607-120I5	eligible
+622	CNhs12921	11688-122I5	primary_cell	1	Keratocytes	CL:0002363|FF:0000084|FF:11688-122I5	eligible
+623	CNhs11822	10687-109F3	cell_line	0			outside_scope
+624	CNhs12342	11529-119I8	primary_cell	1	Lens Epithelial Cells	CL:0002224|FF:0000085|FF:11529-119I8	eligible
+625	CNhs12568	11609-120I7	primary_cell	1	Lens Epithelial Cells	CL:0002224|FF:0000085|FF:11609-120I7	eligible
+626	CNhs12572	11690-122I7	primary_cell	1	Lens Epithelial Cells	CL:0002224|FF:0000085|FF:11690-122I7	eligible
+627	CNhs11936	12260-130A1	time_course	0			outside_scope
+628	CNhs13157	12382-131E6	time_course	0			outside_scope
+629	CNhs13276	12504-133A2	time_course	0			outside_scope
+630	CNhs13100	12261-130A2	time_course	0			outside_scope
+631	CNhs13158	12383-131E7	time_course	0			outside_scope
+632	CNhs13277	12505-133A3	time_course	0			outside_scope
+633	CNhs13101	12262-130A3	time_course	0			outside_scope
+634	CNhs13159	12384-131E8	time_course	0			outside_scope
+635	CNhs13278	12506-133A4	time_course	0			outside_scope
+636	CNhs13102	12263-130A4	time_course	0			outside_scope
+637	CNhs13160	12385-131E9	time_course	0			outside_scope
+638	CNhs13279	12507-133A5	time_course	0			outside_scope
+639	CNhs13103	12264-130A5	time_course	0			outside_scope
+640	CNhs13161	12386-131F1	time_course	0			outside_scope
+641	CNhs13280	12508-133A6	time_course	0			outside_scope
+642	CNhs13104	12265-130A6	time_course	0			outside_scope
+643	CNhs13162	12387-131F2	time_course	0			outside_scope
+644	CNhs13281	12509-133A7	time_course	0			outside_scope
+645	CNhs13105	12266-130A7	time_course	0			outside_scope
+646	CNhs13163	12388-131F3	time_course	0			outside_scope
+647	CNhs13282	12510-133A8	time_course	0			outside_scope
+648	CNhs13106	12267-130A8	time_course	0			outside_scope
+649	CNhs13164	12389-131F4	time_course	0			outside_scope
+650	CNhs13283	12511-133A9	time_course	0			outside_scope
+651	CNhs13107	12268-130A9	time_course	0			outside_scope
+652	CNhs13165	12390-131F5	time_course	0			outside_scope
+653	CNhs13284	12512-133B1	time_course	0			outside_scope
+654	CNhs13108	12269-130B1	time_course	0			outside_scope
+655	CNhs13166	12391-131F6	time_course	0			outside_scope
+656	CNhs13285	12513-133B2	time_course	0			outside_scope
+657	CNhs13109	12270-130B2	time_course	0			outside_scope
+658	CNhs13168	12392-131F7	time_course	0			outside_scope
+659	CNhs13286	12514-133B3	time_course	0			outside_scope
+660	CNhs13110	12271-130B3	time_course	0			outside_scope
+661	CNhs13169	12393-131F8	time_course	0			outside_scope
+662	CNhs13287	12515-133B4	time_course	0			outside_scope
+663	CNhs13111	12272-130B4	time_course	0			outside_scope
+664	CNhs13170	12394-131F9	time_course	0			outside_scope
+665	CNhs13288	12516-133B5	time_course	0			outside_scope
+666	CNhs13112	12273-130B5	time_course	0			outside_scope
+667	CNhs13171	12395-131G1	time_course	0			outside_scope
+668	CNhs13289	12517-133B6	time_course	0			outside_scope
+669	CNhs13113	12274-130B6	time_course	0			outside_scope
+670	CNhs13172	12396-131G2	time_course	0			outside_scope
+671	CNhs13290	12518-133B7	time_course	0			outside_scope
+672	CNhs11937	12275-130B7	time_course	0			outside_scope
+673	CNhs13173	12397-131G3	time_course	0			outside_scope
+674	CNhs13291	12519-133B8	time_course	0			outside_scope
+675	CNhs12564	13031-139E7	time_course	0			outside_scope
+676	CNhs12475	13097-140D1	time_course	0			outside_scope
+677	CNhs12703	13163-141B4	time_course	0			outside_scope
+678	CNhs12420	13032-139E8	time_course	0			outside_scope
+679	CNhs12476	13098-140D2	time_course	0			outside_scope
+680	CNhs12704	13164-141B5	time_course	0			outside_scope
+681	CNhs12421	13033-139E9	time_course	0			outside_scope
+682	CNhs12477	13099-140D3	time_course	0			outside_scope
+683	CNhs12738	13165-141B6	time_course	0			outside_scope
+684	CNhs12422	13034-139F1	time_course	0			outside_scope
+685	CNhs12478	13100-140D4	time_course	0			outside_scope
+686	CNhs12739	13166-141B7	time_course	0			outside_scope
+687	CNhs12423	13035-139F2	time_course	0			outside_scope
+688	CNhs12479	13101-140D5	time_course	0			outside_scope
+689	CNhs12705	13167-141B8	time_course	0			outside_scope
+690	CNhs12424	13036-139F3	time_course	0			outside_scope
+691	CNhs12480	13102-140D6	time_course	0			outside_scope
+692	CNhs12742	13168-141B9	time_course	0			outside_scope
+693	CNhs12425	13037-139F4	time_course	0			outside_scope
+694	CNhs12482	13103-140D7	time_course	0			outside_scope
+695	CNhs12743	13169-141C1	time_course	0			outside_scope
+696	CNhs12426	13038-139F5	time_course	0			outside_scope
+697	CNhs12483	13104-140D8	time_course	0			outside_scope
+698	CNhs12744	13170-141C2	time_course	0			outside_scope
+699	CNhs12427	13039-139F6	time_course	0			outside_scope
+700	CNhs12484	13105-140D9	time_course	0			outside_scope
+701	CNhs12746	13171-141C3	time_course	0			outside_scope
+702	CNhs12428	13040-139F7	time_course	0			outside_scope
+703	CNhs12485	13106-140E1	time_course	0			outside_scope
+704	CNhs12747	13172-141C4	time_course	0			outside_scope
+705	CNhs12429	13041-139F8	time_course	0			outside_scope
+706	CNhs12486	13107-140E2	time_course	0			outside_scope
+707	CNhs12748	13173-141C5	time_course	0			outside_scope
+708	CNhs12430	13042-139F9	time_course	0			outside_scope
+709	CNhs12487	13108-140E3	time_course	0			outside_scope
+710	CNhs12749	13174-141C6	time_course	0			outside_scope
+711	CNhs12431	13043-139G1	time_course	0			outside_scope
+712	CNhs12488	13109-140E4	time_course	0			outside_scope
+713	CNhs12750	13175-141C7	time_course	0			outside_scope
+714	CNhs12432	13044-139G2	time_course	0			outside_scope
+715	CNhs12489	13110-140E5	time_course	0			outside_scope
+716	CNhs12751	13176-141C8	time_course	0			outside_scope
+717	CNhs12434	13045-139G3	time_course	0			outside_scope
+718	CNhs12490	13111-140E6	time_course	0			outside_scope
+719	CNhs12752	13177-141C9	time_course	0			outside_scope
+720	CNhs12565	13046-139G4	time_course	0			outside_scope
+721	CNhs12491	13112-140E7	time_course	0			outside_scope
+722	CNhs12753	13178-141D1	time_course	0			outside_scope
+723	CNhs12435	13048-139G6	time_course	0			outside_scope
+724	CNhs12652	13114-140E9	time_course	0			outside_scope
+725	CNhs12754	13180-141D3	time_course	0			outside_scope
+726	CNhs12436	13049-139G7	time_course	0			outside_scope
+727	CNhs12653	13115-140F1	time_course	0			outside_scope
+728	CNhs12755	13181-141D4	time_course	0			outside_scope
+729	CNhs12437	13050-139G8	time_course	0			outside_scope
+730	CNhs12654	13116-140F2	time_course	0			outside_scope
+731	CNhs12756	13182-141D5	time_course	0			outside_scope
+732	CNhs12438	13051-139G9	time_course	0			outside_scope
+733	CNhs12655	13117-140F3	time_course	0			outside_scope
+734	CNhs12757	13183-141D6	time_course	0			outside_scope
+735	CNhs12439	13052-139H1	time_course	0			outside_scope
+736	CNhs12656	13118-140F4	time_course	0			outside_scope
+737	CNhs12758	13184-141D7	time_course	0			outside_scope
+738	CNhs12440	13053-139H2	time_course	0			outside_scope
+739	CNhs12657	13119-140F5	time_course	0			outside_scope
+740	CNhs12759	13185-141D8	time_course	0			outside_scope
+741	CNhs12441	13054-139H3	time_course	0			outside_scope
+742	CNhs12658	13120-140F6	time_course	0			outside_scope
+743	CNhs12760	13186-141D9	time_course	0			outside_scope
+744	CNhs12442	13055-139H4	time_course	0			outside_scope
+745	CNhs12659	13121-140F7	time_course	0			outside_scope
+746	CNhs12761	13187-141E1	time_course	0			outside_scope
+747	CNhs12443	13056-139H5	time_course	0			outside_scope
+748	CNhs12660	13122-140F8	time_course	0			outside_scope
+749	CNhs12762	13188-141E2	time_course	0			outside_scope
+750	CNhs12444	13057-139H6	time_course	0			outside_scope
+751	CNhs12662	13123-140F9	time_course	0			outside_scope
+752	CNhs12763	13189-141E3	time_course	0			outside_scope
+753	CNhs12445	13058-139H7	time_course	0			outside_scope
+754	CNhs12663	13124-140G1	time_course	0			outside_scope
+755	CNhs12764	13190-141E4	time_course	0			outside_scope
+756	CNhs12446	13059-139H8	time_course	0			outside_scope
+757	CNhs12664	13125-140G2	time_course	0			outside_scope
+758	CNhs12765	13191-141E5	time_course	0			outside_scope
+759	CNhs12447	13060-139H9	time_course	0			outside_scope
+760	CNhs12665	13126-140G3	time_course	0			outside_scope
+761	CNhs12766	13192-141E6	time_course	0			outside_scope
+762	CNhs12448	13061-139I1	time_course	0			outside_scope
+763	CNhs12666	13127-140G4	time_course	0			outside_scope
+764	CNhs12767	13193-141E7	time_course	0			outside_scope
+765	CNhs12740	13062-139I2	time_course	0			outside_scope
+766	CNhs12667	13128-140G5	time_course	0			outside_scope
+767	CNhs12768	13194-141E8	time_course	0			outside_scope
+768	CNhs10861	11232-116C8	primary_cell	0			context_excluded
+769	CNhs11899	11313-117C8	primary_cell	0			context_excluded
+770	CNhs12003	11389-118C3	primary_cell	0			context_excluded
+771	CNhs12538	12142-128E9	primary_cell	1	Mallassez-derived cells	CL:0002166|FF:0000087|FF:12142-128E9	eligible
+772	CNhs13550	11929-125I3	primary_cell	1	Mallassez-derived cells	CL:0002166|FF:0000087|FF:11929-125I3	eligible
+773	CNhs13551	11930-125I4	primary_cell	1	Mallassez-derived cells	CL:0002166|FF:0000087|FF:11930-125I4	eligible
+774	CNhs11077	11273-116H4	primary_cell	1	Mammary Epithelial Cell	CL:0002327|FF:0000088|FF:11273-116H4	eligible
+775	CNhs11382	11350-117G9	primary_cell	1	Mammary Epithelial Cell	CL:0002327|FF:0000088|FF:11350-117G9	eligible
+776	CNhs12032	11422-118F9	primary_cell	1	Mammary Epithelial Cell	CL:0002327|FF:0000088|FF:11422-118F9	eligible
+777	CNhs11073	11487-119E2	primary_cell	0			context_excluded
+778	CNhs12566	11563-120D6	primary_cell	0			context_excluded
+779	CNhs12594	11565-120D8	primary_cell	0			context_excluded
+780	CNhs12593	11566-120D9	primary_cell	0			context_excluded
+781	CNhs12592	11567-120E1	primary_cell	0			context_excluded
+782	CNhs13925	11940-126A5	primary_cell	0			context_excluded
+783	CNhs13927	11942-126A7	primary_cell	0			context_excluded
+784	CNhs13924	11939-126A4	primary_cell	0			context_excluded
+785	CNhs13926	11941-126A6	primary_cell	0			context_excluded
+786	CNhs12591	11502-119F8	primary_cell	1	Melanocyte - dark	CL:0002566|FF:0000089|FF:11502-119F8	eligible
+787	CNhs12346	11582-120F7	primary_cell	1	Melanocyte - dark	CL:0002566|FF:0000089|FF:11582-120F7	eligible
+788	CNhs12570	11663-122F7	primary_cell	1	Melanocyte - dark	CL:0002566|FF:0000089|FF:11663-122F7	eligible
+789	CNhs11303	11274-116H5	primary_cell	1	Melanocyte - light	CL:0002567|FF:0000090|FF:11274-116H5	eligible
+790	CNhs11383	11351-117H1	primary_cell	1	Melanocyte - light	CL:0002567|FF:0000090|FF:11351-117H1	eligible
+791	CNhs12033	11423-118G1	primary_cell	1	Melanocyte - light	CL:0002567|FF:0000090|FF:11423-118G1	eligible
+792	CNhs12816	12641-134G4	time_course	0			outside_scope
+793	CNhs13156	12739-135I3	time_course	0			outside_scope
+794	CNhs13406	12837-137B2	time_course	0			outside_scope
+795	CNhs11320	11493-119E8	primary_cell	1	Meningeal Cells	CL:0000708|FF:0000091|FF:11493-119E8	eligible
+796	CNhs12080	11573-120E7	primary_cell	1	Meningeal Cells	CL:0000708|FF:0000091|FF:11573-120E7	eligible
+797	CNhs12731	11654-122E7	primary_cell	1	Meningeal Cells	CL:0000708|FF:0000091|FF:11654-122E7	eligible
+798	CNhs10846	11219-116B4	primary_cell	1	Mesenchymal Stem Cells - Vertebral	CL:0002572|FF:0000093|FF:11219-116B4	eligible
+799	CNhs11057	11548-120B9	primary_cell	1	Mesenchymal Stem Cells - Wharton's Jelly	CL:0002568|FF:0000095|FF:11548-120B9	eligible
+800	CNhs11345	11537-120A7	primary_cell	1	Mesenchymal Stem Cells - adipose	CL:0002570|FF:0000096|FF:11537-120A7	eligible
+801	CNhs12101	11617-122A6	primary_cell	1	Mesenchymal Stem Cells - adipose	CL:0002570|FF:0000096|FF:11617-122A6	eligible
+802	CNhs12922	11698-123A6	primary_cell	1	Mesenchymal Stem Cells - adipose	CL:0002570|FF:0000096|FF:11698-123A6	eligible
+803	CNhs11349	11547-120B8	primary_cell	1	Mesenchymal Stem Cells - amniotic membrane	FF:0000276|FF:11547-120B8	eligible
+804	CNhs12104	11627-122B7	primary_cell	1	Mesenchymal Stem Cells - amniotic membrane	FF:0000276|FF:11627-122B7	eligible
+805	CNhs11344	11536-120A6	primary_cell	1	Mesenchymal Stem Cells - bone marrow	CL:0002540|FF:0000097|FF:11536-120A6	eligible
+806	CNhs12100	11616-122A5	primary_cell	1	Mesenchymal Stem Cells - bone marrow	CL:0002540|FF:0000097|FF:11616-122A5	eligible
+807	CNhs12126	11697-123A5	primary_cell	1	Mesenchymal Stem Cells - bone marrow	CL:0002540|FF:0000097|FF:11697-123A5	eligible
+808	CNhs11316	11464-119B6	primary_cell	1	Mesenchymal Stem Cells - bone marrow	CL:0002540|FF:0000097|FF:11464-119B6	eligible
+809	CNhs11346	11538-120A8	primary_cell	1	Mesenchymal Stem Cells - hepatic	CL:0002571|FF:0000098|FF:11538-120A8	eligible
+810	CNhs12730	11618-122A7	primary_cell	1	Mesenchymal Stem Cells - hepatic	CL:0002571|FF:0000098|FF:11618-122A7	eligible
+811	CNhs11347	11539-120A9	primary_cell	1	Mesenchymal Stem Cells - umbilical	CL:0002569|FF:0000094|FF:11539-120A9	eligible
+812	CNhs12102	11619-122A8	primary_cell	1	Mesenchymal Stem Cells - umbilical	CL:0002569|FF:0000094|FF:11619-122A8	eligible
+813	CNhs12127	11700-123A8	primary_cell	1	Mesenchymal Stem Cells - umbilical	CL:0002569|FF:0000094|FF:11700-123A8	eligible
+814	CNhs10844	11217-116B2	primary_cell	1	Mesenchymal stem cells - adipose	CL:0002570|FF:0000096|FF:11217-116B2	eligible
+815	CNhs10845	11218-116B3	primary_cell	1	Mesenchymal stem cells - hepatic	CL:0002571|FF:0000098|FF:11218-116B3	eligible
+816	CNhs12492	11214-116A8	primary_cell	1	Mesenchymal stem cells - umbilical	CL:0002569|FF:0000094|FF:11214-116A8	eligible
+817	CNhs10850	11247-116E5	primary_cell	1	Mesothelial Cells	CL:0000077|FF:0000099|FF:11247-116E5	eligible
+818	CNhs12197	12156-128G5	primary_cell	1	Mesothelial Cells	CL:0000077|FF:0000099|FF:12156-128G5	eligible
+819	CNhs12012	11402-118D7	primary_cell	1	Mesothelial Cells	CL:0000077|FF:0000099|FF:11402-118D7	eligible
+820	CNhs11941	12698-135D7	time_course	0			outside_scope
+821	CNhs13379	12796-136F6	time_course	0			outside_scope
+822	CNhs13174	12894-137H5	time_course	0			outside_scope
+823	CNhs13145	12699-135D8	time_course	0			outside_scope
+824	CNhs13380	12797-136F7	time_course	0			outside_scope
+825	CNhs13175	12895-137H6	time_course	0			outside_scope
+826	CNhs13146	12700-135D9	time_course	0			outside_scope
+827	CNhs13381	12798-136F8	time_course	0			outside_scope
+828	CNhs13176	12896-137H7	time_course	0			outside_scope
+829	CNhs13147	12701-135E1	time_course	0			outside_scope
+830	CNhs13382	12799-136F9	time_course	0			outside_scope
+831	CNhs13177	12897-137H8	time_course	0			outside_scope
+832	CNhs13148	12702-135E2	time_course	0			outside_scope
+833	CNhs13383	12800-136G1	time_course	0			outside_scope
+834	CNhs13178	12898-137H9	time_course	0			outside_scope
+835	CNhs13149	12703-135E3	time_course	0			outside_scope
+836	CNhs13384	12801-136G2	time_course	0			outside_scope
+837	CNhs13179	12899-137I1	time_course	0			outside_scope
+838	CNhs13150	12704-135E4	time_course	0			outside_scope
+839	CNhs13385	12802-136G3	time_course	0			outside_scope
+840	CNhs13180	12900-137I2	time_course	0			outside_scope
+841	CNhs13151	12705-135E5	time_course	0			outside_scope
+842	CNhs13386	12803-136G4	time_course	0			outside_scope
+843	CNhs13181	12901-137I3	time_course	0			outside_scope
+844	CNhs13152	12706-135E6	time_course	0			outside_scope
+845	CNhs13387	12804-136G5	time_course	0			outside_scope
+846	CNhs13182	12902-137I4	time_course	0			outside_scope
+847	CNhs12924	12707-135E7	time_course	0			outside_scope
+848	CNhs13388	12805-136G6	time_course	0			outside_scope
+849	CNhs13183	12903-137I5	time_course	0			outside_scope
+850	CNhs13153	12708-135E8	time_course	0			outside_scope
+851	CNhs13389	12806-136G7	time_course	0			outside_scope
+852	CNhs13184	12904-137I6	time_course	0			outside_scope
+853	CNhs13154	12709-135E9	time_course	0			outside_scope
+854	CNhs13391	12807-136G8	time_course	0			outside_scope
+855	CNhs13185	12905-137I7	time_course	0			outside_scope
+856	CNhs13155	12710-135F1	time_course	0			outside_scope
+857	CNhs13392	12808-136G9	time_course	0			outside_scope
+858	CNhs13186	12906-137I8	time_course	0			outside_scope
+859	CNhs12925	12711-135F2	time_course	0			outside_scope
+860	CNhs13393	12809-136H1	time_course	0			outside_scope
+861	CNhs13187	12907-137I9	time_course	0			outside_scope
+862	CNhs12926	12712-135F3	time_course	0			outside_scope
+863	CNhs13394	12810-136H2	time_course	0			outside_scope
+864	CNhs13325	12908-138A1	time_course	0			outside_scope
+865	CNhs12927	12713-135F4	time_course	0			outside_scope
+866	CNhs13395	12811-136H3	time_course	0			outside_scope
+867	CNhs13326	12909-138A2	time_course	0			outside_scope
+868	CNhs12928	12714-135F5	time_course	0			outside_scope
+869	CNhs13396	12812-136H4	time_course	0			outside_scope
+870	CNhs13327	12910-138A3	time_course	0			outside_scope
+871	CNhs12813	12715-135F6	time_course	0			outside_scope
+872	CNhs13397	12813-136H5	time_course	0			outside_scope
+873	CNhs13328	12911-138A4	time_course	0			outside_scope
+874	CNhs12929	12716-135F7	time_course	0			outside_scope
+875	CNhs13398	12814-136H6	time_course	0			outside_scope
+876	CNhs13329	12912-138A5	time_course	0			outside_scope
+877	CNhs12930	12717-135F8	time_course	0			outside_scope
+878	CNhs13399	12815-136H7	time_course	0			outside_scope
+879	CNhs13330	12913-138A6	time_course	0			outside_scope
+880	CNhs12814	12718-135F9	time_course	0			outside_scope
+881	CNhs13400	12816-136H8	time_course	0			outside_scope
+882	CNhs13331	12914-138A7	time_course	0			outside_scope
+883	CNhs12931	12719-135G1	time_course	0			outside_scope
+884	CNhs13401	12817-136H9	time_course	0			outside_scope
+885	CNhs13332	12915-138A8	time_course	0			outside_scope
+886	CNhs12815	12720-135G2	time_course	0			outside_scope
+887	CNhs13402	12818-136I1	time_course	0			outside_scope
+888	CNhs13333	12916-138A9	time_course	0			outside_scope
+889	CNhs12932	12721-135G3	time_course	0			outside_scope
+890	CNhs13403	12819-136I2	time_course	0			outside_scope
+891	CNhs13334	12917-138B1	time_course	0			outside_scope
+892	CNhs12933	12722-135G4	time_course	0			outside_scope
+893	CNhs13404	12820-136I3	time_course	0			outside_scope
+894	CNhs13335	12918-138B2	time_course	0			outside_scope
+895	CNhs11942	12723-135G5	time_course	0			outside_scope
+896	CNhs13405	12821-136I4	time_course	0			outside_scope
+897	CNhs13637	13304-142I1	time_course	0			outside_scope
+898	CNhs13645	13316-143A4	time_course	0			outside_scope
+899	CNhs13649	13322-143B1	time_course	0			outside_scope
+900	CNhs13638	13310-142I7	time_course	0			outside_scope
+901	CNhs13693	13309-142I6	time_course	0			outside_scope
+902	CNhs13648	13321-143A9	time_course	0			outside_scope
+903	CNhs13652	13327-143B6	time_course	0			outside_scope
+904	CNhs13644	13315-143A3	time_course	0			outside_scope
+905	CNhs13554	13305-142I2	time_course	0			outside_scope
+906	CNhs13646	13317-143A5	time_course	0			outside_scope
+907	CNhs13650	13323-143B2	time_course	0			outside_scope
+908	CNhs13639	13311-142I8	time_course	0			outside_scope
+909	CNhs13555	13306-142I3	time_course	0			outside_scope
+910	CNhs13647	13318-143A6	time_course	0			outside_scope
+911	CNhs13651	13324-143B3	time_course	0			outside_scope
+912	CNhs13640	13312-142I9	time_course	0			outside_scope
+913	CNhs13556	13307-142I4	time_course	0			outside_scope
+914	CNhs13559	13319-143A7	time_course	0			outside_scope
+915	CNhs13561	13325-143B4	time_course	0			outside_scope
+916	CNhs13641	13313-143A1	time_course	0			outside_scope
+917	CNhs13557	13308-142I5	time_course	0			outside_scope
+918	CNhs13560	13320-143A8	time_course	0			outside_scope
+919	CNhs13562	13326-143B5	time_course	0			outside_scope
+920	CNhs13643	13314-143A2	time_course	0			outside_scope
+921	CNhs11350	11549-120C1	primary_cell	1	Multipotent Cord Blood Unrestricted Somatic Stem Cells	CL:0002569|FF:0000117|FF:11549-120C1	eligible
+922	CNhs12105	11629-122B9	primary_cell	1	Multipotent Cord Blood Unrestricted Somatic Stem Cells	CL:0002569|FF:0000117|FF:11629-122B9	eligible
+923	CNhs14586	13496-145C4	time_course	0			outside_scope
+924	CNhs14596	13505-145D4	time_course	0			outside_scope
+925	CNhs14605	13514-145E4	time_course	0			outside_scope
+926	CNhs13847	13469-144I4	time_course	0			outside_scope
+927	CNhs14567	13478-145A4	time_course	0			outside_scope
+928	CNhs14577	13487-145B4	time_course	0			outside_scope
+929	CNhs14587	13497-145C5	time_course	0			outside_scope
+930	CNhs14597	13506-145D5	time_course	0			outside_scope
+931	CNhs14606	13515-145E5	time_course	0			outside_scope
+932	CNhs13848	13470-144I5	time_course	0			outside_scope
+933	CNhs14568	13479-145A5	time_course	0			outside_scope
+934	CNhs14578	13488-145B5	time_course	0			outside_scope
+935	CNhs14588	13498-145C6	time_course	0			outside_scope
+936	CNhs14598	13507-145D6	time_course	0			outside_scope
+937	CNhs14607	13516-145E6	time_course	0			outside_scope
+938	CNhs13849	13471-144I6	time_course	0			outside_scope
+939	CNhs14570	13480-145A6	time_course	0			outside_scope
+940	CNhs14579	13489-145B6	time_course	0			outside_scope
+941	CNhs14589	13499-145C7	time_course	0			outside_scope
+942	CNhs14599	13508-145D7	time_course	0			outside_scope
+943	CNhs13850	13472-144I7	time_course	0			outside_scope
+944	CNhs14571	13481-145A7	time_course	0			outside_scope
+945	CNhs14580	13490-145B7	time_course	0			outside_scope
+946	CNhs14590	13500-145C8	time_course	0			outside_scope
+947	CNhs14600	13509-145D8	time_course	0			outside_scope
+948	CNhs14609	13518-145E8	time_course	0			outside_scope
+949	CNhs13851	13473-144I8	time_course	0			outside_scope
+950	CNhs14572	13482-145A8	time_course	0			outside_scope
+951	CNhs14581	13491-145B8	time_course	0			outside_scope
+952	CNhs14591	13501-145C9	time_course	0			outside_scope
+953	CNhs14601	13510-145D9	time_course	0			outside_scope
+954	CNhs14610	13519-145E9	time_course	0			outside_scope
+955	CNhs13852	13474-144I9	time_course	0			outside_scope
+956	CNhs14573	13483-145A9	time_course	0			outside_scope
+957	CNhs14582	13492-145B9	time_course	0			outside_scope
+958	CNhs14592	13502-145D1	time_course	0			outside_scope
+959	CNhs14602	13511-145E1	time_course	0			outside_scope
+960	CNhs14611	13520-145F1	time_course	0			outside_scope
+961	CNhs13853	13475-145A1	time_course	0			outside_scope
+962	CNhs14574	13484-145B1	time_course	0			outside_scope
+963	CNhs14583	13493-145C1	time_course	0			outside_scope
+964	CNhs14594	13503-145D2	time_course	0			outside_scope
+965	CNhs14603	13512-145E2	time_course	0			outside_scope
+966	CNhs14612	13521-145F2	time_course	0			outside_scope
+967	CNhs13854	13476-145A2	time_course	0			outside_scope
+968	CNhs14575	13485-145B2	time_course	0			outside_scope
+969	CNhs14584	13494-145C2	time_course	0			outside_scope
+970	CNhs14595	13504-145D3	time_course	0			outside_scope
+971	CNhs14604	13513-145E3	time_course	0			outside_scope
+972	CNhs14613	13522-145F3	time_course	0			outside_scope
+973	CNhs14566	13477-145A3	time_course	0			outside_scope
+974	CNhs14576	13486-145B3	time_course	0			outside_scope
+975	CNhs14585	13495-145C3	time_course	0			outside_scope
+976	CNhs10870	11241-116D8	primary_cell	1	Myoblast	CL:0000515|FF:0000164|FF:11241-116D8	eligible
+977	CNhs11965	11322-117D8	primary_cell	1	Myoblast	CL:0000515|FF:0000164|FF:11322-117D8	eligible
+978	CNhs11908	11398-118D3	primary_cell	1	Myoblast	CL:0000515|FF:0000164|FF:11398-118D3	eligible
+979	CNhs11867	10777-110G3	cell_line	0			outside_scope
+980	CNhs10859	11230-116C6	primary_cell	1	Natural Killer Cells	CL:0000623|FF:0000119|FF:11230-116C6	eligible
+981	CNhs11957	11311-117C6	primary_cell	1	Natural Killer Cells	CL:0000623|FF:0000119|FF:11311-117C6	eligible
+982	CNhs12001	11387-118C1	primary_cell	1	Natural Killer Cells	CL:0000623|FF:0000119|FF:11387-118C1	eligible
+983	CNhs11063	11275-116H6	primary_cell	1	Neural stem cells	CL:0000047|FF:0000120|FF:11275-116H6	eligible
+984	CNhs11384	11352-117H2	primary_cell	1	Neural stem cells	CL:0000047|FF:0000120|FF:11352-117H2	eligible
+985	CNhs12338	11494-119E9	primary_cell	1	Neurons	CL:0000540|FF:0000348|FF:11494-119E9	eligible
+986	CNhs12726	11574-120E8	primary_cell	1	Neurons	CL:0000540|FF:0000348|FF:11574-120E8	eligible
+987	CNhs13815	11655-122E8	primary_cell	1	Neurons	CL:0000540|FF:0000348|FF:11655-122E8	eligible
+988	CNhs10862	11233-116C9	primary_cell	1	Neutrophils	CL:0000775|FF:0000122|FF:11233-116C9	eligible
+989	CNhs11959	11314-117C9	primary_cell	1	Neutrophils	CL:0000775|FF:0000122|FF:11314-117C9	eligible
+990	CNhs11905	11390-118C4	primary_cell	1	Neutrophils	CL:0000775|FF:0000122|FF:11390-118C4	eligible
+991	CNhs10881	11252-116F1	primary_cell	1	Nucleus Pulposus Cell	CL:0002564|FF:0000123|FF:11252-116F1	eligible
+992	CNhs12019	11409-118E5	primary_cell	1	Nucleus Pulposus Cell	CL:0002564|FF:0000123|FF:11409-118E5	eligible
+993	CNhs12063	11462-119B4	primary_cell	1	Nucleus Pulposus Cell	CL:0002564|FF:0000123|FF:11462-119B4	eligible
+994	CNhs13816	11933-125I7	primary_cell	0			ambiguous_cell_type
+995	CNhs13817	11934-125I8	primary_cell	0			ambiguous_cell_type
+996	CNhs13818	11935-125I9	primary_cell	0			ambiguous_cell_type
+997	CNhs13819	11936-126A1	primary_cell	0			ambiguous_cell_type
+998	CNhs12586	11496-119F2	primary_cell	1	Oligodendrocyte - precursors	CL:0002453|FF:0000125|FF:11496-119F2	eligible
+999	CNhs11311	11276-116H7	primary_cell	0			context_excluded
+1000	CNhs11980	11353-117H3	primary_cell	0			context_excluded
+1001	CNhs12035	11425-118G3	primary_cell	0			context_excluded
+1002	CNhs11078	11277-116H8	primary_cell	0			multiple_groups
+1003	CNhs11385	11354-117H4	primary_cell	0			multiple_groups
+1004	CNhs12036	11426-118G4	primary_cell	0			multiple_groups
+1005	CNhs10877	11249-116E7	primary_cell	1	Pancreatic stromal cells	CL:0002574|FF:0000146|FF:11249-116E7	eligible
+1006	CNhs11317	11491-119E6	primary_cell	1	Pericytes	CL:0002575|FF:0000133|FF:11491-119E6	eligible
+1007	CNhs12079	11571-120E5	primary_cell	1	Pericytes	CL:0002575|FF:0000133|FF:11571-120E5	eligible
+1008	CNhs12116	11652-122E5	primary_cell	1	Pericytes	CL:0002575|FF:0000133|FF:11652-122E5	eligible
+1009	CNhs12587	11499-119F5	primary_cell	1	Perineurial Cells	CL:0002576|FF:0000134|FF:11499-119F5	eligible
+1010	CNhs12590	11579-120F4	primary_cell	1	Perineurial Cells	CL:0002576|FF:0000134|FF:11579-120F4	eligible
+1011	CNhs10860	11231-116C7	primary_cell	1	Peripheral Blood Mononuclear Cells	CL:0000842|FF:0000135|FF:11231-116C7|UBERON:0000178	eligible
+1012	CNhs11958	11312-117C7	primary_cell	1	Peripheral Blood Mononuclear Cells	CL:0000842|FF:0000135|FF:11312-117C7|UBERON:0000178	eligible
+1013	CNhs12002	11388-118C2	primary_cell	1	Peripheral Blood Mononuclear Cells	CL:0000842|FF:0000135|FF:11388-118C2|UBERON:0000178	eligible
+1014	CNhs11079	11278-116H9	primary_cell	1	Placental Epithelial Cells	CL:0002577|FF:0000136|FF:11278-116H9	eligible
+1015	CNhs11386	11355-117H5	primary_cell	1	Placental Epithelial Cells	CL:0002577|FF:0000136|FF:11355-117H5	eligible
+1016	CNhs12037	11427-118G5	primary_cell	1	Placental Epithelial Cells	CL:0002577|FF:0000136|FF:11427-118G5	eligible
+1017	CNhs14562	14319-155D8	fractionation_or_perturbation	0			outside_scope
+1018	CNhs11052	11467-119B9	primary_cell	1	Preadipocyte - breast	CL:0002580|FF:0000139|FF:11467-119B9	eligible
+1019	CNhs12584	14320-155D9	fractionation_or_perturbation	0			outside_scope
+1020	CNhs11971	11328-117E5	primary_cell	1	Preadipocyte - breast	CL:0002580|FF:0000139|FF:11328-117E5	eligible
+1021	CNhs11065	11468-119C1	primary_cell	1	Preadipocyte - omental	CL:0002579|FF:0000140|FF:11468-119C1	eligible
+1022	CNhs11902	11329-117E6	primary_cell	1	Preadipocyte - omental	CL:0002579|FF:0000140|FF:11329-117E6	eligible
+1023	CNhs12013	11403-118D8	primary_cell	1	Preadipocyte - omental	CL:0002579|FF:0000140|FF:11403-118D8	eligible
+1024	CNhs12065	11469-119C2	primary_cell	1	Preadipocyte - perirenal	CL:0002581|FF:0000141|FF:11469-119C2	eligible
+1025	CNhs11081	11279-116I1	primary_cell	1	Preadipocyte - subcutaneous	CL:0002583|FF:0000142|FF:11279-116I1	eligible
+1026	CNhs11981	11356-117H6	primary_cell	1	Preadipocyte - subcutaneous	CL:0002583|FF:0000142|FF:11356-117H6	eligible
+1027	CNhs12038	11428-118G6	primary_cell	1	Preadipocyte - subcutaneous	CL:0002583|FF:0000142|FF:11428-118G6	eligible
+1028	CNhs11082	11280-116I2	primary_cell	1	Preadipocyte - visceral	CL:0002582|FF:0000143|FF:11280-116I2	eligible
+1029	CNhs11982	11357-117H7	primary_cell	1	Preadipocyte - visceral	CL:0002582|FF:0000143|FF:11357-117H7	eligible
+1030	CNhs12039	11429-118G7	primary_cell	1	Preadipocyte - visceral	CL:0002582|FF:0000143|FF:11429-118G7	eligible
+1031	CNhs10882	11253-116F2	primary_cell	0			context_excluded
+1032	CNhs11972	11331-117E8	primary_cell	1	Prostate Epithelial Cells	CL:0002231|FF:0000145|FF:11331-117E8	eligible
+1033	CNhs12014	11404-118D9	primary_cell	1	Prostate Epithelial Cells	CL:0002231|FF:0000145|FF:11404-118D9	eligible
+1034	CNhs10883	11254-116F3	primary_cell	1	Prostate Stromal Cells	CL:0002622|FF:0000277|FF:11254-116F3	eligible
+1035	CNhs11973	11332-117E9	primary_cell	1	Prostate Stromal Cells	CL:0002622|FF:0000277|FF:11332-117E9	eligible
+1036	CNhs12015	11405-118E1	primary_cell	1	Prostate Stromal Cells	CL:0002622|FF:0000277|FF:11405-118E1	eligible
+1037	CNhs11331	11516-119H4	primary_cell	1	Renal Cortical Epithelial Cells	CL:0002584|FF:0000152|FF:11516-119H4	eligible
+1038	CNhs12728	11596-120H3	primary_cell	1	Renal Cortical Epithelial Cells	CL:0002584|FF:0000152|FF:11596-120H3	eligible
+1039	CNhs11332	11517-119H5	primary_cell	1	Renal Epithelial Cells	CL:1000494|FF:0000151|FF:11517-119H5	eligible
+1040	CNhs12088	11597-120H4	primary_cell	1	Renal Epithelial Cells	CL:1000494|FF:0000151|FF:11597-120H4	eligible
+1041	CNhs12732	11678-122H4	primary_cell	1	Renal Epithelial Cells	CL:1000494|FF:0000151|FF:11678-122H4	eligible
+1042	CNhs12074	11514-119H2	primary_cell	1	Renal Glomerular Endothelial Cells	CL:0002188|FF:0000153|FF:11514-119H2	eligible
+1043	CNhs12086	11594-120H1	primary_cell	1	Renal Glomerular Endothelial Cells	CL:0002188|FF:0000153|FF:11594-120H1	eligible
+1044	CNhs12624	11675-122H1	primary_cell	1	Renal Glomerular Endothelial Cells	CL:0002188|FF:0000153|FF:11675-122H1	eligible
+1045	CNhs13080	11783-124B1	primary_cell	1	Renal Glomerular Endothelial Cells	CL:0002188|FF:0000153|FF:11783-124B1	eligible
+1046	CNhs11333	11518-119H6	primary_cell	1	Renal Mesangial Cells	CL:0000650|FF:0000154|FF:11518-119H6	eligible
+1047	CNhs12089	11598-120H5	primary_cell	1	Renal Mesangial Cells	CL:0000650|FF:0000154|FF:11598-120H5	eligible
+1048	CNhs12121	11679-122H5	primary_cell	1	Renal Mesangial Cells	CL:0000650|FF:0000154|FF:11679-122H5	eligible
+1049	CNhs11330	11515-119H3	primary_cell	1	Renal Proximal Tubular Epithelial Cell	CL:0002306|FF:0000155|FF:11515-119H3	eligible
+1050	CNhs12087	11595-120H2	primary_cell	1	Renal Proximal Tubular Epithelial Cell	CL:0002306|FF:0000155|FF:11595-120H2	eligible
+1051	CNhs12120	11676-122H2	primary_cell	1	Renal Proximal Tubular Epithelial Cell	CL:0002306|FF:0000155|FF:11676-122H2	eligible
+1052	CNhs10842	11215-116A9	primary_cell	1	Retinal Pigment Epithelial Cells	CL:0002586|FF:0000158|FF:11215-116A9	eligible
+1053	CNhs11338	11528-119I7	primary_cell	1	Retinal Pigment Epithelial Cells	CL:0002586|FF:0000158|FF:11528-119I7	eligible
+1054	CNhs12096	11608-120I6	primary_cell	1	Retinal Pigment Epithelial Cells	CL:0002586|FF:0000158|FF:11608-120I6	eligible
+1055	CNhs12733	11689-122I6	primary_cell	1	Retinal Pigment Epithelial Cells	CL:0002586|FF:0000158|FF:11689-122I6	eligible
+1056	CNhs10610	10002-101A5	tissue	0			context_excluded
+1057	CNhs14194	12697-135D6	time_course	0			outside_scope
+1058	CNhs14195	12795-136F5	time_course	0			outside_scope
+1059	CNhs14196	12893-137H4	time_course	0			outside_scope
+1060	CNhs11918	12662-134I7	time_course	0			outside_scope
+1061	CNhs12859	12760-136B6	time_course	0			outside_scope
+1062	CNhs12952	12858-137D5	time_course	0			outside_scope
+1063	CNhs12381	12663-134I8	time_course	0			outside_scope
+1064	CNhs12860	12761-136B7	time_course	0			outside_scope
+1065	CNhs12877	12859-137D6	time_course	0			outside_scope
+1066	CNhs12382	12664-134I9	time_course	0			outside_scope
+1067	CNhs12861	12762-136B8	time_course	0			outside_scope
+1068	CNhs12954	12860-137D7	time_course	0			outside_scope
+1069	CNhs12383	12665-135A1	time_course	0			outside_scope
+1070	CNhs12862	12763-136B9	time_course	0			outside_scope
+1071	CNhs12878	12861-137D8	time_course	0			outside_scope
+1072	CNhs12384	12666-135A2	time_course	0			outside_scope
+1073	CNhs12863	12764-136C1	time_course	0			outside_scope
+1074	CNhs12955	12862-137D9	time_course	0			outside_scope
+1075	CNhs12386	12667-135A3	time_course	0			outside_scope
+1076	CNhs12864	12765-136C2	time_course	0			outside_scope
+1077	CNhs12879	12863-137E1	time_course	0			outside_scope
+1078	CNhs12387	12668-135A4	time_course	0			outside_scope
+1079	CNhs12866	12766-136C3	time_course	0			outside_scope
+1080	CNhs12880	12864-137E2	time_course	0			outside_scope
+1081	CNhs12388	12669-135A5	time_course	0			outside_scope
+1082	CNhs12867	12767-136C4	time_course	0			outside_scope
+1083	CNhs12881	12865-137E3	time_course	0			outside_scope
+1084	CNhs12389	12670-135A6	time_course	0			outside_scope
+1085	CNhs12868	12768-136C5	time_course	0			outside_scope
+1086	CNhs12882	12866-137E4	time_course	0			outside_scope
+1087	CNhs12390	12671-135A7	time_course	0			outside_scope
+1088	CNhs12869	12769-136C6	time_course	0			outside_scope
+1089	CNhs12883	12867-137E5	time_course	0			outside_scope
+1090	CNhs12391	12672-135A8	time_course	0			outside_scope
+1091	CNhs12870	12770-136C7	time_course	0			outside_scope
+1092	CNhs12884	12868-137E6	time_course	0			outside_scope
+1093	CNhs12392	12673-135A9	time_course	0			outside_scope
+1094	CNhs12871	12771-136C8	time_course	0			outside_scope
+1095	CNhs12885	12869-137E7	time_course	0			outside_scope
+1096	CNhs12393	12674-135B1	time_course	0			outside_scope
+1097	CNhs12872	12772-136C9	time_course	0			outside_scope
+1098	CNhs12886	12870-137E8	time_course	0			outside_scope
+1099	CNhs12394	12675-135B2	time_course	0			outside_scope
+1100	CNhs12873	12773-136D1	time_course	0			outside_scope
+1101	CNhs12887	12871-137E9	time_course	0			outside_scope
+1102	CNhs12395	12676-135B3	time_course	0			outside_scope
+1103	CNhs12874	12774-136D2	time_course	0			outside_scope
+1104	CNhs12888	12872-137F1	time_course	0			outside_scope
+1105	CNhs12396	12677-135B4	time_course	0			outside_scope
+1106	CNhs12953	12775-136D3	time_course	0			outside_scope
+1107	CNhs12890	12873-137F2	time_course	0			outside_scope
+1108	CNhs12397	12678-135B5	time_course	0			outside_scope
+1109	CNhs12875	12776-136D4	time_course	0			outside_scope
+1110	CNhs12891	12874-137F3	time_course	0			outside_scope
+1111	CNhs11919	12679-135B6	time_course	0			outside_scope
+1112	CNhs12876	12777-136D5	time_course	0			outside_scope
+1113	CNhs12892	12875-137F4	time_course	0			outside_scope
+1114	CNhs12073	11498-119F4	primary_cell	1	Schwann Cells	CL:0002573|FF:0000159|FF:11498-119F4	eligible
+1115	CNhs12345	11578-120F3	primary_cell	1	Schwann Cells	CL:0002573|FF:0000159|FF:11578-120F3	eligible
+1116	CNhs12621	11659-122F3	primary_cell	1	Schwann Cells	CL:0002573|FF:0000159|FF:11659-122F3	eligible
+1117	CNhs10847	11220-116B5	primary_cell	1	Sebocyte	CL:0002140|FF:0000160|FF:11220-116B5	eligible
+1118	CNhs11951	11301-117B5	primary_cell	1	Sebocyte	CL:0002140|FF:0000160|FF:11301-117B5	eligible
+1119	CNhs11995	11378-118B1	primary_cell	1	Sebocyte	CL:0002140|FF:0000160|FF:11378-118B1	eligible
+1120	CNhs10851	11255-116F4	primary_cell	1	Sertoli Cells	CL:0000216|FF:0000161|FF:11255-116F4	eligible
+1121	CNhs11974	11333-117F1	primary_cell	1	Sertoli Cells	CL:0000216|FF:0000161|FF:11333-117F1	eligible
+1122	CNhs11083	11281-116I3	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11281-116I3	eligible
+1123	CNhs11983	11358-117H8	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11358-117H8	eligible
+1124	CNhs12040	11430-118G8	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11430-118G8	eligible
+1125	CNhs12053	11451-119A2	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11451-119A2	eligible
+1126	CNhs12056	11455-119A6	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11455-119A6	eligible
+1127	CNhs12060	11459-119B1	primary_cell	1	Skeletal Muscle Cells	CL:0000188|FF:0000162|FF:11459-119B1	eligible
+1128	CNhs10869	11240-116D7	primary_cell	1	Skeletal Muscle Satellite Cells	CL:0000594|FF:0000165|FF:11240-116D7	eligible
+1129	CNhs11964	11321-117D7	primary_cell	1	Skeletal Muscle Satellite Cells	CL:0000594|FF:0000165|FF:11321-117D7	eligible
+1130	CNhs12008	11397-118D2	primary_cell	1	Skeletal Muscle Satellite Cells	CL:0000594|FF:0000165|FF:11397-118D2	eligible
+1131	CNhs11084	11282-116I4	primary_cell	0			context_excluded
+1132	CNhs11984	11359-117H9	primary_cell	0			context_excluded
+1133	CNhs12041	11431-118G9	primary_cell	0			context_excluded
+1134	CNhs13458	10286-104F7	tissue	1	Skin - palm	FF:0011177|FF:10286-104F7|UBERON:0013777	eligible
+1135	CNhs14564	14334-155F5	fractionation_or_perturbation	0			outside_scope
+1136	CNhs14565	14335-155F6	fractionation_or_perturbation	0			outside_scope
+1137	CNhs14563	14316-155D5	fractionation_or_perturbation	0			outside_scope
+1138	CNhs10884	11256-116F5	primary_cell	1	Small Airway Epithelial Cells	CL:0002368|FF:0000166|FF:11256-116F5	eligible
+1139	CNhs11975	11334-117F2	primary_cell	1	Small Airway Epithelial Cells	CL:0002368|FF:0000166|FF:11334-117F2	eligible
+1140	CNhs12583	14317-155D6	fractionation_or_perturbation	0			outside_scope
+1141	CNhs12016	11406-118E2	primary_cell	1	Small Airway Epithelial Cells	CL:0002368|FF:0000166|FF:11406-118E2	eligible
+1142	CNhs12401	14313-155D2	fractionation_or_perturbation	0			outside_scope
+1143	CNhs12402	14314-155D3	fractionation_or_perturbation	0			outside_scope
+1144	CNhs10838	11210-116A4	primary_cell	1	Smooth Muscle Cells - Aortic	CL:0002539|FF:0000168|FF:11210-116A4	eligible
+1145	CNhs11085	11283-116I5	primary_cell	1	Smooth Muscle Cells - Aortic	CL:0002539|FF:0000168|FF:11283-116I5	eligible
+1146	CNhs11305	11360-117I1	primary_cell	1	Smooth Muscle Cells - Aortic	CL:0002539|FF:0000168|FF:11360-117I1	eligible
+1147	CNhs11309	11432-118H1	primary_cell	1	Smooth Muscle Cells - Aortic	CL:0002539|FF:0000168|FF:11432-118H1	eligible
+1148	CNhs12893	11519-119H7	primary_cell	1	Smooth Muscle Cells - Bladder	CL:0002597|FF:0000178|FF:11519-119H7	eligible
+1149	CNhs11086	11284-116I6	primary_cell	1	Smooth Muscle Cells - Brachiocephalic	CL:0002589|FF:0000169|FF:11284-116I6	eligible
+1150	CNhs11985	11361-117I2	primary_cell	1	Smooth Muscle Cells - Brachiocephalic	CL:0002589|FF:0000169|FF:11361-117I2	eligible
+1151	CNhs12043	11433-118H2	primary_cell	1	Smooth Muscle Cells - Brachiocephalic	CL:0002589|FF:0000169|FF:11433-118H2	eligible
+1152	CNhs10863	11234-116D1	primary_cell	1	Smooth Muscle Cells - Brain Vascular	CL:0002590|FF:0000170|FF:11234-116D1	eligible
+1153	CNhs11900	11315-117D1	primary_cell	1	Smooth Muscle Cells - Brain Vascular	CL:0002590|FF:0000170|FF:11315-117D1	eligible
+1154	CNhs12004	11391-118C5	primary_cell	1	Smooth Muscle Cells - Brain Vascular	CL:0002590|FF:0000170|FF:11391-118C5	eligible
+1155	CNhs11328	11512-119G9	primary_cell	1	Smooth Muscle Cells - Bronchial	CL:0002598|FF:0000179|FF:0000998|FF:11512-119G9	eligible
+1156	CNhs12348	11592-120G8	primary_cell	1	Smooth Muscle Cells - Bronchial	CL:0002598|FF:0000179|FF:11592-120G8	eligible
+1157	CNhs11087	11285-116I7	primary_cell	1	Smooth Muscle Cells - Carotid	CL:0002596|FF:0000171|FF:11285-116I7	eligible
+1158	CNhs11986	11362-117I3	primary_cell	1	Smooth Muscle Cells - Carotid	CL:0002596|FF:0000171|FF:11362-117I3	eligible
+1159	CNhs12044	11434-118H3	primary_cell	1	Smooth Muscle Cells - Carotid	CL:0002596|FF:0000171|FF:11434-118H3	eligible
+1160	CNhs10868	11239-116D6	primary_cell	1	Smooth Muscle Cells - Colonic	CL:1000280|FF:0000181|FF:11239-116D6	eligible
+1161	CNhs11963	11320-117D6	primary_cell	1	Smooth Muscle Cells - Colonic	CL:1000280|FF:0000181|FF:11320-117D6	eligible
+1162	CNhs12007	11396-118D1	primary_cell	1	Smooth Muscle Cells - Colonic	CL:1000280|FF:0000181|FF:11396-118D1	eligible
+1163	CNhs11088	11286-116I8	primary_cell	1	Smooth Muscle Cells - Coronary Artery	CL:0002592|FF:0000172|FF:11286-116I8	eligible
+1164	CNhs11987	11363-117I4	primary_cell	1	Smooth Muscle Cells - Coronary Artery	CL:0002592|FF:0000172|FF:11363-117I4	eligible
+1165	CNhs12045	11435-118H4	primary_cell	1	Smooth Muscle Cells - Coronary Artery	CL:0002592|FF:0000172|FF:11435-118H4	eligible
+1166	CNhs11324	11508-119G5	primary_cell	1	Smooth Muscle Cells - Esophageal	CL:0002599|FF:0000182|FF:11508-119G5	eligible
+1167	CNhs12727	11588-120G4	primary_cell	1	Smooth Muscle Cells - Esophageal	CL:0002599|FF:0000182|FF:11588-120G4	eligible
+1168	CNhs11067	11287-116I9	primary_cell	1	Smooth Muscle Cells - Internal Thoracic Artery	CL:0002593|FF:0000173|FF:11287-116I9	eligible
+1169	CNhs11988	11364-117I5	primary_cell	1	Smooth Muscle Cells - Internal Thoracic Artery	CL:0002593|FF:0000173|FF:11364-117I5	eligible
+1170	CNhs12046	11436-118H5	primary_cell	1	Smooth Muscle Cells - Internal Thoracic Artery	CL:0002593|FF:0000173|FF:11436-118H5	eligible
+1171	CNhs12595	11509-119G6	primary_cell	1	Smooth Muscle Cells - Intestinal	CL:0002504|FF:0000180|FF:11509-119G6	eligible
+1172	CNhs11920	11257-116F6	primary_cell	1	Smooth Muscle Cells - Prostate	CL:1000487|FF:0000183|FF:11257-116F6	eligible
+1173	CNhs11976	11335-117F3	primary_cell	1	Smooth Muscle Cells - Prostate	CL:1000487|FF:0000183|FF:11335-117F3	eligible
+1174	CNhs11910	11465-119B7	primary_cell	1	Smooth Muscle Cells - Prostate	CL:1000487|FF:0000183|FF:11465-119B7	eligible
+1175	CNhs11089	11288-117A1	primary_cell	1	Smooth Muscle Cells - Pulmonary Artery	CL:0002591|FF:0000174|FF:11288-117A1	eligible
+1176	CNhs11989	11365-117I6	primary_cell	1	Smooth Muscle Cells - Pulmonary Artery	CL:0002591|FF:0000174|FF:11365-117I6	eligible
+1177	CNhs12047	11437-118H6	primary_cell	1	Smooth Muscle Cells - Pulmonary Artery	CL:0002591|FF:0000174|FF:11437-118H6	eligible
+1178	CNhs11090	11289-117A2	primary_cell	1	Smooth Muscle Cells - Subclavian Artery	CL:0002595|FF:0000175|FF:11289-117A2	eligible
+1179	CNhs11990	11366-117I7	primary_cell	1	Smooth Muscle Cells - Subclavian Artery	CL:0002595|FF:0000175|FF:11366-117I7	eligible
+1180	CNhs12048	11438-118H7	primary_cell	1	Smooth Muscle Cells - Subclavian Artery	CL:0002595|FF:0000175|FF:11438-118H7	eligible
+1181	CNhs11329	11513-119H1	primary_cell	1	Smooth Muscle Cells - Tracheal	CL:0002600|FF:0000184|FF:11513-119H1	eligible
+1182	CNhs12567	11593-120G9	primary_cell	1	Smooth Muscle Cells - Tracheal	CL:0002600|FF:0000184|FF:11593-120G9	eligible
+1183	CNhs12894	11674-122G9	primary_cell	1	Smooth Muscle Cells - Tracheal	CL:0002600|FF:0000184|FF:11674-122G9	eligible
+1184	CNhs11091	11290-117A3	primary_cell	0			multiple_groups
+1185	CNhs11991	11367-117I8	primary_cell	1	Smooth Muscle Cells - Umbilical Artery	CL:0002594|FF:0000176|FF:11367-117I8	eligible
+1186	CNhs12049	11439-118H8	primary_cell	1	Smooth Muscle Cells - Umbilical Artery	CL:0002594|FF:0000176|FF:11439-118H8	eligible
+1187	CNhs12597	11541-120B2	primary_cell	1	Smooth Muscle Cells - Umbilical Vein	CL:0002588|FF:0000177|FF:11541-120B2	eligible
+1188	CNhs12569	11621-122B1	primary_cell	1	Smooth Muscle Cells - Umbilical Vein	CL:0002588|FF:0000177|FF:11621-122B1	eligible
+1189	CNhs13076	11702-123B1	primary_cell	1	Smooth Muscle Cells - Umbilical Vein	CL:0002588|FF:0000177|FF:11702-123B1	eligible
+1190	CNhs10839	11212-116A6	primary_cell	1	Smooth Muscle Cells - Umbilical artery	CL:0002594|FF:0000176|FF:11212-116A6	eligible
+1191	CNhs11921	11258-116F7	primary_cell	1	Smooth Muscle Cells - Uterine	CL:0002601|FF:0000185|FF:11258-116F7	eligible
+1192	CNhs11927	11466-119B8	primary_cell	1	Smooth Muscle Cells - Uterine	CL:0002601|FF:0000185|FF:11466-119B8	eligible
+1193	CNhs14183	11960-126C7	primary_cell	0			context_excluded
+1194	CNhs14184	11961-126C8	primary_cell	0			context_excluded
+1195	CNhs14186	11962-126C9	primary_cell	0			context_excluded
+1196	CNhs14187	11963-126D1	primary_cell	0			context_excluded
+1197	CNhs14188	11964-126D2	primary_cell	0			context_excluded
+1198	CNhs14189	11965-126D3	primary_cell	0			context_excluded
+1199	CNhs14190	11966-126D4	primary_cell	0			context_excluded
+1200	CNhs14191	11967-126D5	primary_cell	0			context_excluded
+1201	CNhs14192	11968-126D6	primary_cell	0			context_excluded
+1202	CNhs14193	11969-126D7	primary_cell	0			context_excluded
+1203	CNhs11068	11291-117A4	primary_cell	1	Synoviocyte	CL:0000214|FF:0000187|FF:11291-117A4	eligible
+1204	CNhs11992	11368-117I9	primary_cell	1	Synoviocyte	CL:0000214|FF:0000187|FF:11368-117I9	eligible
+1205	CNhs12050	11440-118H9	primary_cell	1	Synoviocyte	CL:0000214|FF:0000187|FF:11440-118H9	eligible
+1206	CNhs11340	11532-120A2	primary_cell	1	Trabecular Meshwork Cells	CL:0002367|FF:0000188|FF:11532-120A2	eligible
+1207	CNhs12097	11612-122A1	primary_cell	1	Trabecular Meshwork Cells	CL:0002367|FF:0000188|FF:11612-122A1	eligible
+1208	CNhs12124	11693-123A1	primary_cell	1	Trabecular Meshwork Cells	CL:0002367|FF:0000188|FF:11693-123A1	eligible
+1209	CNhs11092	11292-117A5	primary_cell	1	Tracheal Epithelial Cells	CL:0000307|FF:0000189|FF:11292-117A5	eligible
+1210	CNhs11993	11369-118A1	primary_cell	1	Tracheal Epithelial Cells	CL:0000307|FF:0000189|FF:11369-118A1	eligible
+1211	CNhs12051	11441-118I1	primary_cell	1	Tracheal Epithelial Cells	CL:0000307|FF:0000189|FF:11441-118I1	eligible
+1212	CNhs10612	10007-101B4	tissue	0			context_excluded
+1213	CNhs13464	10319-105A4	tissue	1	Urethra	FF:0011181|FF:10319-105A4|UBERON:0000057	eligible
+1214	CNhs11334	11520-119H8	primary_cell	1	Urothelial Cells	CL:0000731|FF:0000191|FF:11520-119H8	eligible
+1215	CNhs12091	11600-120H7	primary_cell	1	Urothelial Cells	CL:0000731|FF:0000191|FF:11600-120H7	eligible
+1216	CNhs12122	11681-122H7	primary_cell	1	Urothelial Cells	CL:0000731|FF:0000191|FF:11681-122H7	eligible
+1217	CNhs10843	11216-116B1	primary_cell	1	Urothelial cells	CL:0000731|FF:0000191|FF:11216-116B1	eligible
+1218	CNhs11675	12179-129A1	primary_cell	0			ambiguous_cell_type
+1219	CNhs11671	12180-129A2	primary_cell	0			ambiguous_cell_type
+1220	CNhs11948	12181-129A3	primary_cell	0			ambiguous_cell_type
+1221	CNhs11075	12176-128I7	primary_cell	0			ambiguous_cell_type
+1222	CNhs11076	12177-128I8	primary_cell	0			ambiguous_cell_type
+1223	CNhs11672	12182-129A4	primary_cell	0			ambiguous_cell_type
+1224	CNhs11673	12183-129A5	primary_cell	0			ambiguous_cell_type
+1225	CNhs11949	12184-129A6	primary_cell	0			ambiguous_cell_type
+1226	CNhs11892	10809-111A8	cell_line	0			outside_scope
+1227	CNhs11728	10597-108E3	cell_line	0			outside_scope
+1228	CNhs11844	10717-109I6	cell_line	0			outside_scope
+1229	CNhs13435	10292-104G4	tissue	1	achilles tendon	FF:0011147|FF:10292-104G4|UBERON:0003701	eligible
+1230	CNhs11251	10455-106G5	cell_line	0			outside_scope
+1231	CNhs11282	10534-107G3	cell_line	0			outside_scope
+1232	CNhs10746	10429-106D6	cell_line	0			outside_scope
+1233	CNhs11253	10464-106H5	cell_line	0			outside_scope
+1234	CNhs13053	10827-111C8	cell_line	0			outside_scope
+1235	CNhs13241	10789-110H6	cell_line	0			outside_scope
+1236	CNhs13054	10828-111C9	cell_line	0			outside_scope
+1237	CNhs13502	10788-110H5	cell_line	0			outside_scope
+1238	CNhs13052	10792-110H9	cell_line	0			outside_scope
+1239	CNhs11864	10765-110E9	cell_line	0			outside_scope
+1240	CNhs13055	10829-111D1	cell_line	0			outside_scope
+1241	CNhs13503	10830-111D2	cell_line	0			outside_scope
+1242	CNhs13504	10831-111D3	cell_line	0			outside_scope
+1243	CNhs13056	10832-111D4	cell_line	0			outside_scope
+1244	CNhs13057	10833-111D5	cell_line	0			outside_scope
+1245	CNhs13050	10764-110E8	cell_line	0			outside_scope
+1246	CNhs13051	10770-110F5	cell_line	0			outside_scope
+1247	CNhs14556	14298-155B5	fractionation_or_perturbation	0			outside_scope
+1248	CNhs10722	10399-106A3	cell_line	0			outside_scope
+1249	CNhs10723	10400-106A4	cell_line	0			outside_scope
+1250	CNhs10724	10405-106A9	cell_line	0			outside_scope
+1251	CNhs13058	10834-111D6	cell_line	0			outside_scope
+1252	CNhs13059	10835-111D7	cell_line	0			outside_scope
+1253	CNhs13060	10836-111D8	cell_line	0			outside_scope
+1254	CNhs13505	10837-111D9	cell_line	0			outside_scope
+1255	CNhs13049	10699-109G6	cell_line	0			outside_scope
+1256	CNhs11888	10802-111A1	cell_line	0			outside_scope
+1257	CNhs11882	10796-110I4	cell_line	0			outside_scope
+1258	CNhs10615	10010-101C1	tissue	1	adipose tissue, adult	FF:0010010|FF:10010-101C1|UBERON:0001013	eligible
+1259	CNhs13972	10184-103D4	tissue	1	adipose	FF:0010010|FF:10184-103D4|UBERON:0001013	eligible
+1260	CNhs13973	10185-103D5	tissue	1	adipose	FF:0010010|FF:10185-103D5|UBERON:0001013	eligible
+1261	CNhs13974	10186-103D6	tissue	1	adipose	FF:0010010|FF:10186-103D6|UBERON:0001013	eligible
+1262	CNhs13975	10187-103D7	tissue	1	adipose	FF:0010010|FF:10187-103D7|UBERON:0001013	eligible
+1263	CNhs11893	10810-111A9	cell_line	0			outside_scope
+1264	CNhs11793	10081-102A9	tissue	1	adrenal gland, adult	FF:0010081|FF:10081-102A9|UBERON:0002369	eligible
+1265	CNhs10738	10421-106C7	cell_line	0			outside_scope
+1266	CNhs11838	10708-109H6	cell_line	0			outside_scope
+1267	CNhs12502	12235-129G3	primary_cell	0			ambiguous_cell_type
+1268	CNhs12503	12236-129G4	primary_cell	0			ambiguous_cell_type
+1269	CNhs12379	12237-129G5	primary_cell	0			ambiguous_cell_type
+1270	CNhs13793	10167-103B5	tissue	1	amygdala - adult	FF:0010151|FF:10167-103B5|UBERON:0001876	eligible
+1271	CNhs12311	10151-102I7	tissue	1	amygdala, adult	FF:0000002|FF:0010151|FF:10151-102I7|UBERON:0001876	eligible
+1272	CNhs14078	10360-105E9	tissue	1	amygdala, newborn	FF:0000004|FF:0000210|FF:10360-105E9|UBERON:0001876	eligible_broad_group
+1273	CNhs10745	10428-106D5	cell_line	0			outside_scope
+1274	CNhs11881	10795-110I3	cell_line	0			outside_scope
+1275	CNhs11889	10805-111A4	cell_line	0			outside_scope
+1276	CNhs11760	10052-101G7	tissue	1	aorta, adult	FF:0010052|FF:10052-101G7|UBERON:0000947	eligible
+1277	CNhs12842	10189-103D9	tissue	1	appendix, adult	FF:0010189|FF:10189-103D9|UBERON:0001154	eligible
+1278	CNhs11725	10589-108D4	cell_line	0			outside_scope
+1279	CNhs12843	10190-103E1	tissue	1	artery, adult	FF:0010190|FF:10190-103E1|UBERON:0001637	eligible
+1280	CNhs10742	10425-106D2	cell_line	0			outside_scope
+1281	CNhs10744	10427-106D4	cell_line	0			outside_scope
+1282	CNhs11932	10702-109G9	cell_line	0			outside_scope
+1283	CNhs10750	10432-106D9	cell_line	0			outside_scope
+1284	CNhs11265	10496-107C1	cell_line	0			outside_scope
+1285	CNhs11845	10718-109I7	cell_line	0			outside_scope
+1286	CNhs10616	10011-101C2	tissue	1	bladder, adult	FF:0010011|FF:10011-101C2|UBERON:0001255	eligible
+1287	CNhs11761	10053-101G8	tissue	1	blood, adult	FF:0010053|FF:10053-101G8|UBERON:0000178	eligible
+1288	CNhs11931	10686-109F2	cell_line	0			outside_scope
+1289	CNhs12845	10192-103E3	tissue	1	bone marrow, adult	FF:0010192|FF:10192-103E3|UBERON:0002371	eligible
+1290	CNhs11796	10084-102B3	tissue	1	brain, adult	FF:0010012|FF:10084-102B3|UBERON:0000955	eligible
+1291	CNhs10617	10012-101C3	tissue	1	brain, adult	FF:0010012|FF:10012-101C3|UBERON:0000955	eligible
+1292	CNhs11797	10085-102B4	tissue	1	brain, fetal	FF:0010085|FF:10085-102B4|UBERON:0000955	eligible
+1293	CNhs11943	10482-107A5	cell_line	0			outside_scope
+1294	CNhs10736	10419-106C5	cell_line	0			outside_scope
+1295	CNhs11792	10080-102A8	tissue	1	breast, adult	FF:0010080|FF:10080-102A8|UBERON:0000310	eligible
+1296	CNhs11862	10760-110E4	cell_line	0			outside_scope
+1297	CNhs11840	10709-109H7	cell_line	0			outside_scope
+1298	CNhs14138	10715-109I4	cell_line	0			outside_scope
+1299	CNhs11841	10710-109H8	cell_line	0			outside_scope
+1300	CNhs11834	10703-109H1	cell_line	0			outside_scope
+1301	CNhs14244	10735-110B6	cell_line	0			outside_scope
+1302	CNhs11846	10719-109I8	cell_line	0			outside_scope
+1303	CNhs11747	10642-109A3	cell_line	0			outside_scope
+1304	CNhs13802	10177-103C6	tissue	1	caudate nucleus - adult	FF:0010164|FF:10177-103C6|UBERON:0001873	eligible
+1305	CNhs12321	10164-103B2	tissue	1	caudate nucleus, adult	FF:0000002|FF:0010164|FF:10164-103B2|UBERON:0001873	eligible
+1306	CNhs14232	10379-105H1	tissue	1	caudate nucleus, adult	FF:0000210|FF:0000998|FF:10379-105H1	eligible_broad_group
+1307	CNhs14071	10354-105E3	tissue	1	caudate nucleus, newborn	FF:0000004|FF:0000210|FF:10354-105E3|UBERON:0001873	eligible_broad_group
+1308	CNhs13799	10173-103C2	tissue	1	cerebellum - adult	FF:0010083|FF:10173-103C2|UBERON:0002037	eligible
+1309	CNhs12323	10166-103B4	tissue	1	cerebellum, adult	FF:0000002|FF:0010083|FF:10166-103B4|UBERON:0002037	eligible
+1310	CNhs11795	10083-102B2	tissue	1	cerebellum, adult	FF:0010083|FF:10083-102B2|UBERON:0002037	eligible
+1311	CNhs14075	10357-105E6	tissue	1	cerebellum, newborn	FF:0000004|FF:0000210|FF:10357-105E6|UBERON:0002037	eligible_broad_group
+1312	CNhs12840	10188-103D8	tissue	1	cerebral meninges, adult	FF:0010188|FF:10188-103D8|UBERON:0001893|UBERON:0002360	eligible
+1313	CNhs13437	10294-104G6	tissue	1	cerebrospinal fluid	FF:0011151|FF:10294-104G6|UBERON:0001359	eligible
+1314	CNhs11288	10552-107I3	cell_line	0			outside_scope
+1315	CNhs11289	10553-107I4	cell_line	0			outside_scope
+1316	CNhs10618	10013-101C4	tissue	1	cervix, adult	FF:0010013|FF:10013-101C4|UBERON:0000002	eligible
+1317	CNhs11283	10536-107G5	cell_line	0			outside_scope
+1318	CNhs11833	10700-109G7	cell_line	0			outside_scope
+1319	CNhs10740	10423-106C9	cell_line	0			outside_scope
+1320	CNhs11875	10785-110H2	cell_line	0			outside_scope
+1321	CNhs11820	10618-108G6	cell_line	0			outside_scope
+1322	CNhs12504	12238-129G6	primary_cell	0			ambiguous_cell_type
+1323	CNhs12506	12239-129G7	primary_cell	0			ambiguous_cell_type
+1324	CNhs12380	12240-129G8	primary_cell	0			ambiguous_cell_type
+1325	CNhs11714	10416-106C2	cell_line	0			outside_scope
+1326	CNhs11886	10801-110I9	cell_line	0			outside_scope
+1327	CNhs11865	10766-110F1	cell_line	0			outside_scope
+1328	CNhs12334	10824-111C5	cell_line	0			outside_scope
+1329	CNhs12335	10825-111C6	cell_line	0			outside_scope
+1330	CNhs12336	10826-111C7	cell_line	0			outside_scope
+1331	CNhs11250	10454-106G4	cell_line	0			outside_scope
+1332	CNhs10727	10409-106B4	cell_line	0			outside_scope
+1333	CNhs11745	10638-108I8	cell_line	0			outside_scope
+1334	CNhs11930	10636-108I6	cell_line	0			outside_scope
+1335	CNhs11280	10513-107D9	cell_line	0			outside_scope
+1336	CNhs10737	10420-106C6	cell_line	0			outside_scope
+1337	CNhs11794	10082-102B1	tissue	1	colon, adult	FF:0010014|FF:10082-102B1|UBERON:0001155	eligible
+1338	CNhs10619	10014-101C5	tissue	1	colon, adult	FF:0010014|FF:10014-101C5|UBERON:0001155	eligible
+1339	CNhs11780	10070-101I7	tissue	1	colon, fetal	FF:0010070|FF:10070-101I7|UBERON:0001155	eligible
+1340	CNhs12518	12130-128D6	primary_cell	1	common myeloid progenitor CMP	CL:0000049|FF:0000041|FF:0000210|FF:12130-128D6	eligible
+1341	CNhs12523	12134-128E1	primary_cell	1	common myeloid progenitor CMP	CL:0000049|FF:0000041|FF:0000210|FF:12134-128E1	eligible
+1342	CNhs11049	10452-106G2	cell_line	0			outside_scope
+1343	CNhs11050	10453-106G3	cell_line	0			outside_scope
+1344	CNhs11045	10449-106F8	cell_line	0			outside_scope
+1345	CNhs10649	10042-101F6	tissue	1	corpus callosum, adult	FF:0010042|FF:10042-101F6|UBERON:0002336	eligible
+1346	CNhs13439	10295-104G7	tissue	1	cruciate ligament	FF:0011152|FF:10295-104G7|UBERON:0006659	eligible
+1347	CNhs11779	10069-101I6	tissue	1	diaphragm, fetal	FF:0010069|FF:10069-101I6|UBERON:0001103	eligible
+1348	CNhs12610	10193-103E4	tissue	1	diencephalon, adult	FF:0010193|FF:10193-103E4|UBERON:0001894	eligible
+1349	CNhs11741	10631-108I1	cell_line	0			outside_scope
+1350	CNhs11100	10438-106E6	cell_line	0			outside_scope
+1351	CNhs11259	10488-107B2	cell_line	0			outside_scope
+1352	CNhs12846	10196-103E7	tissue	1	ductus deferens, adult	FF:0010196|FF:10196-103E7|UBERON:0001000	eligible
+1353	CNhs11781	10071-101I8	tissue	1	duodenum, fetal	FF:0010063|FF:10071-101I8|UBERON:0002114	eligible
+1354	CNhs12997	10071-101I8	tissue	1	duodenum, fetal	FF:0010063|FF:10071-101I8|UBERON:0002114	eligible
+1355	CNhs10648	10041-101F5	tissue	1	dura mater, adult	FF:0010041|FF:10041-101F5|UBERON:0002363	eligible
+1356	CNhs11047	10451-106G1	cell_line	0			outside_scope
+1357	CNhs11046	10450-106F9	cell_line	0			outside_scope
+1358	CNhs11731	10604-108F1	cell_line	0			outside_scope
+1359	CNhs11732	10605-108F2	cell_line	0			outside_scope
+1360	CNhs11733	10606-108F3	cell_line	0			outside_scope
+1361	CNhs11814	10603-108E9	cell_line	0			outside_scope
+1362	CNhs11266	10497-107C2	cell_line	0			outside_scope
+1363	CNhs11249	10448-106F7	cell_line	0			outside_scope
+1364	CNhs11748	10643-109A4	cell_line	0			outside_scope
+1365	CNhs10743	10426-106D3	cell_line	0			outside_scope
+1366	CNhs10748	10431-106D8	cell_line	0			outside_scope
+1367	CNhs12847	10197-103E8	tissue	1	epididymis, adult	FF:0000210|FF:0011289|FF:10197-103E8|UBERON:0001301	eligible
+1368	CNhs11247	10443-106F2	cell_line	0			outside_scope
+1369	CNhs14239	10495-107B9	cell_line	0			outside_scope
+1370	CNhs12325	10815-111B5	cell_line	0			outside_scope
+1371	CNhs12326	10816-111B6	cell_line	0			outside_scope
+1372	CNhs12327	10817-111B7	cell_line	0			outside_scope
+1373	CNhs10620	10015-101C6	tissue	1	esophagus, adult	FF:0010015|FF:10015-101C6|UBERON:0001043	eligible
+1374	CNhs10728	10410-106B5	cell_line	0			outside_scope
+1375	CNhs13444	10272-104E2	tissue	1	eye - muscle inferior rectus	FF:0011153|FF:10272-104E2|UBERON:0006322	eligible
+1376	CNhs13442	10298-104H1	tissue	1	eye - muscle lateral	FF:0011154|FF:10298-104H1|UBERON:0001603	eligible
+1377	CNhs13443	10299-104H2	tissue	1	eye - muscle medial	FF:0011155|FF:10299-104H2|UBERON:0001602	eligible
+1378	CNhs13441	10297-104G9	tissue	1	eye - muscle superior	FF:0011156|FF:10297-104G9|UBERON:0006323	eligible
+1379	CNhs13440	10268-104D7	tissue	1	eye - vitreous humor	FF:0011157|FF:10268-104D7|UBERON:0001797	eligible
+1380	CNhs11762	10054-101G9	tissue	1	eye, fetal	FF:0010054|FF:10054-101G9|UBERON:0000019	eligible
+1381	CNhs11860	10758-110E2	cell_line	0			outside_scope
+1382	CNhs11842	10711-109H9	cell_line	0			outside_scope
+1383	CNhs10647	10040-101F4	tissue	1	frontal lobe, adult	FF:0010040|FF:10040-101F4|UBERON:0001870	eligible
+1384	CNhs11256	10470-106I2	cell_line	0			outside_scope
+1385	CNhs10733	10415-106C1	cell_line	0			outside_scope
+1386	CNhs12848	10198-103E9	tissue	1	gall bladder, adult	FF:0010198|FF:10198-103E9|UBERON:0002110	eligible
+1387	CNhs13914	11937-126A2	primary_cell	1	gamma delta positive T cells	CL:0000798|FF:0200022|FF:11937-126A2	eligible
+1388	CNhs13915	11938-126A3	primary_cell	1	gamma delta positive T cells	CL:0000798|FF:0200022|FF:11938-126A3	eligible
+1389	CNhs11737	10614-108G2	cell_line	0			outside_scope
+1390	CNhs11819	10612-108F9	cell_line	0			outside_scope
+1391	CNhs11286	10549-107H9	cell_line	0			outside_scope
+1392	CNhs14241	10560-108A2	cell_line	0			outside_scope
+1393	CNhs11738	10615-108G3	cell_line	0			outside_scope
+1394	CNhs11274	10487-107B1	cell_line	0			outside_scope
+1395	CNhs10751	10433-106E1	cell_line	0			outside_scope
+1396	CNhs11824	10688-109F4	cell_line	0			outside_scope
+1397	CNhs11185	10444-106F3	cell_line	0			outside_scope
+1398	CNhs11248	10444-106F3	cell_line	0			outside_scope
+1399	CNhs11272	10485-107A8	cell_line	0			outside_scope
+1400	CNhs10731	10413-106B8	cell_line	0			outside_scope
+1401	CNhs13801	10175-103C4	tissue	1	globus pallidus - adult	FF:0010161|FF:10175-103C4|UBERON:0001875	eligible
+1402	CNhs12319	10161-103A8	tissue	1	globus pallidus, adult	FF:0000002|FF:0010161|FF:10161-103A8|UBERON:0001875	eligible
+1403	CNhs14549	10367-105F7	tissue	1	globus pallidus, adult	FF:0010161|FF:10367-105F7|UBERON:0001875	eligible
+1404	CNhs14082	10364-105F4	tissue	1	globus pallidus, newborn	FF:0000004|FF:0000210|FF:10364-105F4|UBERON:0001875	eligible_broad_group
+1405	CNhs12519	12131-128D7	primary_cell	1	granulocyte macrophage progenitor	CL:0000557|FF:0000070|FF:0000210|FF:12131-128D7	eligible
+1406	CNhs12524	12135-128E2	primary_cell	1	granulocyte macrophage progenitor	CL:0000557|FF:0000070|FF:0000210|FF:12135-128E2	eligible
+1407	CNhs12528	12139-128E6	primary_cell	1	granulocyte macrophage progenitor	CL:0000557|FF:0000070|FF:0000210|FF:12139-128E6	eligible
+1408	CNhs11740	10624-108H3	cell_line	0			outside_scope
+1409	CNhs14217	14383-156B9	time_course	0			outside_scope
+1410	CNhs14218	14384-156C1	time_course	0			outside_scope
+1411	CNhs14219	14385-156C2	time_course	0			outside_scope
+1412	CNhs14214	14380-156B6	time_course	0			outside_scope
+1413	CNhs14215	14381-156B7	time_course	0			outside_scope
+1414	CNhs14216	14382-156B8	time_course	0			outside_scope
+1415	CNhs11843	10712-109I1	cell_line	0			outside_scope
+1416	CNhs12855	10205-103F7	tissue	1	heart - mitral valve, adult	FF:0010205|FF:10205-103F7|UBERON:0002135	eligible
+1417	CNhs12856	10206-103F8	tissue	1	heart - pulmonic valve, adult	FF:0010206|FF:10206-103F8|UBERON:0002146	eligible
+1418	CNhs12857	10207-103F9	tissue	1	heart - tricuspid valve, adult	FF:0010207|FF:10207-103F9|UBERON:0002134	eligible
+1419	CNhs11757	10050-101G5	tissue	0			context_excluded
+1420	CNhs11758	10051-101G6	tissue	0			context_excluded
+1421	CNhs10621	10016-101C7	tissue	1	heart, adult	FF:0010016|FF:10016-101C7|UBERON:0000948	eligible
+1422	CNhs10653	10046-101G1	tissue	1	heart, fetal	FF:0010046|FF:10046-101G1|UBERON:0000948	eligible
+1423	CNhs11868	10778-110G4	cell_line	0			outside_scope
+1424	CNhs11742	10633-108I3	cell_line	0			outside_scope
+1425	CNhs12328	10818-111B8	cell_line	0			outside_scope
+1426	CNhs12329	10819-111B9	cell_line	0			outside_scope
+1427	CNhs12330	10820-111C1	cell_line	0			outside_scope
+1428	CNhs11271	10484-107A7	cell_line	0			outside_scope
+1429	CNhs11891	10808-111A7	cell_line	0			outside_scope
+1430	CNhs13795	10169-103B7	tissue	0			multiple_groups
+1431	CNhs12312	10153-102I9	tissue	0			multiple_groups
+1432	CNhs14227	10374-105G5	tissue	0			multiple_groups
+1433	CNhs14081	10363-105F3	tissue	1	hippocampus, newborn	FF:0000004|FF:0000210|FF:10363-105F3|UBERON:0001954	eligible_broad_group
+1434	CNhs14045	13421-144D1	time_course	0			outside_scope
+1435	CNhs13822	13425-144D5	time_course	0			outside_scope
+1436	CNhs14049	13429-144D9	time_course	0			outside_scope
+1437	CNhs14046	13422-144D2	time_course	0			outside_scope
+1438	CNhs13823	13426-144D6	time_course	0			outside_scope
+1439	CNhs14050	13430-144E1	time_course	0			outside_scope
+1440	CNhs14047	13423-144D3	time_course	0			outside_scope
+1441	CNhs13824	13427-144D7	time_course	0			outside_scope
+1442	CNhs14051	13431-144E2	time_course	0			outside_scope
+1443	CNhs13916	13424-144D4	time_course	0			outside_scope
+1444	CNhs13825	13428-144D8	time_course	0			outside_scope
+1445	CNhs13917	13432-144E3	time_course	0			outside_scope
+1446	CNhs13826	13433-144E4	time_course	0			outside_scope
+1447	CNhs13839	13437-144E8	time_course	0			outside_scope
+1448	CNhs14052	13441-144F3	time_course	0			outside_scope
+1449	CNhs13827	13434-144E5	time_course	0			outside_scope
+1450	CNhs13840	13438-144E9	time_course	0			outside_scope
+1451	CNhs14053	13442-144F4	time_course	0			outside_scope
+1452	CNhs13828	13435-144E6	time_course	0			outside_scope
+1453	CNhs13841	13439-144F1	time_course	0			outside_scope
+1454	CNhs14054	13443-144F5	time_course	0			outside_scope
+1455	CNhs13829	13436-144E7	time_course	0			outside_scope
+1456	CNhs13842	13440-144F2	time_course	0			outside_scope
+1457	CNhs14055	13444-144F6	time_course	0			outside_scope
+1458	CNhs13830	13445-144F7	time_course	0			outside_scope
+1459	CNhs13843	13449-144G2	time_course	0			outside_scope
+1460	CNhs14056	13453-144G6	time_course	0			outside_scope
+1461	CNhs13831	13446-144F8	time_course	0			outside_scope
+1462	CNhs13844	13450-144G3	time_course	0			outside_scope
+1463	CNhs14057	13454-144G7	time_course	0			outside_scope
+1464	CNhs13832	13447-144F9	time_course	0			outside_scope
+1465	CNhs13845	13451-144G4	time_course	0			outside_scope
+1466	CNhs14058	13455-144G8	time_course	0			outside_scope
+1467	CNhs13833	13448-144G1	time_course	0			outside_scope
+1468	CNhs13846	13452-144G5	time_course	0			outside_scope
+1469	CNhs14059	13456-144G9	time_course	0			outside_scope
+1470	CNhs13835	13457-144H1	time_course	0			outside_scope
+1471	CNhs14060	13461-144H5	time_course	0			outside_scope
+1472	CNhs14063	13465-144H9	time_course	0			outside_scope
+1473	CNhs13836	13458-144H2	time_course	0			outside_scope
+1474	CNhs14061	13462-144H6	time_course	0			outside_scope
+1475	CNhs14064	13466-144I1	time_course	0			outside_scope
+1476	CNhs13837	13459-144H3	time_course	0			outside_scope
+1477	CNhs14062	13463-144H7	time_course	0			outside_scope
+1478	CNhs14065	13467-144I2	time_course	0			outside_scope
+1479	CNhs13838	13460-144H4	time_course	0			outside_scope
+1480	CNhs13922	13464-144H8	time_course	0			outside_scope
+1481	CNhs14066	13468-144I3	time_course	0			outside_scope
+1482	CNhs13537	11904-125F5	primary_cell	1	immature langerhans cells	CL:0001016|FF:0011135|FF:11904-125F5	eligible
+1483	CNhs13480	11905-125F6	primary_cell	1	immature langerhans cells	CL:0001016|FF:0011135|FF:11905-125F6	eligible
+1484	CNhs10646	10039-101F3	tissue	1	insula, adult	FF:0010039|FF:10039-101F3|UBERON:0002022	eligible
+1485	CNhs11880	10791-110H8	cell_line	0			outside_scope
+1486	CNhs10622	10017-101C8	tissue	1	kidney, adult	FF:0010017|FF:10017-101C8|UBERON:0002113	eligible
+1487	CNhs10652	10045-101F9	tissue	1	kidney, fetal	FF:0010045|FF:10045-101F9|UBERON:0002113	eligible
+1488	CNhs11277	10509-107D5	cell_line	0			outside_scope
+1489	CNhs12806	10839-111E2	cell_line	0			outside_scope
+1490	CNhs11825	10692-109F8	cell_line	0			outside_scope
+1491	CNhs11790	10079-102A7	tissue	1	left atrium, adult	FF:0010079|FF:10079-102A7|UBERON:0002079	eligible
+1492	CNhs11789	10078-102A6	tissue	1	left ventricle, adult	FF:0010078|FF:10078-102A6|UBERON:0002084	eligible
+1493	CNhs11848	10721-110A1	cell_line	0			outside_scope
+1494	CNhs11722	10569-108B2	cell_line	0			outside_scope
+1495	CNhs11723	10570-108B3	cell_line	0			outside_scope
+1496	CNhs11724	10571-108B4	cell_line	0			outside_scope
+1497	CNhs12192	10722-110A2	cell_line	0			outside_scope
+1498	CNhs11750	10647-109A8	cell_line	0			outside_scope
+1499	CNhs11859	10752-110D5	cell_line	0			outside_scope
+1500	CNhs11870	10782-110G8	cell_line	0			outside_scope
+1501	CNhs11851	10726-110A6	cell_line	0			outside_scope
+1502	CNhs10624	10018-101C9	tissue	1	liver, adult	FF:0010018|FF:10018-101C9|UBERON:0002107	eligible
+1503	CNhs11798	10086-102B5	tissue	1	liver, fetal	FF:0010086|FF:10086-102B5|UBERON:0002107	eligible
+1504	CNhs13808	10182-103D2	tissue	1	locus coeruleus - adult	FF:0011487|FF:10182-103D2|UBERON:0002148	eligible
+1505	CNhs12322	10165-103B3	tissue	1	locus coeruleus, adult	FF:0000002|FF:0011487|FF:10165-103B3|UBERON:0002148	eligible
+1506	CNhs14550	10375-105G6	tissue	1	locus coeruleus, adult	FF:0011487|FF:10375-105G6|UBERON:0002148	eligible
+1507	CNhs14080	10362-105F2	tissue	1	locus coeruleus, newborn	FF:0000004|FF:0000210|FF:10362-105F2|UBERON:0002148	eligible_broad_group
+1508	CNhs11275	10499-107C4	cell_line	0			outside_scope
+1509	CNhs10726	10408-106B3	cell_line	0			outside_scope
+1510	CNhs14245	10742-110C4	cell_line	0			outside_scope
+1511	CNhs10625	10019-101D1	tissue	1	lung, adult	FF:0010019|FF:10019-101D1|UBERON:0002048	eligible
+1512	CNhs11680	10068-101I5	tissue	1	lung, fetal	FF:0010068|FF:10068-101I5|UBERON:0002048	eligible
+1513	CNhs11786	10075-102A3	tissue	1	lung, right lower lobe, adult	FF:0010019|FF:10075-102A3|UBERON:0002048|UBERON:0002171	eligible
+1514	CNhs11788	10077-102A5	tissue	1	lymph node, adult	FF:0010077|FF:10077-102A5|UBERON:0000029	eligible
+1515	CNhs11852	10727-110A7	cell_line	0			outside_scope
+1516	CNhs11935	10775-110G1	cell_line	0			outside_scope
+1517	CNhs10730	10412-106B7	cell_line	0			outside_scope
+1518	CNhs12558	12231-129F8	primary_cell	1	mature adipocyte	CL:0000136|FF:0000266|FF:12231-129F8	eligible
+1519	CNhs12559	12232-129F9	primary_cell	1	mature adipocyte	CL:0000136|FF:0000266|FF:12232-129F9	eligible
+1520	CNhs12560	12233-129G1	primary_cell	1	mature adipocyte	CL:0000136|FF:0000266|FF:12233-129G1	eligible
+1521	CNhs12562	12234-129G2	primary_cell	1	mature adipocyte	CL:0000136|FF:0000266|FF:12234-129G2	eligible
+1522	CNhs10732	10414-106B9	cell_line	0			outside_scope
+1523	CNhs13796	10170-103B8	tissue	1	medial frontal gyrus - adult	FF:0000004|FF:0000210|FF:10170-103B8|UBERON:0002702|UBERON:0007023	eligible_broad_group
+1524	CNhs12310	10150-102I6	tissue	1	medial frontal gyrus, adult	FF:0000002|FF:10150-102I6|UBERON:0002702	eligible_broad_group
+1525	CNhs14221	10368-105F8	tissue	1	medial frontal gyrus, adult	FF:0010040|FF:10368-105F8|UBERON:0001870|UBERON:0002702	eligible
+1526	CNhs14069	10352-105E1	tissue	1	medial frontal gyrus, newborn	FF:0000004|FF:0000210|FF:10352-105E1|UBERON:0002702	eligible_broad_group
+1527	CNhs13809	10183-103D3	tissue	1	medial temporal gyrus - adult	FF:0010150|FF:10183-103D3|UBERON:0002771	eligible
+1528	CNhs12316	10156-103A3	tissue	1	medial temporal gyrus, adult	FF:0010156|FF:10156-103A3|UBERON:0002771	eligible
+1529	CNhs14229	10376-105G7	tissue	1	medial temporal gyrus, adult	FF:0010150|FF:10376-105G7|UBERON:0002771	eligible
+1530	CNhs14552	10376-105G7	tissue	1	medial temporal gyrus, adult	FF:0010150|FF:10376-105G7|UBERON:0002771	eligible
+1531	CNhs14070	10353-105E2	tissue	1	medial temporal gyrus, newborn	FF:0000004|FF:0000210|FF:10353-105E2|UBERON:0002771	eligible_broad_group
+1532	CNhs13800	10174-103C3	tissue	1	medulla oblongata - adult	FF:0010038|FF:10174-103C3|UBERON:0001896	eligible
+1533	CNhs12315	10155-103A2	tissue	1	medulla oblongata, adult	FF:0000002|FF:0010038|FF:10155-103A2|UBERON:0001896	eligible
+1534	CNhs10645	10038-101F2	tissue	1	medulla oblongata, adult	FF:0010038|FF:10038-101F2|UBERON:0001896	eligible
+1535	CNhs14079	10361-105F1	tissue	1	medulla oblongata, newborn	FF:0000004|FF:0000210|FF:10361-105F1|UBERON:0001896	eligible_broad_group
+1536	CNhs12805	10838-111E1	cell_line	0			outside_scope
+1537	CNhs11861	10759-110E3	cell_line	0			outside_scope
+1538	CNhs11281	10514-107E1	cell_line	0			outside_scope
+1539	CNhs11254	10465-106H6	cell_line	0			outside_scope
+1540	CNhs11945	10691-109F7	cell_line	0			outside_scope
+1541	CNhs12838	10843-111E6	cell_line	0			outside_scope
+1542	CNhs12839	10844-111E7	cell_line	0			outside_scope
+1543	CNhs12363	11747-123G1	primary_cell	1	mesenchymal precursor cell - adipose	CL:0002570|FF:0000096|FF:11747-123G1	eligible
+1544	CNhs12364	11748-123G2	primary_cell	1	mesenchymal precursor cell - adipose	CL:0002570|FF:0000096|FF:11748-123G2	eligible
+1545	CNhs12365	11749-123G3	primary_cell	1	mesenchymal precursor cell - adipose	CL:0002570|FF:0000096|FF:11749-123G3	eligible
+1546	CNhs12366	11750-123G4	primary_cell	1	mesenchymal precursor cell - bone marrow	CL:0002540|FF:0000269|FF:11750-123G4	eligible
+1547	CNhs12367	11751-123G5	primary_cell	1	mesenchymal precursor cell - bone marrow	CL:0002540|FF:0000269|FF:11751-123G5	eligible
+1548	CNhs13098	11840-124H4	primary_cell	1	mesenchymal precursor cell - bone marrow	CL:0002540|FF:0000269|FF:11840-124H4	eligible
+1549	CNhs12368	11752-123G6	primary_cell	1	mesenchymal precursor cell - cardiac	CL:0000569|FF:0000271|FF:11752-123G6	eligible
+1550	CNhs12369	11753-123G7	primary_cell	1	mesenchymal precursor cell - cardiac	CL:0000569|FF:0000271|FF:11753-123G7	eligible
+1551	CNhs12370	11754-123G8	primary_cell	1	mesenchymal precursor cell - cardiac	CL:0000569|FF:0000271|FF:11754-123G8	eligible
+1552	CNhs12371	11755-123G9	primary_cell	1	mesenchymal precursor cell - cardiac	CL:0000569|FF:0000271|FF:11755-123G9	eligible
+1553	CNhs12372	11756-123H1	primary_cell	0			context_excluded
+1554	CNhs13092	11833-124G6	primary_cell	0			context_excluded
+1555	CNhs12376	11760-123H5	primary_cell	0			context_excluded
+1556	CNhs13094	11836-124G9	primary_cell	0			context_excluded
+1557	CNhs12374	11758-123H3	primary_cell	0			context_excluded
+1558	CNhs13093	11835-124G8	primary_cell	0			context_excluded
+1559	CNhs12378	11762-123H7	primary_cell	0			context_excluded
+1560	CNhs13097	11838-124H2	primary_cell	0			context_excluded
+1561	CNhs12373	11757-123H2	primary_cell	0			context_excluded
+1562	CNhs12375	11759-123H4	primary_cell	0			context_excluded
+1563	CNhs12377	11761-123H6	primary_cell	0			context_excluded
+1564	CNhs13507	11842-124H6	primary_cell	0			context_excluded
+1565	CNhs13096	11837-124H1	primary_cell	0			context_excluded
+1566	CNhs11718	10568-108B1	cell_line	0			outside_scope
+1567	CNhs13337	13229-141I7	time_course	0			outside_scope
+1568	CNhs13420	13230-141I8	time_course	0			outside_scope
+1569	CNhs13421	13231-141I9	time_course	0			outside_scope
+1570	CNhs13422	13232-142A1	time_course	0			outside_scope
+1571	CNhs13423	13233-142A2	time_course	0			outside_scope
+1572	CNhs13424	13234-142A3	time_course	0			outside_scope
+1573	CNhs13425	13235-142A4	time_course	0			outside_scope
+1574	CNhs13426	13236-142A5	time_course	0			outside_scope
+1575	CNhs13427	13237-142A6	time_course	0			outside_scope
+1576	CNhs13428	13238-142A7	time_course	0			outside_scope
+1577	CNhs13429	13239-142A8	time_course	0			outside_scope
+1578	CNhs13430	13240-142A9	time_course	0			outside_scope
+1579	CNhs13431	13241-142B1	time_course	0			outside_scope
+1580	CNhs13432	13242-142B2	time_course	0			outside_scope
+1581	CNhs13433	13243-142B3	time_course	0			outside_scope
+1582	CNhs13434	13244-142B4	time_course	0			outside_scope
+1583	CNhs13598	13245-142B5	time_course	0			outside_scope
+1584	CNhs13599	13246-142B6	time_course	0			outside_scope
+1585	CNhs13600	13247-142B7	time_course	0			outside_scope
+1586	CNhs13601	13248-142B8	time_course	0			outside_scope
+1587	CNhs13602	13249-142B9	time_course	0			outside_scope
+1588	CNhs13603	13250-142C1	time_course	0			outside_scope
+1589	CNhs13604	13251-142C2	time_course	0			outside_scope
+1590	CNhs13605	13252-142C3	time_course	0			outside_scope
+1591	CNhs13606	13253-142C4	time_course	0			outside_scope
+1592	CNhs13607	13254-142C5	time_course	0			outside_scope
+1593	CNhs13608	13255-142C6	time_course	0			outside_scope
+1594	CNhs13609	13256-142C7	time_course	0			outside_scope
+1595	CNhs13610	13257-142C8	time_course	0			outside_scope
+1596	CNhs13611	13258-142C9	time_course	0			outside_scope
+1597	CNhs13612	13259-142D1	time_course	0			outside_scope
+1598	CNhs13613	13260-142D2	time_course	0			outside_scope
+1599	CNhs13614	13261-142D3	time_course	0			outside_scope
+1600	CNhs13615	13262-142D4	time_course	0			outside_scope
+1601	CNhs13616	13263-142D5	time_course	0			outside_scope
+1602	CNhs13617	13264-142D6	time_course	0			outside_scope
+1603	CNhs13619	13265-142D7	time_course	0			outside_scope
+1604	CNhs13620	13266-142D8	time_course	0			outside_scope
+1605	CNhs13621	13267-142D9	time_course	0			outside_scope
+1606	CNhs13622	13268-142E1	time_course	0			outside_scope
+1607	CNhs13623	13269-142E2	time_course	0			outside_scope
+1608	CNhs13624	13270-142E3	time_course	0			outside_scope
+1609	CNhs13625	13271-142E4	time_course	0			outside_scope
+1610	CNhs13626	13272-142E5	time_course	0			outside_scope
+1611	CNhs13627	13273-142E6	time_course	0			outside_scope
+1612	CNhs13628	13274-142E7	time_course	0			outside_scope
+1613	CNhs13629	13275-142E8	time_course	0			outside_scope
+1614	CNhs13630	13276-142E9	time_course	0			outside_scope
+1615	CNhs13338	13277-142F1	time_course	0			outside_scope
+1616	CNhs13631	13278-142F2	time_course	0			outside_scope
+1617	CNhs13632	13279-142F3	time_course	0			outside_scope
+1618	CNhs13692	13280-142F4	time_course	0			outside_scope
+1619	CNhs13633	13281-142F5	time_course	0			outside_scope
+1620	CNhs13634	13282-142F6	time_course	0			outside_scope
+1621	CNhs12191	10696-109G3	cell_line	0			outside_scope
+1622	CNhs11263	10493-107B7	cell_line	0			outside_scope
+1623	CNhs11264	10494-107B8	cell_line	0			outside_scope
+1624	CNhs13065	10849-111F3	cell_line	0			outside_scope
+1625	CNhs14376	10849-111F3	cell_line	0			outside_scope
+1626	CNhs13066	10850-111F4	cell_line	0			outside_scope
+1627	CNhs13067	10851-111F5	cell_line	0			outside_scope
+1628	CNhs13068	10852-111F6	cell_line	0			outside_scope
+1629	CNhs13069	10853-111F7	cell_line	0			outside_scope
+1630	CNhs13070	10854-111F8	cell_line	0			outside_scope
+1631	CNhs13072	10855-111F9	cell_line	0			outside_scope
+1632	CNhs13073	10856-111G1	cell_line	0			outside_scope
+1633	CNhs13063	10847-111F1	cell_line	0			outside_scope
+1634	CNhs13062	10846-111E9	cell_line	0			outside_scope
+1635	CNhs13064	10848-111F2	cell_line	0			outside_scope
+1636	CNhs13061	10845-111E8	cell_line	0			outside_scope
+1637	CNhs13074	10857-111G2	cell_line	0			outside_scope
+1638	CNhs13075	10858-111G3	cell_line	0			outside_scope
+1639	CNhs13535	11901-125F2	primary_cell	1	migratory langerhans cells	CL:0000453|FF:0011136|FF:11901-125F2	eligible
+1640	CNhs13536	11902-125F3	primary_cell	1	migratory langerhans cells	CL:0000453|FF:0011136|FF:11902-125F3	eligible
+1641	CNhs13547	11903-125F4	primary_cell	1	migratory langerhans cells	CL:0000453|FF:0011136|FF:11903-125F4	eligible
+1642	CNhs11944	10689-109F5	cell_line	0			outside_scope
+1643	CNhs11752	10648-109A9	cell_line	0			outside_scope
+1644	CNhs11873	10784-110H1	cell_line	0			outside_scope
+1645	CNhs11858	10744-110C6	cell_line	0			outside_scope
+1646	CNhs11934	10772-110F7	cell_line	0			outside_scope
+1647	CNhs11258	10474-106I6	cell_line	0			outside_scope
+1648	CNhs11729	10600-108E6	cell_line	0			outside_scope
+1649	CNhs11821	10684-109E9	cell_line	0			outside_scope
+1650	CNhs12589	12226-129F3	primary_cell	1	nasal epithelial cells	CL:0002167|FF:0104976|FF:12226-129F3	eligible
+1651	CNhs12554	12226-129F3	primary_cell	1	nasal epithelial cells	CL:0002167|FF:0104976|FF:12226-129F3	eligible
+1652	CNhs12574	12227-129F4	primary_cell	1	nasal epithelial cells	CL:0002167|FF:0104976|FF:12227-129F4	eligible
+1653	CNhs11276	10508-107D4	cell_line	0			outside_scope
+1654	CNhs11284	10539-107G8	cell_line	0			outside_scope
+1655	CNhs11818	10607-108F4	cell_line	0			outside_scope
+1656	CNhs11811	10555-107I6	cell_line	0			outside_scope
+1657	CNhs11744	10637-108I7	cell_line	0			outside_scope
+1658	CNhs11753	10663-109C6	cell_line	0			outside_scope
+1659	CNhs11866	10774-110F9	cell_line	0			outside_scope
+1660	CNhs11853	10728-110A8	cell_line	0			outside_scope
+1661	CNhs11854	10729-110A9	cell_line	0			outside_scope
+1662	CNhs12522	12133-128D9	primary_cell	1	neutrophil PMN	CL:0000775|FF:0000122|FF:12133-128D9	eligible
+1663	CNhs12526	12137-128E4	primary_cell	1	neutrophil PMN	CL:0000775|FF:0000122|FF:12137-128E4	eligible
+1664	CNhs12530	12141-128E8	primary_cell	1	neutrophil PMN	CL:0000775|FF:0000122|FF:12141-128E8	eligible
+1665	CNhs10747	10430-106D7	cell_line	0			outside_scope
+1666	CNhs12193	10730-110B1	cell_line	0			outside_scope
+1667	CNhs11894	10813-111B3	cell_line	0			outside_scope
+1668	CNhs11950	10812-111B2	cell_line	0			outside_scope
+1669	CNhs10644	10037-101F1	tissue	1	nucleus accumbens, adult	FF:0010037|FF:10037-101F1|UBERON:0001882	eligible
+1670	CNhs13798	10172-103C1	tissue	1	occipital cortex - adult	FF:0010076|FF:10172-103C1|UBERON:0002021	eligible
+1671	CNhs12320	10163-103B1	tissue	1	occipital cortex, adult	FF:0000002|FF:0010076|FF:10163-103B1|UBERON:0002021	eligible
+1672	CNhs14073	10355-105E4	tissue	1	occipital cortex, newborn	FF:0000004|FF:0000210|FF:10355-105E4|UBERON:0002021	eligible_broad_group
+1673	CNhs11787	10076-102A4	tissue	1	occipital lobe, adult	FF:0010076|FF:10076-102A4|UBERON:0002021	eligible
+1674	CNhs11784	10073-102A1	tissue	1	occipital lobe, fetal	FF:0010073|FF:10073-102A1|UBERON:0002021	eligible
+1675	CNhs10643	10036-101E9	tissue	1	occipital pole, adult	FF:0010036|FF:10036-101E9|UBERON:0002902	eligible
+1676	CNhs12611	10195-103E6	tissue	1	olfactory region, adult	FF:0010195|FF:10195-103E6|UBERON:0003112	eligible
+1677	CNhs13449	10277-104E7	tissue	1	optic nerve	FF:0011166|FF:10277-104E7|UBERON:0000941	eligible
+1678	CNhs10752	10434-106E2	cell_line	0			outside_scope
+1679	CNhs11287	10550-107I1	cell_line	0			outside_scope
+1680	CNhs11717	10545-107H5	cell_line	0			outside_scope
+1681	CNhs11810	10544-107H4	cell_line	0			outside_scope
+1682	CNhs11835	10704-109H2	cell_line	0			outside_scope
+1683	CNhs11279	10510-107D6	cell_line	0			outside_scope
+1684	CNhs11290	10558-107I9	cell_line	0			outside_scope
+1685	CNhs10626	10020-101D2	tissue	1	ovary, adult	FF:0010020|FF:10020-101D2|UBERON:0000992	eligible
+1686	CNhs11856	10732-110B3	cell_line	0			outside_scope
+1687	CNhs11756	10049-101G4	tissue	1	pancreas, adult	FF:0010049|FF:10049-101G4|UBERON:0001264	eligible
+1688	CNhs11832	10698-109G5	cell_line	0			outside_scope
+1689	CNhs11716	10437-106E5	cell_line	0			outside_scope
+1690	CNhs10734	10417-106C3	cell_line	0			outside_scope
+1691	CNhs10642	10035-101E8	tissue	1	paracentral gyrus, adult	FF:0010035|FF:10035-101E8|UBERON:0007190	eligible
+1692	CNhs14226	10373-105G4	tissue	1	parietal cortex, adult	FF:0010034|FF:10373-105G4|UBERON:0001872	eligible
+1693	CNhs13797	10171-103B9	tissue	1	parietal lobe - adult	FF:0010034|FF:10171-103B9|UBERON:0001872	eligible
+1694	CNhs12317	10157-103A4	tissue	1	parietal lobe, adult	FF:0000002|FF:0010034|FF:10157-103A4|UBERON:0001872	eligible
+1695	CNhs10641	10034-101E7	tissue	1	parietal lobe, adult	FF:0010034|FF:10034-101E7|UBERON:0001872	eligible
+1696	CNhs11782	10072-101I9	tissue	1	parietal lobe, fetal	FF:0010072|FF:10072-101I9|UBERON:0001872	eligible
+1697	CNhs14074	10356-105E5	tissue	1	parietal lobe, newborn	FF:0000004|FF:0000210|FF:10356-105E5|UBERON:0001872	eligible_broad_group
+1698	CNhs12849	10199-103F1	tissue	1	parotid gland, adult	FF:0010199|FF:10199-103F1|UBERON:0001831	eligible
+1699	CNhs12850	10200-103F2	tissue	1	penis, adult	FF:0010200|FF:10200-103F2|UBERON:0000989	eligible
+1700	CNhs11830	10697-109G4	cell_line	0			outside_scope
+1701	CNhs11849	10723-110A3	cell_line	0			outside_scope
+1702	CNhs13804	10179-103C8	tissue	1	pineal gland - adult	FF:0010160|FF:10179-103C8|UBERON:0001905	eligible
+1703	CNhs12228	10160-103A7	tissue	1	pineal gland, adult	FF:0000002|FF:0010160|FF:10160-103A7|UBERON:0001905	eligible
+1704	CNhs14230	10377-105G8	tissue	1	pineal gland, adult	FF:0010160|FF:10377-105G8|UBERON:0001905	eligible
+1705	CNhs13805	10180-103C9	tissue	1	pituitary gland - adult	FF:0010162|FF:10180-103C9|UBERON:0000007	eligible
+1706	CNhs12229	10162-103A9	tissue	1	pituitary gland, adult	FF:0000002|FF:0010162|FF:10162-103A9|UBERON:0000007	eligible
+1707	CNhs14231	10378-105G9	tissue	1	pituitary gland, adult	FF:0010162|FF:10378-105G9|UBERON:0000007	eligible
+1708	CNhs10627	10021-101D3	tissue	1	placenta, adult	FF:0010021|FF:10021-101D3|UBERON:0001987	eligible
+1709	CNhs12807	10840-111E3	cell_line	0			outside_scope
+1710	CNhs11933	10706-109H4	cell_line	0			outside_scope
+1711	CNhs10640	10033-101E6	tissue	1	pons, adult	FF:0010033|FF:10033-101E6|UBERON:0000988	eligible
+1712	CNhs10638	10032-101E5	tissue	1	postcentral gyrus, adult	FF:0010032|FF:10032-101E5|UBERON:0002581	eligible
+1713	CNhs12520	12132-128D8	primary_cell	1	promyelocytes/myelocytes PMC	CL:0000836|CL:0002193|FF:0000144|FF:12132-128D8	eligible
+1714	CNhs12525	12136-128E3	primary_cell	1	promyelocytes/myelocytes PMC	CL:0000836|CL:0002193|FF:0000144|FF:12136-128E3	eligible
+1715	CNhs12529	12140-128E7	primary_cell	1	promyelocytes/myelocytes PMC	CL:0000836|CL:0002193|FF:0000144|FF:12140-128E7	eligible
+1716	CNhs11260	10490-107B4	cell_line	0			outside_scope
+1717	CNhs11243	10439-106E7	cell_line	0			outside_scope
+1718	CNhs10628	10022-101D4	tissue	1	prostate, adult	FF:0010022|FF:10022-101D4|UBERON:0002367	eligible
+1719	CNhs12324	10176-103C5	tissue	1	putamen, adult	FF:0010087|FF:10176-103C5|UBERON:0001874	eligible
+1720	CNhs13912	10152-102I8	tissue	1	putamen, adult	FF:0010087|FF:10152-102I8|UBERON:0001874	eligible
+1721	CNhs14225	10372-105G3	tissue	1	putamen, adult	FF:0010087|FF:10372-105G3|UBERON:0001874	eligible
+1722	CNhs14618	10372-105G3	tissue	1	putamen, adult	FF:0010087|FF:10372-105G3|UBERON:0001874	eligible
+1723	CNhs14083	10365-105F5	tissue	1	putamen, newborn	FF:0000004|FF:0000210|FF:10365-105F5|UBERON:0001874	eligible_broad_group
+1724	CNhs11255	10469-106I1	cell_line	0			outside_scope
+1725	CNhs11777	10067-101I4	tissue	1	rectum, fetal	FF:0010067|FF:10067-101I4|UBERON:0001052	eligible
+1726	CNhs10729	10411-106B6	cell_line	0			outside_scope
+1727	CNhs11257	10471-106I3	cell_line	0			outside_scope
+1728	CNhs10636	10030-101E3	tissue	1	retina, adult	FF:0010030|FF:10030-101E3|UBERON:0000966	eligible
+1729	CNhs11267	10475-106I7	cell_line	0			outside_scope
+1730	CNhs11877	10787-110H4	cell_line	0			outside_scope
+1731	CNhs11269	10477-106I9	cell_line	0			outside_scope
+1732	CNhs11829	10695-109G2	cell_line	0			outside_scope
+1733	CNhs12810	11771-123I7	primary_cell	1	salivary acinar cells	CL:0002623|FF:0000278|FF:11771-123I7	eligible
+1734	CNhs12811	11772-123I8	primary_cell	1	salivary acinar cells	CL:0002623|FF:0000278|FF:11772-123I8	eligible
+1735	CNhs12812	11773-123I9	primary_cell	1	salivary acinar cells	CL:0002623|FF:0000278|FF:11773-123I9	eligible
+1736	CNhs11677	10093-102C3	tissue	1	salivary gland, adult	FF:0010093|FF:10093-102C3|UBERON:0001044	eligible
+1737	CNhs11183	10442-106F1	cell_line	0			outside_scope
+1738	CNhs11245	10442-106F1	cell_line	0			outside_scope
+1739	CNhs12851	10201-103F3	tissue	1	seminal vesicle, adult	FF:0010201|FF:10201-103F3|UBERON:0000998	eligible
+1740	CNhs11746	10639-108I9	cell_line	0			outside_scope
+1741	CNhs13508	11843-124H7	cell_line	0			outside_scope
+1742	CNhs13099	11841-124H5	cell_line	0			outside_scope
+1743	CNhs11827	10693-109F9	cell_line	0			outside_scope
+1744	CNhs10753	10436-106E4	cell_line	0			outside_scope
+1745	CNhs11270	10483-107A6	cell_line	0			outside_scope
+1746	CNhs13454	10282-104F3	tissue	1	skeletal muscle - soleus muscle	FF:0011173|FF:10282-104F3|UBERON:0001389	eligible
+1747	CNhs10629	10023-101D5	tissue	1	skeletal muscle, adult	FF:0010023|FF:10023-101D5|UBERON:0001134	eligible
+1748	CNhs11776	10066-101I3	tissue	1	skeletal muscle, fetal	FF:0010066|FF:10066-101I3|UBERON:0001134	eligible
+1749	CNhs11785	10074-102A2	tissue	1	skin, adult	FF:0010074|FF:10074-102A2|UBERON:0000014	eligible
+1750	CNhs11774	10065-101I2	tissue	1	skin, fetal	FF:0010065|FF:10065-101I2|UBERON:0000014	eligible
+1751	CNhs11885	10800-110I8	cell_line	0			outside_scope
+1752	CNhs11736	10610-108F7	cell_line	0			outside_scope
+1753	CNhs12808	10841-111E4	cell_line	0			outside_scope
+1754	CNhs11285	10541-107H1	cell_line	0			outside_scope
+1755	CNhs12809	10842-111E5	cell_line	0			outside_scope
+1756	CNhs11812	10562-108A4	cell_line	0			outside_scope
+1757	CNhs10630	10024-101D6	tissue	0			multiple_groups
+1758	CNhs11773	10064-101I1	tissue	1	small intestine, fetal	FF:0010064|FF:10064-101I1|UBERON:0002108	eligible
+1759	CNhs11734	10609-108F6	cell_line	0			outside_scope
+1760	CNhs11755	10048-101G3	tissue	1	smooth muscle, adult	FF:0010048|FF:10048-101G3|UBERON:0001135	eligible
+1761	CNhs11869	10781-110G7	cell_line	0			outside_scope
+1762	CNhs13807	10181-103D1	tissue	1	spinal cord - adult	FF:0010159|FF:10181-103D1|UBERON:0002240	eligible
+1763	CNhs12227	10159-103A6	tissue	1	spinal cord, adult	FF:0000002|FF:0010159|FF:10159-103A6|UBERON:0002240	eligible
+1764	CNhs14222	10369-105F9	tissue	1	spinal cord, adult	FF:0010159|FF:10369-105F9|UBERON:0002240	eligible
+1765	CNhs11764	10056-101H2	tissue	1	spinal cord, fetal	FF:0010056|FF:10056-101H2|UBERON:0002240	eligible
+1766	CNhs14077	10359-105E8	tissue	1	spinal cord, newborn	FF:0000004|FF:0000210|FF:10359-105E8|UBERON:0002240	eligible_broad_group
+1767	CNhs11857	10737-110B8	cell_line	0			outside_scope
+1768	CNhs10631	10025-101D7	tissue	1	spleen, adult	FF:0010025|FF:10025-101D7|UBERON:0002106	eligible
+1769	CNhs10651	10044-101F8	tissue	1	spleen, fetal	FF:0010044|FF:10044-101F8|UBERON:0002106	eligible
+1770	CNhs10741	10424-106D1	cell_line	0			outside_scope
+1771	CNhs11252	10463-106H4	cell_line	0			outside_scope
+1772	CNhs11749	10646-109A7	cell_line	0			outside_scope
+1773	CNhs11739	10616-108G4	cell_line	0			outside_scope
+1774	CNhs11273	10486-107A9	cell_line	0			outside_scope
+1775	CNhs14238	10457-106G7	cell_line	0			outside_scope
+1776	CNhs14240	10501-107C6	cell_line	0			outside_scope
+1777	CNhs11771	10062-101H8	tissue	1	stomach, fetal	FF:0010062|FF:10062-101H8|UBERON:0000945	eligible
+1778	CNhs12852	10202-103F4	tissue	1	submaxillary gland, adult	FF:0010202|FF:10202-103F4|UBERON:0001736	eligible
+1779	CNhs13803	10178-103C7	tissue	1	substantia nigra - adult	FF:0010158|FF:10178-103C7|UBERON:0002038	eligible
+1780	CNhs12318	10158-103A5	tissue	1	substantia nigra, adult	FF:0000002|FF:0010158|FF:10158-103A5|UBERON:0002038	eligible
+1781	CNhs14224	10371-105G2	tissue	1	substantia nigra, adult	FF:0010158|FF:10371-105G2|UBERON:0002038	eligible
+1782	CNhs14076	10358-105E7	tissue	1	substantia nigra, newborn	FF:0000004|FF:0000210|FF:10358-105E7|UBERON:0002038	eligible_broad_group
+1783	CNhs11244	10441-106E9	cell_line	0			outside_scope
+1784	CNhs10637	10031-101E4	tissue	1	temporal lobe, adult	FF:0010031|FF:10031-101E4|UBERON:0001871	eligible
+1785	CNhs11772	10063-101H9	tissue	1	temporal lobe, fetal	FF:0010071|FF:10063-101H9|UBERON:0001871	eligible
+1786	CNhs12996	10063-101H9	tissue	1	temporal lobe, fetal	FF:0010071|FF:10063-101H9|UBERON:0001871	eligible
+1787	CNhs12639	11763-123H8	primary_cell	1	tenocyte	CL:0000388|FF:0000280|FF:11763-123H8	eligible
+1788	CNhs12640	11765-123I1	primary_cell	1	tenocyte	CL:0000388|FF:0000280|FF:11765-123I1	eligible
+1789	CNhs12641	11768-123I4	primary_cell	1	tenocyte	CL:0000388|FF:0000280|FF:11768-123I4	eligible
+1790	CNhs11878	10790-110H7	cell_line	0			outside_scope
+1791	CNhs11884	10798-110I6	cell_line	0			outside_scope
+1792	CNhs11890	10807-111A6	cell_line	0			outside_scope
+1793	CNhs11876	10786-110H3	cell_line	0			outside_scope
+1794	CNhs12351	10591-108D6	cell_line	0			outside_scope
+1795	CNhs12362	10593-108D8	cell_line	0			outside_scope
+1796	CNhs11726	10590-108D5	cell_line	0			outside_scope
+1797	CNhs10632	10026-101D8	tissue	1	testis, adult	FF:0010026|FF:10026-101D8|UBERON:0000473	eligible
+1798	CNhs12998	10096-102C6	tissue	1	testis, adult	FF:0010026|FF:10096-102C6|UBERON:0000473	eligible
+1799	CNhs13794	10168-103B6	tissue	1	thalamus - adult	FF:0010154|FF:10168-103B6|UBERON:0001897	eligible
+1800	CNhs12314	10154-103A1	tissue	1	thalamus, adult	FF:0000002|FF:0010154|FF:10154-103A1|UBERON:0001897	eligible
+1801	CNhs14223	10370-105G1	tissue	1	thalamus, adult	FF:0010154|FF:10370-105G1|UBERON:0001897	eligible
+1802	CNhs14551	10370-105G1	tissue	1	thalamus, adult	FF:0010154|FF:10370-105G1|UBERON:0001897	eligible
+1803	CNhs14084	10366-105F6	tissue	1	thalamus, newborn	FF:0000004|FF:0000210|FF:10366-105F6|UBERON:0001897	eligible_broad_group
+1804	CNhs12858	10209-103G2	tissue	1	throat, adult	FF:0010209|FF:10209-103G2|UBERON:0000341	eligible
+1805	CNhs11770	10061-101H7	tissue	1	throat, fetal	FF:0010061|FF:10061-101H7|UBERON:0000341	eligible
+1806	CNhs14139	10803-111A2	cell_line	0			outside_scope
+1807	CNhs10633	10027-101D9	tissue	1	thymus, adult	FF:0010027|FF:10027-101D9|UBERON:0002370	eligible
+1808	CNhs10650	10043-101F7	tissue	1	thymus, fetal	FF:0010043|FF:10043-101F7|UBERON:0002370	eligible
+1809	CNhs14140	10776-110G2	cell_line	0			outside_scope
+1810	CNhs11872	10783-110G9	cell_line	0			outside_scope
+1811	CNhs10634	10028-101E1	tissue	1	thyroid, adult	FF:0010028|FF:10028-101E1|UBERON:0002046	eligible
+1812	CNhs11769	10060-101H6	tissue	1	thyroid, fetal	FF:0010060|FF:10060-101H6|UBERON:0002046	eligible
+1813	CNhs13460	10288-104F9	tissue	1	tongue epidermis (fungiform papillae)	FF:0011458|FF:10288-104F9|UBERON:0002448	eligible
+1814	CNhs12853	10203-103F5	tissue	1	tongue, adult	FF:0010203|FF:10203-103F5|UBERON:0001723	eligible
+1815	CNhs11768	10059-101H5	tissue	1	tongue, fetal	FF:0010059|FF:10059-101H5|UBERON:0001723	eligible
+1816	CNhs10654	10047-101G2	tissue	1	tonsil, adult	FF:0010047|FF:10047-101G2|UBERON:0002372	eligible
+1817	CNhs10635	10029-101E2	tissue	1	trachea, adult	FF:0010029|FF:10029-101E2|UBERON:0003126	eligible
+1818	CNhs11766	10058-101H4	tissue	1	trachea, fetal	FF:0010058|FF:10058-101H4|UBERON:0003126	eligible
+1819	CNhs11837	10707-109H5	cell_line	0			outside_scope
+1820	CNhs10735	10418-106C4	cell_line	0			outside_scope
+1821	CNhs11261	10492-107B6	cell_line	0			outside_scope
+1822	CNhs11828	10694-109G1	cell_line	0			outside_scope
+1823	CNhs11883	10797-110I5	cell_line	0			outside_scope
+1824	CNhs11765	10057-101H3	tissue	1	umbilical cord, fetal	FF:0010057|FF:10057-101H3|UBERON:0002331	eligible
+1825	CNhs11676	10100-102D1	tissue	1	uterus, adult	FF:0010100|FF:10100-102D1|UBERON:0000995	eligible
+1826	CNhs11763	10055-101H1	tissue	1	uterus, fetal	FF:0010055|FF:10055-101H1|UBERON:0005795	eligible
+1827	CNhs12854	10204-103F6	tissue	1	vagina, adult	FF:0010204|FF:10204-103F6|UBERON:0000996	eligible
+1828	CNhs12844	10191-103E2	tissue	1	vein, adult	FF:0010191|FF:10191-103E2|UBERON:0001638	eligible
+1829	CNhs11813	10563-108A5	cell_line	0			outside_scope

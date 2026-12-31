@@ -84,6 +84,50 @@ def show_sites(gene, sites, limit):
         print("    " + "  |  ".join(parts))
 
 
+def cage_selection(requested):
+    if not requested:
+        return {}
+    with (DATA / "cage-counts-depth.tsv").open() as source:
+        depths = {r["library_id"]: r["mapped"] for r in csv.DictReader(source, delimiter="\t")}
+    with (DATA / "cage-samples.tsv").open() as source:
+        choices = list(csv.DictReader(source, delimiter="\t"))
+    selected = {}
+    for value in requested:
+        found = [r for r in choices if r["selected"] == "1" and
+                 value in (r["library_id"], r["sample_label"])]
+        if not found:
+            raise SystemExit(f"No selected FANTOM5 label or library {value!r}. See cage-samples.tsv.")
+        for r in found:
+            key = r["library_id"]
+            selected[key] = (r["sample_label"], depths[key])
+    return selected
+
+
+def show_cage(gene, sites, libraries):
+    """Display a measurement once even when several starts share a peak."""
+    if not libraries:
+        return
+    from human_cage_counts import SHARD_OF
+
+    hits = defaultdict(list)
+    for site in sites:
+        exact = set(site["exact_peaks"].split(";"))
+        for peak in filter(None, site["peaks"].split(";")):
+            kind = "exact" if peak in exact else "overlap"
+            hits[peak].append(f"{site['tss0']} {kind}")
+    print("  FANTOM5 hg38_v7  Same-strand CAGE peaks and raw tag counts")
+    if not hits:
+        print("    No overlapping peak to query. No count assigned.")
+        return
+    for library, (label, depth) in libraries.items():
+        print(f"    {library}  {label}  {depth} mapped")
+    shard = "cage-counts-" + SHARD_OF[gene["chrom"]]
+    for row in rows(shard, "tss_id", hits):
+        peak = row["tss_id"]
+        print(f"    {peak}  |  {', '.join(hits[peak])}  |  " +
+              "  ".join(f"{k}={row[k]}" for k in libraries))
+
+
 def show_expression(gene, row, top):
     if row is None:
         print("  HPA 25.1 RNA  No linked cell-type profile")
@@ -163,6 +207,7 @@ def report(args):
     matches, unplaced = resolve(args.query)
     if not matches and not unplaced:
         return False
+    libraries = cage_selection(args.cage)
     loci = list(rows("genes-work", "gene_id", matches))
     accessions = {acc for gene in loci for field in ("reviewed_accessions", "ambiguous_accessions")
                   for acc in ids(gene[field])}
@@ -187,6 +232,7 @@ def report(args):
         print(f"  RNA paths  {count(gene['n_transcripts'], 'transcript')}, {count(gene['junctions'], 'junction')}, "
               f"{count(gene['splice_choices'], 'local comparison')}  (junctions-choices-{gene['junction_shard']})")
         show_sites(gene, sites[gid], args.sites)
+        show_cage(gene, sites[gid], libraries)
         print(f"  Regulatory pairs by endpoint  target {gene['target_pairs']} unique + "
               f"{gene['ambiguous_target_pairs']} ambiguous, regulator {gene['regulator_pairs']} unique + "
               f"{gene['ambiguous_regulator_pairs']} ambiguous")
@@ -215,6 +261,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("query", help="Exact GENCODE symbol, stable or versioned ENSG ID, or reviewed accession")
     cli.add_argument("--top", type=nonnegative, default=3, help="Highest positive HPA cell-type values per locus")
+    cli.add_argument("--cage", action="append", help="Exact selected FANTOM5 label or library ID, repeatable")
     cli.add_argument("--sites", type=nonnegative, default=2, help="Start examples per locus")
     cli.add_argument("--files", type=nonnegative, default=2, help="Source locations per accession")
     cli.add_argument("--hormones", type=nonnegative, default=3, help="Hormone record and role examples per locus")

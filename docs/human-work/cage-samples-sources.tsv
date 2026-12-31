@@ -1,0 +1,4 @@
+role	sha256	url
+counts	111df1caa2efbd3850ddbd5874b6be876a06ef15e920d4610737026a1ebe49be	https://dbarchive.biosciencedbc.jp/data/fantom5/datafiles/reprocessed/hg38_v7/extra/CAGE_peaks_expression/hg38_fair+new_CAGE_peaks_phase1and2_counts.osc.txt.gz
+samples	fb4a091b531dc2f8fc49de034fc88d3cf6ddd0fcd4d487ee31a747aa61683da3	https://dbarchive.biosciencedbc.jp/data/fantom5/datafiles/reprocessed/hg38_v7/basic/HumanSamples2.0.sdrf.xlsx
+ontology	9365ab9c72195faccdababe530b9e14dba4ca46397c88a760d4621a16dcd3f39	https://dbarchive.biosciencedbc.jp/data/fantom5/datafiles/phase2.2/extra/Ontology/ff-phase2-140729.obo.txt

@@ -21,6 +21,8 @@ python3 scripts/human_work.py junctions-paths-b symbol=GCK --select transcript_i
 python3 scripts/human_work.py pairs target=GCK
 ```
 
+For raw counts in three hepatocyte libraries and two whole tissues, see the [GCK sample comparison](cage-counts.md).
+
 GCK has nine annotated starts. Two match a representative capped end and a promoter-like element. The gene lies on the minus strand. The higher coordinate is upstream.
 
 | GRCh38 start, zero based | Peak | Element | GENCODE transcripts starting here |
