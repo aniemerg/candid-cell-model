@@ -1,6 +1,6 @@
 # What can I add to the human cell?
 
-Choose a process in **any human cell type or state**. [Start with a specific extension outside the current batch](pickup.md). [Browse the 29 pathway work lists on GitHub](topics.md) or select an inventory below. Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
+Choose a process in **any human cell type or state**. [Start with a specific extension outside the current batch](pickup.md). [Browse the 29 pathway work lists on GitHub](topics.md) or [look up a gene or protein across inventories](lookup.md). Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
 
 | Work list | What to pick up | What should change in the cell |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Start positions and overlapping evidence](sites.md) | 390,364 combinations of locus and stranded start | Establish which first exon, binding site and transcript the cell uses |
 | [Alternative splicing](junctions.md) | 711,654 junctions and 400,550 comparisons of alternative exon paths | Resolve splice choice and what happens to each product |
 | [Capped RNA starts](promoters.md) | 209,911 FANTOM5 peaks across 1,829 human sample columns | An evidence-backed start with the right transcript and context |
+| [Enhancer predictions](distal.md) | 621,859 distinct prediction keys from six primary-cell contexts | Seek evidence for which target, if any, responds to a distal site |
 | [Chromatin](elements.md) | 2,348,854 candidate elements across human biosamples | The accessibility of a supported site or the recruitment of a specific regulator |
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |
 | [MicroRNA targets](mirna.md) | 1,835 candidate pairs with binding or silencing claims, plus 258 broader associations | A change in message stability or translation through the appropriate RNA complex |
@@ -18,6 +19,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Functions and locations](go-index.tsv) | 18,024 terms with positive direct human annotations, including evidence on RNA, isoforms and complexes | An overlooked molecular action, location or requirement |
 | [Molecules in reactions](participants.md) | 13,492 human events with links to UniProt or ChEBI | A specific input, output, active unit or complex assembly |
 | [Complex assembly](complexes.md) | 2,518 curated assemblies and 15,282 separately labeled predictions | Limited component availability, assembly, action and release |
+| [Event citations in code](event-files.md) | Search 13,515 physiological events by Reactome ID | Follow a reference to its actual mechanism before adding another |
 | [Existing code](owners.md) | Search all reviewed proteins for candidate files and imports | Identify the existing owner before extending a pathway |
 | [RNA measurements](expression.md) | 20,162 genes across 154 HPA cell-type labels | Context evidence with reported zeros and unreported values kept separate |
 | [Development](development.md) | 239 stage terms and 2,456 early anatomical entities | Identify when a state first occurs and what changes as a cell differentiates |
@@ -37,7 +39,8 @@ Counts overlap. One process can appear in multiple pathways and one gene can pro
 Run `python3 scripts/human_work.py` to list the available tables and columns. Use exact field matches by default, `--contains` for discovery and `--limit 0` for all matches. Search results preserve ambiguous and unresolved records. Source pages above describe provenance, licenses, filters and rebuilds.
 
 ```sh
-python3 scripts/human_work.py genes symbol=INS
+python3 scripts/human_work.py genes-work symbol=INS
+python3 scripts/human_work.py proteins-work accession=P01308
 python3 scripts/human_work.py transcripts symbol=INS --select transcript_id,start_id,protein_id
 python3 scripts/human_work.py pairs target=INS
 python3 scripts/human_work.py sites symbol=INS
