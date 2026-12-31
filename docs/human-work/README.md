@@ -14,6 +14,9 @@ Choose a process in **any human cell type or state**. Start with a row below. Ke
 | [Metabolism](metabolism.md) | 12,677 reaction columns, including transport and exchange | Joint substrate use and product formation in the right compartments |
 | [Molecular identities](functions.md) | 45,633 HGNC records and 20,429 reviewed human protein accessions | An identified RNA, chain, processed product or assembly with one owner |
 | [Functions and locations](go-index.tsv) | 18,024 terms with positive direct human annotations, including evidence on RNA, isoforms and complexes | An overlooked molecular action, location or requirement |
+| [Molecules in reactions](participants.md) | 13,492 human events with links to UniProt or ChEBI | A specific input, output, active unit or complex assembly |
+| [Existing code](owners.md) | Search all reviewed proteins for candidate files and imports | Identify the existing owner before extending a pathway |
+| [RNA measurements](expression.md) | 20,162 genes across 154 HPA cell-type labels | Context evidence with reported zeros and unreported values kept separate |
 | [Cell types and states](contexts.md) | 604 classes linked to an atlas and 2,407 additional ontology candidates | A context-specific requirement, initial condition, stimulus or constraint |
 
 Counts overlap. One process can appear in multiple pathways and one gene can produce multiple products. These are source inventories. Counting entries as distinct mechanisms, or enabling every entry at once, would overstate the biology. The [HeLa work lists](../hela-work/) and [saved behavior](../hela-goals.md) describe one application of the model.
@@ -34,6 +37,8 @@ python3 scripts/human_work.py genes symbol=INS
 python3 scripts/human_work.py transcripts symbol=INS --select transcript_id,start_id,protein_id
 python3 scripts/human_work.py regulation_trrust target=INS
 python3 scripts/human_work.py modifications accession=P01308
+python3 scripts/human_work.py expression hpa_symbol=INS --select 'hpa_symbol,pancreatic islet cells,adipocytes,podocytes'
+python3 scripts/human_work.py owners-files accession=P01308
 python3 scripts/human_work.py contexts --contains 'label=pancreatic'
 python3 scripts/human_work.py reactome --contains 'name=proinsulin' --select event_id,name,compartments
 python3 scripts/human_work.py reactome-roles event_id=R-HSA-264997

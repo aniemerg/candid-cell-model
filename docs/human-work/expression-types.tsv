@@ -1,0 +1,155 @@
+cell_type	cell_group	cell_class	n_datasets	n_clusters	cells_or_nuclei	n_reported	n_reported_zero	n_unreported	tissues
+adipocytes	adipocytes	mesenchymal cells	3	5	15310	20162	4474	0	adipose tissue|heart muscle|skeletal muscle
+adrenal cortex cells	adrenal endocrine cells	endocrine cells	1	3	3860	20162	6255	0	adrenal gland
+adrenal medulla cells	adrenal endocrine cells	endocrine cells	1	1	94	20162	11941	0	adrenal gland
+alveolar cells type 1	alveolar cells	specialized epithelial cells	1	1	2608	20162	4341	0	lung
+alveolar cells type 2	alveolar cells	specialized epithelial cells	1	3	8222	20162	4310	0	lung
+astrocytes	glial cells	glial cells	1	4	7667	19580	2955	582	brain non-neurons
+b-cells	b-cells	blood and immune cells	17	34	59465	20162	3300	0	adipose tissue|blood|bone marrow|brain non-neurons|breast|endometrium|esophagus|eye|kidney|liver|lung|lymph node|salivary gland|spleen|stomach|thymus|urinary bladder
+basal keratinocytes	basal cells	specialized epithelial cells	2	4	8404	20162	3991	0	skin|tongue
+basal prostatic cells	basal cells	specialized epithelial cells	1	1	182	20162	5179	0	prostate
+bergmann glia	glial cells	glial cells	1	1	7533	19580	3221	582	brain non-neurons
+brain excitatory neurons	neuronal cells	neuronal cells	1	41	61656	19580	2546	582	brain neurons
+brain inhibitory neurons	neuronal cells	neuronal cells	1	35	46037	19580	2660	582	brain neurons
+breast hormone-responsive cells	luminal cells	glandular epithelial cells	1	3	4827	20162	3737	0	breast
+breast lactating cells	secretory cells	glandular epithelial cells	1	1	420	20162	5230	0	breast
+breast myoepithelial cells	secretory gland support	specialized epithelial cells	1	1	86	20162	6107	0	breast
+breast secretory cells	secretory cells	glandular epithelial cells	1	2	1755	20162	3970	0	breast
+cardiomyocytes	myocytes	muscle cells	1	8	33023	20162	3302	0	heart muscle
+cdc	dendritic cells	blood and immune cells	4	9	2691	20162	3741	0	adipose tissue|breast|lymph node|skin
+cholangiocytes	ductal cells	specialized epithelial cells	1	2	95	20162	7487	0	liver
+choroid plexus epithelial cells	ciliated cells	ciliated cells	1	2	6023	19580	3573	582	brain non-neurons
+colonocytes	enterocytes	glandular epithelial cells	2	16	6468	20162	3884	0	colon|rectum
+cone photoreceptor cells	neuronal cells	neuronal cells	1	1	70	20162	8761	0	retina
+conjunctival goblet cells	goblet cells	glandular epithelial cells	1	1	45	20162	7026	0	eye
+corticotrophs	pituitary endocrine cells	endocrine cells	1	1	1016	20162	4379	0	pituitary gland
+cytotrophoblasts	trophoblast cells	trophoblast cells	1	6	7830	20162	4499	0	placenta
+decidual stromal cells	stromal cells	mesenchymal cells	1	2	1255	20162	4407	0	placenta
+differentiating spermatogonia	spermatogenic cell types	germ cells	1	1	469	20162	3691	0	testis
+distal convoluted tubule cells	renal nephron cells	specialized epithelial cells	1	1	2897	18656	2161	1506	kidney
+early primary spermatocytes	spermatogenic cell types	germ cells	1	3	1171	20162	3121	0	testis
+early spermatids	spermatogenic cell types	germ cells	1	3	1113	20162	2906	0	testis
+endometrial ciliated cells	ciliated cells	ciliated cells	1	3	3164	20162	3637	0	endometrium
+endometrial glandular cells	glandular cells	glandular epithelial cells	1	10	28171	20162	3453	0	endometrium
+endometrial luminal cells	luminal cells	glandular epithelial cells	1	8	17247	20162	3517	0	endometrium
+endometrial secretory cells	secretory cells	glandular epithelial cells	1	1	124	20162	4994	0	endometrium
+endometrial stromal cells	stromal cells	mesenchymal cells	1	7	26179	20162	3329	0	endometrium
+enteric stem cells	stem cells	stem and proliferating cells	3	3	1222	20162	4702	0	colon|rectum|small intestine
+enteric transient amplifying cells	proliferating cells	stem and proliferating cells	3	7	1883	20162	4662	0	colon|rectum|small intestine
+enterocytes	enterocytes	glandular epithelial cells	1	8	4853	20162	4511	0	small intestine
+ependymal cells	ciliated cells	ciliated cells	1	2	3502	19580	3099	582	brain non-neurons
+epicardial cells	barrier epithelial cells	specialized epithelial cells	1	1	347	20162	7181	0	heart muscle
+epididymal basal cells	basal cells	specialized epithelial cells	1	1	1198	20162	4059	0	epididymis
+epididymal clear cells	reproductive supporting cells	specialized epithelial cells	1	1	46	20162	8280	0	epididymis
+epididymal efferent duct absorptive cells	ductal cells	specialized epithelial cells	1	2	2022	20162	3583	0	epididymis
+epididymal efferent duct ciliated cells	ciliated cells	ciliated cells	1	1	294	20162	5534	0	epididymis
+epididymal principal cells	reproductive supporting cells	specialized epithelial cells	1	5	3640	20162	3901	0	epididymis
+erythrocyte progenitors	erythrocytes	blood and immune cells	1	3	97	20162	6400	0	bone marrow
+erythrocytes	erythrocytes	blood and immune cells	3	4	2292	20162	9343	0	blood|bone marrow|spleen
+esophageal apical cells	apical squamous epithelial cells	squamous epithelial cells	1	2	16618	20162	4161	0	esophagus
+esophageal basal cells	basal cells	specialized epithelial cells	1	3	22334	20162	4373	0	esophagus
+esophageal suprabasal cells	suprabasal cells	squamous epithelial cells	1	2	25002	20162	4526	0	esophagus
+extravillous trophoblasts	trophoblast cells	trophoblast cells	1	2	2928	20162	4332	0	placenta
+fallopian secretory cells	secretory cells	glandular epithelial cells	1	1	10028	20162	4099	0	fallopian tube
+fallopian tube ciliated cells	ciliated cells	ciliated cells	1	1	2733	20162	4152	0	fallopian tube
+fibro-adipogenic progenitors	fibro-adipogenic progenitors	mesenchymal cells	2	4	13403	20162	3783	0	adipose tissue|skeletal muscle
+fibroblasts	fibroblasts	mesenchymal cells	20	58	77324	20162	2405	0	brain non-neurons|breast|epididymis|esophagus|eye|fallopian tube|heart muscle|kidney|lung|lymph node|pancreas|placenta|prostate|salivary gland|skin|stomach|thymus|tongue|urinary bladder|vasculature
+foveolar cells	gastric glandular cells	glandular epithelial cells	1	3	962	20162	4718	0	stomach
+gastric chief cells	gastric glandular cells	glandular epithelial cells	1	1	293	20162	6394	0	stomach
+gastric progenitor cells	proliferating cells	stem and proliferating cells	1	1	310	20162	7521	0	stomach
+goblet cells	goblet cells	glandular epithelial cells	3	7	2974	20162	4394	0	colon|rectum|small intestine
+gonadotrophs	pituitary endocrine cells	endocrine cells	1	3	769	20162	4412	0	pituitary gland
+granulosa cells	reproductive supporting cells	specialized epithelial cells	1	1	172	20162	6526	0	ovary
+hematopoietic stem cells	stem cells	stem and proliferating cells	1	1	98	20162	6379	0	bone marrow
+hepatic stellate cells	stellate cells	mesenchymal cells	1	1	33	20162	9948	0	liver
+hepatocytes	hepatocytes	specialized epithelial cells	1	7	2512	20162	5491	0	liver
+hofbauer cells	mononuclear phagocytes	blood and immune cells	1	1	1396	20162	4564	0	placenta
+innate lymphoid cells	innate lymphoid cells	blood and immune cells	9	10	1749	20162	4092	0	breast|endometrium|fallopian tube|lung|lymph node|salivary gland|spleen|thymus|urinary bladder
+kupffer cells	mononuclear phagocytes	blood and immune cells	1	1	224	20162	7441	0	liver
+lacrimal acinar cells	acinar cells	glandular epithelial cells	1	1	70	20162	7201	0	eye
+lactotrophs	pituitary endocrine cells	endocrine cells	1	3	1801	20162	4193	0	pituitary gland
+late primary spermatocytes	spermatogenic cell types	germ cells	1	4	1359	20162	3528	0	testis
+late spermatids	spermatogenic cell types	germ cells	1	5	2982	20162	3396	0	testis
+leydig cells	leydig cells	endocrine cells	1	3	2911	20162	4015	0	testis
+loop of henle epithelial cells	renal nephron cells	specialized epithelial cells	1	7	15666	18656	1941	1506	kidney
+lymphatic endothelial cells	endothelial cells	endothelial and mural cells	19	19	5894	20162	3225	0	adipose tissue|breast|endometrium|esophagus|eye|fallopian tube|kidney|lung|lymph node|ovary|prostate|salivary gland|skin|spleen|testis|thymus|tongue|urinary bladder|vasculature
+macrophages	mononuclear phagocytes	blood and immune cells	27	43	45185	20162	2538	0	adipose tissue|bone marrow|brain non-neurons|breast|endometrium|esophagus|eye|fallopian tube|heart muscle|kidney|liver|lung|lymph node|ovary|pancreas|pituitary gland|prostate|salivary gland|skeletal muscle|skin|spleen|stomach|testis|thymus|tongue|urinary bladder|vasculature
+mast cells	mast cells	blood and immune cells	12	12	6553	20162	3557	0	adipose tissue|epididymis|eye|fallopian tube|lung|lymph node|pancreas|salivary gland|stomach|tongue|urinary bladder|vasculature
+medullary thymic epithelial cells	secretory gland support	specialized epithelial cells	1	1	25	20162	7979	0	thymus
+megakaryocyte progenitors	megakaryocytes	blood and immune cells	1	2	78	20162	6289	0	bone marrow
+megakaryocyte-erythroid progenitors	megakaryocytes	blood and immune cells	1	2	92	20162	6119	0	bone marrow
+megakaryocytes	megakaryocytes	blood and immune cells	1	1	24	20162	11939	0	bone marrow
+melanocytes	pigment cells	pigment cells	2	3	432	20162	5226	0	eye|skin
+mesothelial cells	barrier epithelial cells	specialized epithelial cells	2	3	14826	20162	3684	0	adipose tissue|thymus
+microglia	glial cells	glial cells	1	3	6999	19580	3131	582	brain non-neurons
+migrating cytotrophoblasts	trophoblast cells	trophoblast cells	1	2	1843	20162	4208	0	placenta
+monocyte progenitors	mononuclear phagocytes	blood and immune cells	1	4	556	20162	5670	0	bone marrow
+monocytes	mononuclear phagocytes	blood and immune cells	18	26	27324	20162	3345	0	blood|bone marrow|brain non-neurons|breast|eye|fallopian tube|liver|lung|lymph node|pancreas|prostate|salivary gland|spleen|stomach|thymus|tongue|urinary bladder|vasculature
+mucous neck cells	gastric glandular cells	glandular epithelial cells	1	2	472	20162	5288	0	stomach
+müller glia	glial cells	glial cells	1	3	1373	20162	4258	0	retina
+myonuclei	myocytes	muscle cells	1	16	13160	20162	4252	0	skeletal muscle
+myosatellite cells	stem cells	stem and proliferating cells	2	2	476	20162	5708	0	skeletal muscle|tongue
+neuroendocrine cells	enteroendocrine cells	endocrine cells	4	6	353	20162	5390	0	colon|rectum|small intestine|stomach
+neutrophil progenitors	neutrophils	blood and immune cells	4	9	2847	20162	4826	0	blood|bone marrow|spleen|thymus
+neutrophils	neutrophils	blood and immune cells	11	20	42201	20162	3771	0	blood|bone marrow|eye|lung|lymph node|prostate|salivary gland|spleen|thymus|urinary bladder|vasculature
+nk-cells	nk-cells	blood and immune cells	18	24	13612	20162	3073	0	blood|bone marrow|brain non-neurons|colon|endometrium|eye|fallopian tube|kidney|liver|lung|lymph node|prostate|salivary gland|spleen|stomach|thymus|urinary bladder|vasculature
+ocular epithelial cells	barrier epithelial cells	specialized epithelial cells	1	10	8663	20162	3548	0	eye
+oligodendrocyte progenitor cells	glial cells	glial cells	1	2	7731	19580	3105	582	brain non-neurons
+oligodendrocytes	glial cells	glial cells	1	6	9947	19580	2965	582	brain non-neurons
+oocytes	oocytes	germ cells	1	1	34	20162	10192	0	ovary
+other brain neurons	neuronal cells	neuronal cells	1	11	4224	19580	2654	582	brain neurons
+ovarian stromal cells	stromal cells	mesenchymal cells	1	15	20296	20162	3823	0	ovary
+pancreatic acinar cells	acinar cells	glandular epithelial cells	1	1	2470	20162	3859	0	pancreas
+pancreatic duct cells	ductal cells	specialized epithelial cells	1	2	10031	20162	3798	0	pancreas
+pancreatic islet cells	pancreatic islet cells	endocrine cells	1	6	7537	20162	3555	0	pancreas
+paneth cells	secretory gland support	specialized epithelial cells	1	1	28	20162	9093	0	small intestine
+papillary tip epithelial cells	renal nephron cells	specialized epithelial cells	1	1	583	18656	2650	1506	kidney
+parietal cells	gastric glandular cells	glandular epithelial cells	1	1	211	20162	7706	0	stomach
+pdcs	dendritic cells	blood and immune cells	4	4	108	20162	7086	0	blood|breast|endometrium|lung
+pericytes	mural cells	endothelial and mural cells	23	24	8831	20162	2659	0	adipose tissue|brain non-neurons|breast|epididymis|eye|fallopian tube|heart muscle|kidney|lung|ovary|pancreas|pituitary gland|placenta|prostate|salivary gland|skeletal muscle|skin|stomach|testis|thymus|tongue|urinary bladder|vasculature
+peritubular myoid cells	stromal cells	mesenchymal cells	1	2	699	20162	5109	0	testis
+pituicytes/fscs	glial cells	glial cells	1	4	3162	20162	4543	0	pituitary gland
+pituitary stem cells	stem cells	stem and proliferating cells	1	2	915	20162	4556	0	pituitary gland
+plasma cells	plasma cells	blood and immune cells	13	20	16220	20162	3402	0	blood|bone marrow|breast|eye|fallopian tube|liver|lung|lymph node|salivary gland|spleen|stomach|thymus|urinary bladder
+platelets	platelets	blood and immune cells	2	2	449	20162	9840	0	blood|spleen
+podocytes	renal nephron cells	specialized epithelial cells	1	1	689	18656	3190	1506	kidney
+prostatic club cells	glandular cells	glandular epithelial cells	1	1	261	20162	4522	0	prostate
+prostatic glandular cells	glandular cells	glandular epithelial cells	1	5	1151	20162	4089	0	prostate
+prostatic hillock cells	barrier epithelial cells	specialized epithelial cells	1	1	284	20162	4526	0	prostate
+proximal tubule cells	renal nephron cells	specialized epithelial cells	1	4	13123	18656	2078	1506	kidney
+renal collecting duct intercalated cells	ductal cells	specialized epithelial cells	1	2	3361	18656	2384	1506	kidney
+renal collecting duct principal cells	ductal cells	specialized epithelial cells	1	3	7175	18656	2027	1506	kidney
+renal connecting tubule cells	ductal cells	specialized epithelial cells	1	1	2404	18656	2267	1506	kidney
+respiratory basal cells	basal cells	specialized epithelial cells	1	3	1332	20162	4168	0	lung
+respiratory ciliated cells	ciliated cells	ciliated cells	1	2	553	20162	4280	0	lung
+respiratory deuterosomal cells	ciliated cells	ciliated cells	1	1	31	20162	7017	0	lung
+respiratory ionocytes	ionocytes	specialized epithelial cells	1	1	31	20162	8220	0	lung
+respiratory secretory cells	secretory cells	glandular epithelial cells	1	1	607	20162	4299	0	lung
+retinal amacrine cells	neuronal cells	neuronal cells	1	3	201	20162	6171	0	retina
+retinal bipolar cells	neuronal cells	neuronal cells	1	13	1613	20162	4439	0	retina
+retinal ganglion cells	neuronal cells	neuronal cells	1	1	21	20162	9515	0	retina
+retinal horizontal cells	neuronal cells	neuronal cells	1	1	105	20162	8106	0	retina
+retinal pigment epithelial cells	pigment cells	pigment cells	1	1	14	20162	9822	0	eye
+rod photoreceptor cells	neuronal cells	neuronal cells	2	7	5004	20162	4014	0	eye|retina
+salivary acinar cells	acinar cells	glandular epithelial cells	1	7	11115	20162	3673	0	salivary gland
+salivary basal cells	basal cells	specialized epithelial cells	1	1	1065	20162	3866	0	salivary gland
+salivary duct cells	ductal cells	specialized epithelial cells	1	1	1393	20162	3983	0	salivary gland
+salivary ionocytes	ionocytes	specialized epithelial cells	1	1	196	20162	5600	0	salivary gland
+salivary myoepithelial cells	secretory gland support	specialized epithelial cells	1	1	390	20162	5019	0	salivary gland
+schwann cells	glial cells	glial cells	4	4	556	20162	4720	0	eye|tongue|urinary bladder|vasculature
+sertoli cells	reproductive supporting cells	specialized epithelial cells	1	2	252	20162	5882	0	testis
+smooth muscle cells	smooth muscle cells	muscle cells	3	3	4318	20162	4210	0	fallopian tube|skin|urinary bladder
+somatotrophs	pituitary endocrine cells	endocrine cells	1	2	1105	20162	4799	0	pituitary gland
+submucosal glandular cells	glandular cells	glandular epithelial cells	2	3	513	20162	5007	0	esophagus|lung
+suprabasal keratinocytes	suprabasal cells	squamous epithelial cells	2	6	9727	20162	4180	0	skin|tongue
+syncytiotrophoblasts	trophoblast cells	trophoblast cells	1	3	1052	20162	4838	0	placenta
+t-cells	t-cells	blood and immune cells	26	99	107179	20162	2529	0	blood|bone marrow|brain non-neurons|breast|colon|endometrium|epididymis|esophagus|eye|fallopian tube|kidney|liver|lung|lymph node|ovary|pituitary gland|prostate|salivary gland|skin|spleen|stomach|testis|thymus|tongue|urinary bladder|vasculature
+thymic myoid cells	stromal cells	mesenchymal cells	1	1	60	20162	7690	0	thymus
+thymocytes	t-cells	blood and immune cells	1	1	52	20162	6729	0	thymus
+thyrotrophs	pituitary endocrine cells	endocrine cells	1	1	445	20162	5981	0	pituitary gland
+transitional alveolar cells	alveolar cells	specialized epithelial cells	1	1	1176	20162	3746	0	lung
+tuft cells	secretory gland support	specialized epithelial cells	1	1	47	20162	11852	0	colon
+undifferentiated spermatogonia	spermatogenic cell types	germ cells	1	2	510	20162	2644	0	testis
+urothelial cells	barrier epithelial cells	specialized epithelial cells	1	7	19349	20162	3692	0	urinary bladder
+vascular endothelial cells	endothelial cells	endothelial and mural cells	27	76	97330	20162	2463	0	adipose tissue|brain non-neurons|breast|endometrium|epididymis|esophagus|eye|fallopian tube|heart muscle|kidney|liver|lung|lymph node|ovary|pancreas|pituitary gland|placenta|prostate|salivary gland|skeletal muscle|skin|stomach|testis|thymus|tongue|urinary bladder|vasculature
+vascular smooth muscle cells	mural cells	endothelial and mural cells	19	25	14722	20162	2698	0	adipose tissue|brain non-neurons|breast|epididymis|eye|fallopian tube|heart muscle|kidney|lung|ovary|prostate|salivary gland|skeletal muscle|skin|stomach|thymus|tongue|urinary bladder|vasculature

@@ -1,0 +1,1176 @@
+tissue	cluster	cell_type	detail	cell_class	cells_or_nuclei	included	annotation_reliability
+adipose tissue	c-0	mesothelial cells	mesothelial cells	specialized epithelial cells	8942	yes	high
+adipose tissue	c-1	adipocytes	mature adipocytes	mesenchymal cells	6996	yes	high
+adipose tissue	c-2	adipocytes	mature adipocytes	mesenchymal cells	6993	yes	high
+adipose tissue	c-3	macrophages	macrophages	blood and immune cells	6032	yes	high
+adipose tissue	c-4	mesothelial cells	mesothelial cells	specialized epithelial cells	5837	yes	high
+adipose tissue	c-5	fibro-adipogenic progenitors	fibro-adipogenic progenitors	mesenchymal cells	5584	yes	high
+adipose tissue	c-6	fibro-adipogenic progenitors	fibro-adipogenic progenitors	mesenchymal cells	4109	yes	high
+adipose tissue	c-7	fibro-adipogenic progenitors	fibro-adipogenic progenitors	mesenchymal cells	2972	yes	high
+adipose tissue	c-8	t-cells	t-cells	blood and immune cells	1469	no	medium
+adipose tissue	c-9	adipocytes	early adipocytes	mesenchymal cells	1130	yes	high
+adipose tissue	c-10	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	965	yes	high
+adipose tissue	c-11	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	920	yes	high
+adipose tissue	c-12	mixed immune	mixed immune	blood and immune cells	890	no	low
+adipose tissue	c-13	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	843	yes	high
+adipose tissue	c-14	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	825	yes	high
+adipose tissue	c-15	pericytes	pericytes	endothelial and mural cells	529	yes	high
+adipose tissue	c-16	monocytes	monocytes/macrophages	blood and immune cells	482	no	medium low
+adipose tissue	c-17	mast cells	mast cells	blood and immune cells	383	yes	high
+adipose tissue	c-18	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	256	yes	high
+adipose tissue	c-19	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	139	yes	high
+adipose tissue	c-20	cdc	conventional dendritic cells 2	blood and immune cells	124	yes	medium high
+adipose tissue	c-21	b-cells	b-cells	blood and immune cells	124	yes	medium high
+adipose tissue	c-22	skeletal muscle cells	nmj myonuclei	muscle cells	63	no	medium low
+adipose tissue	c-23	cdc	conventional dendritic cells 1	blood and immune cells	59	yes	medium high
+adipose tissue	c-24	pdcs	plasmacytoid dcs	blood and immune cells	20	no	medium high
+adipose tissue	c-25	cdc	lymphoid dcs	blood and immune cells	17	no	medium high
+adipose tissue	c-26	stromal cells	stromal cells	mesenchymal cells	13	no	low
+adipose tissue	c-27	schwann cells	schwann cells	glial cells	8	no	high
+adrenal gland	c-0	adrenal cortex cells	zona fasciculata cells	endocrine cells	3363	yes	high
+adrenal gland	c-1	adrenal cortex cells	zona glomerulosa cells	endocrine cells	295	yes	high
+adrenal gland	c-2	adrenal cortex cells	zona reticularis cells	endocrine cells	202	yes	high
+adrenal gland	c-3	macrophages	macrophages	blood and immune cells	186	no	high
+adrenal gland	c-4	vascular endothelial cells	endothelial cells	endothelial and mural cells	108	no	high
+adrenal gland	c-5	adrenal medulla cells	chromaffin cells	endocrine cells	94	yes	high
+adrenal gland	c-6	stromal cells	stromal cells	mesenchymal cells	70	no	high
+adrenal gland	c-7	t-cells	t-cells	blood and immune cells	12	no	high
+blood	c-0	neutrophils	neutrophils	blood and immune cells	6365	yes	high
+blood	c-1	neutrophils	neutrophils	blood and immune cells	5598	yes	high
+blood	c-2	monocytes	monocytes	blood and immune cells	3987	yes	high
+blood	c-3	monocytes	monocytes	blood and immune cells	3861	yes	high
+blood	c-4	monocytes	monocytes	blood and immune cells	3078	yes	high
+blood	c-5	neutrophils	neutrophils	blood and immune cells	2967	yes	high
+blood	c-6	neutrophils	neutrophils	blood and immune cells	1801	yes	high
+blood	c-7	neutrophils	neutrophils	blood and immune cells	1749	yes	high
+blood	c-8	neutrophils	neutrophils	blood and immune cells	1669	yes	high
+blood	c-9	nk-cells	nk-cells	blood and immune cells	1392	yes	high
+blood	c-10	neutrophil progenitors	late myelocytes	blood and immune cells	1167	yes	high
+blood	c-11	b-cells	b-cells	blood and immune cells	1024	yes	high
+blood	c-12	erythrocytes	erythrocytes	blood and immune cells	985	yes	high
+blood	c-13	t-cells	cd8+ t-cells	blood and immune cells	856	yes	high
+blood	c-14	erythrocytes	erythrocytes	blood and immune cells	775	yes	high
+blood	c-15	t-cells	cd4+ t-cells	blood and immune cells	726	yes	high
+blood	c-16	monocytes	non-classical monocytes	blood and immune cells	562	yes	high
+blood	c-17	neutrophil progenitors	early myelocytes	blood and immune cells	330	yes	high
+blood	c-18	platelets	platelets	blood and immune cells	183	yes	high
+blood	c-19	plasma cells	plasma cells	blood and immune cells	24	yes	high
+blood	c-20	pdcs	plasmacytoid dcs	blood and immune cells	14	yes	high
+bone marrow	c-0	neutrophils	segmented neutrophils (cxcr2+)	blood and immune cells	1283	yes	high
+bone marrow	c-1	neutrophils	band neutrophils (cxcr2-)	blood and immune cells	887	yes	high
+bone marrow	c-2	neutrophils	band neutrophils (cxcr2-)	blood and immune cells	804	yes	high
+bone marrow	c-3	monocytes	monocytes	blood and immune cells	658	yes	high
+bone marrow	c-4	neutrophils	segmented neutrophils (cxcr2+)	blood and immune cells	641	yes	high
+bone marrow	c-5	nk-cells	nk-cells	blood and immune cells	589	yes	high
+bone marrow	c-6	t-cells	t-cells (cd8+)	blood and immune cells	410	yes	high
+bone marrow	c-7	t-cells	t-cells (cd4+)	blood and immune cells	364	yes	high
+bone marrow	c-8	b-cells	naive b-cells	blood and immune cells	306	yes	high
+bone marrow	c-9	t-cells	naive t-cells (cd8+)	blood and immune cells	279	yes	high
+bone marrow	c-10	t-cells	naive t-cells (cd4+)	blood and immune cells	260	yes	high
+bone marrow	c-11	monocyte progenitors	promonocyte	blood and immune cells	256	yes	high
+bone marrow	c-12	t-cells	t-cells (cd8+)	blood and immune cells	253	yes	high
+bone marrow	c-13	b-cells	memory b-cells	blood and immune cells	231	yes	high
+bone marrow	c-14	macrophages	macrophages	blood and immune cells	217	yes	high
+bone marrow	c-15	plasma cells	plasma cells	blood and immune cells	196	yes	high
+bone marrow	c-16	monocyte progenitors	late promonocyte	blood and immune cells	168	yes	high
+bone marrow	c-17	monocytes	intermediate monocytes	blood and immune cells	164	yes	high
+bone marrow	c-18	erythrocytes	mixed cells with rbcs	blood and immune cells	157	no	medium
+bone marrow	c-19	monocytes	intermediate monocytes/macropahges	blood and immune cells	127	yes	high
+bone marrow	c-20	t-cells	t-cells (cd8+)	blood and immune cells	106	yes	high
+bone marrow	c-21	hematopoietic stem cells	hematopoietic stem cells	stem and proliferating cells	98	yes	high
+bone marrow	c-22	erythrocytes	reticulocytes	blood and immune cells	94	yes	high
+bone marrow	c-23	neutrophil progenitors	early myelocytes (defa4+)	blood and immune cells	91	yes	high
+bone marrow	c-24	t-cells	regulatory t-cells (cd4+)	blood and immune cells	79	yes	high
+bone marrow	c-25	neutrophil progenitors	late myeloblasts (cd38-)	blood and immune cells	71	yes	high
+bone marrow	c-26	monocyte progenitors	early monoblast (kit+)	blood and immune cells	67	yes	high
+bone marrow	c-27	neutrophil progenitors	late myelocytes (camp+)	blood and immune cells	67	yes	high
+bone marrow	c-28	monocyte progenitors	monoblast	blood and immune cells	65	yes	high
+bone marrow	c-29	neutrophil progenitors	mid myeloblasts (def4a+)	blood and immune cells	62	yes	high
+bone marrow	c-30	mixed cell types	monocytes/megakaryocytes	mixed cell types	56	no	low
+bone marrow	c-31	megakaryocyte-erythroid progenitors	megakaryocyte-erythroid progenitors (apoc1+)	blood and immune cells	53	yes	high
+bone marrow	c-32	erythrocyte progenitors	late erythroblasts	blood and immune cells	53	yes	high
+bone marrow	c-33	megakaryocyte progenitors	megakaryocyte progenitors	blood and immune cells	52	yes	high
+bone marrow	c-34	neutrophil progenitors	early myeloblasts (kit+)	blood and immune cells	51	yes	high
+bone marrow	c-35	megakaryocyte-erythroid progenitors	megakaryocyte-erythroid progenitors	blood and immune cells	39	yes	high
+bone marrow	c-36	monocytes	monocytes	blood and immune cells	30	yes	medium
+bone marrow	c-37	megakaryocyte progenitors	pre-megakaryocyte progenitors	blood and immune cells	26	yes	high
+bone marrow	c-38	megakaryocytes	megakaryocytes	blood and immune cells	24	yes	high
+bone marrow	c-39	erythrocyte progenitors	mid erythroblasts	blood and immune cells	23	yes	high
+bone marrow	c-40	mixed cell types	mixed cell types	mixed cell types	23	no	low
+bone marrow	c-41	erythrocyte progenitors	early erythroblasts	blood and immune cells	21	yes	high
+bone marrow	c-42	multipotent progenitors	multipotent progenitors	stem and proliferating cells	13	no	high
+bone marrow	c-43	mast cells	mast cells	blood and immune cells	10	no	high
+bone marrow	c-44	pdcs	plasmacytoid dcs	blood and immune cells	7	no	high
+bone marrow	c-45	stromal cells	stromal cells	mesenchymal cells	6	no	high
+brain neurons	c-0	brain excitatory neurons	cerebellar granular cells vglut1	neuronal cells	12841	yes	high
+brain neurons	c-1	brain excitatory neurons	cortical superficial intratelencephalic excitatory vglut1 (lamp5+)	neuronal cells	7017	yes	high
+brain neurons	c-2	brain excitatory neurons	hippocampal excitatory vglut1 (kit+ satb2+)	neuronal cells	5397	yes	high
+brain neurons	c-3	brain inhibitory neurons	midbrain  inhibitory (pcp4+ foxp2+)	neuronal cells	5012	yes	high
+brain neurons	c-4	brain inhibitory neurons	medium spiny neurons gad1/gad2 (calb1+ drd2+ )	neuronal cells	3323	yes	high
+brain neurons	c-5	brain inhibitory neurons	medium spiny neurons gad1/gad2 (calb1+ drd1+ )	neuronal cells	3248	yes	high
+brain neurons	c-6	brain excitatory neurons	dentate gyrus excitatory vglut1	neuronal cells	3146	yes	high
+brain neurons	c-7	brain inhibitory neurons	cortex/hippocampus cge interneurons (vip+)	neuronal cells	3094	yes	high
+brain neurons	c-8	brain inhibitory neurons	medium spiny neurons gad1/gad2 (calb1+ drd2+)	neuronal cells	3052	yes	high
+brain neurons	c-9	brain inhibitory neurons	medium spiny neurons gad1/gad2 (calb1+ drd1+ )	neuronal cells	3039	yes	high
+brain neurons	c-10	brain excitatory neurons	mammilary/tuberal  excitatory vglut2 (cux2+ tac1+ adarb2+)	neuronal cells	2895	yes	high
+brain neurons	c-11	brain excitatory neurons	cerebellar granular cells vglut1	neuronal cells	2797	yes	high
+brain neurons	c-12	brain inhibitory neurons	cortex/hippocampus cge interneurons (kit+ cxcl14+)	neuronal cells	2777	yes	high
+brain neurons	c-13	other brain neurons	supraoptic nucleus/poa unassigned	neuronal cells	2732	no	high
+brain neurons	c-14	brain inhibitory neurons	cortex/hippocampus mge interneurons (sst+)	neuronal cells	2653	yes	high
+brain neurons	c-15	brain inhibitory neurons	cortex/hippocampus mge interneurons (pvalb+)	neuronal cells	2567	yes	high
+brain neurons	c-16	brain inhibitory neurons	eccentric medium spiny neurons gad1/gad2 (cxcl14+ drd1+ adarb2+)	neuronal cells	2503	yes	high
+brain neurons	c-17	brain excitatory neurons	midbrain excitatory vglut2 (calb2+ foxp2+)	neuronal cells	2453	yes	high
+brain neurons	c-18	other brain neurons	hypothalamus  unassigned	neuronal cells	2411	yes	high
+brain neurons	c-19	brain excitatory neurons	cortical deep projecting excitatory vglut1	neuronal cells	2225	yes	high
+brain neurons	c-20	brain excitatory neurons	cerebellar granular cells vglut1	neuronal cells	2188	yes	high
+brain neurons	c-21	brain inhibitory neurons	cerebellar basket/stellate cells	neuronal cells	2095	yes	high
+brain neurons	c-22	brain excitatory neurons	cortical intermediate excitatory vglut1 (pcp4+)	neuronal cells	2075	yes	high
+brain neurons	c-23	brain excitatory neurons	midbrain excitatory	neuronal cells	1947	yes	high
+brain neurons	c-24	brain excitatory neurons	cortiex/hippocampus superficial excitatory vglut1 (adarb2+ lamp5+)	neuronal cells	1854	yes	high
+brain neurons	c-25	brain excitatory neurons	dentate gyrus excitatory vglut1	neuronal cells	1813	yes	high
+brain neurons	c-26	brain excitatory neurons	cortical intermediate intratelencephalic excitatory vglut1	neuronal cells	1773	yes	high
+brain neurons	c-27	brain inhibitory neurons	medium spiny neurons gad1/gad2 (cxcl14+ drd1+)	neuronal cells	1704	yes	high
+brain neurons	c-28	brain inhibitory neurons	midbrain  inhibitory	neuronal cells	1496	yes	high
+brain neurons	c-29	brain inhibitory neurons	midbrain inhibitory (calb2+)	neuronal cells	1401	yes	high
+brain neurons	c-30	brain excitatory neurons	midbrain/hypothalamic excitatory vglut2 (calb2+ foxp2)	neuronal cells	1240	yes	high
+brain neurons	c-31	brain excitatory neurons	cortical superficial intratelencephalic excitatory vglut1	neuronal cells	1190	yes	high
+brain neurons	c-32	brain excitatory neurons	tectum excitatory vglut2	neuronal cells	1061	yes	high
+brain neurons	c-33	brain inhibitory neurons	septal nuclei  inhibitory	neuronal cells	1019	yes	high
+brain neurons	c-34	brain inhibitory neurons	hypothalamic inhibitory  (lhx6)	neuronal cells	1017	yes	high
+brain neurons	c-35	brain inhibitory neurons	cortex/hippocampus lamp5-lhx6 interneuron (kit+)	neuronal cells	1005	yes	high
+brain neurons	c-36	other brain neurons	midbrain unassigned	neuronal cells	963	no	high
+brain neurons	c-37	brain excitatory neurons	midbrain/hypothalamic excitatory vglut2	neuronal cells	935	yes	high
+brain neurons	c-38	other brain neurons	mammillary body unassigned	neuronal cells	841	no	high
+brain neurons	c-39	brain inhibitory neurons	tectum inhibitory	neuronal cells	694	yes	high
+brain neurons	c-40	brain inhibitory neurons	basal ganglia mge interneurons (kit+ etv1+ bcl11b+)	neuronal cells	653	yes	high
+brain neurons	c-41	brain excitatory neurons	hippocampal excitatory vglut1 (pcp4+ ankrd34b+ nr4a2+)	neuronal cells	615	yes	high
+brain neurons	c-42	brain inhibitory neurons	basal ganglia mge interneurons (kit+ etv1+ calb2+)	neuronal cells	611	yes	high
+brain neurons	c-43	brain excitatory neurons	dentate gyrus excitatory vglut1	neuronal cells	601	yes	high
+brain neurons	c-44	brain excitatory neurons	cortical superficial intratelencephalic excitatory vglut1 (smyd1+ nr4a2+)	neuronal cells	536	yes	high
+brain neurons	c-45	other brain neurons	midbrain/hypothalamus unassigned	neuronal cells	526	no	high
+brain neurons	c-46	brain inhibitory neurons	hypothalamic inhibitory  (rorb)	neuronal cells	522	yes	high
+brain neurons	c-47	brain excitatory neurons	midbrain excitatory vglut2 (calb2+ foxp2+)	neuronal cells	503	yes	high
+brain neurons	c-48	brain inhibitory neurons	midbrain inhibitory (calb2+ foxp2+ tfap2b+)	neuronal cells	501	yes	high
+brain neurons	c-49	other brain neurons	basal striatal-projecting cholinergic (drd2+)	neuronal cells	480	yes	high
+brain neurons	c-50	brain excitatory neurons	mammillary body excitatory vglut2 (cux2+)	neuronal cells	453	yes	high
+brain neurons	c-51	brain excitatory neurons	midbrain/hippocampus excitatory  vglut1 (foxp2+ satb2+ cux2+)	neuronal cells	444	yes	high
+brain neurons	c-52	brain excitatory neurons	midbrain excitatory vglut2 (shox2+ rgs16+)	neuronal cells	430	yes	high
+brain neurons	c-53	brain inhibitory neurons	midbrain  inhibitory 	neuronal cells	425	yes	high
+brain neurons	c-54	brain excitatory neurons	cortical deep projecting excitatory vglut1 (pcp4+)	neuronal cells	371	yes	high
+brain neurons	c-55	other brain neurons	midbrain/hypothalamus unassigned (calb2+)	neuronal cells	368	no	high
+brain neurons	c-56	brain excitatory neurons	hippocampal excitatory vglut1 (kit+ scgn+)	neuronal cells	367	yes	high
+brain neurons	c-57	brain excitatory neurons	midbrain/hypothalamic excitatory vglut2	neuronal cells	358	yes	high
+brain neurons	c-58	brain inhibitory neurons	midbrain/hypothalamic inhibitory (calb2+)	neuronal cells	358	yes	high
+brain neurons	c-59	brain excitatory neurons	tuberal hypothalamus excitatory vglut2 (avp+) 	neuronal cells	352	yes	high
+brain neurons	c-60	brain excitatory neurons	midbrain excitatory vglut2	neuronal cells	346	yes	high
+brain neurons	c-61	other brain neurons	hypothalamic/sn hist monoaminergic neurons	neuronal cells	331	yes	high
+brain neurons	c-62	brain inhibitory neurons	cortex/hippocampus mge interneurons (pvalb+ gad2-)	neuronal cells	329	yes	high
+brain neurons	c-63	brain excitatory neurons	hypothalamic excitatory  vglut2	neuronal cells	306	yes	high
+brain neurons	c-64	other brain neurons	hypothalamic avp magnocellular neurosecretory  (foxp2+)	neuronal cells	299	yes	high
+brain neurons	c-65	brain excitatory neurons	hippocampal excitatory vglut1 (kit+ scgn+)	neuronal cells	274	yes	high
+brain neurons	c-66	brain inhibitory neurons	deep cerebellar nuclei interneurons	neuronal cells	229	yes	high
+brain neurons	c-67	brain inhibitory neurons	cortex/hippocampus mge interneurons (sst+ npy+)	neuronal cells	199	yes	high
+brain neurons	c-68	other brain neurons	basal  cortical-projecting cholinergic (ngfr+)	neuronal cells	180	yes	high
+brain neurons	c-69	brain excitatory neurons	deep cerebellar nuclei excitatory vglut2 (pvalb+ cbln1)	neuronal cells	165	yes	high
+brain neurons	c-70	brain excitatory neurons	cortex/hippocampus excitatory (pcp4+ ankrd34b+  satb2+)	neuronal cells	160	yes	high
+brain neurons	c-71	brain excitatory neurons	cerebellar unipolar brush cells	neuronal cells	148	yes	medium
+brain neurons	c-72	brain inhibitory neurons	deep cerebellar nuclei projection (pvalb+ foxp2+)	neuronal cells	146	yes	high
+brain neurons	c-73	brain excitatory neurons	tegmentum excitatory vglut2 (cbln1+ sst+)	neuronal cells	146	yes	high
+brain neurons	c-74	brain inhibitory neurons	tegmentum inhibitory (bcl11b+ sst+)	neuronal cells	139	yes	high
+brain neurons	c-75	brain excitatory neurons	hippocampal excitatory vglut1 (kit+ scgn+)	neuronal cells	135	yes	high
+brain neurons	c-76	other brain neurons	hypothalamic oxt magnocellular neurosecretory  (foxp2+)	neuronal cells	135	yes	high
+brain neurons	c-77	other brain neurons	midbrain/hypothalamic dopaminergic (calb2+ foxp2)	neuronal cells	111	yes	high
+brain neurons	c-78	other brain neurons	midbrain/hypothalamic histaminergic	neuronal cells	87	yes	high
+brain neurons	c-79	brain inhibitory neurons	supraoptic nucleus inhibitory (bcl11b+ sp8+ sp9+)	neuronal cells	87	yes	high
+brain neurons	c-80	other brain neurons	hypothalamic parvocellular neurosecretory (mixed avp+crh+/ oxt+trh+) 	neuronal cells	77	yes	high
+brain neurons	c-81	other brain neurons	midbrain dopaminergic	neuronal cells	69	yes	high
+brain neurons	c-82	brain inhibitory neurons	supraoptic nucleus inhibitory (bcl11b+ sst+)	neuronal cells	63	yes	high
+brain neurons	c-83	other brain neurons	hippocampus unasigned (bhlhe22+ sox11+ stmn1+)	neuronal cells	46	no	low
+brain neurons	c-84	brain excitatory neurons	tegmentum excitatory vglut1/2 (zic1+)	neuronal cells	45	yes	high
+brain neurons	c-85	other brain neurons	midbrain serotonergic	neuronal cells	44	yes	high
+brain neurons	c-86	other brain neurons	gpi unasigned	neuronal cells	38	no	low
+brain neurons	c-87	brain inhibitory neurons	poa/bnst inhibitory (sst+ vglut3+)	neuronal cells	33	yes	high
+brain neurons	c-88	brain inhibitory neurons	cerebellar golgi cells	neuronal cells	30	yes	high
+brain neurons	c-89	other brain neurons	cortex/hippocampus unassigned (calb2+ reln+)	neuronal cells	28	no	high
+brain neurons	c-90	brain excitatory neurons	septal nuclei excitatory vglut2 (calb+ eomes+)	neuronal cells	22	yes	high
+brain neurons	c-91	brain excitatory neurons	mammillary body excitatory vglut2 (cux2+ foxp2+, lmx1a+)	neuronal cells	16	yes	high
+brain neurons	c-92	brain excitatory neurons	superior colliculus  cholinergic excitatory	neuronal cells	16	yes	high
+brain neurons	c-93	brain inhibitory neurons	gpe inhibitory (cux2+)	neuronal cells	9	yes	high
+brain neurons	c-94	brain inhibitory neurons	cerebellar purkinje cells	neuronal cells	4	yes	high
+brain non-neurons	c-0	bergmann glia	bergmann glia	glial cells	7533	yes	high
+brain non-neurons	c-1	choroid plexus epithelial cells	choroid plexus epithelial cells	ciliated cells	5057	yes	high
+brain non-neurons	c-2	oligodendrocyte progenitor cells	oligodendrocyte progenitor cells	glial cells	5049	yes	high
+brain non-neurons	c-3	microglia	microglia	glial cells	4332	yes	high
+brain non-neurons	c-4	astrocytes	astrocytes	glial cells	3728	yes	high
+brain non-neurons	c-5	oligodendrocytes	oligodendrocytes	glial cells	3302	yes	high
+brain non-neurons	c-6	fibroblasts	fibroblasts	mesenchymal cells	3214	yes	high
+brain non-neurons	c-7	ependymal cells	ependymal cells	ciliated cells	2779	yes	high
+brain non-neurons	c-8	oligodendrocyte progenitor cells	oligodendrocyte progenitor cells	glial cells	2682	yes	high
+brain non-neurons	c-9	microglia	microglia	glial cells	2534	yes	high
+brain non-neurons	c-10	oligodendrocytes	oligodendrocytes	glial cells	2338	yes	high
+brain non-neurons	c-11	astrocytes	astrocytes	glial cells	2176	yes	high
+brain non-neurons	c-12	oligodendrocytes	oligodendrocytes	glial cells	1834	yes	high
+brain non-neurons	c-13	astrocytes	astrocytes	glial cells	1661	yes	high
+brain non-neurons	c-14	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	1533	yes	high
+brain non-neurons	c-15	oligodendrocytes	immature oligodendrocytes (robo2+)	glial cells	1222	yes	high
+brain non-neurons	c-16	oligodendrocytes	immature oligodendrocytes	glial cells	1174	yes	high
+brain non-neurons	c-17	pericytes	pericytes	endothelial and mural cells	1166	yes	high
+brain non-neurons	c-18	t-cells	t-cells	blood and immune cells	999	yes	high
+brain non-neurons	c-19	choroid plexus epithelial cells	choroid plexus epithelial cells	ciliated cells	966	yes	high
+brain non-neurons	c-20	ependymal cells	ependymal cells	ciliated cells	723	yes	high
+brain non-neurons	c-21	fibroblasts	fibroblasts	mesenchymal cells	689	no	low
+brain non-neurons	c-22	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	437	yes	high
+brain non-neurons	c-23	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	299	yes	high
+brain non-neurons	c-24	nk-cells	nk-cells	blood and immune cells	285	yes	high
+brain non-neurons	c-25	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	263	yes	high
+brain non-neurons	c-26	macrophages	macrophages	blood and immune cells	249	yes	high
+brain non-neurons	c-27	monocytes	monocytes	blood and immune cells	136	yes	high
+brain non-neurons	c-28	microglia	microglia	glial cells	133	yes	high
+brain non-neurons	c-29	astrocytes	astrocytes	glial cells	102	yes	medium
+brain non-neurons	c-30	oligodendrocytes	oligodendrocytes	glial cells	77	yes	high
+brain non-neurons	c-31	b-cells	b-cells	blood and immune cells	38	yes	high
+breast	c-0	t-cells	t-cells (cd8+)	blood and immune cells	2948	yes	high
+breast	c-1	t-cells	t-cells (cd4+)	blood and immune cells	2713	yes	high
+breast	c-2	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	2691	yes	high
+breast	c-3	fibroblasts	fibroblasts	mesenchymal cells	2531	yes	high
+breast	c-4	breast hormone-responsive cells	hormone-responsive luminal cells	glandular epithelial cells	2239	yes	high
+breast	c-5	fibroblasts	fibroblasts	mesenchymal cells	2223	yes	high
+breast	c-6	breast hormone-responsive cells	hormone-responsive luminal cells	glandular epithelial cells	1663	yes	high
+breast	c-7	breast secretory cells	luminal secretory cells	glandular epithelial cells	1639	yes	high
+breast	c-8	t-cells	effector t-cells (cd8+ il7r-)	blood and immune cells	1291	yes	high
+breast	c-9	t-cells	cytotoxic t-cells (cd8+ il7r-)	blood and immune cells	1184	yes	high
+breast	c-10	breast hormone-responsive cells	hormone-responsive luminal cells	glandular epithelial cells	925	yes	high
+breast	c-11	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	708	yes	high
+breast	c-12	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	548	yes	high
+breast	c-13	t-cells	regulatory t-cells	blood and immune cells	500	yes	high
+breast	c-14	t-cells	t-cells	blood and immune cells	423	yes	high
+breast	c-15	breast lactating cells	lactating luminal cells	glandular epithelial cells	420	yes	high
+breast	c-16	t-cells	t-cells (cd8+)	blood and immune cells	397	yes	high
+breast	c-17	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	375	yes	high
+breast	c-18	pericytes	pericytes	endothelial and mural cells	268	yes	high
+breast	c-19	macrophages	macrophages	blood and immune cells	243	yes	high
+breast	c-20	lymphatic endothelial cells	lymphoid epithelial cells	endothelial and mural cells	183	yes	high
+breast	c-21	macrophages	macrophages (lyve1+)	blood and immune cells	178	yes	high
+breast	c-22	monocytes	monocytes	blood and immune cells	174	yes	medium
+breast	c-23	cdc	conventional dendritic cells 2	blood and immune cells	149	yes	high
+breast	c-24	breast secretory cells	luminal secretory cells	glandular epithelial cells	116	yes	high
+breast	c-25	b-cells	b-cells	blood and immune cells	101	yes	high
+breast	c-26	fibroblasts	fibroblasts	mesenchymal cells	88	yes	high
+breast	c-27	breast myoepithelial cells	myoepithelial cells	specialized epithelial cells	86	yes	high
+breast	c-28	plasma cells	plasma cells	blood and immune cells	76	yes	high
+breast	c-29	pdcs	plasmacytoid dcs	blood and immune cells	31	yes	high
+breast	c-30	innate lymphoid cells	ilcs	blood and immune cells	24	yes	high
+breast	c-31	cdc	conventional dendritic cells 1	blood and immune cells	24	yes	high
+breast	c-32	cycling immune cells	cycling immune cells	blood and immune cells	16	no	high
+colon	c-0	colonocytes	early differentiating colonocytes (mid-crypt)	glandular epithelial cells	765	yes	high
+colon	c-1	colonocytes	early differentiating colonocytes (mid-crypt)	glandular epithelial cells	670	yes	high
+colon	c-2	enteric stem cells	enteric stem cells	stem and proliferating cells	657	yes	high
+colon	c-3	colonocytes	early differentiating colonocytes (mid-crypt)	glandular epithelial cells	592	yes	high
+colon	c-4	colonocytes	mature colonocytes (surface epithelium)	glandular epithelial cells	584	yes	high
+colon	c-5	colonocytes	mature colonocytes (surface epithelium)	glandular epithelial cells	580	yes	high
+colon	c-6	goblet cells	goblet cells	glandular epithelial cells	565	yes	high
+colon	c-7	colonocytes	mature colonocytes (surface epithelium)	glandular epithelial cells	484	yes	high
+colon	c-8	goblet cells	goblet cells	glandular epithelial cells	395	yes	high
+colon	c-9	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	310	yes	medium high
+colon	c-10	colonocytes	mature colonocytes (surface epithelium)	glandular epithelial cells	309	yes	high
+colon	c-11	colonocytes	mature colonocytes (surface epithelium)	glandular epithelial cells	287	yes	high
+colon	c-12	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	206	yes	medium high
+colon	c-13	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	199	yes	medium high
+colon	c-14	t-cells	t-cells	blood and immune cells	149	yes	high
+colon	c-15	colonocytes	best4+ colonocytes	glandular epithelial cells	108	yes	high
+colon	c-16	t-cells	t-cells	blood and immune cells	95	yes	high
+colon	c-17	epithelial cells	inflammated epithelial cells s100a4+ tnfaip2+	specialized epithelial cells	91	no	low
+colon	c-18	t-cells	t-cells	blood and immune cells	79	yes	high
+colon	c-19	nk-cells	nk-cells	blood and immune cells	60	yes	medium high
+colon	c-20	neuroendocrine cells	enteroendocrine cells	endocrine cells	55	yes	high
+colon	c-21	tuft cells	tuft cells	specialized epithelial cells	47	yes	high
+colon	c-22	mast cells	mast cells	blood and immune cells	22	no	high
+colon	c-23	b-cells	b-cells	blood and immune cells	19	no	high
+colon	c-24	epithelial cells	inflammated epithelial cells s100a4+ tnfaip2+	specialized epithelial cells	11	no	low
+endometrium	c-0	endometrial glandular cells	glandular cells  (secretory phase)	glandular epithelial cells	12755	yes	high
+endometrium	c-1	endometrial luminal cells	luminal cells (secretory phase)	glandular epithelial cells	9952	yes	high
+endometrium	c-2	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	5815	yes	high
+endometrium	c-3	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	5671	yes	high
+endometrium	c-4	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	5023	yes	high
+endometrium	c-5	endometrial glandular cells	glandular secretory cells (secretory phase)	glandular epithelial cells	4320	yes	high
+endometrium	c-6	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	3492	yes	high
+endometrium	c-7	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	3467	yes	high
+endometrium	c-8	endometrial ciliated cells	ciliated epithelial cells	ciliated cells	2839	yes	high
+endometrium	c-9	endometrial glandular cells	glandular secretory cells (secretory phase)	glandular epithelial cells	2678	yes	high
+endometrium	c-10	endometrial glandular cells	pre-glandular cells (prolif. phase)	glandular epithelial cells	2339	yes	high
+endometrium	c-11	endometrial luminal cells	pre-luminal cells (secretory phase)	glandular epithelial cells	2330	yes	high
+endometrium	c-12	endometrial glandular cells	glandular secretory cells (secretory phase) (fgf7+)	glandular epithelial cells	1967	yes	high
+endometrium	c-13	endometrial stromal cells	decidualized stromal cells	mesenchymal cells	1843	yes	high
+endometrium	c-14	endometrial glandular cells	glandular cells  (secretory phase)	glandular epithelial cells	1804	no	medium low
+endometrium	c-15	vascular endothelial cells	vascular endothelial cells	endothelial and mural cells	1793	yes	high
+endometrium	c-16	t-cells	t-cells	blood and immune cells	1627	yes	high
+endometrium	c-17	mural cells	mural cells	endothelial and mural cells	1371	no	high
+endometrium	c-18	nk-cells	nk-cells	blood and immune cells	1321	yes	high
+endometrium	c-19	endometrial ciliated cells	ciliated epithelial cells	ciliated cells	1211	no	medium
+endometrium	c-20	endometrial glandular cells	pre-glandular cells (secretory phase)	glandular epithelial cells	1106	yes	high
+endometrium	c-21	endometrial glandular cells	pre-glandular cells (secretory phase)	glandular epithelial cells	1102	yes	high
+endometrium	c-22	endometrial luminal cells	luminal cells (secretory phase)	glandular epithelial cells	1096	yes	high
+endometrium	c-23	endometrial glandular cells	pre-glandular cells (prolif. phase)	glandular epithelial cells	992	yes	high
+endometrium	c-24	endometrial luminal cells	pre-luminal cells (secretory phase)	glandular epithelial cells	968	yes	high
+endometrium	c-25	endometrial luminal cells	pre-luminal cells (secretory phase)	glandular epithelial cells	889	yes	high
+endometrium	c-26	endometrial stromal cells	non-decidualized stromal cells	mesenchymal cells	868	yes	high
+endometrium	c-27	endometrial glandular cells	glandular secretory cells (secretory phase)	glandular epithelial cells	858	yes	high
+endometrium	c-28	endometrial glandular cells	pre-glandular cells (prolif. phase)	glandular epithelial cells	828	no	medium low
+endometrium	c-29	endometrial luminal cells	pre-luminal cells (prolif. phase)	glandular epithelial cells	776	yes	high
+endometrium	c-30	nk-cells	nk-cells	blood and immune cells	768	yes	medium
+endometrium	c-31	endometrial luminal cells	pre-luminal cells (prolif. phase)	glandular epithelial cells	737	yes	high
+endometrium	c-32	t-cells	t-cells	blood and immune cells	523	yes	medium
+endometrium	c-33	endometrial luminal cells	pre-luminal cells (prolif. phase)	glandular epithelial cells	499	yes	high
+endometrium	c-34	macrophages	macrophages/monocytes	blood and immune cells	350	yes	medium
+endometrium	c-35	innate lymphoid cells	ilc3	blood and immune cells	301	yes	high
+endometrium	c-36	endometrial luminal cells	glandular/luminar doublets	glandular epithelial cells	300	no	low
+endometrium	c-37	endometrial ciliated cells	pre-ciliated epithelial cells	ciliated cells	290	yes	high
+endometrium	c-38	t-cells	t-cells	blood and immune cells	283	yes	high
+endometrium	c-39	endometrial glandular cells	pre-glandular cells (secretory phase)	glandular epithelial cells	266	no	medium low
+endometrium	c-40	endometrial secretory cells	secretory epithelial cells muc5b+	glandular epithelial cells	124	yes	high
+endometrium	c-41	b-cells	b-cells	blood and immune cells	70	yes	high
+endometrium	c-42	innate lymphoid cells	ilc3	blood and immune cells	55	yes	medium
+endometrium	c-43	endometrial glandular cells	pre-glandular cells (secretory phase)	glandular epithelial cells	54	yes	high
+endometrium	c-44	cervical basal progenitor cells	cervical basal progenitor cells	specialized epithelial cells	47	no	medium low
+endometrium	c-45	pdcs	plasmacytoid dcs	blood and immune cells	45	yes	high
+endometrium	c-46	endometrial ciliated cells	ciliated epithelial cells	ciliated cells	35	yes	high
+endometrium	c-47	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	31	yes	medium
+epididymis	c-0	epididymal principal cells	principal cells (caput)	specialized epithelial cells	1265	yes	high
+epididymis	c-1	epididymal basal cells	epididymal basal cells	specialized epithelial cells	1198	yes	high
+epididymis	c-2	epididymal efferent duct absorptive cells	efferent duct absorptive cells	specialized epithelial cells	1192	yes	high
+epididymis	c-3	epididymal efferent duct absorptive cells	efferent duct absorptive cells	specialized epithelial cells	830	yes	high
+epididymis	c-4	epididymal principal cells	principal cells (cauda/corpus)	specialized epithelial cells	720	yes	high
+epididymis	c-5	epididymal principal cells	principal cells (cauda/corpus)	specialized epithelial cells	658	yes	high
+epididymis	c-6	epididymal principal cells	principal cells (caput)	specialized epithelial cells	521	yes	high
+epididymis	c-7	epididymal principal cells	principal cells (caput)	specialized epithelial cells	476	yes	high
+epididymis	c-8	t-cells	cd8+ t-cells	blood and immune cells	394	yes	high
+epididymis	c-9	t-cells	cd4+ t-cells	blood and immune cells	374	yes	high
+epididymis	c-10	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	364	yes	high
+epididymis	c-11	macrophages	macrophages	blood and immune cells	300	no	medium low
+epididymis	c-12	epididymal efferent duct ciliated cells	efferent duct ciliated cells	ciliated cells	294	yes	high
+epididymis	c-13	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	263	yes	high
+epididymis	c-14	dendritic cells	dendritic cells	blood and immune cells	249	no	medium low
+epididymis	c-15	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	249	yes	high
+epididymis	c-16	mast cells	mast cells	blood and immune cells	204	yes	high
+epididymis	c-17	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	141	yes	high
+epididymis	c-18	pericytes	pericytes	endothelial and mural cells	114	yes	high
+epididymis	c-19	fibroblasts	myofibroblasts	mesenchymal cells	84	yes	high
+epididymis	c-20	fibroblasts	fibroblasts	mesenchymal cells	75	yes	high
+epididymis	c-21	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	61	yes	high
+epididymis	c-22	epididymal clear cells	epididymal clear cells	specialized epithelial cells	46	yes	high
+epididymis	c-23	dendritic cells	dendritic cells	blood and immune cells	41	no	medium low
+epididymis	c-24	late spermatids	elongating spermatids	germ cells	31	no	high
+epididymis	c-25	late primary spermatocytes	late primary spermatocytes	germ cells	7	no	high
+esophagus	c-0	esophageal suprabasal cells	suprabasal cells	squamous epithelial cells	14251	yes	high
+esophagus	c-1	esophageal basal cells	basal cells	specialized epithelial cells	12051	yes	high
+esophagus	c-2	esophageal suprabasal cells	suprabasal cells	squamous epithelial cells	10751	yes	high
+esophagus	c-3	esophageal apical cells	apical cells	squamous epithelial cells	9025	yes	high
+esophagus	c-4	esophageal apical cells	apical cells	squamous epithelial cells	7593	yes	high
+esophagus	c-5	esophageal basal cells	quiescent basal cells	specialized epithelial cells	5403	yes	high
+esophagus	c-6	esophageal basal cells	basal cells (cycling)	specialized epithelial cells	4880	yes	high
+esophagus	c-7	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	490	yes	high
+esophagus	c-8	t-cells	t-cells (cd8+)	blood and immune cells	487	yes	high
+esophagus	c-9	submucosal glandular cells	submucosal glandular cells	glandular epithelial cells	397	yes	high
+esophagus	c-10	b-cells	b-cells	blood and immune cells	363	yes	high
+esophagus	c-11	macrophages	macrophages	blood and immune cells	328	yes	high
+esophagus	c-12	t-cells	t-cells (cd4+)	blood and immune cells	266	yes	high
+esophagus	c-13	fibroblasts	fibroblasts	mesenchymal cells	214	yes	high
+esophagus	c-14	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	88	yes	high
+esophagus	c-15	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	69	yes	high
+esophagus	c-16	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	67	yes	high
+esophagus	c-17	nk-cells	nk-cells	blood and immune cells	61	no	high
+esophagus	c-18	monocytes	monocytes	blood and immune cells	44	no	high
+esophagus	c-19	mast cells	mast cells	blood and immune cells	33	no	high
+eye	c-0	b-cells	b-cells	blood and immune cells	3271	yes	high
+eye	c-1	ocular epithelial cells	corneal apical cells	specialized epithelial cells	1763	yes	high
+eye	c-2	t-cells	t-cells (cd4+)	blood and immune cells	1648	yes	high
+eye	c-3	vascular endothelial cells	venous ecs	endothelial and mural cells	1435	yes	high
+eye	c-4	b-cells	b-cells	blood and immune cells	1357	yes	high
+eye	c-5	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	1323	yes	high
+eye	c-6	ocular epithelial cells	corneal suprabasal epithelial cells	specialized epithelial cells	1247	yes	high
+eye	c-7	t-cells	t-cells (cd8+)	blood and immune cells	1208	yes	high
+eye	c-8	fibroblasts	fibroblasts	mesenchymal cells	1174	yes	high
+eye	c-9	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	1124	yes	high
+eye	c-10	b-cells	b-cells	blood and immune cells	1045	yes	high
+eye	c-11	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	929	yes	high
+eye	c-12	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	862	yes	high
+eye	c-13	t-cells	t-cells	blood and immune cells	789	yes	high
+eye	c-14	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	661	yes	high
+eye	c-15	fibroblasts	fibroblasts	mesenchymal cells	654	yes	high
+eye	c-16	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	601	yes	high
+eye	c-17	plasma cells	plasma cells	blood and immune cells	563	yes	high
+eye	c-18	macrophages	resident macrophages	blood and immune cells	547	yes	medium high
+eye	c-19	t-cells	t-cells (cd4+)	blood and immune cells	528	yes	high
+eye	c-20	ocular epithelial cells	conjunctival epithelial cells	specialized epithelial cells	524	yes	high
+eye	c-21	ocular epithelial cells	corneal basal epithelial cells	specialized epithelial cells	484	yes	high
+eye	c-22	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	472	yes	high
+eye	c-23	ocular epithelial cells	limbal epithelial cells	specialized epithelial cells	468	yes	high
+eye	c-24	fibroblasts	fibroblasts	mesenchymal cells	457	yes	high
+eye	c-25	vascular endothelial cells	capillary ecs	endothelial and mural cells	433	yes	high
+eye	c-26	t-cells	t-cells (cd4+)	blood and immune cells	417	yes	high
+eye	c-27	t-cells	t-cells (cd8+)	blood and immune cells	406	yes	high
+eye	c-28	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	396	yes	high
+eye	c-29	monocytes	monocytes	blood and immune cells	385	yes	high
+eye	c-30	nk-cells	nk-cells	blood and immune cells	354	yes	high
+eye	c-31	macrophages	m2-like macrophages	blood and immune cells	341	yes	high
+eye	c-32	melanocytes	conjunctival melaonocytes	pigment cells	253	yes	high
+eye	c-33	vascular endothelial cells	arterial ecs	endothelial and mural cells	178	yes	high
+eye	c-34	t-cells	nk-t-cells	blood and immune cells	169	yes	high
+eye	c-35	neutrophils	neutrophils	blood and immune cells	130	yes	high
+eye	c-36	macrophages	transitional m2-like macrophages	blood and immune cells	96	no	medium low
+eye	c-37	müller glia	müller glia	glial cells	88	no	medium high
+eye	c-38	mast cells	mast cells	blood and immune cells	85	yes	high
+eye	c-39	b-cells	b-cells	blood and immune cells	83	yes	high
+eye	c-40	pericytes	pericytes	endothelial and mural cells	81	yes	high
+eye	c-41	lacrimal acinar cells	serous acinar cells	glandular epithelial cells	70	yes	high
+eye	c-42	melanocytes	uveal melanocytes	pigment cells	64	yes	high
+eye	c-43	mixed cell types	mixed cell types	mixed cell types	55	no	low
+eye	c-44	fibroblasts	corneal fibroblasts	mesenchymal cells	54	yes	high
+eye	c-45	retinal bipolar cells	bipolar cells	neuronal cells	49	no	high
+eye	c-46	conjunctival goblet cells	conjunctival goblet cells	glandular epithelial cells	45	yes	high
+eye	c-47	schwann cells	schwann cells	glial cells	33	yes	high
+eye	c-48	retinal amacrine cells	amacrine cells	neuronal cells	19	no	low
+eye	c-49	cone photoreceptor cells	cone photoreceptor cells	neuronal cells	15	no	low
+eye	c-50	retinal pigment epithelial cells	retinal pigment epithelia	pigment cells	14	yes	high
+eye	c-51	oligodendrocytes	oligodendrocytes	glial cells	11	no	medium low
+eye	c-52	retinal horizontal cells	horizontal cells	neuronal cells	6	no	high
+fallopian tube	c-0	fallopian secretory cells	secretory fallopian epithelial cells	glandular epithelial cells	10028	yes	high
+fallopian tube	c-1	fibroblasts	myofibroblast-like (sema5a+ ank3+)	mesenchymal cells	9800	yes	high
+fallopian tube	c-2	fibroblasts	stromal fibroblasts	mesenchymal cells	4981	yes	high
+fallopian tube	c-3	smooth muscle cells	smooth muscle cells	muscle cells	3519	yes	high
+fallopian tube	c-4	fallopian tube ciliated cells	ciliated fallopian epithelial cells	ciliated cells	2733	yes	high
+fallopian tube	c-5	t-cells	t-cells (cd8+)	blood and immune cells	2478	yes	high
+fallopian tube	c-6	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	2370	yes	high
+fallopian tube	c-7	t-cells	t-cells (il4i1+)	blood and immune cells	2283	yes	high
+fallopian tube	c-8	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	2155	yes	high
+fallopian tube	c-9	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	1907	yes	high
+fallopian tube	c-10	mast cells	mast cells	blood and immune cells	1543	yes	high
+fallopian tube	c-11	monocytes	monocytes	blood and immune cells	1263	yes	high
+fallopian tube	c-12	macrophages	macrophages	blood and immune cells	1116	yes	high
+fallopian tube	c-13	t-cells	t-cells (cd4+)	blood and immune cells	1012	yes	high
+fallopian tube	c-14	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	661	yes	high
+fallopian tube	c-15	nk-cells	nk-cells	blood and immune cells	609	yes	high
+fallopian tube	c-16	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	354	yes	high
+fallopian tube	c-17	t-cells	t-cells (cd8+)	blood and immune cells	253	yes	high
+fallopian tube	c-18	plasma cells	plasma cells	blood and immune cells	201	yes	high
+fallopian tube	c-19	pericytes	pericytes	endothelial and mural cells	142	yes	high
+fallopian tube	c-20	innate lymphoid cells	ilcs	blood and immune cells	76	yes	high
+fallopian tube	c-21	vascular endothelial cells	ec doublets	endothelial and mural cells	41	no	low
+fallopian tube	c-22	fallopian basal stem cells	fallopian basal stem cells	stem and proliferating cells	18	no	medium
+heart muscle	c-0	cardiomyocytes	cardiomyocytes	muscle cells	9040	yes	high
+heart muscle	c-1	cardiomyocytes	cardiomyocytes	muscle cells	8200	yes	high
+heart muscle	c-2	cardiomyocytes	cardiomyocytes	muscle cells	5886	yes	high
+heart muscle	c-3	cardiomyocytes	cardiomyocytes	muscle cells	5840	yes	high
+heart muscle	c-4	fibroblasts	fibroblasts	mesenchymal cells	3432	yes	high
+heart muscle	c-5	cardiomyocytes	cardiomyocytes	muscle cells	2833	yes	high
+heart muscle	c-6	macrophages	macrophages	blood and immune cells	1379	yes	high
+heart muscle	c-7	vascular endothelial cells	endocardium	endothelial and mural cells	1053	yes	high
+heart muscle	c-8	pericytes	pericytes	endothelial and mural cells	567	yes	high
+heart muscle	c-9	cardiomyocytes	cardiomyocytes	muscle cells	487	yes	high
+heart muscle	c-10	cardiomyocytes	cardiomyocytes	muscle cells	458	yes	high
+heart muscle	c-11	epicardial cells	epicardium	specialized epithelial cells	347	yes	high
+heart muscle	c-12	cardiomyocytes	cardiomyocytes	muscle cells	279	yes	high
+heart muscle	c-13	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	217	yes	high
+heart muscle	c-14	adipocytes	adipocytes	mesenchymal cells	151	yes	high
+heart muscle	c-15	t-cells	t-cells & fibroblasts	blood and immune cells	116	no	low
+heart muscle	c-16	mast cells	mast cells	blood and immune cells	56	no	high
+heart muscle	c-17	pericytes	pericytes cd44+	endothelial and mural cells	47	no	high
+kidney	c-0	proximal tubule cells	proximal tubule s1/2	specialized epithelial cells	7332	yes	high
+kidney	c-1	loop of henle epithelial cells	thick ascending limb	specialized epithelial cells	6933	yes	high
+kidney	c-2	renal collecting duct principal cells	collecting duct principal cells	specialized epithelial cells	5086	yes	high
+kidney	c-3	fibroblasts	fibroblasts	mesenchymal cells	3771	yes	high
+kidney	c-4	proximal tubule cells	proximal tubule s1/2 (injured)	specialized epithelial cells	3132	yes	high
+kidney	c-5	distal convoluted tubule cells	distal convoluted tubule cells	specialized epithelial cells	2897	yes	high
+kidney	c-6	renal collecting duct intercalated cells	collecting duct intercalated cells type a	specialized epithelial cells	2828	yes	high
+kidney	c-7	renal connecting tubule cells	connecting tubule cells	specialized epithelial cells	2404	yes	high
+kidney	c-8	loop of henle epithelial cells	thin descending limb	specialized epithelial cells	2357	yes	high
+kidney	c-9	loop of henle epithelial cells	thick ascending limb (dedifferentiating/injured)	specialized epithelial cells	2157	yes	medium
+kidney	c-10	renal collecting duct principal cells	collecting duct principal cells (dedifferentiating/injured)	specialized epithelial cells	1722	yes	high
+kidney	c-11	vascular endothelial cells	ascending vasa recta ecs	endothelial and mural cells	1660	yes	high
+kidney	c-12	vascular endothelial cells	peritubular capillary ecs	endothelial and mural cells	1635	yes	high
+kidney	c-13	loop of henle epithelial cells	ascending thin limb	specialized epithelial cells	1590	yes	high
+kidney	c-14	proximal tubule cells	proximal tubule s3	specialized epithelial cells	1579	yes	high
+kidney	c-15	fibroblasts	myofibroblasts	mesenchymal cells	1542	yes	medium
+kidney	c-16	loop of henle epithelial cells	loop of henle ecs (dedifferentiating/injured)	specialized epithelial cells	1328	yes	medium
+kidney	c-17	proximal tubule cells	proximal tubule s1/2 (injured)	specialized epithelial cells	1080	yes	high
+kidney	c-18	vascular endothelial cells	descending vasa recta ecs	endothelial and mural cells	1078	yes	high
+kidney	c-19	loop of henle epithelial cells	thick ascending limb (macula densa cells)	specialized epithelial cells	780	yes	high
+kidney	c-20	macrophages	macrophages	blood and immune cells	740	yes	high
+kidney	c-21	pericytes	pericytes	endothelial and mural cells	728	yes	high
+kidney	c-22	podocytes	podocytes	specialized epithelial cells	689	yes	high
+kidney	c-23	vascular endothelial cells	glomerular capillary ecs	endothelial and mural cells	657	yes	high
+kidney	c-24	papillary tip epithelial cells	papillary tip epithelial cells	specialized epithelial cells	583	yes	high
+kidney	c-25	renal collecting duct intercalated cells	collecting duct intercalated cells type b	specialized epithelial cells	533	yes	high
+kidney	c-26	loop of henle epithelial cells	thick ascending limb (dedifferentiating/injured)	specialized epithelial cells	521	yes	high
+kidney	c-27	t-cells	t-cells (cd4+)	blood and immune cells	425	yes	high
+kidney	c-28	parietal epithelial cells	parietal epithelial cells	specialized epithelial cells	395	no	low
+kidney	c-29	macrophages	macrophages	blood and immune cells	372	no	low
+kidney	c-30	renal collecting duct principal cells	collecting duct principal cells (dedifferentiating/injured)	specialized epithelial cells	367	yes	high
+kidney	c-31	fibroblasts	activated fibroblasts	mesenchymal cells	329	yes	high
+kidney	c-32	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	292	yes	high
+kidney	c-33	smooth muscle cells	smooth muscle cells	muscle cells	224	no	high
+kidney	c-34	t-cells	t-cells (cd8+)	blood and immune cells	207	yes	high
+kidney	c-35	vascular endothelial cells	arteriole ecs	endothelial and mural cells	206	yes	high
+kidney	c-36	mesangial cells	mesangial cells	endothelial and mural cells	173	no	high
+kidney	c-37	b-cells	b-cells	blood and immune cells	156	yes	high
+kidney	c-38	monocytes	non classical monocyte	blood and immune cells	96	no	medium low
+kidney	c-39	nk-cells	nk cells	blood and immune cells	81	yes	high
+kidney	c-40	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	74	yes	high
+kidney	c-41	plasma cells	plasma cells	blood and immune cells	45	no	medium low
+kidney	c-42	mast cells	mast cells	blood and immune cells	40	no	high
+kidney	c-43	cdc	conventional dendritic cells 1	blood and immune cells	31	no	high
+kidney	c-44	pdcs	plasmacytoid dcs	blood and immune cells	26	no	high
+kidney	c-45	schwann cells	schwann cells	glial cells	16	no	high
+kidney	c-46	cdc	lymphoid dcs	blood and immune cells	16	no	high
+kidney	c-47	neutrophils	neutrophils	blood and immune cells	9	no	high
+kidney	c-48	adipocytes	adipocytes	mesenchymal cells	7	no	high
+liver	c-0	hepatocytes	hepatocytes	specialized epithelial cells	682	yes	high
+liver	c-1	hepatocytes	hepatocytes	specialized epithelial cells	534	yes	high
+liver	c-2	t-cells	cd8+ t-cells	blood and immune cells	515	yes	high
+liver	c-3	t-cells	cd4+ t-cells	blood and immune cells	484	yes	high
+liver	c-4	nk-cells	resident nk-cells (cxcr6+)	blood and immune cells	440	yes	high
+liver	c-5	hepatocytes	hepatocytes	specialized epithelial cells	418	yes	high
+liver	c-6	hepatocytes	hepatocytes	specialized epithelial cells	376	yes	high
+liver	c-7	macrophages	macrophages	blood and immune cells	375	yes	medium high
+liver	c-8	hepatocytes	hepatocytes	specialized epithelial cells	348	yes	high
+liver	c-9	nk-cells	cytotoxic nk-cells (gzmb+)	blood and immune cells	333	yes	high
+liver	c-10	vascular endothelial cells	liver sinusoidal ecs (stab2+)	endothelial and mural cells	320	yes	high
+liver	c-11	monocytes	monocytes	blood and immune cells	299	yes	medium high
+liver	c-12	vascular endothelial cells	liver sinusoidal ecs (plvap+, fn1+)	endothelial and mural cells	275	yes	high
+liver	c-13	kupffer cells	kupffer cells	blood and immune cells	224	yes	high
+liver	c-14	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	223	yes	high
+liver	c-15	plasma cells	plasma cells	blood and immune cells	118	yes	high
+liver	c-16	b-cells	b-cells	blood and immune cells	101	yes	high
+liver	c-17	hepatocytes	hepatocytes (cfhr1+, cyp2a7+)	specialized epithelial cells	79	yes	high
+liver	c-18	hepatocytes	hepatocytes (cfhr1+, cyp2a7+)	specialized epithelial cells	75	yes	high
+liver	c-19	cholangiocytes	cholangiocytes	specialized epithelial cells	73	yes	high
+liver	c-20	hepatic stellate cells	hepatic stellate cells	mesenchymal cells	33	yes	medium
+liver	c-21	nk-cells	resident nk-cells (cxcr6+)	blood and immune cells	31	yes	high
+liver	c-22	nk-cells	cytotoxic nk-cells (gzmb+)	blood and immune cells	26	yes	high
+liver	c-23	cholangiocytes	cholangiocytes (lgals2+)	specialized epithelial cells	22	yes	high
+lung	c-0	macrophages	alveolar macrophages	blood and immune cells	7139	yes	high
+lung	c-1	alveolar cells type 2	at2	specialized epithelial cells	6373	yes	high
+lung	c-2	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	6278	yes	high
+lung	c-3	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	3001	yes	high
+lung	c-4	macrophages	monocyte derived macrophages	blood and immune cells	2772	yes	high
+lung	c-5	alveolar cells type 1	at1	specialized epithelial cells	2608	yes	high
+lung	c-6	monocytes	monocytes	blood and immune cells	2536	yes	high
+lung	c-7	macrophages	alveolar macrophages	blood and immune cells	1926	yes	high
+lung	c-8	macrophages	interstitial perivascular macrophages	blood and immune cells	1295	yes	medium
+lung	c-9	t-cells	t-cells (cd8+)	blood and immune cells	1285	yes	high
+lung	c-10	nk-cells	nk-cells	blood and immune cells	1252	yes	high
+lung	c-11	mast cells	mast cells	blood and immune cells	1237	yes	high
+lung	c-12	alveolar cells type 2	at2	specialized epithelial cells	1235	yes	high
+lung	c-13	transitional alveolar cells	at0	specialized epithelial cells	1176	yes	high
+lung	c-14	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	1132	yes	high
+lung	c-15	t-cells	cytotoxic t-cells (cd8+)	blood and immune cells	874	yes	high
+lung	c-16	t-cells	t-cells (cd4+)	blood and immune cells	803	yes	high
+lung	c-17	t-cells	cytotoxic t-cells (cd8+)	blood and immune cells	710	yes	high
+lung	c-18	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	688	yes	high
+lung	c-19	respiratory basal cells	basal cells	specialized epithelial cells	677	yes	high
+lung	c-20	alveolar cells type 2	at2 (proliferating)	specialized epithelial cells	614	yes	high
+lung	c-21	respiratory secretory cells	club/goblet cells	glandular epithelial cells	607	yes	high
+lung	c-22	respiratory basal cells	suprabasal cells	specialized epithelial cells	581	yes	high
+lung	c-23	pericytes	pericytes (steap4- lamc3+)	endothelial and mural cells	517	yes	high
+lung	c-24	neutrophils	neutrophils	blood and immune cells	385	yes	high
+lung	c-25	fibroblasts	alveolar fibroblasts	mesenchymal cells	360	yes	high
+lung	c-26	monocytes	non classical monocyte	blood and immune cells	350	yes	high
+lung	c-27	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	289	yes	high
+lung	c-28	respiratory ciliated cells	ciliated cells (proximal, best4+)	ciliated cells	285	yes	high
+lung	c-29	fibroblasts	adventitial fibroblasts	mesenchymal cells	282	yes	high
+lung	c-30	b-cells	b-cells	blood and immune cells	274	yes	high
+lung	c-31	respiratory ciliated cells	ciliated cells (distal, gpc3+)	ciliated cells	268	yes	high
+lung	c-32	t-cells	regulatory t-cells (cd4+)	blood and immune cells	232	yes	high
+lung	c-33	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	230	yes	high
+lung	c-34	t-cells	naive t-cells (cd4+)	blood and immune cells	168	yes	high
+lung	c-35	fibroblasts	peribroncheal fibroblasts	mesenchymal cells	123	yes	high
+lung	c-36	fibroblasts	fibroblasts	mesenchymal cells	121	yes	high
+lung	c-37	submucosal glandular cells	submucosal gland mucous cells	glandular epithelial cells	86	yes	high
+lung	c-38	respiratory basal cells	suprabasal cells (cycling)	specialized epithelial cells	74	yes	high
+lung	c-39	plasma cells	plasma cells	blood and immune cells	48	yes	high
+lung	c-40	innate lymphoid cells	ilcs	blood and immune cells	42	yes	high
+lung	c-41	pericytes	pericytes (steap4+ lamc3-)	endothelial and mural cells	38	yes	high
+lung	c-42	respiratory deuterosomal cells	deuterosomal cells	ciliated cells	31	yes	high
+lung	c-43	respiratory ionocytes	ionocytes	specialized epithelial cells	31	yes	high
+lung	c-44	submucosal glandular cells	submucosal serous mucous cells	glandular epithelial cells	30	yes	high
+lung	c-45	cdc	cdc1 & lymphoid dcs	blood and immune cells	29	no	high
+lung	c-46	mesothelial cells	mesothelial cells	specialized epithelial cells	20	no	high
+lung	c-47	pdcs	plasmacytoid dcs	blood and immune cells	18	yes	high
+lung	c-48	schwann cells	schwann cells	glial cells	7	no	high
+lymph node	c-0	t-cells	naive t-cells (cd4+)	blood and immune cells	7190	yes	high
+lymph node	c-1	b-cells	memory b-cells	blood and immune cells	6315	yes	high
+lymph node	c-2	b-cells	memory b-cells	blood and immune cells	5920	yes	high
+lymph node	c-3	t-cells	effector t-cells (cd8+)	blood and immune cells	5248	yes	high
+lymph node	c-4	b-cells	memory b-cells	blood and immune cells	5140	yes	high
+lymph node	c-5	t-cells	naive t-cells (cd4+)	blood and immune cells	4981	yes	high
+lymph node	c-6	b-cells	naive b-cells	blood and immune cells	4278	yes	high
+lymph node	c-7	t-cells	regulatory t-cells	blood and immune cells	4215	yes	high
+lymph node	c-8	t-cells	naive t-cells (cd4+)	blood and immune cells	3769	yes	high
+lymph node	c-9	t-cells	naive t-cells (cd8+)	blood and immune cells	2361	yes	high
+lymph node	c-10	b-cells	memory b-cells	blood and immune cells	2245	yes	high
+lymph node	c-11	b-cells	memory b-cells	blood and immune cells	1550	yes	high
+lymph node	c-12	plasma cells	plasma cells (cycling)	blood and immune cells	1113	yes	high
+lymph node	c-13	plasma cells	plasma cells	blood and immune cells	883	yes	high
+lymph node	c-14	innate lymphoid cells	innate lymphoid cells	blood and immune cells	882	yes	high
+lymph node	c-15	t-cells	effector t-cells (cd8+)	blood and immune cells	633	yes	high
+lymph node	c-16	monocytes	monocytes	blood and immune cells	451	yes	high
+lymph node	c-17	macrophages	macrophages	blood and immune cells	420	yes	high
+lymph node	c-18	t-cells	nkt-cells	blood and immune cells	415	yes	medium high
+lymph node	c-19	neutrophils	neutrophils	blood and immune cells	360	yes	high
+lymph node	c-20	nk-cells	nk-cells	blood and immune cells	230	yes	high
+lymph node	c-21	mast cells	mast cells	blood and immune cells	217	yes	high
+lymph node	c-22	nk-cells	nk-cells	blood and immune cells	172	yes	high
+lymph node	c-23	cdc	conventional dendritic cells 2	blood and immune cells	165	yes	high
+lymph node	c-24	macrophages	macrophages	blood and immune cells	138	yes	high
+lymph node	c-25	t-cells	mixed nkt-cells	blood and immune cells	125	no	high
+lymph node	c-26	fibroblasts	fibroblasts	mesenchymal cells	71	yes	high
+lymph node	c-27	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	61	yes	high
+lymph node	c-28	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	51	yes	high
+lymph node	c-29	cdc	conventional dendritic cells 1	blood and immune cells	46	yes	high
+lymph node	c-30	cdc	lymphoid dc	blood and immune cells	43	yes	high
+lymph node	c-31	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	24	yes	high
+lymph node	c-32	pdcs	plasmacytoid dcs	blood and immune cells	5	no	high
+ovary	c-0	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1508	yes	high
+ovary	c-1	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1583	yes	high
+ovary	c-2	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1321	yes	high
+ovary	c-3	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1474	yes	high
+ovary	c-4	vascular endothelial cells	endothelial cells	endothelial and mural cells	1294	yes	high
+ovary	c-5	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	2258	yes	high
+ovary	c-6	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	886	yes	high
+ovary	c-7	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	1847	yes	high
+ovary	c-8	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	2599	yes	high
+ovary	c-9	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	503	yes	high
+ovary	c-10	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1536	yes	high
+ovary	c-11	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	617	yes	high
+ovary	c-12	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1118	yes	high
+ovary	c-13	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1073	yes	high
+ovary	c-14	pericytes	pericytes	endothelial and mural cells	747	yes	high
+ovary	c-15	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1927	yes	high
+ovary	c-16	macrophages	macrophages	blood and immune cells	56	yes	high
+ovary	c-17	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	410	yes	high
+ovary	c-18	granulosa cells	granulosa cells	specialized epithelial cells	172	yes	high
+ovary	c-19	schwann cells	schwann cells	glial cells	17	no	high
+ovary	c-20	oocytes	oocytes	germ cells	34	yes	high
+ovary	c-21	ovarian stromal cells	ovarian stromal cells	mesenchymal cells	1483	yes	high
+ovary	c-22	t-cells	t-cells	blood and immune cells	137	yes	high
+ovary	c-23	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	78	yes	high
+ovary	c-24	oocytes	oocytes (doublets)	germ cells	14	no	high
+pancreas	c-0	vascular endothelial cells	islet capillary endothelial cells	endothelial and mural cells	22625	yes	high
+pancreas	c-1	vascular endothelial cells	acinar capillary endothelial cells	endothelial and mural cells	20804	yes	high
+pancreas	c-2	pancreatic duct cells	ductal epithelial cells	specialized epithelial cells	8823	yes	high
+pancreas	c-3	pancreatic islet cells	alpha islet cells	endocrine cells	3996	yes	high
+pancreas	c-4	pancreatic acinar cells	acinar epithelial cells	glandular epithelial cells	2470	yes	high
+pancreas	c-5	fibroblasts	fibroblasts	mesenchymal cells	2455	yes	high
+pancreas	c-6	macrophages	macrophages	blood and immune cells	2283	yes	high
+pancreas	c-7	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	2176	yes	high
+pancreas	c-8	macrophages	macrophages (pla2g7+)	blood and immune cells	1888	yes	medium high
+pancreas	c-9	pancreatic islet cells	beta islet cells	endocrine cells	1716	yes	high
+pancreas	c-10	macrophages	transitional monocytes/macrophages	blood and immune cells	1513	yes	high
+pancreas	c-11	pericytes	pericytes	endothelial and mural cells	1504	yes	high
+pancreas	c-12	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	1426	yes	high
+pancreas	c-13	pancreatic islet cells	alpha/beta islet cells	endocrine cells	1330	yes	high
+pancreas	c-14	pancreatic duct cells	ductal epithelial cells	specialized epithelial cells	1208	yes	high
+pancreas	c-15	mast cells	mast cells	blood and immune cells	1009	yes	high
+pancreas	c-16	monocytes	monocytes	blood and immune cells	966	yes	high
+pancreas	c-17	t-cells	t-cells (cd8+)	blood and immune cells	726	no	high
+pancreas	c-18	pancreatic islet cells	delta islet cells	endocrine cells	351	yes	high
+pancreas	c-19	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	300	yes	high
+pancreas	c-20	macrophages	macrophages	blood and immune cells	225	yes	high
+pancreas	c-21	nk-cells	nk-cells	blood and immune cells	147	no	high
+pancreas	c-22	pancreatic islet cells	gamma (pp) islet cells	endocrine cells	76	yes	high
+pancreas	c-23	pancreatic islet cells	epsilon islet cells	endocrine cells	68	yes	high
+pancreas	c-24	b-cells	b-cells	blood and immune cells	68	no	high
+pituitary gland	c-0	pituicytes/fscs	pituicytes/folliculostellate cells	glial cells	1112	yes	high
+pituitary gland	c-1	lactotrophs	lactotrophs	endocrine cells	1072	yes	high
+pituitary gland	c-2	corticotrophs	corticotrophs	endocrine cells	1016	yes	high
+pituitary gland	c-3	somatotrophs	somatotrophs	endocrine cells	973	yes	high
+pituitary gland	c-4	pituicytes/fscs	pituicytes/folliculostellate cells	glial cells	966	yes	high
+pituitary gland	c-5	pituitary stem cells	pituitary stem cells	stem and proliferating cells	879	yes	high
+pituitary gland	c-6	pituicytes/fscs	pituicytes/folliculostellate cells	glial cells	859	yes	high
+pituitary gland	c-7	gonadotrophs	gonadotrophs	endocrine cells	670	yes	high
+pituitary gland	c-8	thyrotrophs	thyrotrophs	endocrine cells	445	yes	high
+pituitary gland	c-9	lactotrophs	lactotrophs	endocrine cells	426	yes	high
+pituitary gland	c-10	lactotrophs	lactotrophs	endocrine cells	303	yes	high
+pituitary gland	c-11	macrophages	macrophages	blood and immune cells	255	yes	high
+pituitary gland	c-12	pituicytes/fscs	pituicytes/folliculostellate cells	glial cells	225	yes	high
+pituitary gland	c-13	somatotrophs	somatotrophs	endocrine cells	132	yes	high
+pituitary gland	c-14	t-cells	t-cells	blood and immune cells	100	yes	high
+pituitary gland	c-15	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	57	yes	high
+pituitary gland	c-16	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	56	yes	high
+pituitary gland	c-17	gonadotrophs	gonadotrophs	endocrine cells	55	yes	high
+pituitary gland	c-18	gonadotrophs	gonadotrophs	endocrine cells	44	yes	high
+pituitary gland	c-19	mural cells	mural cells	endothelial and mural cells	38	no	medium high
+pituitary gland	c-20	mural cells	mural cells	endothelial and mural cells	36	no	medium high
+pituitary gland	c-21	pituitary stem cells	pituitary stem cells	stem and proliferating cells	36	yes	high
+pituitary gland	c-22	pericytes	pericytes	endothelial and mural cells	28	yes	high
+pituitary gland	c-23	ependymal cells	ependymal cells	ciliated cells	7	no	high
+pituitary gland	c-24	b-cells	b-cells	blood and immune cells	6	no	high
+placenta	c-0	cytotrophoblasts	cytotrophoblasts	trophoblast cells	2374	yes	high
+placenta	c-1	fibroblasts	fibroblasts (contractile acta2+)	mesenchymal cells	2218	yes	high
+placenta	c-2	cytotrophoblasts	cytotrophoblasts	trophoblast cells	1914	yes	high
+placenta	c-3	cytotrophoblasts	cytotrophoblasts	trophoblast cells	1667	yes	high
+placenta	c-4	extravillous trophoblasts	extravillous trophoblasts (cycling)	trophoblast cells	1631	yes	high
+placenta	c-5	hofbauer cells	hofbauer cells	blood and immune cells	1396	yes	high
+placenta	c-6	extravillous trophoblasts	extravillous trophoblasts	trophoblast cells	1297	yes	high
+placenta	c-7	decidual stromal cells	decidual stromal cells (maternal)	mesenchymal cells	1233	yes	medium
+placenta	c-8	cytotrophoblasts	cytotrophoblasts (cycling)	trophoblast cells	1129	yes	high
+placenta	c-9	macrophages	macrophages (maternal)	blood and immune cells	1058	no	high
+placenta	c-10	migrating cytotrophoblasts	cytotro-/extravillous trophoblast transition	trophoblast cells	1054	yes	medium high
+placenta	c-11	migrating cytotrophoblasts	cytotro-/extravillous trophoblast transition (cycling)	trophoblast cells	789	yes	medium high
+placenta	c-12	syncytiotrophoblasts	syncytiotrophoblats	trophoblast cells	421	yes	high
+placenta	c-13	cytotrophoblasts	cytotrophoblasts (cycling)	trophoblast cells	382	yes	high
+placenta	c-14	cytotrophoblasts	cytotrophoblasts	trophoblast cells	364	yes	high
+placenta	c-15	syncytiotrophoblasts	syncytiotrophoblats	trophoblast cells	326	yes	high
+placenta	c-16	monocytes	monocytes (maternal)	blood and immune cells	309	no	high
+placenta	c-17	syncytiotrophoblasts	syncytiotrophoblats	trophoblast cells	305	yes	high
+placenta	c-18	fibroblasts	fibroblasts (contractile acta2+) (cycling)	mesenchymal cells	177	yes	high
+placenta	c-19	pericytes	pericytes	endothelial and mural cells	176	yes	high
+placenta	c-20	fetal progenitors	fetal neural progenitors	stem and proliferating cells	164	no	low
+placenta	c-21	t-cells	t-cells (maternal)	blood and immune cells	163	no	high
+placenta	c-22	vascular endothelial cells	vascular endothelial cells	endothelial and mural cells	106	yes	high
+placenta	c-23	lymphatic endothelial cells	lymphatic endothelial cells (maternal)	endothelial and mural cells	83	no	high
+placenta	c-24	fetal immune cells	b-cells & others fetal immune cells	blood and immune cells	54	no	high
+placenta	c-25	fetal progenitors	mesenchymal-like neural progenitors	stem and proliferating cells	43	no	low
+placenta	c-26	fibroblasts	fibroblasts (rigid, col12a1+, acta2-)	mesenchymal cells	40	yes	high
+placenta	c-27	glandular and luminal cells	glandular and luminal cells (endometrium, maternal)	glandular epithelial cells	39	no	medium high
+placenta	c-28	mural cells	pericytes (maternal)	endothelial and mural cells	35	no	high
+placenta	c-29	decidual stromal cells	decidual stromal cells (maternal)	mesenchymal cells	22	yes	medium
+prostate	c-0	t-cells	t-cells (cd8+)	blood and immune cells	1229	yes	high
+prostate	c-1	macrophages	macrophages	blood and immune cells	355	yes	high
+prostate	c-2	prostatic glandular cells	prostatic glandular cells	glandular epithelial cells	355	yes	high
+prostate	c-3	prostatic glandular cells	prostatic glandular cells	glandular epithelial cells	307	yes	high
+prostate	c-4	prostatic hillock cells	prostatic hillock cells	specialized epithelial cells	284	yes	high
+prostate	c-5	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	276	yes	high
+prostate	c-6	prostatic club cells	prostatic club cells	glandular epithelial cells	261	yes	high
+prostate	c-7	neutrophils	neutrophils	blood and immune cells	255	yes	high
+prostate	c-8	prostatic glandular cells	prostatic glandular cells	glandular epithelial cells	238	yes	high
+prostate	c-9	prostatic club cells	prostatic club-like cells	glandular epithelial cells	204	no	low
+prostate	c-10	prostatic glandular cells	prostatic glandular-like cells	glandular epithelial cells	200	no	medium low
+prostate	c-11	basal prostatic cells	prostatic basal cells	specialized epithelial cells	182	yes	high
+prostate	c-12	prostatic glandular cells	prostatic glandular cells	glandular epithelial cells	175	yes	high
+prostate	c-13	prostatic glandular cells	prostatic glandular-like cells	glandular epithelial cells	164	no	medium low
+prostate	c-14	macrophages	macrophages	blood and immune cells	154	yes	high
+prostate	c-15	fibroblasts	fibroblasts	mesenchymal cells	104	yes	high
+prostate	c-16	t-cells	t-cells (cd4+)	blood and immune cells	93	yes	high
+prostate	c-17	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	83	yes	high
+prostate	c-18	prostatic hillock cells	prostatic hillock-like cells	specialized epithelial cells	80	no	low
+prostate	c-19	monocytes	monocytes	blood and immune cells	77	yes	high
+prostate	c-20	prostatic glandular cells	prostatic glandular cells	glandular epithelial cells	76	yes	high
+prostate	c-21	fibroblasts	fibroblasts	mesenchymal cells	75	yes	high
+prostate	c-22	b-cells	b-cells	blood and immune cells	58	no	medium
+prostate	c-23	t-cells	nkt-cells	blood and immune cells	53	yes	high
+prostate	c-24	pericytes	pericytes	endothelial and mural cells	39	yes	high
+prostate	c-25	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	38	yes	high
+prostate	c-26	nk-cells	nk-cells	blood and immune cells	36	yes	high
+prostate	c-27	fibroblasts	fibroblasts	mesenchymal cells	28	yes	medium
+prostate	c-28	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	24	yes	high
+prostate	c-29	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	23	yes	high
+prostate	c-30	mast cells	mast cells	blood and immune cells	20	no	high
+prostate	c-31	cycling epithelial cells	cycling epithelial cells	specialized epithelial cells	12	no	high
+prostate	c-32	myonuclei	denervated muscle cells	muscle cells	6	no	high
+rectum	c-0	colonocytes	early colonocytes	glandular epithelial cells	631	yes	high
+rectum	c-1	goblet cells	early goblet cells	glandular epithelial cells	514	yes	high
+rectum	c-2	colonocytes	colonocytes	glandular epithelial cells	358	yes	high
+rectum	c-3	enteric stem cells	enteric stem cells	stem and proliferating cells	354	yes	high
+rectum	c-4	colonocytes	early colonocytes	glandular epithelial cells	327	yes	high
+rectum	c-5	colonocytes	colonocytes	glandular epithelial cells	283	yes	high
+rectum	c-6	colonocytes	early best4+ colonocytes	glandular epithelial cells	257	yes	high
+rectum	c-7	enteric transient amplifying cells	ta-cells	stem and proliferating cells	256	yes	high
+rectum	c-8	goblet cells	early goblet cells	glandular epithelial cells	224	yes	high
+rectum	c-9	goblet cells	goblet cells	glandular epithelial cells	162	yes	high
+rectum	c-10	colonocytes	best4+ colonocytes	glandular epithelial cells	119	yes	high
+rectum	c-11	colonocytes	colonocytes	glandular epithelial cells	114	yes	high
+rectum	c-12	neuroendocrine cells	l cells	endocrine cells	62	yes	high
+rectum	c-13	neuroendocrine cells	enteroendocrine cells	endocrine cells	46	yes	high
+rectum	c-14	b-cells	cycling b-cells & plasma cells	blood and immune cells	28	no	high
+rectum	c-15	t-cells	t-cells	blood and immune cells	24	no	high
+rectum	c-16	plasma cells	plasma cells	blood and immune cells	15	no	high
+rectum	c-17	b-cells	b-cells & lymphoid dcs	blood and immune cells	8	no	high
+retina	c-0	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	995	yes	high
+retina	c-1	müller glia	müller glia	glial cells	828	yes	high
+retina	c-2	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	786	yes	high
+retina	c-3	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	714	yes	high
+retina	c-4	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	553	yes	high
+retina	c-5	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	409	yes	high
+retina	c-6	retinal bipolar cells	on bipolar cells	neuronal cells	337	yes	high
+retina	c-7	müller glia	müller glia	glial cells	307	yes	high
+retina	c-8	retinal bipolar cells	rod bipolar cells	neuronal cells	305	yes	high
+retina	c-9	retinal bipolar cells	off bipolar cells	neuronal cells	257	yes	high
+retina	c-10	müller glia	müller glia	glial cells	238	yes	high
+retina	c-11	rod photoreceptor cells	rod photoreceptor cells	neuronal cells	224	yes	high
+retina	c-12	retinal bipolar cells	off bipolar cells	neuronal cells	165	yes	high
+retina	c-13	retinal amacrine cells	amacrine cells	neuronal cells	152	yes	high
+retina	c-14	retinal bipolar cells	rod bipolar cells	neuronal cells	112	yes	high
+retina	c-15	retinal horizontal cells	horizontal cells	neuronal cells	105	yes	high
+retina	c-16	retinal amacrine cells	glycinergic amacrine cells	neuronal cells	87	no	medium low
+retina	c-17	retinal bipolar cells	off bipolar cells	neuronal cells	72	yes	high
+retina	c-18	cone photoreceptor cells	cone photoreceptor cells	neuronal cells	70	yes	high
+retina	c-19	retinal bipolar cells	rod bipolar cells	neuronal cells	64	yes	high
+retina	c-20	retinal bipolar cells	off bipolar cells	neuronal cells	64	yes	high
+retina	c-21	retinal bipolar cells	rod bipolar cells	neuronal cells	60	yes	high
+retina	c-22	retinal bipolar cells	off bipolar cells	neuronal cells	56	yes	high
+retina	c-23	retinal bipolar cells	on bipolar cells	neuronal cells	49	yes	high
+retina	c-24	retinal bipolar cells	on bipolar cells	neuronal cells	37	yes	high
+retina	c-25	retinal bipolar cells	on bipolar cells	neuronal cells	35	yes	high
+retina	c-26	retinal amacrine cells	amacrine cells (slc18a2+)	neuronal cells	27	yes	high
+retina	c-27	retinal horizontal cells	glycinergic horizontal-like cells	neuronal cells	24	no	low
+retina	c-28	retinal amacrine cells	starbust amacrine cells (cholinergic)	neuronal cells	22	yes	high
+retina	c-29	retinal ganglion cells	retinal ganglion cells	neuronal cells	21	yes	high
+retina	c-30	astrocytes	astrocytes	glial cells	18	no	high
+retina	c-31	microglia	microglia	glial cells	16	no	high
+retina	c-32	mural & epithelial cells	mural & epithelial cells	endothelial and mural cells	13	no	high
+salivary gland	c-0	salivary acinar cells	early  acinar cells (sox9+)	glandular epithelial cells	3529	yes	high
+salivary gland	c-1	t-cells	t-cells (cd8+)	blood and immune cells	3505	yes	high
+salivary gland	c-2	fibroblasts	fibroblasts	mesenchymal cells	3073	yes	high
+salivary gland	c-3	salivary acinar cells	mature serous acinar cells	glandular epithelial cells	2555	yes	high
+salivary gland	c-4	b-cells	memory b-cells	blood and immune cells	2485	yes	high
+salivary gland	c-5	salivary acinar cells	early seromucous acinar cells	glandular epithelial cells	2217	yes	high
+salivary gland	c-6	b-cells	naive b-cells	blood and immune cells	1625	yes	high
+salivary gland	c-7	salivary duct cells	duct cells	specialized epithelial cells	1393	yes	high
+salivary gland	c-8	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	1261	yes	high
+salivary gland	c-9	salivary basal cells	basal epithelial cells	specialized epithelial cells	1065	yes	high
+salivary gland	c-10	salivary acinar cells	seromucous acinar cells	glandular epithelial cells	980	yes	high
+salivary gland	c-11	macrophages	macrophages (trem2+)	blood and immune cells	961	yes	high
+salivary gland	c-12	fibroblasts	fibroblasts	mesenchymal cells	881	yes	high
+salivary gland	c-13	macrophages	macrophages (lyve1+)	blood and immune cells	846	yes	high
+salivary gland	c-14	salivary acinar cells	early mucous acinar cells	glandular epithelial cells	841	yes	high
+salivary gland	c-15	salivary acinar cells	mature serous acinar cells	glandular epithelial cells	774	no	medium
+salivary gland	c-16	t-cells	naive t-cells (cd4+)	blood and immune cells	604	yes	high
+salivary gland	c-17	salivary acinar cells	mucous acinar cells (muc19+)	glandular epithelial cells	543	yes	high
+salivary gland	c-18	neutrophils	neutrophils	blood and immune cells	516	yes	high
+salivary gland	c-19	salivary acinar cells	mucous acinar cells (muc5b+)	glandular epithelial cells	450	yes	high
+salivary gland	c-20	t-cells	cytotoxic t-cells (cd8+)	blood and immune cells	398	yes	high
+salivary gland	c-21	t-cells	regulatory t-cells (cd4+)	blood and immune cells	396	yes	high
+salivary gland	c-22	plasma cells	plasma cells	blood and immune cells	393	yes	high
+salivary gland	c-23	salivary myoepithelial cells	myoepithelial cells	specialized epithelial cells	390	yes	high
+salivary gland	c-24	macrophages	macrophages	blood and immune cells	354	yes	high
+salivary gland	c-25	nk-cells	nk-cells	blood and immune cells	335	yes	high
+salivary gland	c-26	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	333	yes	high
+salivary gland	c-27	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	318	yes	high
+salivary gland	c-28	monocytes	monocytes (fcn1+)	blood and immune cells	299	yes	high
+salivary gland	c-29	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	286	yes	high
+salivary gland	c-30	salivary ionocytes	ionocytes	specialized epithelial cells	196	yes	high
+salivary gland	c-31	fibroblasts	fibroblasts (fn1+)	mesenchymal cells	196	yes	high
+salivary gland	c-32	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	190	yes	high
+salivary gland	c-33	mast cells	mast cells	blood and immune cells	164	yes	high
+salivary gland	c-34	t-cells	naive t-cells (cd8+)	blood and immune cells	152	yes	high
+salivary gland	c-35	salivary acinar cells	serous acinar cells (mixed)	glandular epithelial cells	122	no	high
+salivary gland	c-36	t-cells	nkt-cells	blood and immune cells	103	yes	medium
+salivary gland	c-37	cycling immune cells	cycling immune cells	blood and immune cells	91	no	high
+salivary gland	c-38	innate lymphoid cells	ilcs	blood and immune cells	82	yes	high
+salivary gland	c-39	mixed cell types	serous & fibroblasts	mixed cell types	77	no	low
+salivary gland	c-40	pericytes	pericytes	endothelial and mural cells	46	yes	high
+salivary gland	c-41	cycling salivary epithelial cells	cycling epithelial cells	blood and immune cells	38	no	high
+salivary gland	c-42	fibroblasts	fibroblasts (ngfr+)	mesenchymal cells	26	yes	high
+salivary gland	c-43	schwann cells	non-myelinated schwann cells	glial cells	22	no	medium high
+skeletal muscle	c-0	myonuclei	myonuclei (type i)	muscle cells	1912	yes	high
+skeletal muscle	c-1	myonuclei	myonuclei (type i)	muscle cells	1584	yes	high
+skeletal muscle	c-2	myonuclei	myonuclei (type i)	muscle cells	1269	yes	high
+skeletal muscle	c-3	myonuclei	myonuclei (type i)	muscle cells	1140	yes	high
+skeletal muscle	c-4	myonuclei	myonuclei (type i)	muscle cells	1057	yes	high
+skeletal muscle	c-5	myonuclei	myonuclei (type i)	muscle cells	966	yes	high
+skeletal muscle	c-6	myonuclei	myonuclei (type i)	muscle cells	961	yes	high
+skeletal muscle	c-7	myonuclei	myonuclei (type iia)	muscle cells	884	yes	high
+skeletal muscle	c-8	myonuclei	myonuclei (denervated)	muscle cells	789	yes	high
+skeletal muscle	c-9	fibro-adipogenic progenitors	fibro-adipogenic progenitors	mesenchymal cells	738	yes	high
+skeletal muscle	c-10	myonuclei	myonuclei (type iix)	muscle cells	642	yes	high
+skeletal muscle	c-11	myonuclei	myonuclei (type i)	muscle cells	548	yes	high
+skeletal muscle	c-12	myonuclei	myonuclei (denervated)	muscle cells	543	yes	high
+skeletal muscle	c-13	myonuclei	myonuclei (type iia)	muscle cells	392	yes	high
+skeletal muscle	c-14	myosatellite cells	myosatellite cells	stem and proliferating cells	379	yes	high
+skeletal muscle	c-15	myonuclei	myonuclei (type i)	muscle cells	305	yes	high
+skeletal muscle	c-16	macrophages	macrophages	blood and immune cells	266	yes	high
+skeletal muscle	c-17	myonuclei	myonuclei (denervated)	muscle cells	135	yes	high
+skeletal muscle	c-18	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	56	yes	high
+skeletal muscle	c-19	adipocytes	adipocytes	mesenchymal cells	40	yes	high
+skeletal muscle	c-20	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	33	yes	high
+skeletal muscle	c-21	myonuclei	myonuclei (nmj associated)	muscle cells	33	yes	high
+skeletal muscle	c-22	pericytes	pericytes	endothelial and mural cells	33	yes	high
+skeletal muscle	c-23	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	32	yes	high
+skeletal muscle	c-24	t-cells	t-cells	blood and immune cells	31	no	high
+skeletal muscle	c-25	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	22	yes	high
+skeletal muscle	c-26	nk-cells	nk & t-cells	blood and immune cells	15	no	high
+skeletal muscle	c-27	mast cells	mast cells	blood and immune cells	10	no	high
+skin	c-0	fibroblasts	fibroblasts	mesenchymal cells	2065	yes	high
+skin	c-1	fibroblasts	fibroblasts	mesenchymal cells	1989	yes	high
+skin	c-2	cdc	conventional dendritic cells 2	blood and immune cells	1954	yes	high
+skin	c-3	fibroblasts	fibroblasts	mesenchymal cells	1757	yes	high
+skin	c-4	vascular endothelial cells	vascular endothelial cells	endothelial and mural cells	1607	yes	high
+skin	c-5	basal keratinocytes	basal keratinocytes	specialized epithelial cells	999	yes	high
+skin	c-6	t-cells	t-cells (cd8+)	blood and immune cells	917	yes	high
+skin	c-7	fibroblasts	fibroblasts	mesenchymal cells	720	yes	high
+skin	c-8	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	578	yes	high
+skin	c-9	vascular smooth muscle cells	vascular smooth muscle cells (il6+)	endothelial and mural cells	533	yes	high
+skin	c-10	pericytes	pericytes	endothelial and mural cells	503	yes	high
+skin	c-11	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	365	yes	high
+skin	c-12	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	327	yes	high
+skin	c-13	t-cells	t-cells (cd8+)	blood and immune cells	291	yes	high
+skin	c-14	t-cells	nk t-cells	blood and immune cells	215	yes	high
+skin	c-15	t-cells	tregs (cd4+)	blood and immune cells	180	yes	high
+skin	c-16	macrophages	macrophages	blood and immune cells	133	yes	medium
+skin	c-17	cdc	conventional dendritic cells 1	blood and immune cells	127	yes	high
+skin	c-18	melanocytes	melanocytes	pigment cells	115	yes	high
+skin	c-19	t-cells	gdt-cells	blood and immune cells	85	yes	high
+skin	c-20	smooth muscle cells	smooth muscle cells	muscle cells	45	yes	high
+skin	c-21	cdc	lymphoid dendritic cells	blood and immune cells	27	no	high
+skin	c-22	mast cells	mast cells	blood and immune cells	17	no	high
+skin	c-23	plasma cells	plasma cells	blood and immune cells	12	no	high
+skin	c-24	langerhans cells	langerhans cells	blood and immune cells	11	no	high
+skin	c-25	schwann cells	non-myelinated schwann cells	glial cells	7	no	high
+small intestine	c-0	enterocytes	enterocytes	glandular epithelial cells	992	yes	high
+small intestine	c-1	goblet cells	goblet cells	glandular epithelial cells	929	yes	high
+small intestine	c-2	enterocytes	enterocytes	glandular epithelial cells	917	yes	high
+small intestine	c-3	enterocytes	enterocytes	glandular epithelial cells	838	yes	high
+small intestine	c-4	enterocytes	enterocytes	glandular epithelial cells	766	yes	high
+small intestine	c-5	enterocytes	enterocytes	glandular epithelial cells	559	yes	high
+small intestine	c-6	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	421	yes	high
+small intestine	c-7	enterocytes	enterocytes	glandular epithelial cells	349	yes	high
+small intestine	c-8	enterocytes	enterocytes	glandular epithelial cells	330	yes	high
+small intestine	c-9	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	290	yes	medium
+small intestine	c-10	enteric stem cells	enteric stem cells	stem and proliferating cells	211	yes	medium high
+small intestine	c-11	enteric transient amplifying cells	ta cells (intermediate progenitors)	stem and proliferating cells	201	yes	high
+small intestine	c-12	goblet cells	early goblet cells	glandular epithelial cells	185	yes	high
+small intestine	c-13	enterocytes	enterocytes (best 4+)	glandular epithelial cells	102	yes	high
+small intestine	c-14	neuroendocrine cells	enteroendocrine cells	endocrine cells	48	yes	high
+small intestine	c-15	paneth cells	paneth cells	specialized epithelial cells	28	yes	high
+small intestine	c-16	neuroendocrine cells	n cells	endocrine cells	28	yes	high
+small intestine	c-17	nk-cells	nk-cells	blood and immune cells	27	no	high
+spleen	c-0	neutrophils	neutrophils	blood and immune cells	7010	yes	high
+spleen	c-1	b-cells	b-cells	blood and immune cells	6470	yes	high
+spleen	c-2	neutrophils	neutrophils	blood and immune cells	5943	yes	high
+spleen	c-3	t-cells	cd8+ t-cells	blood and immune cells	4578	yes	high
+spleen	c-4	nk-cells	nk-cells	blood and immune cells	3347	yes	high
+spleen	c-5	t-cells	cd4+ t-cells	blood and immune cells	3134	yes	high
+spleen	c-6	monocytes	monocytes	blood and immune cells	3065	yes	high
+spleen	c-7	b-cells	b-cells	blood and immune cells	2210	yes	high
+spleen	c-8	monocytes	monocytes	blood and immune cells	2019	yes	high
+spleen	c-9	t-cells	cd8+ t-cells	blood and immune cells	1943	yes	high
+spleen	c-10	plasma cells	plasma cells	blood and immune cells	1795	yes	high
+spleen	c-11	t-cells	cd8+ t-cells	blood and immune cells	1352	yes	high
+spleen	c-12	macrophages	macrophages	blood and immune cells	1183	yes	high
+spleen	c-13	b-cells	b-cells	blood and immune cells	951	yes	high
+spleen	c-14	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	663	yes	high
+spleen	c-15	nk-cells	nk-cells	blood and immune cells	555	yes	high
+spleen	c-16	neutrophil progenitors	myelocytes	blood and immune cells	550	yes	high
+spleen	c-17	erythrocytes	erythrocytes	blood and immune cells	438	yes	high
+spleen	c-18	platelets	platelets	blood and immune cells	266	yes	high
+spleen	c-19	t-cells	cd8+ t-cells	blood and immune cells	172	yes	high
+spleen	c-20	innate lymphoid cells	innate lymphoid cells	blood and immune cells	116	yes	high
+spleen	c-21	mural cells	vascular smooth muscle cells	endothelial and mural cells	16	no	high
+stomach	c-0	b-cells	memory b-cells	blood and immune cells	3901	yes	high
+stomach	c-1	plasma cells	plasma cells	blood and immune cells	2395	yes	high
+stomach	c-2	t-cells	t-cells (cd8+)	blood and immune cells	2029	yes	high
+stomach	c-3	plasma cells	plasma cells	blood and immune cells	1994	yes	high
+stomach	c-4	plasma cells	plasma cells	blood and immune cells	1707	yes	high
+stomach	c-5	plasma cells	plasma cells	blood and immune cells	1519	yes	high
+stomach	c-6	plasma cells	plasma cells	blood and immune cells	1368	yes	high
+stomach	c-7	t-cells	t-cells (cd4+)	blood and immune cells	1325	yes	high
+stomach	c-8	b-cells	memory b-cells	blood and immune cells	1198	yes	high
+stomach	c-9	b-cells	memory b-cells	blood and immune cells	702	yes	high
+stomach	c-10	plasma cells	plasma cells	blood and immune cells	669	yes	high
+stomach	c-11	fibroblasts	fibroblasts (plat+)	mesenchymal cells	504	yes	high
+stomach	c-12	foveolar cells	foveolar cells	glandular epithelial cells	491	yes	high
+stomach	c-13	b-cells	gc b-cells	blood and immune cells	443	yes	high
+stomach	c-14	vascular endothelial cells	capillary ecs	endothelial and mural cells	442	yes	high
+stomach	c-15	foveolar cells	foveolar cells	glandular epithelial cells	337	yes	high
+stomach	c-16	fibroblasts	fibroblasts (klf+)	mesenchymal cells	332	yes	high
+stomach	c-17	mucous neck cells	glandular neck cells (fundic/pyloric)	glandular epithelial cells	322	yes	medium high
+stomach	c-18	gastric progenitor cells	gastric progenitor cells	stem and proliferating cells	310	yes	medium high
+stomach	c-19	plasma cells	plasma cells	blood and immune cells	306	yes	high
+stomach	c-20	t-cells	t-cells (cd8+)	blood and immune cells	296	yes	high
+stomach	c-21	gastric chief cells	chief cells	glandular epithelial cells	293	yes	high
+stomach	c-22	macrophages	macrophages	blood and immune cells	276	yes	high
+stomach	c-23	parietal cells	parietal cells	glandular epithelial cells	211	yes	high
+stomach	c-24	fibroblasts	fibroblasts (ccl11+)	mesenchymal cells	209	yes	high
+stomach	c-25	mast cells	mast cells	blood and immune cells	178	yes	high
+stomach	c-26	monocytes	monocytes	blood and immune cells	159	yes	high
+stomach	c-27	vascular endothelial cells	venous ecs	endothelial and mural cells	155	yes	high
+stomach	c-28	intestinal stem cells	intestinal stem cells	stem and proliferating cells	151	no	medium
+stomach	c-29	mucous neck cells	glandular neck cells (fundic/pyloric)	glandular epithelial cells	150	yes	medium high
+stomach	c-30	t-cells	t-cells (cd4+)	blood and immune cells	142	yes	high
+stomach	c-31	foveolar cells	foveolar cells (proliferating)	glandular epithelial cells	134	yes	high
+stomach	c-32	nk-cells	nk-cells	blood and immune cells	127	yes	high
+stomach	c-33	neuroendocrine cells	neuroendocrine cells	endocrine cells	114	yes	high
+stomach	c-34	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	113	yes	high
+stomach	c-35	enterocytes	enterocytes	glandular epithelial cells	106	no	high
+stomach	c-36	fibroblasts	myofibroblasts	mesenchymal cells	101	yes	high
+stomach	c-37	vascular endothelial cells	arterial ecs	endothelial and mural cells	83	yes	high
+stomach	c-38	b-cells	naive b-cells	blood and immune cells	81	yes	high
+stomach	c-39	enterocytes	enterocyte/foveolar doublets	glandular epithelial cells	75	no	low
+stomach	c-40	pericytes	pericytes	endothelial and mural cells	68	yes	high
+stomach	c-41	b-cells	cycling b-cells	blood and immune cells	39	no	high
+stomach	c-42	macrophages	macrophages	blood and immune cells	36	no	high
+stomach	c-43	goblet cells	goblet cells	glandular epithelial cells	30	no	high
+stomach	c-44	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	21	no	high
+stomach	c-45	innate lymphoid cells	ilcs	blood and immune cells	17	no	high
+stomach	c-46	enterocytes	enterocytes (best 4+)	glandular epithelial cells	14	no	high
+stomach	c-47	cdc	conventional dendritic cells 1	blood and immune cells	11	no	high
+stomach	c-48	cdc	lymphoid dcs	blood and immune cells	8	no	high
+stomach	c-49	tuft cells	tuft cells	specialized epithelial cells	6	no	high
+testis	c-0	leydig cells	leydig cells	endocrine cells	1822	yes	high
+testis	c-1	late spermatids	elongating spermatids	germ cells	849	yes	high
+testis	c-2	leydig cells	leydig cells	endocrine cells	828	yes	high
+testis	c-3	late spermatids	elongating spermatids	germ cells	616	yes	high
+testis	c-4	late spermatids	elongating spermatids	germ cells	607	yes	high
+testis	c-5	late spermatids	elongating spermatids	germ cells	576	yes	high
+testis	c-6	early spermatids	round spermatids	germ cells	473	yes	high
+testis	c-7	differentiating spermatogonia	differentiating spermatogonia	germ cells	469	yes	high
+testis	c-8	late primary spermatocytes	late primary spermatocytes	germ cells	439	yes	high
+testis	c-9	early primary spermatocytes	early primary spermatocytes	germ cells	433	yes	high
+testis	c-10	late primary spermatocytes	late primary spermatocytes	germ cells	429	yes	high
+testis	c-11	early spermatids	round spermatids	germ cells	418	yes	high
+testis	c-12	peritubular myoid cells	peritubular myoid cells	mesenchymal cells	416	yes	high
+testis	c-13	macrophages	macrophages	blood and immune cells	385	yes	high
+testis	c-14	early primary spermatocytes	early primary spermatocytes	germ cells	385	yes	high
+testis	c-15	early primary spermatocytes	early primary spermatocytes	germ cells	353	yes	high
+testis	c-16	late primary spermatocytes	late primary spermatocytes	germ cells	350	yes	high
+testis	c-17	undifferentiated spermatogonia	undifferentiated spermatogonia	germ cells	341	yes	high
+testis	c-18	late spermatids	elongating spermatids	germ cells	334	yes	high
+testis	c-19	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	318	yes	high
+testis	c-20	peritubular myoid cells	peritubular myoid cells	mesenchymal cells	283	yes	high
+testis	c-21	leydig cells	leydig cells	endocrine cells	261	yes	high
+testis	c-22	early spermatids	round spermatids	germ cells	222	yes	high
+testis	c-23	vascular endothelial cells	capillary/arterial endothelial cells	endothelial and mural cells	207	yes	high
+testis	c-24	sertoli cells	sertoli cells	specialized epithelial cells	201	yes	high
+testis	c-25	macrophages	macrophages	blood and immune cells	186	yes	high
+testis	c-26	undifferentiated spermatogonia	undifferentiated spermatogonia	germ cells	169	yes	high
+testis	c-27	late primary spermatocytes	late primary spermatocytes	germ cells	141	yes	high
+testis	c-28	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	118	yes	high
+testis	c-29	mixed cell types	sperm/sertoli doublets (fate1+ hmgn5+)	mixed cell types	106	no	low
+testis	c-30	pericytes	pericytes	endothelial and mural cells	67	yes	high
+testis	c-31	t-cells	t-cells	blood and immune cells	63	yes	high
+testis	c-32	lymphatic endothelial cells	lymphoid endothelial cells	endothelial and mural cells	59	yes	high
+testis	c-33	sertoli cells	sertoli cells	specialized epithelial cells	51	yes	high
+testis	c-34	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	22	no	high
+testis	c-35	mixed cell types	peritubular/fibroblast-like cell (steap4+ cacnb2+ ncam1+)	mixed cell types	16	no	low
+testis	c-36	myofibroblast-like cells	myofibroblast-like cells	mesenchymal cells	15	no	medium
+testis	c-37	schwann cells	schwann cells	glial cells	8	no	high
+thymus	c-0	t-cells	t-cells (cd4+)	blood and immune cells	4398	yes	high
+thymus	c-1	fibroblasts	fibroblasts	mesenchymal cells	4107	yes	high
+thymus	c-2	b-cells	memory b-cells	blood and immune cells	3742	yes	high
+thymus	c-3	neutrophils	neutrophils	blood and immune cells	2797	yes	high
+thymus	c-4	t-cells	regulatory t-cells (cd4+)	blood and immune cells	2307	yes	high
+thymus	c-5	t-cells	naive t-cells (cd4+)	blood and immune cells	2146	yes	high
+thymus	c-6	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	1825	yes	high
+thymus	c-7	b-cells	naive b-cells	blood and immune cells	1424	yes	high
+thymus	c-8	t-cells	cytotoxic t-cells (cd8+)	blood and immune cells	1408	yes	high
+thymus	c-9	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	1394	yes	high
+thymus	c-10	monocytes	monocytes	blood and immune cells	1158	yes	high
+thymus	c-11	fibroblasts	fibroblasts	mesenchymal cells	851	yes	high
+thymus	c-12	t-cells	t-cells (cd4+)	blood and immune cells	799	yes	high
+thymus	c-13	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	684	yes	high
+thymus	c-14	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	531	yes	high
+thymus	c-15	macrophages	macrophages	blood and immune cells	516	yes	high
+thymus	c-16	pericytes	pericytes	endothelial and mural cells	488	yes	high
+thymus	c-17	neutrophil progenitors	late myelocytes	blood and immune cells	458	yes	high
+thymus	c-18	plasma cells	plasma cells	blood and immune cells	440	yes	high
+thymus	c-19	t-cells	t-cells (cd8+)	blood and immune cells	431	yes	high
+thymus	c-20	nk-cells	nk-cells	blood and immune cells	408	yes	high
+thymus	c-21	fibroblasts	fibroblasts	mesenchymal cells	333	yes	high
+thymus	c-22	t-cells	t-cells (cd8+)	blood and immune cells	322	yes	high
+thymus	c-23	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	137	yes	high
+thymus	c-24	innate lymphoid cells	ilcs	blood and immune cells	109	yes	high
+thymus	c-25	thymic myoid cells	thymic myoid cells	mesenchymal cells	60	yes	high
+thymus	c-26	thymocytes	thymocytes	blood and immune cells	52	yes	medium
+thymus	c-27	mesothelial cells	mesothelial cells	specialized epithelial cells	47	yes	high
+thymus	c-28	mast cells	mast cells	blood and immune cells	25	no	high
+thymus	c-29	medullary thymic epithelial cells	mtec	specialized epithelial cells	25	yes	medium high
+thymus	c-30	mast cells	mast cells	blood and immune cells	14	no	high
+tongue	c-0	basal keratinocytes	basal keratinocytes	specialized epithelial cells	3859	yes	high
+tongue	c-1	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	3445	yes	high
+tongue	c-2	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	2964	yes	high
+tongue	c-3	basal keratinocytes	basal keratinocytes (ta cells)	specialized epithelial cells	2457	yes	high
+tongue	c-4	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	1609	yes	high
+tongue	c-5	basal keratinocytes	basal keratinocytes	specialized epithelial cells	1089	yes	high
+tongue	c-6	t-cells	cd8+ t-cells	blood and immune cells	962	yes	high
+tongue	c-7	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	708	yes	high
+tongue	c-8	fibroblasts	fibroblasts	mesenchymal cells	557	yes	high
+tongue	c-9	fibroblasts	fibroblasts	mesenchymal cells	498	yes	high
+tongue	c-10	t-cells	cd4+ t-cells	blood and immune cells	463	yes	high
+tongue	c-11	suprabasal keratinocytes	apical keratinocytes	squamous epithelial cells	423	yes	high
+tongue	c-12	macrophages	macrophages	blood and immune cells	419	yes	high
+tongue	c-13	t-cells	cd4+ t-cells	blood and immune cells	416	yes	high
+tongue	c-14	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	349	yes	high
+tongue	c-15	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	265	yes	high
+tongue	c-16	t-cells	cd4+ t-cells	blood and immune cells	246	yes	high
+tongue	c-17	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	237	no	medium low
+tongue	c-18	suprabasal keratinocytes	suprabasal keratinocytes	squamous epithelial cells	167	no	medium low
+tongue	c-19	pericytes	pericytes	endothelial and mural cells	151	yes	high
+tongue	c-20	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	145	yes	high
+tongue	c-21	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	116	yes	high
+tongue	c-22	mast cells	mast cells	blood and immune cells	106	yes	high
+tongue	c-23	myosatellite cells	myosatellite cells	stem and proliferating cells	97	yes	high
+tongue	c-24	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	91	yes	high
+tongue	c-25	schwann cells	schwann cells	glial cells	61	yes	high
+tongue	c-26	salivary acinar cells	salivary acinar cells	glandular epithelial cells	38	no	high
+tongue	c-27	neutrophils	neutrophils	blood and immune cells	31	no	medium high
+tongue	c-28	monocytes	monocytes	blood and immune cells	30	yes	high
+tongue	c-29	nk-cells	nk-cells & t-cells	blood and immune cells	29	no	high
+tongue	c-30	b-cells	b-cells	blood and immune cells	26	no	high
+tongue	c-31	fibroblasts	fibroblasts	mesenchymal cells	24	no	high
+urinary bladder	c-0	fibroblasts	interstitial fibroblasts	mesenchymal cells	6775	yes	high
+urinary bladder	c-1	urothelial cells	urothelial cells	specialized epithelial cells	4000	yes	high
+urinary bladder	c-2	urothelial cells	urothelial cells	specialized epithelial cells	3422	yes	high
+urinary bladder	c-3	urothelial cells	urothelial cells	specialized epithelial cells	2981	yes	high
+urinary bladder	c-4	t-cells	t-cells (cd8+)	blood and immune cells	2909	yes	high
+urinary bladder	c-5	urothelial cells	urothelial cells	specialized epithelial cells	2891	yes	high
+urinary bladder	c-6	urothelial cells	urothelial cells	specialized epithelial cells	2155	yes	high
+urinary bladder	c-7	urothelial cells	urothelial cells	specialized epithelial cells	2126	yes	high
+urinary bladder	c-8	fibroblasts	interstitial fibroblasts	mesenchymal cells	1904	yes	high
+urinary bladder	c-9	macrophages	macrophages	blood and immune cells	1775	yes	high
+urinary bladder	c-10	urothelial cells	urothelial cells	specialized epithelial cells	1774	yes	high
+urinary bladder	c-11	fibroblasts	suburothelial fibroblasts	mesenchymal cells	1659	yes	high
+urinary bladder	c-12	t-cells	t-cells (cd4+)	blood and immune cells	1588	yes	high
+urinary bladder	c-13	fibroblasts	interstitial fibroblasts	mesenchymal cells	1367	yes	high
+urinary bladder	c-14	mast cells	mast cells	blood and immune cells	1278	yes	high
+urinary bladder	c-15	macrophages	macrophages	blood and immune cells	1177	yes	high
+urinary bladder	c-16	macrophages	macrophages	blood and immune cells	1135	yes	high
+urinary bladder	c-17	monocytes	monocytes	blood and immune cells	1112	yes	high
+urinary bladder	c-18	fibroblasts	suburothelial fibroblasts	mesenchymal cells	865	yes	high
+urinary bladder	c-19	smooth muscle cells	smooth muscle cells	muscle cells	754	yes	high
+urinary bladder	c-20	t-cells	nkt-cells	blood and immune cells	639	yes	high
+urinary bladder	c-21	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	617	yes	high
+urinary bladder	c-22	plasma cells	plasma cells	blood and immune cells	412	yes	high
+urinary bladder	c-23	nk-cells	nk-cells	blood and immune cells	412	yes	high
+urinary bladder	c-24	fibroblasts	fibroblasts	mesenchymal cells	371	yes	medium
+urinary bladder	c-25	t-cells	t-cells	blood and immune cells	242	no	low
+urinary bladder	c-26	b-cells	b-cells	blood and immune cells	241	yes	high
+urinary bladder	c-27	t-cells	t-regs	blood and immune cells	191	yes	high
+urinary bladder	c-28	vascular endothelial cells	venous ecs	endothelial and mural cells	183	yes	high
+urinary bladder	c-29	neutrophils	neutrophils	blood and immune cells	177	yes	medium high
+urinary bladder	c-30	pericytes	pericytes	endothelial and mural cells	129	yes	high
+urinary bladder	c-31	vascular endothelial cells	capillary ecs	endothelial and mural cells	111	yes	high
+urinary bladder	c-32	schwann cells	schwann cells	glial cells	97	yes	high
+urinary bladder	c-33	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	77	yes	high
+urinary bladder	c-34	innate lymphoid cells	ilcs	blood and immune cells	62	yes	high
+urinary bladder	c-35	vascular endothelial cells	capillary ecs	endothelial and mural cells	51	yes	high
+urinary bladder	c-36	vascular endothelial cells	areterial ecs	endothelial and mural cells	39	yes	high
+urinary bladder	c-37	t-cells	cycling nk/nkt	blood and immune cells	38	no	low
+urinary bladder	c-38	urothelial cells	pancreas cross-contamination	specialized epithelial cells	27	no	low
+vasculature	c-0	fibroblasts	fibroblasts	mesenchymal cells	1738	yes	high
+vasculature	c-1	vascular endothelial cells	venous endothelial cells	endothelial and mural cells	1738	yes	high
+vasculature	c-2	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	1675	yes	high
+vasculature	c-3	fibroblasts	fibroblasts	mesenchymal cells	1671	yes	high
+vasculature	c-4	macrophages	macrophages	blood and immune cells	1617	yes	high
+vasculature	c-5	vascular smooth muscle cells	vascular smooth muscle cells (pdgfra+)	endothelial and mural cells	1590	yes	high
+vasculature	c-6	macrophages	macrophages	blood and immune cells	1442	yes	high
+vasculature	c-7	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	1166	yes	high
+vasculature	c-8	neutrophils	neutrophils	blood and immune cells	864	yes	high
+vasculature	c-9	fibroblasts	fibroblasts	mesenchymal cells	849	yes	high
+vasculature	c-10	vascular endothelial cells	capillary endothelial cells	endothelial and mural cells	720	yes	high
+vasculature	c-11	pericytes	pericytes	endothelial and mural cells	702	yes	high
+vasculature	c-12	fibroblasts	fibroblasts	mesenchymal cells	598	yes	high
+vasculature	c-13	vascular endothelial cells	arterial endothelial cells	endothelial and mural cells	540	yes	high
+vasculature	c-14	vascular smooth muscle cells	vascular smooth muscle cells	endothelial and mural cells	455	yes	high
+vasculature	c-15	nk-cells	nk-cells	blood and immune cells	449	yes	high
+vasculature	c-16	fibroblasts	fibroblasts	mesenchymal cells	437	yes	high
+vasculature	c-17	monocytes	monocytes	blood and immune cells	378	yes	high
+vasculature	c-18	t-cells	cd8+ t-cells	blood and immune cells	369	yes	high
+vasculature	c-19	schwann cells	schwann cells	glial cells	365	yes	high
+vasculature	c-20	t-cells	cd4+ t-cells	blood and immune cells	322	yes	high
+vasculature	c-21	vascular smooth muscle cells	vascular smooth muscle cells (des+)	endothelial and mural cells	223	yes	high
+vasculature	c-22	fibroblasts	myofibroblasts	mesenchymal cells	214	yes	medium
+vasculature	c-23	mast cells	mast cells	blood and immune cells	149	yes	high
+vasculature	c-24	lymphatic endothelial cells	lymphatic endothelial cells	endothelial and mural cells	84	yes	high
+vasculature	c-25	macrophages	cycling cells	blood and immune cells	49	no	high
+vasculature	c-26	b-cells	b-cells & plasma cells	blood and immune cells	17	no	high

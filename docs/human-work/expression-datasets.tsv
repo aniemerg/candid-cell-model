@@ -1,0 +1,37 @@
+tissue	technique	data_source	cells_or_nuclei	total_reads	pubmed_id
+adipose tissue	single nuclei	GSE281356	56724	190224864	39856219
+adrenal gland	single nuclei	E-MTAB-12129	4330	1934895	39167619
+blood	single cell	Tabula Sapiens	39113	284968494	35549404
+bone marrow	single cell	Tabula Sapiens	9537	112910961	35549404
+brain neurons	single nuclei	Siletti. K, et al.	117459	2193095980	37824663
+brain non-neurons	single nuclei	Siletti. K, et al.	58710	336469267	37824663
+breast	single cell	GSE164898	27175	139094114	33763657
+colon	single cell	GSE116222	7339	62867103	30814735
+endometrium	single cell	GSE111976	87879	777533320	32929266
+epididymis	single cell	GSE148963	10151	142311467	32855272
+esophagus	single cell	Madissoon E., et al.	66861	848361776	31892341
+eye	single cell	Tabula Sapiens	29464	264531390	35549404
+fallopian tube	single cell	GSE178101	49543	474366977	35320732
+heart muscle	single nuclei	GSE183852	40388	48756948	35959412
+kidney	single nuclei	Lake B., et al.	60929	247131067	37468583
+liver	single cell	GSE115469	6404	32749593	30348985
+lung	single cell	Tabula Sapiens	51137	674234326	35549404
+lymph node	single cell	Tabula Sapiens	59717	421010694	35549404
+ovary	single cell	E-MTAB-8381	24692	89398786	32123174
+pancreas	single cell	GSE221237	80153	619412128	39915484
+pituitary gland	single nuclei	GSE178452	9796	73271302	35263594
+placenta	single cell	E-MTAB-6701	20969	331544133	30429548
+prostate	single cell	Tabula Sapiens	5564	82846391	35549404
+rectum	single cell	GSE125970	3782	50204338	31753849
+retina	single cell	GSE137537	7222	22992013	31653841
+salivary gland	single cell	Tabula Sapiens	35111	478798651	35549404
+skeletal muscle	single nuclei	GSE233882	14815	88953748	37823262
+skin	single cell	GSE130973	15579	41141546	32327715
+small intestine	single cell	GSE125970	7221	51701145	31753849
+spleen	single cell	Tabula Sapiens	47776	420890721	35549404
+stomach	single cell	Tsubosaka A., et al.	25698	88242783	37819756
+testis	single cell	GSE120508	13036	89020926	30315278
+thymus	single cell	Tabula Sapiens	33436	262486403	35549404
+tongue	single cell	Tabula Sapiens	22078	454171938	35549404
+urinary bladder	single cell	Tabula Sapiens	47763	731508430	35549404
+vasculature	single cell	Tabula Sapiens	20421	348039614	35549404
