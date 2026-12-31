@@ -10,7 +10,7 @@ python3 scripts/human_work.py ligands-products accession=P41159
 python3 scripts/human_work.py modifications-evidence work_id=P41159.222.2
 ```
 
-For example, both sources list **LEP → LEPR**. The hormone catalog gives white adipocytes as a classical source and several candidate target tissues. [Reviewed human leptin](https://www.uniprot.org/uniprotkb/P41159/entry) has a chain feature `PRO_0000017685` at residues 22–167. The two accessions P41159 and P48357 share no event here. Contributors can check for existing stocks and identify a specific receiving cell, receptor isoform and downstream consumer. A quantitative connection still needs evidence for secretion, extracellular availability, receptor binding and signaling in that context.
+For example, both sources list **LEP → LEPR**. The hormone catalog gives white adipocytes as a classical source and several candidate target tissues. [Reviewed human leptin](https://www.uniprot.org/uniprotkb/P41159/entry) has a chain feature `PRO_0000017685` at residues 22–167. The two accessions P41159 and P48357 share no event here. The shared cell already has [leptin production](../../runs/contributions/l07_lep_pparg.py) and [LEPRb surface presentation and capture](../../runs/contributions/l01_bbs_lepr.py). The absence of a shared event in one index cannot establish a model gap. A quantitative connection still needs evidence for secretion, extracellular availability, receptor binding and signaling in that context.
 
 ## Reading the tables
 

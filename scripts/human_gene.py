@@ -94,9 +94,10 @@ def cage_selection(requested):
     selected = {}
     for value in requested:
         found = [r for r in choices if r["selected"] == "1" and
-                 value in (r["library_id"], r["sample_label"])]
+                 (value in (r["library_id"], r["sample_label"]) or
+                  (value.startswith(("CL:", "UBERON:")) and value in r["ontology_ids"].split("|")))]
         if not found:
-            raise SystemExit(f"No selected FANTOM5 label or library {value!r}. See cage-samples.tsv.")
+            raise SystemExit(f"No selected FANTOM5 label, ontology ID or library {value!r}. See cage-samples.tsv.")
         for r in found:
             key = r["library_id"]
             selected[key] = (r["sample_label"], depths[key])
@@ -261,7 +262,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("query", help="Exact GENCODE symbol, stable or versioned ENSG ID, or reviewed accession")
     cli.add_argument("--top", type=nonnegative, default=3, help="Highest positive HPA cell-type values per locus")
-    cli.add_argument("--cage", action="append", help="Exact selected FANTOM5 label or library ID, repeatable")
+    cli.add_argument("--cage", action="append", help="Exact selected FANTOM5 label, CL/UBERON ID or library, repeatable")
     cli.add_argument("--sites", type=nonnegative, default=2, help="Start examples per locus")
     cli.add_argument("--files", type=nonnegative, default=2, help="Source locations per accession")
     cli.add_argument("--hormones", type=nonnegative, default=3, help="Hormone record and role examples per locus")

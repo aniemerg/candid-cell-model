@@ -1,6 +1,6 @@
 # What can I add to the human cell?
 
-Choose a process in **any human cell type or state**. [Start with a specific extension outside the current batch](pickup.md). [Browse the 29 pathway work lists on GitHub](topics.md) or [look up a gene or protein across inventories](lookup.md). Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
+Choose a process in **any human cell type or state**. [Start with a specific extension outside the current batch](pickup.md). [Browse the 29 pathway work lists on GitHub](topics.md), [find a cell type](cell-links.md) or [look up a gene or protein](gene.md). Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
 
 | Work list | What to pick up | What should change in the cell |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [RNA measurements](expression.md) | 20,162 genes across 154 HPA cell-type labels | Context evidence with reported zeros and unreported values kept separate |
 | [Protein measurements](protein-context.md) | 1,197,841 immunohistochemistry annotations across 274 normal human tissue and cell contexts | Check which protein and subcellular structure the staining supports before assigning an action |
 | [Development](development.md) | 239 stage terms and 2,456 early anatomical entities | Identify when a state first occurs and what changes as a cell differentiates |
+| [Cell-specific promoter leads](cell-links.md) | 3,011 cell classes, 242 cell or anatomy terms for peak lookup and 115,455 candidate target rows | Distinguish sample-level evidence from predictions and investigate which start a distal element affects |
 | [Cell types and states](contexts.md) | 604 classes linked to an atlas and 2,407 additional ontology candidates | A context-specific requirement, initial condition, stimulus or constraint |
 
 Counts overlap. One process can appear in multiple pathways and one gene can produce multiple products. These are source inventories. Counting entries as distinct mechanisms, or enabling every entry at once, would overstate the biology. The [HeLa work lists](../hela-work/) and [saved behavior](../hela-goals.md) describe one application of the model.
