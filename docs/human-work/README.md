@@ -23,6 +23,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Event citations in code](event-files.md) | Search 13,515 physiological events by Reactome ID | Follow a reference to its actual mechanism before adding another |
 | [Existing code](owners.md) | Search all reviewed proteins for candidate files and imports | Identify the existing owner before extending a pathway |
 | [RNA measurements](expression.md) | 20,162 genes across 154 HPA cell-type labels | Context evidence with reported zeros and unreported values kept separate |
+| [Protein measurements](protein-context.md) | 1,197,841 immunohistochemistry annotations across 274 normal human tissue and cell contexts | Check which protein and subcellular structure the staining supports before assigning an action |
 | [Development](development.md) | 239 stage terms and 2,456 early anatomical entities | Identify when a state first occurs and what changes as a cell differentiates |
 | [Cell types and states](contexts.md) | 604 classes linked to an atlas and 2,407 additional ontology candidates | A context-specific requirement, initial condition, stimulus or constraint |
 

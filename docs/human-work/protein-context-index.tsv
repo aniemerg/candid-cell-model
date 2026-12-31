@@ -1,0 +1,275 @@
+context_id	tissue	ihc_tissue	cell_type	main_organ	additional_organ	extended_organ	n_genes	n_high	n_medium	n_low	n_not_detected	n_ascending	n_descending	n_not_representative	n_na
+IHC25.1.2	Adipose tissue	Adipose tissue	adipocytes	Connective & Soft tissue	Connective & Soft tissue		13336	539	2203	2115	8479	0	0	0	0
+IHC25.1.24167	Adrenal gland	Adrenal gland	cells in zona fasciculata		Endocrine tissues		59	17	3	3	36	0	0	0	0
+IHC25.1.24168	Adrenal gland	Adrenal gland	cells in zona glomerulosa		Endocrine tissues		60	18	5	2	35	0	0	0	0
+IHC25.1.24169	Adrenal gland	Adrenal gland	cells in zona reticularis		Endocrine tissues		59	17	4	1	37	0	0	0	0
+IHC25.1.3	Adrenal gland	Adrenal gland	glandular cells	Endocrine tissues			13463	2714	4765	1769	4215	0	0	0	0
+IHC25.1.24171	Adrenal gland	Adrenal gland	medullary cells		Endocrine tissues		60	19	13	4	24	0	0	0	0
+IHC25.1.1113	Appendix	Appendix	endocrine cells			Gastrointestinal tract	1131	228	142	51	710	0	0	0	0
+IHC25.1.1114	Appendix	Appendix	enterocytes			Gastrointestinal tract	1134	191	174	116	653	0	0	0	0
+IHC25.1.11664	Appendix	Appendix	enterocytes - Gradient			Gastrointestinal tract	35	0	0	0	0	28	7	0	0
+IHC25.1.1115	Appendix	Appendix	enterocytes - Microvilli			Gastrointestinal tract	1124	94	79	27	924	0	0	0	0
+IHC25.1.1378	Appendix	Appendix	germinal center cells			Gastrointestinal tract	909	92	135	60	622	0	0	0	0
+IHC25.1.4	Appendix	Appendix	glandular cells	Bone marrow & Lymphoid tissues			12254	2221	4630	1637	3766	0	0	0	0
+IHC25.1.1116	Appendix	Appendix	goblet cells			Gastrointestinal tract	1135	182	134	71	748	0	0	0	0
+IHC25.1.5	Appendix	Appendix	lymphoid tissue	Bone marrow & Lymphoid tissues			11756	844	2606	2268	6038	0	0	0	0
+IHC25.1.1380	Appendix	Appendix	non-germinal center cells			Gastrointestinal tract	1068	105	158	73	732	0	0	0	0
+IHC25.1.6	Bone marrow	Bone marrow	hematopoietic cells	Bone marrow & Lymphoid tissues			13361	1667	3437	2854	5403	0	0	0	0
+IHC25.1.7	Breast	Breast	adipocytes	Breast & female reproductive system			13180	354	1427	1563	9836	0	0	0	0
+IHC25.1.8	Breast	Breast	glandular cells	Breast & female reproductive system			13339	1576	4625	2199	4939	0	0	0	0
+IHC25.1.9	Breast	Breast	myoepithelial cells	Breast & female reproductive system			13324	990	3616	2430	6288	0	0	0	0
+IHC25.1.409	Bronchus	Bronchus	basal cells		Respiratory system	Respiratory system	1730	161	329	143	1096	0	0	1	0
+IHC25.1.410	Bronchus	Bronchus	ciliated cells (cell body)			Respiratory system	1723	309	593	306	514	0	0	1	0
+IHC25.1.411	Bronchus	Bronchus	ciliated cells (cilia axoneme)			Respiratory system	1719	188	128	36	1367	0	0	0	0
+IHC25.1.412	Bronchus	Bronchus	ciliated cells (ciliary rootlets)			Respiratory system	1720	160	265	117	1177	0	0	1	0
+IHC25.1.413	Bronchus	Bronchus	ciliated cells (tip of cilia)			Respiratory system	1719	268	214	103	1134	0	0	0	0
+IHC25.1.414	Bronchus	Bronchus	goblet cells		Respiratory system	Respiratory system	1717	166	244	46	1260	0	0	1	0
+IHC25.1.10	Bronchus	Bronchus	respiratory epithelial cells	Respiratory system			11337	2213	4074	1372	3678	0	0	0	0
+IHC25.1.271356	Brown adipose tissue	Brown adipose tissue	adipocytes		Connective & Soft tissue		3	1	1	1	0	0	0	0	0
+IHC25.1.50764	Cartilage	Cartilage	chondrocytes		Connective & Soft tissue		9	6	3	0	0	0	0	0	0
+IHC25.1.11	Caudate	Caudate	glial cells	Brain	Brain		13450	765	1950	2819	7916	0	0	0	0
+IHC25.1.12	Caudate	Caudate	neuronal cells	Brain	Brain		13258	1262	3768	2559	5669	0	0	0	0
+IHC25.1.9364	Caudate	Caudate	neuronal projections		Brain		42	7	7	5	23	0	0	0	0
+IHC25.1.9365	Caudate	Caudate	synapses		Brain		42	6	12	2	22	0	0	0	0
+IHC25.1.859	Cerebellum	Cerebellum	Bergmann glia - cytoplasm/membrane			Brain	900	48	41	17	794	0	0	0	0
+IHC25.1.860	Cerebellum	Cerebellum	Bergmann glia - nucleus			Brain	900	65	19	7	809	0	0	0	0
+IHC25.1.861	Cerebellum	Cerebellum	GLUC cells - cytoplasm/membrane			Brain	900	106	71	18	705	0	0	0	0
+IHC25.1.862	Cerebellum	Cerebellum	GLUC cells - nucleus			Brain	900	59	31	8	802	0	0	0	0
+IHC25.1.15	Cerebellum	Cerebellum	Purkinje cells	Brain	Brain		12525	1842	3352	1863	5468	0	0	0	0
+IHC25.1.871	Cerebellum	Cerebellum	Purkinje cells - cytoplasm/membrane			Brain	899	188	176	77	458	0	0	0	0
+IHC25.1.872	Cerebellum	Cerebellum	Purkinje cells - dendrites			Brain	899	108	101	20	670	0	0	0	0
+IHC25.1.873	Cerebellum	Cerebellum	Purkinje cells - nucleus			Brain	899	80	33	8	778	0	0	0	0
+IHC25.1.42775	Cerebellum	Cerebellum	cells in dentate nucleus		Brain		4	1	0	2	1	0	0	0	0
+IHC25.1.13	Cerebellum	Cerebellum	cells in granular layer	Brain	Brain		12527	871	2791	2045	6820	0	0	0	0
+IHC25.1.14	Cerebellum	Cerebellum	cells in molecular layer	Brain	Brain		12539	1037	2330	2129	7043	0	0	0	0
+IHC25.1.42778	Cerebellum	Cerebellum	glial cells		Brain		4	0	0	0	4	0	0	0	0
+IHC25.1.863	Cerebellum	Cerebellum	granular cells - cytoplasm/membrane			Brain	900	129	100	66	605	0	0	0	0
+IHC25.1.864	Cerebellum	Cerebellum	granular cells - nucleus			Brain	900	86	44	15	755	0	0	0	0
+IHC25.1.865	Cerebellum	Cerebellum	molecular layer - neuropil			Brain	901	35	111	117	638	0	0	0	0
+IHC25.1.866	Cerebellum	Cerebellum	molecular layer cells - cytoplasm/membrane			Brain	900	180	124	34	562	0	0	0	0
+IHC25.1.867	Cerebellum	Cerebellum	molecular layer cells - nucleus			Brain	900	120	49	17	714	0	0	0	0
+IHC25.1.42779	Cerebellum	Cerebellum	neuronal projections		Brain		5	1	1	2	1	0	0	0	0
+IHC25.1.868	Cerebellum	Cerebellum	processes in granular layer			Brain	900	113	62	28	697	0	0	0	0
+IHC25.1.869	Cerebellum	Cerebellum	processes in molecular layer			Brain	900	103	82	12	703	0	0	0	0
+IHC25.1.870	Cerebellum	Cerebellum	processes in white matter			Brain	784	98	79	28	579	0	0	0	0
+IHC25.1.42781	Cerebellum	Cerebellum	synapses		Brain		5	0	2	3	0	0	0	0	0
+IHC25.1.874	Cerebellum	Cerebellum	synaptic glomeruli - capsule			Brain	900	26	45	20	809	0	0	0	0
+IHC25.1.875	Cerebellum	Cerebellum	synaptic glomeruli - core			Brain	901	125	104	63	609	0	0	0	0
+IHC25.1.876	Cerebellum	Cerebellum	white matter cells - cytoplasm/membrane			Brain	785	119	103	65	498	0	0	0	0
+IHC25.1.877	Cerebellum	Cerebellum	white matter cells - nucleus			Brain	784	75	38	7	664	0	0	0	0
+IHC25.1.16	Cerebral cortex	Cerebral cortex	endothelial cells	Brain			13472	495	2544	2707	7726	0	0	0	0
+IHC25.1.17	Cerebral cortex	Cerebral cortex	glial cells	Brain	Brain		13472	824	2349	2817	7482	0	0	0	0
+IHC25.1.18	Cerebral cortex	Cerebral cortex	neuronal cells	Brain	Brain		13472	2127	3950	2244	5151	0	0	0	0
+IHC25.1.9372	Cerebral cortex	Cerebral cortex	neuronal projections		Brain		65	7	22	5	31	0	0	0	0
+IHC25.1.19	Cerebral cortex	Cerebral cortex	neuropil	Brain			13460	490	2743	3075	7152	0	0	0	0
+IHC25.1.9374	Cerebral cortex	Cerebral cortex	synapses		Brain		61	1	12	3	45	0	0	0	0
+IHC25.1.20	Cervix	Cervix	glandular cells	Breast & female reproductive system			12691	1359	3554	2119	5659	0	0	0	0
+IHC25.1.21	Cervix	Cervix	squamous epithelial cells	Breast & female reproductive system			12516	1173	3313	2181	5849	0	0	0	0
+IHC25.1.7465	Choroid plexus	Choroid plexus	ependymal cells		Brain		65	5	25	30	5	0	0	0	0
+IHC25.1.1132	Colon	Colon	endocrine cells			Gastrointestinal tract	1147	252	152	44	699	0	0	0	0
+IHC25.1.22	Colon	Colon	endothelial cells	Gastrointestinal tract		Gastrointestinal tract	13191	1010	3523	2556	6102	0	0	0	0
+IHC25.1.1134	Colon	Colon	enterocytes			Gastrointestinal tract	1148	219	164	125	640	0	0	0	0
+IHC25.1.11704	Colon	Colon	enterocytes - Gradient			Gastrointestinal tract	53	0	0	0	0	34	19	0	0
+IHC25.1.1135	Colon	Colon	enterocytes - Microvilli			Gastrointestinal tract	1140	105	104	14	917	0	0	0	0
+IHC25.1.1136	Colon	Colon	fibroblasts			Gastrointestinal tract	1133	57	39	10	1027	0	0	0	0
+IHC25.1.23	Colon	Colon	glandular cells	Gastrointestinal tract			12276	2912	4611	1344	3409	0	0	0	0
+IHC25.1.1137	Colon	Colon	goblet cells			Gastrointestinal tract	1148	207	132	76	733	0	0	0	0
+IHC25.1.1138	Colon	Colon	mucosal lymphoid cells			Gastrointestinal tract	1147	156	210	144	637	0	0	0	0
+IHC25.1.24	Colon	Colon	peripheral nerve/ganglion	Gastrointestinal tract		Gastrointestinal tract	10765	974	3157	2121	4513	0	0	0	0
+IHC25.1.263315	Dorsal raphe	Dorsal raphe	glial cells		Brain		4	0	0	0	4	0	0	0	0
+IHC25.1.263316	Dorsal raphe	Dorsal raphe	neuronal cells		Brain		4	1	3	0	0	0	0	0	0
+IHC25.1.263317	Dorsal raphe	Dorsal raphe	neuronal projections		Brain		4	3	0	0	1	0	0	0	0
+IHC25.1.263318	Dorsal raphe	Dorsal raphe	synapses		Brain		4	3	0	0	1	0	0	0	0
+IHC25.1.1140	Duodenum	Duodenum	endocrine cells			Gastrointestinal tract	1135	303	145	45	642	0	0	0	0
+IHC25.1.1141	Duodenum	Duodenum	enterocytes			Gastrointestinal tract	1134	234	193	113	594	0	0	0	0
+IHC25.1.11712	Duodenum	Duodenum	enterocytes - Gradient			Gastrointestinal tract	69	0	0	0	0	44	25	0	0
+IHC25.1.1142	Duodenum	Duodenum	enterocytes - Microvilli			Gastrointestinal tract	1135	117	87	38	893	0	0	0	0
+IHC25.1.1143	Duodenum	Duodenum	glands of Brunner			Gastrointestinal tract	736	104	99	63	470	0	0	0	0
+IHC25.1.25	Duodenum	Duodenum	glandular cells	Gastrointestinal tract			12337	3155	4525	1326	3331	0	0	0	0
+IHC25.1.1144	Duodenum	Duodenum	goblet cells			Gastrointestinal tract	1135	209	129	70	727	0	0	0	0
+IHC25.1.1145	Duodenum	Duodenum	paneth cells			Gastrointestinal tract	1109	168	85	26	830	0	0	0	0
+IHC25.1.7470	Efferent ducts	Efferent ducts	ciliated cells		Male reproductive system		113	17	68	25	3	0	0	0	0
+IHC25.1.8093	Endometrium	Endometrium	ciliated epithelial cells		Breast & female reproductive system		120	46	19	14	41	0	0	0	0
+IHC25.1.8094	Endometrium	Endometrium	endothelial cells		Breast & female reproductive system		120	32	15	2	71	0	0	0	0
+IHC25.1.8095	Endometrium	Endometrium	lymphocytes		Breast & female reproductive system		120	11	13	4	92	0	0	0	0
+IHC25.1.8096	Endometrium	Endometrium	macrophages		Breast & female reproductive system		120	20	6	0	94	0	0	0	0
+IHC25.1.8097	Endometrium	Endometrium	nonciliated glandular epithelial cells		Breast & female reproductive system		120	32	14	12	62	0	0	0	0
+IHC25.1.8098	Endometrium	Endometrium	nonciliated luminal epithelial cells		Breast & female reproductive system		120	34	10	15	61	0	0	0	0
+IHC25.1.8099	Endometrium	Endometrium	smooth muscle cells		Breast & female reproductive system		120	27	20	18	55	0	0	0	0
+IHC25.1.8100	Endometrium	Endometrium	stromal fibroblasts		Breast & female reproductive system		120	31	12	6	71	0	0	0	0
+IHC25.1.26	Endometrium	Endometrium 1	cells in endometrial stroma	Breast & female reproductive system			13461	485	2129	2278	8569	0	0	0	0
+IHC25.1.27	Endometrium	Endometrium 1	glandular cells	Breast & female reproductive system			13463	1681	4500	2161	5121	0	0	0	0
+IHC25.1.28	Endometrium	Endometrium 2	cells in endometrial stroma	Breast & female reproductive system			13431	392	1717	2101	9221	0	0	0	0
+IHC25.1.29	Endometrium	Endometrium 2	glandular cells	Breast & female reproductive system			13446	1541	4376	2311	5218	0	0	0	0
+IHC25.1.30	Epididymis	Epididymis	glandular cells	Male reproductive system	Male reproductive system		13390	2123	4815	2149	4303	0	0	0	0
+IHC25.1.31	Esophagus	Esophagus	squamous epithelial cells	Proximal digestive tract			13434	1930	4256	2111	5137	0	0	0	0
+IHC25.1.50795	Eye	Eye	corneal epithelial cells		Eye		26	1	1	1	23	0	0	0	0
+IHC25.1.50796	Eye	Eye	hyaloid membrane		Eye		26	3	1	0	22	0	0	0	0
+IHC25.1.50797	Eye	Eye	lens epithelial cells		Eye		25	0	0	0	25	0	0	0	0
+IHC25.1.50798	Eye	Eye	lens fiber cells		Eye		28	16	5	0	7	0	0	0	0
+IHC25.1.1735	Fallopian tube	Fallopian tube	ciliated cells (cell body)			Breast & female reproductive system	1794	209	452	332	801	0	0	0	0
+IHC25.1.1736	Fallopian tube	Fallopian tube	ciliated cells (cilia axoneme)			Breast & female reproductive system	1792	171	83	14	1524	0	0	0	0
+IHC25.1.1737	Fallopian tube	Fallopian tube	ciliated cells (ciliary rootlets)			Breast & female reproductive system	1793	261	509	222	800	0	0	1	0
+IHC25.1.1738	Fallopian tube	Fallopian tube	ciliated cells (tip of cilia)			Breast & female reproductive system	1793	356	288	137	1012	0	0	0	0
+IHC25.1.32	Fallopian tube	Fallopian tube	glandular cells	Breast & female reproductive system			11664	1958	3958	1541	4207	0	0	0	0
+IHC25.1.1739	Fallopian tube	Fallopian tube	non-ciliated cells			Breast & female reproductive system	1792	171	431	176	1014	0	0	0	0
+IHC25.1.33	Gallbladder	Gallbladder	glandular cells	Liver & Gallbladder			13415	3373	4835	1373	3834	0	0	0	0
+IHC25.1.9119	Hair	Hair	cells in cortex/medulla		Skin		45	19	2	0	24	0	0	0	0
+IHC25.1.9120	Hair	Hair	cells in cuticle		Skin		44	8	1	0	35	0	0	0	0
+IHC25.1.9121	Hair	Hair	cells in external root sheath		Skin		47	4	3	3	37	0	0	0	0
+IHC25.1.9122	Hair	Hair	cells in internal root sheath		Skin		44	13	4	0	27	0	0	0	0
+IHC25.1.34	Heart muscle	Heart muscle	cardiomyocytes	Muscle & Vascular tissue			13476	1392	4091	2474	5519	0	0	0	0
+IHC25.1.35	Hippocampus	Hippocampus	glial cells	Brain	Brain		13466	609	1731	2642	8484	0	0	0	0
+IHC25.1.36	Hippocampus	Hippocampus	neuronal cells	Brain	Brain		13451	1426	3710	2510	5805	0	0	0	0
+IHC25.1.42820	Hippocampus	Hippocampus	neuronal projections		Brain		30	6	4	2	18	0	0	0	0
+IHC25.1.42821	Hippocampus	Hippocampus	synapses		Brain		30	2	12	4	12	0	0	0	0
+IHC25.1.5123	Hypothalamus	Hypothalamus	glial cells		Brain		40	0	3	2	35	0	0	0	0
+IHC25.1.5124	Hypothalamus	Hypothalamus	neuronal cells		Brain		40	7	17	4	12	0	0	0	0
+IHC25.1.5125	Hypothalamus	Hypothalamus	neuronal projections		Brain		41	17	12	2	10	0	0	0	0
+IHC25.1.5126	Hypothalamus	Hypothalamus	synapses		Brain		40	4	7	3	26	0	0	0	0
+IHC25.1.1157	Kidney	Kidney	bowman's capsule			Kidney & Urinary bladder	1056	118	85	66	787	0	0	0	0
+IHC25.1.37	Kidney	Kidney	cells in glomeruli	Kidney & Urinary bladder	Kidney & Urinary bladder	Kidney & Urinary bladder	13465	959	2720	2623	7163	0	0	0	0
+IHC25.1.38	Kidney	Kidney	cells in tubules	Kidney & Urinary bladder			12419	2631	4760	1600	3428	0	0	0	0
+IHC25.1.1159	Kidney	Kidney	collecting ducts		Kidney & Urinary bladder	Kidney & Urinary bladder	1061	273	190	136	462	0	0	0	0
+IHC25.1.1160	Kidney	Kidney	distal tubules		Kidney & Urinary bladder	Kidney & Urinary bladder	1062	309	245	151	357	0	0	0	0
+IHC25.1.1161	Kidney	Kidney	proximal tubules (cell body)		Kidney & Urinary bladder	Kidney & Urinary bladder	1063	288	279	164	332	0	0	0	0
+IHC25.1.1162	Kidney	Kidney	proximal tubules (microvilli)		Kidney & Urinary bladder	Kidney & Urinary bladder	1062	94	49	8	911	0	0	0	0
+IHC25.1.280003	Lactating breast	Lactating breast	ductal cells		Breast & female reproductive system		9	3	1	0	5	0	0	0	0
+IHC25.1.24035	Lactating breast	Lactating breast	lactating glandular cells		Breast & female reproductive system		10	6	3	1	0	0	0	0	0
+IHC25.1.39	Liver	Liver	cholangiocytes	Liver & Gallbladder			13394	376	1941	2508	8569	0	0	0	0
+IHC25.1.40	Liver	Liver	hepatocytes	Liver & Gallbladder	Liver & Gallbladder		13475	1021	3630	2497	6327	0	0	0	0
+IHC25.1.41	Lung	Lung	alveolar cells	Respiratory system			11359	525	1795	2309	6730	0	0	0	0
+IHC25.1.359	Lung	Lung	alveolar cells type I			Respiratory system	2114	506	380	204	1024	0	0	0	0
+IHC25.1.360	Lung	Lung	alveolar cells type II			Respiratory system	2114	662	572	300	580	0	0	0	0
+IHC25.1.361	Lung	Lung	endothelial cells			Respiratory system	2114	293	358	147	1316	0	0	0	0
+IHC25.1.42	Lung	Lung	macrophages	Respiratory system		Respiratory system	13462	1596	4409	2443	5014	0	0	0	0
+IHC25.1.43	Lymph node	Lymph node	germinal center cells	Bone marrow & Lymphoid tissues			12683	1049	2779	2216	6639	0	0	0	0
+IHC25.1.44	Lymph node	Lymph node	non-germinal center cells	Bone marrow & Lymphoid tissues			13387	1368	3354	2610	6055	0	0	0	0
+IHC25.1.449	Nasopharynx	Nasopharynx	basal cells			Respiratory system	1645	204	328	126	986	0	0	1	0
+IHC25.1.450	Nasopharynx	Nasopharynx	ciliated cells (cell body)			Respiratory system	1627	322	584	248	472	0	0	1	0
+IHC25.1.451	Nasopharynx	Nasopharynx	ciliated cells (cilia axoneme)			Respiratory system	1567	130	125	28	1283	0	0	1	0
+IHC25.1.452	Nasopharynx	Nasopharynx	ciliated cells (ciliary rootlets)			Respiratory system	1588	158	183	63	1182	0	0	2	0
+IHC25.1.453	Nasopharynx	Nasopharynx	ciliated cells (tip of cilia)			Respiratory system	1566	177	169	56	1163	0	0	1	0
+IHC25.1.454	Nasopharynx	Nasopharynx	goblet cells			Respiratory system	1525	153	191	35	1146	0	0	0	0
+IHC25.1.45	Nasopharynx	Nasopharynx	respiratory epithelial cells	Respiratory system			11195	2148	3930	1420	3697	0	0	0	0
+IHC25.1.46	Oral mucosa	Oral mucosa	squamous epithelial cells	Proximal digestive tract			13283	1316	3936	2434	5597	0	0	0	0
+IHC25.1.885744	Ovary	Ovary	atretic follicle		Breast & female reproductive system		2	0	0	0	2	0	0	0	0
+IHC25.1.29805	Ovary	Ovary	endothelial cells		Breast & female reproductive system		30	12	6	8	4	0	0	0	0
+IHC25.1.127	Ovary	Ovary	follicle cells	Breast & female reproductive system			7755	708	2004	1325	3718	0	0	0	0
+IHC25.1.29806	Ovary	Ovary	granulosa cells		Breast & female reproductive system		30	3	2	6	19	0	0	0	0
+IHC25.1.29807	Ovary	Ovary	oocytes		Breast & female reproductive system		30	4	16	10	0	0	0	0	0
+IHC25.1.47	Ovary	Ovary	ovarian stroma cells	Breast & female reproductive system			13448	411	2012	2360	8665	0	0	0	0
+IHC25.1.29809	Ovary	Ovary	stroma		Breast & female reproductive system		30	1	16	5	8	0	0	0	0
+IHC25.1.48	Pancreas	Pancreas	exocrine glandular cells	Pancreas			13463	2284	4221	2163	4795	0	0	0	0
+IHC25.1.49	Pancreas	Pancreas	pancreatic endocrine cells	Pancreas			12882	908	3437	2569	5968	0	0	0	0
+IHC25.1.50	Parathyroid gland	Parathyroid gland	glandular cells	Endocrine tissues			12934	1810	3623	1872	5629	0	0	0	0
+IHC25.1.56187	Pituitary gland	Pituitary gland	cells in anterior 		Brain		64	34	20	6	4	0	0	0	0
+IHC25.1.68264	Pituitary gland	Pituitary gland	cells in posterior 		Brain		7	1	0	0	6	0	0	0	0
+IHC25.1.1763	Placenta	Placenta	cytotrophoblasts		Breast & female reproductive system	Breast & female reproductive system	729	301	153	63	212	0	0	0	0
+IHC25.1.51	Placenta	Placenta	decidual cells	Breast & female reproductive system	Breast & female reproductive system	Breast & female reproductive system	10323	1365	2952	1624	4382	0	0	0	0
+IHC25.1.1765	Placenta	Placenta	endothelial cells			Breast & female reproductive system	721	244	90	71	316	0	0	0	0
+IHC25.1.254762	Placenta	Placenta	extravillous trophoblasts		Breast & female reproductive system		3	0	1	1	1	0	0	0	0
+IHC25.1.1766	Placenta	Placenta	hofbauer cells			Breast & female reproductive system	686	282	99	55	250	0	0	0	0
+IHC25.1.26940	Placenta	Placenta	syncytiotrophoblasts		Breast & female reproductive system		50	21	16	11	2	0	0	0	0
+IHC25.1.1767	Placenta	Placenta	syncytiotrophoblasts - cell body			Breast & female reproductive system	721	361	121	69	170	0	0	0	0
+IHC25.1.1768	Placenta	Placenta	syncytiotrophoblasts - microvilli			Breast & female reproductive system	721	178	126	58	359	0	0	0	0
+IHC25.1.52	Placenta	Placenta	trophoblastic cells	Breast & female reproductive system			12751	2295	3987	1717	4752	0	0	0	0
+IHC25.1.53	Prostate	Prostate	glandular cells	Male reproductive system			13425	1556	4334	2345	5190	0	0	0	0
+IHC25.1.1178	Rectum	Rectum	endocrine cells			Gastrointestinal tract	1146	270	136	46	694	0	0	0	0
+IHC25.1.1179	Rectum	Rectum	endothelial cells			Gastrointestinal tract	1084	102	83	69	830	0	0	0	0
+IHC25.1.1180	Rectum	Rectum	enterocytes			Gastrointestinal tract	1146	229	160	126	631	0	0	0	0
+IHC25.1.9543	Rectum	Rectum	enterocytes - Gradient			Gastrointestinal tract	46	0	0	0	0	32	14	0	0
+IHC25.1.1181	Rectum	Rectum	enterocytes - Microvilli			Gastrointestinal tract	1141	107	73	20	941	0	0	0	0
+IHC25.1.1182	Rectum	Rectum	fibroblasts			Gastrointestinal tract	1121	63	45	14	999	0	0	0	0
+IHC25.1.54	Rectum	Rectum	glandular cells	Gastrointestinal tract			12267	3072	4581	1288	3326	0	0	0	0
+IHC25.1.1183	Rectum	Rectum	goblet cells			Gastrointestinal tract	1146	214	131	67	734	0	0	0	0
+IHC25.1.1184	Rectum	Rectum	mucosal lymphoid cells			Gastrointestinal tract	1146	177	222	146	601	0	0	0	0
+IHC25.1.1185	Rectum	Rectum	peripheral nerve/ganglion			Gastrointestinal tract	740	113	79	68	480	0	0	0	0
+IHC25.1.13714	Retina	Retina	ganglion cells 		Eye		116	9	5	7	95	0	0	0	0
+IHC25.1.13715	Retina	Retina	inner nuclear layer		Eye		117	12	14	4	87	0	0	0	0
+IHC25.1.13716	Retina	Retina	inner plexiform layer		Eye		114	15	8	12	79	0	0	0	0
+IHC25.1.13717	Retina	Retina	limiting membrane		Eye		116	9	3	0	104	0	0	0	0
+IHC25.1.13718	Retina	Retina	nerve fiber layer		Eye		117	20	10	11	76	0	0	0	0
+IHC25.1.13719	Retina	Retina	outer plexiform layer		Eye		114	22	12	10	70	0	0	0	0
+IHC25.1.13720	Retina	Retina	photoreceptor cells		Eye		117	61	17	4	35	0	0	0	0
+IHC25.1.13721	Retina	Retina	pigment epithelial cells		Eye		100	6	2	0	92	0	0	0	0
+IHC25.1.55	Salivary gland	Salivary gland	glandular cells	Proximal digestive tract			13459	1712	4208	2648	4891	0	0	0	0
+IHC25.1.56	Seminal vesicle	Seminal vesicle	glandular cells	Male reproductive system			13226	1694	4699	2099	4734	0	0	0	0
+IHC25.1.57	Skeletal muscle	Skeletal muscle	myocytes	Muscle & Vascular tissue			13468	1038	3690	2633	6107	0	0	0	0
+IHC25.1.24229	Skin	Skin	sebaceous cells		Skin		13	7	0	1	5	0	0	0	0
+IHC25.1.24230	Skin	Skin	secretory cells		Skin		13	3	2	3	5	0	0	0	0
+IHC25.1.24231	Skin	Skin	sweat ducts		Skin		13	3	1	1	8	0	0	0	0
+IHC25.1.60	Skin	Skin 1	Langerhans	Skin			11868	676	2638	1719	6835	0	0	0	0
+IHC25.1.1622	Skin	Skin 1	arrector pili muscle cells			Skin	198	22	34	32	110	0	0	0	0
+IHC25.1.468	Skin	Skin 1	cells in basal layer			Skin	1468	191	448	243	586	0	0	0	0
+IHC25.1.469	Skin	Skin 1	cells in corneal layer			Skin	1468	33	31	29	1375	0	0	0	0
+IHC25.1.470	Skin	Skin 1	cells in granular layer			Skin	1468	248	309	154	757	0	0	0	0
+IHC25.1.471	Skin	Skin 1	cells in spinous layer			Skin	1468	207	384	169	708	0	0	0	0
+IHC25.1.2259	Skin	Skin 1	eccrine glands			Skin	341	89	98	59	95	0	0	0	0
+IHC25.1.472	Skin	Skin 1	endothelial cells			Skin	1465	317	276	249	623	0	0	0	0
+IHC25.1.473	Skin	Skin 1	extracellular matrix			Skin	1466	27	21	13	1405	0	0	0	0
+IHC25.1.58	Skin	Skin 1	fibroblasts	Skin			11810	819	2801	1610	6580	0	0	0	0
+IHC25.1.474	Skin	Skin 1	fibrohistiocytic cells			Skin	1466	407	292	187	580	0	0	0	0
+IHC25.1.475	Skin	Skin 1	hair follicles			Skin	557	122	171	74	190	0	0	0	0
+IHC25.1.59	Skin	Skin 1	keratinocytes	Skin			11879	762	3351	2480	5286	0	0	0	0
+IHC25.1.476	Skin	Skin 1	langerhans cells			Skin	1468	218	359	139	752	0	0	0	0
+IHC25.1.477	Skin	Skin 1	lymphocytes			Skin	1466	394	181	138	753	0	0	0	0
+IHC25.1.61	Skin	Skin 1	melanocytes	Skin		Skin	13337	1121	3375	2072	6769	0	0	0	0
+IHC25.1.12420	Skin	Skin 1	sebaceous glands			Skin	321	83	82	37	119	0	0	0	0
+IHC25.1.479	Skin	Skin 1	vascular mural cells			Skin	1465	135	54	53	1223	0	0	0	0
+IHC25.1.1792	Skin	Skin 2	arrector pili muscle cells			Skin	169	13	23	39	94	0	0	0	0
+IHC25.1.480	Skin	Skin 2	cells in basal layer			Skin	1439	296	460	207	476	0	0	0	0
+IHC25.1.481	Skin	Skin 2	cells in corneal layer			Skin	1430	36	54	48	1292	0	0	0	0
+IHC25.1.482	Skin	Skin 2	cells in granular layer			Skin	1430	248	314	158	710	0	0	0	0
+IHC25.1.483	Skin	Skin 2	cells in spinous layer			Skin	1440	248	434	189	569	0	0	0	0
+IHC25.1.3223	Skin	Skin 2	eccrine glands			Skin	122	29	43	18	32	0	0	0	0
+IHC25.1.484	Skin	Skin 2	endothelial cells			Skin	1451	320	318	252	561	0	0	0	0
+IHC25.1.62	Skin	Skin 2	epidermal cells	Skin			11838	1286	3775	2266	4511	0	0	0	0
+IHC25.1.485	Skin	Skin 2	extracellular matrix			Skin	1451	28	23	18	1382	0	0	0	0
+IHC25.1.486	Skin	Skin 2	fibrohistiocytic cells			Skin	1451	467	367	188	429	0	0	0	0
+IHC25.1.1800	Skin	Skin 2	hair follicles			Skin	315	47	113	37	118	0	0	0	0
+IHC25.1.487	Skin	Skin 2	langerhans cells			Skin	1442	266	396	128	652	0	0	0	0
+IHC25.1.488	Skin	Skin 2	lymphocytes			Skin	1451	455	193	155	648	0	0	0	0
+IHC25.1.489	Skin	Skin 2	melanocytes	Skin		Skin	1440	357	284	84	715	0	0	0	0
+IHC25.1.2146	Skin	Skin 2	sebaceous glands			Skin	211	42	68	22	79	0	0	0	0
+IHC25.1.490	Skin	Skin 2	vascular mural cells			Skin	1451	129	63	48	1211	0	0	0	0
+IHC25.1.1194	Small intestine	Small intestine	endocrine cells			Gastrointestinal tract	1147	288	174	34	651	0	0	0	0
+IHC25.1.1195	Small intestine	Small intestine	enterocytes			Gastrointestinal tract	1149	248	196	130	575	0	0	0	0
+IHC25.1.11789	Small intestine	Small intestine	enterocytes - Gradient			Gastrointestinal tract	75	0	0	0	0	50	25	0	0
+IHC25.1.1196	Small intestine	Small intestine	enterocytes - Microvilli			Gastrointestinal tract	1149	140	98	32	879	0	0	0	0
+IHC25.1.63	Small intestine	Small intestine	glandular cells	Gastrointestinal tract			12319	3090	4560	1345	3324	0	0	0	0
+IHC25.1.1197	Small intestine	Small intestine	goblet cells			Gastrointestinal tract	1149	210	134	69	736	0	0	0	0
+IHC25.1.1459	Small intestine	Small intestine	paneth cells			Gastrointestinal tract	1039	151	76	34	778	0	0	0	0
+IHC25.1.64	Smooth muscle	Smooth muscle	smooth muscle cells	Muscle & Vascular tissue			13475	739	3146	2867	6723	0	0	0	0
+IHC25.1.145	Soft tissue	Soft tissue 1	chondrocytes	Connective & Soft tissue			7028	386	1383	933	4326	0	0	0	0
+IHC25.1.65	Soft tissue	Soft tissue 1	fibroblasts	Connective & Soft tissue			12815	639	2678	1866	7632	0	0	0	0
+IHC25.1.66	Soft tissue	Soft tissue 1	peripheral nerve	Connective & Soft tissue			8873	282	1374	1813	5404	0	0	0	0
+IHC25.1.496	Soft tissue	Soft tissue 2	chondrocytes	Connective & Soft tissue			3151	223	705	441	1782	0	0	0	0
+IHC25.1.67	Soft tissue	Soft tissue 2	fibroblasts	Connective & Soft tissue			13147	605	2589	1885	8068	0	0	0	0
+IHC25.1.68	Soft tissue	Soft tissue 2	peripheral nerve	Connective & Soft tissue			10667	333	1515	2032	6787	0	0	0	0
+IHC25.1.831702	Sole of foot	Sole of foot	epidermal cells		Skin		2	1	1	0	0	0	0	0	0
+IHC25.1.69	Spleen	Spleen	cells in red pulp	Bone marrow & Lymphoid tissues			13475	930	2799	2704	7042	0	0	0	0
+IHC25.1.70	Spleen	Spleen	cells in white pulp	Bone marrow & Lymphoid tissues			13373	948	2242	1987	8196	0	0	0	0
+IHC25.1.71	Stomach	Stomach 1	glandular cells	Gastrointestinal tract			13439	2908	4961	1675	3895	0	0	0	0
+IHC25.1.72	Stomach	Stomach 2	glandular cells	Gastrointestinal tract			13437	2839	4912	1718	3968	0	0	0	0
+IHC25.1.581825	Substantia nigra	Substantia nigra	glial cells		Brain		1	0	0	0	1	0	0	0	0
+IHC25.1.581826	Substantia nigra	Substantia nigra	neuronal cells		Brain		1	1	0	0	0	0	0	0	0
+IHC25.1.581827	Substantia nigra	Substantia nigra	neuronal projections		Brain		1	1	0	0	0	0	0	0	0
+IHC25.1.581828	Substantia nigra	Substantia nigra	synapses		Brain		1	1	0	0	0	0	0	0	0
+IHC25.1.74	Testis	Testis	Leydig cells	Male reproductive system		Male reproductive system	13476	2079	4705	2223	4469	0	0	0	0
+IHC25.1.73	Testis	Testis	cells in seminiferous ducts	Male reproductive system			8035	1031	2585	1238	3181	0	0	0	0
+IHC25.1.228	Testis	Testis	elongated or late spermatids			Male reproductive system	5441	708	949	425	3359	0	0	0	0
+IHC25.1.230	Testis	Testis	pachytene spermatocytes			Male reproductive system	5441	959	957	472	3053	0	0	0	0
+IHC25.1.231	Testis	Testis	peritubular cells			Male reproductive system	5441	217	315	200	4709	0	0	0	0
+IHC25.1.232	Testis	Testis	preleptotene spermatocytes			Male reproductive system	5441	755	747	415	3524	0	0	0	0
+IHC25.1.233	Testis	Testis	round or early spermatids			Male reproductive system	5441	1039	895	417	3090	0	0	0	0
+IHC25.1.234	Testis	Testis	sertoli cells			Male reproductive system	5441	605	1276	684	2876	0	0	0	0
+IHC25.1.235	Testis	Testis	spermatogonia cells			Male reproductive system	5441	1477	1110	500	2354	0	0	0	0
+IHC25.1.36301	Thymus	Thymus	cortical cells		Bone marrow & Lymphoid tissues		33	12	17	3	1	0	0	0	0
+IHC25.1.36302	Thymus	Thymus	medullary cells		Bone marrow & Lymphoid tissues		32	8	20	3	1	0	0	0	0
+IHC25.1.75	Thyroid gland	Thyroid gland	glandular cells	Endocrine tissues	Endocrine tissues		13474	2192	4711	2030	4541	0	0	0	0
+IHC25.1.76	Tonsil	Tonsil	germinal center cells	Bone marrow & Lymphoid tissues			13303	1369	3419	2424	6091	0	0	0	0
+IHC25.1.77	Tonsil	Tonsil	non-germinal center cells	Bone marrow & Lymphoid tissues			13456	1489	3469	2431	6067	0	0	0	0
+IHC25.1.78	Tonsil	Tonsil	squamous epithelial cells	Bone marrow & Lymphoid tissues			13074	1684	4300	2188	4902	0	0	0	0
+IHC25.1.79	Urinary bladder	Urinary bladder	urothelial cells	Kidney & Urinary bladder			13385	2331	4943	1787	4324	0	0	0	0
+IHC25.1.80	Vagina	Vagina	squamous epithelial cells	Breast & female reproductive system			13382	1304	3612	2465	6001	0	0	0	0
