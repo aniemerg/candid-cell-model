@@ -1,6 +1,6 @@
 # What can I add to the human cell?
 
-Choose a process in **any human cell type or state**. [Browse the 29 pathway work lists on GitHub](topics.md) or select an inventory below. Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
+Choose a process in **any human cell type or state**. [Start with a specific extension outside the current batch](pickup.md). [Browse the 29 pathway work lists on GitHub](topics.md) or select an inventory below. Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
 
 | Work list | What to pick up | What should change in the cell |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Choose a process in **any human cell type or state**. [Browse the 29 pathway wor
 | [Molecular identities](functions.md) | 45,633 HGNC records and 20,429 reviewed human protein accessions | An identified RNA, chain, processed product or assembly with one owner |
 | [Functions and locations](go-index.tsv) | 18,024 terms with positive direct human annotations, including evidence on RNA, isoforms and complexes | An overlooked molecular action, location or requirement |
 | [Molecules in reactions](participants.md) | 13,492 human events with links to UniProt or ChEBI | A specific input, output, active unit or complex assembly |
+| [Complex assembly](complexes.md) | 2,518 curated assemblies and 15,282 separately labeled predictions | Limited component availability, assembly, action and release |
 | [Existing code](owners.md) | Search all reviewed proteins for candidate files and imports | Identify the existing owner before extending a pathway |
 | [RNA measurements](expression.md) | 20,162 genes across 154 HPA cell-type labels | Context evidence with reported zeros and unreported values kept separate |
 | [Development](development.md) | 239 stage terms and 2,456 early anatomical entities | Identify when a state first occurs and what changes as a cell differentiates |
